@@ -12,7 +12,6 @@ namespace Utilities.API.Helpers.TaskManager
     using Claims.Common;
     using Claims.ExceptionTypes;
     using Claims.ExtractTool.Models;
-    using Claims.Models;
     using Claims.Security;
     using Newtonsoft.Json;
     using Newtonsoft.Json.Linq;

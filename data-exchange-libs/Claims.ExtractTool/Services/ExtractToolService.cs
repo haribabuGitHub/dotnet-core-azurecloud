@@ -6,17 +6,10 @@ using System.Net.Http;
 using Claims.Common;
 using Claims.ExtractTool.Interfaces;
 using Claims.ExtractTool.Models;
-using DocumentFormat.OpenXml.InkML;
-using DocumentFormat.OpenXml.Office2010.ExcelAc;
-using Jil;
 using Microsoft.Extensions.Options;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
-using Newtonsoft.Json.Serialization;
-using Unity.Interception.Utilities;
-using static System.Runtime.InteropServices.JavaScript.JSType;
 using Mapping = Claims.ExtractTool.Models.Mapping;
-
 namespace Claims.ExtractTool.Services
 {
     public class ExtractToolService : IExtractToolService
@@ -140,49 +133,8 @@ namespace Claims.ExtractTool.Services
                             }
                             #endregion
 
-                            if (string.IsNullOrEmpty(_mapping.ApiLink))
-                            {
-                                if (extractRecords.ExtractIdentifier == _mapping.ExtractPattern.ParentIdentifier)
-                                {
-                                    // create Parent List
-                                    finalResults = GetSearchAPIResult(_mapping, _Globals.OptionSet, extractRecords);
-                                }
-                                else
-                                {
-                                    // create child list
-                                    dChildSearchResultList.Add(extractRecords.ExtractIdentifier, GetSearchAPIResult(_mapping, _Globals.OptionSet, extractRecords));
-                                }
-                                //TransformExtract(finalResults, _mapping, ExportFormatters);
-                            }
-                            else if (!string.IsNullOrEmpty(_mapping.ApiLink))
-                            {
-                                if (dSerachAPIResults.ContainsKey(_mapping.ApiLink))
-                                {
-                                    UpdateMappingFeildsFromOptionSet(_Globals.OptionSet, _mapping, extractRecords);
-                                    if (extractRecords.ExtractIdentifier == _mapping.ExtractPattern.ParentIdentifier)
-                                    {
-                                        finalResults = dSerachAPIResults[_mapping.ApiLink];
-                                    }
-                                    else
-                                    {
-                                        dChildSearchResultList.Add(extractRecords.ExtractIdentifier, dSerachAPIResults[_mapping.ApiLink]);
-                                    }
-                                    //TransformExtract(dSerachAPIResults[_mapping.ApiLink], _mapping, ExportFormatters);
-                                }
-                                else
-                                {
-                                    if (extractRecords.ExtractIdentifier == _mapping.ExtractPattern.ParentIdentifier)
-                                    {
-                                        finalResults = GetSearchAPIResult(_mapping, _Globals.OptionSet, extractRecords);
-                                        dSerachAPIResults.Add(_mapping.ApiLink, finalResults);
-                                    }
-                                    else
-                                    {
-                                        dChildSearchResultList.Add(extractRecords.ExtractIdentifier, GetSearchAPIResult(_mapping, _Globals.OptionSet, extractRecords));
-                                    }
-                                    //TransformExtract(finalResults, _mapping, ExportFormatters);
-                                }
-                            }
+                            finalResults = SetParentChildList(_mapping, extractRecords, finalResults, dChildSearchResultList, dSerachAPIResults);
+
                         });
                         
                         TransformExtract(finalResults, _mapping, ExportFormatters, dChildSearchResultList);
@@ -190,12 +142,54 @@ namespace Claims.ExtractTool.Services
                 });
             
         }
+
+        private AssureClaimsResponse<SearchResult> SetParentChildList(Mapping _mapping, ExtractRecord extractRecords, AssureClaimsResponse<SearchResult> finalResults, Dictionary<string, AssureClaimsResponse<SearchResult>> dChildSearchResultList, Dictionary<string, AssureClaimsResponse<SearchResult>> dSerachAPIResults)
+        {
+            if (string.IsNullOrEmpty(_mapping.ApiLink))
+            {
+                if (extractRecords.ExtractIdentifier == _mapping.ExtractPattern.ParentIdentifier)
+                {
+                    // create Parent List
+                    finalResults = GetSearchAPIResult(_mapping, _Globals.OptionSet, extractRecords);
+                }
+                else
+                {
+                    // create child list
+                    dChildSearchResultList.Add(extractRecords.ExtractIdentifier, GetSearchAPIResult(_mapping, _Globals.OptionSet, extractRecords));
+                }
+            }
+            else if (!string.IsNullOrEmpty(_mapping.ApiLink))
+            {
+                if (dSerachAPIResults.ContainsKey(_mapping.ApiLink))
+                {
+                    UpdateMappingFeildsFromOptionSet(_Globals.OptionSet, _mapping, extractRecords);
+                    if (extractRecords.ExtractIdentifier == _mapping.ExtractPattern.ParentIdentifier)
+                    {
+                        finalResults = dSerachAPIResults[_mapping.ApiLink];
+                    }
+                    else
+                    {
+                        dChildSearchResultList.Add(extractRecords.ExtractIdentifier, dSerachAPIResults[_mapping.ApiLink]);
+                    }
+                }
+                else if (extractRecords.ExtractIdentifier == _mapping.ExtractPattern.ParentIdentifier)
+                {
+                    finalResults = GetSearchAPIResult(_mapping, _Globals.OptionSet, extractRecords);
+                    dSerachAPIResults.Add(_mapping.ApiLink, finalResults);
+                }
+                else
+                {
+                    dChildSearchResultList.Add(extractRecords.ExtractIdentifier, GetSearchAPIResult(_mapping, _Globals.OptionSet, extractRecords));
+                }
+                
+            }
+            return finalResults;
+        }
         private AssureClaimsResponse<SearchResult> GetSearchAPIResult(Mapping _mapping, ExtractOptionset OptionSet, ExtractRecord _extractRecord)
         {
             AssureClaimsResponse<SearchResult> finalResults = new AssureClaimsResponse<SearchResult>() { Response = new SearchResult() };
-
             var ExtractOptionSet = OptionSet.optionSetExtractRecordsDetails.FirstOrDefault(x => x.ExtractIdentifier == _extractRecord.ExtractIdentifier);
-            if (ExtractOptionSet!=null)
+            if (ExtractOptionSet != null)
             {
                 ExtractOptionSet.FilterCriteria.ForEach(criteria =>
                 {
@@ -209,35 +203,37 @@ namespace Claims.ExtractTool.Services
                     search.DoNotFormatCurrencyAmount = _mapping.DoNotFormatCurrencyAmount;
                     search.SendAllResults = true;
 
-                    //string url = $"/{_mapping.SearchCategory.ToLower()}";
                     string url = $"/{_extractRecord.SearchAPIDetails.SearchCategory.ToLower()}";
-                    //if (!string.IsNullOrEmpty(_mapping.SortColumns))
                     if (!string.IsNullOrEmpty(_extractRecord.SearchAPIDetails.SortColumns))
                     {
-                        //url += $"?_sort={_mapping.SortColumns}";
                         url += $"?_sort={_extractRecord.SearchAPIDetails.SortColumns}";
                     }
-                    if (!OptionSet.IgnoreSearchExecution)
-                    {
-                        _logService.AddProcessLog(Globalization.GetString("Claims.Scheduler.ExtractTool.SendingExtractRequest", Convert.ToInt32(_Globals.ClientId), _Globals.LanguageCode), (int)LogType.Information);
-                        AssureClaimsResponse<SearchResult> result = _claimsService.CallAssureClaimsAPI<AssureClaimsResponse<SearchResult>>(url, HttpMethod.Post, search).Result;
-                        if (result.Response != null && result.Response.List.Count > 0)
-                        {
-                            if (finalResults != null && finalResults.Response != null && finalResults.Response.List != null)
-                            {
-                                JArray Finallist = (JArray)finalResults.Response.List;
-                                Finallist.Merge((JArray)result.Response.List);
-                            }
-                            else
-                            {
-                                finalResults.Response.List = result.Response.List;
-                            }
-                        }
-                    }
+                    GetFinalResultList(OptionSet, url, search, finalResults);
                 });
             }           
 
             return finalResults;
+        }
+
+        private void GetFinalResultList(ExtractOptionset OptionSet,string url, SearchMain search, AssureClaimsResponse<SearchResult> finalResults)
+        {
+            if (!OptionSet.IgnoreSearchExecution)
+            {
+                _logService.AddProcessLog(Globalization.GetString("Claims.Scheduler.ExtractTool.SendingExtractRequest", Convert.ToInt32(_Globals.ClientId), _Globals.LanguageCode), (int)LogType.Information);
+                AssureClaimsResponse<SearchResult> result = _claimsService.CallAssureClaimsAPI<AssureClaimsResponse<SearchResult>>(url, HttpMethod.Post, search).Result;
+                if (result.Response != null && result.Response.List.Count > 0)
+                {
+                    if ( finalResults.Response != null && finalResults.Response.List != null)
+                    {
+                        JArray Finallist = (JArray)finalResults.Response.List;
+                        Finallist.Merge((JArray)result.Response.List);
+                    }
+                    else
+                    {
+                        finalResults.Response.List = result.Response.List;
+                    }
+                }
+            }
         }
         private void MappingForSearchFields(FilterCriteria criteria, SearchMain search, Mapping _mapping, ExtractRecord _extractRecord)
         {
@@ -285,24 +281,6 @@ namespace Claims.ExtractTool.Services
         private List<SearchField> GetSearchFields(Mapping _mapping, ExtractRecord _extractRecord)
         {
             // fall back for modules that does not have this node
-            //if(_mapping.ExtractPattern == null)
-            //{
-            //    _mapping.ExtractPattern = new ExtractPatternDetails() { ExtractPattern = "Default", RelationKey = string.Empty };
-            //}
-
-            //if(_mapping.ExtractRecordsDetails == null)
-            //{
-            //    _mapping.ExtractRecordsDetails = new List<ExtractRecords>
-            //    {
-            //        new ExtractRecords()
-            //        {
-            //            DisplayFields = _mapping.DisplayFields,
-            //            SearchFields = _mapping.SearchFields,
-            //            SearchAPIDetails = new SearchDetails() { SearchCategory = _mapping.SearchCategory, SearchName = _mapping.SearchName, sortcolumns = _mapping.SortColumns },
-            //            ExtractIdentifier = "Default"
-            //        }
-            //    };
-
             List<SearchField> searchFields = new List<SearchField>();
             if (!string.IsNullOrEmpty(_mapping.ApiLink))
             {
@@ -329,8 +307,6 @@ namespace Claims.ExtractTool.Services
             {
                 ExtractOptionSet.FilterCriteria.ForEach(criteria =>
                 {
-                    //OptionSet.FilterCriteria.ForEach(criteria =>
-                    //{
                     _mapping.DisplayFields.ForEach(mappingDisplayField =>
                     {
                         DisplayField opDisplayField = criteria.DisplayFields.FirstOrDefault(x => x.FieldLink == mappingDisplayField.FieldLink);
@@ -412,7 +388,7 @@ namespace Claims.ExtractTool.Services
                 var list = (JArray)result.Response.List;
                 dynamic ChildList = null;
                 var preResponse = ProcessPreExtractEvents(result, _mapping, dChildSearchResultList);
-                if (preResponse != null && preResponse.ResultList != null)
+                if ( preResponse != null && preResponse.ResultList != null)
                 {
                     list = (JArray)preResponse.ResultList;
                     if (preResponse.tmpRuleEngineObject != null)
