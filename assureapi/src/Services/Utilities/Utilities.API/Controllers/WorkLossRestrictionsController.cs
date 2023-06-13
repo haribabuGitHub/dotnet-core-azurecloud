@@ -52,7 +52,7 @@ namespace Utilities.API.Controllers
         [ModuleAuthorize(permissionType: "view")]
         public IActionResult GetWorkLoss()
         {
-            WorkLossRestrictionsMapping worklistmapping = WorkLossRestrictionsHelper.GetWorkLossList(this.UserLogin, this.Configuration, this.ConnectionStrings, this.workLoss, this.AuthenticationToken);
+            WorkLossRestrictionsMapping worklistmapping = WorkLossRestrictionsHelper.GetWorkLossList(this.UserLogin, this.Configuration, this.ConnectionStrings, this.workLoss);
             worklistmapping.Options = this.CreateAccessLinks("worklossrestrictions");
             return this.Ok(worklistmapping);
         }
@@ -97,7 +97,7 @@ namespace Utilities.API.Controllers
         {
             WorkLossList workLossList = new WorkLossList();
             LocalCache localCache = new LocalCache(this.UserLogin.objRiskmasterDatabase.ConnectionString, this.UserLogin.ClientId, this.UserLogin.Configuration, this.UserLogin.ConnectionStrings);
-            WorkLossRestrictionsHelper.LoadDropDownLists(workLossList, this.UserLogin, this.Configuration, this.AuthenticationToken, localCache);
+            WorkLossRestrictionsHelper.LoadDropDownLists(workLossList, this.UserLogin, this.Configuration, localCache);
             return this.Ok(workLossList);
         }
     }

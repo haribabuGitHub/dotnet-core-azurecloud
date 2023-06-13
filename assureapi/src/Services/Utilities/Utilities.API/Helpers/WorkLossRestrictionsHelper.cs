@@ -38,9 +38,8 @@ namespace Utilities.API.Helpers
         /// <param name="configKeys">The Configuration Keys.</param>
         /// <param name="connectionStringKeys">The Connectionsstring Keys.</param>
         /// <param name="workLossRestrictions">The workLossRestrictions.</param>
-        /// <param name="authToken">Authentication Token.</param>
         /// <returns>The workLoss List.</returns>
-        internal static WorkLossRestrictionsMapping GetWorkLossList(UserLogin objUserLogin, IConfiguration configKeys, ConnectionStrings connectionStringKeys, IWorkLossRestrictions workLossRestrictions, string authToken)
+        internal static WorkLossRestrictionsMapping GetWorkLossList(UserLogin objUserLogin, IConfiguration configKeys, ConnectionStrings connectionStringKeys, IWorkLossRestrictions workLossRestrictions)
         {
             WorkLossRestrictionsMapping objWorkLossMapping = new WorkLossRestrictionsMapping();
 
@@ -54,7 +53,7 @@ namespace Utilities.API.Helpers
                 XmlDocument xmlServiceDoc = new XmlDocument();
                 xmlServiceDoc.LoadXml(xmlDocumentOut.OuterXml);
                 List<WorkLossRestrictions> worklosslist = new List<WorkLossRestrictions>();
-                Dictionary<string, string> recordList = GetRocordTypeList(objUserLogin, configKeys, authToken);
+                Dictionary<string, string> recordList = GetRocordTypeList(objUserLogin, configKeys);
                 foreach (XmlNode objListHead in xmlServiceDoc.SelectNodes("//WorkLossRestrictionList/listrow"))
                 {
                     XmlNode rowId = objListHead.SelectSingleNode("./RowId");
@@ -141,9 +140,8 @@ namespace Utilities.API.Helpers
         /// </summary>
         /// <param name="objUserLogin">UserLogin.</param>
         /// <param name="configKeys">IConfiguration.</param>
-        /// <param name="authToken">Authentication Token.</param>
         /// <returns>Record list.</returns>
-        internal static Dictionary<string, string> GetRocordTypeList(UserLogin objUserLogin, IConfiguration configKeys, string authToken)
+        internal static Dictionary<string, string> GetRocordTypeList(UserLogin objUserLogin, IConfiguration configKeys)
         {
             Dictionary<string, string> lstItem = new Dictionary<string, string>();
             JObject jobject = null;
@@ -152,7 +150,7 @@ namespace Utilities.API.Helpers
                 httpClient.BaseAddress = new Uri(configKeys.GetValue<string>("ResourceAPIBaseUrl"));
                 httpClient.DefaultRequestHeaders.Accept.Clear();
                 httpClient.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
-                httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("bearer", authToken.Replace("bearer", string.Empty));
+                httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("bearer", objUserLogin.AuthToken.Replace("bearer", string.Empty));
                 if (configKeys.GetValue<bool>("CloudDeployed"))
                 {
                     httpClient.DefaultRequestHeaders.Add("clientId", RMCryptography.EncryptString(objUserLogin.ClientId.ToString()));
@@ -189,11 +187,10 @@ namespace Utilities.API.Helpers
         /// <param name="workLossObject">The SearchWizard Object.</param>
         /// <param name="objUserLogin">The Userlogin Object.</param>
         /// <param name="configKeys">he Configuration Keys.</param>
-        /// <param name="authToken">The Authentication Token.</param>
         /// <param name="localCache">Localcache.</param>
-        internal static void LoadDropDownLists(WorkLossList workLossObject, UserLogin objUserLogin, IConfiguration configKeys, string authToken, LocalCache localCache)
+        internal static void LoadDropDownLists(WorkLossList workLossObject, UserLogin objUserLogin, IConfiguration configKeys, LocalCache localCache)
         {
-            workLossObject.RecordTypeList = GetRocordTypeList(objUserLogin, configKeys, authToken).Select(p => new ComboItems { Label = p.Value, Value = p.Key }).ToList();
+            workLossObject.RecordTypeList = GetRocordTypeList(objUserLogin, configKeys).Select(p => new ComboItems { Label = p.Value, Value = p.Key }).ToList();
 
             Dictionary<string, string> lstItem = new Dictionary<string, string>
             {
