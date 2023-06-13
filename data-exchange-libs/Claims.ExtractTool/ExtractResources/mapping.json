@@ -7139,20 +7139,20 @@
           "searchName": "",
           "DisplayHeaderRecord": true,
           "DisplayTrailerRecord": true,
-          "preextractruleengine": false,
-          "postextractruleengine": false,
+          "preextractruleengine": true,
+          "postextractruleengine": true,
           "DoNotFormatCurrencyAmount": true,
           "IgnoreSearchExecution": false,
           "sortcolumns": "",
-          "PrimaryFields": [ "EntityLastName" ],
+          "PrimaryFields": [ "TINOfficeCodeMailingName" ],
           "headerRecords": [
             {
               "headerFields": [
                 {
-                  "key": "RecordIdentifierConstant",
+                  "key": "RecordIdentifierTinConstant",
                   "source": "",
                   "fieldLink": "",
-                  "profile": "RecordIdentifierConstant"
+                  "profile": "RecordIdentifierTinConstant"
                 },
                 {
                   "key": "RREID",
@@ -7162,10 +7162,10 @@
                   "profile": "Fixed9LengthRRE"
                 },
                 {
-                  "key": "FileType",
+                  "key": "TinFileType",
                   "source": "",
                   "fieldLink": "",
-                  "profile": "DefaultClaimFileType"
+                  "profile": "DefaultTinFileType"
                 },
                 {
                   "fieldLink": "",
@@ -7217,13 +7217,13 @@
               "fieldLink": "dca88cfbe4a18f67dc4e0a00ae88d189cc14e70360e3a43a",
               "fieldDescription": "People/Entity Search->Address->Addresses->Entity Address 1(Field 6)",
               "Text": "TINOfficeCodeMailingAddressLine1",
-              "profile": "MaxLength50"
+              "profile": "Fixed50SpaceProfile"
             },
             {
               "fieldLink": "dca88cfbe4a18f67dc4e0a00ae88d189cf7b4da2beea479a",
               "fieldDescription": "People/Entity Search->Address->Addresses->Entity Address 2(Field 7)",
               "Text": "TINOfficeCodeMailingAddressLine2",
-              "profile": "MaxLength50"
+              "profile": "Fixed50SpaceProfile"
             },
             {
               "fieldLink": "dca88cfbe4a18f67307ebf6a5ff3da1fa91d4b9771047669",
@@ -7236,6 +7236,12 @@
               "fieldDescription": "People/Entity Search->Address->Addresses->State(Field 9)",
               "Text": "TINOfficeCodeState",
               "profile": "Fixed2Lengthstate"
+            },
+            {
+              "fieldLink": "5b18733b9227b143f3f68e80eba4ab763ad007d9232f96ca77136087dbb5822d",
+              "fieldDescription": "People/Entity Search->ENTITY->Entity/People Info->Entity Country",
+              "Text": "EntityCountry",
+              "profile": "IgnoreFieldInExtract"
             },
             {
               "fieldLink": "dca88cfbe4a18f67f5e787a6aa7580a89982a379ba78fa5f",
@@ -7271,7 +7277,7 @@
               "fieldLink": "dca88cfbe4a18f679ef03bd8374536ab075afbb93d8abcec",
               "fieldDescription": "People/Entity Search->Address->Addresses->State(Field 15)",
               "Text": "ForiegnRREAddressLine4",
-              "profile": "Fixed32SpaceProfile"
+              "profile": "Fixed32SpaceProfileForState"
             },
             {
               "fieldLink": "",
@@ -7351,10 +7357,10 @@
             {
               "trailerfields": [
                 {
-                  "key": "ConstantTrailerNGCT",
+                  "key": "ConstantTrailerNGTT",
                   "source": "",
                   "fieldLink": "",
-                  "profile": "DefaultConstantTrailerNGCT"
+                  "profile": "DefaultConstantTrailerNGTT"
                 },
                 {
                   "key": "RREID",
@@ -7364,10 +7370,10 @@
                   "profile": "Fixed9LengthRRE"
                 },
                 {
-                  "key": "FileType",
+                  "key": "TinFileType",
                   "source": "",
                   "fieldLink": "",
-                  "profile": "DefaultClaimFileType"
+                  "profile": "DefaultTinFileType"
                 },
                 {
                   "fieldLink": "",
@@ -10421,10 +10427,28 @@
         "chartoappend": " ",
         "position": "append"
       },
+      "Fixed32SpaceProfileForState": {
+        "length": 32,
+        "chartoappend": " ",
+        "position": "append",
+        "displayshortcodeonly": true
+      },
       "Fixed1628SpaceProfile": {
         "length": 1628,
         "chartoappend": " ",
         "position": "append"
+      },
+      "RecordIdentifierTinConstant": {
+        "length": 4,
+        "DefaultValue": "NGTH"
+      },
+      "DefaultTinFileType": {
+        "length": 7,
+        "DefaultValue": "NGHPTIN"
+      },
+      "DefaultConstantTrailerNGTT": {
+        "length": 4,
+        "DefaultValue": "NGTT"
       }
 
     }
