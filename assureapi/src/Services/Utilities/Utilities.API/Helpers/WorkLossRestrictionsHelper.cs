@@ -5,7 +5,6 @@ namespace Utilities.API.Helpers
 {
     using System;
     using System.Collections.Generic;
-    using System.Dynamic;
     using System.Linq;
     using System.Net.Http;
     using System.Net.Http.Headers;
@@ -23,6 +22,7 @@ namespace Utilities.API.Helpers
     using Newtonsoft.Json;
     using Newtonsoft.Json.Linq;
     using Utilities.Application.Models;
+    using Utilities.Application.Models.Common;
     using Utilities.Infrastructure.Common;
     using Utilities.Infrastructure.Interfaces;
 
@@ -38,8 +38,9 @@ namespace Utilities.API.Helpers
         /// <param name="configKeys">The Configuration Keys.</param>
         /// <param name="connectionStringKeys">The Connectionsstring Keys.</param>
         /// <param name="workLossRestrictions">The workLossRestrictions.</param>
+        /// <param name="authToken">Authentication Token.</param>
         /// <returns>The workLoss List.</returns>
-        internal static WorkLossRestrictionsMapping GetWorkLossList(UserLogin objUserLogin, IConfiguration configKeys, ConnectionStrings connectionStringKeys, IWorkLossRestrictions workLossRestrictions)
+        internal static WorkLossRestrictionsMapping GetWorkLossList(UserLogin objUserLogin, IConfiguration configKeys, ConnectionStrings connectionStringKeys, IWorkLossRestrictions workLossRestrictions, string authToken)
         {
             WorkLossRestrictionsMapping objWorkLossMapping = new WorkLossRestrictionsMapping();
 
@@ -53,7 +54,7 @@ namespace Utilities.API.Helpers
                 XmlDocument xmlServiceDoc = new XmlDocument();
                 xmlServiceDoc.LoadXml(xmlDocumentOut.OuterXml);
                 List<WorkLossRestrictions> worklosslist = new List<WorkLossRestrictions>();
-
+                Dictionary<string, string> recordList = GetRocordTypeList(objUserLogin, configKeys, authToken);
                 foreach (XmlNode objListHead in xmlServiceDoc.SelectNodes("//WorkLossRestrictionList/listrow"))
                 {
                     XmlNode rowId = objListHead.SelectSingleNode("./RowId");
@@ -68,7 +69,7 @@ namespace Utilities.API.Helpers
                         LineofBusinessId = Conversion.ConvertStrToInteger(lineOfBusiness.Attributes["codeid"].Value),
                         TransactionType = transactionType.InnerText,
                         TransactionTypeId = Conversion.ConvertStrToInteger(transactionType.Attributes["codeid"].Value),
-                        RecordType = recordType.InnerText,
+                        RecordType = recordList.TryGetValue(recordType.InnerText, out string value) ? value : string.Empty,
                     };
                     worklosslist.Add(listItem);
                 }
@@ -136,17 +137,15 @@ namespace Utilities.API.Helpers
         }
 
         /// <summary>
-        /// Load dropdown List.
+        /// Gets record type list.
         /// </summary>
-        /// <param name="workLossObject">The SearchWizard Object.</param>
-        /// <param name="objUserLogin">The Userlogin Object.</param>
-        /// <param name="configKeys">he Configuration Keys.</param>
-        /// <param name="authToken">The Authentication Token.</param>
-        /// <param name="localCache">Localcache.</param>
-        internal static void LoadDropDownLists(WorkLossList workLossObject, UserLogin objUserLogin, IConfiguration configKeys, string authToken, LocalCache localCache)
+        /// <param name="objUserLogin">UserLogin.</param>
+        /// <param name="configKeys">IConfiguration.</param>
+        /// <param name="authToken">Authentication Token.</param>
+        /// <returns>Record list.</returns>
+        internal static Dictionary<string, string> GetRocordTypeList(UserLogin objUserLogin, IConfiguration configKeys, string authToken)
         {
-            List<IDictionary<string, object>> lstItem = new List<IDictionary<string, object>>();
-            dynamic objItem;
+            Dictionary<string, string> lstItem = new Dictionary<string, string>();
             JObject jobject = null;
             using (var httpClient = new HttpClient())
             {
@@ -160,36 +159,48 @@ namespace Utilities.API.Helpers
                 }
 
                 var response = httpClient.GetAsync("pages/295/resources?format=all");
-                GetResponseObject(workLossObject, objUserLogin, ref jobject, response);
+                GetResponseObject(objUserLogin, ref jobject, response);
             }
 
             var resourceData = jobject["_embedded"].ToObject<Dictionary<string, object>>().Select(x => x.Value).Where(x => x != null);
             var filteredResoureItem = ((JToken)resourceData.First()).ToObject<IDictionary<string, object>>().Where(x => x.Key.Contains("recordtype")).ToDictionary(x => x.Key, x => x.Value);
             foreach (var item in filteredResoureItem)
             {
-                objItem = new ExpandoObject() as IDictionary<string, object>;
                 switch (item.Key)
                 {
-                    case "recordtype_option1":
-                    case "recordtype_option2":
-                        objItem.value = ((JContainer)((JObject)item.Value).First).First.ToString();
-                        objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
-                        lstItem.Add(objItem);
-                        break;
-                    default:
-                        break;
+                case "recordtype_option1":
+                    lstItem.Add("Work Loss", ((JContainer)((JObject)item.Value).First).First.ToString());
+                    break;
+                case "recordtype_option2":
+                    lstItem.Add("Restrictions", ((JContainer)((JObject)item.Value).First).First.ToString());
+                    break;
+                default:
+                    break;
                 }
             }
 
-            workLossObject.RecordTypeList = lstItem;
             filteredResoureItem.Clear();
+            return lstItem;
+        }
 
-            lstItem = new List<IDictionary<string, object>>
+        /// <summary>
+        /// Load dropdown List.
+        /// </summary>
+        /// <param name="workLossObject">The SearchWizard Object.</param>
+        /// <param name="objUserLogin">The Userlogin Object.</param>
+        /// <param name="configKeys">he Configuration Keys.</param>
+        /// <param name="authToken">The Authentication Token.</param>
+        /// <param name="localCache">Localcache.</param>
+        internal static void LoadDropDownLists(WorkLossList workLossObject, UserLogin objUserLogin, IConfiguration configKeys, string authToken, LocalCache localCache)
+        {
+            workLossObject.RecordTypeList = GetRocordTypeList(objUserLogin, configKeys, authToken).Select(p => new ComboItems { Label = p.Value, Value = p.Key }).ToList();
+
+            Dictionary<string, string> lstItem = new Dictionary<string, string>
             {
-                GetDropdownItem(243, localCache),
-                GetDropdownItem(844, localCache),
+                { "243", GetDropdownItemLabel(243, localCache) },
+                { "844", GetDropdownItemLabel(844, localCache) },
             };
-            workLossObject.LineofBusinessList = lstItem;
+            workLossObject.LineofBusinessList = lstItem.Select(p => new ComboItems { Label = p.Value, Value = p.Key }).ToList();
         }
 
         /// <summary>
@@ -272,11 +283,10 @@ namespace Utilities.API.Helpers
         /// <summary>
         /// Get Response Object.
         /// </summary>
-        /// <param name="workLossObject">The WorkLoss Object.</param>
         /// <param name="objUserLogin">The Userlogin Object.</param>
         /// <param name="jobject">The Json Object.</param>
         /// <param name="response">The respons of object.</param>
-        private static void GetResponseObject(WorkLossList workLossObject, UserLogin objUserLogin, ref JObject jobject, System.Threading.Tasks.Task<HttpResponseMessage> response)
+        private static void GetResponseObject(UserLogin objUserLogin, ref JObject jobject, System.Threading.Tasks.Task<HttpResponseMessage> response)
         {
             if (response.Result.IsSuccessStatusCode)
             {
@@ -289,26 +299,23 @@ namespace Utilities.API.Helpers
                     Message = string.IsNullOrEmpty(response.Result.Content.ReadAsStringAsync().Result) ? Globalization.GetString("ResourceAPI.Get", objUserLogin.ClientId, objUserLogin.objUser.NlsCode.ToString()) + " - " + response.Result.ReasonPhrase : response.Result.Content.ReadAsStringAsync().Result,
                     Type = MessageType.ERROR,
                 };
-                workLossObject.Errors.Add(objApiMessage);
+                throw new RMAppException(objApiMessage.Message);
             }
         }
 
         /// <summary>
-        /// Gets Dropdown Item.
+        /// Gets Dropdown Item Label.
         /// </summary>
         /// <param name="codeId">Dropdown item.</param>
         /// <param name="localCache">Localcache.</param>
-        /// <returns>Dropdown Item.</returns>
-        private static IDictionary<string, object> GetDropdownItem(int codeId, LocalCache localCache)
+        /// <returns>Dropdown Item Label.</returns>
+        private static string GetDropdownItemLabel(int codeId, LocalCache localCache)
         {
             string shortCode = string.Empty;
             string description = string.Empty;
             localCache.GetCodeInfo(codeId, ref shortCode, ref description);
             string label = shortCode + " " + description;
-            dynamic objItem = new ExpandoObject() as IDictionary<string, object>;
-            objItem.value = codeId;
-            objItem.label = label;
-            return objItem;
+            return label;
         }
     }
 }

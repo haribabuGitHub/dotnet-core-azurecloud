@@ -5,6 +5,8 @@
 namespace Utilities.Application.Models
 {
 	 using System.Collections.Generic;
+    using Utilities.Application.Models.Common;
+
     /// <summary>
     /// The WorkLossList Class.
     /// </summary>
@@ -17,7 +19,7 @@ namespace Utilities.Application.Models
         /// <value>
         /// The LineofBusiness List.
         /// </value>
-        public List<IDictionary<string, object>> LineofBusinessList { get; set; }
+        public List<ComboItems> LineofBusinessList { get; set; }
 
         /// <summary>
         /// Gets or sets the RecordType List.
@@ -25,6 +27,6 @@ namespace Utilities.Application.Models
         /// <value>
         /// The RecordType List.
         /// </value>
-        public List<IDictionary<string, object>> RecordTypeList { get; set; }
+        public List<ComboItems> RecordTypeList { get; set; }
     }
 }

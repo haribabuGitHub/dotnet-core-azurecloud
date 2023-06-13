@@ -52,7 +52,7 @@ namespace Utilities.API.Controllers
         [ModuleAuthorize(permissionType: "view")]
         public IActionResult GetWorkLoss()
         {
-            WorkLossRestrictionsMapping worklistmapping = WorkLossRestrictionsHelper.GetWorkLossList(this.UserLogin, this.Configuration, this.ConnectionStrings, this.workLoss);
+            WorkLossRestrictionsMapping worklistmapping = WorkLossRestrictionsHelper.GetWorkLossList(this.UserLogin, this.Configuration, this.ConnectionStrings, this.workLoss, this.AuthenticationToken);
             worklistmapping.Options = this.CreateAccessLinks("worklossrestrictions");
             return this.Ok(worklistmapping);
         }
