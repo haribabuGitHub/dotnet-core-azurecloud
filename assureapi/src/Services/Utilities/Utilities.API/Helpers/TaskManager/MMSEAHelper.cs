@@ -17,7 +17,6 @@ namespace Utilities.API.Helpers.TaskManager
     using Newtonsoft.Json;
     using Utilities.Application.Interfaces;
     using Utilities.Application.Models.TaskManager;
-    using Claims.ExtractTool;
     using Claims.ExtractTool.Models;
     using FilterCriteria = Claims.ExtractTool.Models.FilterCriteria;
 

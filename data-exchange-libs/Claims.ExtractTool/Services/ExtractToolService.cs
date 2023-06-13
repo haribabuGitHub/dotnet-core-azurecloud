@@ -134,7 +134,6 @@ namespace Claims.ExtractTool.Services
                             #endregion
 
                             finalResults = SetParentChildList(_mapping, extractRecords, finalResults, dChildSearchResultList, dSerachAPIResults);
-
                         });
                         
                         TransformExtract(finalResults, _mapping, ExportFormatters, dChildSearchResultList);
