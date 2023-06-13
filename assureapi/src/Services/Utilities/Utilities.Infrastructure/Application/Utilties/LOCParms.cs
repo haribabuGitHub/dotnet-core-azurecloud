@@ -4,16 +4,16 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
     using System.Collections;
     using System.Collections.Generic;
     using System.Data;
+    using System.Linq;
     using System.Text;
-    using System.Text.RegularExpressions;
     using System.Xml;
+    using System.Xml.Linq;
     using Claims.Cache;
     using Claims.Common;
     using Claims.Db;
     using Claims.ExceptionTypes;
     using Claims.Models;
     using Claims.Security;
-    using Claims.Security.Encryption;
     using Claims.Settings;
     using Microsoft.Extensions.Configuration;
     using Conversion = Claims.Common.Conversion;
@@ -112,7 +112,8 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// </summary>
         private string m_sDSN;
         private readonly string m_sUserName = string.Empty;
-        
+        private readonly UserLogin userLogin;
+
         private readonly int m_iClientId = 0;
 
         /// <summary>
@@ -157,12 +158,14 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         }
 
         // Changes made for Audit table
-        public LocParms(string p_sConnectString, string p_sUserName, int p_iClientId, IConfiguration configJson, ConnectionStrings ConnectionStringKeys)
+        public LocParms(string p_sConnectString, string p_sUserName, int p_iClientId, IConfiguration configJson, ConnectionStrings ConnectionStringKey, UserLogin userLogin)
         {
             m_sDSN = p_sConnectString;
             m_sUserName = p_sUserName;
             m_iClientId = p_iClientId;
-            connectionStrings = ConnectionStringKeys;
+            connectionStrings = ConnectionStringKey;
+            localConfig = configJson;
+            this.userLogin = userLogin;
         }
         #endregion
 
@@ -375,9 +378,9 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     string DupNoOfDays = objNode.InnerText;
                     if (DupNoOfDays.Trim() == "")
                         DupNoOfDays = "0";
-                    
-                   sSQL = "UPDATE SYS_PARMS_LOB SET DUP_NUM_DAYS=" + DupNoOfDays
-                            + ",DUP_PAY_CRITERIA=" + sDupPayCriteria + " WHERE LINE_OF_BUS_CODE= " + sLobCode;
+
+                    sSQL = "UPDATE SYS_PARMS_LOB SET DUP_NUM_DAYS=" + DupNoOfDays
+                             + ",DUP_PAY_CRITERIA=" + sDupPayCriteria + " WHERE LINE_OF_BUS_CODE= " + sLobCode;
                     alSql.Add(sSQL);
                 }
 
@@ -1593,7 +1596,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
                 if (bPreviousAllocateFundsAuto != bCurrentAllocateFundsAuto)
                 {
-                    ScheduleTMForResBal(sDataSrcName, sLobCode);
+                    ScheduleTMForResBal(sLobCode);
                 }
                 return p_objXmlDocument;
             }
@@ -1610,19 +1613,19 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
             objNode = p_objXmlDocument.SelectSingleNode(".//IsPolicyFilter");
             SetFieldValues(objNode);
-            
+
             objNode = p_objXmlDocument.SelectSingleNode(".//DisablePaymentDateValidation");
             SetFieldValues(objNode);
 
             objNode = p_objXmlDocument.SelectSingleNode(".//ShowRecoveryReserveRowWhenDeductibleIsOn");
             SetFieldValues(objNode);
-            
+
             objNode = p_objXmlDocument.SelectSingleNode(".//PreventPrintZeroCheck");
             SetFieldValues(objNode);
-            
+
             objNode = p_objXmlDocument.SelectSingleNode(".//AllowToApplyDedPayments");
             SetFieldValues(objNode);
-           
+
         }
 
         private void SetFieldValues(XmlNode objNode)
@@ -1832,7 +1835,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 objNode = p_objXmlDocument.SelectSingleNode(".//DupNoOfDays");
                 if (objNode != null && objNode.InnerText != null)
                 {
-                   string DupNoOfDays = objNode.InnerText;
+                    string DupNoOfDays = objNode.InnerText;
                     if (DupNoOfDays.Trim() == "")
                         DupNoOfDays = "0";
 
@@ -1876,15 +1879,13 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             }
         }
 
-        private void ScheduleTMForResBal(string datasourcename, string sLobCode)
+        private void ScheduleTMForResBal(string sLobCode)
         {
-            int iTimer = 2;
-
             try
             {
-                UserLogin objUserLogin = new UserLogin(m_sUserName, datasourcename, m_iClientId, localConfig, connectionStrings);
-                TaskManager objTaskManager = new TaskManager(objUserLogin, m_iClientId, localConfig, connectionStrings);
+                TaskManager objTaskManager = new TaskManager(userLogin, m_iClientId, localConfig, connectionStrings);
                 ScheduleDetails objSchedule;
+                Dictionary<string, string> xmlParams = new Dictionary<string, string>();
                 int iTypeId = 0;
                 objSchedule = new ScheduleDetails
                 {
@@ -1905,73 +1906,53 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                         throw new RMAppException(Globalization.GetString("TaskNotFound.Error", m_iClientId));
                     }
                 }
-                objSchedule.TaskTypeId = iTypeId;
-                objSchedule.IntervalTypeId = 0;
-                objSchedule.Interval = 0;
-                objSchedule.TrigDirectory = "";
-                objSchedule.FinalRunDTTM = "";
-                objSchedule.TaskName = "Reserve Balance";
-                objSchedule.Mon = 0;
-                objSchedule.Tue = 0;
-                objSchedule.Wed = 0;
-                objSchedule.Thu = 0;
-                objSchedule.Fri = 0;
-                objSchedule.Sat = 0;
-                objSchedule.Sun = 0;
-                objSchedule.Jan = 0;
-                objSchedule.Feb = 0;
-                objSchedule.Mar = 0;
-                objSchedule.Apr = 0;
-                objSchedule.May = 0;
-                objSchedule.Jun = 0;
-                objSchedule.Jul = 0;
-                objSchedule.Aug = 0;
-                objSchedule.Sep = 0;
-                objSchedule.Oct = 0;
-                objSchedule.Nov = 0;
-                objSchedule.Dec = 0;
-                objSchedule.Config = "<Task Name=\"Reserve Balance\" cmdline=\"yes\"><Path>Resbal.exe</Path><Args><arg>"
-                          + "-ds " + objUserLogin.objRiskmasterDatabase.DataSourceName
-                            + "</arg><arg>"
-                            + "-ru " + objUserLogin.LoginName
-                            + "</arg><arg type=\"password\">"
-                            + RMCryptography.EncryptString(string.Format("-rp {0}", "NOPWD4TM")).ToString()
-                            + "</arg><arg type=\"Resbal\">-j jobid"
-                             + "</arg><arg type=\"ResbalOption\">"
-                            + "-op 1"
-                           + "</arg>" +
-                           "<arg type =\"Resballob\">" + "-lob " + sLobCode + "</arg>"
-                          + "<arg type=\"CorrectReserveHistory\">"
-                            + "-rh False"
-                            + "</arg><arg type=\"clientid\">"
-                            + "-ci " + m_iClientId
-
-                            + "</arg></Args><EmailNotificationArgs><arg type = \"EmailSend\">-ES 0</arg> <arg type = \"EmailTaskStatus\">-ETT 1</arg><arg type = \"EmailToAddr\">-EToAdd</arg> <arg type = \"JobFilesSend\">-JFS 0</arg></EmailNotificationArgs></Task>";
-
-
-
-
+                StringBuilder stringBuilder = new StringBuilder("<Details><ScheduleTypeId/><ScheduleTypeText/>");
+                stringBuilder.AppendFormat("<LangCode>{0}</LangCode>", LanguageCode);
+                stringBuilder.Append("<CronExpression>-1</CronExpression>");
+                stringBuilder.Append("<CronType>-1</CronType>");
+                stringBuilder.Append("<TaskTypeText>Reserve Balance</TaskTypeText>");
+                stringBuilder.Append("<TaskNameLabel/><SubTaskNameLabel/>");
+                stringBuilder.Append("<ScheduleId>0</ScheduleId>");
+                stringBuilder.Append("<chkAdd_EmailNotification>False</chkAdd_EmailNotification>");
+                stringBuilder.Append("<rbStatus_TMEmailNotification>0</rbStatus_TMEmailNotification>");
+                stringBuilder.Append("<LoginUserNameToEmail/>");
+                stringBuilder.Append("<chkRemove_JobFiles>False</chkRemove_JobFiles>");
+                stringBuilder.AppendFormat("<TaskType>{0}</TaskType>", iTypeId);
+                stringBuilder.Append("<TaskName>Reserve Balance</TaskName>");
+                stringBuilder.Append("<SubTaskValue/><SubTaskId>0</SubTaskId>");
+                stringBuilder.Append("<OptionsetId>0</OptionsetId>");
+                stringBuilder.Append("<SystemModuleName>Resbal</SystemModuleName>");
+                stringBuilder.Append("<IsDataIntegratorTask>0</IsDataIntegratorTask>");
+                stringBuilder.Append("<StartDate/><EndDate/>");
+                stringBuilder.Append("<chkAdd_DiaryNotification>False</chkAdd_DiaryNotification>");
+                stringBuilder.Append("<chkAdd_SendDiaryNotification>False</chkAdd_SendDiaryNotification>");
+                stringBuilder.Append("<txtDiaryEmailToAddr/>");
+                stringBuilder.Append("<rbStatus_TMDiaryNotification>1</rbStatus_TMDiaryNotification>");
+                stringBuilder.Append("<ResbalOption>1</ResbalOption>");
+                stringBuilder.Append("<ResbalClaimNumber/>");
+                stringBuilder.AppendFormat("<Resballob>{0}</Resballob>", sLobCode);
+                stringBuilder.Append("<CorrectReserveHistory>False</CorrectReserveHistory>");
+                stringBuilder.AppendFormat("<FromDate>{0}</FromDate>", Conversion.ToDbDate(DateTime.Now));
+                stringBuilder.AppendFormat("<ToDate>{0}</ToDate><saved/></Details>", Conversion.ToDbDate(DateTime.Now));
+                XmlDocument inXmlDocument = new XmlDocument();
+                XmlDocument readXmlDocument;
+                inXmlDocument.LoadXml(stringBuilder.ToString());
+                objSchedule.Config = stringBuilder.ToString();
                 #region Duplicacy check
 
                 int iAlreadyScheduledCount = 0;
-                Regex regex = new Regex(@"^(?<start>.*){(?<driver>Oracle.*)}(?<end>.*)$", RegexOptions.IgnoreCase);
-                if (regex.Match(sTMConnectionString).Success)
-                {
-                    //for Oracle db
-                    sSql = "SELECT COUNT(*) FROM TM_SCHEDULE WHERE TO_CHAR(LOWER(CONFIG)) = TO_CHAR(LOWER('" + objSchedule.Config + "'))";
-                }
-                else
-                {
-                    //for sql serevr db
-                    sSql = "SELECT COUNT(*) FROM TM_SCHEDULE WHERE LOWER(CONFIG) = LOWER('" + objSchedule.Config + "')";
-                }
+                sSql = string.Format("SELECT CONFIG FROM TM_SCHEDULE WHERE IS_UX_JOB = 1 AND START_DATE IS NULL AND END_DATE IS NULL AND  TASK_TYPE_ID ={0}", iTypeId);
                 using (DbReader objRdr = DbFactory.ExecuteReader(sTMConnectionString, sSql))
                 {
-                    if (objRdr.Read())
+                    while (objRdr.Read())
                     {
-                        Int32.TryParse(objRdr[0].ToString(), out iAlreadyScheduledCount);
+                        readXmlDocument = new XmlDocument();
+                        readXmlDocument.LoadXml(objRdr[0].ToString());
+                        var xDocument = XDocument.Parse(objRdr[0].ToString());
+                        CheckXmlDocumentIsMatching(xDocument, ref iAlreadyScheduledCount, userLogin);
                     }
                 }
+
                 if (iAlreadyScheduledCount > 0)
                 {
                     // the task is already scheduled. Exiting in which case.
@@ -1979,15 +1960,37 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 }
 
                 #endregion
-                objSchedule.TimeToRun = Conversion.GetTime(DateTime.Now.TimeOfDay.Add(new TimeSpan(0, iTimer, 0)).ToString());
-                objSchedule.NextRunDTTM = Conversion.ToDbDateTime(DateTime.Now);
-                objSchedule.DayOfMonth = 0;
-                objTaskManager.SaveSettings(objSchedule);
-                iTimer++;
+
+                objTaskManager.SaveSettings(inXmlDocument);
             }
             catch (Exception p_objEx)
             {
                 throw new RMAppException(Globalization.GetString("TaskScheduleException.Error", m_iClientId), p_objEx);
+            }
+        }
+
+        private void CheckXmlDocumentIsMatching(XDocument outXDocument, ref int iAlreadyScheduledCount, UserLogin userLogin)
+        {
+            Dictionary<string, string> argsDictionary = outXDocument.Descendants("Args").Elements("arg")
+              .Select(sp => new
+              {
+                  key = sp.Attribute("key").Value,
+                  value = sp.Value
+              }).ToDictionary(sp => sp.key, sp => sp.value);
+
+            if (argsDictionary.ContainsKey("datasource") 
+                && argsDictionary.ContainsKey("loginname")
+                && argsDictionary.ContainsKey("resbaloption")
+                && argsDictionary.ContainsKey("correctreservehistory")
+                && argsDictionary.ContainsKey("clientid")
+                && argsDictionary["datasource"] == userLogin.objRiskmasterDatabase.DataSourceName
+                && argsDictionary["loginname"] == userLogin.LoginName
+                && Conversion.ConvertObjToInt(argsDictionary["resbaloption"], userLogin.ClientId) == 1
+                && argsDictionary["correctreservehistory"].Equals("false", StringComparison.InvariantCultureIgnoreCase)
+                && Conversion.ConvertObjToInt(argsDictionary["clientid"], userLogin.ClientId) == userLogin.ClientId)
+            {
+                iAlreadyScheduledCount = 1;
+                return;
             }
         }
 
@@ -2122,7 +2125,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             string[] arrIds;
             if (objNode != null && objNode.InnerText != null && !objNode.InnerText.Trim().Equals(""))
             {
-                arrIds = objNode.InnerText.Trim().Split(new char[] { ' ' });
+                arrIds = objNode.InnerText.Trim().Split(' ');
                 foreach (string sTemp in arrIds)
                 {
                     if (!string.IsNullOrWhiteSpace(sTemp))
@@ -2141,7 +2144,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
             if (objNode.InnerText != null && !objNode.InnerText.Trim().Equals(""))
             {
-                arrIds = objNode.InnerText.Trim().Split(new char[] { ' ' });
+                arrIds = objNode.InnerText.Trim().Split(' ');
                 foreach (string sTemp in arrIds)
                 {
                     if (!sTemp.Trim().Equals(""))
@@ -2247,7 +2250,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     p_alSql.Add(sSQL);
                     if (!string.IsNullOrEmpty(objNode.InnerText) && !objNode.InnerText.Trim().Equals(string.Empty))
                     {
-                        arrRSW = objNode.InnerText.Trim().Split(new char[] { ' ' });
+                        arrRSW = objNode.InnerText.Trim().Split(' ');
                         foreach (string sClaimType in arrRSW)
                         {
                             if (!sClaimType.Trim().Equals(string.Empty))
@@ -2279,7 +2282,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 p_alSql.Add(sSQL);
                 if (objNode.InnerText != null && !objNode.InnerText.Trim().Equals(""))
                 {
-                    arrRSW = objNode.InnerText.Trim().Split(new char[] { ' ' });
+                    arrRSW = objNode.InnerText.Trim().Split(' ');
 
                     foreach (string sClaimStatus in arrRSW)
                     {
@@ -2353,11 +2356,11 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         }
 
         /// <summary>
-		/// Gets the Reserve type
-		/// </summary>
-		/// <param name="p_sLobCode">LOB code</param>
-		/// <returns>Xml containing the Reserve types</returns>
-		public void GetMedicalReserveType(string p_sLobCode, ref string strCodeId)
+        /// Gets the Reserve type
+        /// </summary>
+        /// <param name="p_sLobCode">LOB code</param>
+        /// <returns>Xml containing the Reserve types</returns>
+        public void GetMedicalReserveType(string p_sLobCode, ref string strCodeId)
         {
             StringBuilder sbSQL;
             try
@@ -2426,7 +2429,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 objNode = p_objDOC.SelectSingleNode("//" + p_sTagName);
                 if (objNode != null && objNode.InnerText != null && !objNode.InnerText.Trim().Equals(""))
                 {
-                    arrIds = objNode.InnerText.Trim().Split(new char[] { ' ' });
+                    arrIds = objNode.InnerText.Trim().Split(' ');
                     foreach (string sTemp in arrIds)
                     {
                         if (!sTemp.Trim().Equals(""))
@@ -2460,7 +2463,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 objNode = p_objDOC.SelectSingleNode("//" + p_sTagName);
                 if (objNode != null && objNode.InnerText != null && !objNode.InnerText.Trim().Equals(""))
                 {
-                    arrIds = objNode.InnerText.Trim().Split(new char[] { ' ' });
+                    arrIds = objNode.InnerText.Trim().Split(' ');
                     foreach (string sTemp in arrIds)
                     {
                         if (!sTemp.Trim().Equals(""))

@@ -62,10 +62,10 @@ namespace Utilities.Infrastructure
         /// <returns>Success -True or Failure -false in execution of the function</returns>
         public bool Save(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
         {
-			LocParms objParms=null;	
+			LocParms objParms;	
             try
             {
-                objParms = new LocParms(connectionString, userLogin.LoginName, base.ClientId, configKeys, connectionStringKeys);
+                objParms = new LocParms(connectionString, userLogin.LoginName, base.ClientId, configKeys, connectionStringKeys, userLogin);
                 bool bValidate = false;
 
                 bValidate = Validate(p_objXmlIn, ref p_objErrOut);
@@ -177,7 +177,7 @@ namespace Utilities.Infrastructure
 			LocParms objParms=null;	
             try
             {
-                objParms = new LocParms(connectionString,userLogin.LoginName, base.ClientId, configKeys, connectionStringKeys);
+                objParms = new LocParms(connectionString, userLogin.LoginName, base.ClientId, configKeys, connectionStringKeys, userLogin);
                 objParms.UpdateSysClaimTypeReserve(p_objXmlIn);
                 return true;
             }
@@ -207,7 +207,7 @@ namespace Utilities.Infrastructure
 			LocParms objParms=null;	
             try
             {
-                objParms = new LocParms(connectionString, userLogin.LoginName, base.ClientId, configKeys, connectionStringKeys);
+                objParms = new LocParms(connectionString, userLogin.LoginName, base.ClientId, configKeys, connectionStringKeys, userLogin);
                 p_objXmlOut = objParms.SaveDupNoOfDays(p_objXmlIn);
                 return true;
             }
@@ -235,7 +235,7 @@ namespace Utilities.Infrastructure
             LocParms objParms = null;
             try
             {
-                objParms = new LocParms(connectionString, userLogin.LoginName, base.ClientId, configKeys, connectionStringKeys);
+                objParms = new LocParms(connectionString, userLogin.LoginName, base.ClientId, configKeys, connectionStringKeys, userLogin);
                 bool bReturnStatus = objParms.SaveDupPolNoOfDays(p_objXmlIn);
                 return true;
             }
@@ -288,7 +288,7 @@ namespace Utilities.Infrastructure
 
             try
             {
-                objDedReserveMapping = new LocParms(connectionString, userLogin.LoginName, base.ClientId, configKeys, connectionStringKeys);
+                objDedReserveMapping = new LocParms(connectionString, userLogin.LoginName, base.ClientId, configKeys, connectionStringKeys, userLogin);
                 objDedReserveMapping.SaveDedReserveMapping(p_objXmlIn);
                 return true;
             }
@@ -310,7 +310,7 @@ namespace Utilities.Infrastructure
             LocParms objDedReserveMapping = null;		
             try
             {
-                objDedReserveMapping = new LocParms(connectionString, userLogin.LoginName, base.ClientId, configKeys, connectionStringKeys);
+                objDedReserveMapping = new LocParms(connectionString, userLogin.LoginName, base.ClientId, configKeys, connectionStringKeys, userLogin);
                 p_objXmlOut = objDedReserveMapping.DeleteDedReserveMapping(p_objXmlIn);
                 return true;
             }
