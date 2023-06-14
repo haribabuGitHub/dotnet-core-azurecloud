@@ -61,22 +61,6 @@ namespace Utilities.API.Controllers
         }
 
         /// <summary>
-        /// GetReportsInQueuePermission.
-        /// </summary>
-        /// <returns>Gets the OSHA Report queue permissions.</returns>
-        [Route("permission", Name = "oshareportqueue_permission")]
-        [HttpGet]
-        public IActionResult GetReportsInQueuePermission()
-        {
-            string format = "all";
-            OshaReportsSetups objOshaReports = new OshaReportsSetups();
-            int recordCount = 0;
-            objOshaReports.Links = CommonFunctions.GetNavigationLinks(CommonFunctions.GetQueryStrings(this.Request), 0, recordCount, this.HttpContextAccessor, recordCount, this.Configuration, format);
-            objOshaReports.Options = this.CreateAccessLinks("oshareportqueue");
-            return this.Ok(objOshaReports);
-        }
-
-        /// <summary>
         /// OshaReportQueue_delete.
         /// </summary>
         /// <param name="jobId">The  maximum rate.</param>
