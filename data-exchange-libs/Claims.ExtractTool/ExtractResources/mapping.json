@@ -6868,41 +6868,36 @@
                   "Text": "AuxClaimant4RepresentativeReservedforFutureUse",
                   "profile": "Fixed21SpaceProfile"
                 },
-                {
-                  "fieldLink": "d10d87e2add259a29bcbb774cf5b471d312fc7dcdf5be567ee55ed313c7036f4f19254317c05845d",
-                  "fieldDescription": "Claim Search->Claimant MMSEA TPOC->Claimant MMSEA->TPOC ROW ID",
-                  "Text": "AuxClaimantTpocRowId",
-                  "profile": "IgnoreFieldInExtract"
-                },
+                
                 {
                   "fieldLink": "d10d87e2add259a2ebafe95acf68264f0a8028b00d451f40fb89663e45137059490346d0ad02192c",
                   "fieldDescription": "Claim Search->Claimant MMSEA->Claimant MMSEA->MMSEA ORM Code(Field 78)",
                   "Text": "ORMIndicator",
-                  "profile": "Fixed1LengthFN"
+                  "profile": "IgnoreFieldInExtract"
                 },
                 {
                   "fieldLink": "d10d87e2add259a2ebafe95acf68264f0a8028b00d451f40f73fdb0fd10d2790e4c27075c2686dfe",
                   "fieldDescription": "Claim Search->Claimant MMSEA->Claimant MMSEA->MMSEA ORM Date(Field 79)",
                   "Text": "ORMTerminationDate",
-                  "profile": "Fixed8LengthORMDate"
+                  "profile": "IgnoreFieldInExtract"
                 },
                 {
                   "fieldLink": "",
                   "fieldDescription": "Claim Search->Claimant MMSEA->TPOC (Total Payment Obligation to the Claimant)) Start Date (Field 80)",
                   "Text": "TPOCPaymentStartDate",
-                  "profile": "Fixed8LengthORMDate"
+                  "profile": "IgnoreFieldInExtract"
                 },
                 {
                   "fieldLink": "d10d87e2add259a29bcbb774cf5b471d5dcbda30c11f124a9d30ad56ee1b204935b269824419c7f1",
                   "fieldDescription": "Claim Search->Claimant MMSEA->TPOC Amount (Field 81)",
                   "Text": "TPOCAmount",
-                  "profile": "Fixed11Length"
+                  "profile": "IgnoreFieldInExtract"
                 },
                 {
                   "fieldLink": "d10d87e2add259a29bcbb774cf5b471d5dcbda30c11f124a9d30ad56ee1b20493ac492554649286f",
                   "fieldDescription": "Claim Search->Claimant MMSEA->Funding Delayed Beyond TPOC Start Date (Field 82)",
                   "Text": "FundingDelayedBeyondTPOCStartDate",
-                  "profile": "Fixed8LengthORMDate"
+                  "profile": "IgnoreFieldInExtract"
                 },
                 {
                   "fieldLink": "d10d87e2add259a29bcbb774cf5b471d312fc7dcdf5be567ee55ed313c7036f4f19254317c05845d",
