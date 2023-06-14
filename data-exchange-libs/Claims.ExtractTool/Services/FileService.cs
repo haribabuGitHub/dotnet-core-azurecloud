@@ -122,7 +122,7 @@ namespace Claims.ExtractTool.Services
                 }
                 catch (Exception ex) {
                     _globals.ExtractToolCompletionCodes.Add((int)ExtractToolCompletionCode.Failure);
-                    _logService.AddProcessLog(Globalization.GetString("Claims.Scheduler.MMSEA.NetworkPathDetailsIncorrect", Convert.ToInt32(_globals.ClientId), _globals.LanguageCode) + ex.Message, (int)LogType.Error);
+                    _logService.AddProcessLog(Globalization.GetString("Claims.Scheduler.ExtractTool.NetworkPathDetailsIncorrect", Convert.ToInt32(_globals.ClientId), _globals.LanguageCode) + ex.Message, (int)LogType.Error);
                 }
             });
         }

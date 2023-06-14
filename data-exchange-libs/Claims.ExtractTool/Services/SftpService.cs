@@ -59,7 +59,7 @@ namespace Claims.ExtractTool.Services
             catch (Exception ex)
             {
                 Globals.ExtractToolCompletionCodes.Add((int)ExtractToolCompletionCode.Failure);                
-                LogService.AddProcessLog(Globalization.GetString("Claims.Scheduler.MMSEA.SFTPDetailsIncorrect", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode) + ex.Message, (int)LogType.Error);
+                LogService.AddProcessLog(Globalization.GetString("Claims.Scheduler.ExtractTool.SFTPDetailsIncorrect", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode) + ex.Message, (int)LogType.Error);
             }
         }
     }

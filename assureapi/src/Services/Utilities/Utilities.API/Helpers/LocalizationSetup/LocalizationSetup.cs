@@ -764,7 +764,7 @@ namespace Utilities.API.Helpers.LocalizationSetup
                     taskPrefix.Add("Claims.Scheduler.ImportTool");
                     taskPrefix.Add("Claims.Scheduler.MMSEA");
                     break;
-                case "MMSEA-EXPORT":
+                case "MMSEA-EXTRACT":
                     taskPrefix.Add("Claims.Scheduler.ExtractTool");
                     taskPrefix.Add("Claims.Scheduler.MMSEAExtract");
                     break;
