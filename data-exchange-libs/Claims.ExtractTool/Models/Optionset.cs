@@ -11,7 +11,6 @@ namespace Claims.ExtractTool.Models
         public string Identifier { get; set; }
         public string Module { get; set; }
         public string SubModule { get; set; }
-        //public List<FilterCriteria> FilterCriteria { get; set; }
         public List<OptionSetExtractRecordsDetails> optionSetExtractRecordsDetails { get; set; }
         public DiarySettings DiarySettings { get; set; }
         public bool IgnoreSearchExecution { get; set; } = false;

@@ -57,6 +57,33 @@ namespace Claims.ExtractTool.Services
                 }
             }
         }
+        private static Dictionary<string, object> GetChildResultList(Dictionary<string, AssureClaimsResponse<SearchResult>> dChildSearchResultList)
+        {
+            dynamic ChildListToReturn = new Dictionary<string, object>();
+            foreach (KeyValuePair<string, AssureClaimsResponse<SearchResult>> child in dChildSearchResultList)
+            {
+                ChildListToReturn.Add(child.Key, child.Value.Response.List);
+            }
+            return ChildListToReturn;
+        }
+        private static void UpdateMappingFeildsFromOptionSet(ExtractOptionset OptionSet, Mapping _mapping, ExtractRecord _extractRecord)
+        {
+            var ExtractOptionSet = OptionSet.optionSetExtractRecordsDetails.FirstOrDefault(x => x.ExtractIdentifier == _extractRecord.ExtractIdentifier);
+            if (ExtractOptionSet != null)
+            {
+                ExtractOptionSet.FilterCriteria.ForEach(criteria =>
+                {
+                    _mapping.DisplayFields.ForEach(mappingDisplayField =>
+                    {
+                        DisplayField opDisplayField = criteria.DisplayFields.FirstOrDefault(x => x.FieldLink == mappingDisplayField.FieldLink);
+                        if (opDisplayField != null && !opDisplayField.Visible)
+                        {
+                            mappingDisplayField.Profile = Globals.IgnoreFieldInExtract;
+                        }
+                    });
+                });
+            }
+        }
         private void CallSearchAPI()
         {
             Dictionary<string, IFormatterService> ExportFormatters;
@@ -141,7 +168,6 @@ namespace Claims.ExtractTool.Services
                 });
             
         }
-
         private AssureClaimsResponse<SearchResult> SetParentChildList(Mapping _mapping, ExtractRecord extractRecords, AssureClaimsResponse<SearchResult> finalResults, Dictionary<string, AssureClaimsResponse<SearchResult>> dChildSearchResultList, Dictionary<string, AssureClaimsResponse<SearchResult>> dSerachAPIResults)
         {
             if (string.IsNullOrEmpty(_mapping.ApiLink))
@@ -213,7 +239,6 @@ namespace Claims.ExtractTool.Services
 
             return finalResults;
         }
-
         private void GetFinalResultList(ExtractOptionset OptionSet,string url, SearchMain search, AssureClaimsResponse<SearchResult> finalResults)
         {
             if (!OptionSet.IgnoreSearchExecution)
@@ -276,7 +301,6 @@ namespace Claims.ExtractTool.Services
                 });
             }   
         }
-
         private List<SearchField> GetSearchFields(Mapping _mapping, ExtractRecord _extractRecord)
         {
             // fall back for modules that does not have this node
@@ -298,25 +322,7 @@ namespace Claims.ExtractTool.Services
                 searchFields = _extractRecord.SearchFields;
             }
             return searchFields;
-        }
-        private void UpdateMappingFeildsFromOptionSet(ExtractOptionset OptionSet, Mapping _mapping, ExtractRecord _extractRecord)
-        {
-            var ExtractOptionSet = OptionSet.optionSetExtractRecordsDetails.FirstOrDefault(x => x.ExtractIdentifier == _extractRecord.ExtractIdentifier);
-            if (ExtractOptionSet != null)
-            {
-                ExtractOptionSet.FilterCriteria.ForEach(criteria =>
-                {
-                    _mapping.DisplayFields.ForEach(mappingDisplayField =>
-                    {
-                        DisplayField opDisplayField = criteria.DisplayFields.FirstOrDefault(x => x.FieldLink == mappingDisplayField.FieldLink);
-                        if (opDisplayField != null && !opDisplayField.Visible)
-                        {
-                            mappingDisplayField.Profile = Globals.IgnoreFieldInExtract;
-                        }
-                    });
-                });
-            }
-        }
+        }        
         private void MappingForDisplayFields(FilterCriteria criteria, SearchMain search, Mapping _mapping, ExtractRecord _extractRecord)
         {
             _extractRecord.DisplayFields.ForEach(mappingDisplayField =>
@@ -345,7 +351,6 @@ namespace Claims.ExtractTool.Services
                 });
             }
         }
-
         private DisplayField GetOptionSetDisplayField(FilterCriteria criteria, DisplayField mappingDisplayField)
         {
             DisplayField opDisplayField = null;
@@ -360,7 +365,6 @@ namespace Claims.ExtractTool.Services
             }
             
         }
-
         private void SetProfileForDisplayFielld(DisplayField opDisplayField, DisplayField mappingDisplayField)
         {
             if (opDisplayField != null && !opDisplayField.Visible)
@@ -368,7 +372,6 @@ namespace Claims.ExtractTool.Services
                 mappingDisplayField.Profile = Globals.IgnoreFieldInExtract;
             }
         }
-
         private bool ShouldSendToSearchAPI(DisplayField opDisplayField, DisplayField mappingDisplayField)
         {
             bool SendToSearchApi = mappingDisplayField.SendToSearchApi;
@@ -378,7 +381,6 @@ namespace Claims.ExtractTool.Services
             }
             return SendToSearchApi;
         }
-
         private void TransformExtract(AssureClaimsResponse<SearchResult> result, Mapping _mapping, Dictionary<string, IFormatterService> ExportFormmaters, Dictionary<string, AssureClaimsResponse<SearchResult>> dChildSearchResultList)
         {            
             _logService.AddProcessLog(Globalization.GetString("Claims.Scheduler.ExtractTool.ExtractResponse", Convert.ToInt32(_Globals.ClientId), _Globals.LanguageCode), (int)LogType.Information);
@@ -414,7 +416,6 @@ namespace Claims.ExtractTool.Services
                 WriteBlankFilesWhenNoData(_mapping, ExportFormmaters);
             }          
         }
-
         private void UpdatePreResponseErrors(RuleEngine preResponse)
         {
             if (preResponse != null && preResponse.Errors != null && preResponse.Errors.Count > 0)
@@ -426,12 +427,10 @@ namespace Claims.ExtractTool.Services
                 AddScriptValidationLogs(preResponse.Errors);
             }
         }
-
         private void WriteBlankFilesWhenNoData(Mapping _mapping, Dictionary<string, IFormatterService> ExportFormmaters)
         {
             WriteDocument(_mapping, ExportFormmaters);
-        }
-
+        }]
         private void AddScriptValidationLogs(Dictionary<string, List<string>> logs)
         {
             foreach (var logKey in logs.Select(logKey => logKey.Key))
@@ -485,18 +484,7 @@ namespace Claims.ExtractTool.Services
             {
                 return null;
             }
-        }
-
-        private Dictionary<string, object> GetChildResultList(Dictionary<string, AssureClaimsResponse<SearchResult>> dChildSearchResultList)
-        {
-            dynamic ChildListToReturn = new Dictionary<string, object>();
-            foreach(KeyValuePair<string, AssureClaimsResponse<SearchResult>>  child in  dChildSearchResultList )
-            {
-                ChildListToReturn.Add(child.Key, child.Value.Response.List);
-            }
-            return ChildListToReturn;
-        }
-
+        }        
         private void ProcessPostExtractEvents(JArray list, Mapping _mapping)
         {
             if (_mapping.PostExtractRuleEngine)
@@ -579,7 +567,6 @@ namespace Claims.ExtractTool.Services
                 ProcessChildRecordManipulation(ChildList, dInputObject, _mapping, ExportFormmaters);
             }
         }
-
         private void ProcessChildRecordManipulation(dynamic ChildList, Dictionary<string, object> parentObject, Mapping _mapping, Dictionary<string, IFormatterService> ExportFormmaters)
         {
             string ParentKey = _mapping.ExtractPattern.RelationKey;
@@ -656,7 +643,6 @@ namespace Claims.ExtractTool.Services
 
             }
         }
-
         private void ProcessHeaderRecord(JArray List, Mapping _mapping, Dictionary<string, IFormatterService> ExportFormmaters, bool IsGroupHeader = true)
         {            
             _mapping.ExportDetails.ForEach(x =>
@@ -700,8 +686,7 @@ namespace Claims.ExtractTool.Services
                     _fileService.UploadLogFiles(x);
                 }
             });
-        }
-       
+        }       
         private void MergeGroupStaticHeaders(JArray list, Mapping _mapping, Dictionary<string, IFormatterService> ExportFormmaters)
         {
             ProcessHeaderRecord(list, _mapping, ExportFormmaters, false);
@@ -717,10 +702,7 @@ namespace Claims.ExtractTool.Services
             {                
                 ExportFormmaters[x.ExportFormat].MergeStaticTrailorsWithGroupedData();
             });
-        }
-
-
-       
+        }       
 
     }
 }

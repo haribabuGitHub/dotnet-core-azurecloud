@@ -23,8 +23,7 @@ namespace Utilities.Application.Models.TaskManager
 
         /// <summary>
         /// Gets or sets the ExtractToolOptionSetCollection
-        /// </summary>
-        //public ExtractToolOptionSetCollection ExtractToolOptionSetCollection { get; set; }
+        /// </summary> 
 
         public ExtractOptionSetCollection ExtractToolOptionSetCollection { get; set; }
 
