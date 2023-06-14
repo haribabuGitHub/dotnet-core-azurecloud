@@ -115,7 +115,7 @@ namespace Claims.ExtractTool.Services
                     _Globals.TotalRows = 0;
                     
 
-                    _Globals.OptionSet = _Globals.OptionSetCollection.FirstOrDefault(x => x.Identifier == _mapping.Identifier);
+                    _Globals.OptionSet = _Globals.OptionSetCollection.FirstOrDefault(x => x.Identifier.ToLower() == _mapping.Identifier.ToLower());
 
                     if (_Globals.OptionSet != null)
                     {
