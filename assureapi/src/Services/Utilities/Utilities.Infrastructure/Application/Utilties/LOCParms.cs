@@ -1884,8 +1884,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             try
             {
                 TaskManager objTaskManager = new TaskManager(userLogin, m_iClientId, localConfig, connectionStrings);
-                ScheduleDetails objSchedule;
-                Dictionary<string, string> xmlParams = new Dictionary<string, string>();
+                ScheduleDetails objSchedule;                
                 int iTypeId = 0;
                 objSchedule = new ScheduleDetails
                 {
@@ -1969,7 +1968,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             }
         }
 
-        private void CheckXmlDocumentIsMatching(XDocument outXDocument, ref int iAlreadyScheduledCount, UserLogin userLogin)
+        private static void CheckXmlDocumentIsMatching(XDocument outXDocument, ref int iAlreadyScheduledCount, UserLogin userLogin)
         {
             Dictionary<string, string> argsDictionary = outXDocument.Descendants("Args").Elements("arg")
               .Select(sp => new
@@ -1977,20 +1976,23 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                   key = sp.Attribute("key").Value,
                   value = sp.Value
               }).ToDictionary(sp => sp.key, sp => sp.value);
-
-            if (argsDictionary.ContainsKey("datasource") 
-                && argsDictionary.ContainsKey("loginname")
-                && argsDictionary.ContainsKey("resbaloption")
-                && argsDictionary.ContainsKey("correctreservehistory")
-                && argsDictionary.ContainsKey("clientid")
-                && argsDictionary["datasource"] == userLogin.objRiskmasterDatabase.DataSourceName
-                && argsDictionary["loginname"] == userLogin.LoginName
-                && Conversion.ConvertObjToInt(argsDictionary["resbaloption"], userLogin.ClientId) == 1
-                && argsDictionary["correctreservehistory"].Equals("false", StringComparison.InvariantCultureIgnoreCase)
-                && Conversion.ConvertObjToInt(argsDictionary["clientid"], userLogin.ClientId) == userLogin.ClientId)
+            argsDictionary.TryGetValue("datasource", out string dataSource);
+            argsDictionary.TryGetValue("loginname", out string loginName);
+            argsDictionary.TryGetValue("resbaloption", out string resbalOption);
+            argsDictionary.TryGetValue("correctreservehistory", out string correctReserveHistory);
+            argsDictionary.TryGetValue("clientid", out string clientId);
+            if (!string.IsNullOrEmpty(dataSource)
+                && !string.IsNullOrEmpty(loginName)
+                && !string.IsNullOrEmpty(resbalOption)
+                && !string.IsNullOrEmpty(correctReserveHistory)
+                && !string.IsNullOrEmpty(clientId)
+                && dataSource == userLogin.objRiskmasterDatabase.DataSourceName
+                && loginName == userLogin.LoginName
+                && Conversion.ConvertObjToInt(resbalOption, userLogin.ClientId) == 1
+                && correctReserveHistory.Equals("false", StringComparison.InvariantCultureIgnoreCase)
+                && Conversion.ConvertObjToInt(clientId, userLogin.ClientId) == userLogin.ClientId)
             {
                 iAlreadyScheduledCount = 1;
-                return;
             }
         }
 
