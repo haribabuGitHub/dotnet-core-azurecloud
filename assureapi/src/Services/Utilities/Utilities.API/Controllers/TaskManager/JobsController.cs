@@ -199,7 +199,7 @@ namespace Utilities.API.Controllers.Taskmanager
             paging.Add("start", start);
             paging.Add("pageSize", pageSize);
             MessageTemplateHelper messageTemplateHelper = new MessageTemplateHelper(this.Configuration, this.Request, this.HttpContextAccessor, this.Url);
-            XElement xmlTemplate = messageTemplateHelper.GetMessageTemplate(default, this.UserLogin, paging, lookupSearchFilter, sortExpression, this.AuthenticationToken, jobStateId);
+            XElement xmlTemplate = messageTemplateHelper.GetMessageTemplate(default, this.UserLogin, paging, lookupSearchFilter, sortExpression, this.UserLogin.AuthToken, jobStateId);
             switch (filter.ToLower())
             {
                 case "":
