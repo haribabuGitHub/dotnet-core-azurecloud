@@ -1,5 +1,4 @@
 ﻿using Claims.ExtractTool.Models;
-using Claims.Models;
 
 namespace DataAnalytics.Application.Models
 {
