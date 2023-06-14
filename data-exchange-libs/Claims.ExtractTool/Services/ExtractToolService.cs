@@ -430,7 +430,7 @@ namespace Claims.ExtractTool.Services
         private void WriteBlankFilesWhenNoData(Mapping _mapping, Dictionary<string, IFormatterService> ExportFormmaters)
         {
             WriteDocument(_mapping, ExportFormmaters);
-        }]
+        }
         private void AddScriptValidationLogs(Dictionary<string, List<string>> logs)
         {
             foreach (var logKey in logs.Select(logKey => logKey.Key))
