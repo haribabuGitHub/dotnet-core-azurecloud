@@ -564,7 +564,10 @@ namespace Claims.ExtractTool.Services
                 // copy the formatted object/row back to orignal list so that a final updated list is available at end. note that profile formatted values are not updated back to orignal list.
                 _helper.DeepCopyJObjects(dInputObject, (JObject)e);
                 _helper.CreateDiary((Dictionary<string, object>)e.ToObject<IDictionary<string, object>>());
+                if (ChildList != null)
+                {
                 ProcessChildRecordManipulation(ChildList, dInputObject, _mapping, ExportFormmaters);
+                }
             }
         }
         private void ProcessChildRecordManipulation(dynamic ChildList, Dictionary<string, object> parentObject, Mapping _mapping, Dictionary<string, IFormatterService> ExportFormmaters)
