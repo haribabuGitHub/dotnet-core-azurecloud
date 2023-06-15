@@ -6484,7 +6484,7 @@
                   "fieldLink": "",
                   "fieldDescription": "Reserved for Future Use Aux(Field 35)",
                   "Text": "AuxClaimant2RepresentativeReservedforFutureUse",
-                  "profile": "Fixed21SpaceProfile"
+                  "profile": "Fixed20SpaceProfile"
                 },
                 {
                   "fieldLink": "d10d87e2add259a23a7959126655ae660fe17ed6f963bb4402d1846ca4ab3c06225062f70e39815541b09de0406a6e0a",
@@ -6678,7 +6678,7 @@
                   "fieldLink": "",
                   "fieldDescription": "Reserved for Future Use Aux(Field 64)",
                   "Text": "AuxClaimant3RepresentativeReservedforFutureUse",
-                  "profile": "Fixed21SpaceProfile"
+                  "profile": "Fixed20SpaceProfile"
                 },
                 {
                   "fieldLink": "d10d87e2add259a23a7959126655ae660fe17ed6f963bb4402d1846ca4ab3c06225062f70e39815541b09de0406a6e0a",
@@ -6872,7 +6872,7 @@
                   "fieldLink": "",
                   "fieldDescription": "Reserved for Future Use Aux(Field 92)",
                   "Text": "AuxClaimant4RepresentativeReservedforFutureUse",
-                  "profile": "Fixed21SpaceProfile"
+                  "profile": "Fixed20SpaceProfile"
                 },
                 
                 {
