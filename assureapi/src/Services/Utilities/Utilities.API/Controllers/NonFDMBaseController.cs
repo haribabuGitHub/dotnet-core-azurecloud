@@ -9,6 +9,7 @@ namespace Utilities.API.Controllers
     using System.IO;
     using System.Linq;
     using System.Reflection;
+    using System.Security;
     using System.Web;
     using System.Xml;
     using System.Xml.Linq;
@@ -1127,8 +1128,7 @@ namespace Utilities.API.Controllers
         private object GetElementValue(XElement oElement)
         {
             object value;
-            XElement xmlChildName = XElement.Parse(HttpUtility.HtmlDecode(oElement.FirstNode.ToString()));
-
+            XElement xmlChildName = XElement.Parse(HttpUtility.HtmlDecode(SecurityElement.Escape(oElement.FirstNode.ToString())));
             switch (xmlChildName.Name.ToString())
             {
                 case "Item":
