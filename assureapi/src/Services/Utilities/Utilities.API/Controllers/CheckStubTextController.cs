@@ -74,7 +74,7 @@ namespace Utilities.API.Controllers
         public IActionResult CreateCheckStubText([FromBody] CheckStubText checkStubText)
         {
             checkStubText.RowId = 0;
-            CheckStubText objCheckStubText = CheckStubTextHelper.SaveCheckStubText(this.checkStubTextAdaptor, checkStubText, this.UserLogin, this.Configuration, this.ConnectionStrings);
+            CheckStubText objCheckStubText = CheckStubTextHelper.SaveCheckStubText(this.checkStubTextAdaptor, checkStubText, this.UserLogin);
             return this.Ok(objCheckStubText);
         }
 
@@ -91,7 +91,7 @@ namespace Utilities.API.Controllers
         public IActionResult EditCheckStubText([FromBody] CheckStubText checkStubText, [FromRoute] int rowId)
         {
             checkStubText.RowId = rowId;
-            CheckStubText objCheckStubText = CheckStubTextHelper.SaveCheckStubText(this.checkStubTextAdaptor, checkStubText, this.UserLogin, this.Configuration, this.ConnectionStrings);
+            CheckStubText objCheckStubText = CheckStubTextHelper.SaveCheckStubText(this.checkStubTextAdaptor, checkStubText, this.UserLogin);
             return this.Ok(objCheckStubText);
         }
 
@@ -106,7 +106,7 @@ namespace Utilities.API.Controllers
 
         public IActionResult DeleteCheckStubText([FromRoute] int rowId)
         {
-            CheckStubTextHelper.DeleteCheckStubText(this.checkStubTextAdaptor, this.UserLogin, this.Configuration, this.ConnectionStrings, rowId);
+            CheckStubTextHelper.DeleteCheckStubText(this.checkStubTextAdaptor, this.UserLogin, rowId);
             return this.Ok(true);
         }
     }

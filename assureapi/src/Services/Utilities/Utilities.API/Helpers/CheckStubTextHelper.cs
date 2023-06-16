@@ -79,7 +79,7 @@ namespace Utilities.API.Helpers
             XmlDocument xmlNodeDoc = new XmlDocument();
             StringBuilder sXml = new StringBuilder("<CheckStubTextMappingList>");
             sXml = sXml.Append("<control name='RowId'>");
-            sXml = sXml.Append(selectedRowId.ToString());
+            sXml = sXml.Append(selectedRowId);
             sXml = sXml.Append("</control>");
             sXml = sXml.Append("</CheckStubTextMappingList>");
             XElement oTemplate = XElement.Parse(sXml.ToString());
@@ -112,17 +112,21 @@ namespace Utilities.API.Helpers
                 List<CheckStubText> checkStubTextList = new List<CheckStubText>();
                 foreach (Listrow item in checkStubTextMappingList.Listrow)
                 {
-                    CheckStubText checkStubText = new CheckStubText();
-                    checkStubText.RowId = item.RowId;
-                    checkStubText.StateId = item.StateId.Codeid;
-                    checkStubText.State = item.StateId.Text;
-                    checkStubText.TransTypeId = item.TransTypeCode.Codeid;
-                    checkStubText.TransType = item.TransTypeCode.Text;
-                    checkStubText.StubText = item.CheckStubText;
-                    checkStubText.ListStateId = new List<int>();
+                    CheckStubText checkStubText = new CheckStubText
+                    {
+                        RowId = item.RowId,
+                        StateId = item.StateId.Codeid,
+                        State = item.StateId.Text,
+                        TransTypeId = item.TransTypeCode.Codeid,
+                        TransType = item.TransTypeCode.Text,
+                        StubText = item.CheckStubText,
+                        ListStateId = new List<int>(),
+                    };
                     checkStubText.ListStateId.Add(checkStubText.StateId);
-                    checkStubText.ListTransTypeId = new List<int>();
-                    checkStubText.ListTransTypeId.Add(checkStubText.TransTypeId);
+                    checkStubText.ListTransTypeId = new List<int>
+                    {
+                        checkStubText.TransTypeId,
+                    };
                     Codes transtypecode = new Codes() { Id = checkStubText.TransTypeId, Desc = checkStubText.TransType };
                     Codes statecode = new Codes() { Id = checkStubText.StateId, Desc = checkStubText.State };
                     checkStubText.ListTransTypeCode.Add(transtypecode);
@@ -147,16 +151,14 @@ namespace Utilities.API.Helpers
         /// <param name="checkStubTextAdaptor">checkStubTextAdaptor.</param>
         /// <param name="checkStubText">checkStubText.</param>
         /// <param name="userLogin">userLogin.</param>
-        /// <param name="configJson">configJson.</param>
-        /// <param name="connectionStringKeys">ConnectionStringKeys.</param>
         /// <returns>CheckStubText.</returns>
-        internal static CheckStubText SaveCheckStubText(ICheckStubTextAdaptor checkStubTextAdaptor, CheckStubText checkStubText, UserLogin userLogin, IConfiguration configJson, ConnectionStrings connectionStringKeys)
+        internal static CheckStubText SaveCheckStubText(ICheckStubTextAdaptor checkStubTextAdaptor, CheckStubText checkStubText, UserLogin userLogin)
         {
             CheckStubText checkStubTextResponse = new CheckStubText();
             XmlDocument xmlDocumentOut = new XmlDocument();
             BusinessAdaptorErrors businessAdaptorErrors = new BusinessAdaptorErrors(userLogin.ClientId);
             XmlDocument xmlTemplate = SaveTemplate(checkStubText);
-            checkStubTextAdaptor.Save(xmlTemplate, ref xmlDocumentOut, ref businessAdaptorErrors, userLogin, userLogin.ClientId, configJson, connectionStringKeys);
+            checkStubTextAdaptor.Save(xmlTemplate, ref xmlDocumentOut, ref businessAdaptorErrors, userLogin);
             if (businessAdaptorErrors.Count > 0)
             {
                 throw new RMAppException(businessAdaptorErrors[0].oException.Message);
@@ -170,17 +172,15 @@ namespace Utilities.API.Helpers
         /// </summary>
         /// <param name="checkStubTextAdaptor">checkStubTextAdaptor.</param>
         /// <param name="objUserLogin">objUserLogin.</param>
-        /// <param name="configKeys">configKeys.</param>
-        /// <param name="connectionStringKeys">connectionStringKeys.</param>
         /// <param name="rowId">rowId.</param>
         /// <returns>Sucess response.</returns>
-        internal static bool DeleteCheckStubText(ICheckStubTextAdaptor checkStubTextAdaptor, UserLogin objUserLogin, IConfiguration configKeys, ConnectionStrings connectionStringKeys, int rowId)
+        internal static bool DeleteCheckStubText(ICheckStubTextAdaptor checkStubTextAdaptor, UserLogin objUserLogin, int rowId)
         {
             bool success;
             BusinessAdaptorErrors businessAdaptorErrors = new BusinessAdaptorErrors(objUserLogin.ClientId);
             XmlDocument xmlDocumentOut = new XmlDocument();
             XmlDocument xmlTemplate = GetMessageTemplateforDelete(rowId);
-            success = checkStubTextAdaptor.Delete(xmlTemplate, ref xmlDocumentOut, ref businessAdaptorErrors, objUserLogin, objUserLogin.ClientId, configKeys, connectionStringKeys);
+            success = checkStubTextAdaptor.Delete(xmlTemplate, ref xmlDocumentOut, ref businessAdaptorErrors, objUserLogin);
 
             if (businessAdaptorErrors.Count > 0)
             {
