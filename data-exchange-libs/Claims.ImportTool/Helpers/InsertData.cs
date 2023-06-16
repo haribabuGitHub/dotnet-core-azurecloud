@@ -49,19 +49,8 @@ namespace ImportTools.Helpers
                 }
                 else
                 {
+                    CallDataImportforClaimScheduler(objBasehelp, Globals);
 
-                    Dictionary<string, ImportToolDataModel> lstimportrecord = new Dictionary<string, ImportToolDataModel>();
-                    CheckLastimportrecord(lstimportrecord, Globals);
-
-                    if (lstimportrecord.Keys.Count > 0)
-                    {
-                        APICall(objBasehelp, lstimportrecord, Globals);
-                        LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.ImportTool.RecordsImported", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()), (int)LoggingProcess.LogType.Information, Globals);
-                    }
-                    else
-                    {
-                        LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.ImportTool.NoRecordToImport", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()), (int)LoggingProcess.LogType.Information, Globals);
-                    }
                 }
             }
             catch (Exception)
@@ -70,6 +59,37 @@ namespace ImportTools.Helpers
                 throw;
             }
 
+        }
+
+        public void CallDataImportforClaimScheduler(BaseHelper objBasehelp, Globals Globals)
+        {
+            Dictionary<string, ImportToolDataModel> lstimportrecord = new Dictionary<string, ImportToolDataModel>();
+            bool bcontinue = true;
+            bool recordsExists = false;
+            do
+            {
+                lstimportrecord.Clear();
+                CheckLastimportrecord(lstimportrecord, Globals);
+
+                if (lstimportrecord.Keys.Count > 0)
+                {
+                    APICall(objBasehelp, lstimportrecord, Globals);
+                    if (!recordsExists)
+                    {
+                        LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.ImportTool.RecordsImported", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()), (int)LoggingProcess.LogType.Information, Globals);
+                    }
+                    recordsExists = true;
+                }
+                else
+                {
+                    bcontinue = false;
+                    if (!recordsExists)
+                    {
+                        LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.ImportTool.NoRecordToImport", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()), (int)LoggingProcess.LogType.Information, Globals);
+                    }
+                }
+            }
+            while (bcontinue);
         }
         //sbose34 added a parameter of Globals class object
         public void CheckLastvalidrecord(BaseHelper objBasehelp, List<ImportToolDataModel> lstvalidrecords, Random random, int irandom, Globals Globals)
@@ -98,31 +118,19 @@ namespace ImportTools.Helpers
         //sbose34 added a parameter of Globals class object
         public void CheckLastimportrecord(Dictionary<string, ImportToolDataModel> lstimportrecord, Globals Globals)
         {
-            bool hasRecordExists = true;
-            do
+            List<ImportToolDataModel> lstvalidrecord = _DbLayer.GetValidRecordsforDataImport(Globals);
+            if (lstvalidrecord != null && lstvalidrecord.Count > 0)
             {
-
-
-                List<ImportToolDataModel> lstvalidrecord = _DbLayer.GetValidRecordsforDataImport(Globals);
-                if (lstvalidrecord != null && lstvalidrecord.Count > 0)
+                foreach (ImportToolDataModel validrecord in lstvalidrecord)
                 {
-                    foreach (ImportToolDataModel validrecord in lstvalidrecord)
+                    if (_DbLayer.ImportParallelRecord(validrecord, Globals) && _DbLayer.VerifyImportMachineId(validrecord.Id, Globals))
                     {
-                        hasRecordExists = true;
-                        if (_DbLayer.ImportParallelRecord(validrecord, Globals) && _DbLayer.VerifyImportMachineId(validrecord.Id, Globals))
-                        {
-                            lstimportrecord.Add(validrecord.Id, validrecord);
-                        }
+                        lstimportrecord.Add(validrecord.Id, validrecord);
                     }
-
                 }
-                else
-                {
-                    hasRecordExists = false;
 
-                }
             }
-            while (hasRecordExists);
+
         }
 
         //sbose34 added a parameter of Globals class object

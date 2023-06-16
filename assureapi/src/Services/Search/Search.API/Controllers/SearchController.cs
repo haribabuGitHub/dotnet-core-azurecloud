@@ -182,6 +182,7 @@ namespace Search.API.Controllers
         {
             string formname = this.Request.RouteValues["formname"].ToString();
             ApiResponse<Results> objSearchResponse;
+            searchRun.IsForGridState = true;
             objSearchResponse = this.searchHelper.GetSearchResults(searchRun, this.Request, this.UserLogin, this.configKeys, this.connectionStringKeys, formname);
             return new OkObjectResult(JsonConvert.SerializeObject(objSearchResponse.Embedded.State));
         }

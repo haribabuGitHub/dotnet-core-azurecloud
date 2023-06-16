@@ -493,6 +493,8 @@ namespace Claims.ExtractTool.Services
                 {
                     OptionSet = _Globals.OptionSet,
                     ResultList = list,
+                    Mapping = _mapping,
+                    tmpRuleEngineObject = tmpRuleEngineObject,
                     Errors = new Dictionary<string, List<string>>()
                 };
                 ruleEnginePostExtract.Errors.Add("PostExtractValidationErrors", new List<string>());

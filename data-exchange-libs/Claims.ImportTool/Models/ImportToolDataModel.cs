@@ -147,5 +147,6 @@ namespace ImportTools.Models
         public IDictionary<string, dynamic> HeaderJson { get; set; }
         public IDictionary<string, dynamic> TrailerJson { get; set; }
         public List<IDictionary<string, dynamic>> DetailsJson { get; set; }
+        public int DetailsCount { get; set; }
     }
 }
