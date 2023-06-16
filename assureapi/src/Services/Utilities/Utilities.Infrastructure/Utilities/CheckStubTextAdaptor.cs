@@ -7,8 +7,6 @@ namespace Utilities.Infrastructure
     using Claims.Common;
     using Claims.ExceptionTypes;
     using Claims.Security;
-    using Microsoft.Extensions.Configuration;
-    using Claims.Models;
 
 
     /// <summary>	
@@ -29,12 +27,12 @@ namespace Utilities.Infrastructure
         /// </param>
         /// <param name="p_objErrOut">Error(s) encountered while executing the function</param>
         /// <returns>Success -True or Failure -false in execution of the function</returns>
-        public bool Get(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
+        public static bool Get(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut, UserLogin userLogin)
         {
             CheckStubText objOption;
             try
             {
-                objOption = new CheckStubText(connectionString, base.ClientId, base.userLogin, configKeys, connectionStringKeys);
+                objOption = new CheckStubText(userLogin);
                 p_objXmlOut = objOption.Get(p_objXmlIn);
                 return true;
 
@@ -46,7 +44,7 @@ namespace Utilities.Infrastructure
             }
             catch (Exception p_objException)
             {
-                p_objErrOut.Add(p_objException, Globalization.GetString("CheckStubTextAdaptor.Get.Error", base.ClientId), BusinessAdaptorErrorType.Error);
+                p_objErrOut.Add(p_objException, Globalization.GetString("CheckStubTextAdaptor.Get.Error", userLogin.ClientId), BusinessAdaptorErrorType.Error);
                 return false;
             }
         }
@@ -60,12 +58,12 @@ namespace Utilities.Infrastructure
         /// </param>
         /// <param name="p_objErrOut">Error(s) encountered while executing the function</param>
         /// <returns>Success -True or Failure -false in execution of the function</returns>
-        public bool Delete(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut, UserLogin userLogin, int clientId, IConfiguration configJson, ConnectionStrings ConnectionStringKeys)
+        public bool Delete(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut, UserLogin userLogin)
         {
             CheckStubText objOption;
             try
             {
-                objOption = new CheckStubText(userLogin.objRiskmasterDatabase.ConnectionString, clientId, userLogin, configJson, ConnectionStringKeys);
+                objOption = new CheckStubText(userLogin);
                 p_objXmlOut = objOption.Delete(p_objXmlIn);
                 return true;
             }
@@ -76,7 +74,7 @@ namespace Utilities.Infrastructure
             }
             catch (Exception p_objException)
             {
-                p_objErrOut.Add(p_objException, Globalization.GetString("CheckStubTextAdaptor.Delete.Error", clientId), BusinessAdaptorErrorType.Error);
+                p_objErrOut.Add(p_objException, Globalization.GetString("CheckStubTextAdaptor.Delete.Error", userLogin.ClientId), BusinessAdaptorErrorType.Error);
                 return false;
             }
         }
@@ -91,12 +89,12 @@ namespace Utilities.Infrastructure
         /// </param>
         /// <param name="p_objErrOut">Error(s) encountered while executing the function</param>
         /// <returns>Success -True or Failure -false in execution of the function</returns>
-        public bool Save(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut, UserLogin userLogin, int clientId, IConfiguration configJson, ConnectionStrings ConnectionStringKeys)
+        public bool Save(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut, UserLogin userLogin)
         {
             CheckStubText objOption;
             try
             {
-                objOption = new CheckStubText(userLogin.objRiskmasterDatabase.ConnectionString, clientId, userLogin, configJson, ConnectionStringKeys);
+                objOption = new CheckStubText(userLogin);
                 p_objXmlOut = objOption.Save(p_objXmlIn);
                 return true;
             }
@@ -107,7 +105,7 @@ namespace Utilities.Infrastructure
             }
             catch (Exception p_objException)
             {
-                p_objErrOut.Add(p_objException, Globalization.GetString("CheckStubTextAdaptor.Save.Error", clientId), BusinessAdaptorErrorType.Error);
+                p_objErrOut.Add(p_objException, Globalization.GetString("CheckStubTextAdaptor.Save.Error", userLogin.ClientId), BusinessAdaptorErrorType.Error);
                 return false;
             }
         }

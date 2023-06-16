@@ -3,12 +3,9 @@ using Claims.Db;
 using Claims.ExceptionTypes;
 using Claims.Security;
 using System;
-using Microsoft.Extensions.Configuration;
 using System.Data;
-using System.Text;
 using System.Linq;
 using System.Xml;
-using Claims.Models;
 using System.Collections.Generic;
 
 namespace Utilities.Infrastructure.UtilitiesAdaptor
@@ -32,33 +29,20 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         #endregion
 
         private readonly int m_iClientId = 0;
-        private readonly UserLogin m_UserLogin;
-
-        /// <summary>
-		/// IConfiguration Service
-		/// </summary>
-		private readonly IConfiguration configKeys;
-
-        /// <summary>
-        /// Connection String List property
-        /// </summary>
-        private readonly ConnectionStrings connectionStrings;
 
         #region Constructor
         /// <summary>
-        /// Constructor
+        /// CheckStubText class.
         /// </summary>
-        /// <param name="p_sConnString">Connection string</param>
-        public CheckStubText(string p_sConnString, int p_iClientId, UserLogin p_UserLogin, IConfiguration configJson, ConnectionStrings ConnectionStringKeys)
-            : base(p_sConnString, p_iClientId, configJson, ConnectionStringKeys)
+        /// <param name="userLogin">User.</param>
+        /// <exception cref="RMAppException">CheckStubText.Constructor.Error.</exception>
+        public CheckStubText(UserLogin userLogin)
+            : base(userLogin.objRiskmasterDatabase.ConnectionString, userLogin.ClientId, userLogin.Configuration, userLogin.ConnectionStrings)
         {
             try
             {
-                ConnectString = p_sConnString;
-                m_iClientId = p_iClientId;
-                m_UserLogin = p_UserLogin;
-                configKeys = configJson;
-                connectionStrings = ConnectionStringKeys;
+                ConnectString = userLogin.objRiskmasterDatabase.ConnectionString;
+                m_iClientId = userLogin.ClientId;
                 this.Initialize();
             }
             catch (RMAppException)
@@ -126,7 +110,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         public XmlDocument Save(XmlDocument p_objXmlDocument)
         {
             XmlNodeList objXmlNodeList;
-            XmlDocument p_objXmlOut;
             try
             {
                 objXmlNodeList = p_objXmlDocument.GetElementsByTagName("control");
@@ -178,11 +161,8 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                         writer.Execute();
                     }
                 }
-                CheckStubTexts objCheckStubtext = null;
-                XmlDocument p_objXmlIn = GetXmlTemplate();
-                objCheckStubtext = new CheckStubTexts(base.ConnectString, m_iClientId, m_UserLogin, configKeys, connectionStrings);
-                p_objXmlOut = objCheckStubtext.Get(p_objXmlIn);
-                return p_objXmlOut;
+
+                return p_objXmlDocument;
             }
             catch (RMAppException)
             {
@@ -203,16 +183,10 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         public XmlDocument Delete(XmlDocument p_objXmlDocument)
         {
             XMLDoc = p_objXmlDocument;
-            XmlDocument p_objXmlOut;
             try
             {
                 base.Delete();
-                CheckStubTexts objCheckStubtext = null;
-                XmlDocument p_objXmlIn = GetXmlTemplate();
-                objCheckStubtext = new CheckStubTexts(base.ConnectString, m_iClientId, m_UserLogin, configKeys, connectionStrings);
-                p_objXmlOut = objCheckStubtext.Get(p_objXmlIn);
-
-                return p_objXmlOut;
+                return p_objXmlDocument;
             }
             catch (RMAppException)
             {
@@ -224,21 +198,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             }
         }
         #endregion
-        /// <summary>
-        /// Generate the default template to get Check stub Text
-        /// </summary>
-        /// <param name="selectedRowId"></param>
-        /// <returns></returns>
-        private XmlDocument GetXmlTemplate()
-        {
-            StringBuilder sXml = new StringBuilder("<CheckStubTextMappingList><listhead>");
-            sXml = sXml.Append("<StateId>State Id</StateId><TransTypeCode type='code'>Transaction Type</TransTypeCode><CheckStubText>Check Stub Text</CheckStubText><RowId>RowId");
-            sXml = sXml.Append("</RowId>");
-            sXml = sXml.Append("</listhead></CheckStubTextMappingList>");
-            XmlDocument document = new XmlDocument();
-            document.LoadXml(sXml.ToString());
-            return document;
-        }
 
         /// <summary>
         /// DuplicateEntryCheck.
