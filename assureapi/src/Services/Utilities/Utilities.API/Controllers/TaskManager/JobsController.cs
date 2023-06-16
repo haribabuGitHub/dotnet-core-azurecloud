@@ -257,7 +257,7 @@ namespace Utilities.API.Controllers.Taskmanager
         [ModuleAuthorize(permissionType: "view", smsFunctionName: "taskmanager")]
         public IActionResult DashboardDataByTaskType(long taskTypeId, string jobsInterval = "w")
         {
-            return this.Ok(new TaskManagerHelper().GetDashboardDataByTaskType(this.UserLogin, taskTypeId, jobsInterval, this.AuthenticationToken));
+            return this.Ok(new TaskManagerHelper().GetDashboardDataByTaskType(this.UserLogin, taskTypeId, jobsInterval, this.UserLogin.AuthToken));
         }
 
         /// <summary>
@@ -270,7 +270,7 @@ namespace Utilities.API.Controllers.Taskmanager
         [ModuleAuthorize(permissionType: "view", smsFunctionName: "taskmanager")]
         public IActionResult AllJobsDashboardData()
         {
-            return this.Ok(new TaskManagerHelper().GetAllJobsDashboardData(this.UserLogin, this.AuthenticationToken));
+            return this.Ok(new TaskManagerHelper().GetAllJobsDashboardData(this.UserLogin));
         }
 
         /// <summary>

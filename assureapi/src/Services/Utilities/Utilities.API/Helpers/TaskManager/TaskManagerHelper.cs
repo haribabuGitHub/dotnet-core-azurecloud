@@ -129,9 +129,8 @@ namespace Utilities.API.Helpers.TaskManager
         /// Get All Jobs Dashboard Data.
         /// </summary>
         /// <param name="userLogin">userLogin.</param>
-        /// <param name="token">token.</param>
         /// <returns>JobState list.</returns>
-        public List<JobState> GetAllJobsDashboardData(UserLogin userLogin, string token)
+        public List<JobState> GetAllJobsDashboardData(UserLogin userLogin)
         {
             List<JobState> lstBindList = new List<JobState>();
             string[] graphLabel = this.GetDates();
@@ -147,7 +146,7 @@ namespace Utilities.API.Helpers.TaskManager
 
             DateTime startDateTime = DateTime.Today;
             DateTime endDateTime = DateTime.Today.AddDays(1).AddTicks(-1);
-            List<DateTime> dateTimes = this.GetAllScheduledJobs(userLogin, token);
+            List<DateTime> dateTimes = this.GetAllScheduledJobs(userLogin);
             lstBindList.Add(new JobState()
             {
                 IsVisibleInDashboard = true,
@@ -168,7 +167,7 @@ namespace Utilities.API.Helpers.TaskManager
                 }
             }
 
-            List<(int jobStatus, int jobCount)> jobCountByStatus = this.GetJobsCount(userLogin, token);
+            List<(int jobStatus, int jobCount)> jobCountByStatus = this.GetJobsCount(userLogin);
 
             int count = 0;
             jobStates.ForEach(jobState =>
@@ -187,7 +186,7 @@ namespace Utilities.API.Helpers.TaskManager
                         {
                             new DashboardJobData
                             {
-                                Data = this.GetWeekJobsCountByJobStatus(jobState.jobStateId, userLogin, token),
+                                Data = this.GetWeekJobsCountByJobStatus(jobState.jobStateId, userLogin),
                                 Label = "archivejobs",
                                 BackgroundColor = new List<string> { backColor.Value },
                             },
@@ -213,7 +212,7 @@ namespace Utilities.API.Helpers.TaskManager
                         {
                             new DashboardJobData
                             {
-                                Data = this.GetWeekJobsCountByJobStatus(0, userLogin, token),
+                                Data = this.GetWeekJobsCountByJobStatus(0, userLogin),
                                 Label = "archivejobs",
                                 BackgroundColor = new List<string> { "#0DCAF0" },
                             },
@@ -250,7 +249,7 @@ namespace Utilities.API.Helpers.TaskManager
                 List<string> lstBackColor = new List<string>();
                 while (objDbReader.Read())
                 {
-                    lstStringData.Add(this.GetJobsCountByTaskAndInterval(objDbReader.GetInt32("JOB_STATE_ID"), jobsInterval, userLogin, token, taskTypeId));
+                    lstStringData.Add(this.GetJobsCountByTaskAndInterval(objDbReader.GetInt32("JOB_STATE_ID"), jobsInterval, userLogin, taskTypeId));
                     jobLabels.Add(this.GetMLText($"tm_{objDbReader.GetString("JOB_STATE").Replace(" ", "-")}", PageIdentifier, userLogin, localCache));
                     objDashBoardJobData.FilteredJobsName.Add(objDbReader.GetString("JOB_STATE").Replace(" ", string.Empty).Trim().ToLower());
                 }
@@ -623,14 +622,13 @@ namespace Utilities.API.Helpers.TaskManager
         /// Get All Scheduled Jobs.
         /// </summary>
         /// <param name="userLogin">userlogin.</param>
-        /// <param name="token">token.</param>
         /// <returns>datetime list.</returns>
-        public List<DateTime> GetAllScheduledJobs(UserLogin userLogin, string token)
+        public List<DateTime> GetAllScheduledJobs(UserLogin userLogin)
         {
             List<DateTime> lstJobs = new List<DateTime>();
             string subQuery = DbFactory.IsOracleDatabase(userLogin.objRiskmasterDatabase.ConnectionString) ? "NVL(NEXT_RUN_DTTM,'0') <> '0'" : "ISNULL(NEXT_RUN_DTTM,'0') <> '0'";
             string sql;
-            if (this.GetShowNonMigratedTMJobs(userLogin, token))
+            if (this.GetShowNonMigratedTMJobs(userLogin))
             {
                 sql = $"SELECT NEXT_RUN_DTTM FROM TM_SCHEDULE WHERE {subQuery} AND IS_UX_JOB = 1 AND (TM_DSNID= {userLogin.objRiskmasterDatabase.DataSourceId} OR TM_DSNID = 0)";
             }
@@ -960,12 +958,11 @@ namespace Utilities.API.Helpers.TaskManager
         /// Gets the jobs count.
         /// </summary>
         /// <param name="userLogin">The user login .</param>
-        /// <param name="token">The auth token.</param>
         /// <returns>int value.</returns>
-        private List<(int jobStatus, int jobCount)> GetJobsCount(UserLogin userLogin, string token)
+        private List<(int jobStatus, int jobCount)> GetJobsCount(UserLogin userLogin)
         {
             List<(int jobStatus, int jobCount)> jobCountByStatus = new List<(int jobStatus, int jobCount)>();
-            string whereClause = this.GetShowNonMigratedTMJobs(userLogin, token) ? $"(TMT.TM_DSNID = {userLogin.objRiskmasterDatabase.DataSourceId} OR TMT.TM_DSNID = 0)" : $"TMT.TM_DSNID = {userLogin.objRiskmasterDatabase.DataSourceId}";
+            string whereClause = this.GetShowNonMigratedTMJobs(userLogin) ? $"(TMT.TM_DSNID = {userLogin.objRiskmasterDatabase.DataSourceId} OR TMT.TM_DSNID = 0)" : $"TMT.TM_DSNID = {userLogin.objRiskmasterDatabase.DataSourceId}";
             string sql = $"SELECT JOB_STATE_ID, COUNT(1) JOBS_COUNT FROM TM_JOBS_HIST TMT INNER JOIN TM_TASK_TYPE TT ON TT.TASK_TYPE_ID = TMT.TASK_TYPE_ID WHERE TMT.IS_UX_JOB = 1 AND {whereClause} GROUP BY TMT.JOB_STATE_ID";
             this.PopulateJobCount(userLogin, sql, jobCountByStatus);
             jobCountByStatus.Add((0, jobCountByStatus.Sum(x => x.jobCount)));
@@ -994,24 +991,23 @@ namespace Utilities.API.Helpers.TaskManager
         /// Gets the TM jobs count.
         /// </summary>
         /// <param name="userLogin">UserLogin.</param>
-        /// <param name="token">token.</param>
         /// <returns>Sql Query.</returns>
-        private bool GetShowNonMigratedTMJobs(UserLogin userLogin, string token)
+        private bool GetShowNonMigratedTMJobs(UserLogin userLogin)
         {
             if (this.showNonMigratedTMJobs.HasValue)
             {
                 return this.showNonMigratedTMJobs.Value;
             }
 
-            this.showNonMigratedTMJobs = string.Equals(RMConfigurationManager.GetAppSetting(userLogin.Configuration, "ShowNonMigratedTMJobs", userLogin.ClientId, userLogin.objUser.NlsCode, authToken: token), "true", StringComparison.OrdinalIgnoreCase);
+            this.showNonMigratedTMJobs = string.Equals(RMConfigurationManager.GetAppSetting(userLogin.Configuration, "ShowNonMigratedTMJobs", userLogin.ClientId, userLogin.objUser.NlsCode, userLogin.AuthToken), "true", StringComparison.OrdinalIgnoreCase);
             return this.showNonMigratedTMJobs.Value;
         }
 
-        private List<int> GetWeekJobsCountByJobStatus(int jobStateId, UserLogin userLogin, string token)
+        private List<int> GetWeekJobsCountByJobStatus(int jobStateId, UserLogin userLogin)
         {
             int[] days = { 0, 1, 2, 3, 4, 5, 6 };
             List<int> jobs = new List<int>();
-            List<string> jobsInLastSevenDays = this.GetJobsCountByJobStatus(jobStateId, userLogin, token);
+            List<string> jobsInLastSevenDays = this.GetJobsCountByJobStatus(jobStateId, userLogin);
             DateTime endDateTime = Conversion.GetOverRideDate(userLogin.ClientId, userLogin.Configuration, userLogin.ConnectionStrings);
             foreach (var day in days)
             {
@@ -1028,10 +1024,10 @@ namespace Utilities.API.Helpers.TaskManager
         /// <param name="userLogin">The userlogin.</param>
         /// <param name="taskTypeId">The task type identifier.</param>
         /// <returns>jobs count.</returns>
-        private List<string> GetJobsCountByJobStatus(int jobStateId, UserLogin userLogin, string token, long taskTypeId = 0)
+        private List<string> GetJobsCountByJobStatus(int jobStateId, UserLogin userLogin, long taskTypeId = 0)
         {
             Dictionary<string, object> dictParams = new Dictionary<string, object>();
-            string sql = this.UpdateQuery(jobStateId, userLogin, token);
+            string sql = this.UpdateQuery(jobStateId, userLogin);
 
             if (jobStateId > 0)
             {
@@ -1069,7 +1065,7 @@ namespace Utilities.API.Helpers.TaskManager
             return lstJobs;
         }
 
-        private string UpdateQuery(int jobStateId, UserLogin userLogin, string token)
+        private string UpdateQuery(int jobStateId, UserLogin userLogin)
         {
             string sql;
             string subQuery;
@@ -1086,7 +1082,7 @@ namespace Utilities.API.Helpers.TaskManager
                 case 1:
                     {
                         subQuery = DbFactory.IsOracleDatabase(userLogin.objRiskmasterDatabase.ConnectionString) ? "NVL(NEXT_RUN_DTTM,'0') <> '0'" : "ISNULL(NEXT_RUN_DTTM,'0') <> '0'";
-                        if (this.GetShowNonMigratedTMJobs(userLogin, token))
+                        if (this.GetShowNonMigratedTMJobs(userLogin))
                         {
                             sql = $"SELECT NEXT_RUN_DTTM JOBS FROM TM_SCHEDULE TM INNER JOIN TM_TASK_TYPE ON TM_TASK_TYPE.TASK_TYPE_ID = TM.TASK_TYPE_ID WHERE {subQuery} AND TM.IS_UX_JOB = 1 AND (TM_DSNID= {userLogin.objRiskmasterDatabase.DataSourceId} OR TM_DSNID = 0)";
                         }
@@ -1100,7 +1096,7 @@ namespace Utilities.API.Helpers.TaskManager
                 default:
                     {
                         subQuery = DbFactory.IsOracleDatabase(userLogin.objRiskmasterDatabase.ConnectionString) ? "NVL(END_DTTM,'0') <> '0'" : "ISNULL(END_DTTM,'0') <> '0'";
-                        if (this.GetShowNonMigratedTMJobs(userLogin, token))
+                        if (this.GetShowNonMigratedTMJobs(userLogin))
                         {
                             sql = $"SELECT END_DTTM JOBS FROM TM_JOBS_HIST TM INNER JOIN TM_TASK_TYPE ON TM_TASK_TYPE.TASK_TYPE_ID = TM.TASK_TYPE_ID WHERE {subQuery} AND TM.IS_UX_JOB = 1 AND (TM_DSNID= {userLogin.objRiskmasterDatabase.DataSourceId} OR TM_DSNID = 0) ";
                         }
@@ -1122,13 +1118,12 @@ namespace Utilities.API.Helpers.TaskManager
         /// <param name="jobStateId">The job identifier.</param>
         /// <param name="jobsInterval">The jobs interval.</param>
         /// <param name="userLogin">The userlogin.</param>
-        /// <param name="token">The auth token.</param>
         /// <param name="taskTypeId">The task type identifier.</param>
         /// <returns>jobs count.</returns>
-        private int GetJobsCountByTaskAndInterval(int jobStateId, int jobsInterval, UserLogin userLogin, string token, long taskTypeId = 0)
+        private int GetJobsCountByTaskAndInterval(int jobStateId, int jobsInterval, UserLogin userLogin, long taskTypeId = 0)
         {
             Dictionary<string, object> dictParams = new Dictionary<string, object>();
-            string sql = this.UpdateQuery(jobStateId, userLogin, token);
+            string sql = this.UpdateQuery(jobStateId, userLogin);
 
             if (jobStateId > 0)
             {
