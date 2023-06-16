@@ -88,7 +88,6 @@
       </attachment>
     </defendant>
     <personsinvolved funcid="27100">
-      <!--<item id="view"		funcid="27101" />-->
       <item id="edit"     funcid="27102" />
       <item id="add"      funcid="27103"/>
       <item id="delete"   funcid="27104" />
