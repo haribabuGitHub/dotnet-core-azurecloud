@@ -130,6 +130,8 @@ namespace ImportTools.Models
 
         // sbose34 added for get or set the APICategory
         public string APICategory { get; set; }
+
+        public string AdvancedHeaderTrailerAuthentication { get; set; }
     }
     public class HeaderMappingConfigMedataContent
     {

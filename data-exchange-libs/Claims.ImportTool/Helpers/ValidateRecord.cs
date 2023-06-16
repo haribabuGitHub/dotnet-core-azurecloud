@@ -47,20 +47,43 @@ namespace ImportTools.Helpers
             {
 
 
-                Dictionary<string, ImportToolDataModel> lstvalidaterecord = new Dictionary<string, ImportToolDataModel>();
-                LastValidrecord(lstvalidaterecord, Globals);
+                CallValidationforClaimScheduler(baseHelper, Globals);
 
+
+            }
+
+        }
+        public void CallValidationforClaimScheduler(BaseHelper baseHelper, Globals Globals)
+        {
+
+            Dictionary<string, ImportToolDataModel> lstvalidaterecord = new Dictionary<string, ImportToolDataModel>();
+
+            bool bcontinue;
+            bool recordsExists = false;
+            do
+            {
+                lstvalidaterecord.Clear();
+                LastValidrecord(lstvalidaterecord, Globals);
                 if (lstvalidaterecord.Keys.Count > 0)
                 {
-                    LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.ImportTool.ValidatingRecords", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()), (int)LoggingProcess.LogType.Information, Globals);
+                    if (!recordsExists)
+                    {
+                        LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.ImportTool.ValidatingRecords", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()), (int)LoggingProcess.LogType.Information, Globals);
+                    }
+                    recordsExists = true;
                     ValidatingRecord(baseHelper, lstvalidaterecord, Globals);
+                    bcontinue = true;
                 }
                 else
                 {
-                    LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.ImportTool.NoRecordForValidation", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()), (int)LoggingProcess.LogType.Information, Globals);
+                    bcontinue = false;
+                    if (!recordsExists)
+                    {
+                        LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.ImportTool.NoRecordForValidation", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()), (int)LoggingProcess.LogType.Information, Globals);
+                    }
                 }
             }
-
+            while (bcontinue);
         }
 
         public void CheckForValidData(BaseHelper baseHelper, List<ImportToolDataModel> lstvalidrecords, Random random, int irandom, Globals Globals)
@@ -118,29 +141,18 @@ namespace ImportTools.Helpers
 
         public void LastValidrecord(Dictionary<string, ImportToolDataModel> lstvalidaterecord, Globals Globals)
         {
-            bool hasRecordExists = true;
-            do
+            List<ImportToolDataModel> lstimporttoolDataModel = _DbLayer.GetDataValidationRecords(Globals);
+            if (lstimporttoolDataModel != null && lstimporttoolDataModel.Any())
             {
-                List<ImportToolDataModel> lstimporttoolDataModel = _DbLayer.GetDataValidationRecords(Globals);
-                if (lstimporttoolDataModel != null && lstimporttoolDataModel.Any())
+                foreach (ImportToolDataModel importtoolDataModel in lstimporttoolDataModel)
                 {
-                    foreach (ImportToolDataModel importtoolDataModel in lstimporttoolDataModel)
+                    if (_DbLayer.ValidateParallelRecord(importtoolDataModel, Globals) && _DbLayer.VerifyValidMachineId(importtoolDataModel.Id, Globals) && !lstvalidaterecord.ContainsKey(importtoolDataModel.Id))
                     {
-                        hasRecordExists = true;
-
-                        if (_DbLayer.ValidateParallelRecord(importtoolDataModel, Globals) && _DbLayer.VerifyValidMachineId(importtoolDataModel.Id, Globals) && !lstvalidaterecord.ContainsKey(importtoolDataModel.Id))
-                        {
-                            lstvalidaterecord.Add(importtoolDataModel.Id, importtoolDataModel);
-                        }
+                        lstvalidaterecord.Add(importtoolDataModel.Id, importtoolDataModel);
                     }
+                }
 
-                }
-                else
-                {
-                    hasRecordExists = false;
-                }
             }
-            while (hasRecordExists);
         }
     }
 }

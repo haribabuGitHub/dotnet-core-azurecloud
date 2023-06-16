@@ -96,7 +96,7 @@ namespace ImportTools.Models
         public string LanguageCode { get; set; }
         public bool DiaryNotificationToAdj { get; set; }
         public ImportToolDataModel ImportToolDataModel { get; set; }
-
+        public List<IDictionary<string, dynamic>> DetailsJson { get; set; }
 
     }
 }
