@@ -1,0 +1,259 @@
+﻿<Helper>
+  <item>
+    <name>getshortcode</name>
+	<type>1</type>
+	<description langcode="1033">
+		Riskmaster.Settings.SysParms.GetShortCode returns the SHORT_CODE for a particular CODE_ID in the CODES table.
+		<br/> iCode CODE_ID for which the SHORT_CODE return.	
+	</description>
+    <syntax>
+		g_CacheFunctions.GetShortCode(lCode As Long) as String
+    </syntax>
+  </item>
+    <item>
+    <name>setglobalstroage</name>
+	<type>2</type>
+	<description langcode="1033">
+		Allocates (if necessary) and sets a global value with the name sItemName and the value vValue. <br/> 
+		The name should be in string/text format but the value may be any data type 
+		(although it is stored internally as a string). 
+		<br/>
+		Example:
+		g_Storage(“myvariablename”)=myValue
+	</description>
+    <syntax>
+		g_Storage[sItemName as String] = objValue
+    </syntax>
+  </item>
+    <item>
+    <name>getglobalstroage</name>
+	<type>2</type>
+	<description langcode="1033">
+		Retrieves a global value with the name sItemName. If no global value exists with that name, an empty string (“”) is returned. 
+		Values are always returned in string format.
+		Example:
+		myValue  = g_Storage(“myvariablename”)
+	</description>
+    <syntax>
+		objValue  = g_Storage[sItemName as String] 
+    </syntax>
+  </item>
+     <item>
+    <name>deleteglobalstroage</name>
+	<type>2</type>
+	<description langcode="1033">
+		Deletes a global value with the name sItemName.
+	
+		Example:
+		g_Storage.Delete(“myvariablename”)
+	</description>
+    <syntax>
+		g_Storage.Delete(sItemName as String)
+    </syntax>
+  </item>
+  <item>
+    <name>getcodeinfo</name>
+	<type>1</type>
+	<description langcode="1033">
+		 Riskmaster.Settings.SysParms.GetCodeInfo returns the SHORT_CODE, CODE_DESC
+        for a particular CODE_ID in the CODES,CODES_TEXT table.
+	</description>
+    <syntax>
+		g_CacheFunctions.GetCodeInfo(ByVal lCode As Integer, ByRef ShortCode As String, ByRef Desc As String)
+    </syntax>
+  </item>
+   <item>
+    <name>gettablename</name>
+	<type>1</type>
+	<description langcode="1033">
+		 Riskmaster.Settings.SysParms.GetCodeInfo returns the SHORT_CODE, CODE_DESC
+		 for a particular CODE_ID in the CODES,CODES_TEXT table. 
+		"p_iCode" CODE_ID for which the SHORT_CODE, CODE_DESC is required.
+		"p_ShortCode" SHORT_CODE, reference parameter to store the value.
+		"p_sDesc" CODE_DESC, reference parameter to store the value.
+	</description>
+    <syntax>
+		g_CacheFunctions.GetTableName(ByVal lTableID As Integer) As String
+    </syntax>
+  </item>
+  <item>
+    <name>gettablename</name>
+	<type>1</type>
+	<description langcode="1033">
+        The data of the parent of the entity record specified by the given EntityID (lEntityID parameter). 
+		The lLevelID parameter specifies the level of the org. hierarchy that the parent resides at:
+		 1012 -> Department
+		 1011 -> Facility
+		 1010 -> Location
+		 1009 -> Division
+		 1008 -> Region
+		 1007 -> Operation
+		 1006 -> Company
+		 1005 -> Client
+	</description>
+    <syntax>
+		Public Shared Function g_ScriptEnv.GetEntityParent (ByVal lEntityID As Integer, ByVal lLevelID As Integer) As Entity
+    </syntax>
+  </item>
+  <item>
+    <name>createdatamodelobject</name>
+	<description langcode="1033">
+		DataModel Access: Load Model
+	</description>
+	<type>3</type>
+    <syntax>
+      Dim objEntity As Riskmaster.DataModel.Entity
+      = CType(objClaim.Context.Factory.GetDataModelObject("Entity", False),
+      Riskmaster.DataModel.Entity)
+      objEntity.MoveFirst()
+    </syntax>
+  </item>
+  <item>
+    <name>getparentobject</name>
+	<description langcode="1033">
+		DataModel Access: Load Parent
+	</description>
+    <type>3</type>
+	<syntax>
+      objClaim.LoadParent()
+      Dim objEvent As Riskmaster.DataModel.Event = CType(objClaim.Parent,
+      , Riskmaster.DataModel.Event)
+    </syntax>
+  </item>
+  <item>
+    <name>getchildobject</name>
+	<type>3</type>
+	<description langcode="1033">
+		DataModel Access: Load Child
+	</description>
+    <syntax>
+      For Each objClaimant As Riskmaster.DataModel.Claimant In
+		objClaim.claimantList
+		If(objClaimant.ClaimantEid ==200) Then
+			objClaimant.primaryClmntFlag = True
+		Exit For
+		End If
+      Next
+    </syntax>
+  </item>
+  <item>
+    <name>fetchupdaterecord</name>
+	<type>3</type>
+	<description langcode="1033">
+		DataModel Access: Fetch Record.
+	</description>
+    <syntax>
+      Dim objEntity As Riskmaster.DataModel.Entity = Nothing
+      If (Not objClaim.PrimaryClaimant Is Nothing 
+        And objClaimPrimaryClaimant.AttorneyEid === 0) Then
+          objEntity = Ctype(objClaim.Context.Factory.GetDataModelObject("Entity", False)
+          , Riskmaster.DataModel.Entity)
+          objEntity.MoveTo(objClaim.PrimaryClaimant.AttorneyEid)
+          objEntity.City = "Allahabad"
+      End If
+      If (objEntity Is Nothing) Then
+        g_ValErrors.Add("MyError", "")
+      Else
+        objEntity.Save()
+      End If
+    </syntax>
+  </item>
+  <item>
+    <name>accesstosupplemntalfields</name>
+	<type>4</type>
+	<description  langcode="1033">
+		Supplementals Field Access
+	</description>
+    <syntax>
+      Dim objEvent As Riskmaster.DataModel.Event = CType(objClaim.Parent,
+      , Riskmaster.DataModel.Event)
+      If(objClaim.IsNew) Then
+        If(objEvent.DateReported === objClaim.DateOfClaim) Then
+		      ObjClaim.Supplementals("Test_Text").value = "0"
+	      Else
+		      ObjClaim.Supplementals("Test_Text").value = "1"
+	      End If
+    </syntax>
+  </item>
+  <item>
+    <name>accesstodbread</name>
+	<type>3</type>
+	<description langcode="1033">
+		Direct DB: Fetch Record.
+	</description>
+    <syntax>
+      Dim sConn As String = g_CurrentUser.objRiskmasterDatabase.ConnectionString
+      Dim sClaimNumber As String = String.Empty
+      Using cn As Riskmaster.Db.DbConnection = Riskmaster.Db.DbFactory.GetDbConnection(sConn)
+        cn.Open()
+        sClaimNumber = cn.ExecuteString("SELECT CLAIM_NUMBER FROM CLAIM")
+      End Using
+    </syntax>
+  </item>
+  <item>
+    <name>accesstodbupdate</name>
+	<type>3</type>
+	<description langcode="1033">
+		Direct DB: Update Record.
+	</description>
+    <syntax>
+      Dim sConn As String = g_CurrentUser.objRiskmasterDatabase.ConnectionString
+      Dim sQuery As String = "UPDATE ENTITY SET CITY = 'ALLAD' WHERE ENTITY_ID =1"
+      Using cn As Riskmaster.Db.DbConnection = Riskmaster.Db.DbFactory.GetDbConnection(sConn)
+        cn.Open()
+        cn.ExecuteNonQuery(sQuery)
+      End Using
+    </syntax>
+  </item>
+  <item>
+    <name>getdbdateformat</name>
+	<type>5</type>
+	<description langcode="1033">
+       This method will convert a valid date string in the specified date format		
+       "p_sDataValue" Valid date string that will be formatted.
+       "p_sFormat" The format in which the date string will be converted.
+        It will return date string in the specified format.
+	</description>
+    <syntax>
+		Public Function Conversion.GetDBDateFormat(ByVal p_sDataValue As String, ByVal p_sFormat As String) As String
+		End Function
+    </syntax>
+  </item>
+  <item>
+    <name>getdbtimeformat</name>
+	<type>5</type>
+	<description langcode="1033">
+		This method will return a valid time in the specified format.
+        "p_sDataValue" A valid date time string that will be formatted.	
+        "p_sFormat" The format in which the time part will be converted.
+        It will return time in the specified format
+	</description>
+    <syntax>
+		Public Shared Function Conversion.GetDBTimeFormat(ByVal p_sDataValue As String, ByVal p_sFormat As String) As String
+		End Function
+    </syntax>
+  </item>
+  <item>
+    <name>getcurrencyformat</name>
+	<description langcode="1033">
+		Provides string formatting for currency
+        "dblCurrency" double containing the amount to be formatted as currency.
+        currency format specific to the current server Globalization settings.
+	</description>
+	<type>5</type>
+    <syntax>
+		Public Function Conversion.GetDBDateFormat(ByVal p_sDataValue As String, ByVal p_sFormat As String) As String
+		End Function
+    </syntax>
+  </item>
+  <item>
+    <name>getdbdateformat</name>
+	<type>6</type>
+	<description langcode="1033">
+       Log.Write method is use to write error logs.
+	</description>
+    <syntax>
+		Log.Write("Write your log here.")
+    </syntax>
+  </item>
+</Helper>
