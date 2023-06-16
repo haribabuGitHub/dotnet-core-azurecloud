@@ -19,7 +19,59 @@
     <Compile Remove="ServiceConfiguration.cs" />
   </ItemGroup>
   <ItemGroup>
+    <None Remove="App_Data\ScriptCategory.xml" />
+    <None Remove="App_Data\ScriptHelper.xml" />
+    <None Remove="App_Data\SecurityPermissions.xml" />
+    <None Remove="App_Data\SupplementalUpgradeList.xml" />
+    <None Remove="App_Data\TaskManagerJsonTransformer.xslt" />
+    <None Remove="App_Data\taskmanageroptionsetxml\1099-MISCAndNEC.xml" />
+    <None Remove="App_Data\taskmanageroptionsetxml\MBR-EXTRACT.xml" />
+    <None Remove="App_Data\taskmanagerxml\BES.xml" />
+    <None Remove="App_Data\taskmanagerxml\FinancialHistoryProcessing.xml" />
+    <None Remove="App_Data\taskmanagerxml\ReserveBalance.xml" />
+    <None Remove="App_Data\UXMDIMenu.xml" />
+    <None Remove="App_Data\wpainfo.def" />
+  </ItemGroup>
+  <ItemGroup>
     <AdditionalFiles Include="..\..\.sonarlint\cfmanager\CSharp\SonarLint.xml" Link="SonarLint.xml" />
+  </ItemGroup>
+  <ItemGroup>
+    <Content Include="App_Data\ScriptCategory.xml">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="App_Data\ScriptHelper.xml">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="App_Data\SecurityPermissions.xml">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="App_Data\SupplementalUpgradeList.xml">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="App_Data\TaskManagerJsonTransformer.xslt">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="App_Data\taskmanageroptionsetxml\1099-MISCAndNEC.xml">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="App_Data\taskmanageroptionsetxml\MBR-EXTRACT.xml">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="App_Data\taskmanagerxml\BES.xml">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="App_Data\taskmanagerxml\FinancialHistoryProcessing.xml">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="App_Data\taskmanagerxml\ReserveBalance.xml">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="App_Data\UXMDIMenu.xml">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="App_Data\wpainfo.def">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
   </ItemGroup>
 
   <ItemGroup>
