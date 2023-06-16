@@ -1314,7 +1314,7 @@ namespace Search.Infrastructure.Helpers
             StringBuilder codeIds = new StringBuilder();
             string shortCode = string.Empty;
             string sql;
-            sql = $"SELECT cd_rel.SHORT_CODE FROM CODES cd INNER JOIN CODES_TEXT cd_txt on cd_txt.CODE_ID = cd.CODE_ID INNER JOIN GLOSSARY GSY on GSY.TABLE_ID = cd.TABLE_ID INNER JOIN CODES cd_rel on cd_rel.CODE_ID = cd.RELATED_CODE_ID WHERE GSY.SYSTEM_TABLE_NAME = 'ER_USER_CATEGORY' AND cd_txt.CODE_DESC = '{tableName}' AND cd_txt.LANGUAGE_CODE = {this.userlogin.objUser.NlsCode}";
+            sql = $"SELECT ct.SHORT_CODE FROM CODES_TEXT ct JOIN CODES c ON c.CODE_ID = ct.CODE_ID JOIN GLOSSARY g ON g.TABLE_ID = c.TABLE_ID WHERE ct.CODE_DESC = '{tableName}' AND g.SYSTEM_TABLE_NAME = 'ER_CATEGORY'";
             using (DbReader objReader = DbFactory.ExecuteReader(this.userlogin.objRiskmasterDatabase.ConnectionString, sql))
             {
                 while (objReader.Read())
