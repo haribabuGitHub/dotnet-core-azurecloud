@@ -4768,7 +4768,7 @@
         "AttatchRecordProperty": "ClaimId",
         "DiaryName": "Review MMSEA validation errors for Claim Number : {ClaimNumber}",
         "WorkActivity": "Follow Up Investigation",
-        "DiaryAssignToProperty": "rmUserID"
+        "DiaryAssignToProperty": "extractlist.rmUserID"
       },
       "headerRecords": [
         {
@@ -5049,7 +5049,7 @@
             "AttatchRecordProperty": "ClaimId",
             "DiaryName": "MMSEA Claim input validation failed for Claim Number : {ClaimNumber}",
             "WorkActivity": "Follow Up Investigation",
-            "DiaryAssignToProperty": "rmUserID"
+            "DiaryAssignToProperty": "extractlist.rmUserID"
           },
           "headerRecords": [
             {
@@ -7150,6 +7150,13 @@
           "postextractruleengine": true,
           "DoNotFormatCurrencyAmount": true,
           "IgnoreSearchExecution": false,
+          "ExportToolDiaryDetails": {
+            "AttatchTable": "",
+            "AttatchRecordProperty": "",
+            "DiaryName": "Review MMSEA validation errors for RRE : {RRE}",
+            "WorkActivity": "Follow Up Investigation",
+            "DiaryAssignToProperty": "globals.username"
+          },
           "sortcolumns": "",
           "PrimaryFields": [ "TINOfficeCodeMailingName" ],
           "headerRecords": [
