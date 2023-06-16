@@ -579,6 +579,7 @@ namespace Search.Application.Models
         /// <value>
         /// The request is for Grid State.
         /// </value>
+        [JsonIgnore]
         public bool IsForGridState { get; set; }
 
         /// <summary>
