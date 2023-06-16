@@ -272,6 +272,7 @@ namespace Claims.ImportTools
                 LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.ImportTool.ProcessHeaderTrailerFileAuthenticationPassed", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()), (int)LoggingProcess.LogType.Information, Globals);
                 LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.ImportTool.ProcessFile", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()), (int)LoggingProcess.LogType.Information, Globals);
                 InsertStagingData(baseHelper);
+                Globals.ImportToolDataModel = null;
             }
             else
             {
@@ -284,11 +285,13 @@ namespace Claims.ImportTools
         {
             ExpandoObject rowobj;
 
-            foreach (var item in Globals.ImportToolDataModel.DetailsJson)
+            foreach (var item in Globals.DetailsJson)
             {
                 rowobj = (ExpandoObject)item;
                 baseHelper.InsertfileDataintoStaging(rowobj, item["RequiredFields"], Globals, item["Sourceobject"]);
+                ((IDictionary<String, Object>)rowobj).Clear();
             }
+            Globals.DetailsJson = null;
         }
         public dynamic InitiateImportProcess(Dictionary<string, string> args, Microsoft.Extensions.Logging.ILogger jobLogger)
         {

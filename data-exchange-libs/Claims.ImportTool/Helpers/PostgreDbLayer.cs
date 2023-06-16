@@ -100,7 +100,8 @@ namespace ImportTools.Helpers
             {
                 { "@ClaimsDsnName", Globals.DSNName },
                 { "@ClientId", Globals.ClientId },
-                { "@IsValidating", "True" }
+                { "@IsValidating", "True" },
+                {"@validationdone","False" }
             };
 
             StringBuilder cmdst = new StringBuilder("Select Data from " + Globals.ImportType + " Where ");
@@ -108,12 +109,13 @@ namespace ImportTools.Helpers
             if (Globals.ImportTaskSpecific && Globals.JobId > 0)
             {
                 dicParam.Add("@JobId", Globals.JobId.ToString());
-                cmdst.Append("dsnname =@ClaimsDsnName and clientid = @ClientId and isvalidating <> @IsValidating  and jobid = @JobId");
+                cmdst.Append("dsnname =@ClaimsDsnName and clientid = @ClientId and isvalidating <> @IsValidating  and jobid = @JobId and validationdone = @validationdone");
             }
             else
             {
-                cmdst.Append("dsnname =@ClaimsDsnName and clientid = @ClientId and isvalidating <> @IsValidating ");
+                cmdst.Append("dsnname =@ClaimsDsnName and clientid = @ClientId and isvalidating <> @IsValidating and validationdone = @validationdone");
             }
+            cmdst.Append(" Limit 100");
 
             validrecords = this.ImportToolDataModelPostgreDbHelper.GetRecords(cmdst.ToString(), dicParam);
 
@@ -184,6 +186,7 @@ namespace ImportTools.Helpers
                 dicParam.Add("@ValidatingMachineId", Common.GetLocalIPAddress());
                 cmdst.Append(" and jobid = @JobId and validatingmachineid = @ValidatingMachineId  ");
             }
+            cmdst.Append(" Limit 100");
 
             List<ImportToolDataModel> validrecords = ImportToolDataModelPostgreDbHelper.GetRecords(cmdst.ToString(), dicParam);
 

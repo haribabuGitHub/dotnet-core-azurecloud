@@ -43,6 +43,7 @@ namespace ImportTools.Helpers
             LoggingProcess loggingProcess = new LoggingProcess(_DbLayer);
             dynamic textdata = null;
             RmAApi rmAApi = new RmAApi();
+            int Detailscount = 0;
 
             //Header Columns Creation
             if (Globals.HeaderRawConfig != null)
@@ -76,6 +77,7 @@ namespace ImportTools.Helpers
                 //Header Row adding Logic
                 DataRow drH = DataTableHeader.NewRow();
                 drH = RowData(Globals.HeaderRawConfig, headerrow, drH);
+                headerrow.Clear();
                 DataTableHeader.Rows.Add(drH);
                 HeaderObject = RowObject(Globals.HeaderRawConfig, drH, Globals);
                 if (HeaderObject["RequiredFields"].Count > 0)
@@ -87,6 +89,7 @@ namespace ImportTools.Helpers
                 {
                     validheader = true;
                 }
+                DataTableHeader.Clear();
             }
             //Trailer Section
             if (Globals.TrailerRawConfig != null)
@@ -96,6 +99,7 @@ namespace ImportTools.Helpers
                 //Trailer Row adding Logic
                 DataRow drL = DataTableTrailer.NewRow();
                 drL = RowData(Globals.TrailerRawConfig, trailerrow, drL);
+                trailerrow.Clear();
                 DataTableTrailer.Rows.Add(drL);
                 TrailerObject = RowObject(Globals.TrailerRawConfig, drL, Globals);
                 if (TrailerObject["RequiredFields"].Count > 0)
@@ -107,6 +111,7 @@ namespace ImportTools.Helpers
                 {
                     validtrailer = true;
                 }
+                DataTableTrailer.Clear();
             }
 
             //Reading Details from import file
@@ -119,14 +124,17 @@ namespace ImportTools.Helpers
                 detailsrow.LineText = item;
                 drD = RowData(Globals.RawConfig, detailsrow, drD);
                 DataTableDetails.Rows.Add(drD);
+                detailsrow.Clear();
             }
 
             ds.Tables.Add(DataTableDetails);
 
-            AddDetailsJson(Globals, DataTableDetails, ds, DetailsJson);
+            Detailscount = AddDetailsJson(Globals, DataTableDetails, ds, DetailsJson);
+            ds.Clear();
 
-            importToolDataModel = CreateJsonforRuleEngine(HeaderObject, TrailerObject, DetailsJson, Globals);
-            Globals.ImportToolDataModel = importToolDataModel;
+            importToolDataModel = IsAdvancedHeaderTrailerAuthentication(HeaderObject, TrailerObject, DetailsJson, Globals, Detailscount);
+
+            Globals.DetailsJson = DetailsJson;
 
             // if occures any required fields validation then result will false and FileAuthentication ruleengine will not call
 
@@ -143,8 +151,24 @@ namespace ImportTools.Helpers
             return result;
         }
 
+        private static ImportToolDataModel IsAdvancedHeaderTrailerAuthentication(IDictionary<string, dynamic> HeaderObject, IDictionary<string, dynamic> TrailerObject, List<IDictionary<string, dynamic>> DetailsJson, Globals Globals, int detailscount)
+        {
+            ImportToolDataModel importToolDataModel = null;
+            if (Globals.Metadata.AdvancedHeaderTrailerAuthentication == "true")
+            {
+                importToolDataModel = CreateJsonforRuleEngine(HeaderObject, TrailerObject, DetailsJson, Globals, detailscount);
+            }
+            else
+            {
+                importToolDataModel = CreateJsonforRuleEngine(HeaderObject, TrailerObject, null, Globals, detailscount);
+
+            }
+            Globals.ImportToolDataModel = importToolDataModel;
+            return importToolDataModel;
+        }
+
         //Json creation for HeaderTrailer Data
-        private static ImportToolDataModel CreateJsonforRuleEngine(IDictionary<string, dynamic> HeaderObject, IDictionary<string, dynamic> TrailerObject, List<IDictionary<string, dynamic>> DetailsJson, Globals Globals)
+        private static ImportToolDataModel CreateJsonforRuleEngine(IDictionary<string, dynamic> HeaderObject, IDictionary<string, dynamic> TrailerObject, List<IDictionary<string, dynamic>> DetailsJson, Globals Globals, int detailscount)
         {
             RmAApi RmAApi = new RmAApi();
             ImportToolDataModel Json = new ImportToolDataModel
@@ -152,6 +176,7 @@ namespace ImportTools.Helpers
                 HeaderJson = HeaderObject,
                 TrailerJson = TrailerObject,
                 DetailsJson = DetailsJson,
+                DetailsCount = detailscount,
                 FileFormat = Globals.FileFormat,
                 ImportType = Globals.ImportType,
                 FieldsmappingPath = Globals.FieldMappingfile,
@@ -261,12 +286,14 @@ namespace ImportTools.Helpers
             return textdata;
         }
 
-        private static void AddDetailsJson(Globals Globals,DataTable DataTableDetails,DataSet ds, List<IDictionary<string, dynamic>> DetailsJson)
+        private static int AddDetailsJson(Globals Globals, DataTable DataTableDetails, DataSet ds, List<IDictionary<string, dynamic>> DetailsJson)
         {
+            int detailscount = 0;
             if (Globals.AllowParallelProcessing)
             {
                 DataTableDetails.AsEnumerable().AsParallel().ForAll(row =>
                 {
+                    detailscount++;
                     DetailsJson.Add(RowObject(Globals.RawConfig, row, Globals));
                 });
             }
@@ -274,9 +301,13 @@ namespace ImportTools.Helpers
             {
                 foreach (DataRow objrow in ds.Tables[0].Rows)
                 {
+                    detailscount++;
                     DetailsJson.Add(RowObject(Globals.RawConfig, objrow, Globals));
                 }
             }
+            DataTableDetails.Clear();
+            return detailscount;
+
         }
     }
 }

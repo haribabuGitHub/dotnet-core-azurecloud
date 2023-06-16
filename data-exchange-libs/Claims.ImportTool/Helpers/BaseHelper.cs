@@ -558,6 +558,7 @@ namespace ImportTools.Helpers
             
             try
             {
+                ((IDictionary<String, Object>)rowObj).Remove("Sourceobject");
                 ImportToolDataModel details = new ImportToolDataModel
                 {
                     FileFormat = Globals.FileFormat,
