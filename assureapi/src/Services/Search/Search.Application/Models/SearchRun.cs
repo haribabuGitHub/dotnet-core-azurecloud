@@ -574,6 +574,15 @@ namespace Search.Application.Models
         public bool SendAllResults { get; set; }
 
         /// <summary>
+        /// Gets or sets a value indicating whether the request is for Grid State.
+        /// </summary>
+        /// <value>
+        /// The request is for Grid State.
+        /// </value>
+        [JsonIgnore]
+        public bool IsForGridState { get; set; }
+
+        /// <summary>
         /// Gets or sets Links.
         /// </summary>
         [JsonProperty("_links")]
