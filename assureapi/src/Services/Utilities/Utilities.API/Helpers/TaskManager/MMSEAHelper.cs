@@ -238,6 +238,8 @@ namespace Utilities.API.Helpers.TaskManager
                     new SearchInputValues() { Value = entityId.ToString() },
                 };
             tinOptionSet.Identifier = "TIN";
+            tinOptionSet.DiarySettings = new DiarySettings();
+            tinOptionSet.DiarySettings.SendDiaryCurrentAdj = mmsea.DiaryNotificationToAdj;
             if (entityId == -2)
             {
                 tinOptionSet.IgnoreSearchExecution = true;

@@ -814,27 +814,54 @@ namespace Claims.ExtractTool.Services
                 string AttachRecordId = GetPropertryValueByName(CurrentInputObject, _globals.CurrentMappingObject.ExportToolDiaryDetails.AttatchRecordProperty);
                 string DiaryNotes = string.Join("", LogService.GetValidationLogs(GetUniqueIdentifierValueForValidationLog(CurrentInputObject)));
                 string WorkActDesc = _globals.CurrentMappingObject.ExportToolDiaryDetails.WorkActivity;
-                string rmUserID = Convert.ToString(GetPropertryValueByName(CurrentInputObject, _globals.CurrentMappingObject.ExportToolDiaryDetails.DiaryAssignToProperty));
-                rmUserID = string.IsNullOrEmpty(rmUserID) ? "0" : rmUserID;
-                if (rmUserID != "0")
+                string diaryAssignedToProperty = _globals.CurrentMappingObject.ExportToolDiaryDetails.DiaryAssignToProperty;
+                string rmUserId = GetUserIdForDiary(diaryAssignedToProperty, CurrentInputObject, out string userName);
+                rmUserId = string.IsNullOrEmpty(rmUserId) ? "0" : rmUserId;
+
+                AttachRecordId = string.IsNullOrEmpty(AttachRecordId) ? "0" : AttachRecordId;
+                if (rmUserId != "0" || !string.IsNullOrEmpty(userName))
                 {
-                    SendDairy(DiaryNotes, AttatchTable, int.Parse(AttachRecordId), DiaryName, WorkActDesc, rmUserID);
+                    SendDairy(DiaryNotes, AttatchTable, int.Parse(AttachRecordId), DiaryName, WorkActDesc, rmUserId, userName);
                 }
 
             }
         }
-        private void SendDairy(string sdiarynotes, string table, int recordId, string entryName, string WorkActDesc, string rmUserID)
+        private string GetUserIdForDiary(string property, Dictionary<string, object> currentExtractRow, out string userName)
+        {
+            string userId = string.Empty;
+            userName = string.Empty;
+            string ValueSource = property.Substring(0, property.LastIndexOf("."));            
+            string Key = property.Substring(property.LastIndexOf(".") + 1);            
+            switch (ValueSource.ToLower())
+            {
+                case "optionset.additionalsettings":
+                    userId = GetValueFromAdditionalSettingsForSelf(Key);
+                    break;
+                case "extractlist":
+                    userId = GetPropertryValueByName(currentExtractRow, Key);
+                    break;
+                case "globals":
+                    userId = "0";
+                    userName = _globals.UserName;
+                    break;
+            }
+            return userId;
+        }
+        private void SendDairy(string sdiarynotes, string table, int recordId, string entryName, string WorkActDesc, string rmUserID, string rmUserName)
         {
             SysExData sysExData = new SysExData
             {
                 AttachTable = table,
                 AttachRecordid = recordId,
             };
+            if (string.IsNullOrEmpty(rmUserName))
+            {
             LookupAssignedUser objuser = new LookupAssignedUser();
             objuser.UserID = rmUserID;
             objuser.Type = "U";
             sysExData.AssignedUserList = new List<LookupAssignedUser>();
             sysExData.AssignedUserList.Add(objuser);
+            }
 
             sysExData.ActivityList = new List<LookupValue>();
             LookupValue lookupWorkActivity = new LookupValue();
@@ -869,7 +896,8 @@ namespace Claims.ExtractTool.Services
                 AutoId = 0,
                 RouteFlag = false,
                 NotifyFlag = false,
-                sysExData = sysExData
+                sysExData = sysExData,
+                AssignedUser = rmUserName,
             };
             string sURL = "DiaryEntry/diaryrecord";
             _common.CallAPI(sURL, "POST", wpaDiaryEntry);
