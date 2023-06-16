@@ -1,0 +1,47 @@
+<form name="RM_1099" title="1099-MISC And NEC Extract">
+  <group name="firstoptionset" title="Option Set Information">
+    <displaycolumn>
+      <control name="OptionSetName" type="text" required="yes" title="Optionset Name" columnsize="3" ref="/Instance/RM_1099/optionSetName"  />
+      <control name="DateRange" type="checkbox" title="Specify Date Range" columnsize="3" ref="/Instance/RM_1099/dateRange" onchange=""/>
+      <control name="DateFrom" type="date" title="Date From" columnsize="3" ref="/Instance/RM_1099/dateFrom" />
+      <control name="DateTo" type="date" title="Date To" columnsize="3" ref="/Instance/RM_1099/dateTo"  />
+      <control name="fiscal_Year" type="text" title="Tax Year to Export" columnsize="3" ref="/Instance/RM_1099/fiscalYear" onchange=""  />
+      <control name="monthlyExtract" type="checkbox" title="Last Month Extract" columnsize="3" ref="/Instance/RM_1099/monthlyExtract" onchange="" />
+      <control name="weeklyExtract" type="checkbox" title="Last Week Extract" columnsize="3" ref="/Instance/RM_1099/weeklyExtract"  onchange="" />
+      <control name="rollUpPayments" type="checkbox" title="RollUp Payments on Export" columnsize="3" ref="/Instance/RM_1099/rollUpPayments"  onchange="" />
+      <control name="exportPayeesWithTotalPaid" type="numeric" title="Export Payees with Total Paid" allowDecimal="true" decimalPlace="2" class="clearfix" columnsize="3" ref="/Instance/RM_1099/exportPayeesWithTotalPaid" />
+      <control name="exportPrintedPaymentsOnly" type="checkbox" title="Export Printed Payments Only" columnsize="3" ref="/Instance/RM_1099/exportPrintedPaymentsOnly"  />
+	</displaycolumn>
+  </group>
+  <group name="secondoptionset" title="Settings">
+    <displaycolumn>
+      <control name="exclude_Payments_To_OrgHier" type="checkbox" title="Exclude Payments to Org Hierarchy" columnsize="3" ref="/Instance/RM_1099/excludePaymentsToOrgHier"  />
+      <control name="check_RM1099_Flag" type="checkbox" title="Export Payees based on 1099 Flag" columnsize="3" ref="/Instance/RM_1099/checkRM1099Flag"  />
+      <control name="include_EID_In_Payee_File" type="checkbox" title="Include EntityID into Payee File" columnsize="3" ref="/Instance/RM_1099/includeEIDInPayeeFile" />
+      <control name="exclude_Deleted_Entities" type="checkbox" title="Exclude Deleted Entities" columnsize="3" ref="/Instance/RM_1099/excludeDeletedEntities"  />
+      <control name="export_Payments_Without_Claim" type="checkbox" title="Export Payments without Claim Link" columnsize="3" ref="/Instance/RM_1099/exportPaymentsWithoutClaim"  />
+      <control name="exclude_Payments_To_Claimants" type="checkbox" title="Exclude Payments to Claimants" columnsize="3" ref="/Instance/RM_1099/excludePaymentsToClaimants" />
+      <control name="use_Double_Quotes" type="checkbox" title="Use Double Quotes" columnsize="3" ref="/Instance/RM_1099/useDoubleQuotes"  />
+      <control name="ignoreTaxIDErrors" type="checkbox" title="Ignore Tax ID Errors" columnsize="3" ref="/Instance/RM_1099/ignoreTaxIDErrors"  onchange="" />
+    </displaycolumn>
+  </group>
+  <group name="thirdoptionset" title="Reserve/Transaction Settings">
+    <displaycolumn>
+      <control name="exportAllPymts" type="checkbox" title="Export All Payments for Tax Year" columnsize="3" ref="/Instance/RM_1099/exportAllPymts" onchange=""  />
+      <control name="transactionTypeA" type="codelist" codetable="TRANS_TYPES" title="Export Specific Transaction Types" columnsize="3" ref="/Instance/RM_1099/TransactionTypeA" itemsetref="/Instance/RM_1099/TransactionTypeLink" />
+      <control name="reserveTypeA" type="codelist" codetable="RESERVE_TYPE" title="Export Specific Reserve Types" columnsize="3" ref="/Instance/RM_1099/ReserveTypeA" itemsetref="/Instance/RM_1099/ReserveTypeALink" />
+      <control name="line_Of_BusinessA" type="codelist" codetable="LINE_OF_BUSINESS" title="Export Specific LOB" columnsize="3" ref="/Instance/RM_1099/LineOfBusinessA"  itemsetref="/Instance/RM_1099/LineOfBusinessALink" />
+      <control name="medical_Reserve_Type_Box6A" type="codelist" codetable="RESERVE_TYPE" title="Box 6 Medical Reserve Type" columnsize="3" ref="/Instance/RM_1099/MedicalReserveTypeBox6A"  itemsetref="/Instance/RM_1099/MedicalReserveTypeBox6ALink" />
+      <control name="transaction_Type_Box14A" type="codelist" codetable="TRANS_TYPES" title="Box 10 Transaction Type" columnsize="3" ref="/Instance/RM_1099/TransactionTypeBox14A" itemsetref="/Instance/RM_1099/TransactionTypeBox14ALink" />
+      <control name="transaction_Type_Box13A" type="codelist" codetable="TRANS_TYPES" title="Box 13 Transaction Type" columnsize="3" ref="/Instance/RM_1099/TransactionTypeBox13A"  itemsetref="/Instance/RM_1099/TransactionTypeBox13ALink" />
+      <control name="ExcludeTransactionType_Box" type="codelist" codetable="TRANS_TYPES" title="Excluded Transaction Type" columnsize="3" ref="/Instance/RM_1099/ExcludeTransactionTypeBox"  itemsetref="/Instance/RM_1099/ExcludeTransactionTypeBoxLink" />
+    </displaycolumn>
+  </group>
+  <group name="fourthoptionset" title="Payee Settings">
+    <displaycolumn>
+      <control name="payers_To_ExportA" type="orgh" orglevel="DT" required="yes" title="Payers to Export Data For" columnsize="3" ref="/Instance/RM_1099/PayersToExportA"  onchange="" itemsetref="/Instance/RM_1099/PayersToExportLink" />
+      <control name="specifcBankAccheckbox" type="checkbox" title="Export Specific Bank Accounts" columnsize="3"  ref="/Instance/RM_1099/SpecifcBankAcCheckbox" onchange=""  />
+      <control name="bank_AccountsA" type="multilinetextcomment" title="Bank Account Names" columnsize="3" ref="/Instance/RM_1099/bankAccountsA" />
+    </displaycolumn>
+  </group>
+</form>

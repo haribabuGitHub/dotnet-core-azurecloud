@@ -1,0 +1,12 @@
+<form name="BES_Scheduler" title="BES Scheduler">
+	<group name="parameters" title="BES Scheduler Related Parameters" info="The User ID required to execute the task should be having proper database privileges and must be part of database owner group.">
+		<displaycolumn>
+			<control name="AdminLogin" type="text" firstfield="1" title="DB Login" columnsize="3" maxlength="50"  fieldmark="ev_" ref="/Instance/BES_Scheduler/AdminLogin" />
+			<control name="AdminPassword" type="password" firstfield="1" title="DB Password" columnsize="3" maxlength="50"  fieldmark="ev_" ref="/Instance/BES_Scheduler/AdminPassword" />
+			<control name="FirstTimeExecuteAfterUpgrade" type="checkbox" title="After Database Backup Restored" columnsize="3" ref="/Instance/BES_Scheduler/FirstTimeExecuteAfterUpgrade" />
+		</displaycolumn>
+    <displaycolumn>
+      <control name="notestext" type="notestext" title="The User ID required to execute the task should be having proper database privileges and must be part of database owner group." columnsize="12" required="yes" />
+      </displaycolumn>
+	</group>
+</form>

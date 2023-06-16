@@ -1,0 +1,11 @@
+<form name="Reserve_Balance" title="Reserve Balance">
+  <group name="parameters" title="Reserve Balance Related Parameters" >
+    <displaycolumn>
+      <control name="ResbalOption" type="combobox" onchange="" itemsetref ="reserveBalanceOptionsList" firstfield="1" title="Reserve balance Options" columnsize="4" ref="/Instance/Reserve_Balance/ResbalOption" />
+      <control name="ResbalClaimNumber" type="text" firstfield="1" title="Claim Number" columnsize="4" maxlength="50"  fieldmark="ev_" ref="/Instance/Reserve_Balance/ResbalClaimNumber" />
+      <control name="FromDate" type="date" firstfield="1" title="From Date" columnsize="4"  ref="/Instance/Reserve_Balance/FromDate" />
+      <control name="ToDate" type="date" title="To Date" columnsize="4" ref="/Instance/Reserve_Balance/ToDate" />
+      <control name="CorrectReserveHistory" type="checkbox" title="Correct Reserve History" columnsize="4" ref="/Instance/Reserve_Balance/CorrectReserveHistory" />
+    </displaycolumn>
+  </group>
+</form>
