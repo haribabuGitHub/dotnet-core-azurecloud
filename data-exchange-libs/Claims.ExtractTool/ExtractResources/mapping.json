@@ -6780,31 +6780,31 @@
                 },
                 {
                   "fieldLink": "",
-                  "fieldDescription": "(Field 50)",
+                  "fieldDescription": "(Field 79)",
                   "Text": "AuxReservedForFutureUse",
                   "profile": "Fixed20SpaceProfile"
                 },
                 {
                   "fieldLink": "d10d87e2add259a23a7959126655ae660fe17ed6f963bb4402d1846ca4ab3c064ab06c4a0b236164bb2dc5e9b933c84a",
-                  "fieldDescription": "Claim Search->MMSEA Claimant->Claimant MMSEA->Parties To Claim - Representative Type Aux(Field 79)",
+                  "fieldDescription": "Claim Search->MMSEA Claimant->Claimant MMSEA->Parties To Claim - Representative Type Aux(Field 80)",
                   "Text": "AuxClaimant2RepresentativeType",
                   "profile": "Fixed1SpaceProfile"
                 },
                 {
                   "fieldLink": "d10d87e2add259a23a7959126655ae660fe17ed6f963bb4400eaee259b76995805b25d4a949663139d92beb2b2d90880",
-                  "fieldDescription": "Claim Search->Claimant MMSEA->Parties To Claim - Representative Last Name Aux(Field 80)",
+                  "fieldDescription": "Claim Search->Claimant MMSEA->Parties To Claim - Representative Last Name Aux(Field 81)",
                   "Text": "AuxClaimant4RepresentativeLastName",
                   "profile": "Fixed40Length"
                 },
                 {
                   "fieldLink": "d10d87e2add259a23a7959126655ae660fe17ed6f963bb4400eaee259b76995834a372b33c7bcefa6cb506c6f26f799b",
-                  "fieldDescription": "Claim Search->Claimant MMSEA->Parties To Claim - Representative First Name Aux(Field 81)",
+                  "fieldDescription": "Claim Search->Claimant MMSEA->Parties To Claim - Representative First Name Aux(Field 82)",
                   "Text": "AuxClaimant4RepresentativeFirstName",
                   "profile": "Fixed30SpaceProfile"
                 },
                 {
                   "fieldLink": "d10d87e2add259a23a7959126655ae660fe17ed6f963bb440409ded7cc308d6a5c98aca8ac0af504aeec49ebb7d35c52b0d0a0bcb2f4b25b",
-                  "fieldDescription": "Claim Search->Claimant MMSEA->Parties To Claim - Representative Firm First Name Aux(Field 82)",
+                  "fieldDescription": "Claim Search->Claimant MMSEA->Parties To Claim - Representative Firm First Name Aux(Field 83)",
                   "Text": "AuxClaimant4RepresentativeFirmFirstName",
                   "profile": "Fixed70SpaceProfile"
                 },
@@ -6816,31 +6816,31 @@
                 },
                 {
                   "fieldLink": "d10d87e2add259a23a7959126655ae660fe17ed6f963bb4400eaee259b7699584ff9ff4b947488738cc3f823a0e16162",
-                  "fieldDescription": "Claim Search->Claimant MMSEA->Parties To Claim - Representative Tax Id Aux(Field 83)",
+                  "fieldDescription": "Claim Search->Claimant MMSEA->Parties To Claim - Representative Tax Id Aux(Field 84)",
                   "Text": "AuxClaimant4RepresentativeTaxId",
                   "profile": "Fixed9LengthTaxId"
                 },
                 {
                   "fieldLink": "d10d87e2add259a23a7959126655ae660fe17ed6f963bb4400eaee259b7699588e8ba88a53604c4886d9c1b9962632b7",
-                  "fieldDescription": "Claim Search->Claimant MMSEA->Parties To Claim - Representative Address Line 1 Aux(Field 84)",
+                  "fieldDescription": "Claim Search->Claimant MMSEA->Parties To Claim - Representative Address Line 1 Aux(Field 85)",
                   "Text": "AuxClaimant4RepresentativeAddressLine1",
                   "profile": "Fixed50SpaceProfile"
                 },
                 {
                   "fieldLink": "d10d87e2add259a23a7959126655ae660fe17ed6f963bb4400eaee259b7699588e8ba88a53604c48dc91f2a9af49992a",
-                  "fieldDescription": "Claim Search->Claimant MMSEA->Parties To Claim - Representative Address Line 2 Aux(Field 85)",
+                  "fieldDescription": "Claim Search->Claimant MMSEA->Parties To Claim - Representative Address Line 2 Aux(Field 86)",
                   "Text": "AuxClaimant4RepresentativeAddressLine2",
                   "profile": "Fixed50SpaceProfile"
                 },
                 {
                   "fieldLink": "d10d87e2add259a23a7959126655ae660fe17ed6f963bb4400eaee259b7699582289203297703971",
-                  "fieldDescription": "Claim Search->Claimant MMSEA->Parties To Claim - Representative City Aux(Field 86)",
+                  "fieldDescription": "Claim Search->Claimant MMSEA->Parties To Claim - Representative City Aux(Field 87)",
                   "Text": "AuxClaimant4RepresentativeCity",
                   "profile": "Fixed30Length"
                 },
                 {
                   "fieldLink": "d10d87e2add259a23a7959126655ae660fe17ed6f963bb4400eaee259b76995889ae76d96ab158a7e96674ffc9cfae59",
-                  "fieldDescription": "Claim Search->Claimant MMSEA->Parties To Claim - Representative State Aux(Field 87)",
+                  "fieldDescription": "Claim Search->Claimant MMSEA->Parties To Claim - Representative State Aux(Field 88)",
                   "Text": "AuxClaimant4RepresentativeState",
                   "profile": "Fixed2Lengthstate"
                 },
@@ -6852,35 +6852,29 @@
                 },
                 {
                   "fieldLink": "d10d87e2add259a23a7959126655ae660fe17ed6f963bb4400eaee259b769958deebe91988687c11ddd94b7928e4bf99",
-                  "fieldDescription": "Claim Search->Claimant MMSEA->Parties To Claim - Representative Zip Code Aux(Field 88)",
+                  "fieldDescription": "Claim Search->Claimant MMSEA->Parties To Claim - Representative Zip Code Aux(Field 89)",
                   "Text": "AuxClaimant4RepresentativeZipCode",
                   "profile": "Fixed5SpaceProfile"
                 },
                 {
                   "fieldLink": "",
-                  "fieldDescription": "Claim Search->Claimant MMSEA->Parties To Claim - Representative Zip+4 Code Aux(89)",
+                  "fieldDescription": "Claim Search->Claimant MMSEA->Parties To Claim - Representative Zip+4 Code Aux(90)",
                   "Text": "AuxClaimant4RepresentativeZipCode+4",
                   "profile": "Fixed4SpaceProfile"
                 },
                 {
                   "fieldLink": "d10d87e2add259a23a7959126655ae660fe17ed6f963bb4400eaee259b7699581b09b3833c6beb81e2946d51aef52827",
-                  "fieldDescription": "Claim Search->Claimant MMSEA->Parties To Claim - Representative Office Phone Aux(Field 90)",
+                  "fieldDescription": "Claim Search->Claimant MMSEA->Parties To Claim - Representative Office Phone Aux(Field 91)",
                   "Text": "AuxClaimant4RepresentativeOfficePhone",
                   "profile": "Fixed10LengthPhone"
                 },
                 {
                   "fieldLink": "",
-                  "fieldDescription": "Claim Search->Claimant MMSEA->Parties To Claim - Representative Office Phone Ext Aux(Field 91)",
+                  "fieldDescription": "Claim Search->Claimant MMSEA->Parties To Claim - Representative Office Phone Ext Aux(Field 92)",
                   "Text": "AuxClaimant4RepresentativeOfficePhoneExt",
                   "profile": "Fixed5SpaceProfile"
                 },
-                {
-                  "fieldLink": "",
-                  "fieldDescription": "Reserved for Future Use Aux(Field 92)",
-                  "Text": "AuxClaimant4RepresentativeReservedforFutureUse",
-                  "profile": "Fixed20SpaceProfile"
-                },
-                
+
                 {
                   "fieldLink": "d10d87e2add259a2ebafe95acf68264f0a8028b00d451f40fb89663e45137059490346d0ad02192c",
                   "fieldDescription": "Claim Search->Claimant MMSEA->Claimant MMSEA->MMSEA ORM Code(Field 78)",
@@ -6943,75 +6937,82 @@
                 },
                 {
                   "fieldLink": "",
-                  "fieldDescription": "(Field 83)",
-                  "Text": "ReservedForFutureUse",
-                  "profile": "Fixed20SpaceProfile"
+                  "fieldDescription": "Claim Search->Claimant MMSEA->TPOC (Total Payment Obligation to the Claimant)) Start Date (Field 93)",
+                  "Text": "TPOCDate2",
+                  "profile": "Fixed8LengthORMDate"
                 },
+
                 {
                   "fieldLink": "d10d87e2add259a29bcbb774cf5b471d5dcbda30c11f124a9d30ad56ee1b204935b269824419c7f1",
-                  "fieldDescription": "Claim Search->Claimant MMSEA->TPOC Amount (Field 81)",
+                  "fieldDescription": "Claim Search->Claimant MMSEA->TPOC Amount (Field 94)",
                   "Text": "TPOCAmount2",
                   "profile": "Fixed11Length"
                 },
                 {
                   "fieldLink": "d10d87e2add259a29bcbb774cf5b471d5dcbda30c11f124a9d30ad56ee1b20493ac492554649286f",
-                  "fieldDescription": "Claim Search->Claimant MMSEA->Funding Delayed Beyond TPOC Start Date (Field 82)",
+                  "fieldDescription": "Claim Search->Claimant MMSEA->Funding Delayed Beyond TPOC Start Date (Field 95)",
                   "Text": "FundingDelayedBeyondTPOCStartDate2",
                   "profile": "Fixed8LengthORMDate"
                 },
                 {
                   "fieldLink": "",
-                  "fieldDescription": "Claim Search->Claimant MMSEA->TPOC (Total Payment Obligation to the Claimant)) Start Date (Field 80)",
+                  "fieldDescription": "Claim Search->Claimant MMSEA->TPOC (Total Payment Obligation to the Claimant)) Start Date (Field 96)",
                   "Text": "TPOCDate3",
                   "profile": "Fixed8LengthORMDate"
                 },
                 {
                   "fieldLink": "d10d87e2add259a29bcbb774cf5b471d5dcbda30c11f124a9d30ad56ee1b204935b269824419c7f1",
-                  "fieldDescription": "Claim Search->Claimant MMSEA->TPOC Amount (Field 81)",
+                  "fieldDescription": "Claim Search->Claimant MMSEA->TPOC Amount (Field 97)",
                   "Text": "TPOCAmount3",
                   "profile": "Fixed11Length"
                 },
                 {
                   "fieldLink": "d10d87e2add259a29bcbb774cf5b471d5dcbda30c11f124a9d30ad56ee1b20493ac492554649286f",
-                  "fieldDescription": "Claim Search->Claimant MMSEA->Funding Delayed Beyond TPOC Start Date (Field 82)",
+                  "fieldDescription": "Claim Search->Claimant MMSEA->Funding Delayed Beyond TPOC Start Date (Field 98)",
                   "Text": "FundingDelayedBeyondTPOCStartDate3",
                   "profile": "Fixed8LengthORMDate"
                 },
                 {
                   "fieldLink": "",
-                  "fieldDescription": "Claim Search->Claimant MMSEA->TPOC (Total Payment Obligation to the Claimant)) Start Date (Field 80)",
+                  "fieldDescription": "Claim Search->Claimant MMSEA->TPOC (Total Payment Obligation to the Claimant)) Start Date (Field 99)",
                   "Text": "TPOCDate4",
                   "profile": "Fixed8LengthORMDate"
                 },
                 {
                   "fieldLink": "d10d87e2add259a29bcbb774cf5b471d5dcbda30c11f124a9d30ad56ee1b204935b269824419c7f1",
-                  "fieldDescription": "Claim Search->Claimant MMSEA->TPOC Amount (Field 81)",
+                  "fieldDescription": "Claim Search->Claimant MMSEA->TPOC Amount (Field 100)",
                   "Text": "TPOCAmount4",
                   "profile": "Fixed11Length"
                 },
                 {
                   "fieldLink": "d10d87e2add259a29bcbb774cf5b471d5dcbda30c11f124a9d30ad56ee1b20493ac492554649286f",
-                  "fieldDescription": "Claim Search->Claimant MMSEA->Funding Delayed Beyond TPOC Start Date (Field 82)",
+                  "fieldDescription": "Claim Search->Claimant MMSEA->Funding Delayed Beyond TPOC Start Date (Field 101)",
                   "Text": "FundingDelayedBeyondTPOCStartDate4",
                   "profile": "Fixed8LengthORMDate"
                 },
                 {
                   "fieldLink": "",
-                  "fieldDescription": "Claim Search->Claimant MMSEA->TPOC (Total Payment Obligation to the Claimant)) Start Date (Field 80)",
+                  "fieldDescription": "Claim Search->Claimant MMSEA->TPOC (Total Payment Obligation to the Claimant)) Start Date (Field 102)",
                   "Text": "TPOCDate5",
                   "profile": "Fixed8LengthORMDate"
                 },
                 {
                   "fieldLink": "d10d87e2add259a29bcbb774cf5b471d5dcbda30c11f124a9d30ad56ee1b204935b269824419c7f1",
-                  "fieldDescription": "Claim Search->Claimant MMSEA->TPOC Amount (Field 81)",
+                  "fieldDescription": "Claim Search->Claimant MMSEA->TPOC Amount (Field 103)",
                   "Text": "TPOCAmount5",
                   "profile": "Fixed11Length"
                 },
                 {
                   "fieldLink": "d10d87e2add259a29bcbb774cf5b471d5dcbda30c11f124a9d30ad56ee1b20493ac492554649286f",
-                  "fieldDescription": "Claim Search->Claimant MMSEA->Funding Delayed Beyond TPOC Start Date (Field 82)",
+                  "fieldDescription": "Claim Search->Claimant MMSEA->Funding Delayed Beyond TPOC Start Date (Field 104)",
                   "Text": "FundingDelayedBeyondTPOCStartDate5",
                   "profile": "Fixed8LengthORMDate"
+                },
+                {
+                  "fieldLink": "",
+                  "fieldDescription": "(Field 105)",
+                  "Text": "ReservedForFutureUse",
+                  "profile": "Fixed273SpaceProfile"
                 }
               ],
               "SearchFields": [
@@ -10449,6 +10450,11 @@
       },
       "Fixed1628SpaceProfile": {
         "length": 1628,
+        "chartoappend": " ",
+        "position": "append"
+      },
+      "Fixed273SpaceProfile": {
+        "length": 273,
         "chartoappend": " ",
         "position": "append"
       },
