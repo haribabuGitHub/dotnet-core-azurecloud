@@ -1270,10 +1270,7 @@ namespace Search.Infrastructure.Helpers
                 SysSettings objSysSettings = new SysSettings(this.userlogin.objRiskmasterDatabase.ConnectionString, this.userlogin.ClientId, this.configuration, this.connectionStrings);
                 if ((objSearchRun.FormName.ToUpper().Equals("ADJUSTERS") || objSearchRun.FormName.ToUpper().Equals("CLAIM_ADMIN_TPA") || objSearchRun.FormName.ToUpper().Equals("WC_DEF_CLAIM_ADMIN") || objSearchRun.FormName.ToUpper().Equals("INSURERS") || objSearchRun.FormName.ToUpper().Equals("DEFAULT_PARENT") || objSearchRun.FormName.ToUpper().Equals("TAX_ENTITY")) && objSysSettings.UseEntityRole)
                 {
-                    string codeIds = this.GetCategoryCodeId(objSearchRun.FormName, objSearchRun, out string shortCode);
-                    string[] systemCodes = codeIds.Split(',');
-                    Field objEField = lstSearchDisplayFields.SingleOrDefault(e => e.Table == "ENTITY_X_CATEGORY" && e.Name == "CODE_ID");
-                    this.CreateCategory(lstSearchDisplayFields, systemCodes, objEField, shortCode);
+                    this.GetCategoryCodeId(objSearchRun.FormName, objSearchRun, lstSearchDisplayFields, out string shortCode);
                 }
             }
         }
@@ -1309,10 +1306,10 @@ namespace Search.Infrastructure.Helpers
             return formName;
         }
 
-        private string GetCategoryCodeId(string tableName, SearchRun objSearchRun, out string shortCode)
+        private void GetCategoryCodeId(string tableName, SearchRun objSearchRun, List<Field> lstSearchDisplayFields, out string shortCode)
         {
             StringBuilder codeIds = new StringBuilder();
-            string sql = $"SELECT ct.SHORT_CODE FROM CODES_TEXT ct JOIN CODES c ON c.CODE_ID = ct.CODE_ID JOIN GLOSSARY g ON g.TABLE_ID = c.TABLE_ID WHERE ct.CODE_DESC = '{tableName}' AND g.SYSTEM_TABLE_NAME = 'ER_CATEGORY'";
+            string sql = $"SELECT ct.SHORT_CODE FROM CODES_TEXT ct JOIN CODES c ON c.CODE_ID = ct.CODE_ID JOIN GLOSSARY g ON g.TABLE_ID = c.TABLE_ID WHERE ct.CODE_DESC = '{tableName}' AND g.SYSTEM_TABLE_NAME = 'ER_CATEGORY' AND c.DELETED_FLAG = 0";
             shortCode = string.Empty;
             using (DbReader objReader = DbFactory.ExecuteReader(this.userlogin.objRiskmasterDatabase.ConnectionString, sql))
             {
@@ -1324,7 +1321,7 @@ namespace Search.Infrastructure.Helpers
 
             if (!string.IsNullOrEmpty(shortCode))
             {
-                sql = $"SELECT C.CODE_ID FROM CODES C INNER JOIN CODES D ON C.RELATED_CODE_ID = D.CODE_ID INNER JOIN GLOSSARY G ON D.TABLE_ID = G.TABLE_ID WHERE G.SYSTEM_TABLE_NAME = 'ER_CATEGORY' AND D.SHORT_CODE = '{shortCode}' ";
+                sql = $"SELECT C.CODE_ID FROM CODES C INNER JOIN CODES D ON C.RELATED_CODE_ID = D.CODE_ID INNER JOIN GLOSSARY G ON D.TABLE_ID = G.TABLE_ID WHERE G.SYSTEM_TABLE_NAME = 'ER_CATEGORY' AND D.SHORT_CODE = '{shortCode}' AND c.DELETED_FLAG = 0 ";
                 using (DbReader objReader = DbFactory.ExecuteReader(this.userlogin.objRiskmasterDatabase.ConnectionString, sql))
                 {
                     while (objReader.Read())
@@ -1340,15 +1337,20 @@ namespace Search.Infrastructure.Helpers
                     }
                 }
             }
-            else
+
+            if (codeIds.Length == 0)
             {
                 if (!objSearchRun.IsForGridState)
                 {
-                    throw new RMAppException($"Please configure the {tableName} category through table maintenance");
+                    throw new RMAppException(string.Format(Globalization.GetString("Claims.CatergoryNotConfigured.Error", this.userlogin.ClientId), tableName));
                 }
             }
-
-            return codeIds.ToString();
+            else
+            {
+                string[] systemCodes = codeIds.ToString().Split(',');
+                Field objEField = lstSearchDisplayFields.SingleOrDefault(e => e.Table == "ENTITY_X_CATEGORY" && e.Name == "CODE_ID");
+                this.CreateCategory(lstSearchDisplayFields, systemCodes, objEField, shortCode);
+            }
         }
 
         private Field GetCategoryFieldForEron(string[] systemCodes, string shortCode)
