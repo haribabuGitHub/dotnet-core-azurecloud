@@ -5756,17 +5756,17 @@
               "profile": "Fixed20SpaceProfile"
             },
             {
-              "fieldLink": "",
-              "fieldDescription": "Claim Search->Claimant MMSEA->Claimant MMSEA->MMSEA ORM Code(Field 78)",
-              "Text": "ORMIndicator",
-              "profile": "Fixed1LengthFN"
-            },
-            {
-              "fieldLink": "",
-              "fieldDescription": "Claim Search->Claimant MMSEA->Claimant MMSEA->MMSEA ORM Date(Field 79)",
-              "Text": "ORMTerminationDate",
-              "profile": "Fixed8LengthORMDate"
-            },
+                  "fieldLink": "d10d87e2add259a2ebafe95acf68264f0a8028b00d451f40fb89663e45137059490346d0ad02192c",
+                  "fieldDescription": "Claim Search->Claimant MMSEA->Claimant MMSEA->MMSEA ORM Code(Field 78)",
+                  "Text": "ORMIndicator",
+                  "profile": "Fixed1LengthFN"
+                },
+                {
+                  "fieldLink": "d10d87e2add259a2ebafe95acf68264f0a8028b00d451f40f73fdb0fd10d2790e4c27075c2686dfe",
+                  "fieldDescription": "Claim Search->Claimant MMSEA->Claimant MMSEA->MMSEA ORM Date(Field 79)",
+                  "Text": "ORMTerminationDate",
+                  "profile": "Fixed8LengthORMDate"
+                },
             {
               "fieldLink": "",
               "fieldDescription": "Claim Search->Claimant MMSEA->TPOC (Total Payment Obligation to the Claimant)) Start Date (Field 80)",
@@ -6875,18 +6875,8 @@
                   "profile": "Fixed5SpaceProfile"
                 },
 
-                {
-                  "fieldLink": "d10d87e2add259a2ebafe95acf68264f0a8028b00d451f40fb89663e45137059490346d0ad02192c",
-                  "fieldDescription": "Claim Search->Claimant MMSEA->Claimant MMSEA->MMSEA ORM Code(Field 78)",
-                  "Text": "ORMIndicator",
-                  "profile": "IgnoreFieldInExtract"
-                },
-                {
-                  "fieldLink": "d10d87e2add259a2ebafe95acf68264f0a8028b00d451f40f73fdb0fd10d2790e4c27075c2686dfe",
-                  "fieldDescription": "Claim Search->Claimant MMSEA->Claimant MMSEA->MMSEA ORM Date(Field 79)",
-                  "Text": "ORMTerminationDate",
-                  "profile": "IgnoreFieldInExtract"
-                },
+             
+               
                 {
                   "fieldLink": "",
                   "fieldDescription": "Claim Search->Claimant MMSEA->TPOC (Total Payment Obligation to the Claimant)) Start Date (Field 80)",
@@ -10425,7 +10415,7 @@
       },
       "Fixed11Length": {
         "length": 11,
-        "chartoappend": " ",
+        "chartoappend": "0",
         "position": "append"
       },
       "MMSEADefaultvalueNGTD": {
