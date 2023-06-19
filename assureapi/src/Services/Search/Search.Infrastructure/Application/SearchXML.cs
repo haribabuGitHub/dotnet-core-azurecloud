@@ -244,7 +244,7 @@ namespace Search.Infrastructure.Helpers
         private static void SetCodes(string[] systemCodes, Field objEField, string shortCode)
         {
             CodeValue objCode;
-            objEField.CodeValues = objEField.CodeValues ?? new List<CodeValue>();
+            objEField.CodeValues ??= new List<CodeValue>();
 
             foreach (string code in systemCodes)
             {
