@@ -2567,7 +2567,7 @@ namespace Claims.CodesAPI.Helpers
             }
             catch (Exception p_objExp)
             {
-                throw new RMAppException(Globalization.GetString("CodesListManager.QuickLookup.Error", this.m_iClientId), p_objExp);
+                 throw new RMAppException(Globalization.GetString("CodesListManager.QuickLookup.Error", this.m_iClientId), p_objExp);
             }
 
             return objCodeList;
@@ -2794,7 +2794,7 @@ namespace Claims.CodesAPI.Helpers
             }
             else
             {
-                throw new RMAppException($"Please configure the {sSystemTableName} category through table maintenance");
+                throw new RMAppException(string.Format(Globalization.GetString("Claims.CatergoryNotConfigured.Error", this.m_iClientId), sSystemTableName));
             }
         }
 
