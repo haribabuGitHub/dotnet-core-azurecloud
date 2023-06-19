@@ -6787,7 +6787,7 @@
                 {
                   "fieldLink": "d10d87e2add259a23a7959126655ae660fe17ed6f963bb4402d1846ca4ab3c064ab06c4a0b236164bb2dc5e9b933c84a",
                   "fieldDescription": "Claim Search->MMSEA Claimant->Claimant MMSEA->Parties To Claim - Representative Type Aux(Field 80)",
-                  "Text": "AuxClaimant2RepresentativeType",
+                  "Text": "AuxClaimant4RepresentativeType",
                   "profile": "Fixed1SpaceProfile"
                 },
                 {
