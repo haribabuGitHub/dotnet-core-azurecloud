@@ -2561,6 +2561,10 @@ namespace Claims.CodesAPI.Helpers
                 objCodeList = this.FormSpecificMethod(p_objRequest, sSQL, sConnectionString, bIsSecurityDB, objSysSetting, objCache, iCurrentPageNumber);
                 this.sqlParameters.Clear();
             }
+            catch (RMAppException)
+            {
+                throw;
+            }
             catch (Exception p_objExp)
             {
                 throw new RMAppException(Globalization.GetString("CodesListManager.QuickLookup.Error", this.m_iClientId), p_objExp);
@@ -2777,32 +2781,45 @@ namespace Claims.CodesAPI.Helpers
 
             if (objSysSetting.UseEntityRole && (sSystemTableName.ToUpper() == "ADJUSTERS" || sSystemTableName.ToUpper().Equals("CLAIM_ADMIN_TPA") || sSystemTableName.ToUpper().Equals("WC_DEF_CLAIM_ADMIN") || sSystemTableName.ToUpper().Equals("INSURERS") || sSystemTableName.ToUpper().Equals("DEFAULT_PARENT") || sSystemTableName.ToUpper().Equals("TAX_ENTITY")))
             {
-                this.GetFormSpecificErOnQuery(sSQL);
+                this.GetFormSpecificErOnQuery(sSQL, sSystemTableName);
             }
         }
 
-        private void GetFormSpecificErOnQuery(StringBuilder sSQL)
+        private void GetFormSpecificErOnQuery(StringBuilder sSQL, string sSystemTableName)
         {
-            string codeIds = this.GetCategoryCodeId();
+            string codeIds = this.GetCategoryCodeId(sSystemTableName);
             if (!string.IsNullOrEmpty(codeIds))
             {
                 sSQL.Append(" AND EC.CODE_ID IN (" + codeIds + ")");
             }
+            else
+            {
+                throw new RMAppException($"Please configure the {sSystemTableName} category through table maintenance");
+            }
         }
 
-        private string GetCategoryCodeId()
+        private string GetCategoryCodeId(string sSystemTableName)
         {
             List<string> codeIds = new List<string>();
-            StringBuilder sql;
-            Dictionary<string, object> dictParams;
-            dictParams = new Dictionary<string, object>();
-            sql = new StringBuilder();
-            sql.Append("SELECT CODE_ID FROM CODES WHERE RELATED_CODE_ID = (SELECT CODE_ID FROM CODES WHERE TABLE_ID = (SELECT TABLE_ID FROM GLOSSARY WHERE SYSTEM_TABLE_NAME = 'ER_CATEGORY') AND SHORT_CODE = 'ADJ')");
-            using (DbReader objReader = DbFactory.ExecuteReader(this.m_userLogin.objRiskmasterDatabase.ConnectionString, sql.ToString(), dictParams))
+            string sql = $"SELECT ct.SHORT_CODE FROM CODES_TEXT ct JOIN CODES c ON c.CODE_ID = ct.CODE_ID JOIN GLOSSARY g ON g.TABLE_ID = c.TABLE_ID WHERE ct.CODE_DESC = '{sSystemTableName}' AND g.SYSTEM_TABLE_NAME = 'ER_CATEGORY' AND c.DELETED_FLAG = 0";
+            string shortCode = string.Empty;
+            using (DbReader objReader = DbFactory.ExecuteReader(this.m_userLogin.objRiskmasterDatabase.ConnectionString, sql))
             {
-                while (objReader.Read())
+                if (objReader.Read())
                 {
-                    codeIds.Add(Convert.ToString(objReader.GetValue("CODE_ID")));
+                    shortCode = Convert.ToString(objReader.GetValue("SHORT_CODE"));
+                }
+            }
+
+            if (!string.IsNullOrEmpty(shortCode))
+            {
+                sql = $"SELECT C.CODE_ID FROM CODES C INNER JOIN CODES D ON C.RELATED_CODE_ID = D.CODE_ID INNER JOIN GLOSSARY G ON D.TABLE_ID = G.TABLE_ID WHERE G.SYSTEM_TABLE_NAME = 'ER_CATEGORY' AND D.SHORT_CODE = '{shortCode}' AND c.DELETED_FLAG = 0 ";
+                using (DbReader objReader = DbFactory.ExecuteReader(this.m_userLogin.objRiskmasterDatabase.ConnectionString, sql))
+                {
+                    while (objReader.Read())
+                    {
+                        codeIds.Add(Convert.ToString(objReader.GetValue("CODE_ID")));
+                    }
                 }
             }
 
