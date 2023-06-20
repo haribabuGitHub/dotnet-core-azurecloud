@@ -19,8 +19,7 @@
 
 
 
-        public bool Get(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut, UserLogin userLogin, IConfiguration configJson, ConnectionStrings ConnectionStringKeys
-)
+        public bool Get(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut, UserLogin userLogin, IConfiguration configJson, ConnectionStrings ConnectionStringKeys)
         {
             AutoDiscTransReserveMapping objAutoDiscTransReserveMapping;
             try
@@ -30,6 +29,31 @@
                     LanguageCode = userLogin.objUser.NlsCode
                 };
                 p_objXmlOut = objAutoDiscTransReserveMapping.Get();
+                return true;
+            }
+            catch (RMAppException p_objException)
+            {
+                p_objErrOut.Add(p_objException, BusinessAdaptorErrorType.Error);
+                return false;
+            }
+            catch (Exception p_objException)
+            {
+                p_objErrOut.Add(p_objException, Globalization.GetString("AutoDiscTransReserveMapping.Get.Error", userLogin.ClientId), BusinessAdaptorErrorType.Error);
+                return false;
+            }
+        }
+
+        public bool GetReserveTransList(ref XmlDocument reserveTransList, ref XmlDocument mapping, ref BusinessAdaptorErrors p_objErrOut, UserLogin userLogin)
+        {
+            AutoDiscTransReserveMapping objAutoDiscTransReserveMapping;
+            try
+            {
+                objAutoDiscTransReserveMapping = new AutoDiscTransReserveMapping(userLogin.LoginName, userLogin.objRiskmasterDatabase.ConnectionString, userLogin.ClientId, userLogin.Configuration, userLogin.ConnectionStrings)
+                {
+                    LanguageCode = userLogin.objUser.NlsCode
+                };
+                reserveTransList = objAutoDiscTransReserveMapping.GetReserveTransList();
+                mapping = objAutoDiscTransReserveMapping.Get();
                 return true;
             }
             catch (RMAppException p_objException)

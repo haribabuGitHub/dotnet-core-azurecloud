@@ -5,6 +5,7 @@
 namespace Utilities.API.Helpers
 {
     using System.Collections.Generic;
+    using System.Linq;
     using System.Text;
     using System.Xml;
     using System.Xml.Linq;
@@ -20,14 +21,15 @@ namespace Utilities.API.Helpers
     public class TransReserveTypeMapppingHelper : ITransReserveMapping
     {
         /// <summary>Formats the trans reserve mapping.</summary>
-        /// <param name="xmlDocumentOut">The XML document out.</param>
-        /// <param name="autoDiscTransReserveMapping">The automatic disc trans reserve mapping.</param>
+        /// <param name="reserveTransList">The XML document out.</param>
+        /// <param name="mappingDoc">The mapping doc.</param>
         /// <returns>
-        ///   <br />
+        ///   AutoDiscTransReserveMapping object.
         /// </returns>
-        public MappingList FormatTransReserveMapping(XmlDocument xmlDocumentOut, ref AutoDiscTransReserveMapping autoDiscTransReserveMapping)
+        public AutoDiscTransReserveMapping FormatTransReserveList(XmlDocument reserveTransList, XmlDocument mappingDoc)
         {
-            ReserveTransSetup reserveTransSetup = xmlDocumentOut.OuterXml.DeserializeXML<ReserveTransSetup>();
+            AutoDiscTransReserveMapping autoDiscTransReserveMapping = new AutoDiscTransReserveMapping();
+            ReserveTransSetup reserveTransSetup = reserveTransList.OuterXml.DeserializeXML<ReserveTransSetup>();
             autoDiscTransReserveMapping.TransactionType = new List<ComboItems>();
             if (reserveTransSetup.TransactionTypes != null && reserveTransSetup.TransactionTypes.Option.Count > 0)
             {
@@ -46,9 +48,26 @@ namespace Utilities.API.Helpers
                 }
             }
 
+            MappingList mapping = this.FormatTransReserveMapping(mappingDoc);
+            autoDiscTransReserveMapping.ReserveType?.RemoveAll(item => mapping.TransReserveMapping.Any(item2 => item.Value == item2.ReserveCodeid.ToString()));
+            autoDiscTransReserveMapping.TransactionType?.RemoveAll(item => mapping.TransReserveMapping.Any(item2 => item.Value == item2.TransCodeId.ToString()));
+
+            return autoDiscTransReserveMapping;
+        }
+
+        /// <summary>
+        /// FormatTransReserveMapping.
+        /// </summary>
+        /// <param name="xmlDocumentOut">Mapping document.</param>
+        /// <returns>MappingList.</returns>
+        public MappingList FormatTransReserveMapping(XmlDocument xmlDocumentOut)
+        {
+            ReserveTransSetup reserveTransSetup = xmlDocumentOut.OuterXml.DeserializeXML<ReserveTransSetup>();
             TransReserveMapping transreserveMapping;
-            MappingList mapping = new MappingList();
-            mapping.TransReserveMapping = new List<TransReserveMapping>();
+            MappingList mapping = new MappingList
+            {
+                TransReserveMapping = new List<TransReserveMapping>(),
+            };
             List<TransReserveMapping> listransreserve = new List<TransReserveMapping>();
             if (reserveTransSetup.Mapping != null && reserveTransSetup.Mapping.Option.Count > 0)
             {

@@ -11,12 +11,19 @@ namespace Utilities.Application.Interfaces
     /// </summary>
     public interface ITransReserveMapping
     {
-        /// <summary>Formats the trans reserve mapping.</summary>
-        /// <param name="xmlDocumentOut">The XML document out.</param>
-        /// <param name="autoDiscTransReserveMapping">The automatic disc trans reserve mapping.</param>
-        /// <returns>
-        ///   <br />
-        /// </returns>
-        MappingList FormatTransReserveMapping(XmlDocument xmlDocumentOut, ref AutoDiscTransReserveMapping autoDiscTransReserveMapping);
+        /// <summary>
+        /// Trans and reserve list.
+        /// </summary>
+        /// <param name="reserveTransList">Reserve List doc.</param>
+        /// <param name="mappingDoc">Mapping Doc.</param>
+        /// <returns></returns>
+        AutoDiscTransReserveMapping FormatTransReserveList(XmlDocument reserveTransList, XmlDocument mappingDoc);
+
+        /// <summary>
+        /// Format TransReserveMapping.
+        /// </summary>
+        /// <param name="xmlDocumentOut">Mapping xml Document.</param>
+        /// <returns>Mapping List.</returns>
+        MappingList FormatTransReserveMapping(XmlDocument xmlDocumentOut);
     }
 }
