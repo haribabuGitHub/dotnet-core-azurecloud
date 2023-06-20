@@ -1350,7 +1350,7 @@ namespace Search.Infrastructure.Helpers
             else
             {
                 string[] systemCodes = codeIds.ToString().Split(',');
-                Field objEField = lstSearchDisplayFields.SingleOrDefault(e => e.Table == "ENTITY_X_CATEGORY" && e.Name == "CODE_ID");
+                Field objEField = lstSearchDisplayFields.FirstOrDefault(e => e.Table == "ENTITY_X_CATEGORY" && e.Name == "CODE_ID");
                 this.CreateCategory(lstSearchDisplayFields, systemCodes, objEField, shortCode);
             }
         }
