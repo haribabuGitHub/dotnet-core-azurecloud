@@ -21,6 +21,7 @@ namespace ClaimsUtilitiesTransReserveMappingTestProject
     using Utilities.API;
     using Utilities.API.Controllers;
     using Utilities.Application.Interfaces;
+    using Utilities.Application.Models.Common;
     using Utilities.Application.Models.TransResveTypeMapping;
     using Utilities.Infrastructure;
     using Utilities.Infrastructure.Common;
@@ -69,13 +70,16 @@ namespace ClaimsUtilitiesTransReserveMappingTestProject
             this.mockConnectionStringsProvider = new Mock<IConnectionStringProvider>();
             this.mockConnectionStringsProvider.Setup(x => x.GetConnectionStrings()).Returns(connectionStrings);
             this.hostingEnv = new Mock<IWebHostEnvironment>();
-            this.hostingEnv.Setup(x => x.ContentRootPath).Returns("..\\netcoreapp3.1");
+            this.hostingEnv.Setup(x => x.ContentRootPath).Returns("..\\net7.0");
             this.actionDescriptorProvider = new Mock<IActionDescriptorCollectionProvider>();
             List<ActionDescriptor> actionDescriptors = new List<ActionDescriptor>();
-            ActionDescriptor actionDescriptor = new ControllerActionDescriptor { ControllerName = "transreservemapping" };
-            actionDescriptor.AttributeRouteInfo = new AttributeRouteInfo
+            ActionDescriptor actionDescriptor = new ControllerActionDescriptor
             {
-                Name = "transreservemapping_view",
+                ControllerName = "transreservemapping",
+                AttributeRouteInfo = new AttributeRouteInfo
+                {
+                    Name = "transreservemapping_view",
+                },
             };
             actionDescriptors.Add(actionDescriptor);
 
@@ -85,7 +89,12 @@ namespace ClaimsUtilitiesTransReserveMappingTestProject
             {
                 TransReserveMapping = new System.Collections.Generic.List<TransReserveMapping>(),
             };
-            this.transReserveMappinghelper.Setup(a => a.FormatTransReserveMapping(It.IsAny<XmlDocument>(), ref It.Ref<AutoDiscTransReserveMapping>.IsAny)).Returns(mappingList);
+            AutoDiscTransReserveMapping transReserveMapping = new AutoDiscTransReserveMapping
+            {
+                ReserveType = new List<ComboItems>() { new ComboItems() { Label = "Test", Value = "1" } },
+            };
+            this.transReserveMappinghelper.Setup(a => a.FormatTransReserveMapping(It.IsAny<XmlDocument>())).Returns(mappingList);
+            this.transReserveMappinghelper.Setup(a => a.FormatTransReserveList(It.IsAny<XmlDocument>(), It.IsAny<XmlDocument>())).Returns(transReserveMapping);
             this.transReserveMappingAdaptor = new Mock<ITransReserveMappingAdaptor>();
             this.transReserveMappingAdaptor.Setup(a => a.Get(It.IsAny<XmlDocument>(), ref It.Ref<XmlDocument>.IsAny, ref It.Ref<BusinessAdaptorErrors>.IsAny, It.IsAny<UserLogin>(), It.IsAny<IConfiguration>(), It.IsAny<ConnectionStrings>())).Returns(true);
             this.transReserveMappingAdaptor.Setup(a => a.SaveMapping(It.IsAny<XmlDocument>(), ref It.Ref<XmlDocument>.IsAny, ref It.Ref<BusinessAdaptorErrors>.IsAny, It.IsAny<UserLogin>(), It.IsAny<IConfiguration>(), It.IsAny<ConnectionStrings>())).Returns(true);
@@ -132,6 +141,17 @@ namespace ClaimsUtilitiesTransReserveMappingTestProject
             AutoDiscTransReserveMapping transReserveMappingResponse = result.Value as AutoDiscTransReserveMapping;
             Assert.AreEqual(200, result.StatusCode);
             Assert.IsNotNull(transReserveMappingResponse, "the response is not null.");
+        }
+
+        /// <summary>Tests the Get Trans Reserve List.</summary>
+        [Test]
+        public void Test_GetTransReserveList()
+        {
+            OkObjectResult result = this.controller.GetTransReserveList() as OkObjectResult;
+            AutoDiscTransReserveMapping transReserveMappingResponse = result.Value as AutoDiscTransReserveMapping;
+            Assert.AreEqual(200, result.StatusCode);
+            Assert.IsNotNull(transReserveMappingResponse, "the response is not null.");
+            Assert.AreEqual(1, transReserveMappingResponse.ReserveType.Count);
         }
 
         /// <summary>Tests the save.</summary>
