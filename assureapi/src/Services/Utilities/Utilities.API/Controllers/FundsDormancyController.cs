@@ -44,7 +44,7 @@ namespace Utilities.API.Controllers
         /// <returns>FundsDormancy List.</returns>
         [Route("", Name = "fundsdormancy_view")]
         [HttpGet]
-        [ModuleAuthorize(permissionType: "view")]
+        [ModuleAuthorize(permissionType: "view", smsFunctionName: "paymentparameter")]
         public IActionResult GetFundsDormancy()
         {
             FundsDormancyMapping objFundsDormancyMapping = FundsDormancyHelper.GetFundsDormancyList(this.UserLogin, this.Configuration, this.UserLogin.objRiskmasterDatabase.ConnectionString, this.fundsDormancyAdaptor);
@@ -59,7 +59,7 @@ namespace Utilities.API.Controllers
         /// <returns>Newly Created funds dormancy object.</returns>
         [Route("", Name = "fundsdormancy_update")]
         [HttpPost]
-        [ModuleAuthorize(permissionType: "update")]
+        [ModuleAuthorize(permissionType: "update", smsFunctionName: "paymentparameter")]
         public IActionResult CreateFundsDormancy([FromBody] FundsDormancy fundsdormancysetup)
         {
             fundsdormancysetup.DormancyRowId = 0;
@@ -74,7 +74,7 @@ namespace Utilities.API.Controllers
         /// <returns>Delete Funds Dormancy.</returns>
         [Route("{dormancyrowId:int}", Name = "dormancyrowId_delete")]
         [HttpDelete]
-        [ModuleAuthorize(permissionType: "update")]
+        [ModuleAuthorize(permissionType: "update", smsFunctionName: "paymentparameter")]
         public IActionResult DeleteFundsDormancy([FromRoute] int dormancyrowId)
         {
             bool success;
@@ -90,7 +90,7 @@ namespace Utilities.API.Controllers
         /// <returns>Update fundsdormancy.</returns>
         [Route("{dormancyrowId:int}", Name = "fundsdormancy_edit")]
         [HttpPut]
-        [ModuleAuthorize(permissionType: "update")]
+        [ModuleAuthorize(permissionType: "update", smsFunctionName: "paymentparameter")]
         public IActionResult UpdateFundsDormancy([FromRoute] int dormancyrowId, [FromBody] FundsDormancy fundsdormancysetup)
         {
             fundsdormancysetup.DormancyRowId = dormancyrowId;
