@@ -57,7 +57,7 @@ namespace Claims.Common
         #endregion
 
         #region Public Methods
-        public MemoryStream CreatePDFList(Tuple<string, string, bool, bool, float, float, bool> printParameters, Dictionary<string, float> columnHeaders = null, List<List<PrinterEntity>> columns = null, Dictionary<string, float> footerNotes = null)
+        public MemoryStream CreatePDFList(Tuple<string, string, bool, bool, float, float, bool> printParameters, Dictionary<string, float> columnHeaders = null, List<List<PrinterEntity>> columns = null, Dictionary<string, float> footerNotes = null, bool isLandScape = false)
         {
             string sPath = printParameters.Item1;
             this.fontPath = printParameters.Item2;
@@ -71,7 +71,7 @@ namespace Claims.Common
             }
             sPath = sPath + @"\" + Path.GetFileName(string.Format("{0}.pdf", Path.GetRandomFileName().Substring(0, 8)));
 
-            CreateBody(sPath, columnHeaders, columns, footerNotes);
+            CreateBody(sPath, columnHeaders, columns, footerNotes, isLandScape);
             using (FileStream objFileStream = new FileStream(sPath, FileMode.Open))
             {
                 objMemoryStream.SetLength(objFileStream.Length);
@@ -85,7 +85,7 @@ namespace Claims.Common
         #endregion
 
         #region Private Methods
-        private void CreateBody(string sPath, Dictionary<string, float> columnHeaders = null, List<List<PrinterEntity>> columns = null, Dictionary<string, float> footerNotes = null)
+        private void CreateBody(string sPath, Dictionary<string, float> columnHeaders = null, List<List<PrinterEntity>> columns = null, Dictionary<string, float> footerNotes = null, bool isLandScape = false)
         {
             int counter;
             int currentColumnCount;
@@ -94,12 +94,12 @@ namespace Claims.Common
                 using (FileStream objFileStream = new FileStream(sPath, FileMode.Create))
                 {
                     objPrintWrapper = new PrintWrapper(this.m_iClientId, this.fontPath);
-                    objPrintWrapper.StartDoc(true);
+                    objPrintWrapper.StartDoc(isLandScape);
                     CreateHeader();
                     CreateColumnHeader(columnHeaders);
                     if (columns != null && columns.Count > 0)
                     {
-                        objPrintWrapper.CurrentY += objPrintWrapper.GetTextHeight();
+                        objPrintWrapper.CurrentY += objPrintWrapper.GetBodyTextHeight();
                         foreach (var item in columns)
                         {
                             counter = 0;
@@ -109,20 +109,18 @@ namespace Claims.Common
                                 objPrintWrapper.NewPage();
                                 CreateHeader();
                                 CreateColumnHeader(columnHeaders);
-                                objPrintWrapper.CurrentY += objPrintWrapper.GetTextHeight();
+                                objPrintWrapper.CurrentY += objPrintWrapper.GetBodyTextHeight();
                             }
-                            objPrintWrapper.CurrentY += objPrintWrapper.GetTextHeight();
-                            foreach (PrinterEntity row in item)
-                            {
-                                CurrentColumnCountForBody(ref currentColumnCount, row, ref counter);
-                            }
+
+                            ColumnCountForBody(item, ref currentColumnCount, ref counter);
+
                             if (this.printLineAfterRow)
                             {
-                                objPrintWrapper.CurrentY += objPrintWrapper.GetTextHeight();
+                                objPrintWrapper.CurrentY += objPrintWrapper.GetBodyTextHeight();
                                 objPrintWrapper.PrintLine(dMarginWidth, objPrintWrapper.CurrentY, objPrintWrapper.PageWidth - 2 * dMarginWidth, objPrintWrapper.CurrentY);
                             }
                         }
-                        CreateFooter(15, objPrintWrapper.GetTextHeight(), footerNotes);
+                        CreateFooter(15, objPrintWrapper.GetBodyTextHeight(), footerNotes);
 
                     }
                     objPrintWrapper.EndDoc();
@@ -139,6 +137,24 @@ namespace Claims.Common
             }
         }
 
+        private void ColumnCountForBody(List<PrinterEntity> item, ref int currentColumnCount, ref int counter)
+        {
+            if (objPrintWrapper.GetBodyTextHeight() < objPrintWrapper.GetTextHeight())
+            {
+                objPrintWrapper.CurrentY += objPrintWrapper.GetBodyTextHeight() + objPrintWrapper.GetTextHeight();
+            }
+            else
+            {
+                objPrintWrapper.CurrentY += objPrintWrapper.GetBodyTextHeight();
+            }
+
+            objPrintWrapper.MaxTextHeight = 11;
+            foreach (PrinterEntity row in item)
+            {
+                CurrentColumnCountForBody(ref currentColumnCount, row, ref counter);
+            }
+        }
+
         private void CurrentColumnCountForBody(ref int currentColumnCount, PrinterEntity row, ref int counter)
         {
             if (currentColumnCount < this.maxColumnCount)
@@ -148,7 +164,7 @@ namespace Claims.Common
                 objPrintWrapper.CurrentX = (columnsPosition.Count > counter) ? (float)columnsPosition[counter++] : row.Size;
                 if (!string.IsNullOrEmpty(row.ColumnValue))
                 {
-                    objPrintWrapper.PrintTextNew(row.ColumnValue, row.IsContinueLine);
+                    objPrintWrapper.PrintTextNew(row.ColumnValue, row.IsContinueLine, (columnsPosition.Count > counter) ? (float)columnsPosition[counter] - (float)columnsPosition[counter - 1] : null);
                 }
                 currentColumnCount++;
             }
@@ -245,7 +261,7 @@ namespace Claims.Common
                     {
                         if (Array.IndexOf(footerNotes.Keys.ToArray(), footerNote.Key) == 0)
                         {
-                            objPrintWrapper.CurrentY += (objPrintWrapper.GetTextHeight() * 3);
+                            objPrintWrapper.CurrentY += (objPrintWrapper.GetBodyTextHeight() * 3);
                         }
                         else
                         {
