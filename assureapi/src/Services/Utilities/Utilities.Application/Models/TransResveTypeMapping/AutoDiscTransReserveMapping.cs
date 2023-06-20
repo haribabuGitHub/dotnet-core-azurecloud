@@ -14,6 +14,8 @@ namespace Utilities.Application.Models.TransResveTypeMapping
 		public AutoDiscTransReserveMapping()
 		{
 			this.Embedded = new AutoDiscTransReserveMappingList();
+			TransactionType = new List<ComboItems>();
+			ReserveType = new List<ComboItems>();
 			this.Links = new NavigationLinks();
 		}
 

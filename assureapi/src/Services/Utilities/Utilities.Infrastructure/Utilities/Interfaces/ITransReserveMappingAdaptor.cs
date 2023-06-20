@@ -29,5 +29,14 @@
         /// <param name="p_objXmlOut">p_objXmlOut.</param>
         /// <param name="p_objErrOut">p_objErrOut.</param>
         public bool DeleteMapping(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut, UserLogin userLogin, IConfiguration configJson, ConnectionStrings ConnectionStringKeys);
+
+        /// <summary>
+        /// Get reservetranslist.
+        /// </summary>
+        /// <param name="reserveTransList">reserveTransList.</param>
+        /// <param name="mapping">mapping.</param>
+        /// <param name="p_objErrOut">p_objErrOut.</param>
+        public bool GetReserveTransList(ref XmlDocument reserveTransList, ref XmlDocument mapping, ref BusinessAdaptorErrors p_objErrOut, UserLogin userLogin);
+
     }
 }

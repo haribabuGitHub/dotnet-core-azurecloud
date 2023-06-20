@@ -97,7 +97,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         public int LanguageCode { get; set; } = 0;
         #endregion
 
-        public XmlDocument Get()
+        public XmlDocument GetReserveTransList()
         {
             string sTransType = "";
             string sMastReserType = "";
@@ -161,6 +161,28 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 }
 
                 objRoot.AppendChild(objNode);
+            }
+            catch (RMAppException)
+            {
+                throw;
+            }
+            catch (Exception p_objEx)
+            {
+                throw new RMAppException(Globalization.GetString("AutoDiscTransReserveMapping.Get.Error", m_iClientId), p_objEx);
+            }
+
+            return p_objXmlDocument;
+
+        }
+
+        public XmlDocument Get()
+        {
+            XmlDocument p_objXmlDocument = new XmlDocument();
+            try
+            {
+
+                XmlElement objRoot = p_objXmlDocument.CreateElement("ReserveTransSetup");
+                p_objXmlDocument.AppendChild(objRoot);
                 XmlElement objXMLElem = p_objXmlDocument.CreateElement("Mapping");
                 XmlElement objListHead = null;
                 XmlElement objListOption = null;
@@ -175,7 +197,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 objXMLElem.AppendChild(objListHead);
 
 
-                sbSql = new StringBuilder();
+                StringBuilder sbSql = new StringBuilder();
                 sbSql.Append("SELECT MAP_ROW_ID , TRANS_CODE_ID, RESERVE_CODE_ID FROM DISCOUNT_TRANS_RESERVE_MAPPI");
 
                 using (DbReader objRead = DbFactory.GetDbReader(m_sConnectionString, sbSql.ToString()))
@@ -230,7 +252,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             try
             {
                 XmlNode objXmlNode = p_objXmlDocument.SelectSingleNode("/ReserveTransSetup/DeleteRowId");
-                string[] strDeleteRowId = objXmlNode.InnerText.Split(new Char[] { ',' });
+                string[] strDeleteRowId = objXmlNode.InnerText.Split(',');
 
                 using (DbConnection objDbConnection = DbFactory.GetDbConnection(m_sConnectionString))
                 {

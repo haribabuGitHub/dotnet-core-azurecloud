@@ -4,7 +4,6 @@
 
 namespace Utilities.API.Controllers
 {
-    using System.Linq;
     using System.Xml;
     using Claims.Common;
     using Claims.Core;
@@ -68,18 +67,40 @@ namespace Utilities.API.Controllers
             MappingList mapping;
             string format = "all";
             this.autodiscTReserveMapping.Get(TransReserveTypeMapppingHelper.GetMessageTemplateForGet(), ref xmlDocumentOut, ref businessAdaptorErrors, this.UserLogin, this.Configuration, this.ConnectionStrings);
-            mapping = this.transReserveMappinghelper.FormatTransReserveMapping(xmlDocumentOut, ref autodisTransReserveMapping);
-            autodisTransReserveMapping.Embedded = new AutoDiscTransReserveMappingList() { TransReserveMapping = mapping.TransReserveMapping };
-            autodisTransReserveMapping.ReserveType?.RemoveAll(item => autodisTransReserveMapping.Embedded.TransReserveMapping.Any(item2 => item.Value == item2.ReserveCodeid.ToString()));
-            autodisTransReserveMapping.TransactionType?.RemoveAll(item => autodisTransReserveMapping.Embedded.TransReserveMapping.Any(item2 => item.Value == item2.TransCodeId.ToString()));
-            int listCount = (mapping.TransReserveMapping != null) ? mapping.TransReserveMapping.Count : 0;
-            autodisTransReserveMapping.Links = CommonFunctions.GetNavigationLinks(CommonFunctions.GetQueryStrings(this.Request), 0, listCount, this.HttpContextAccessor, listCount, this.Configuration, format);
-            autodisTransReserveMapping.Options = this.CreateAccessLinks("transreservemapping");
             if (businessAdaptorErrors.Count > 0)
             {
                 throw new RMAppException(businessAdaptorErrors[0].oException.Message);
             }
 
+            mapping = this.transReserveMappinghelper.FormatTransReserveMapping(xmlDocumentOut);
+            autodisTransReserveMapping.Embedded = new AutoDiscTransReserveMappingList() { TransReserveMapping = mapping.TransReserveMapping };
+            int listCount = (mapping.TransReserveMapping != null) ? mapping.TransReserveMapping.Count : 0;
+            autodisTransReserveMapping.Links = CommonFunctions.GetNavigationLinks(CommonFunctions.GetQueryStrings(this.Request), 0, listCount, this.HttpContextAccessor, listCount, this.Configuration, format);
+            autodisTransReserveMapping.Options = this.CreateAccessLinks("transreservemapping");
+            return new OkObjectResult(autodisTransReserveMapping);
+        }
+
+        /// <summary>
+        /// Get Trans Reserve list.
+        /// </summary>
+        /// <returns>Trans Reserve list.</returns>
+        /// <exception cref="RMAppException">Get list exception.</exception>
+        [HttpGet]
+        [Route("transreservelist", Name = "transreservelist_view")]
+        [ModuleAuthorize(permissionType: "view")]
+        public IActionResult GetTransReserveList()
+        {
+            XmlDocument mapping = new XmlDocument();
+            XmlDocument reserveTransList = new XmlDocument();
+            BusinessAdaptorErrors businessAdaptorErrors = new BusinessAdaptorErrors(this.ClientId);
+
+            this.autodiscTReserveMapping.GetReserveTransList(ref reserveTransList, ref mapping, ref businessAdaptorErrors, this.UserLogin);
+            if (businessAdaptorErrors.Count > 0)
+            {
+                throw new RMAppException(businessAdaptorErrors[0].oException.Message);
+            }
+
+            AutoDiscTransReserveMapping autodisTransReserveMapping = this.transReserveMappinghelper.FormatTransReserveList(reserveTransList, mapping);
             return new OkObjectResult(autodisTransReserveMapping);
         }
 
