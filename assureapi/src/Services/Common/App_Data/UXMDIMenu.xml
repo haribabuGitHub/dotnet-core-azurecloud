@@ -31,7 +31,7 @@
 			<item title='Riskmaster Business Rule Engine' visible='True' active='True' sysName='RISKMASTERUX' sysModuleName='RuleEngineScriptEditor' recordId='0' href='/RiskmasterUX/utilities/#/scripteditor'/>
 			<item title='Rule Engine Configuration' visible='True' active='True' sysName='RISKMASTERUX' sysModuleName='RuleEngineConfig' recordId='0' href='/RiskmasterUX/utilities/#/ruleengineconfig'/>
 			<item title='Rule Engine Mapping' visible='True' active='True' sysName='RISKMASTERUX' sysModuleName='ruleenginemapping' recordId='0' href='/RiskmasterUX/utilities/#/rulenenginesetup'/>
-			<item title='Script Editor' visible='True' active='True'  sysName='UTILITIES' sysModuleName='scripteditor' href='/utilities/scripteditor' params='?smpage=adminreportqueue' cssClass="d-none d-md-none d-lg-block d-sm-block"></item>
+			<item title='Script Editor' visible='True' active='True'  sysName='UTILITIES' sysModuleName='scripteditor' href='/utilities/scripteditorEngine' params='?smpage=adminreportqueue' cssClass="d-none d-md-none d-lg-block d-sm-block"></item>
 			<item title='Third Party Setup' visible='True' active='True'  sysName='UTILITIES' sysModuleName='thirdpartysetup' href='/utilities/thirdpartysetup'></item>
 			<item title="Tokens" visible='True' active='True' sysName='RISKMASTERUX' sysModuleName='Tokens' href='/RiskmasterUX/tokenApp/#/userdata'/>
 			<item title="Upload Config Setting" visible="True" active="True" sysName='RISKMASTERUX' sysModuleName="UploadConfigSetting" recordId="0" href="/RiskmasterUX/uploadConfig/#/uploadConfig"/>
