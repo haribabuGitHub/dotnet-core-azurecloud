@@ -180,7 +180,7 @@ namespace Search.Infrastructure.Helpers
                 footerList.Add(this.messageSettings["DEF_RMRIGHTSRESERVED"].ToString(), 7.5f);
 
                 Tuple<string, string, bool, bool, float, float, bool> tuple = new Tuple<string, string, bool, bool, float, float, bool>(sPath, objRMConfig.UserDataPath, true, true, 10, 20, false);
-                objMemoryStream = printUtility.CreatePDFList(tuple, headerList, bodyList, footerList);
+                objMemoryStream = printUtility.CreatePDFList(tuple, headerList, bodyList, footerList, false);
                 return objMemoryStream;
             }
             catch (RMAppException p_objExp)
