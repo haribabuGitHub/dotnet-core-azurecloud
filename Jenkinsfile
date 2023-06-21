@@ -36,7 +36,7 @@ def addStageBuildDockerCodes() {
 			"""
 			ArtifactoryApi artfApi = new ArtifactoryApi(url, 'riskmaster-jenkins-ci')
             def props = ValuesUtils.getVariableArrayList(configData, 'artifactProperties', 'update')
-            artfApi.updateArtifactProperties(repo, path+"/${env.BRANCH_NAME}", "code/${tag}-${env.BUILD_NUMBER}", props)
+            artfApi.updateArtifactProperties(repo, path+"/${env.BRANCH_NAME}", "codes/${tag}-${env.BUILD_NUMBER}", props)
 		}
 	}
 	
@@ -65,7 +65,7 @@ def addStageBuildDockerCodes() {
 			"""
 			ArtifactoryApi artfApi = new ArtifactoryApi(url, 'riskmaster-jenkins-ci')
             def props = ValuesUtils.getVariableArrayList(configData, 'artifactProperties', 'update')
-            artfApi.updateArtifactProperties(repo, path+"/${env.BRANCH_NAME}", "code/${tag}-${env.BUILD_NUMBER}", props)
+            artfApi.updateArtifactProperties(repo, path+"/${env.BRANCH_NAME}", "dataAnalytics/${tag}-${env.BUILD_NUMBER}", props)
 		}
 	}
 	
@@ -94,7 +94,7 @@ def addStageBuildDockerCodes() {
 			"""
 			ArtifactoryApi artfApi = new ArtifactoryApi(url, 'riskmaster-jenkins-ci')
             def props = ValuesUtils.getVariableArrayList(configData, 'artifactProperties', 'update')
-            artfApi.updateArtifactProperties(repo, path+"/${env.BRANCH_NAME}", "code/${tag}-${env.BUILD_NUMBER}", props)
+            artfApi.updateArtifactProperties(repo, path+"/${env.BRANCH_NAME}", "search/${tag}-${env.BUILD_NUMBER}", props)
 		}
 		
 	}
@@ -124,7 +124,7 @@ def addStageBuildDockerCodes() {
 			"""
 			ArtifactoryApi artfApi = new ArtifactoryApi(url, 'riskmaster-jenkins-ci')
             def props = ValuesUtils.getVariableArrayList(configData, 'artifactProperties', 'update')
-            artfApi.updateArtifactProperties(repo, path+"/${env.BRANCH_NAME}", "code/${tag}-${env.BUILD_NUMBER}", props)
+            artfApi.updateArtifactProperties(repo, path+"/${env.BRANCH_NAME}", "settings/${tag}-${env.BUILD_NUMBER}", props)
 		}
 	}
 	
@@ -153,7 +153,7 @@ def addStageBuildDockerCodes() {
 			"""
 			ArtifactoryApi artfApi = new ArtifactoryApi(url, 'riskmaster-jenkins-ci')
             def props = ValuesUtils.getVariableArrayList(configData, 'artifactProperties', 'update')
-            artfApi.updateArtifactProperties(repo, path+"/${env.BRANCH_NAME}", "code/${tag}-${env.BUILD_NUMBER}", props)
+            artfApi.updateArtifactProperties(repo, path+"/${env.BRANCH_NAME}", "resource/${tag}-${env.BUILD_NUMBER}", props)
 		}
 	}
 	
@@ -182,7 +182,7 @@ def addStageBuildDockerCodes() {
 			"""
 			ArtifactoryApi artfApi = new ArtifactoryApi(url, 'riskmaster-jenkins-ci')
             def props = ValuesUtils.getVariableArrayList(configData, 'artifactProperties', 'update')
-            artfApi.updateArtifactProperties(repo, path+"/${env.BRANCH_NAME}", "code/${tag}-${env.BUILD_NUMBER}", props)
+            artfApi.updateArtifactProperties(repo, path+"/${env.BRANCH_NAME}", "organisationHierarchy/${tag}-${env.BUILD_NUMBER}", props)
 		}
 	}
 	
@@ -211,7 +211,7 @@ def addStageBuildDockerCodes() {
 			"""
 			ArtifactoryApi artfApi = new ArtifactoryApi(url, 'riskmaster-jenkins-ci')
             def props = ValuesUtils.getVariableArrayList(configData, 'artifactProperties', 'update')
-            artfApi.updateArtifactProperties(repo, path+"/${env.BRANCH_NAME}", "code/${tag}-${env.BUILD_NUMBER}", props)
+            artfApi.updateArtifactProperties(repo, path+"/${env.BRANCH_NAME}", "utilities/${tag}-${env.BUILD_NUMBER}", props)
 		}
 
 	}
