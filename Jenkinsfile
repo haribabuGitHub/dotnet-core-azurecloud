@@ -61,7 +61,7 @@ def addStageBuildDockerCodes() {
 			def repo = ValuesUtils.getVariable(configData, 'artifactRepository', 'upload')
 			def path = ValuesUtils.getVariable(configData, 'artifactPath', 'upload')
 			def tag = ValuesUtils.getVariable(configData, 'artifactoryTag', 'upload')
-			def dockerPushCmd = "${url}/${repo}/${path}/${env.BRANCH_NAME}/dataAnalytics:${tag}".toLowerCase()
+			def dockerPushCmd = "${url}/${repo}/${path}/dataAnalytics:${tag}".toLowerCase()
 			sh """
 				docker login ${url} --username ${env.USERNAME} --password \"${env.PASSWORD}\"
 				docker push ${dockerPushCmd}
