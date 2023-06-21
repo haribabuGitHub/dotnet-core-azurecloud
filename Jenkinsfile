@@ -34,7 +34,7 @@ def addStageBuildDockerCodes() {
 				docker login ${url} --username ${env.USERNAME} --password \"${env.PASSWORD}\"
 				docker push ${dockerPushCmd}
 			"""
-			ArtifactoryApi artfApi = new ArtifactoryApi(url, 'riskmaster-jenkins-ci')
+			ArtifactoryApi artfApi = new ArtifactoryApi("https://${url}", 'riskmaster-jenkins-ci')
             def props = ValuesUtils.getVariableArrayList(configData, 'artifactProperties', 'update')
             artfApi.updateArtifactProperties(repo, path+"/${env.BRANCH_NAME}", "codes/${tag}", props)
 		}
@@ -63,7 +63,7 @@ def addStageBuildDockerCodes() {
 				docker login ${url} --username ${env.USERNAME} --password \"${env.PASSWORD}\"
 				docker push ${dockerPushCmd}
 			"""
-			ArtifactoryApi artfApi = new ArtifactoryApi(url, 'riskmaster-jenkins-ci')
+			ArtifactoryApi artfApi = new ArtifactoryApi("https://${url}", 'riskmaster-jenkins-ci')
             def props = ValuesUtils.getVariableArrayList(configData, 'artifactProperties', 'update')
             artfApi.updateArtifactProperties(repo, path+"/${env.BRANCH_NAME}", "dataAnalytics/${tag}", props)
 		}
@@ -92,7 +92,7 @@ def addStageBuildDockerCodes() {
 				docker login ${url} --username ${env.USERNAME} --password \"${env.PASSWORD}\"
 				docker push ${dockerPushCmd}
 			"""
-			ArtifactoryApi artfApi = new ArtifactoryApi(url, 'riskmaster-jenkins-ci')
+			ArtifactoryApi artfApi = new ArtifactoryApi("https://${url}", 'riskmaster-jenkins-ci')
             def props = ValuesUtils.getVariableArrayList(configData, 'artifactProperties', 'update')
             artfApi.updateArtifactProperties(repo, path+"/${env.BRANCH_NAME}", "search/${tag}", props)
 		}
@@ -122,7 +122,7 @@ def addStageBuildDockerCodes() {
 				docker login ${url} --username ${env.USERNAME} --password \"${env.PASSWORD}\"
 				docker push ${dockerPushCmd}
 			"""
-			ArtifactoryApi artfApi = new ArtifactoryApi(url, 'riskmaster-jenkins-ci')
+			ArtifactoryApi artfApi = new ArtifactoryApi("https://${url}", 'riskmaster-jenkins-ci')
             def props = ValuesUtils.getVariableArrayList(configData, 'artifactProperties', 'update')
             artfApi.updateArtifactProperties(repo, path+"/${env.BRANCH_NAME}", "settings/${tag}", props)
 		}
@@ -151,7 +151,7 @@ def addStageBuildDockerCodes() {
 				docker login ${url} --username ${env.USERNAME} --password \"${env.PASSWORD}\"
 				docker push ${dockerPushCmd}
 			"""
-			ArtifactoryApi artfApi = new ArtifactoryApi(url, 'riskmaster-jenkins-ci')
+			ArtifactoryApi artfApi = new ArtifactoryApi("https://${url}", 'riskmaster-jenkins-ci')
             def props = ValuesUtils.getVariableArrayList(configData, 'artifactProperties', 'update')
             artfApi.updateArtifactProperties(repo, path+"/${env.BRANCH_NAME}", "resource/${tag}", props)
 		}
@@ -180,7 +180,7 @@ def addStageBuildDockerCodes() {
 				docker login ${url} --username ${env.USERNAME} --password \"${env.PASSWORD}\"
 				docker push ${dockerPushCmd}
 			"""
-			ArtifactoryApi artfApi = new ArtifactoryApi(url, 'riskmaster-jenkins-ci')
+			ArtifactoryApi artfApi = new ArtifactoryApi("https://${url}", 'riskmaster-jenkins-ci')
             def props = ValuesUtils.getVariableArrayList(configData, 'artifactProperties', 'update')
             artfApi.updateArtifactProperties(repo, path+"/${env.BRANCH_NAME}", "organisationHierarchy/${tag}", props)
 		}
@@ -209,7 +209,7 @@ def addStageBuildDockerCodes() {
 				docker login ${url} --username ${env.USERNAME} --password \"${env.PASSWORD}\"
 				docker push ${dockerPushCmd}
 			"""
-			ArtifactoryApi artfApi = new ArtifactoryApi(url, 'riskmaster-jenkins-ci')
+			ArtifactoryApi artfApi = new ArtifactoryApi("https://${url}", 'riskmaster-jenkins-ci')
             def props = ValuesUtils.getVariableArrayList(configData, 'artifactProperties', 'update')
             artfApi.updateArtifactProperties(repo, path+"/${env.BRANCH_NAME}", "utilities/${tag}", props)
 		}
