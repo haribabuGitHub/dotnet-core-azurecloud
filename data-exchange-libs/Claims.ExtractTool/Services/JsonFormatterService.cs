@@ -44,7 +44,7 @@ namespace Claims.ExtractTool.Services
             IsValidRecord = addRow;
         }
 
-        public void FormatHeader(JArray List, bool IsGroupHeader)
+        public void FormatHeader(JArray List, dynamic ChildList, bool IsGroupHeader)
         {   
             if (_mapping.DisplayHeaderRecord)
             {
@@ -56,7 +56,7 @@ namespace Claims.ExtractTool.Services
                         JObject jHeader = new JObject();
                         header.HeaderFields.ForEach(field =>
                         {
-                            string value = _helper.GetHeaderTrailerValuesForRow(field, _profile, List, HeaderObject);
+                            string value = _helper.GetHeaderTrailerValuesForRow(field, _profile, List, ChildList, HeaderObject);
                             string propName = string.IsNullOrEmpty(field.Text) ? field.Key : field.Text;
                             if (!string.IsNullOrEmpty(propName))
                             {
@@ -71,7 +71,7 @@ namespace Claims.ExtractTool.Services
             }
         }
 
-        public void FormatTrailer(JArray List, bool IsGroupTrailor)
+        public void FormatTrailer(JArray List, dynamic ChildList, bool IsGroupTrailor)
         {
             if (_mapping.DisplayTrailerRecord)
             {
@@ -83,7 +83,7 @@ namespace Claims.ExtractTool.Services
                         JObject jTrailer = new JObject();
                         trailer.TrailerFields.ForEach(field =>
                         {
-                            string value = _helper.GetHeaderTrailerValuesForRow(field, _profile, List, TrailerObject);
+                            string value = _helper.GetHeaderTrailerValuesForRow(field, _profile, List, ChildList, TrailerObject);
                             string propName = string.IsNullOrEmpty(field.Text) ? field.Key : field.Text;
                             if (!string.IsNullOrEmpty(propName))
                             {

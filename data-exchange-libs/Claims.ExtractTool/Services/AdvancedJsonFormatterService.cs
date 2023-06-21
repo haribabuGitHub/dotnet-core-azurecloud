@@ -327,12 +327,12 @@ namespace Claims.ExtractTool.Services
             }
         }
 
-        public void FormatTrailer(JArray List, bool IsGroupTrailor)
+        public void FormatTrailer(JArray List, dynamic ChildList, bool IsGroupTrailor)
         {
             // Implementation not required
         }
 
-        public void FormatHeader(JArray List, bool IsGroupHeader)
+        public void FormatHeader(JArray List, dynamic ChildList, bool IsGroupHeader)
         {
             // Implementation not required
         }       

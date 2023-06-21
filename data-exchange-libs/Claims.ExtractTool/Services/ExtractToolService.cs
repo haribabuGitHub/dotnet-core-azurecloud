@@ -519,18 +519,18 @@ namespace Claims.ExtractTool.Services
                     ProcessEachRecordManipulation(list, a, _mapping, ExportFormmaters, ChildList);
                     var grpRecords = list.Where(x => x[_mapping.GroupBy].ToString() == a);
                     var groupedList = new JArray(grpRecords);
-                    ProcessHeaderRecord(groupedList, _mapping, ExportFormmaters, true);
-                    ProcessTrailerRecord(groupedList, _mapping, ExportFormmaters, true);
+                    ProcessHeaderRecord(groupedList, ChildList, _mapping, ExportFormmaters, true);
+                    ProcessTrailerRecord(groupedList, ChildList, _mapping, ExportFormmaters, true);
                     MergeAllData(_mapping, ExportFormmaters);
                 });
-               MergeGroupStaticHeaders(list, _mapping, ExportFormmaters);
-               MergeGroupStaticTrailors(list, _mapping, ExportFormmaters);
+               MergeGroupStaticHeaders(list, ChildList, _mapping, ExportFormmaters);
+               MergeGroupStaticTrailors(list, ChildList, _mapping, ExportFormmaters);
             }
             else
             {
                 ProcessEachRecordManipulation(list, string.Empty, _mapping,ExportFormmaters, ChildList);
-                ProcessHeaderRecord(list, _mapping, ExportFormmaters);
-                ProcessTrailerRecord(list, _mapping, ExportFormmaters);
+                ProcessHeaderRecord(list, ChildList, _mapping, ExportFormmaters);
+                ProcessTrailerRecord(list, ChildList, _mapping, ExportFormmaters);
                 MergeAllData(_mapping, ExportFormmaters);
             }
         }      
@@ -648,19 +648,19 @@ namespace Claims.ExtractTool.Services
 
             }
         }
-        private void ProcessHeaderRecord(JArray List, Mapping _mapping, Dictionary<string, IFormatterService> ExportFormmaters, bool IsGroupHeader = true)
+        private void ProcessHeaderRecord(JArray List, dynamic ChildList, Mapping _mapping, Dictionary<string, IFormatterService> ExportFormmaters, bool IsGroupHeader = true)
         {            
             _mapping.ExportDetails.ForEach(x =>
             {                
-                ExportFormmaters[x.ExportFormat].FormatHeader(List, IsGroupHeader);
+                ExportFormmaters[x.ExportFormat].FormatHeader(List, ChildList, IsGroupHeader);
             });
            
         }
-        private void ProcessTrailerRecord(JArray List, Mapping _mapping, Dictionary<string, IFormatterService> ExportFormmaters, bool IsGroupTrailor = true)
+        private void ProcessTrailerRecord(JArray List, dynamic ChildList, Mapping _mapping, Dictionary<string, IFormatterService> ExportFormmaters, bool IsGroupTrailor = true)
         {
             _mapping.ExportDetails.ForEach(x =>
             {                
-                ExportFormmaters[x.ExportFormat].FormatTrailer(List, IsGroupTrailor);
+                ExportFormmaters[x.ExportFormat].FormatTrailer(List, ChildList, IsGroupTrailor);
             });            
         }
         private void MergeAllData(Mapping _mapping, Dictionary<string, IFormatterService> ExportFormmaters)
@@ -692,17 +692,17 @@ namespace Claims.ExtractTool.Services
                 }
             });
         }       
-        private void MergeGroupStaticHeaders(JArray list, Mapping _mapping, Dictionary<string, IFormatterService> ExportFormmaters)
+        private void MergeGroupStaticHeaders(JArray list,dynamic ChildList, Mapping _mapping, Dictionary<string, IFormatterService> ExportFormmaters)
         {
-            ProcessHeaderRecord(list, _mapping, ExportFormmaters, false);
+            ProcessHeaderRecord(list, ChildList, _mapping, ExportFormmaters, false);
             _mapping.ExportDetails.ForEach(x =>
             {             
                 ExportFormmaters[x.ExportFormat].MergeStaticHeadersWithGroupedData();
             });           
         }
-        private void MergeGroupStaticTrailors(JArray list, Mapping _mapping, Dictionary<string, IFormatterService> ExportFormmaters)
+        private void MergeGroupStaticTrailors(JArray list, dynamic ChildList, Mapping _mapping, Dictionary<string, IFormatterService> ExportFormmaters)
         {
-            ProcessTrailerRecord(list, _mapping, ExportFormmaters, false);
+            ProcessTrailerRecord(list, ChildList, _mapping, ExportFormmaters, false);
             _mapping.ExportDetails.ForEach(x =>
             {                
                 ExportFormmaters[x.ExportFormat].MergeStaticTrailorsWithGroupedData();
