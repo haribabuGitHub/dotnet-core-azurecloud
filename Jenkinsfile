@@ -1,55 +1,15 @@
-@Library('pdxc-pipeline-lib@assure') _
+@Library('pdxc-pipeline-lib@assure', 'assure-jenkins-library@master') _
 
 import org.pdxc.util.ValuesUtils
-import org.pdxc.jenkins.JenkinsContext
+import org.pdxc.rest.ArtifactoryApi
 
-pipelineRunner = null
-pipelineUtils = null
 configData = null
 
-/**
- * Get the Assure Library source files: configure git and clone the repository. This is always needed to be able to
- * load and use any of the library methods. Please notice that this is not a Jenkins Shared Library, but a repository
- * where the Assure generic functions are stored to be used in combination with the Jenkins Shared Library.
- */
-def cloneAndLoadAssurePipeline() {
-    configData = readYaml file: 'conf.yml'
-    // Set up git
-    def cred = ValuesUtils.getVariable(configData, 'gitHubCredential')
-    def mail = ValuesUtils.getVariable(configData, 'gitEmail')
-    def user = ValuesUtils.getVariable(configData, 'gitUsername')
-    def url = ValuesUtils.getVariable(configData, 'gitHubUrl')
-    functiongroup_git.setup(cred, mail, user, url)
-
-    // Clone Assure library repo
-    def org = ValuesUtils.getVariable(configData, 'libraryOrg')
-    def repo = ValuesUtils.getVariable(configData, 'libraryRepo')
-    def branch = ValuesUtils.getVariable(configData, 'libraryBranch')
-    functiongroup_git.clone(org, repo, branch)
-
-    // Load pipeline for this type of component
-    def path = ValuesUtils.getVariable(configData, 'libraryRunnerPath')
-    def key = ValuesUtils.getVariable(configData, 'pipelineType')
-    def pipelineLoader = load "${repo}${path}"
-    pipelineLoader.setContext(this)
-
-    // Get the shared Assure pipeline utils
-    pipelineUtils = pipelineLoader.getUtils()
-
-    // Get the pipeline to be run
-    pipelineRunner = pipelineLoader.getPipeline(pipelineLoader."${key}")
-}
-
-// Initial node to clone the library repo and determine the pipeline to be run.
-node {
-    sh 'cd /'
-    deleteDir()
-    checkout scm
-    JenkinsContext.setContext(this)
-    cloneAndLoadAssurePipeline()
-}
 
 def addStageBuildDockerCodes() {
+	stage ('Reading configuration') {
+        configData = readYaml file: 'conf.yml'
+    }
 	stage("Build Docker Codes Image") {
 		//Write new Stage code here		
 		withCredentials([usernamePassword(credentialsId: 'riskmaster-jenkins-ro', usernameVariable: 'NPM_USER', passwordVariable: 'NPM_PASSWORD')]) {
@@ -74,6 +34,9 @@ def addStageBuildDockerCodes() {
 				docker login ${url} --username ${env.USERNAME} --password \"${env.PASSWORD}\"
 				docker push ${dockerPushCmd}
 			"""
+			ArtifactoryApi artfApi = new ArtifactoryApi(url, 'riskmaster-jenkins-ci')
+            def props = ValuesUtils.getVariableArrayList(configData, 'artifactProperties', 'update')
+            artfApi.updateArtifactProperties(repo, path+"/${env.BRANCH_NAME}", "code/${tag}-${env.BUILD_NUMBER}", props)
 		}
 	}
 	
@@ -100,6 +63,9 @@ def addStageBuildDockerCodes() {
 				docker login ${url} --username ${env.USERNAME} --password \"${env.PASSWORD}\"
 				docker push ${dockerPushCmd}
 			"""
+			ArtifactoryApi artfApi = new ArtifactoryApi(url, 'riskmaster-jenkins-ci')
+            def props = ValuesUtils.getVariableArrayList(configData, 'artifactProperties', 'update')
+            artfApi.updateArtifactProperties(repo, path+"/${env.BRANCH_NAME}", "code/${tag}-${env.BUILD_NUMBER}", props)
 		}
 	}
 	
@@ -126,6 +92,9 @@ def addStageBuildDockerCodes() {
 				docker login ${url} --username ${env.USERNAME} --password \"${env.PASSWORD}\"
 				docker push ${dockerPushCmd}
 			"""
+			ArtifactoryApi artfApi = new ArtifactoryApi(url, 'riskmaster-jenkins-ci')
+            def props = ValuesUtils.getVariableArrayList(configData, 'artifactProperties', 'update')
+            artfApi.updateArtifactProperties(repo, path+"/${env.BRANCH_NAME}", "code/${tag}-${env.BUILD_NUMBER}", props)
 		}
 		
 	}
@@ -153,6 +122,9 @@ def addStageBuildDockerCodes() {
 				docker login ${url} --username ${env.USERNAME} --password \"${env.PASSWORD}\"
 				docker push ${dockerPushCmd}
 			"""
+			ArtifactoryApi artfApi = new ArtifactoryApi(url, 'riskmaster-jenkins-ci')
+            def props = ValuesUtils.getVariableArrayList(configData, 'artifactProperties', 'update')
+            artfApi.updateArtifactProperties(repo, path+"/${env.BRANCH_NAME}", "code/${tag}-${env.BUILD_NUMBER}", props)
 		}
 	}
 	
@@ -179,6 +151,9 @@ def addStageBuildDockerCodes() {
 				docker login ${url} --username ${env.USERNAME} --password \"${env.PASSWORD}\"
 				docker push ${dockerPushCmd}
 			"""
+			ArtifactoryApi artfApi = new ArtifactoryApi(url, 'riskmaster-jenkins-ci')
+            def props = ValuesUtils.getVariableArrayList(configData, 'artifactProperties', 'update')
+            artfApi.updateArtifactProperties(repo, path+"/${env.BRANCH_NAME}", "code/${tag}-${env.BUILD_NUMBER}", props)
 		}
 	}
 	
@@ -205,6 +180,9 @@ def addStageBuildDockerCodes() {
 				docker login ${url} --username ${env.USERNAME} --password \"${env.PASSWORD}\"
 				docker push ${dockerPushCmd}
 			"""
+			ArtifactoryApi artfApi = new ArtifactoryApi(url, 'riskmaster-jenkins-ci')
+            def props = ValuesUtils.getVariableArrayList(configData, 'artifactProperties', 'update')
+            artfApi.updateArtifactProperties(repo, path+"/${env.BRANCH_NAME}", "code/${tag}-${env.BUILD_NUMBER}", props)
 		}
 	}
 	
@@ -231,6 +209,9 @@ def addStageBuildDockerCodes() {
 				docker login ${url} --username ${env.USERNAME} --password \"${env.PASSWORD}\"
 				docker push ${dockerPushCmd}
 			"""
+			ArtifactoryApi artfApi = new ArtifactoryApi(url, 'riskmaster-jenkins-ci')
+            def props = ValuesUtils.getVariableArrayList(configData, 'artifactProperties', 'update')
+            artfApi.updateArtifactProperties(repo, path+"/${env.BRANCH_NAME}", "code/${tag}-${env.BUILD_NUMBER}", props)
 		}
 
 	}
@@ -239,4 +220,4 @@ def addStageBuildDockerCodes() {
 functions = [:]
 functions['Prisma scan assureclaims'] = ['skip': true]
 functions['upload'] = ['skip': false, 'func': this.&addStageBuildDockerCodes]
-pipelineRunner(functions, pipelineUtils)
+pipelineDocker(functions)
