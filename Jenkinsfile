@@ -1,4 +1,4 @@
-@Library('pdxc-pipeline-lib@assure', 'assure-jenkins-library@master') _
+@Library(['pdxc-pipeline-lib@assure', 'assure-jenkins-library@master']) _
 
 import org.pdxc.util.ValuesUtils
 import org.pdxc.rest.ArtifactoryApi
