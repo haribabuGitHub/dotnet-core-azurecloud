@@ -36,7 +36,7 @@ def addStageBuildDockerCodes() {
 			"""
 			ArtifactoryApi artfApi = new ArtifactoryApi("https://artifactory.platformdxc-mg.com/artifactory", 'riskmaster-jenkins-ci')
             def props = ValuesUtils.getVariableArrayList(configData, 'artifactProperties', 'update')
-            artfApi.updateArtifactProperties(repo, path+"/${env.BRANCH_NAME}", "codes/${tag}", props)
+            artfApi.updateArtifactProperties(repo, path, "codes/${tag}", props)
 		}
 	}
 	
