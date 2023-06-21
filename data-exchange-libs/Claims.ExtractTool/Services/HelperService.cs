@@ -885,7 +885,7 @@ namespace Claims.ExtractTool.Services
                 IsAttached = true,
                 AttachTable = table,
                 AttachRecordid = recordId,
-                Regarding = _globals.OptionSet.Module + " " + " Extract Tool job",
+                Regarding = _globals.OptionSet.Module.Replace("-", " ") + " " + " Extract Tool job",
                 TeTracked = false,
                 AttFormCode = 0,
                 AttSecRecId = 0,

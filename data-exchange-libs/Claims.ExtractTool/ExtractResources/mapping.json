@@ -7144,7 +7144,7 @@
           "ExportToolDiaryDetails": {
             "AttatchTable": "",
             "AttatchRecordProperty": "",
-            "DiaryName": "Review MMSEA validation errors for RRE : {RRE}",
+            "DiaryName": "Review MMSEA validation errors for RREID {RRE}",
             "WorkActivity": "Follow Up Investigation",
             "DiaryAssignToProperty": "globals.username"
           },
