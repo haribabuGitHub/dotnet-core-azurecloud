@@ -5047,7 +5047,7 @@
           "ExportToolDiaryDetails": {
             "AttatchTable": "CLAIM",
             "AttatchRecordProperty": "ClaimId",
-            "DiaryName": "MMSEA Claim input validation failed for Claim Number : {ClaimNumber}",
+            "DiaryName": "Review MMSEA validation errors for Claim Number {ClaimNumber}",
             "WorkActivity": "Follow Up Investigation",
             "DiaryAssignToProperty": "extractlist.rmUserID"
           },
