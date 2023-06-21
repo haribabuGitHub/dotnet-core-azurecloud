@@ -2325,25 +2325,26 @@ namespace Search.Infrastructure.Helpers
 
             if (searchInputArray.Count == 1 && (searchInputArray[0] == null || searchInputArray[0] == string.Empty || searchInputArray[0].ToLower() == "null"))
             {
+                this.GetSearchOperatorForSearchInputArray(searchOperator, out string nullOperator, out string nullCondition);
                 if (this.caseSen == 1)
                 {
-                    criteria = criteria + "UPPER(" + objField.Table + "." + objField.Name + ")" + " " + "IS NULL";
+                    criteria = criteria + "UPPER(" + objField.Table + "." + objField.Name + ")" + " " + nullOperator + " NULL";
                 }
                 else
                 {
-                    criteria = criteria + objField.Table + "." + objField.Name + " " + "IS NULL";
+                    criteria = criteria + objField.Table + "." + objField.Name + " " + nullOperator + " NULL";
                 }
             }
             else if (searchInputArray.Count > 1 && searchInputArray.Any(x => x == null || x.ToLower() == "null" || x == string.Empty))
             {
                 string paramClause = this.PrepareParameterizedInClauseForNumeric(objField, searchOperator);
-                searchOperator = this.GetSearchOperator(searchOperator);
+                searchOperator = this.GetSearchOperatorForSearchInputArray(searchOperator, out string nullOperator, out string nullCondition);
                 criteria = criteria + " (" + objField.Table + "." + objField.Name + " " + searchOperator + " " + " (" + paramClause;
-                criteria = criteria + " OR " + objField.Table + "." + objField.Name + " " + "IS NULL" + " )";
+                criteria = criteria + " " + nullCondition + " " + objField.Table + "." + objField.Name + " " + nullOperator + " NULL" + " )";
             }
             else
             {
-                searchOperator = this.GetSearchOperator(searchOperator);
+                searchOperator = this.GetSearchOperatorForSearchInputArray(searchOperator, out string nullOperator, out string nullCondition);
                 string paramClause = this.PrepareParameterizedInClauseForNumeric(objField, searchOperator);
                 criteria = criteria + " (" + objField.Table + "." + objField.Name + " " + searchOperator + " " + " (" + paramClause + " )";
             }
@@ -2351,15 +2352,22 @@ namespace Search.Infrastructure.Helpers
             objResultListHelper.AddUnique(arrlstQueryTables, objField.Table);
         }
 
-        private string GetSearchOperator(string searchOperator)
+        private string GetSearchOperatorForSearchInputArray(string searchOperator, out string nullOperator, out string nullCondition)
         {
-            if (searchOperator == "=")
+            // For operators other than = and <>, the default operator for null will be IS and condition will be OR
+            nullOperator = "IS";
+            nullCondition = "OR";
+            if (searchOperator == "=" || searchOperator.ToUpper() == "IN")
             {
                 searchOperator = "IN";
+                nullOperator = "IS";
+                nullCondition = "OR";
             }
-            else if (searchOperator == "<>")
+            else if (searchOperator == "<>" || searchOperator.ToUpper() == "NOT IN")
             {
                 searchOperator = "NOT IN";
+                nullOperator = "IS NOT";
+                nullCondition = "AND";
             }
 
             return searchOperator;
@@ -2403,7 +2411,7 @@ namespace Search.Infrastructure.Helpers
             {
                 return false;
             }
-            else if (Regex.IsMatch(searchValue, @"^\d+$"))
+            else if (Regex.IsMatch(searchValue, @"^-?\d+$"))
             {
                 return true;
             }
