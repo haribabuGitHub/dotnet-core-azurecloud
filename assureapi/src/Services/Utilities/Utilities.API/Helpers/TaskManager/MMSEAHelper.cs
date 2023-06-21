@@ -151,7 +151,9 @@ namespace Utilities.API.Helpers.TaskManager
             };
             List<SearchInputValues> svalues = new List<SearchInputValues>
             {
-                new SearchInputValues() { Value = "0" },
+                new SearchInputValues() { Value = "1" },
+                new SearchInputValues(){Value = "-1" },
+                new SearchInputValues() { Value = "null" },
             };
 
             string insuredType = GetInsuredType(entityTableId, entityId);
@@ -255,6 +257,7 @@ namespace Utilities.API.Helpers.TaskManager
 
             tinFilterCriteria.AdditionalSettings.Add(objHelper.SetAdditionalSettings("RREID", mmsea.RREId));
             tinFilterCriteria.AdditionalSettings.Add(objHelper.SetAdditionalSettings("Entity_ID", entityId));
+            tinFilterCriteria.AdditionalSettings.Add(objHelper.SetAdditionalSettings("TestExport", mmsea.TestExport));
             tinFilterCriteria.AdditionalSettings.Add(objHelper.SetAdditionalSettings("MMSEAOFESTE_TEXT", dictInputParams["sMMSEAOFESTE_TEXT"]));
             tinFilterCriteria.AdditionalSettings.Add(objHelper.SetAdditionalSettings("RECOVERY_AGENT_NAME", dictInputParams["recoveryAgentName"]));
             tinFilterCriteria.AdditionalSettings.Add(objHelper.SetAdditionalSettings("RECOVERY_AGENT_ADDR1", dictInputParams["recoveryAgentAddress1"]));

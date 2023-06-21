@@ -5047,7 +5047,7 @@
           "ExportToolDiaryDetails": {
             "AttatchTable": "CLAIM",
             "AttatchRecordProperty": "ClaimId",
-            "DiaryName": "MMSEA Claim input validation failed for Claim Number : {ClaimNumber}",
+            "DiaryName": "Review MMSEA validation errors for Claim Number {ClaimNumber}",
             "WorkActivity": "Follow Up Investigation",
             "DiaryAssignToProperty": "extractlist.rmUserID"
           },
@@ -6928,7 +6928,7 @@
                 {
                   "fieldLink": "",
                   "fieldDescription": "Claim Search->Claimant MMSEA->TPOC (Total Payment Obligation to the Claimant)) Start Date (Field 93)",
-                  "Text": "TPOCDate2",
+                  "Text": "TPOCPaymentStartDate2",
                   "profile": "Fixed8LengthORMDate"
                 },
 
@@ -6947,7 +6947,7 @@
                 {
                   "fieldLink": "",
                   "fieldDescription": "Claim Search->Claimant MMSEA->TPOC (Total Payment Obligation to the Claimant)) Start Date (Field 96)",
-                  "Text": "TPOCDate3",
+                  "Text": "TPOCPaymentStartDate3",
                   "profile": "Fixed8LengthORMDate"
                 },
                 {
@@ -6965,7 +6965,7 @@
                 {
                   "fieldLink": "",
                   "fieldDescription": "Claim Search->Claimant MMSEA->TPOC (Total Payment Obligation to the Claimant)) Start Date (Field 99)",
-                  "Text": "TPOCDate4",
+                  "Text": "TPOCPaymentStartDate4",
                   "profile": "Fixed8LengthORMDate"
                 },
                 {
@@ -6983,7 +6983,7 @@
                 {
                   "fieldLink": "",
                   "fieldDescription": "Claim Search->Claimant MMSEA->TPOC (Total Payment Obligation to the Claimant)) Start Date (Field 102)",
-                  "Text": "TPOCDate5",
+                  "Text": "TPOCPaymentStartDate5",
                   "profile": "Fixed8LengthORMDate"
                 },
                 {
@@ -7144,7 +7144,7 @@
           "ExportToolDiaryDetails": {
             "AttatchTable": "",
             "AttatchRecordProperty": "",
-            "DiaryName": "Review MMSEA validation errors for RRE : {RRE}",
+            "DiaryName": "Review MMSEA validation errors for RREID {RRE}",
             "WorkActivity": "Follow Up Investigation",
             "DiaryAssignToProperty": "globals.username"
           },
