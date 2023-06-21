@@ -151,7 +151,9 @@ namespace Utilities.API.Helpers.TaskManager
             };
             List<SearchInputValues> svalues = new List<SearchInputValues>
             {
-                new SearchInputValues() { Value = "0" },
+                new SearchInputValues() { Value = "1" },
+                new SearchInputValues(){Value = "-1" },
+                new SearchInputValues() { Value = "null" },
             };
 
             string insuredType = GetInsuredType(entityTableId, entityId);
