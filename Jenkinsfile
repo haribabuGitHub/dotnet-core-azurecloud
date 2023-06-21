@@ -34,7 +34,7 @@ def addStageBuildDockerCodes() {
 				docker login ${url} --username ${env.USERNAME} --password \"${env.PASSWORD}\"
 				docker push ${dockerPushCmd}
 			"""
-			ArtifactoryApi artfApi = new ArtifactoryApi("https://artifactory.dxc.com", 'riskmaster-jenkins-ci')
+			ArtifactoryApi artfApi = new ArtifactoryApi("https://artifactory.platformdxc-mg.com/artifactory", 'riskmaster-jenkins-ci')
             def props = ValuesUtils.getVariableArrayList(configData, 'artifactProperties', 'update')
             artfApi.updateArtifactProperties(repo, path+"/${env.BRANCH_NAME}", "codes/${tag}", props)
 		}
