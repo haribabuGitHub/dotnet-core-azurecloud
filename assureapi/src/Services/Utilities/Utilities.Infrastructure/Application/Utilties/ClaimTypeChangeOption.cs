@@ -17,7 +17,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 		/// <summary>
 		/// Fields mapping with database fields
 		/// </summary>
-		private string[,] arrFields = {
+		private readonly string[,] arrFields = {
 			{"RowId", "CLCHGOPT_ROW_ID"},
 			{"Lob","LOB"},
 			{"CurClaimType","SOURCE_CLAIM_TYPE"},
@@ -25,9 +25,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 			{"TrigType","TRIG_TRANS_TYPE"},
             {"IncSchChecks","INC_SCHEDULED_CHECKS"}
 									  };
-
-
-        int m_iClientId = 0;
+        readonly int m_iClientId = 0;
 		#endregion
 
 		#region Constructor
@@ -44,10 +42,10 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 				this.Initialize();
                 m_iClientId = p_iClientId;
 			}
-			catch(RMAppException p_objEx)
-			{
-				throw p_objEx;
-			}
+			catch (RMAppException)
+            {
+                throw;
+            }
 			catch (Exception p_objEx)
 			{
 				throw new RMAppException(Globalization.GetString("ClaimTypeChangeOption.Constructor.Error", m_iClientId),p_objEx);
@@ -65,9 +63,9 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 				base.InitFields(arrFields);
 				base.Initialize();
 			}
-			catch(RMAppException p_objEx)
+			catch(RMAppException)
 			{
-				throw p_objEx;
+				throw;
 			}
 			catch (Exception p_objEx)
 			{
@@ -88,10 +86,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 			{
 				return p_objXMLDocument; 
 			}
-			catch(RMAppException p_objEx)
-			{
-				throw p_objEx;
-			}
+			catch(RMAppException) { throw; }
 			catch (Exception p_objEx)
 			{
 				throw new RMAppException(Globalization.GetString("ClaimTypeChangeOption.New.Error", m_iClientId),p_objEx);
@@ -105,13 +100,12 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 		/// <returns>Xml containing the data to be populated on screen</returns>
 		public XmlDocument Get(XmlDocument p_objXmlDocument)
 		{
-			XmlNode objNode =null;
-			try
-			{
+            try
+            {
 				XMLDoc = p_objXmlDocument;
 
-				objNode = p_objXmlDocument.SelectSingleNode("//control[@name='RowId']"); 
-				if (objNode.InnerText!=null && !objNode.InnerText.Equals(""))
+                XmlNode objNode = p_objXmlDocument.SelectSingleNode("//control[@name='RowId']");
+                if (objNode.InnerText!=null && !objNode.InnerText.Equals(""))
 					base.Get();
 				return p_objXmlDocument;
 			}
@@ -128,20 +122,14 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 		/// <returns>True/False</returns>
 		public bool Save(XmlDocument p_objXmlDocument)
 		{
-			bool bReturnValue=false;
-            XmlNode objXmlNode = null;
-            DbConnection objConn = null;
             int iLobCode = 0;
             int iSourceClaimCode = 0;
-			int iDestinationClaimCode = 0;
             int iTrigTypeCode = 0;
-            int iIncSchChecks = 0;
-            string sSql = string.Empty;
-            int iRecord = 0;
-			try
-			{
+			int rowId = 0;
+            try
+            {
 				XMLDoc = p_objXmlDocument;
-                objXmlNode = p_objXmlDocument.SelectSingleNode("//control[@name='Lob']");
+                XmlNode objXmlNode = p_objXmlDocument.SelectSingleNode("//control[@name='Lob']");
                 if (objXmlNode != null && objXmlNode.Attributes["codeid"] != null)
                 {
                     iLobCode = Convert.ToInt32(objXmlNode.Attributes["codeid"].Value);
@@ -151,42 +139,29 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 {
                     iSourceClaimCode = Convert.ToInt32(objXmlNode.Attributes["codeid"].Value);
                 }
-				objXmlNode = p_objXmlDocument.SelectSingleNode("//control[@name='NewClaimType']");
-				if (objXmlNode != null && objXmlNode.Attributes["codeid"] != null)
-				{
-					iDestinationClaimCode = Convert.ToInt32(objXmlNode.Attributes["codeid"].Value);
-				}
 				objXmlNode = p_objXmlDocument.SelectSingleNode("//control[@name='TrigType']");
                 if (objXmlNode != null && objXmlNode.Attributes["codeid"]!=null)
                 {
                     iTrigTypeCode = Convert.ToInt32(objXmlNode.Attributes["codeid"].Value);
                 }
-                objXmlNode = p_objXmlDocument.SelectSingleNode("//control[@name='IncSchChecks']");
-                if (objXmlNode != null && objXmlNode.Attributes["codeid"] != null && (!string.IsNullOrEmpty(objXmlNode.Attributes["codeid"].Value)))
+                objXmlNode = p_objXmlDocument.SelectSingleNode("//control[@name='RowId']");
+                if (objXmlNode != null && objXmlNode.InnerText != string.Empty)
                 {
-                    iIncSchChecks = Convert.ToInt32(objXmlNode.Attributes["codeid"].Value);
+                    rowId = Convert.ToInt32(objXmlNode.InnerText);
                 }
-                sSql = "SELECT COUNT(*) FROM CL_CHG_OPTIONS WHERE LOB=" + iLobCode + "AND SOURCE_CLAIM_TYPE=" + iSourceClaimCode + "AND DEST_CLAIM_TYPE=" + iDestinationClaimCode + "AND TRIG_TRANS_TYPE=" + iTrigTypeCode + "AND INC_SCHEDULED_CHECKS=" + iIncSchChecks;
-                objConn = DbFactory.GetDbConnection(ConnectString);
+                string sSql = "SELECT COUNT(*) FROM CL_CHG_OPTIONS WHERE LOB=" + iLobCode + "AND SOURCE_CLAIM_TYPE=" + iSourceClaimCode + "AND TRIG_TRANS_TYPE=" + iTrigTypeCode + "AND CLCHGOPT_ROW_ID!=" + rowId;
+                DbConnection objConn = DbFactory.GetDbConnection(ConnectString);
                 objConn.Open();
-                iRecord=Convert.ToInt32(objConn.ExecuteScalar(sSql));
-                if (iRecord == 0)
+                int iRecord = Convert.ToInt32(objConn.ExecuteScalar(sSql));
+                if (iRecord > 0)
                 {
-					base.Save();
+                    throw new RMAppException(Globalization.GetString("ClaimTypeChangeOption.Duplicate.Error", m_iClientId));
                 }
-				else
-                {
-					sSql = "SELECT CLCHGOPT_ROW_ID FROM CL_CHG_OPTIONS WHERE LOB=" + iLobCode + "AND SOURCE_CLAIM_TYPE=" + iSourceClaimCode + "AND DEST_CLAIM_TYPE=" + iDestinationClaimCode + "AND TRIG_TRANS_TYPE=" + iTrigTypeCode + "AND INC_SCHEDULED_CHECKS=" + iIncSchChecks;
-					string sSql2 = "UPDATE CL_CHG_OPTIONS SET LOB = " + iLobCode + ", SOURCE_CLAIM_TYPE = " + iSourceClaimCode + ", DEST_CLAIM_TYPE = " + iDestinationClaimCode + ", TRIG_TRANS_TYPE = " + iTrigTypeCode + ", INC_SCHEDULED_CHECKS = " + iIncSchChecks + "WHERE CLCHGOPT_ROW_ID =(" +sSql+")";
-					objConn.ExecuteNonQuery(sSql2);
-				}				
-				bReturnValue=true;
-				return bReturnValue;
+				base.Save();
+                bool bReturnValue = true;
+                return bReturnValue;
 			}
-			catch(RMAppException p_objEx)
-			{
-				throw p_objEx;
-			}
+			catch(RMAppException) { throw; }
 			catch (Exception p_objEx)
 			{
                
@@ -203,17 +178,16 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 		/// <returns>True/False</returns>
 		public bool Delete(XmlDocument p_objXmlDocument)
 		{
-			bool bReturnValue=false;
-			XMLDoc = p_objXmlDocument;
+            XMLDoc = p_objXmlDocument;
 			try
 			{
 				base.Delete();
-				bReturnValue=true;
-				return bReturnValue;
+                bool bReturnValue = true;
+                return bReturnValue;
 			}
-			catch(RMAppException p_objEx)
-			{
-				throw p_objEx;
+			catch(RMAppException) 
+			{ 
+				throw;
 			}
 			catch (Exception p_objEx)
 			{
