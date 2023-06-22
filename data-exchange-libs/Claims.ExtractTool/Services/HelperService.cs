@@ -827,7 +827,7 @@ namespace Claims.ExtractTool.Services
                 string DiaryName = _globals.CurrentMappingObject.ExportToolDiaryDetails.DiaryName;
                 ReplacePropertyWithDynamicValue(ref DiaryName, CurrentInputObject);
                 string AttachRecordId = GetPropertryValueByName(CurrentInputObject, _globals.CurrentMappingObject.ExportToolDiaryDetails.AttatchRecordProperty);
-                string DiaryNotes = string.Join("", LogService.GetValidationLogs(GetUniqueIdentifierValueForValidationLog(CurrentInputObject)));
+                string DiaryNotes = string.Join(", ", LogService.GetValidationLogs(GetUniqueIdentifierValueForValidationLog(CurrentInputObject)));
                 string WorkActDesc = _globals.CurrentMappingObject.ExportToolDiaryDetails.WorkActivity;
                 string diaryAssignedToProperty = _globals.CurrentMappingObject.ExportToolDiaryDetails.DiaryAssignToProperty;
                 string rmUserId = GetUserIdForDiary(diaryAssignedToProperty, CurrentInputObject, out string userName);
