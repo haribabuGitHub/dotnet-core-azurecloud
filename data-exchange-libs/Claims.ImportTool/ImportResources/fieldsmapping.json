@@ -7,9 +7,6 @@
           "FUNDS": {
 
             "Metadata": {
-              "sURL": "claim{parentformName}/{parentformId}/transaction",
-              "HTTPMethods": "POST",
-              "Keyname": "ctlNumber",
               "SourceErrorField": "BillDocumentNumber",
               "SourceErrorValue": "BILL_DOC_NO_TEXT",
               "TableName": "HEADER",
@@ -515,9 +512,6 @@
           "FUNDS": {
 
             "Metadata": {
-              "sURL": "claim{parentformName}/{parentformId}/transaction",
-              "HTTPMethods": "POST",
-              "Keyname": "ctlNumber",
               "SourceErrorField": "BillDocumentNumber",
               "SourceErrorValue": "BILL_DOC_NO_TEXT",
               "TableName": "HEADER",
@@ -1026,9 +1020,6 @@
           "FUNDS": {
 
             "Metadata": {
-              "sURL": "claim{parentformName}/{parentformId}/transaction",
-              "HTTPMethods": "POST",
-              "Keyname": "ctlNumber",
               "SourceErrorField": "BillDocumentNumber",
               "SourceErrorValue": "BILL_DOC_NO_TEXT",
               "TableName": "HEADER",
@@ -1535,9 +1526,6 @@
           "FUNDS": {
 
             "Metadata": {
-              "sURL": "claim{parentformName}/{parentformId}/transaction",
-              "HTTPMethods": "POST",
-              "Keyname": "ctlNumber",
               "SourceErrorField": "BillDocumentNumber",
               "SourceErrorValue": "BILL_DOC_NO_TEXT",
               "TableName": "HEADER",
@@ -2478,8 +2466,8 @@
         "QUERY": {
           "CLAIMANTMMSEA": {
             "Metadata": {
-              "sURL": "{parentformName}/{parentformId}/claimants/{formId}/claimantmmsea",
-              "HTTPMethods": "{httpMethod}",
+              "sURL": "{formName}/{formId}/claimants/{parentId}/claimantmmsea",
+              "HTTPMethods": "{HTTPMethod}",
               "PostRuleEngineMethod": "true",
               "Keyname": "beneficiarydetailsId",
               "SourceErrorField": "claimantRowId",
@@ -4924,7 +4912,7 @@
         "CLAIM": {
           "CLAIMANTMMSEA": {
             "Metadata": {
-              "sURL": "{parentformName}/{parentformId}/claimants/{formId}/claimantmmsea",
+              "sURL": "{formName}/{formId}/claimants/{parentId}/claimantmmsea",
               "HTTPMethods": "PUT",
               "PostRuleEngineMethod": "true",
               "Keyname": "claimantRowId",
@@ -7508,13 +7496,13 @@
           },
           {
 
-            "FieldName": "parentformId",
-            "propertyname": "parentformId"
+            "FieldName": "formId",
+            "propertyname": "formId"
           },
           {
 
-            "FieldName": "formId",
-            "propertyname": "formId"
+            "FieldName": "parentId",
+            "propertyname": "parentId"
           },
           {
 
@@ -7915,14 +7903,6 @@
       "FUNDS": {
 
         "Fields": [
-          {
-            "FieldName": "parentformId",
-            "propertyname": "parentformId"
-          },
-          {
-            "FieldName": "parentformName",
-            "propertyname": "parentformName"
-          },
           //sbose34 added for EnclosureFlag
           {
             "FieldName": "enclosureFlag",
