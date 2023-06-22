@@ -348,7 +348,7 @@ namespace Search.Infrastructure.Helpers
             return searchOperator;
         }
 
-        [GeneratedRegex("{@\"^-?\\d+$\"}")]
+        [GeneratedRegex(@"^-?\d+$")]
 
         private static partial Regex positiveNegativeNumeric();
 
