@@ -298,22 +298,28 @@ namespace Claims.ExtractTool.Services
         }
         public int GetValueFromExtractListForTotalCount(JArray List, dynamic ChildList)
         {
+            int parentCnt = 0;
             int childCnt = 0;
-            if (ChildList != null)
+            
+            if (List != null && List.Count > 0)
             {
-                foreach (var eachChildList in ChildList)
+                parentCnt = List.Count(x => x["IsValidRecord"].ToString().ToLower() == bool.TrueString.ToLower());
+                if (ChildList != null)
                 {
-                    ExtractRecord childExtractMapping = _globals.CurrentMappingObject.ExtractRecordsDetails.FirstOrDefault(x => x.ExtractIdentifier == eachChildList.Key);
-                    if (childExtractMapping != null)
+                    foreach (var eachChildList in ChildList)
                     {
+                        ExtractRecord childExtractMapping = _globals.CurrentMappingObject.ExtractRecordsDetails.FirstOrDefault(x => x.ExtractIdentifier == eachChildList.Key);
                         JArray _childArr = (JArray)eachChildList.Value;
-                        var childRecord = _childArr.Where(x => x["IsValidRecord"].ToString().ToLower() == bool.TrueString.ToLower()).ToList();
-                        childCnt = childCnt + childRecord.Count;
+                        if (childExtractMapping != null && _childArr.Count > 0)
+                        {
+                            var childRecord = _childArr.Where(x => x["IsValidRecord"].ToString().ToLower() == bool.TrueString.ToLower()).ToList();
+                            childCnt = childCnt + childRecord.Count;
+                        }
                     }
                 }
             }
 
-            return List.Count(x => x["IsValidRecord"].ToString().ToLower() == bool.TrueString.ToLower()) + childCnt;
+            return parentCnt + childCnt;
         }
         public string GetHeaderTrailerValuesForRow(HeaderTrailerFields _field, ModificationProfile _profile, JArray _list, dynamic ChildList, Dictionary<string, object> RuleEngineObject)
         {
