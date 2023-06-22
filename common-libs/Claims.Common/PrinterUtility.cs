@@ -162,9 +162,10 @@ namespace Claims.Common
                 objPrintWrapper.SetFont(row.FontSize);
                 objPrintWrapper.SetFontBold(row.IsBold);
                 objPrintWrapper.CurrentX = (columnsPosition.Count > counter) ? (float)columnsPosition[counter++] : row.Size;
+                float? maxWidth = (columnsPosition.Count > counter) ? (float)columnsPosition[counter] - (float)columnsPosition[counter - 1] : null;
                 if (!string.IsNullOrEmpty(row.ColumnValue))
                 {
-                    objPrintWrapper.PrintTextNew(row.ColumnValue, row.IsContinueLine, (columnsPosition.Count > counter) ? (float)columnsPosition[counter] - (float)columnsPosition[counter - 1] : null);
+                    objPrintWrapper.PrintTextNew(row.ColumnValue, row.IsContinueLine, maxWidth);
                 }
                 currentColumnCount++;
             }
@@ -297,6 +298,7 @@ namespace Claims.Common
                     {
                         this.maxColumnCount = columnHeaders.Count;
                     }
+                    
                     objPrintWrapper.CurrentY += objPrintWrapper.GetTextHeight();
                     foreach (KeyValuePair<string, float> header in columnHeaders)
                     {
@@ -319,7 +321,11 @@ namespace Claims.Common
                 textWidth = ((this.dClientWidth - 2) * ((header.Value / 1000) * 2));
                 if (remainingWidth > textWidth)
                 {
-                    columnsPosition.Add(objPrintWrapper.CurrentX);
+                    if (columnsPosition.Count != this.maxColumnCount)
+                    {
+                        columnsPosition.Add(objPrintWrapper.CurrentX);
+                    }
+
                     objPrintWrapper.PrintTextNew(header.Key, true);
 
                     if (objPrintWrapper.CurrentX < textWidth + previousValue)
