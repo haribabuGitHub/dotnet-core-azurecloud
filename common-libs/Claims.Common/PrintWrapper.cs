@@ -19,7 +19,7 @@ namespace Claims.Common
         /// <summary>
         /// Private variable to store GcPdfDocument object instance.
         /// </summary>
-        static GcPdfDocument m_objPrintDoc { get; set; }
+        static GcPdfDocument ObjPrintDoc { get; set; }
 
         /// <summary>
         /// Private variable to store CurrentX
@@ -63,12 +63,12 @@ namespace Claims.Common
         /// <summary>
         /// Current Page Index
         /// </summary>
-        private static int CurrPageIdx => m_objPrintDoc.Pages.Count - 1;
+        private static int CurrPageIdx => ObjPrintDoc.Pages.Count - 1;
 
         /// <summary>
         /// Page Instance
         /// </summary>
-        private static Page CurrPage => m_objPrintDoc.Pages[CurrPageIdx];
+        private static Page CurrPage => ObjPrintDoc.Pages[CurrPageIdx];
 
         /// <summary>
         /// GcGraphics Instance
@@ -106,7 +106,7 @@ namespace Claims.Common
         public PrintWrapper(int p_iClientId, string fontPath)
         {
             m_objFont.Font = GDT.Font.FromFile(fontPath + "\\GrapeCityPdfResources\\Fonts\\arial.ttf");
-            m_objPrintDoc = new GcPdfDocument(licenseKey);
+            ObjPrintDoc = new GcPdfDocument(licenseKey);
             fontFromFile = fontPath;
             MarginLeft = 0;
             float MarginTop = 0;
@@ -124,17 +124,17 @@ namespace Claims.Common
         {
             try
             {
-                m_objPrintDoc.Landscape = p_bIsLandscape;
-                var page = m_objPrintDoc.NewPage();
+                ObjPrintDoc.Landscape = p_bIsLandscape;
+                var page = ObjPrintDoc.NewPage();
                 this.m_dblPageHeight = page.Size.Height;
                 this.m_dblPageWidth = page.Size.Width;
                 if (p_bIsLandscape)
                 {
-                    this.m_dblPageWidth += 350;
+                    this.m_dblPageWidth += 200;
                 }
                 else
                 {
-                    this.m_dblPageHeight += 350;
+                    this.m_dblPageHeight += 200;
                 }
                 page.Size = new SizeF(this.m_dblPageWidth, this.m_dblPageHeight);
             }
@@ -660,7 +660,7 @@ namespace Claims.Common
         {
             try
             {
-                m_objPrintDoc.Save(fileStream);
+                ObjPrintDoc.Save(fileStream);
             }
             catch (Exception p_objEx)
             {
@@ -676,7 +676,7 @@ namespace Claims.Common
         {
             try
             {
-                m_objPrintDoc.Save(p_objMemoryStream);
+                ObjPrintDoc.Save(p_objMemoryStream);
             }
             catch (Exception p_objEx)
             {
@@ -691,7 +691,7 @@ namespace Claims.Common
         {
             try
             {
-                m_objPrintDoc.EndDoc();
+                ObjPrintDoc.EndDoc();
             }
             catch (Exception)
             {
@@ -727,7 +727,7 @@ namespace Claims.Common
         {
             try
             {
-                var page = m_objPrintDoc.NewPage();
+                var page = ObjPrintDoc.NewPage();
                 page.Size = new SizeF(this.m_dblPageWidth, this.m_dblPageHeight);
                 this.m_iPageNumber++;
             }
