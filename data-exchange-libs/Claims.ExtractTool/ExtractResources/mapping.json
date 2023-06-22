@@ -7003,6 +7003,18 @@
                   "fieldDescription": "(Field 105)",
                   "Text": "ReservedForFutureUse",
                   "profile": "Fixed273SpaceProfile"
+                },
+                {
+                  "fieldLink": "fa28b2b575784bed58b3316ad3f67d8e804a763060ba80f0",
+                  "fieldDescription": "Claim Search->POLICY->Policy Insurer->Insurer EID",
+                  "Text": "InsurerPolicyEID",
+                  "profile": "IgnoreFieldInExtract"
+                },
+                {
+                  "fieldLink": "fa28b2b575784bed476fd688dcd0a3638873a8888f291b63d47892ca270bcca1",
+                  "fieldDescription": "Claim Search->Enhanced Policy->Policy Insurer->Insurer EID",
+                  "Text": "InsurerPolicyEnhEID",
+                  "profile": "IgnoreFieldInExtract"
                 }
               ],
               "SearchFields": [
