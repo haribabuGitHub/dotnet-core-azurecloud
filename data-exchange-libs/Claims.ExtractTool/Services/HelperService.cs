@@ -299,19 +299,14 @@ namespace Claims.ExtractTool.Services
         public int GetValueFromExtractListForTotalCount(JArray List, dynamic ChildList)
         {
             int childCnt = 0;
-            string ParentKey = _globals.CurrentMappingObject.ExtractPattern.RelationKey;
             foreach (var eachChildList in ChildList)
             {
                 ExtractRecord childExtractMapping = _globals.CurrentMappingObject.ExtractRecordsDetails.FirstOrDefault(x => x.ExtractIdentifier == eachChildList.Key);
                 if (childExtractMapping != null)
                 {
-                    foreach (var parentObj in List)
-                    {
-                        string ParentKeyValue = Convert.ToString(parentObj[ParentKey]);
-                        JArray _childArr = (JArray)eachChildList.Value;
-                        var childRecord = _childArr.Where(x => x[ParentKey].ToString() == ParentKeyValue && x["IsValidRecord"].ToString().ToLower() == bool.TrueString.ToLower()).ToList();
-                        childCnt = childCnt + childRecord.Count;
-                    }
+                    JArray _childArr = (JArray)eachChildList.Value;
+                    var childRecord = _childArr.Where(x =>x["IsValidRecord"].ToString().ToLower() == bool.TrueString.ToLower()).ToList();
+                    childCnt = childCnt + _childArr.Count;
                 }
             }
 
