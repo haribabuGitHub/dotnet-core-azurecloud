@@ -32,7 +32,7 @@ namespace Search.Infrastructure.Helpers
     /// <summary>
     /// Class for creating result list of search.
     /// </summary>
-    public class ResultList
+    public partial class ResultList
     {
         private readonly IConfiguration configuration;
         private readonly ConnectionStrings connectionStrings;
@@ -324,6 +324,49 @@ namespace Search.Infrastructure.Helpers
                     objConn.Close();
                     objConn.Dispose();
                 }
+            }
+        }
+
+        private static string GetSearchOperatorForSearchInputArray(string searchOperator, out string nullOperator, out string nullCondition)
+        {
+            // For operators other than = and <>, the default operator for null will be IS and condition will be OR
+            nullOperator = "IS";
+            nullCondition = "OR";
+            if (searchOperator == "=" || searchOperator.ToUpper() == "IN")
+            {
+                searchOperator = "IN";
+                nullOperator = "IS";
+                nullCondition = "OR";
+            }
+            else if (searchOperator == "<>" || searchOperator.ToUpper() == "NOT IN")
+            {
+                searchOperator = "NOT IN";
+                nullOperator = "IS NOT";
+                nullCondition = "AND";
+            }
+
+            return searchOperator;
+        }
+
+        [GeneratedRegex("{@\"^-?\\d+$\"}")]
+
+        private static partial Regex positiveNegativeNumeric();
+
+        private bool CheckForNumeric(string searchValue, string objFieldText)
+        {
+            Regex regex = positiveNegativeNumeric();
+            if (searchValue.ToLower() == "null")
+            {
+                return false;
+            }
+            else if (regex.IsMatch(searchValue))
+            {
+                return true;
+            }
+            else
+            {
+                string message = string.Format(Globalization.GetString("ResultList.PrepareParameterizedInClauseForNumeric.ParseError", this.objUserLogin.ClientId), objFieldText);
+                throw new RMAppException(message);
             }
         }
 
@@ -2325,7 +2368,7 @@ namespace Search.Infrastructure.Helpers
 
             if (searchInputArray.Count == 1 && (searchInputArray[0] == null || searchInputArray[0] == string.Empty || searchInputArray[0].ToLower() == "null"))
             {
-                this.GetSearchOperatorForSearchInputArray(searchOperator, out string nullOperator, out string nullCondition);
+                GetSearchOperatorForSearchInputArray(searchOperator, out string nullOperator, out string nullCondition);
                 if (this.caseSen == 1)
                 {
                     criteria = criteria + "UPPER(" + objField.Table + "." + objField.Name + ")" + " " + nullOperator + " NULL";
@@ -2338,39 +2381,18 @@ namespace Search.Infrastructure.Helpers
             else if (searchInputArray.Count > 1 && searchInputArray.Any(x => x == null || x.ToLower() == "null" || x == string.Empty))
             {
                 string paramClause = this.PrepareParameterizedInClauseForNumeric(objField, searchOperator);
-                searchOperator = this.GetSearchOperatorForSearchInputArray(searchOperator, out string nullOperator, out string nullCondition);
+                searchOperator = GetSearchOperatorForSearchInputArray(searchOperator, out string nullOperator, out string nullCondition);
                 criteria = criteria + " (" + objField.Table + "." + objField.Name + " " + searchOperator + " " + " (" + paramClause;
                 criteria = criteria + " " + nullCondition + " " + objField.Table + "." + objField.Name + " " + nullOperator + " NULL" + " )";
             }
             else
             {
-                searchOperator = this.GetSearchOperatorForSearchInputArray(searchOperator, out string nullOperator, out string nullCondition);
+                searchOperator = GetSearchOperatorForSearchInputArray(searchOperator, out string nullOperator, out string nullCondition);
                 string paramClause = this.PrepareParameterizedInClauseForNumeric(objField, searchOperator);
                 criteria = criteria + " (" + objField.Table + "." + objField.Name + " " + searchOperator + " " + " (" + paramClause + " )";
             }
 
             objResultListHelper.AddUnique(arrlstQueryTables, objField.Table);
-        }
-
-        private string GetSearchOperatorForSearchInputArray(string searchOperator, out string nullOperator, out string nullCondition)
-        {
-            // For operators other than = and <>, the default operator for null will be IS and condition will be OR
-            nullOperator = "IS";
-            nullCondition = "OR";
-            if (searchOperator == "=" || searchOperator.ToUpper() == "IN")
-            {
-                searchOperator = "IN";
-                nullOperator = "IS";
-                nullCondition = "OR";
-            }
-            else if (searchOperator == "<>" || searchOperator.ToUpper() == "NOT IN")
-            {
-                searchOperator = "NOT IN";
-                nullOperator = "IS NOT";
-                nullCondition = "AND";
-            }
-
-            return searchOperator;
         }
 
         private string PrepareParameterizedInClauseForNumeric(Field objField, string searchOperator)
@@ -2403,23 +2425,6 @@ namespace Search.Infrastructure.Helpers
             }
 
             return inClause.ToString();
-        }
-
-        private bool CheckForNumeric(string searchValue, string objFieldText)
-        {
-            if (searchValue.ToLower() == "null")
-            {
-                return false;
-            }
-            else if (Regex.IsMatch(searchValue, @"^-?\d+$"))
-            {
-                return true;
-            }
-            else
-            {
-                string message = string.Format(Globalization.GetString("ResultList.PrepareParameterizedInClauseForNumeric.ParseError", this.objUserLogin.ClientId), objFieldText);
-                throw new RMAppException(message);
-            }
         }
     }
 }
