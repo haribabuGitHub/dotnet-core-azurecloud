@@ -156,25 +156,6 @@ namespace Search.Infrastructure.Helpers
             return objsearchRunTemplate;
         }
 
-        private string GetRestrictedTable(ref string formname)
-        {
-            string tableRestrict;
-            if (formname.ToLower().Equals("entity") || formname.ToLower().Equals("orghierarchy") || string.IsNullOrEmpty(formname))
-            {
-                tableRestrict = string.Empty;
-            }
-            else
-            {
-                tableRestrict = formname;
-                if (tableRestrict.ToLower() == "adjusters" || tableRestrict.ToLower() == "claim_admin_tpa" || tableRestrict.ToLower() == "wc_def_claim_admin" || tableRestrict.ToLower() == "insurers" || tableRestrict.ToLower() == "default_parent" || tableRestrict.ToLower() == "tax_entity")
-                {
-                    formname = "entity";
-                }
-            }
-
-            return tableRestrict;
-        }
-
         /// <summary>
         /// Get Query for complate serach dictionary based on search type(category).
         /// </summary>
@@ -596,10 +577,10 @@ namespace Search.Infrastructure.Helpers
         /// <summary>
         /// It will remove element from prefered XML.
         /// </summary>
-        /// <param name="p_objUserPrefXML">Prefered XML</param>
-        /// <param name="field">Field</param>
-        /// <param name="formNameWithViewId">FormName</param>
-        /// <param name="formNameWithViewIdNode">Form Node</param>
+        /// <param name="p_objUserPrefXML">Prefered XML.</param>
+        /// <param name="field">Field.</param>
+        /// <param name="formNameWithViewId">FormName.</param>
+        /// <param name="formNameWithViewIdNode">Form Node.</param>
         public void RemoveSearchField(XmlDocument p_objUserPrefXML, Field field, string formNameWithViewId, string formNameWithViewIdNode)
         {
             if (p_objUserPrefXML.SelectSingleNode("//UserPrefSearchField").SelectSingleNode(formNameWithViewId).HasChildNodes)
@@ -616,9 +597,9 @@ namespace Search.Infrastructure.Helpers
         /// <summary>
         /// It will Add element from prefered XML.
         /// </summary>
-        /// <param name="p_objUserPrefXML">Prefered XML</param>
-        /// <param name="field">Search Field</param>
-        /// <param name="formNameWithViewIdNode">Form Node</param>
+        /// <param name="p_objUserPrefXML">Prefered XML.</param>
+        /// <param name="field">Search Field.</param>
+        /// <param name="formNameWithViewIdNode">Form Node.</param>
         public void AddSearchElement(XmlDocument p_objUserPrefXML, Field field, string formNameWithViewIdNode)
         {
             XmlElement objParentNode = (XmlElement)p_objUserPrefXML.SelectSingleNode(formNameWithViewIdNode);
@@ -673,7 +654,7 @@ namespace Search.Infrastructure.Helpers
         /// </summary>
         /// <param name="p_objUserPrefXML"> User Pref Xml.</param>
         /// <param name="formName"> FormName.</param>
-        /// <param name="objSearchrun">Search view object</param>
+        /// <param name="objSearchrun">Search view object.</param>
         public void SetDefaultUserPrefXML(XmlDocument p_objUserPrefXML, string formName, SearchRun objSearchrun)
         {
             int viewId = objSearchrun.ViewId;
@@ -725,6 +706,85 @@ namespace Search.Infrastructure.Helpers
             }
 
             return ignoreFields;
+        }
+
+        /// <summary>
+        /// GetFiedTypeString.
+        /// </summary>
+        /// <param name="field">Field.</param>
+        /// <returns>Type.</returns>
+        private static string GetFieldTypeStringForSupp(Field field)
+        {
+            switch (Convert.ToInt32(field.FieldType))
+            {
+                case 0: //// Text
+                case 10:
+                case 12:
+                case 13:
+                case 18:
+                case 19:
+                case 42:
+                    return "text";
+                case 1:
+                    return "numeric";
+                case 2:
+                    return "currency";
+                case 3:
+                    return "date";
+                case 4:
+                    return "time";
+                case 5:
+                    return "freecode";
+                case 6:
+                    return "codelookuptext";
+                case 8:
+                    return "orghlookuptext";
+                case 9:
+                    return "codelookuptext";
+                case 11:
+                    return "textml";
+                case 14:
+                    return "codelookupmultitext";
+                case 15:
+                    return "codelookupmultitext";
+                case 16:
+                    return "entitylist";
+                case 21:
+                    return "attachedrecord";
+                case 22:
+                    if (field.MultiSelect != "-1")
+                    {
+                        return "userlookuptext";
+                    }
+                    else
+                    {
+                        return "userlookupmultitext";
+                    }
+
+                case 31:
+                    return "checkbox";
+            }
+
+            return string.Empty;
+        }
+
+        private string GetRestrictedTable(ref string formname)
+        {
+            string tableRestrict;
+            if (formname.ToLower().Equals("entity") || formname.ToLower().Equals("orghierarchy") || string.IsNullOrEmpty(formname))
+            {
+                tableRestrict = string.Empty;
+            }
+            else
+            {
+                tableRestrict = formname;
+                if (tableRestrict.ToLower() == "adjusters" || tableRestrict.ToLower() == "claim_admin_tpa" || tableRestrict.ToLower() == "wc_def_claim_admin" || tableRestrict.ToLower() == "insurers" || tableRestrict.ToLower() == "default_parent" || tableRestrict.ToLower() == "tax_entity")
+                {
+                    formname = "entity";
+                }
+            }
+
+            return tableRestrict;
         }
 
         /// <summary>
@@ -872,7 +932,7 @@ namespace Search.Infrastructure.Helpers
 
             return ignoreFields;
         }
-        
+
         /// <summary>
         /// SetFields.
         /// </summary>
@@ -916,6 +976,7 @@ namespace Search.Infrastructure.Helpers
                     CodeValues = new List<CodeValue>(),
                     CodeIDValues = new List<CodeIdValues>(),
                     SearchInputArray = new List<SearchInputValues>(),
+                    Required = Conversion.ConvertObjToBool(objRdr.GetInt32("IS_REQUIRED"), this.userLogin.ClientId),
                 };
                 field.CodeValues.Add(new CodeValue { CodeId = string.Empty, ShortCode = string.Empty });
                 field.CodeIDValues.Add(new CodeIdValues { CodeId = string.Empty });
@@ -955,6 +1016,7 @@ namespace Search.Infrastructure.Helpers
                             FieldDescription = p_Description,
                             CodeValues = new List<CodeValue>(),
                             SearchInputArray = new List<SearchInputValues>(),
+                            Required = Conversion.ConvertObjToBool(objRdr.GetInt32("IS_REQUIRED"), this.userLogin.ClientId),
                         };
                         field.CodeValues.Add(new CodeValue { CodeId = string.Empty, ShortCode = string.Empty });
                         field.Type = this.GetFiedTypeString(field);
@@ -1091,9 +1153,11 @@ namespace Search.Infrastructure.Helpers
                     CodeValues = new List<CodeValue>(),
                     CodeIDValues = new List<CodeIdValues>(),
                     SearchInputArray = new List<SearchInputValues>(),
+                    Required = Conversion.ConvertObjToBool(objRdrSupp.GetInt32("IS_REQUIRED"), this.userLogin.ClientId),
                 };
                 field.CodeValues.Add(new CodeValue { CodeId = string.Empty, ShortCode = string.Empty });
                 field.CodeIDValues.Add(new CodeIdValues { CodeId = string.Empty });
+                field.Type = GetFieldTypeStringForSupp(field);
                 searchFields.Add(field);
             }
         }
