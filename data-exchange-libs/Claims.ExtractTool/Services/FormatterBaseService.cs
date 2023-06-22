@@ -63,7 +63,7 @@ namespace Claims.ExtractTool.Services
             IsValidRecord = addRow;
         }
         
-        public virtual void FormatTrailer(JArray List, bool IsGroupTrailor)
+        public virtual void FormatTrailer(JArray List, dynamic ChildList, bool IsGroupTrailor)
         {
             if (_mapping.DisplayTrailerRecord)
             {
@@ -75,7 +75,7 @@ namespace Claims.ExtractTool.Services
                         List<string> values = new List<string>();
                         trailer.TrailerFields.ForEach(field =>
                         {
-                            string value = _helper.GetHeaderTrailerValuesForRow(field, _profile, List, TrailerObject);
+                            string value = _helper.GetHeaderTrailerValuesForRow(field, _profile, List, ChildList, TrailerObject);
                             values.Add(value);
                         });
 
@@ -86,7 +86,7 @@ namespace Claims.ExtractTool.Services
             }
         }
         
-        public virtual void FormatHeader(JArray List, bool IsGroupHeader)
+        public virtual void FormatHeader(JArray List, dynamic ChildList, bool IsGroupHeader)
         {
             if (_mapping.DisplayHeaderRecord)
             {
@@ -98,7 +98,7 @@ namespace Claims.ExtractTool.Services
                         List<string> values = new List<string>();
                         header.HeaderFields.ForEach(field =>
                         {
-                            string value = _helper.GetHeaderTrailerValuesForRow(field, _profile, List, HeaderObject);
+                            string value = _helper.GetHeaderTrailerValuesForRow(field, _profile, List, ChildList, HeaderObject);
                             values.Add(value);
                         });
                         AddHeaderRow(values);

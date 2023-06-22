@@ -16,8 +16,8 @@ namespace Claims.ExtractTool.Interfaces
         public string GetPrimaryFieldValue(Dictionary<string, object> obj, string primaryFieldHeader);
         public string GetPropertryValue(JObject objProperty, string PropertyName, Profile profile);
         public string GetPropertryValue(Dictionary<string, object> objProperty, DisplayField field, Profile profile);
-        public string GetValueFromSource(string Source, string FieldLink, string ValueFn, JArray List, Dictionary<string, object> RuleEngineObject);
-        public string GetHeaderTrailerValuesForRow(HeaderTrailerFields _field, ModificationProfile _profile, JArray _list, Dictionary<string,object> RuleEngineObject);
+        public string GetValueFromSource(string Source, string FieldLink, string ValueFn, JArray List, dynamic ChildList, Dictionary<string, object> RuleEngineObject);
+        public string GetHeaderTrailerValuesForRow(HeaderTrailerFields _field, ModificationProfile _profile, JArray _list, dynamic ChildList, Dictionary<string,object> RuleEngineObject);
         public Dictionary<string, object> CallRuleEngineForTrailer(TrailerRecords trailer, JArray List);
         public Dictionary<string, object> CallRuleEngineForHeader(HeaderRecords header, JArray List);
         public string GetValueFromAdditionalSettingsForSelf(string FieldLink);

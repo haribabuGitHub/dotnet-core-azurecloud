@@ -183,13 +183,13 @@ namespace Claims.ExtractTool.Services
             }
         }
 
-        public string GetValueFromSource(string Source, string FieldLink, string ValueFn, JArray List, Dictionary<string, object> RuleEngineObject)
+        public string GetValueFromSource(string Source, string FieldLink, string ValueFn, JArray List, dynamic ChildList, Dictionary<string, object> RuleEngineObject)
         {
             Source = string.IsNullOrEmpty(Source) ? string.Empty : Source;
             switch (Source.ToLower())
             {
                 case "extractlist":
-                    return GetValueFromExtractListSource(FieldLink, ValueFn, List);
+                    return GetValueFromExtractListSource(FieldLink, ValueFn, List, ChildList);
                 case "system":
                     return GetValueFromSystemSource(ValueFn);
                 case "optionset.additionalsettings":
@@ -201,7 +201,7 @@ namespace Claims.ExtractTool.Services
             }
         }
 
-        public string GetValueFromExtractListSource(string FieldLink, string ValueFn, JArray List)
+        public string GetValueFromExtractListSource(string FieldLink, string ValueFn, JArray List, dynamic ChildList)
         {
             try
             {
@@ -213,7 +213,7 @@ namespace Claims.ExtractTool.Services
                     case "sum":
                         return GetValueFromExtractListForSum(FieldLink, List).ToString();
                     case "count":
-                        return GetValueFromExtractListForTotalCount(List).ToString();
+                        return GetValueFromExtractListForTotalCount(List, ChildList).ToString();
                     default:
                         return string.Empty;
                 }
@@ -296,18 +296,33 @@ namespace Claims.ExtractTool.Services
         {
             return List.Where(x => x["IsValidRecord"].ToString().ToLower() == bool.TrueString.ToLower()).Sum(x => Convert.ToDouble(x[FieldLink].ToString().Trim()));
         }
-        public int GetValueFromExtractListForTotalCount(JArray List)
+        public int GetValueFromExtractListForTotalCount(JArray List, dynamic ChildList)
         {
-            return List.Count(x => x["IsValidRecord"].ToString().ToLower() == bool.TrueString.ToLower());
+            int childCnt = 0;
+            if (ChildList != null)
+            {
+                foreach (var eachChildList in ChildList)
+                {
+                    ExtractRecord childExtractMapping = _globals.CurrentMappingObject.ExtractRecordsDetails.FirstOrDefault(x => x.ExtractIdentifier == eachChildList.Key);
+                    if (childExtractMapping != null)
+                    {
+                        JArray _childArr = (JArray)eachChildList.Value;
+                        var childRecord = _childArr.Where(x => x["IsValidRecord"].ToString().ToLower() == bool.TrueString.ToLower()).ToList();
+                        childCnt = childCnt + childRecord.Count;
+                    }
+                }
+            }
+
+            return List.Count(x => x["IsValidRecord"].ToString().ToLower() == bool.TrueString.ToLower()) + childCnt;
         }
-        public string GetHeaderTrailerValuesForRow(HeaderTrailerFields _field, ModificationProfile _profile, JArray _list, Dictionary<string, object> RuleEngineObject)
+        public string GetHeaderTrailerValuesForRow(HeaderTrailerFields _field, ModificationProfile _profile, JArray _list, dynamic ChildList, Dictionary<string, object> RuleEngineObject)
         {
             Profile profile = null;
             if (_profile.Profiles.ContainsKey(_field.Profile))
             {
                 profile = _profile.Profiles[_field.Profile];
             }
-            var value = GetValueFromSource(_field.Source, _field.FieldLink, _field.ValueFn, _list, RuleEngineObject);
+            var value = GetValueFromSource(_field.Source, _field.FieldLink, _field.ValueFn, _list, ChildList, RuleEngineObject);
             var pvalue = ProcessProfile(profile, value);
             value = string.IsNullOrEmpty(pvalue) ? value : pvalue;
             return value.ToString();
