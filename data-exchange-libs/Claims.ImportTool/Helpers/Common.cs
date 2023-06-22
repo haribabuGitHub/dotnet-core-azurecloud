@@ -9,7 +9,6 @@ using System.Dynamic;
 using System.IO;
 using System.Net;
 using System.Net.Http;
-using System.Net.Http.Headers;
 using System.Net.Sockets;
 using System.Text;
 using System.Text.Json;
@@ -63,10 +62,10 @@ namespace ImportTools.Helpers
         //sbose34 added a paramter Globals class 
         public void AddProcessLog(Globals Globals, dynamic inputobject, dynamic sourceobject, string message = "", string recordvalid = "", string recordimported = "", string errorreported = "")
         {
-            string srecordname;
-            string fieldname;
-            string sourcekeyname;
-            string sourcekeyvalue;
+            string srecordname = string.Empty;
+            string fieldname = string.Empty;
+            string sourcekeyname = string.Empty;
+            string sourcekeyvalue = string.Empty;
             //sbose34 added for PPY
             dynamic srecordvalue;
             dynamic obj;
@@ -78,31 +77,18 @@ namespace ImportTools.Helpers
             try
             {
 
-                if (String.IsNullOrEmpty(Globals.Metadata.sURL) && String.IsNullOrEmpty(Globals.Metadata.HTTPMethods) && (!String.Equals(Globals.Metadata.APICategory,"NONE")))
-                {
-                    sourcekeyname = RmAApi.GetSourceErrorField(Globals);
-                    sourcekeyvalue = Convert.ToString(RmAApi.GetPropertyValue(sourceobject, Globals.Metadata.SourceErrorValue));
-                    srecordname = Convert.ToString(RmAApi.GetPropertyValue(inputobject, "ClaimsRefId"));
-                    fieldname = RmAApi.GetDisplayErrorField(Globals);
+                fieldname = Globals.Metadata.Keyname;
+                sourcekeyname = RmAApi.GetSourceErrorField(Globals);
+                sourcekeyvalue = Convert.ToString(RmAApi.GetPropertyValue(sourceobject, Globals.Metadata.SourceErrorValue));
 
+                if (!String.IsNullOrEmpty(Globals.Metadata.Bodykey))
+                {
+                    srecordvalue = RmAApi.GetPropertyValue(obj, Globals.Metadata.Keyname);
+                    srecordname = GetRecordName(srecordvalue, Globals);
                 }
                 else
                 {
-                    fieldname = Globals.Metadata.Keyname;
-                    sourcekeyname = RmAApi.GetSourceErrorField(Globals);
-                    sourcekeyvalue = Convert.ToString(RmAApi.GetPropertyValue(sourceobject, Globals.Metadata.SourceErrorValue));
-
-                    if (!String.IsNullOrEmpty(Globals.Metadata.Bodykey))
-                    {
-                        srecordvalue = RmAApi.GetPropertyValue(obj, Globals.Metadata.Keyname);
-                        srecordname = GetRecordName(srecordvalue, Globals);
-                    }
-                    else
-                    {
-                        srecordname = Convert.ToString(RmAApi.GetPropertyValue(inputobject, Globals.Metadata.Keyname));
-                    }
-
-
+                    srecordname = Convert.ToString(RmAApi.GetPropertyValue(inputobject, Globals.Metadata.Keyname));
                 }
 
                 ProcessLogObject ProcessLogObject = null;
@@ -202,7 +188,7 @@ namespace ImportTools.Helpers
         public void ProcesslogforHeaderTrailer(Globals Globals, string fieldname, string srecordname, string sourcekeyname, string sourcekeyvalue, string message = "")
         {
             ProcessLogObject ProcessLogObject = null;
-            
+
             string recordimported = "false", recordvalid = "false", errorreported = "true";
 
             ProcessLogList(Globals);
@@ -388,8 +374,8 @@ namespace ImportTools.Helpers
                     return Globals.appsettingsConfig.claimsApiUrl;
                 case "CUSTOM":
                     return String.Empty;
-                default: 
-                  return  Globals.appsettingsConfig.rmAApiUrl;
+                default:
+                    return Globals.appsettingsConfig.rmAApiUrl;
             }
         }
 
@@ -567,7 +553,7 @@ namespace ImportTools.Helpers
 
             //sbose34 added for RMA-96337:Start
             string requirefieldvalue = spropertyvalue.Trim();
-            
+
             if (config.Required && string.IsNullOrEmpty(requirefieldvalue))
             {
                 requiredfieldvalidation.Add("Field name " + config.SourceFieldName + " is required.");
@@ -835,7 +821,7 @@ namespace ImportTools.Helpers
             }
             return propertyvalue;
         }
-         //sbose34 added for entitylookupid
+        //sbose34 added for entitylookupid
         public void SetEntityLookupId(dynamic entity, string spropertyvalue)
         {
             if (string.IsNullOrEmpty(spropertyvalue))
@@ -930,7 +916,7 @@ namespace ImportTools.Helpers
             {
                 propertyvalue = spropertyvalue;
                 return propertyvalue;
-            } 
+            }
         }
         //sbose34 added for Corvel MDB & PIPE
         //sbose34 converts the method from static to non static
