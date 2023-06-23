@@ -32,4 +32,6 @@ FROM base AS final
 WORKDIR /app
 COPY --from=publish /app/publish .
 COPY ["assureapi/src/riskmaster", "riskmaster/"]
+COPY ["data-exchange-1ibs/Claims.ImportTool/ImportResources", "data-exchange-libs/Claims.ImportTool/"]
+COPY ["data-exchange-1ibs/Claims.ExtractTool/ExtractResources", "data-exchange-1ibs/Claims.ExtractTool/"]
 ENTRYPOINT ["dotnet", "Utilities.API.dll"]
