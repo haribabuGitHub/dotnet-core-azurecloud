@@ -223,7 +223,7 @@ namespace Search.Infrastructure.Helpers
             LocalCache objCache = new LocalCache(this.userlogin.objRiskmasterDatabase.ConnectionString, this.userlogin.ClientId, this.configuration, this.connectionStrings);
             string sCodeID = string.Empty;
 
-            if (!string.IsNullOrEmpty(shortCode))
+            if (!string.IsNullOrEmpty(shortCode) && !shortCode.ToLower().Equals("null"))
             {
                 sCodeID = codeTable.ToUpper() == "STATES" ? objCache.GetStateRowID(shortCode).ToString() : objCache.GetCodeId(shortCode, codeTable).ToString();
                 if (codeTable.ToUpper() == "ACCOUNT")
@@ -237,6 +237,11 @@ namespace Search.Infrastructure.Helpers
             }
             else
             {
+                if (!string.IsNullOrEmpty(shortCode) && shortCode.ToLower().Equals("null"))
+                {
+                    sCodeID = "null";
+                }
+
                 return sCodeID;
             }
         }
@@ -1152,7 +1157,7 @@ namespace Search.Infrastructure.Helpers
 
         private string GetCodeIdfromCodeValues(CodeValue code, string codeTable, string fieldText)
         {
-            return string.IsNullOrEmpty(code.CodeId) ? this.GetCodeIdFromShortCode(code.ShortCode, codeTable, fieldText) : code.CodeId;
+            return string.IsNullOrEmpty(code.CodeId) || code.CodeId == "0" ? this.GetCodeIdFromShortCode(code.ShortCode, codeTable, fieldText) : code.CodeId;
         }
 
         private void BindDynamicSearchDisplayFields(SearchRun objSearchRun, List<Field> lstSearchDisplayFields, dynamic objExp, int caseSen)
