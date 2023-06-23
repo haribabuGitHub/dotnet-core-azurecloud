@@ -144,11 +144,18 @@ namespace Utilities.API.Helpers.TaskManager
             ImportExtractHelper objHelper = new ImportExtractHelper(objUser);
             optionSet.DiarySettings = new DiarySettings();
             Dictionary<string, object> dictParams;
-            int id = objCache.GetCodeId("Y", "YES_NO");
-            List<Codes> code_id = new List<Codes>
+            int yesCodeId = objCache.GetCodeId("Y", "YES_NO");
+            int tableId = objCache.GetTableId("YES_NO");
+            string codeListforNonMedCode = objCache.GetCodeList("SELECT SHORT_CODE FROM CODES WHERE TABLE_ID = " + tableId + " AND CODE_ID <> " + yesCodeId);
+            string[] shortCodesForNonMedCode = codeListforNonMedCode.Split(",");
+            List<Codes> lstNonMedCodes = new List<Codes>();
+            List<Codes> lstBenCodes = new List<Codes>();
+            lstBenCodes.Add(new Codes() { Id = yesCodeId });
+            for (int i = 0; i < shortCodesForNonMedCode.Length; i++)
             {
-                new Codes() { Id = id },
-            };
+                lstNonMedCodes.Add(new Codes() { ShortCode = shortCodesForNonMedCode[i], Id = objCache.GetCodeId(shortCodesForNonMedCode[i], "YES_NO") });
+            }
+            lstNonMedCodes.Add(new Codes() { ShortCode = "null" });
             List<SearchInputValues> svalues = new List<SearchInputValues>
             {
                 new SearchInputValues() { Value = "1" },
@@ -181,13 +188,13 @@ namespace Utilities.API.Helpers.TaskManager
             if (mmsea.FileFormat.ShortCode.ToUpper() == "CLAIM")
             {
                 dictParams = objHelper.SetOptionsetFieldParam("CLAIM|CLAIMANT_MMSEA|MMSEA_BENEFIY_CODE", "=", "Claim Search->Claimant MMSEA->Claimant MMSEA->Is Claimant a Medicare Beneficiary", TMConstants.CodeFieldType, string.Empty, string.Empty);
-                filterCriteria.SearchFields.Add(objHelper.AddOptionsetField(dictParams, string.Empty, code_id));
+                filterCriteria.SearchFields.Add(objHelper.AddOptionsetField(dictParams, string.Empty, lstBenCodes));
 
                 dictParams = objHelper.SetOptionsetFieldParam("CLAIM|CLAIMANT_MMSEA|MMSEA_EDITED_FLAG", "=", "Claim Search->Claimant MMSEA->Claimant MMSEA->MMSEA Edited Flag", TMConstants.NumericFieldType, string.Empty, string.Empty);
                 filterCriteria.SearchFields.Add(objHelper.AddOptionsetField(dictParams, string.Empty, null, svalues));
 
-                dictParams = objHelper.SetOptionsetFieldParam("CLAIM|CLAIMANT_MMSEA|MMSEA_NON_MED_CODE", "<>", "Claim Search->Claimant MMSEA->Claimant MMSEA->Are All Payments For This Claimant Non-Medical", TMConstants.CodeFieldType, string.Empty, string.Empty);
-                filterCriteria.SearchFields.Add(objHelper.AddOptionsetField(dictParams, string.Empty, code_id));
+                dictParams = objHelper.SetOptionsetFieldParam("CLAIM|CLAIMANT_MMSEA|MMSEA_NON_MED_CODE", "=", "Claim Search->Claimant MMSEA->Claimant MMSEA->Are All Payments For This Claimant Non-Medical", TMConstants.CodeFieldType, string.Empty, string.Empty);
+                filterCriteria.SearchFields.Add(objHelper.AddOptionsetField(dictParams, string.Empty, lstNonMedCodes));
             }
 
             filterCriteria.AdditionalSettings.Add(objHelper.SetAdditionalSettings("RREID", mmsea.RREId));
