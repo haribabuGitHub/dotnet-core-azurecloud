@@ -69,22 +69,10 @@ namespace Claims.ExtractTool.Services
                 UInt32Value resultFonts = 1U;
                 styleSheet.Fonts.Count = 1U;
 
-                System.Drawing.Color fillColor = System.Drawing.Color.LightBlue;
-                HexBinaryValue Rgb = new HexBinaryValue()
-                {
-                    Value =
-                                 System.Drawing.ColorTranslator.ToHtml(
-                                     System.Drawing.Color.FromArgb(
-                                         fillColor.A,
-                                         fillColor.R,
-                                         fillColor.G,
-                                         fillColor.B)).Replace("#", string.Empty)
-                };
-
+                
 
                 Fill fill = new Fill();
                 fill.PatternFill = new PatternFill() { PatternType = PatternValues.Solid };
-                fill.PatternFill.ForegroundColor = new ForegroundColor() { Rgb = Rgb };                
                 styleSheet.Fills = new Fills();
                 styleSheet.Fills.AppendChild(fill);
 
