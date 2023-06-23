@@ -5110,13 +5110,6 @@
                   "Text": "rmUserID"
                 },
                 {
-                  "fieldLink": "665bf61d79259da91b4e8718f99c9e0d81b7551acc7c7d425ba7fa02e8208ca8161c49f49a392c8f",
-                  "fieldDescription": "Claim Search->Adjuster->Current Adjuster?",
-                  "Text": "CurrentAdjuster",
-                  "profile": "IgnoreFieldInExtract"
-
-                },
-                {
                   "fieldLink": "d10d87e2add259a2ebafe95acf68264f0a8028b00d451f404216be43e5077daec2b7bb31daec9a12",
                   "fieldDescription": "Claim Search->Claimant MMSEA->Claimant MMSEA->MMSEA First Ext Date",
                   "profile": "IgnoreFieldInExtract",
