@@ -227,9 +227,20 @@ namespace Search.Infrastructure.Helpers
                         this.GetSupplFields(objRdr, formname, ref searchFields);
                     }
                 }
+
+                this.GetFieldsInSequence(ref searchFields);
             }
 
             return searchFields;
+        }
+
+        /// <summary>
+        /// Gets the field in order.
+        /// </summary>
+        /// <param name="searchFields">Search Fields</param>
+        public void GetFieldsInSequence(ref List<Field> searchFields)
+        {
+            searchFields = searchFields.OrderBy(o => o.SeqNum).ToList();
         }
 
         /// <summary>
@@ -964,6 +975,7 @@ namespace Search.Infrastructure.Helpers
                 Field field = new Field
                 {
                     FieldId = objRdr.GetInt32("FIELD_ID").ToString(),
+                    SeqNum = objRdr.GetInt32("SEQ_NUM"),
                     FieldType = objRdr.GetInt32("FIELD_TYPE").ToString(),
                     Name = objRdr.GetString("FIELD_NAME").ToString(),
                     Table = objRdr.GetString("FIELD_TABLE").ToString(),
@@ -1141,6 +1153,7 @@ namespace Search.Infrastructure.Helpers
                 Field field = new Field
                 {
                     FieldId = objRdrSupp.GetInt32("FIELD_ID").ToString(),
+                    SeqNum = objRdrSupp.GetInt32("SEQ_NUM"),
                     FieldType = objRdrSupp.GetInt32("FIELD_TYPE").ToString(),
                     Text = userPrompt,
                     Name = objRdrSupp.GetString("SYS_FIELD_NAME"),
