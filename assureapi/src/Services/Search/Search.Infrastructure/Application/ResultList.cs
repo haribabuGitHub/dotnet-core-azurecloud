@@ -327,6 +327,16 @@ namespace Search.Infrastructure.Helpers
             }
         }
 
+        private static void AddNullCriteriaForLookUp(Field objField, ref string criteria, string codelistSearchValue, string searchOperator)
+        {
+            string[] arr = codelistSearchValue.Split(",");
+            if (arr != null && arr.Any(x => x == null || x.ToLower() == "null" || x == string.Empty))
+            {
+                GetNullOperator(searchOperator, out string nullOperator, out string nullCondition);
+                criteria = criteria + " " + nullCondition + " " + objField.Table + "." + objField.Name + " " + nullOperator + " NULL";
+            }
+        }
+
         private static string GetSearchOperatorForSearchInputArray(string searchOperator, out string nullOperator, out string nullCondition)
         {
             // For operators other than = and <>, the default operator for null will be IS and condition will be OR
@@ -1396,7 +1406,7 @@ namespace Search.Infrastructure.Helpers
                     UpdateCriteriaWithAndCondition(ref criteria);
                     criteria = criteria + " (" + objField.Table + "." + objField.Name + " " + searchOperator + " (";
                     criteria = criteria + inCaluse;
-                    this.AddNullCriteriaForLookUp(objField, ref criteria, searchValue, searchOperator);
+                    AddNullCriteriaForLookUp(objField, ref criteria, searchValue, searchOperator);
                     criteria = criteria + ")";
                 }
                 else
@@ -1411,16 +1421,6 @@ namespace Search.Infrastructure.Helpers
                 }
 
                 objResultListHelper.AddUnique(arrlstQueryTables, objField.Table);
-            }
-        }
-
-        private void AddNullCriteriaForLookUp(Field objField, ref string criteria, string codelistSearchValue, string searchOperator)
-        {
-            string[] arr = codelistSearchValue.Split(",");
-            if (arr != null && arr.Any(x => x == null || x.ToLower() == "null" || x == string.Empty))
-            {
-                GetNullOperator(searchOperator, out string nullOperator, out string nullCondition);
-                criteria = criteria + " " + nullCondition + " " + objField.Table + "." + objField.Name + " " + nullOperator + " NULL";
             }
         }
 
