@@ -1157,7 +1157,14 @@ namespace Search.Infrastructure.Helpers
 
         private string GetCodeIdfromCodeValues(CodeValue code, string codeTable, string fieldText)
         {
-            return string.IsNullOrEmpty(code.CodeId) || code.CodeId == "0" ? this.GetCodeIdFromShortCode(code.ShortCode, codeTable, fieldText) : code.CodeId;
+            if (code.ShortCode.ToLower() == "null")
+            {
+                return "null";
+            }
+            else
+            {
+                return string.IsNullOrEmpty(code.CodeId) ? this.GetCodeIdFromShortCode(code.ShortCode, codeTable, fieldText) : code.CodeId;
+            }
         }
 
         private void BindDynamicSearchDisplayFields(SearchRun objSearchRun, List<Field> lstSearchDisplayFields, dynamic objExp, int caseSen)

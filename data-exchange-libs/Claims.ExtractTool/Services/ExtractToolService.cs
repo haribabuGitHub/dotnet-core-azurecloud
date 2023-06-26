@@ -281,7 +281,7 @@ namespace Claims.ExtractTool.Services
                 }
                 search.SearchFields.Add(field);
             });
-            if (_mapping.SearchFields != null)
+            if (_extractRecord.SearchFields != null)
             {
                 criteria.SearchFields.ForEach(f =>
                  {
@@ -292,7 +292,7 @@ namespace Claims.ExtractTool.Services
                     _helper.DeepCopy(f, field);
 
 
-                    var mappingField = _mapping.SearchFields.FirstOrDefault(x => x.FieldLink == f.FieldLink);
+                    var mappingField = _extractRecord.SearchFields.FirstOrDefault(x => x.FieldLink == f.FieldLink);
                     if (mappingField == null)
                     {
                         field.Operation = string.IsNullOrEmpty(field.Operation) ? "=" : field.Operation;

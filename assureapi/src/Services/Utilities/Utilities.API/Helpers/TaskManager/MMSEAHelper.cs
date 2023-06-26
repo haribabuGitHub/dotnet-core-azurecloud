@@ -155,11 +155,13 @@ namespace Utilities.API.Helpers.TaskManager
             {
                 lstNonMedCodes.Add(new Codes() { ShortCode = shortCodesForNonMedCode[i], Id = objCache.GetCodeId(shortCodesForNonMedCode[i], "YES_NO") });
             }
+
             lstNonMedCodes.Add(new Codes() { ShortCode = "null" });
+            lstNonMedCodes.Add(new Codes() { Id = 0 });
             List<SearchInputValues> svalues = new List<SearchInputValues>
             {
                 new SearchInputValues() { Value = "1" },
-                new SearchInputValues(){Value = "-1" },
+                new SearchInputValues() { Value = "-1" },
                 new SearchInputValues() { Value = "null" },
             };
 
