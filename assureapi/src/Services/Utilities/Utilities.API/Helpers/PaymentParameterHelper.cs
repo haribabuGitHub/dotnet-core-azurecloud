@@ -11,6 +11,7 @@ namespace Utilities.API.Helpers
     using System.Linq;
     using System.Net.Http;
     using System.Net.Http.Headers;
+    using System.Runtime.InteropServices;
     using System.Text;
     using System.Xml.Linq;
     using Claims.Cache;
@@ -124,31 +125,37 @@ namespace Utilities.API.Helpers
                 filteredResoureItem = ((JToken)resourceData.First()).ToObject<IDictionary<string, object>>().Where(x => x.Key.Contains("printerList")).ToDictionary(x => x.Key, x => x.Value);
                 lstItem = this.PrintCheckOptions(filteredResoureItem);
 
-                try
-                {
-                    foreach (string printer in PrinterSettings.InstalledPrinters)
-                    {
-                        if (printer == objPaymentParameter.PrinterName)
-                        {
-                            objPaymentParameter.PrinterId = index;
-                        }
+                objPaymentParameter.ShowDirectPrinter = RuntimeInformation.IsOSPlatform(OSPlatform.Linux);
 
-                        objItem = new Dictionary<string, object>
+                if (objPaymentParameter.ShowDirectPrinter)
+                {
+                    try
+                    {
+                        foreach (string printer in PrinterSettings.InstalledPrinters)
+                        {
+                            if (printer == objPaymentParameter.PrinterName)
+                            {
+                                objPaymentParameter.PrinterId = index;
+                            }
+
+                            objItem = new Dictionary<string, object>
                     {
                         { "value", index },
                         { "label", printer },
                     };
-                        index++;
-                        lstItem.Add(objItem);
+                            index++;
+                            lstItem.Add(objItem);
+                        }
                     }
-                }
-                catch (System.ComponentModel.Win32Exception)
-                {
-                    // Log PrinterList Load Error
+                    catch (System.ComponentModel.Win32Exception)
+                    {
+                        // Log PrinterList Load Error
+                    }
+
+                    objPaymentParameter.PrinterList = lstItem;
+                    objPaymentParameter.PrinterPaperBinList = this.LoadPaperBin(objPaymentParameter.PrinterName);
                 }
 
-                objPaymentParameter.PrinterList = lstItem;
-                objPaymentParameter.PrinterPaperBinList = this.LoadPaperBin(objPaymentParameter.PrinterName);
                 objPaymentParameter.DupCriteriaList = this.GetDuplicatePaymentCriteriaList(objPaymentParameter.DupCriteria, objPaymentParameter.DuplicateNoOfDays, ((JToken)resourceData.First()).ToObject<IDictionary<string, object>>());
                 this.GetPaymentNotificationList(objUserLogin, ((JToken)resourceData.First()).ToObject<IDictionary<string, object>>(), ref objPaymentParameter);
                 objPaymentParameter.OrderBankAccountList = this.GetOrderBankAcctList(((JToken)resourceData.First()).ToObject<IDictionary<string, object>>());
