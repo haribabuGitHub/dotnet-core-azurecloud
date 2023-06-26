@@ -19,6 +19,6 @@ RUN dotnet publish "Claims.Scheduler.csproj" -c Release -o /app/publish
 FROM base AS final
 WORKDIR /app
 COPY --from=publish /app/publish .
-COPY ["data-exchange-1ibs/Claims.ImportTool/ImportResources", "data-exchange-libs/Claims.ImportTool/"]
-COPY ["data-exchange-1ibs/Claims.ExtractTool/ExtractResources", "data-exchange-1ibs/Claims.ExtractTool/"]
+COPY ["data-exchange-1ibs/Claims.ImportTool/ImportResources", "ImportResources/"]
+COPY ["data-exchange-1ibs/Claims.ExtractTool/ExtractResources", "ExtractResources/"]
 ENTRYPOINT ["dotnet", "Claims.Scheduler.dll"]
