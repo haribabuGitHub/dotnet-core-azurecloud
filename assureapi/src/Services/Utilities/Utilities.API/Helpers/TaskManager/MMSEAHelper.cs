@@ -564,19 +564,18 @@ namespace Utilities.API.Helpers.TaskManager
                 { "validLobsForDeptRRE", validLobsForDeptRRE },
             };
 
-            if (mmsea.FileFormat.ShortCode.ToUpper() == "CLAIM")
-            {
-                optionSet.Identifier = "ClaimInput";
-            }
-
             optionSet.DiarySettings.SendDiaryCurrentAdj = mmsea.DiaryNotificationToAdj;
             extractRecord.ExtractIdentifier = "ClaimantDetail";
             extractRecord = this.SetExtractRecordOptionSetValuesForClaimant(mmsea, objUser, filterCriteria, dictInputParams, objHelper);
             optionSet.optionSetExtractRecordsDetails.Add(extractRecord);
+            if (mmsea.FileFormat.ShortCode.ToUpper() == "CLAIM")
+            {
+                optionSet.Identifier = "ClaimInput";
+                extractRecord = this.SetExtractRecordOptionSetValuesForClaimant(mmsea, objUser, filterCriteria, dictInputParams, objHelper);
+                extractRecord.ExtractIdentifier = "ClaimantAuxDetail";
+                optionSet.optionSetExtractRecordsDetails.Add(extractRecord);
+            }
 
-            extractRecord = this.SetExtractRecordOptionSetValuesForClaimant(mmsea, objUser, filterCriteria, dictInputParams, objHelper);
-            extractRecord.ExtractIdentifier = "ClaimantAuxDetail";
-            optionSet.optionSetExtractRecordsDetails.Add(extractRecord);
             extractToolOptionSetCollection.OptionSetArray.Add(optionSet);
 
             bool isGenerateTinFile = (mmsea.FileFormat.ShortCode.ToUpper() != "QUERY") && GenerateTinFile(clientTinEditFlag, otherTinEditFlag, mmseaTinEditFlag, entityId);
