@@ -11,6 +11,7 @@ namespace Utilities.API.Helpers
     using System.Linq;
     using System.Net.Http;
     using System.Net.Http.Headers;
+    using System.Runtime.InteropServices;
     using System.Text;
     using Claims.Cache;
     using Claims.Common;
@@ -260,7 +261,6 @@ namespace Utilities.API.Helpers
             List<IDictionary<string, object>> lstItem = new List<IDictionary<string, object>>();
             JObject resoureItem = default;
             dynamic objItem;
-            int index = 1;
 
             try
             {
@@ -325,30 +325,12 @@ namespace Utilities.API.Helpers
                     }
                 }
 
-                try
+                objLobParameter.ShowDirectPrinter = RuntimeInformation.IsOSPlatform(OSPlatform.Windows);
+
+                if (objLobParameter.ShowDirectPrinter)
                 {
-                    foreach (string printer in PrinterSettings.InstalledPrinters)
-                    {
-                        if (printer == objLobParameter.PrinterName)
-                        {
-                            objLobParameter.PrinterId = index;
-                        }
-
-                        objItem = new ExpandoObject() as IDictionary<string, object>;
-                        objItem.value = index;
-                        objItem.label = printer;
-                        index++;
-                        lstItem.Add(objItem);
-                    }
+                    this.LoadPrinterOptions(objLobParameter);
                 }
-                catch (System.ComponentModel.Win32Exception)
-                {
-                    // Log PrinterList Load Error
-                }
-
-                objLobParameter.PrinterList = lstItem;
-
-                objLobParameter.PaperBinList = this.LoadPaperBin(objLobParameter.PrinterName);
 
                 using LocalCache objCache = new LocalCache(objUserLogin.objRiskmasterDatabase.ConnectionString, objUserLogin.ClientId, configKeys, connectionStringKeys);
                 objLobParameter.DeductibleReserveMappingList = this.GetDedResMappingDetails(objLobParameter.LineOfBusiness, objUserLogin, objCache);
@@ -363,6 +345,41 @@ namespace Utilities.API.Helpers
                 };
                 objLobParameter.Errors.Add(objApiMessage);
             }
+        }
+
+        /// <summary>
+        /// Loads Printer Options.
+        /// </summary>
+        /// <param name="objLobParameter">objLobParameter.</param>
+        internal void LoadPrinterOptions(LOBParameter objLobParameter)
+        {
+            int index = 1;
+            dynamic objItem;
+            List<IDictionary<string, object>> lstItem = new List<IDictionary<string, object>>();
+
+            try
+            {
+                foreach (string printer in PrinterSettings.InstalledPrinters)
+                {
+                    if (printer == objLobParameter.PrinterName)
+                    {
+                        objLobParameter.PrinterId = index;
+                    }
+
+                    objItem = new ExpandoObject() as IDictionary<string, object>;
+                    objItem.value = index;
+                    objItem.label = printer;
+                    index++;
+                    lstItem.Add(objItem);
+                }
+            }
+            catch (System.ComponentModel.Win32Exception)
+            {
+                // Log PrinterList Load Error
+            }
+
+            objLobParameter.PrinterList = lstItem;
+            objLobParameter.PaperBinList = this.LoadPaperBin(objLobParameter.PrinterName);
         }
 
         /// <summary>

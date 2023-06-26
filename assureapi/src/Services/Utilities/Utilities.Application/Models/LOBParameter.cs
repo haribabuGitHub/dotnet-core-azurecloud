@@ -957,5 +957,10 @@ namespace Utilities.Application.Models
         [Mapping(rmARef = "/Instance/Document/LOB/ReserveWorksheetClaimStatusIds")]
         [JsonIgnore]
         public string ReserveWorksheetClaimStatusIds { get; set; }
+
+        /// <summary>
+        /// If ShowDirectPrinter.
+        /// </summary>
+        public bool ShowDirectPrinter { get; set; }
     }
 }

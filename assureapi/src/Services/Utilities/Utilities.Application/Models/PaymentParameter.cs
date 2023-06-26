@@ -1337,5 +1337,10 @@ namespace Utilities.Application.Models
         /// </value>
         [Mapping(rmARef = "/Instance/Document/form/control[@name='PolicyDropDown']")]
         public bool IncludeColToCovg { get; set; }
+
+        /// <summary>
+        /// If ShowDirectPrinter.
+        /// </summary>
+        public bool ShowDirectPrinter { get; set; }
     }
 }
