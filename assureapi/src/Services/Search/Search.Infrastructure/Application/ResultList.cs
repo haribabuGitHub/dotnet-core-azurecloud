@@ -352,6 +352,72 @@ namespace Search.Infrastructure.Helpers
 
         private static partial Regex positiveNegativeNumeric();
 
+        private static void UpdateSearchInputValueIfNull(Field objField)
+        {
+            if (objField.SearchInputValue == null)
+            {
+                objField.SearchInputValue = string.Empty;
+            }
+        }
+
+        private static string GetSearchValueForLookUp(Field objField, string searchValue)
+        {
+            string temp = string.Empty;
+            if (objField.Table == "WPA_DIARY_ENTRY" && (objField.Name == "NON_ROUTE_FLAG" || objField.Name == "NON_ROLL_FLAG"))
+            {
+                if (objField.SearchInputValue.Contains("Yes"))
+                {
+                    temp = "-1";
+                }
+                else if (objField.SearchInputValue.Contains("No"))
+                {
+                    temp = "0";
+                }
+            }
+            else
+            {
+                temp = searchValue;
+            }
+
+            return temp;
+        }
+
+        private static void UpdateCriteriaWithAndCondition(ref string criteria)
+        {
+            if (criteria != string.Empty)
+            {
+                criteria += " AND ";
+            }
+        }
+
+        private static string GetCodeListSearchValue(Field objField)
+        {
+            string searchValue = string.Empty;
+            if (objField.CodeList != null)
+            {
+                searchValue = objField.CodeList;
+            }
+
+            return searchValue;
+        }
+
+        private static void GetNullOperator(string searchOperator, out string nullOperator, out string nullCondition)
+        {
+            // For operators other than = and <>, the default operator for null will be IS and condition will be OR
+            nullOperator = "IS";
+            nullCondition = "OR";
+            if (searchOperator == "=" || searchOperator.ToUpper() == "IN")
+            {
+                nullOperator = "IS";
+                nullCondition = "OR";
+            }
+            else if (searchOperator == "<>" || searchOperator.ToUpper() == "NOT IN")
+            {
+                nullOperator = "IS NOT";
+                nullCondition = "AND";
+            }
+        }
+
         private bool CheckForNumeric(string searchValue, string objFieldText)
         {
             Regex regex = positiveNegativeNumeric();
@@ -1246,56 +1312,26 @@ namespace Search.Infrastructure.Helpers
             searchValue = string.IsNullOrEmpty(objField.CodeId) ? objSearch.GetCodeIdFromShortCode(objField.ShortCode, objField.CodeTable, objField.Text) : objField.CodeId;
 
             searchOperator = objField.Operation;
-            this.UpdateSearchInputValueIfNull(objField);
+            UpdateSearchInputValueIfNull(objField);
 
             if (searchValue != searchOperator)
             {
-                string temp = this.GetSearchValueForLookUp(objField, searchValue);
+                string temp = GetSearchValueForLookUp(objField, searchValue);
                 if (temp == "null")
                 {
-                    this.UpdateCriteriaWithAndCondition(ref criteria);
-                    this.GetNullOperator(searchOperator, out string nullOperator, out string nullCondition);
+                    UpdateCriteriaWithAndCondition(ref criteria);
+                    GetNullOperator(searchOperator, out string nullOperator, out string nullCondition);
                     criteria = criteria + objField.Table + "." + objField.Name + " " + nullOperator + " NULL";
                 }
                 else if (Conversion.ConvertStrToDouble(temp) != 0)
                 {
-                    this.UpdateCriteriaWithAndCondition(ref criteria);
+                    UpdateCriteriaWithAndCondition(ref criteria);
                     this.DictParamsQuery.Add(searchName, Convert.ToInt32(temp));
                     criteria = criteria + objField.Table + "." + objField.Name + " " + searchOperator + " " + "~" + searchName + "~";
                 }
 
                 objResultListHelper.AddUnique(arrlstQueryTables, objField.Table);
             }
-        }
-
-        private void UpdateSearchInputValueIfNull(Field objField)
-        {
-            if (objField.SearchInputValue == null)
-            {
-                objField.SearchInputValue = string.Empty;
-            }
-        }
-
-        private string GetSearchValueForLookUp(Field objField, string searchValue)
-        {
-            string temp = string.Empty;
-            if (objField.Table == "WPA_DIARY_ENTRY" && (objField.Name == "NON_ROUTE_FLAG" || objField.Name == "NON_ROLL_FLAG"))
-            {
-                if (objField.SearchInputValue.Contains("Yes"))
-                {
-                    temp = "-1";
-                }
-                else if (objField.SearchInputValue.Contains("No"))
-                {
-                    temp = "0";
-                }
-            }
-            else
-            {
-                temp = searchValue;
-            }
-
-            return temp;
         }
 
         private void CheckCodeTypeValues(Field objField, ref string criteria, List<string> arrlstQueryTables, string criteriaAddendum)
@@ -1332,7 +1368,7 @@ namespace Search.Infrastructure.Helpers
             ResultListHelper objResultListHelper = new ResultListHelper(this.objUserLogin, this.configuration, this.connectionStrings);
 
             objResultListHelper.SuppleFieldCheck(objField);
-            searchValue = this.GetCodeListSearchValue(objField);
+            searchValue = GetCodeListSearchValue(objField);
 
             searchOperator = objField.Operation;
 
@@ -1342,7 +1378,7 @@ namespace Search.Infrastructure.Helpers
                 {
                     searchOperator = objResultListHelper.SetSearchOperator(searchOperator);
                     alias = "SMV" + Conversion.ConvertStrToDouble(objField.Id.Substring(5));
-                    this.UpdateCriteriaWithAndCondition(ref criteria);
+                    UpdateCriteriaWithAndCondition(ref criteria);
 
                     string paramClause = this.PrepareParameterizedInClause(searchValue, objField);
                     criteria = criteria + "(" + alias + ".CODE_ID " + searchOperator + " (" + paramClause + " AND " + alias + ".FIELD_ID = " + Conversion.ConvertStrToDouble(objField.Id.Substring(5));
@@ -1357,7 +1393,7 @@ namespace Search.Infrastructure.Helpers
                 string inCaluse = this.PrepareParameterizedInClause(searchValue, objField);
                 if (!string.IsNullOrEmpty(inCaluse.ToString()))
                 {
-                    this.UpdateCriteriaWithAndCondition(ref criteria);
+                    UpdateCriteriaWithAndCondition(ref criteria);
                     criteria = criteria + " (" + objField.Table + "." + objField.Name + " " + searchOperator + " (";
                     criteria = criteria + inCaluse;
                     this.AddNullCriteriaForLookUp(objField, ref criteria, searchValue, searchOperator);
@@ -1368,8 +1404,8 @@ namespace Search.Infrastructure.Helpers
                     string[] arr = searchValue.Split(",");
                     if (arr != null && arr.Any(x => x.ToLower() == "null"))
                     {
-                        this.UpdateCriteriaWithAndCondition(ref criteria);
-                        this.GetNullOperator(searchOperator, out string nullOperator, out string nullCondition);
+                        UpdateCriteriaWithAndCondition(ref criteria);
+                        GetNullOperator(searchOperator, out string nullOperator, out string nullCondition);
                         criteria = criteria + objField.Table + "." + objField.Name + " " + nullOperator + " NULL";
                     }
                 }
@@ -1378,33 +1414,14 @@ namespace Search.Infrastructure.Helpers
             }
         }
 
-        private void UpdateCriteriaWithAndCondition(ref string criteria)
-        {
-                    if (criteria != string.Empty)
-                    {
-                        criteria += " AND ";
-                    }
-        }
-
         private void AddNullCriteriaForLookUp(Field objField, ref string criteria, string codelistSearchValue, string searchOperator)
         {
             string[] arr = codelistSearchValue.Split(",");
             if (arr != null && arr.Any(x => x == null || x.ToLower() == "null" || x == string.Empty))
             {
-                this.GetNullOperator(searchOperator, out string nullOperator, out string nullCondition);
+                GetNullOperator(searchOperator, out string nullOperator, out string nullCondition);
                 criteria = criteria + " " + nullCondition + " " + objField.Table + "." + objField.Name + " " + nullOperator + " NULL";
             }
-        }
-
-        private string GetCodeListSearchValue(Field objField)
-        {
-            string searchValue = string.Empty;
-            if (objField.CodeList != null)
-            {
-                searchValue = objField.CodeList;
-            }
-
-            return searchValue;
         }
 
         private void GetCriteriaATTACHEDRECORD(Field objField, ref string criteria, List<string> arrlstQueryTables, ref bool includeSecondaryCritria)
@@ -2447,23 +2464,6 @@ namespace Search.Infrastructure.Helpers
             }
 
             objResultListHelper.AddUnique(arrlstQueryTables, objField.Table);
-        }
-
-        private void GetNullOperator(string searchOperator, out string nullOperator, out string nullCondition)
-        {
-            // For operators other than = and <>, the default operator for null will be IS and condition will be OR
-            nullOperator = "IS";
-            nullCondition = "OR";
-            if (searchOperator == "=" || searchOperator.ToUpper() == "IN")
-            {
-                nullOperator = "IS";
-                nullCondition = "OR";
-            }
-            else if (searchOperator == "<>" || searchOperator.ToUpper() == "NOT IN")
-            {
-                nullOperator = "IS NOT";
-                nullCondition = "AND";
-            }
         }
 
         private string PrepareParameterizedInClauseForNumeric(Field objField, string searchOperator)
