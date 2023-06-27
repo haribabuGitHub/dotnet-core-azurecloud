@@ -35,6 +35,11 @@ namespace Utilities.API.Helpers
     internal enum ConstantId
     {
         /// <summary>
+        /// MinusThree - -3.
+        /// </summary>
+        MinusThree = -3,
+
+        /// <summary>
         /// Zero - 0.
         /// </summary>
         MinusOne = -1,

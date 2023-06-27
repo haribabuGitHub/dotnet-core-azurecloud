@@ -166,7 +166,7 @@ namespace Utilities.API.Helpers
                         lstItem.Add(objItem);
                         break;
                     case "lobCode_option1":
-                        objItem.value = -3;
+                        objItem.value = (int)ConstantId.MinusThree;
                         objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
                         lstItem.Add(objItem);
                         break;
