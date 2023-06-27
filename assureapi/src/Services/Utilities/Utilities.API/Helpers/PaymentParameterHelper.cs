@@ -125,7 +125,7 @@ namespace Utilities.API.Helpers
                 filteredResoureItem = ((JToken)resourceData.First()).ToObject<IDictionary<string, object>>().Where(x => x.Key.Contains("printerList")).ToDictionary(x => x.Key, x => x.Value);
                 lstItem = this.PrintCheckOptions(filteredResoureItem);
 
-                objPaymentParameter.ShowDirectPrinter = RuntimeInformation.IsOSPlatform(OSPlatform.Linux);
+                objPaymentParameter.ShowDirectPrinter = RuntimeInformation.IsOSPlatform(OSPlatform.Windows);
 
                 if (objPaymentParameter.ShowDirectPrinter)
                 {
