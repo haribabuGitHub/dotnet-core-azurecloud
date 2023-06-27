@@ -989,6 +989,7 @@ namespace Search.Infrastructure.Helpers
                     CodeIDValues = new List<CodeIdValues>(),
                     SearchInputArray = new List<SearchInputValues>(),
                     Required = Conversion.ConvertObjToBool(objRdr.GetInt32("IS_REQUIRED"), this.userLogin.ClientId),
+                    MultiSelect = (objRdr.GetInt32("QUERY_FIELD_TYPE") == 14).ToString(),
                 };
                 field.CodeValues.Add(new CodeValue { CodeId = string.Empty, ShortCode = string.Empty });
                 field.CodeIDValues.Add(new CodeIdValues { CodeId = string.Empty });
@@ -1061,7 +1062,7 @@ namespace Search.Infrastructure.Helpers
                     return "currency";
 
                 case 3: ////Code
-                    return "codelookuptext";
+					return field.MultiSelect == "True" ? "codelookupmultitext" : "codelookuptext";
 
                 case 4: ////Org. Hierarchy
                     return "orghlookuptext";
