@@ -1062,7 +1062,7 @@ namespace Search.Infrastructure.Helpers
                     return "currency";
 
                 case 3: ////Code
-					return field.MultiSelect == "True" ? "codelookupmultitext" : "codelookuptext";
+                    return field.MultiSelect == "True" ? "codelookupmultitext" : "codelookuptext";
 
                 case 4: ////Org. Hierarchy
                     return "orghlookuptext";
