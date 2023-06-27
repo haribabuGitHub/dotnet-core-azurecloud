@@ -337,6 +337,10 @@ namespace Claims.ImportTools
                     Globals.OptionSetId = Convert.ToInt32(GetValueFromDictionary(args, "optionsetid"));
                     Globals.FieldMappingfile = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "ImportResources", "fieldsmapping.json");
                 }
+
+                LoggingProcess.ProcessLogger(Globals.FieldMappingfile, (int)LoggingProcess.LogType.Information, Globals);
+                LoggingProcess.ProcessLogger(AppDomain.CurrentDomain.BaseDirectory, (int)LoggingProcess.LogType.Information, Globals);
+
                 Globals.DatabaseType = GetValueFromDictionary(args, "databasetype");
                 Globals.RiskmasterAPI = GetValueFromDictionary(args, "RiskmasterAPI");
                 Globals.ClaimsAPI = GetValueFromDictionary(args, "DataAnalyticsAPI");
