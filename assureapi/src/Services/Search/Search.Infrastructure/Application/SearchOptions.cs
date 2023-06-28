@@ -989,10 +989,8 @@ namespace Search.Infrastructure.Helpers
                     CodeIDValues = new List<CodeIdValues>(),
                     SearchInputArray = new List<SearchInputValues>(),
                     Required = Conversion.ConvertObjToBool(objRdr.GetInt32("IS_REQUIRED"), this.userLogin.ClientId),
-                    MultiSelect = (objRdr.GetInt32("QUERY_FIELD_TYPE") == 14).ToString(),
+                    MultiSelect = (objRdr.GetInt32("QUERY_FIELD_TYPE") == 14 || objRdr.GetInt32("QUERY_FIELD_TYPE") == 15).ToString(),
                 };
-                field.CodeValues.Add(new CodeValue { CodeId = string.Empty, ShortCode = string.Empty });
-                field.CodeIDValues.Add(new CodeIdValues { CodeId = string.Empty });
                 field.Type = this.GetFiedTypeString(field);
                 searchFields.Add(field);
             }
@@ -1031,7 +1029,6 @@ namespace Search.Infrastructure.Helpers
                             SearchInputArray = new List<SearchInputValues>(),
                             Required = Conversion.ConvertObjToBool(objRdr.GetInt32("IS_REQUIRED"), this.userLogin.ClientId),
                         };
-                        field.CodeValues.Add(new CodeValue { CodeId = string.Empty, ShortCode = string.Empty });
                         field.Type = this.GetFiedTypeString(field);
                         searchFields.Add(field);
                     }
@@ -1071,7 +1068,7 @@ namespace Search.Infrastructure.Helpers
                     return "checkbox";
 
                 case 6: ////State
-                    return "codelookuptext";
+                    return field.MultiSelect == "True" ? "codelookupmultitext" : "codelookuptext";
 
                 case 7: ////Date
                     return "date";
