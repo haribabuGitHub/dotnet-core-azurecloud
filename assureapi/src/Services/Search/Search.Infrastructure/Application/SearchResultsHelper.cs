@@ -1007,9 +1007,11 @@ namespace Search.Infrastructure.Helpers
 
         private string FieldsForCommaSeparated(string tmpResult, ref string moduleSpecificData, LocalCache objCache, ref string tmp)
         {
+            string seperator = "replaceComma";
             StringBuilder result = new StringBuilder();
             string filler = string.Empty;
-            string[] codes = moduleSpecificData.Split(",");
+            moduleSpecificData = moduleSpecificData.Replace(",", seperator);
+            string[] codes = moduleSpecificData.Split(seperator);
 
             foreach (string code in codes)
             {
@@ -1021,7 +1023,7 @@ namespace Search.Infrastructure.Helpers
 
                 if (result.Length > 0)
                 {
-                    result.Append(",");
+                    result.Append(seperator);
                 }
 
                 result.Append(tmp);

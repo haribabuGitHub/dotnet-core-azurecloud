@@ -41,20 +41,6 @@ namespace Search.Infrastructure.Helpers
             this.DbConnection = objConnection;
             this.SetDatabasetype(this.DbConnection);
         }
-        private void SetDatabasetype(DbConnection dbConnection)
-        {
-            if (dbConnection.State == ConnectionState.Open)
-            {
-                this.DatabaseType = dbConnection.DatabaseType.ToString();
-            }
-            else
-            {
-                using (dbConnection = DbFactory.GetDbConnection(this.userLogin.objRiskmasterDatabase.ConnectionString))
-                {
-                    this.DatabaseType = dbConnection.DatabaseType.ToString();
-                }
-            }
-        }
 
         /// <summary>
         ///  Gets or sets the Db Connection.
@@ -1194,6 +1180,21 @@ namespace Search.Infrastructure.Helpers
                 criteriaQuery = criteriaQuery.Replace("ADJUSTER_ENTITY.CURRENT_ADJ_FLAG", "CLAIM_ADJUSTER.CURRENT_ADJ_FLAG");
 
                 objSearchResults.AppendWhereClause(criteriaQuery);
+            }
+        }
+
+        private void SetDatabasetype(DbConnection dbConnection)
+        {
+            if (dbConnection.State == ConnectionState.Open)
+            {
+                this.DatabaseType = dbConnection.DatabaseType.ToString();
+            }
+            else
+            {
+                using (dbConnection = DbFactory.GetDbConnection(this.userLogin.objRiskmasterDatabase.ConnectionString))
+                {
+                    this.DatabaseType = dbConnection.DatabaseType.ToString();
+                }
             }
         }
     }
