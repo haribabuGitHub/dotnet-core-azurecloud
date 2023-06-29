@@ -160,7 +160,14 @@ namespace Search.Infrastructure.Helpers
                 }
             }
 
+            temp = this.UpdateSquareBrackets(temp);
             return temp;
+        }
+        private string UpdateSquareBrackets(string query)
+        {
+            query = query.Replace("squarebracketstart", "[");
+            query = query.Replace("squarebracketend", "]");
+            return query;
         }
 
         /// <summary>
@@ -690,7 +697,7 @@ namespace Search.Infrastructure.Helpers
                     case GlobalConstants.CODE_LOOKUP:
                     case GlobalConstants.CODE:
                     case GlobalConstants.CODE_MULTILOOKUP:
-                        result = this.CaseCODE_MULTILOOKUP(moduleSpecificData, objCache);
+                        result = this.CaseCODE_MULTILOOKUP(moduleSpecificData, objCache, objParm);
                         codeId = moduleSpecificData;
                         break;
                     case GlobalConstants.ORGH_LOOKUP:
@@ -853,14 +860,38 @@ namespace Search.Infrastructure.Helpers
         /// <param name="moduleSpecificData">moduleSpecificData.</param>
         /// <param name="objCache">objCache.</param>
         /// <returns>string.</returns>
-        internal string CaseCODE_MULTILOOKUP(string moduleSpecificData, LocalCache objCache)
+        internal string CaseCODE_MULTILOOKUP(string moduleSpecificData, LocalCache objCache, dynamic objParm)
         {
-            string result;
+            string result = string.Empty;
             string tmp = string.Empty;
             string tmpResult = string.Empty;
             string filler = string.Empty;
+            List<DisplayField> lstFieldsForCommaSeparatedList = objParm.fieldsForCommaSepaartedList;
+            string columnheader = string.IsNullOrEmpty(objParm.columnHeader) ? string.Empty : objParm.columnHeader;
             if (moduleSpecificData != "Yes" && moduleSpecificData != "No")
             {
+                if (lstFieldsForCommaSeparatedList != null && lstFieldsForCommaSeparatedList.Any(x => x.Text.ToLower() == columnheader.ToLower()))
+                {
+                    string[] codes = moduleSpecificData.Split(",");
+                    foreach (string code in codes)
+                    {
+                        objCache.GetCodeInfo(Conversion.ConvertStrToInteger(code.Trim()), ref tmp, ref tmpResult);
+                        if (tmp != string.Empty && tmpResult != string.Empty)
+                        {
+                            filler = " - ";
+                        }
+                        if (string.IsNullOrEmpty(result))
+                        {
+                            result = tmp + filler + tmpResult;
+                        }
+                        else
+                        {
+                            result = result + "," + tmp + filler + tmpResult;
+                        }
+                    }
+                }
+                else
+                {
                 objCache.GetCodeInfo(Conversion.ConvertStrToInteger(moduleSpecificData), ref tmp, ref tmpResult);
                 if (tmp != string.Empty && tmpResult != string.Empty)
                 {
@@ -868,6 +899,7 @@ namespace Search.Infrastructure.Helpers
                 }
 
                 result = tmp + filler + tmpResult;
+                }
             }
             else
             {

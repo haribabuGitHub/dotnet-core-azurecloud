@@ -1119,7 +1119,7 @@ namespace Search.Infrastructure.Helpers
             objField.FirstName = inputField.FirstName;
         }
 
-        private void SetCodeValues(Field objField)
+        internal void SetCodeValues(Field objField)
         {
             string codelist = string.Empty;
             if (objField.CodeValues != null)
@@ -1155,7 +1155,7 @@ namespace Search.Infrastructure.Helpers
             return string.Empty;
         }
 
-        private string GetCodeIdfromCodeValues(CodeValue code, string codeTable, string fieldText)
+        internal string GetCodeIdfromCodeValues(CodeValue code, string codeTable, string fieldText)
         {
             if (code.ShortCode.ToLower() == "null")
             {

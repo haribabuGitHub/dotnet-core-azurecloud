@@ -472,6 +472,13 @@ namespace Search.Application.Models
         }
 
         /// <summary>
+        /// ShouldSerializeCodeValues.
+        /// </summary>
+        /// <returns>SetPropCodeValues.</returns>
+        public bool ShouldSerializeIsCommaListRequired()
+        {
+            return this.SetPropCodeValues();
+        }
         /// ShouldSerializeSearchInputValue.
         /// </summary>
         /// <returns>SetPropSearchInputValue.</returns>
