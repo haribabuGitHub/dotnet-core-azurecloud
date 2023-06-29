@@ -479,6 +479,8 @@ namespace Search.Application.Models
         {
             return this.SetPropCodeValues();
         }
+
+        /// <summary>
         /// ShouldSerializeSearchInputValue.
         /// </summary>
         /// <returns>SetPropSearchInputValue.</returns>

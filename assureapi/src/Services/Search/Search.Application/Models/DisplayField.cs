@@ -18,10 +18,12 @@ namespace Search.Application.Models
         /// Comma separate code values. For example, ICD 10 codes will be displayed as ICD1,ICD2,ICD3 and so on.
         /// </value>
         public bool IsCommaListRequired { get; set; }
-        /// Gets or sets the Field Id.
+
+        /// <summary>
+        /// Gets or sets a value  gets or sets the SeqNum.
         /// </summary>
         /// <value>
-        /// The end time.
+        /// The SeqNum.
         /// </value>
         [JsonIgnore]
         public int SeqNum { get; set; }

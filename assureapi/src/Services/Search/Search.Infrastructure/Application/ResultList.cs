@@ -834,8 +834,6 @@ namespace Search.Infrastructure.Helpers
                 Field objField;
                 string criteria = string.Empty;
                 bool settingOn = true;
-                bool includeSecondaryCritria = false;
-                int adminSearchCount = 0;
                 this.Cntcriteria = 0;
 
                 this.DictParamsQuery = new Dictionary<string, object>();
@@ -843,8 +841,6 @@ namespace Search.Infrastructure.Helpers
                 if (!Convert.ToBoolean(Convert.ToInt32(objSearchRun.LookUpId)) && objGetSearchJSON.SearchFields != null)
                 {
                     objField = new Field();
-                    bool bIsTempTable = false;
-                    bool bIgnoreCriteria = false;
                     objGetSearchJSON.SearchFields.ForEach(searchproperty =>
                     {
                         this.Cntcriteria += 1;
@@ -855,19 +851,7 @@ namespace Search.Infrastructure.Helpers
                             return;
                         }
 
-                        if (objField.Table == "CT_MMS_X_DIAGNOSIS_ICD10" || objField.Table == "CT_MMS_X_DIAGNOSIS")
-                        {
-                            bIgnoreCriteria = true;
-                        }
-                        else
-                        {
-                            bIgnoreCriteria = false;
-                        }
-                        objField.Table = objResultListHelper.CheckForTempTable(objField.Table, ref bIsTempTable);
-                        if (!bIgnoreCriteria)
-                        {
-                        this.SetCriteria(objSearchRun, objField, ref criteria, arrlstQueryTables, ref includeSecondaryCritria, criteriaAddendum, ref adminSearchCount);
-                        }
+                        this.ICDCriteriaFlag(objField, objResultListHelper, ref criteria, objSearchRun, arrlstQueryTables, ref criteriaAddendum);
                     });
                     this.SetQuickLookupCriteria(ref criteria, objSearchRun, objField, arrlstQueryTables);
                 }
@@ -924,6 +908,28 @@ namespace Search.Infrastructure.Helpers
                 {
                     objCache.Dispose();
                 }
+            }
+        }
+
+        private void ICDCriteriaFlag(Field objField, ResultListHelper objResultListHelper, ref string criteria, SearchRun objSearchRun, List<string> arrlstQueryTables, ref string criteriaAddendum)
+        {
+            bool bIsTempTable = false;
+            bool bIgnoreCriteria = false;
+            bool includeSecondaryCritria = false;
+            int adminSearchCount = 0;
+            if (objField.Table == "CT_MMS_X_DIAGNOSIS_ICD10" || objField.Table == "CT_MMS_X_DIAGNOSIS")
+            {
+                bIgnoreCriteria = true;
+            }
+            else
+            {
+                bIgnoreCriteria = false;
+            }
+
+            objField.Table = objResultListHelper.CheckForTempTable(objField.Table, ref bIsTempTable);
+            if (!bIgnoreCriteria)
+            {
+                this.SetCriteria(objSearchRun, objField, ref criteria, arrlstQueryTables, ref includeSecondaryCritria, criteriaAddendum, ref adminSearchCount);
             }
         }
 

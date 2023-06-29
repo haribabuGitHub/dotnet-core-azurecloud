@@ -167,6 +167,8 @@ namespace Search.API.Helpers
         /// The temp tabl ename for MMSEA ICD 9 Codes.
         /// </summary>
         public const string MMSEAICD9TEMPTABLE = "[MMSEA_ICD9_TEMP]";
+
+        /// <summary>
         /// Replaces the special character to words.
         /// </summary>
         /// <param name="strReplace">The string replace.</param>

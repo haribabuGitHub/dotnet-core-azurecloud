@@ -21,6 +21,7 @@ namespace Search.Infrastructure.Helpers
     using Microsoft.AspNetCore.Http;
     using Microsoft.Extensions.Configuration;
     using Search.API.Helpers;
+    using Search.Application.Models;
 
     /// <summary>
     /// SearchResultsHelper class.
@@ -162,12 +163,6 @@ namespace Search.Infrastructure.Helpers
 
             temp = this.UpdateSquareBrackets(temp);
             return temp;
-        }
-        private string UpdateSquareBrackets(string query)
-        {
-            query = query.Replace("squarebracketstart", "[");
-            query = query.Replace("squarebracketend", "]");
-            return query;
         }
 
         /// <summary>
@@ -859,6 +854,7 @@ namespace Search.Infrastructure.Helpers
         /// </summary>
         /// <param name="moduleSpecificData">moduleSpecificData.</param>
         /// <param name="objCache">objCache.</param>
+        /// <param name="objParm">objParm.</param>
         /// <returns>string.</returns>
         internal string CaseCODE_MULTILOOKUP(string moduleSpecificData, LocalCache objCache, dynamic objParm)
         {
@@ -872,33 +868,17 @@ namespace Search.Infrastructure.Helpers
             {
                 if (lstFieldsForCommaSeparatedList != null && lstFieldsForCommaSeparatedList.Any(x => x.Text.ToLower() == columnheader.ToLower()))
                 {
-                    string[] codes = moduleSpecificData.Split(",");
-                    foreach (string code in codes)
-                    {
-                        objCache.GetCodeInfo(Conversion.ConvertStrToInteger(code.Trim()), ref tmp, ref tmpResult);
-                        if (tmp != string.Empty && tmpResult != string.Empty)
-                        {
-                            filler = " - ";
-                        }
-                        if (string.IsNullOrEmpty(result))
-                        {
-                            result = tmp + filler + tmpResult;
-                        }
-                        else
-                        {
-                            result = result + "," + tmp + filler + tmpResult;
-                        }
-                    }
+                    result = this.FieldsForCommaSeparated(tmpResult, ref moduleSpecificData, objCache, ref tmp);
                 }
                 else
                 {
-                objCache.GetCodeInfo(Conversion.ConvertStrToInteger(moduleSpecificData), ref tmp, ref tmpResult);
-                if (tmp != string.Empty && tmpResult != string.Empty)
-                {
-                    filler = " - ";
-                }
+                    objCache.GetCodeInfo(Conversion.ConvertStrToInteger(moduleSpecificData), ref tmp, ref tmpResult);
+                    if (tmp != string.Empty && tmpResult != string.Empty)
+                    {
+                        filler = " - ";
+                    }
 
-                result = tmp + filler + tmpResult;
+                    result = tmp + filler + tmpResult;
                 }
             }
             else
@@ -1017,5 +997,45 @@ namespace Search.Infrastructure.Helpers
 
             return result;
        }
+
+        private string UpdateSquareBrackets(string query)
+        {
+            query = query.Replace("squarebracketstart", "[");
+            query = query.Replace("squarebracketend", "]");
+            return query;
+        }
+
+        private string FieldsForCommaSeparated(string tmpResult, ref string moduleSpecificData, LocalCache objCache, ref string tmp)
+        {
+            StringBuilder result = new StringBuilder();
+            string filler = string.Empty;
+            string[] codes = moduleSpecificData.Split(",");
+
+            foreach (string code in codes)
+            {
+                objCache.GetCodeInfo(Conversion.ConvertStrToInteger(code.Trim()), ref tmp, ref tmpResult);
+                if (tmp != string.Empty && tmpResult != string.Empty)
+                {
+                    filler = " - ";
+                }
+
+                if (result.Length == 0)
+                {
+                    result.Append(tmp);
+                    result.Append(filler);
+                    result.Append(tmpResult);
+                }
+                else
+                {
+                    result.Append(result);
+                    result.Append(",");
+                    result.Append(tmp);
+                    result.Append(filler);
+                    result.Append(tmpResult);
+                }
+            }
+
+            return Convert.ToString(result);
+        }
     }
 }
