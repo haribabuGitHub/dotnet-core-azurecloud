@@ -21,6 +21,7 @@ namespace Search.Infrastructure.Helpers
     using Microsoft.AspNetCore.Http;
     using Microsoft.Extensions.Configuration;
     using Search.API.Helpers;
+    using Search.Application.Models;
 
     /// <summary>
     /// SearchResultsHelper class.
@@ -160,6 +161,7 @@ namespace Search.Infrastructure.Helpers
                 }
             }
 
+            temp = this.UpdateSquareBrackets(temp);
             return temp;
         }
 
@@ -690,7 +692,7 @@ namespace Search.Infrastructure.Helpers
                     case GlobalConstants.CODE_LOOKUP:
                     case GlobalConstants.CODE:
                     case GlobalConstants.CODE_MULTILOOKUP:
-                        result = this.CaseCODE_MULTILOOKUP(moduleSpecificData, objCache);
+                        result = this.CaseCODE_MULTILOOKUP(moduleSpecificData, objCache, objParm);
                         codeId = moduleSpecificData;
                         break;
                     case GlobalConstants.ORGH_LOOKUP:
@@ -852,22 +854,32 @@ namespace Search.Infrastructure.Helpers
         /// </summary>
         /// <param name="moduleSpecificData">moduleSpecificData.</param>
         /// <param name="objCache">objCache.</param>
+        /// <param name="objParm">objParm.</param>
         /// <returns>string.</returns>
-        internal string CaseCODE_MULTILOOKUP(string moduleSpecificData, LocalCache objCache)
+        internal string CaseCODE_MULTILOOKUP(string moduleSpecificData, LocalCache objCache, dynamic objParm)
         {
-            string result;
+            string result = string.Empty;
             string tmp = string.Empty;
             string tmpResult = string.Empty;
             string filler = string.Empty;
+            List<DisplayField> lstFieldsForCommaSeparatedList = objParm.fieldsForCommaSepaartedList;
+            string columnheader = string.IsNullOrEmpty(objParm.columnHeader) ? string.Empty : objParm.columnHeader;
             if (moduleSpecificData != "Yes" && moduleSpecificData != "No")
             {
-                objCache.GetCodeInfo(Conversion.ConvertStrToInteger(moduleSpecificData), ref tmp, ref tmpResult);
-                if (tmp != string.Empty && tmpResult != string.Empty)
+                if (lstFieldsForCommaSeparatedList != null && lstFieldsForCommaSeparatedList.Any(x => x.Text.ToLower() == columnheader.ToLower()))
                 {
-                    filler = " - ";
+                    result = this.FieldsForCommaSeparated(tmpResult, ref moduleSpecificData, objCache, ref tmp);
                 }
+                else
+                {
+                    objCache.GetCodeInfo(Conversion.ConvertStrToInteger(moduleSpecificData), ref tmp, ref tmpResult);
+                    if (tmp != string.Empty && tmpResult != string.Empty)
+                    {
+                        filler = " - ";
+                    }
 
-                result = tmp + filler + tmpResult;
+                    result = tmp + filler + tmpResult;
+                }
             }
             else
             {
@@ -985,5 +997,41 @@ namespace Search.Infrastructure.Helpers
 
             return result;
        }
+
+        private string UpdateSquareBrackets(string query)
+        {
+            query = query.Replace("squarebracketstart", "[");
+            query = query.Replace("squarebracketend", "]");
+            return query;
+        }
+
+        private string FieldsForCommaSeparated(string tmpResult, ref string moduleSpecificData, LocalCache objCache, ref string tmp)
+        {
+            string seperator = "replaceComma";
+            StringBuilder result = new StringBuilder();
+            string filler = string.Empty;
+            moduleSpecificData = moduleSpecificData.Replace(",", seperator);
+            string[] codes = moduleSpecificData.Split(seperator);
+
+            foreach (string code in codes)
+            {
+                objCache.GetCodeInfo(Conversion.ConvertStrToInteger(code.Trim()), ref tmp, ref tmpResult);
+                if (tmp != string.Empty && tmpResult != string.Empty)
+                {
+                    filler = " - ";
+                }
+
+                if (result.Length > 0)
+                {
+                    result.Append(seperator);
+                }
+
+                result.Append(tmp);
+                result.Append(filler);
+                result.Append(tmpResult);
+            }
+
+            return Convert.ToString(result);
+        }
     }
 }

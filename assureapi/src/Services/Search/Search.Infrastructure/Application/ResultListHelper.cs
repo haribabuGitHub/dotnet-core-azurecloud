@@ -863,6 +863,14 @@ namespace Search.Infrastructure.Helpers
                     returnVal = this.GetDbSpecificTempTableName(ConstGlobals.POLICYTEMPTABLE);
                     isTempTable = true;
                     break;
+                case "CT_MMS_X_DIAGNOSIS_ICD10":
+                    returnVal = this.GetDbSpecificTempTableName(ConstGlobals.MMSEAICD10TEMPTABLE);
+                    isTempTable = true;
+                    break;
+                case "CT_MMS_X_DIAGNOSIS":
+                    returnVal = this.GetDbSpecificTempTableName(ConstGlobals.MMSEAICD9TEMPTABLE);
+                    isTempTable = true;
+                    break;
                 default:
                     returnVal = item;
                     break;

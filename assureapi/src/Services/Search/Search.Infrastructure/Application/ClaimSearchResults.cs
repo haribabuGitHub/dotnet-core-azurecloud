@@ -5,6 +5,7 @@ namespace Search.Infrastructure.Helpers
 {
     using System;
     using System.Collections.Generic;
+    using System.Data;
     using System.Linq;
     using System.Text;
     using Claims.Cache;
@@ -38,6 +39,7 @@ namespace Search.Infrastructure.Helpers
             this.connectionStrings = connectionStrings;
             this.userLogin = userLogin;
             this.DbConnection = objConnection;
+            this.SetDatabasetype(this.DbConnection);
         }
 
         /// <summary>
@@ -75,7 +77,7 @@ namespace Search.Infrastructure.Helpers
             {
                 this.AddClaimSuppinSearch(arrLstDisplayTables, arrLstQueryTables, objSearchResults);
                 this.AddEventinClaimSearch(arrLstDisplayTables, arrLstQueryTables, ref criteriaQuery, objSearchResults);
-                this.AddClaimantinClaimSearch(arrLstDisplayTables, arrLstQueryTables, objSearchResults);
+                this.AddClaimantinClaimSearch(arrLstDisplayTables, arrLstQueryTables, objSearchResults, objSearchRun);
                 this.AddAdjusterinClaimSearch(arrLstDisplayTables, arrLstQueryTables, objSearchResults);
                 AddCurrentAdjusetrInClaimSearch(arrLstDisplayTables, arrLstQueryTables, objSearchResults);
                 this.AddUnitXclaiminClaimSearch(arrLstDisplayTables, arrLstQueryTables, criteriaQuery, objLocalCache, objSearchResults);
@@ -103,12 +105,21 @@ namespace Search.Infrastructure.Helpers
             claimData = objSearchResults.GetResultString(objSearchRun, justFieldNames, orderBy, "CLAIM.CLAIM_ID", dictParams);
         }
 
-        private static void AddClaimantMMSEAinClaimSearch(List<string> arrLstDisplayTables, List<string> arrLstQueryTables, SearchResults objSearchResults)
+        private static void AddCurrentAdjusetrInClaimSearch(List<string> arrLstDisplayTables, List<string> arrLstQueryTables, SearchResults objSearchResults)
         {
+            objSearchResults.Tablelist.Add("CURRENT_ADJUSTER");
+            objSearchResults.Tablelist.Add("CURRENT_ADJUSTER_ENTITY");
+            objSearchResults.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "CLAIM.CLAIM_ID", "CURRENT_ADJUSTER.CLAIM_ID", "CLAIM_ADJUSTER CURRENT_ADJUSTER", " CURRENT_ADJUSTER.CURRENT_ADJ_FLAG = -1");
+            objSearchResults.Tablelist.Add("CURRENT_ADJUSTER_ENTITY");
+            objSearchResults.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "CURRENT_ADJUSTER.ADJUSTER_EID", "CURRENT_ADJUSTER_ENTITY.ENTITY_ID", "ENTITY CURRENT_ADJUSTER_ENTITY");
+        }
+
+        private void AddClaimantMMSEAinClaimSearch(List<string> arrLstDisplayTables, List<string> arrLstQueryTables, SearchResults objSearchResults, SearchRun objSearchRun)
+        {
+            SearchResultsHelper objSearchResultsHelper = new SearchResultsHelper(this.configuration, this.connectionStrings, this.userLogin, this.DbConnection);
             objSearchResults.Tablelist.Add("CLAIMANT_MMSEA");
             objSearchResults.Tablelist.Add("CLMT_MMSEA_TPOC");
-            objSearchResults.Tablelist.Add("CT_MMS_X_DIAGNOSIS");
-            objSearchResults.Tablelist.Add("CT_MMS_X_DIAGNOSIS_ICD10");
+            this.AddMMSEAICDTablesToTableList(objSearchResults, objSearchResultsHelper);
             objSearchResults.Tablelist.Add("MMSEA_CLAIMANT_REP_ENTITY");
             objSearchResults.Tablelist.Add("CLAIMANT_X_MMS_CLT");
             objSearchResults.Tablelist.Add("CLAIMANT_X_MMS_CLT_BEN_ENTITY");
@@ -118,10 +129,6 @@ namespace Search.Infrastructure.Helpers
             objSearchResults.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "CLAIMANT.CLAIMANT_ROW_ID", "CLAIMANT_MMSEA.CLAIMANT_ROW_ID", "CLAIMANT_MMSEA");
             objSearchResults.Tablelist.Add("CLMT_MMSEA_TPOC");
             objSearchResults.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "CLAIMANT_MMSEA.CLAIMANT_ROW_ID", "CLMT_MMSEA_TPOC.CLAIMANT_ROW_ID", "CLMT_MMSEA_TPOC");
-            objSearchResults.Tablelist.Add("CT_MMS_X_DIAGNOSIS");
-            objSearchResults.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "CLAIMANT_MMSEA.CLAIMANT_ROW_ID", "CT_MMS_X_DIAGNOSIS.CLAIMANT_ROW_ID", "CT_MMS_X_DIAGNOSIS");
-            objSearchResults.Tablelist.Add("CT_MMS_X_DIAGNOSIS_ICD10");
-            objSearchResults.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "CLAIMANT_MMSEA.CLAIMANT_ROW_ID", "CT_MMS_X_DIAGNOSIS_ICD10.CLAIMANT_ROW_ID", "CT_MMS_X_DIAGNOSIS_ICD10");
             objSearchResults.Tablelist.Add("MMSEA_CLAIMANT_REP_ENTITY");
             objSearchResults.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "CLAIMANT_MMSEA.MMSEA_CLMT_REP_EID", "MMSEA_CLAIMANT_REP_ENTITY.ENTITY_ID", "ENTITY MMSEA_CLAIMANT_REP_ENTITY");
             objSearchResults.Tablelist.Add("CLAIMANT_X_MMS_CLT");
@@ -138,15 +145,120 @@ namespace Search.Infrastructure.Helpers
             objSearchResults.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "CLAIMANT_X_MMS_CLT.MMSEA_CLMNT_RP_EID", "CLAIMANT_X_MMS_CLT_REP_ENTITY.ENTITY_ID", "ENTITY CLAIMANT_X_MMS_CLT_REP_ENTITY");
             objSearchResults.Tablelist.Add("CLAIMANT_X_MMS_CLT_REP_FIRM_ENTITY");
             objSearchResults.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "CLAIMANT_X_MMS_CLT_REP_ENTITY.PARENT_EID", "CLAIMANT_X_MMS_CLT_REP_FIRM_ENTITY.ENTITY_ID", "ENTITY CLAIMANT_X_MMS_CLT_REP_FIRM_ENTITY");
+            this.AddClaimantMMSEAPArtiesToCLaimICDCodesInSearch(arrLstDisplayTables, arrLstQueryTables, objSearchResults, objSearchRun, "CT_MMS_X_DIAGNOSIS_ICD10");
+            this.AddClaimantMMSEAPArtiesToCLaimICDCodesInSearch(arrLstDisplayTables, arrLstQueryTables, objSearchResults, objSearchRun, "CT_MMS_X_DIAGNOSIS");
         }
 
-        private static void AddCurrentAdjusetrInClaimSearch(List<string> arrLstDisplayTables, List<string> arrLstQueryTables, SearchResults objSearchResults)
+        private void AddClaimantMMSEAPArtiesToCLaimICDCodesInSearch(List<string> arrLstDisplayTables, List<string> arrLstQueryTables, SearchResults objSearchResults, SearchRun objSearchRun, string icdTableName)
         {
-            objSearchResults.Tablelist.Add("CURRENT_ADJUSTER");
-            objSearchResults.Tablelist.Add("CURRENT_ADJUSTER_ENTITY");
-            objSearchResults.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "CLAIM.CLAIM_ID", "CURRENT_ADJUSTER.CLAIM_ID", "CLAIM_ADJUSTER CURRENT_ADJUSTER", " CURRENT_ADJUSTER.CURRENT_ADJ_FLAG = -1");
-            objSearchResults.Tablelist.Add("CURRENT_ADJUSTER_ENTITY");
-            objSearchResults.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "CURRENT_ADJUSTER.ADJUSTER_EID", "CURRENT_ADJUSTER_ENTITY.ENTITY_ID", "ENTITY CURRENT_ADJUSTER_ENTITY");
+            string icdtempTable = string.Empty;
+            string tempTable = string.Empty;
+            string indexName = string.Empty;
+            string codeTable = string.Empty;
+            SearchResultsHelper objSearchResultsHelper = new SearchResultsHelper(this.configuration, this.connectionStrings, this.userLogin, this.DbConnection);
+            if (icdTableName == "CT_MMS_X_DIAGNOSIS_ICD10")
+            {
+                tempTable = ConstGlobals.MMSEAICD10TEMPTABLE;
+                indexName = "MMICD10T";
+                icdtempTable = ConstGlobals.MMSEAICD10TEMPTABLE;
+                codeTable = "CDC_ICD10_Diagnosis_Code";
+            }
+            else
+            {
+                tempTable = ConstGlobals.MMSEAICD9TEMPTABLE;
+                indexName = "MMICD9T";
+                icdtempTable = ConstGlobals.MMSEAICD9TEMPTABLE;
+                codeTable = "CDC_DIAGNOSIS_CODE";
+            }
+
+            objSearchResultsHelper.GetTempUserData(ref icdtempTable);
+            objSearchResults.Tablelist.Add(icdtempTable);
+            bool addinSearch = objSearchResults.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "CLAIMANT_MMSEA.CLAIMANT_ROW_ID", icdtempTable + ".CLAIMANT_ROW_ID", icdtempTable);
+            Field searchFieldIcd = objSearchRun.SearchFields.FirstOrDefault(x => x.Table == icdTableName && x.Name == "CDC_ICD_DIGNS_CODE" && x.CodeValues.Any());
+            if (searchFieldIcd != null)
+            {
+                searchFieldIcd.CodeTable = codeTable;
+                SearchXml objSearchXml = new SearchXml(this.userLogin, this.configuration, this.connectionStrings);
+                objSearchXml.SetCodeValues(searchFieldIcd);
+            }
+
+            DisplayField displayFieldIcd = objSearchRun.DisplayFields.FirstOrDefault(x => x.Table == icdTableName && x.Name == "CDC_ICD_DIGNS_CODE");
+            bool commaSeparatedListRequired = false;
+            if (displayFieldIcd != null)
+            {
+                commaSeparatedListRequired = displayFieldIcd.IsCommaListRequired;
+            }
+
+            if (addinSearch)
+            {
+                tempTable = tempTable.Replace("[", string.Empty).Replace("]", string.Empty);
+                StringBuilder stempsql = this.MMSEAPArtiesToCLaimICDCodesQuery(commaSeparatedListRequired, tempTable, icdTableName, searchFieldIcd);
+                this.DbConnection.ExecuteNonQuery(objSearchResultsHelper.PrepareTempSQL(stempsql.ToString()));
+                this.DbConnection.ExecuteNonQuery(objSearchResultsHelper.PrepareTempSQL("CREATE INDEX " + indexName + "_" + this.userLogin.UserId + " ON " + icdtempTable + "(CLAIMANT_ROW_ID)"));
+            }
+        }
+
+        private StringBuilder MMSEAPArtiesToCLaimICDCodesQuery(bool commaSeparatedListRequired, string tempTable, string icdTableName, Field searchFieldIcd)
+        {
+            StringBuilder stempsql = new StringBuilder();
+            if (commaSeparatedListRequired)
+            {
+                if (this.DatabaseType == Constants.DB_SQLSRVR)
+                {
+                    stempsql.Append("SELECT * [INTO ");
+                    stempsql.Append(tempTable);
+                    stempsql.Append("]");
+                    stempsql.Append(" FROM (SELECT ( ");
+                    stempsql.Append("STUFF((SELECT ' ,' + CAST(CDC_ICD_DIGNS_CODE AS VARCHAR(25))squarebracketstarttext()squarebracketend ");
+                    stempsql.Append("FROM ");
+                    stempsql.Append(icdTableName);
+                    stempsql.Append(" WHERE CLAIMANT_MMSEA.CLAIMANT_ROW_ID = ");
+                    stempsql.Append(icdTableName);
+                    stempsql.Append(".CLAIMANT_ROW_ID ");
+                    if (searchFieldIcd != null)
+                    {
+                        stempsql.Append(" AND " + icdTableName + ".CDC_ICD_DIGNS_CODE IN (" + searchFieldIcd.CodeList + ")");
+                    }
+
+                    stempsql.Append("FOR XML PATH(''), TYPE) ");
+                    stempsql.Append(".value('.', 'NVARCHAR(MAX)'), 1, 2, ' ') ");
+                    stempsql.Append(")CDC_ICD_DIGNS_CODE, CLAIMANT_MMSEA.CLAIMANT_ROW_ID ");
+                    stempsql.Append(" FROM ");
+                    stempsql.Append(" CLAIMANT INNER JOIN CLAIMANT_MMSEA ON CLAIMANT.CLAIMANT_ROW_ID = CLAIMANT_MMSEA.CLAIMANT_ROW_ID ");
+                    stempsql.Append(" )A2 ");
+                }
+                else if (this.DatabaseType == Constants.DB_ORACLE)
+                {
+                    stempsql.Append("SELECT [INTO ");
+                    stempsql.Append(tempTable);
+                    stempsql.Append("]");
+                    stempsql.Append(" CLAIMANT_MMSEA.CLAIMANT_ROW_ID,(SELECT LISTAGG(CDC_ICD_DIGNS_CODE, ',')");
+                    stempsql.Append(" FROM " + icdTableName + " WHERE " + icdTableName + " .CLAIMANT_ROW_ID = CLAIMANT_MMSEA.CLAIMANT_ROW_ID");
+                    stempsql.Append(")CDC_ICD_DIGNS_CODE");
+                    stempsql.Append(" FROM CLAIMANT INNER JOIN CLAIMANT_MMSEA ON CLAIMANT.CLAIMANT_ROW_ID = CLAIMANT_MMSEA.CLAIMANT_ROW_ID ");
+                }
+            }
+            else
+            {
+                stempsql.Append("SELECT * [INTO ");
+                stempsql.Append(tempTable);
+                stempsql.Append("]");
+                stempsql.Append(" FROM (SELECT ");
+                stempsql.Append(icdTableName + ".CLAIMANT_ROW_ID,CDC_ICD_DIGNS_CODE ");
+                stempsql.Append("FROM ");
+                stempsql.Append(" CLAIMANT INNER JOIN CLAIMANT_MMSEA ON CLAIMANT.CLAIMANT_ROW_ID = CLAIMANT_MMSEA.CLAIMANT_ROW_ID");
+                stempsql.Append(" INNER JOIN " + icdTableName + " ON " + icdTableName + ".CLAIMANT_ROW_ID = CLAIMANT_MMSEA.CLAIMANT_ROW_ID");
+                if (searchFieldIcd != null)
+                {
+                    stempsql.Append(" WHERE CT_MMS_X_DIAGNOSIS_ICD10.CDC_ICD_DIGNS_CODE IN (");
+                    stempsql.Append(searchFieldIcd.CodeList);
+                    stempsql.Append(") ");
+                }
+
+                stempsql.Append(" )A3 ");
+            }
+
+            return stempsql;
         }
 
         private void AddClaimSuppinSearch(List<string> arrLstDisplayTables, List<string> arrLstQueryTables, SearchResults objSearchResults)
@@ -204,8 +316,19 @@ namespace Search.Infrastructure.Helpers
             }
         }
 
-        private void AddClaimantinClaimSearch(List<string> arrLstDisplayTables, List<string> arrLstQueryTables, SearchResults objSearchResults)
+        private void AddMMSEAICDTablesToTableList(SearchResults objSearchResults, SearchResultsHelper objSearchResultsHelper)
         {
+            string icd9TempTable = ConstGlobals.MMSEAICD9TEMPTABLE;
+            string icd10TempTable = ConstGlobals.MMSEAICD10TEMPTABLE;
+            objSearchResultsHelper.GetTempUserData(ref icd9TempTable);
+            objSearchResultsHelper.GetTempUserData(ref icd10TempTable);
+            objSearchResults.Tablelist.Add(icd9TempTable);
+            objSearchResults.Tablelist.Add(icd10TempTable);
+        }
+
+        private void AddClaimantinClaimSearch(List<string> arrLstDisplayTables, List<string> arrLstQueryTables, SearchResults objSearchResults, SearchRun objSearchRun)
+        {
+            SearchResultsHelper objSearchResultsHelper = new SearchResultsHelper(this.configuration, this.connectionStrings, this.userLogin, this.DbConnection);
             objSearchResults.Tablelist.Add("CLAIMANT");
             objSearchResults.Tablelist.Add("CLAIMANT_ENTITY");
             objSearchResults.Tablelist.Add("CLAIMANT_ATTORNEY");
@@ -213,6 +336,13 @@ namespace Search.Infrastructure.Helpers
             objSearchResults.Tablelist.Add("CLAIMANT_EMPLOYEE");
             objSearchResults.Tablelist.Add("CLAIMANT_SUPP");
             objSearchResults.Tablelist.Add("CLAIMANT_MMSEA");
+            this.AddMMSEAICDTablesToTableList(objSearchResults, objSearchResultsHelper);
+            objSearchResults.Tablelist.Add("CLMT_MMSEA_TPOC");
+            objSearchResults.Tablelist.Add("MMSEA_CLAIMANT_REP_ENTITY");
+            objSearchResults.Tablelist.Add("CLAIMANT_X_MMS_CLT");
+            objSearchResults.Tablelist.Add("CLAIMANT_X_MMS_CLT_BEN_ENTITY");
+            objSearchResults.Tablelist.Add("CLAIMANT_X_MMS_CLT_REP_ENTITY");
+            objSearchResults.Tablelist.Add("CLAIMANT_X_MMS_CLT_REP_FIRM_ENTITY");
             objSearchResults.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "CLAIM.CLAIM_ID", "CLAIMANT.CLAIM_ID", "CLAIMANT");
             objSearchResults.Tablelist.Add("CLAIMANT_ENTITY");
             objSearchResults.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "CLAIMANT.CLAIMANT_EID", "CLAIMANT_ENTITY.ENTITY_ID", "ENTITY CLAIMANT_ENTITY");
@@ -222,7 +352,7 @@ namespace Search.Infrastructure.Helpers
             objSearchResults.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "CLAIMANT_ATTORNEY.PARENT_EID", "CLAIMANT_ATTORNEY_FIRM_ENTITY.ENTITY_ID", "ENTITY CLAIMANT_ATTORNEY_FIRM_ENTITY");
             objSearchResults.Tablelist.Add("CLAIMANT_SUPP");
             objSearchResults.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "CLAIMANT.CLAIMANT_ROW_ID", "CLAIMANT_SUPP.CLAIMANT_ROW_ID", "CLAIMANT_SUPP");
-            AddClaimantMMSEAinClaimSearch(arrLstDisplayTables, arrLstQueryTables, objSearchResults);
+            this.AddClaimantMMSEAinClaimSearch(arrLstDisplayTables, arrLstQueryTables, objSearchResults, objSearchRun);
         }
 
         private void AddAdjusterinClaimSearch(List<string> arrLstDisplayTables, List<string> arrLstQueryTables, SearchResults objSearchResults)
@@ -1050,6 +1180,21 @@ namespace Search.Infrastructure.Helpers
                 criteriaQuery = criteriaQuery.Replace("ADJUSTER_ENTITY.CURRENT_ADJ_FLAG", "CLAIM_ADJUSTER.CURRENT_ADJ_FLAG");
 
                 objSearchResults.AppendWhereClause(criteriaQuery);
+            }
+        }
+
+        private void SetDatabasetype(DbConnection dbConnection)
+        {
+            if (dbConnection.State == ConnectionState.Open)
+            {
+                this.DatabaseType = dbConnection.DatabaseType.ToString();
+            }
+            else
+            {
+                using (dbConnection = DbFactory.GetDbConnection(this.userLogin.objRiskmasterDatabase.ConnectionString))
+                {
+                    this.DatabaseType = dbConnection.DatabaseType.ToString();
+                }
             }
         }
     }

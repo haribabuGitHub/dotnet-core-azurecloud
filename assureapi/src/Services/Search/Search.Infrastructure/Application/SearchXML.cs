@@ -246,6 +246,55 @@ namespace Search.Infrastructure.Helpers
             }
         }
 
+        /// <summary>
+        /// Set Code Values.
+        /// </summary>
+        /// <param name="objField">objField.</param>
+        internal void SetCodeValues(Field objField)
+        {
+            string codelist = string.Empty;
+            if (objField.CodeValues != null)
+            {
+                objField.CodeValues.ForEach(code =>
+                {
+                    string codes = this.GetCodeIdfromCodeValues(code, objField.CodeTable, objField.Text);
+                    codelist = string.IsNullOrEmpty(codelist) ? codes : codelist + "," + codes;
+                });
+                objField.CodeList = codelist;
+                if (objField.CodeValues.Count == 1)
+                {
+                    objField.CodeId = this.GetCodeIdfromCodeValues(objField.CodeValues[0], objField.CodeTable, objField.Text);
+                }
+            }
+            else if (objField.CodeIDValues != null)
+            {
+                objField.CodeList = this.GetCodeIdValues(objField);
+                if (objField.CodeIDValues.Count == 1)
+                {
+                    objField.CodeId = objField.CodeIDValues[0].CodeId;
+                }
+            }
+        }
+
+        /// <summary>
+        /// Get CodeId from CodeValues.
+        /// </summary>
+        /// <param name="code">code.</param>
+        /// <param name="codeTable">codeTable.</param>
+        /// <param name="fieldText">fieldText.</param>
+        /// <returns>CodeId.</returns>
+        internal string GetCodeIdfromCodeValues(CodeValue code, string codeTable, string fieldText)
+        {
+            if (code.ShortCode.ToLower() == "null")
+            {
+                return "null";
+            }
+            else
+            {
+                return string.IsNullOrEmpty(code.CodeId) ? this.GetCodeIdFromShortCode(code.ShortCode, codeTable, fieldText) : code.CodeId;
+            }
+        }
+
         private static void SetCodes(string[] systemCodes, Field objEField, string shortCode)
         {
             CodeValue objCode;
@@ -1119,32 +1168,6 @@ namespace Search.Infrastructure.Helpers
             objField.FirstName = inputField.FirstName;
         }
 
-        private void SetCodeValues(Field objField)
-        {
-            string codelist = string.Empty;
-            if (objField.CodeValues != null)
-            {
-                objField.CodeValues.ForEach(code =>
-                {
-                    string codes = this.GetCodeIdfromCodeValues(code, objField.CodeTable, objField.Text);
-                    codelist = string.IsNullOrEmpty(codelist) ? codes : codelist + "," + codes;
-                });
-                objField.CodeList = codelist;
-                if (objField.CodeValues.Count == 1)
-                {
-                    objField.CodeId = this.GetCodeIdfromCodeValues(objField.CodeValues[0], objField.CodeTable, objField.Text);
-                }
-            }
-            else if (objField.CodeIDValues != null)
-            {
-                objField.CodeList = this.GetCodeIdValues(objField);
-                if (objField.CodeIDValues.Count == 1)
-                {
-                    objField.CodeId = objField.CodeIDValues[0].CodeId;
-                }
-            }
-        }
-
         private string GetCodeIdValues(Field objField)
         {
             if (objField.CodeIDValues != null && objField.CodeIDValues.Count > 0)
@@ -1153,18 +1176,6 @@ namespace Search.Infrastructure.Helpers
             }
 
             return string.Empty;
-        }
-
-        private string GetCodeIdfromCodeValues(CodeValue code, string codeTable, string fieldText)
-        {
-            if (code.ShortCode.ToLower() == "null")
-            {
-                return "null";
-            }
-            else
-            {
-                return string.IsNullOrEmpty(code.CodeId) ? this.GetCodeIdFromShortCode(code.ShortCode, codeTable, fieldText) : code.CodeId;
-            }
         }
 
         private void BindDynamicSearchDisplayFields(SearchRun objSearchRun, List<Field> lstSearchDisplayFields, dynamic objExp, int caseSen)

@@ -5392,16 +5392,18 @@
               "profile": "FixedLength7ICD"
             },
             {
-              "fieldLink": "390511f7339392ee527ee484995ace384034794237186597866a54a5a2fd5d733dcf3a22f0430dcb55e4340a42855b03",
-              "fieldDescription": "Claim Search->Claimant MMSEA Diagnosis->Event Info->CDC ICD-9 Diagnosis Codes",
-              "Text": "CDCICD9DiagnosisCodes",
-              "profile": "IgnoreFieldInExtract"
+                  "fieldLink": "390511f7339392ee527ee484995ace384034794237186597866a54a5a2fd5d733dcf3a22f0430dcb55e4340a42855b03",
+                  "fieldDescription": "Claim Search->Claimant MMSEA Diagnosis->Event Info->CDC ICD-9 Diagnosis Codes",
+                  "Text": "CDCICD9DiagnosisCodes",
+                  "profile": "IgnoreFieldInExtract",
+                  "IsCommaListRequired": true
             },
             {
-              "fieldLink": "390511f7339392ee527ee484995ace384034794237186597e017af356150db843d9ab593b18f8b1dd49c5cfe2a4fcb78d4a1404908bb5a35",
-              "fieldDescription": "Claim Search->Event Info->CDC ICD-10 Diagnosis Codes",
-              "Text": "CDCIC10DDiagnosisCodes",
-              "profile": "IgnoreFieldInExtract"
+                  "fieldLink": "390511f7339392ee527ee484995ace384034794237186597e017af356150db843d9ab593b18f8b1dd49c5cfe2a4fcb78d4a1404908bb5a35",
+                  "fieldDescription": "Claim Search->Event Info->CDC ICD-10 Diagnosis Codes",
+                  "Text": "CDCIC10DDiagnosisCodes",
+                  "profile": "IgnoreFieldInExtract",
+                  "IsCommaListRequired": true
             },
             {
               "fieldLink": "",

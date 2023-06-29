@@ -159,6 +159,16 @@ namespace Search.API.Helpers
         public const string POLICYTEMPTABLE = "[CLAIM_POL_TEMP]";
 
         /// <summary>
+        /// The temp tabl ename for MMSEA ICD 10 Codes.
+        /// </summary>
+        public const string MMSEAICD10TEMPTABLE = "[MMSEA_ICD10_TEMP]";
+
+        /// <summary>
+        /// The temp tabl ename for MMSEA ICD 9 Codes.
+        /// </summary>
+        public const string MMSEAICD9TEMPTABLE = "[MMSEA_ICD9_TEMP]";
+
+        /// <summary>
         /// Replaces the special character to words.
         /// </summary>
         /// <param name="strReplace">The string replace.</param>

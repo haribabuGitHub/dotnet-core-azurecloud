@@ -210,7 +210,7 @@ namespace Search.Infrastructure.Helpers
             lstColDef = new List<ClaimsGridColumns>();
             gridID = "search_" + searchViewId.ToString();
             constWidth = "*";
-
+            List<DisplayField> lstFieldsForCommaSepaartedList = objSearchRun.DisplayFields.Where(x => x.IsCommaListRequired).ToList();
             for (claimCount = 0; claimCount < maxLoop; claimCount++)
             {
                 var objResponseJson = new Dictionary<string, object>(StringComparer.CurrentCultureIgnoreCase);
@@ -231,6 +231,7 @@ namespace Search.Infrastructure.Helpers
                 objParm.viewId = objSearchRun.ViewId;
                 objParm.DoNotFormatCurrencyAmount = objSearchRun.DoNotFormatCurrencyAmount;
                 objParm.UserDateFormat = objSearchRun.UserDateFormat;
+                objParm.fieldsForCommaSepaartedList = lstFieldsForCommaSepaartedList;
                 this.BindResponseJsonColumnHeader(objParm, arrlstFieldTypes, ref arrClaimSpecificData, ref fieldCount, objResponseJson);
                 Tuple<int, bool, string, string> paramTuple = new Tuple<int, bool, string, string>(fieldCount, first, state, constWidth);
                 this.GetJsonResultSubMethod3(arrlstFieldTypes, lstColDef, arrlstColumnHeaders, paramTuple);
@@ -709,6 +710,7 @@ namespace Search.Infrastructure.Helpers
                     break;
                 }
 
+                objParm.columnHeader = arrlstColumnHeaders[currField - 1].ToString();
                 tmp = objSearchResultsHelper.FormatDisplayField(objParm, arrClaimSpecificData[currField], currField, arrlstFieldTypes, objCache, out codeId, this.userLogin.objUser.NlsCode.ToString());
 
                 ////Save data

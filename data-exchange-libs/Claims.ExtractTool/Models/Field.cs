@@ -173,6 +173,14 @@
         /// </value>
         public List<SearchInputValues> SearchInputArray { get; set; }
 
+        /// <summary>
+        /// Gets or sets the IsCommaListRequired.
+        /// </summary>
+        /// <value>
+        /// The  IsCommaListRequired.
+        /// </value>
+        public bool IsCommaListRequired { get; set; }
+
     }
 
 }
