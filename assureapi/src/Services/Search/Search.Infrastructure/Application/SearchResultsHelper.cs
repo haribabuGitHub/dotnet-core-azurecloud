@@ -1019,20 +1019,14 @@ namespace Search.Infrastructure.Helpers
                     filler = " - ";
                 }
 
-                if (result.Length == 0)
+                if (result.Length > 0)
                 {
-                    result.Append(tmp);
-                    result.Append(filler);
-                    result.Append(tmpResult);
-                }
-                else
-                {
-                    result.Append(result);
                     result.Append(",");
-                    result.Append(tmp);
-                    result.Append(filler);
-                    result.Append(tmpResult);
                 }
+
+                result.Append(tmp);
+                result.Append(filler);
+                result.Append(tmpResult);
             }
 
             return Convert.ToString(result);
