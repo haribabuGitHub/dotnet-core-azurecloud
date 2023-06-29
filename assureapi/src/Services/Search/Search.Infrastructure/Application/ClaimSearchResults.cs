@@ -5,6 +5,7 @@ namespace Search.Infrastructure.Helpers
 {
     using System;
     using System.Collections.Generic;
+    using System.Data;
     using System.Linq;
     using System.Text;
     using Claims.Cache;
@@ -38,6 +39,21 @@ namespace Search.Infrastructure.Helpers
             this.connectionStrings = connectionStrings;
             this.userLogin = userLogin;
             this.DbConnection = objConnection;
+            this.SetDatabasetype(this.DbConnection);
+        }
+        private void SetDatabasetype(DbConnection dbConnection)
+        {
+            if (dbConnection.State == ConnectionState.Open)
+            {
+                this.DatabaseType = dbConnection.DatabaseType.ToString();
+            }
+            else
+            {
+                using (dbConnection = DbFactory.GetDbConnection(this.userLogin.objRiskmasterDatabase.ConnectionString))
+                {
+                    this.DatabaseType = dbConnection.DatabaseType.ToString();
+                }
+            }
         }
 
         /// <summary>
@@ -201,27 +217,40 @@ namespace Search.Infrastructure.Helpers
             StringBuilder stempsql = new StringBuilder();
             if (commaSeparatedListRequired)
             {
-                stempsql.Append("SELECT * [INTO ");
-                stempsql.Append(tempTable);
-                stempsql.Append("]");
-                stempsql.Append(" FROM (SELECT ( ");
-                stempsql.Append("STUFF((SELECT ' ,' + CAST(CDC_ICD_DIGNS_CODE AS VARCHAR(25))squarebracketstarttext()squarebracketend ");
-                stempsql.Append("FROM ");
-                stempsql.Append(icdTableName);
-                stempsql.Append(" WHERE CLAIMANT_MMSEA.CLAIMANT_ROW_ID = ");
-                stempsql.Append(icdTableName);
-                stempsql.Append(".CLAIMANT_ROW_ID ");
-                if (searchFieldIcd != null)
+                if (this.DatabaseType == Constants.DB_SQLSRVR)
                 {
-                    stempsql.Append(" AND " + icdTableName + ".CDC_ICD_DIGNS_CODE IN (" + searchFieldIcd.CodeList + ")");
-                }
+                    stempsql.Append("SELECT * [INTO ");
+                    stempsql.Append(tempTable);
+                    stempsql.Append("]");
+                    stempsql.Append(" FROM (SELECT ( ");
+                    stempsql.Append("STUFF((SELECT ' ,' + CAST(CDC_ICD_DIGNS_CODE AS VARCHAR(25))squarebracketstarttext()squarebracketend ");
+                    stempsql.Append("FROM ");
+                    stempsql.Append(icdTableName);
+                    stempsql.Append(" WHERE CLAIMANT_MMSEA.CLAIMANT_ROW_ID = ");
+                    stempsql.Append(icdTableName);
+                    stempsql.Append(".CLAIMANT_ROW_ID ");
+                    if (searchFieldIcd != null)
+                    {
+                        stempsql.Append(" AND " + icdTableName + ".CDC_ICD_DIGNS_CODE IN (" + searchFieldIcd.CodeList + ")");
+                    }
 
-                stempsql.Append("FOR XML PATH(''), TYPE) ");
-                stempsql.Append(".value('.', 'NVARCHAR(MAX)'), 1, 2, ' ') ");
-                stempsql.Append(")CDC_ICD_DIGNS_CODE, CLAIMANT_MMSEA.CLAIMANT_ROW_ID ");
-                stempsql.Append(" FROM ");
-                stempsql.Append(" CLAIMANT INNER JOIN CLAIMANT_MMSEA ON CLAIMANT.CLAIMANT_ROW_ID = CLAIMANT_MMSEA.CLAIMANT_ROW_ID ");
-                stempsql.Append(" )A2 ");
+                    stempsql.Append("FOR XML PATH(''), TYPE) ");
+                    stempsql.Append(".value('.', 'NVARCHAR(MAX)'), 1, 2, ' ') ");
+                    stempsql.Append(")CDC_ICD_DIGNS_CODE, CLAIMANT_MMSEA.CLAIMANT_ROW_ID ");
+                    stempsql.Append(" FROM ");
+                    stempsql.Append(" CLAIMANT INNER JOIN CLAIMANT_MMSEA ON CLAIMANT.CLAIMANT_ROW_ID = CLAIMANT_MMSEA.CLAIMANT_ROW_ID ");
+                    stempsql.Append(" )A2 ");
+                }
+                else if (this.DatabaseType == Constants.DB_ORACLE)
+                {
+                    stempsql.Append("SELECT [INTO ");
+                    stempsql.Append(tempTable);
+                    stempsql.Append("]");
+                    stempsql.Append(" CLAIMANT_MMSEA.CLAIMANT_ROW_ID,(SELECT LISTAGG(CDC_ICD_DIGNS_CODE, ',')");
+                    stempsql.Append(" FROM " + icdTableName + " WHERE " + icdTableName + " .CLAIMANT_ROW_ID = CLAIMANT_MMSEA.CLAIMANT_ROW_ID");
+                    stempsql.Append(")CDC_ICD_DIGNS_CODE");
+                    stempsql.Append(" FROM CLAIMANT INNER JOIN CLAIMANT_MMSEA ON CLAIMANT.CLAIMANT_ROW_ID = CLAIMANT_MMSEA.CLAIMANT_ROW_ID ");
+                }
             }
             else
             {
