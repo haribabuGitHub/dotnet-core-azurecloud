@@ -161,7 +161,7 @@ namespace Search.Infrastructure.Helpers
                 }
             }
 
-            temp = this.UpdateSquareBrackets(temp);
+            temp = UpdateSquareBrackets(temp);
             return temp;
         }
 
@@ -499,7 +499,7 @@ namespace Search.Infrastructure.Helpers
             p_iTableId = objCache.GetOrgTableId(entityId);
             if (this.SysSettingsGlobal.UseEntityRole)
             {
-               return this.GetFormNameEntiyRoleOn(p_iTableId);
+                return this.GetFormNameEntiyRoleOn(p_iTableId);
             }
 
             if (p_iTableId == objCache.GetTableId("EMPLOYEES"))
@@ -868,7 +868,7 @@ namespace Search.Infrastructure.Helpers
             {
                 if (lstFieldsForCommaSeparatedList != null && lstFieldsForCommaSeparatedList.Any(x => x.Text.ToLower() == columnheader.ToLower()))
                 {
-                    result = this.FieldsForCommaSeparated(tmpResult, ref moduleSpecificData, objCache, ref tmp);
+                    result = FieldsForCommaSeparated(tmpResult, ref moduleSpecificData, objCache, ref tmp);
                 }
                 else
                 {
@@ -952,6 +952,42 @@ namespace Search.Infrastructure.Helpers
             }
         }
 
+        private static string UpdateSquareBrackets(string query)
+        {
+            query = query.Replace("squarebracketstart", "[");
+            query = query.Replace("squarebracketend", "]");
+            return query;
+        }
+
+        private static string FieldsForCommaSeparated(string tmpResult, ref string moduleSpecificData, LocalCache objCache, ref string tmp)
+        {
+            string seperator = "replaceComma";
+            StringBuilder result = new StringBuilder();
+            string filler = string.Empty;
+            moduleSpecificData = moduleSpecificData.Replace(",", seperator);
+            string[] codes = moduleSpecificData.Split(seperator);
+
+            foreach (string code in codes)
+            {
+                objCache.GetCodeInfo(Conversion.ConvertStrToInteger(code.Trim()), ref tmp, ref tmpResult);
+                if (tmp != string.Empty && tmpResult != string.Empty)
+                {
+                    filler = " - ";
+                }
+
+                if (result.Length > 0)
+                {
+                    result.Append(seperator);
+                }
+
+                result.Append(tmp);
+                result.Append(filler);
+                result.Append(tmpResult);
+            }
+
+            return Convert.ToString(result);
+        }
+
         private void SetDatabasetype(DbConnection dbConnection)
         {
             if (dbConnection.State == ConnectionState.Open)
@@ -996,42 +1032,6 @@ namespace Search.Infrastructure.Helpers
             }
 
             return result;
-       }
-
-        private string UpdateSquareBrackets(string query)
-        {
-            query = query.Replace("squarebracketstart", "[");
-            query = query.Replace("squarebracketend", "]");
-            return query;
-        }
-
-        private string FieldsForCommaSeparated(string tmpResult, ref string moduleSpecificData, LocalCache objCache, ref string tmp)
-        {
-            string seperator = "replaceComma";
-            StringBuilder result = new StringBuilder();
-            string filler = string.Empty;
-            moduleSpecificData = moduleSpecificData.Replace(",", seperator);
-            string[] codes = moduleSpecificData.Split(seperator);
-
-            foreach (string code in codes)
-            {
-                objCache.GetCodeInfo(Conversion.ConvertStrToInteger(code.Trim()), ref tmp, ref tmpResult);
-                if (tmp != string.Empty && tmpResult != string.Empty)
-                {
-                    filler = " - ";
-                }
-
-                if (result.Length > 0)
-                {
-                    result.Append(seperator);
-                }
-
-                result.Append(tmp);
-                result.Append(filler);
-                result.Append(tmpResult);
-            }
-
-            return Convert.ToString(result);
         }
     }
 }
