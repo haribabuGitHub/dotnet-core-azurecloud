@@ -105,6 +105,16 @@ namespace Search.Infrastructure.Helpers
             claimData = objSearchResults.GetResultString(objSearchRun, justFieldNames, orderBy, "CLAIM.CLAIM_ID", dictParams);
         }
 
+        private static void AddMMSEAICDTablesToTableList(SearchResults objSearchResults, SearchResultsHelper objSearchResultsHelper)
+        {
+            string icd9TempTable = ConstGlobals.MMSEAICD9TEMPTABLE;
+            string icd10TempTable = ConstGlobals.MMSEAICD10TEMPTABLE;
+            objSearchResultsHelper.GetTempUserData(ref icd9TempTable);
+            objSearchResultsHelper.GetTempUserData(ref icd10TempTable);
+            objSearchResults.Tablelist.Add(icd9TempTable);
+            objSearchResults.Tablelist.Add(icd10TempTable);
+        }
+
         private static void AddCurrentAdjusetrInClaimSearch(List<string> arrLstDisplayTables, List<string> arrLstQueryTables, SearchResults objSearchResults)
         {
             objSearchResults.Tablelist.Add("CURRENT_ADJUSTER");
@@ -119,7 +129,7 @@ namespace Search.Infrastructure.Helpers
             SearchResultsHelper objSearchResultsHelper = new SearchResultsHelper(this.configuration, this.connectionStrings, this.userLogin, this.DbConnection);
             objSearchResults.Tablelist.Add("CLAIMANT_MMSEA");
             objSearchResults.Tablelist.Add("CLMT_MMSEA_TPOC");
-            this.AddMMSEAICDTablesToTableList(objSearchResults, objSearchResultsHelper);
+            AddMMSEAICDTablesToTableList(objSearchResults, objSearchResultsHelper);
             objSearchResults.Tablelist.Add("MMSEA_CLAIMANT_REP_ENTITY");
             objSearchResults.Tablelist.Add("CLAIMANT_X_MMS_CLT");
             objSearchResults.Tablelist.Add("CLAIMANT_X_MMS_CLT_BEN_ENTITY");
@@ -207,7 +217,7 @@ namespace Search.Infrastructure.Helpers
                 {
                     stempsql.Append("SELECT * [INTO ");
                     stempsql.Append(tempTable);
-                    stempsql.Append("]");
+                    stempsql.Append(']');
                     stempsql.Append(" FROM (SELECT ( ");
                     stempsql.Append("STUFF((SELECT ' ,' + CAST(CDC_ICD_DIGNS_CODE AS VARCHAR(25))squarebracketstarttext()squarebracketend ");
                     stempsql.Append("FROM ");
@@ -231,7 +241,7 @@ namespace Search.Infrastructure.Helpers
                 {
                     stempsql.Append("SELECT [INTO ");
                     stempsql.Append(tempTable);
-                    stempsql.Append("]");
+                    stempsql.Append(']');
                     stempsql.Append(" CLAIMANT_MMSEA.CLAIMANT_ROW_ID,(SELECT LISTAGG(CDC_ICD_DIGNS_CODE, ',')");
                     stempsql.Append(" FROM " + icdTableName + " WHERE " + icdTableName + " .CLAIMANT_ROW_ID = CLAIMANT_MMSEA.CLAIMANT_ROW_ID");
                     stempsql.Append(")CDC_ICD_DIGNS_CODE");
@@ -242,7 +252,7 @@ namespace Search.Infrastructure.Helpers
             {
                 stempsql.Append("SELECT * [INTO ");
                 stempsql.Append(tempTable);
-                stempsql.Append("]");
+                stempsql.Append(']');
                 stempsql.Append(" FROM (SELECT ");
                 stempsql.Append(icdTableName + ".CLAIMANT_ROW_ID,CDC_ICD_DIGNS_CODE ");
                 stempsql.Append("FROM ");
@@ -316,16 +326,6 @@ namespace Search.Infrastructure.Helpers
             }
         }
 
-        private void AddMMSEAICDTablesToTableList(SearchResults objSearchResults, SearchResultsHelper objSearchResultsHelper)
-        {
-            string icd9TempTable = ConstGlobals.MMSEAICD9TEMPTABLE;
-            string icd10TempTable = ConstGlobals.MMSEAICD10TEMPTABLE;
-            objSearchResultsHelper.GetTempUserData(ref icd9TempTable);
-            objSearchResultsHelper.GetTempUserData(ref icd10TempTable);
-            objSearchResults.Tablelist.Add(icd9TempTable);
-            objSearchResults.Tablelist.Add(icd10TempTable);
-        }
-
         private void AddClaimantinClaimSearch(List<string> arrLstDisplayTables, List<string> arrLstQueryTables, SearchResults objSearchResults, SearchRun objSearchRun)
         {
             SearchResultsHelper objSearchResultsHelper = new SearchResultsHelper(this.configuration, this.connectionStrings, this.userLogin, this.DbConnection);
@@ -336,7 +336,7 @@ namespace Search.Infrastructure.Helpers
             objSearchResults.Tablelist.Add("CLAIMANT_EMPLOYEE");
             objSearchResults.Tablelist.Add("CLAIMANT_SUPP");
             objSearchResults.Tablelist.Add("CLAIMANT_MMSEA");
-            this.AddMMSEAICDTablesToTableList(objSearchResults, objSearchResultsHelper);
+            AddMMSEAICDTablesToTableList(objSearchResults, objSearchResultsHelper);
             objSearchResults.Tablelist.Add("CLMT_MMSEA_TPOC");
             objSearchResults.Tablelist.Add("MMSEA_CLAIMANT_REP_ENTITY");
             objSearchResults.Tablelist.Add("CLAIMANT_X_MMS_CLT");
