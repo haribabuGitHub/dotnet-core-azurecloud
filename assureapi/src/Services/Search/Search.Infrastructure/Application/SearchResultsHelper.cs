@@ -80,6 +80,46 @@ namespace Search.Infrastructure.Helpers
         internal string DatabaseType { get; set; }
 
         /// <summary>
+        /// CaseCODE_MULTILOOKUP.
+        /// </summary>
+        /// <param name="moduleSpecificData">moduleSpecificData.</param>
+        /// <param name="objCache">objCache.</param>
+        /// <param name="objParm">objParm.</param>
+        /// <returns>string.</returns>
+        internal static string CaseCODE_MULTILOOKUP(string moduleSpecificData, LocalCache objCache, dynamic objParm)
+        {
+            string result = string.Empty;
+            string tmp = string.Empty;
+            string tmpResult = string.Empty;
+            string filler = string.Empty;
+            List<DisplayField> lstFieldsForCommaSeparatedList = objParm.fieldsForCommaSepaartedList;
+            string columnheader = string.IsNullOrEmpty(objParm.columnHeader) ? string.Empty : objParm.columnHeader;
+            if (moduleSpecificData != "Yes" && moduleSpecificData != "No")
+            {
+                if (lstFieldsForCommaSeparatedList != null && lstFieldsForCommaSeparatedList.Any(x => x.Text.ToLower() == columnheader.ToLower()))
+                {
+                    result = FieldsForCommaSeparated(tmpResult, ref moduleSpecificData, objCache, ref tmp);
+                }
+                else
+                {
+                    objCache.GetCodeInfo(Conversion.ConvertStrToInteger(moduleSpecificData), ref tmp, ref tmpResult);
+                    if (tmp != string.Empty && tmpResult != string.Empty)
+                    {
+                        filler = " - ";
+                    }
+
+                    result = tmp + filler + tmpResult;
+                }
+            }
+            else
+            {
+                result = moduleSpecificData;
+            }
+
+            return result;
+        }
+
+        /// <summary>
         /// Replaces the special character to words.
         /// </summary>
         /// <param name="strReplace">The string replace.</param>
@@ -692,7 +732,7 @@ namespace Search.Infrastructure.Helpers
                     case GlobalConstants.CODE_LOOKUP:
                     case GlobalConstants.CODE:
                     case GlobalConstants.CODE_MULTILOOKUP:
-                        result = this.CaseCODE_MULTILOOKUP(moduleSpecificData, objCache, objParm);
+                        result = CaseCODE_MULTILOOKUP(moduleSpecificData, objCache, objParm);
                         codeId = moduleSpecificData;
                         break;
                     case GlobalConstants.ORGH_LOOKUP:
@@ -844,46 +884,6 @@ namespace Search.Infrastructure.Helpers
             else if (!string.IsNullOrEmpty(moduleSpecificData))
             {
                 result = moduleSpecificData.Replace("'", string.Empty);
-            }
-
-            return result;
-        }
-
-        /// <summary>
-        /// CaseCODE_MULTILOOKUP.
-        /// </summary>
-        /// <param name="moduleSpecificData">moduleSpecificData.</param>
-        /// <param name="objCache">objCache.</param>
-        /// <param name="objParm">objParm.</param>
-        /// <returns>string.</returns>
-        internal string CaseCODE_MULTILOOKUP(string moduleSpecificData, LocalCache objCache, dynamic objParm)
-        {
-            string result = string.Empty;
-            string tmp = string.Empty;
-            string tmpResult = string.Empty;
-            string filler = string.Empty;
-            List<DisplayField> lstFieldsForCommaSeparatedList = objParm.fieldsForCommaSepaartedList;
-            string columnheader = string.IsNullOrEmpty(objParm.columnHeader) ? string.Empty : objParm.columnHeader;
-            if (moduleSpecificData != "Yes" && moduleSpecificData != "No")
-            {
-                if (lstFieldsForCommaSeparatedList != null && lstFieldsForCommaSeparatedList.Any(x => x.Text.ToLower() == columnheader.ToLower()))
-                {
-                    result = FieldsForCommaSeparated(tmpResult, ref moduleSpecificData, objCache, ref tmp);
-                }
-                else
-                {
-                    objCache.GetCodeInfo(Conversion.ConvertStrToInteger(moduleSpecificData), ref tmp, ref tmpResult);
-                    if (tmp != string.Empty && tmpResult != string.Empty)
-                    {
-                        filler = " - ";
-                    }
-
-                    result = tmp + filler + tmpResult;
-                }
-            }
-            else
-            {
-                result = moduleSpecificData;
             }
 
             return result;
