@@ -3,8 +3,6 @@
 // </copyright>
 namespace Claims.ResourceAPI.Models
 {
-    using System.Collections.Generic;
-
     /// <summary>
     /// sort class.
     /// </summary>
