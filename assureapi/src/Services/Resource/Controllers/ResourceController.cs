@@ -410,7 +410,6 @@ namespace Claims.ResourceAPI.Controllers
             string format;
             int sizeOfPage, start;
             this.ProcessQueryData(out format, out sizeOfPage, out start);
-            ResourceHelper helper = new ResourceHelper();
             return new OkObjectResult(this.resource.GetGlobalResources(this.UserLogin.objRiskmasterDatabase.ConnectionString, this.configKeys, format, start, sizeOfPage, this.Request, this.httpContextAccessor, this.UserLogin, this.connectionStringKeys));
         }
 
@@ -458,7 +457,7 @@ namespace Claims.ResourceAPI.Controllers
         {
             Dictionary<string, string> requestParams = CommonFunctions.GetQueryStrings(this.Request);
             format = this.Request.Query.TryGetValue("format", out StringValues sformat) ? Convert.ToString(sformat) : string.Empty;
-            sizeOfPage = requestParams.ContainsKey("_num") ? Convert.ToInt32(requestParams["_num"]) : this.pageSize;
+            sizeOfPage = requestParams.TryGetValue("_num", out string sizeOfPageStr) ? Convert.ToInt32(sizeOfPageStr) : this.pageSize;
             start = 0;
             string startNumber = CommonFunctions.GetQueryString(this.Request, "_start");
             if (startNumber == string.Empty)
