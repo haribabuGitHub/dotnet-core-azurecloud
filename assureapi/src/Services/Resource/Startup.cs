@@ -37,7 +37,7 @@ namespace Claims.ResourceAPI
 
         /// <summary>
         /// This method gets called by the runtime. Use this method to add services to the container.
-        /// For more information on how to configure your application, visit https://go.microsoft.com/fwlink/?LinkID=398940
+        /// For more information on how to configure your application, visit https://go.microsoft.com/fwlink/?LinkID=398940.
         /// </summary>
         /// <param name="services">Service collection interface.</param>
         public void ConfigureServices(IServiceCollection services)
@@ -62,13 +62,13 @@ namespace Claims.ResourceAPI
 
             app.UseHttpsRedirection();
             app.UseSerilogRequestLogging();
-            //New Change for including resource
+
+            // New Change for including resource
             app.UsePathBase(new PathString("/resource"));
             app.UseRouting();
             app.UseAuthentication();
             app.UseAuthorization();
 
-            // .UseMiddleware<DsnHandler>();
             app.UseEndpoints(endpoints =>
             {
                 endpoints.MapControllers();
