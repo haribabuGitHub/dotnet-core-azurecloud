@@ -51,7 +51,7 @@ namespace Claims.ResourceAPI.Helpers
             else
             {
                 halResources.Embedded.PageResources = new Dictionary<string, object>();
-                halResources.Links = this.NoNavigationPage(configuration, httpContextAccessor);
+                halResources.Links = NoNavigationPage(configuration, httpContextAccessor);
             }
 
             return halResources;
@@ -63,7 +63,7 @@ namespace Claims.ResourceAPI.Helpers
         /// <param name="configuration">The configuration.</param>
         /// <param name="httpContextAccessor">The HTTP context accessor.</param>
         /// <returns>object of NavigationLinks model class.</returns>
-        internal NavigationLinks NoNavigationPage(IConfiguration configuration, IHttpContextAccessor httpContextAccessor)
+        internal static NavigationLinks NoNavigationPage(IConfiguration configuration, IHttpContextAccessor httpContextAccessor)
         {
             NavigationLinks navigationLinks = new NavigationLinks();
             var request = httpContextAccessor.HttpContext;
