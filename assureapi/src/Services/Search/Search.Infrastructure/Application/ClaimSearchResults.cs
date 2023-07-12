@@ -716,14 +716,14 @@ namespace Search.Infrastructure.Helpers
         private void AddPropertyQuotationinClaimSearch(List<string> arrLstDisplayTables, List<string> arrLstQueryTables, SearchResults objSearchResults)
         {
             SearchResultsHelper objSearchResultsHelper = new SearchResultsHelper(this.configuration, this.connectionStrings, this.userLogin);
-            if (((objSearchResultsHelper.ExistsInArray(arrLstQueryTables, "CLAIM_X_PROPERTY") && objSearchResultsHelper.ExistsInArray(arrLstDisplayTables, "CLAIM_X_QUOTATION"))
-                    || (objSearchResultsHelper.ExistsInArray(arrLstQueryTables, "CLAIM_X_PROPERTY") && objSearchResultsHelper.ExistsInArray(arrLstDisplayTables, "CLAIM_QUOTATIONS_DETAILS"))
-                    || (objSearchResultsHelper.ExistsInArray(arrLstQueryTables, "CLAIM_X_PROPERTY") && objSearchResultsHelper.ExistsInArray(arrLstDisplayTables, "QUOTATION_SUPP"))
-                    || (objSearchResultsHelper.ExistsInArray(arrLstQueryTables, "CLAIM_X_PROPERTY") && objSearchResultsHelper.ExistsInArray(arrLstQueryTables, "CLAIM_X_QUOTATION"))
-                    || (objSearchResultsHelper.ExistsInArray(arrLstQueryTables, "CLAIM_X_PROPERTY") && objSearchResultsHelper.ExistsInArray(arrLstQueryTables, "CLAIM_QUOTATIONS_DETAILS"))
-                    || (objSearchResultsHelper.ExistsInArray(arrLstQueryTables, "CLAIM_X_PROPERTY") && objSearchResultsHelper.ExistsInArray(arrLstQueryTables, "QUOTATION_SUPP")))
+            if (((SearchResultsHelper.ExistsInArray(arrLstQueryTables, "CLAIM_X_PROPERTY") && SearchResultsHelper.ExistsInArray(arrLstDisplayTables, "CLAIM_X_QUOTATION"))
+                    || (SearchResultsHelper.ExistsInArray(arrLstQueryTables, "CLAIM_X_PROPERTY") && SearchResultsHelper.ExistsInArray(arrLstDisplayTables, "CLAIM_QUOTATIONS_DETAILS"))
+                    || (SearchResultsHelper.ExistsInArray(arrLstQueryTables, "CLAIM_X_PROPERTY") && SearchResultsHelper.ExistsInArray(arrLstDisplayTables, "QUOTATION_SUPP"))
+                    || (SearchResultsHelper.ExistsInArray(arrLstQueryTables, "CLAIM_X_PROPERTY") && SearchResultsHelper.ExistsInArray(arrLstQueryTables, "CLAIM_X_QUOTATION"))
+                    || (SearchResultsHelper.ExistsInArray(arrLstQueryTables, "CLAIM_X_PROPERTY") && SearchResultsHelper.ExistsInArray(arrLstQueryTables, "CLAIM_QUOTATIONS_DETAILS"))
+                    || (SearchResultsHelper.ExistsInArray(arrLstQueryTables, "CLAIM_X_PROPERTY") && SearchResultsHelper.ExistsInArray(arrLstQueryTables, "QUOTATION_SUPP")))
 
-                   && !objSearchResultsHelper.ExistsInArray(arrLstQueryTables, "CLAIM_X_QUOTATION"))
+                   && !SearchResultsHelper.ExistsInArray(arrLstQueryTables, "CLAIM_X_QUOTATION"))
             {
                 objSearchResults.CreateInnerJoin("CLAIM.CLAIM_ID", "CLAIM_X_QUOTATION.CLAIM_ID", "CLAIM_X_QUOTATION");
             }
@@ -811,7 +811,7 @@ namespace Search.Infrastructure.Helpers
         private void AddProgressNotesinClaimSearch(List<string> arrLstDisplayTables, List<string> arrLstQueryTables, ref string queryFields, SearchResults objSearchResults)
         {
             SearchResultsHelper objSearchResultsHelper = new SearchResultsHelper(this.configuration, this.connectionStrings, this.userLogin);
-            if (objSearchResultsHelper.ExistsInArray(arrLstQueryTables, "CLAIM_PRG_NOTE"))
+            if (SearchResultsHelper.ExistsInArray(arrLstQueryTables, "CLAIM_PRG_NOTE"))
             {
                 objSearchResults.CreateInnerJoin("CLAIM.CLAIM_ID", "CLAIM_PRG_NOTE.CLAIM_ID", "CLAIM_PRG_NOTE");
                 if (queryFields.Contains("CLAIM_PRG_NOTE.NOTE_MEMO_CARETECH"))
@@ -819,7 +819,7 @@ namespace Search.Infrastructure.Helpers
                     queryFields = this.DatabaseType == Constants.DB_ORACLE ? queryFields.Replace("CLAIM_PRG_NOTE.NOTE_MEMO_CARETECH", "CAST(SUBSTR(NOTE_MEMO_CARETECH,0,4000) AS VARCHAR2(4000))") : queryFields.Replace("CLAIM_PRG_NOTE.NOTE_MEMO_CARETECH", "CAST(NOTE_MEMO_CARETECH AS VARCHAR(MAX))");
                 }
             }
-            else if (objSearchResultsHelper.ExistsInArray(arrLstDisplayTables, "CLAIM_PRG_NOTE"))
+            else if (SearchResultsHelper.ExistsInArray(arrLstDisplayTables, "CLAIM_PRG_NOTE"))
             {
                 if (queryFields.Contains("CLAIM_PRG_NOTE.NOTE_MEMO_CARETECH"))
                 {
@@ -1089,37 +1089,37 @@ namespace Search.Infrastructure.Helpers
             bool personInvIncluded = false;
             SearchResultsHelper objSearchResultsHelper = new SearchResultsHelper(this.configuration, this.connectionStrings, this.userLogin);
 
-            if ((objSearchResultsHelper.ExistsInArray(arrLstDisplayTables, "PI_SUPP") && !objSearchResultsHelper.ExistsInArray(arrLstQueryTables, "PI_SUPP")) ||
-                     objSearchResultsHelper.ExistsInArray(arrLstDisplayTables, "PI_ENTITY") || objSearchResultsHelper.ExistsInArray(arrLstDisplayTables, "PERSON_INVOLVED"))
+            if ((SearchResultsHelper.ExistsInArray(arrLstDisplayTables, "PI_SUPP") && !SearchResultsHelper.ExistsInArray(arrLstQueryTables, "PI_SUPP")) ||
+                     SearchResultsHelper.ExistsInArray(arrLstDisplayTables, "PI_ENTITY") || SearchResultsHelper.ExistsInArray(arrLstDisplayTables, "PERSON_INVOLVED"))
             {
                 personInvIncluded = true;
             }
 
             if (personInvIncluded ||
-                objSearchResultsHelper.ExistsInArray(arrLstQueryTables, "PI_ENTITY") ||
-                objSearchResultsHelper.ExistsInArray(arrLstQueryTables, "PERSON_INVOLVED") ||
-                objSearchResultsHelper.ExistsInArray(arrLstQueryTables, "PI_X_BODY_PART") ||
-                objSearchResultsHelper.ExistsInArray(arrLstQueryTables, "PI_X_INJURY") ||
-                objSearchResultsHelper.ExistsInArray(arrLstQueryTables, "PATIENT") ||
-                objSearchResultsHelper.ExistsInArray(arrLstQueryTables, "PATIENT_ENTITY") ||
-                objSearchResultsHelper.ExistsInArray(arrLstQueryTables, "PATIENT_DRG_CODES") ||
-                objSearchResultsHelper.ExistsInArray(arrLstQueryTables, "PATIENT_DIAGNOSIS") ||
-                objSearchResultsHelper.ExistsInArray(arrLstQueryTables, "PI_X_DIAGNOSISVCODES") ||
-                objSearchResultsHelper.ExistsInArray(arrLstQueryTables, "PATIENT_ACT_TAKEN") ||
-                objSearchResultsHelper.ExistsInArray(arrLstQueryTables, "PATIENT_PROCEDURE") ||
-                objSearchResultsHelper.ExistsInArray(arrLstQueryTables, "PATIENT_SUPP") ||
-                objSearchResultsHelper.ExistsInArray(arrLstQueryTables, "PHYSICIAN") ||
-                objSearchResultsHelper.ExistsInArray(arrLstQueryTables, "PHYS_ENTITY") ||
-                objSearchResultsHelper.ExistsInArray(arrLstQueryTables, "PHYS_SUPP") ||
-                objSearchResultsHelper.ExistsInArray(arrLstQueryTables, "PHYS_SUB_SPECIALTY") ||
-                objSearchResultsHelper.ExistsInArray(arrLstQueryTables, "PHYS_PRIVS") ||
-                objSearchResultsHelper.ExistsInArray(arrLstQueryTables, "PHYS_CERTS") ||
-                objSearchResultsHelper.ExistsInArray(arrLstQueryTables, "MED_STAFF") ||
-                objSearchResultsHelper.ExistsInArray(arrLstQueryTables, "MED_ENTITY") ||
-                objSearchResultsHelper.ExistsInArray(arrLstQueryTables, "MED_STAFF_SUPP") ||
-                objSearchResultsHelper.ExistsInArray(arrLstQueryTables, "STAFF_PRIVS") ||
-                objSearchResultsHelper.ExistsInArray(arrLstQueryTables, "STAFF_CERTS") ||
-                objSearchResultsHelper.ExistsInArray(arrLstQueryTables, "PAT_PRI_PHYS"))
+                SearchResultsHelper.ExistsInArray(arrLstQueryTables, "PI_ENTITY") ||
+                SearchResultsHelper.ExistsInArray(arrLstQueryTables, "PERSON_INVOLVED") ||
+                SearchResultsHelper.ExistsInArray(arrLstQueryTables, "PI_X_BODY_PART") ||
+                SearchResultsHelper.ExistsInArray(arrLstQueryTables, "PI_X_INJURY") ||
+                SearchResultsHelper.ExistsInArray(arrLstQueryTables, "PATIENT") ||
+                SearchResultsHelper.ExistsInArray(arrLstQueryTables, "PATIENT_ENTITY") ||
+                SearchResultsHelper.ExistsInArray(arrLstQueryTables, "PATIENT_DRG_CODES") ||
+                SearchResultsHelper.ExistsInArray(arrLstQueryTables, "PATIENT_DIAGNOSIS") ||
+                SearchResultsHelper.ExistsInArray(arrLstQueryTables, "PI_X_DIAGNOSISVCODES") ||
+                SearchResultsHelper.ExistsInArray(arrLstQueryTables, "PATIENT_ACT_TAKEN") ||
+                SearchResultsHelper.ExistsInArray(arrLstQueryTables, "PATIENT_PROCEDURE") ||
+                SearchResultsHelper.ExistsInArray(arrLstQueryTables, "PATIENT_SUPP") ||
+                SearchResultsHelper.ExistsInArray(arrLstQueryTables, "PHYSICIAN") ||
+                SearchResultsHelper.ExistsInArray(arrLstQueryTables, "PHYS_ENTITY") ||
+                SearchResultsHelper.ExistsInArray(arrLstQueryTables, "PHYS_SUPP") ||
+                SearchResultsHelper.ExistsInArray(arrLstQueryTables, "PHYS_SUB_SPECIALTY") ||
+                SearchResultsHelper.ExistsInArray(arrLstQueryTables, "PHYS_PRIVS") ||
+                SearchResultsHelper.ExistsInArray(arrLstQueryTables, "PHYS_CERTS") ||
+                SearchResultsHelper.ExistsInArray(arrLstQueryTables, "MED_STAFF") ||
+                SearchResultsHelper.ExistsInArray(arrLstQueryTables, "MED_ENTITY") ||
+                SearchResultsHelper.ExistsInArray(arrLstQueryTables, "MED_STAFF_SUPP") ||
+                SearchResultsHelper.ExistsInArray(arrLstQueryTables, "STAFF_PRIVS") ||
+                SearchResultsHelper.ExistsInArray(arrLstQueryTables, "STAFF_CERTS") ||
+                SearchResultsHelper.ExistsInArray(arrLstQueryTables, "PAT_PRI_PHYS"))
             {
                 objSearchResults.CreateOuterJoin("CLAIM.CLAIM_ID", "CLAIM_X_LITIGATION.CLAIM_ID", "CLAIM_X_LITIGATION ");
                 objSearchResults.CreateOuterJoin("CLAIM.CLAIM_ID", "CLAIM_X_POLICY.CLAIM_ID", "CLAIM_X_POLICY");

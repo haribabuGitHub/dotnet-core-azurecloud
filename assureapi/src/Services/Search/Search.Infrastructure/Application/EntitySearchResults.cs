@@ -320,7 +320,7 @@ namespace Search.Infrastructure.Helpers
             }
 
             SearchResultsHelper objSearchResultsHelper = new SearchResultsHelper(this.configuration, this.connectionStrings, this.userLogin);
-            if (objSearchResultsHelper.ExistsInArray(arrLstQueryTables, "ADDRESS") || objSearchResultsHelper.ExistsInArray(arrLstDisplayTables, "ADDRESS"))
+            if (SearchResultsHelper.ExistsInArray(arrLstQueryTables, "ADDRESS") || SearchResultsHelper.ExistsInArray(arrLstDisplayTables, "ADDRESS"))
             {
                 arrLstDisplayTables.Add("ENTITY_X_ADDRESSES");
                 this.addressesIncluded = true;
@@ -348,7 +348,7 @@ namespace Search.Infrastructure.Helpers
                 objSearchResults.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "ENTITY.ENTITY_ID", "ENTITY_X_CATEGORY.ENTITY_ID", "ENTITY_X_CATEGORY");
             }
 
-            if (objSearchResultsHelper.ExistsInArray(arrLstQueryTables, "ADDRESS_X_PHONEINFO"))
+            if (SearchResultsHelper.ExistsInArray(arrLstQueryTables, "ADDRESS_X_PHONEINFO"))
             {
                 this.PhoneNumbersIncluded = true;
             }
