@@ -391,7 +391,7 @@ namespace Search.Infrastructure.Helpers
                         {
                             int index = objSB.ToString().LastIndexOf(sepatrator);
                             objSB.Remove(index, sepatrator.Length);
-                            objSB.Append("_");
+                            objSB.Append('_');
                             objSB.Append(Conversion.ConvertObjToStr(objReader.GetValue(j)));
                             objSB.Append(sepatrator);
                         }
@@ -544,7 +544,7 @@ namespace Search.Infrastructure.Helpers
 
             if (addBracket == 1)
             {
-                sql.Append(")");
+                sql.Append(')');
             }
 
             return sql.ToString();
@@ -700,7 +700,7 @@ namespace Search.Infrastructure.Helpers
             {
                 if (searchOrderBy.Length > 0)
                 {
-                    searchOrderBy.Append(",");
+                    searchOrderBy.Append(',');
                 }
 
                 string tablealias;
@@ -712,28 +712,28 @@ namespace Search.Infrastructure.Helpers
                     case "codelookuptext":
                         tablealias = ("CD_" + sortCol).Replace(".", "_");
                         tablealias = tablealias.Length > 30 ? tablealias.Substring(0, 30) : tablealias;
-                        searchOrderBy.Append(" ").Append(tablealias).Append(".SHORT_CODE " + sortOrder + " ");
+                        searchOrderBy.Append(' ').Append(tablealias).Append(".SHORT_CODE " + sortOrder + " ");
                         this.CreateOuterJoin(tablealias + ".CODE_ID", sortCol, " CODES " + tablealias);
                         break;
                     case "state":
                         tablealias = ("ST_" + sortCol).Replace(".", "_");
                         tablealias = tablealias.Length > 30 ? tablealias.Substring(0, 30) : tablealias;
-                        searchOrderBy.Append(" ").Append(tablealias).Append(".STATE_ID " + sortOrder + " ");
+                        searchOrderBy.Append(' ').Append(tablealias).Append(".STATE_ID " + sortOrder + " ");
                         this.CreateOuterJoin(tablealias + ".STATE_ROW_ID", sortCol, " STATES " + tablealias);
                         break;
                     case "orghlookuptext":
                         tablealias = ("ORG_" + sortCol).Replace(".", "_");
                         tablealias = tablealias.Length > 30 ? tablealias.Substring(0, 30) : tablealias;
-                        searchOrderBy.Append(" ").Append(tablealias).Append(".ABBREVIATION " + sortOrder + " ");
+                        searchOrderBy.Append(' ').Append(tablealias).Append(".ABBREVIATION " + sortOrder + " ");
                         this.CreateOuterJoin(tablealias + ".ENTITY_ID", sortCol, " ENTITY " + tablealias);
                         break;
                     case "Tablelist":
                         tablealias = ("TBL_" + sortCol).Replace(".", "_").Substring(0, 30);
-                        searchOrderBy.Append(" ").Append(tablealias).Append(".TABLE_NAME " + sortOrder + " ");
+                        searchOrderBy.Append(' ').Append(tablealias).Append(".TABLE_NAME " + sortOrder + " ");
                         this.CreateOuterJoin(tablealias + ".TABLE_ID", sortCol, " GLOSSARY_TEXT " + tablealias);
                         break;
                     default:
-                        searchOrderBy.Append(" ").Append(orderby.Item1).Append(" ");
+                        searchOrderBy.Append(' ').Append(orderby.Item1).Append(' ');
                         break;
                 }
             }

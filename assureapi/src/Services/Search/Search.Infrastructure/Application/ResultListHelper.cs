@@ -694,7 +694,7 @@ namespace Search.Infrastructure.Helpers
             {
                 if (values.Length != 0)
                 {
-                    values.Append(",");
+                    values.Append(',');
                 }
 
                 values.Append(obj2.TableId);
@@ -722,7 +722,7 @@ namespace Search.Infrastructure.Helpers
             {
                 if (values.Length != 0)
                 {
-                    values.Append(",");
+                    values.Append(',');
                 }
 
                 values.Append(code.CodeId);

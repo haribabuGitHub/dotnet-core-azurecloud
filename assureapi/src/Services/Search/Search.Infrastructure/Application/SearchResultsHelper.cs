@@ -550,7 +550,7 @@ namespace Search.Infrastructure.Helpers
             {
                 if (i > 0 && typeFilter2.Length > 0)
                 {
-                    typeFilter2.Append(",");
+                    typeFilter2.Append(',');
                 }
 
                 typeFilter2.Append(arr[i, 1]);
@@ -560,7 +560,7 @@ namespace Search.Infrastructure.Helpers
 
             if (i > 0 && typeFilter1.Length > 0)
             {
-                typeFilter1.Append(",");
+                typeFilter1.Append(',');
             }
 
             typeFilter1.Append(arr[i, 0]);
