@@ -2,6 +2,8 @@
 // Copyright (c) PlaceholderCompany. All rights reserved.
 // </copyright>
 
+using System;
+
 namespace Search.Infrastructure.Helpers
 {
     using System;
@@ -300,7 +302,7 @@ namespace Search.Infrastructure.Helpers
                 if (objSearchRun.FormName != string.Empty)
                 {
                     strTmp = objSearchRun.FormName;
-                    strTmp = strTmp.Substring(0, 1).ToUpper() + strTmp.Substring(1);
+                    strTmp = string.Concat(strTmp.Substring(0, 1).ToUpper(), strTmp.AsSpan(1));
                     strFormName = strTmp + " Search";
                 }
 
@@ -1109,13 +1111,13 @@ namespace Search.Infrastructure.Helpers
                     if (totalCount > 500)
                     {
                         totalCount = 0;
-                        inClause.Append(",");
+                        inClause.Append(',');
                     }
                     else
                     {
                         if (inClause.Length != 0)
                         {
-                            inClause.Append(",");
+                            inClause.Append(',');
                         }
                     }
 
@@ -1479,7 +1481,7 @@ namespace Search.Infrastructure.Helpers
 
         private string RemoveSingleQuotes(string value)
         {
-            if (value.Contains("'"))
+            if (value.Contains('\''))
             {
                 value = value.Replace("'", string.Empty);
             }
@@ -2166,7 +2168,7 @@ namespace Search.Infrastructure.Helpers
                     if (isTmpValue.Length == 9)
                     {
                         string value1 = isTmpValue.Substring(0, 3) + "-" + isTmpValue.Substring(3, 2) + "-" + isTmpValue.Substring(5);
-                        string value2 = isTmpValue.Substring(0, 2) + "-" + isTmpValue.Substring(2);
+                        string value2 = string.Concat(isTmpValue.AsSpan(0, 2), "-", isTmpValue.AsSpan(2));
                         string value3 = isTmpValue.Substring(0, 3) + "-" + isTmpValue.Substring(3, 3) + "-" + isTmpValue.Substring(6);
                         this.DictParamsQuery.Add(searchName1, value1);
                         this.DictParamsQuery.Add(searchName2, value2);
