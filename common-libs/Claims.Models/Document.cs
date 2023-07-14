@@ -33,6 +33,26 @@ namespace Claims.Models
         }
 
         [DataMember]
+        public bool IsChunk
+        {
+            get;
+            set;
+        }
+        [DataMember]
+        public int ChunkNumber
+        {
+            get;
+            set;
+        }
+
+        [DataMember]
+        public string UploadId
+        {
+            get;
+            set;
+        }
+
+        [DataMember]
         public string ModuleName
         {
             get;
