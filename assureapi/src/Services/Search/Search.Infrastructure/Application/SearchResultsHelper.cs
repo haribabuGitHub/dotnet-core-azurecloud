@@ -20,7 +20,7 @@ namespace Search.Infrastructure.Helpers
     using Claims.Settings;
     using Microsoft.AspNetCore.Http;
     using Microsoft.Extensions.Configuration;
-    using Search.API.Helpers;
+    
     using Search.Application.Models;
 
     /// <summary>

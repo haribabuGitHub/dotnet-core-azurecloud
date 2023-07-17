@@ -20,7 +20,7 @@ namespace Search.Infrastructure.Helpers
     using Claims.Security;
     using Claims.Settings;
     using Microsoft.Extensions.Configuration;
-    using Search.API.Helpers;
+    
     using Search.Application.Models;
 
     /// <summary>

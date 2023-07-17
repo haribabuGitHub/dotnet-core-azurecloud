@@ -13,13 +13,11 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="DocumentFormat.OpenXml" Version="$(DocumentFormatOpenXml)" />
     <PackageReference Include="EnterpriseLibrary.Data.NetCore" Version="$(EnterpriseLibraryDataNetCore)" />
     <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="$(MicrosoftAspNetCoreAuthenticationJwtBearer)" />
     <PackageReference Include="Microsoft.AspNetCore.Mvc.NewtonsoftJson" Version="$(MicrosoftAspNetCoreMvcNewtonsoftJson)" />
     <PackageReference Include="Microsoft.Extensions.Configuration.Abstractions" Version="$(MicrosoftExtensionsConfigurationAbstractions)" />
     <PackageReference Include="Microsoft.Extensions.Configuration.Binder" Version="$(MicrosoftExtensionsConfigurationBinder)" />
-    <PackageReference Include="NJsonSchema" Version="$(NJsonSchema)" />
     <PackageReference Include="Oracle.ManagedDataAccess.Core" Version="$(OracleManagedDataAccessCore)" />
     <PackageReference Include="Portable.BouncyCastle" Version="$(PortableBouncyCastle)" />
     <PackageReference Include="Serilog" Version="$(Serilog)" />
@@ -39,9 +37,11 @@
     </PackageReference>
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\..\..\..\common-libs\Claims.Core\Claims.Core.csproj" />
-    <ProjectReference Include="..\..\..\..\common-libs\Claims.Models\Claims.Models.csproj" />
-    <ProjectReference Include="..\..\..\..\common-libs\Claims.Security\Claims.Security.csproj" />
+    <ProjectReference Include="..\..\..\..\..\common-libs\Claims.Core\Claims.Core.csproj" />
+    <ProjectReference Include="..\..\..\..\..\common-libs\Claims.Models\Claims.Models.csproj" />
+    <ProjectReference Include="..\..\..\..\..\common-libs\Claims.Security\Claims.Security.csproj" />
+    <ProjectReference Include="..\Search.Application\Search.Application.csproj" />
+    <ProjectReference Include="..\Search.Infrastructure\Search.Infrastructure.csproj" />
   </ItemGroup>
   <ProjectExtensions>
     <VisualStudio>

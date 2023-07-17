@@ -22,7 +22,7 @@ namespace Search.Infrastructure.Helpers
     using Microsoft.AspNetCore.Http;
     using Microsoft.Extensions.Configuration;
     using Newtonsoft.Json;
-    using Search.API.Helpers;
+    
     using Search.Application.Models;
 
     /// <summary>
