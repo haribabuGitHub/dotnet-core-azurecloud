@@ -9,10 +9,6 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <AdditionalFiles Include="..\..\.sonarlint\cfmanager\CSharp\SonarLint.xml" Link="SonarLint.xml" />
-  </ItemGroup>
-
-  <ItemGroup>
     <PackageReference Include="EnterpriseLibrary.Data.NetCore" Version="$(EnterpriseLibraryDataNetCore)" />
     <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="$(MicrosoftAspNetCoreAuthenticationJwtBearer)" />
     <PackageReference Include="Microsoft.AspNetCore.Mvc.NewtonsoftJson" Version="$(MicrosoftAspNetCoreMvcNewtonsoftJson)" />
@@ -36,6 +32,9 @@
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
   </ItemGroup>
+	<ItemGroup>
+		<AdditionalFiles Include="..\..\..\.sonarlint\cfmanager\CSharp\SonarLint.xml" Link="SonarLint.xml" />
+	</ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\..\..\..\common-libs\Claims.Core\Claims.Core.csproj" />
     <ProjectReference Include="..\..\..\..\..\common-libs\Claims.Models\Claims.Models.csproj" />
