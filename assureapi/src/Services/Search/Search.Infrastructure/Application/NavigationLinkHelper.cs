@@ -1,7 +1,7 @@
 ﻿// <copyright file="NavigationLinkHelper.cs" company="PlaceholderCompany">
 // Copyright (c) PlaceholderCompany. All rights reserved.
 // </copyright>
-namespace Search.API.Helpers
+namespace Search.Infrastructure.Helpers
 {
     using System;
     using System.Collections.Generic;
@@ -29,7 +29,7 @@ namespace Search.API.Helpers
         /// <param name="configuration">The configuration.</param>
         /// <param name="hrefs">The hrefs.</param>
         /// <returns>the object of PageNavigationLinks class.</returns>
-        internal static NavigationItems GetNavigationLinks(Dictionary<string, string> requestParams, int start, int pageSize, IHttpContextAccessor httpcontextaccessor, int total, IConfiguration configuration, List<HrefLink> hrefs = null)
+        public static NavigationItems GetNavigationLinks(Dictionary<string, string> requestParams, int start, int pageSize, IHttpContextAccessor httpcontextaccessor, int total, IConfiguration configuration, List<HrefLink> hrefs = null)
         {
             var linkBuilder = new PageLinkBuilder(requestParams, start, pageSize, httpcontextaccessor, total, configuration);
 
@@ -51,7 +51,7 @@ namespace Search.API.Helpers
         /// <param name="request">request.</param>
         /// <param name="key">key.</param>
         /// <returns>string.</returns>
-        internal static string GetQueryString(HttpRequest request, string key)
+        public static string GetQueryString(HttpRequest request, string key)
         {
             HtmlSanitizer objHtmlSanitizer = new HtmlSanitizer();
             var queryStrings = request.Query;
@@ -75,7 +75,7 @@ namespace Search.API.Helpers
         /// <param name="request">request.</param>
         /// <param name="includeHtmlFragment">includeHtmlFragment.</param>
         /// <returns>Dictionary.</returns>
-        internal static Dictionary<string, string> GetQueryStrings(HttpRequest request, bool includeHtmlFragment = false)
+        public static Dictionary<string, string> GetQueryStrings(HttpRequest request, bool includeHtmlFragment = false)
         {
             HtmlSanitizer objHtmlSanitizer = new HtmlSanitizer();
             return request.Query.Keys.ToDictionary(k => k, v => includeHtmlFragment ? request.Query[v].ToString() : objHtmlSanitizer.Sanitize(request.Query[v].ToString()), StringComparer.OrdinalIgnoreCase);

@@ -2,18 +2,13 @@
 // Copyright (c) PlaceholderCompany. All rights reserved.
 // </copyright>
 
+using Claims.Common;
 using Claims.Db;
 using Claims.Models;
 using Microsoft.AspNetCore.Http;
-using Oracle.ManagedDataAccess.Client;
-using Oracle.ManagedDataAccess.Types;
 using System;
 using System.Collections.Generic;
-using System.Data;
-using System.Data.SqlClient;
 using System.IO;
-using System.Text;
-using System.Text.RegularExpressions;
 
 namespace Claims.TempFileStorage
 {
@@ -27,31 +22,39 @@ namespace Claims.TempFileStorage
         /// <returns>If the Insert is successful or not</returns>
         public FileResponse AddChunk(ChunkToUpload fileData, TempFileUploadConfig tempFileConfig)
         {
-                FileResponse response = null;
-                int irowId;
-                string FileName = fileData.FileName + "$^$" + fileData.ChunkNumber + "$^$" + DateTime.Now.ToString("yyyyMMddHHmmss");
-                fileData.FileName = FileName;
-                Dictionary<string, dynamic> dicParm = new Dictionary<string, dynamic>();
-                dicParm["UploadId"] = fileData.UploadId;
-                dicParm["FileName"] = FileName;
-                dicParm["ChunkNumber"] = fileData.ChunkNumber;
-                dicParm["ChunkSize"] = fileData.ChunkSize;
-                using (MemoryStream ms = new MemoryStream())
+            FileResponse response = null;
+            int irowId;
+            string FileName = fileData.FileName + "$^$" + fileData.ChunkNumber + "$^$" + DateTime.Now.ToString("yyyyMMddHHmmss");
+            fileData.FileName = FileName;
+            Dictionary<string, dynamic> dicParm = new Dictionary<string, dynamic>();
+            dicParm["TableName"] = "TEMP_CHUNK_STORAGE";
+            dicParm["ClientId"] = tempFileConfig.ClientId;
+            dicParm["FieldContentName"] = "FILE_CONTENT";
+            dicParm["FieldRowIDName"] = "ROW_ID";
+
+            dicParm["UploadId"] = fileData.UploadId;
+            dicParm["FileName"] = FileName;
+            dicParm["ChunkNumber"] = fileData.ChunkNumber;
+            dicParm["ChunkSize"] = fileData.ChunkSize;
+            using (MemoryStream ms = new MemoryStream())
+            {
+                fileData.File.CopyTo(ms);
+                ms.Position = 0;
+                using (DbWriter objWriter = FileStorageCommon.AddChunksInDb(dicParm, tempFileConfig.ConnectionString))
                 {
-                    fileData.File.CopyTo(ms);
-                    ms.Position = 0;
-                    irowId = AddChunksInDb(dicParm, ms, tempFileConfig);
+                    irowId = SaveFileDetail(tempFileConfig.ConnectionString, objWriter, ms, dicParm);
                 }
-                if (irowId > 0)
+            }
+            if (irowId > 0)
+            {
+                response = new FileResponse
                 {
-                    response = new FileResponse
-                    {
-                        FileName = FileName,
-                        UploadId = fileData.UploadId,
-                        Success = true
-                    };
-                }
-                return response;
+                    FileName = FileName,
+                    UploadId = fileData.UploadId,
+                    Success = true
+                };
+            }
+            return response;
         }
 
         /// <summary>
@@ -65,6 +68,8 @@ namespace Claims.TempFileStorage
             MemoryStream stream = null;
             try
             {
+                FileResponse response = null;
+                int isSucessCount = 0;
                 string FileName;
                 Dictionary<string, dynamic> dicParm = null;
                 stream = new MemoryStream();
@@ -76,6 +81,7 @@ namespace Claims.TempFileStorage
                 Guid UploadId = Guid.NewGuid();
                 if (totalChunks > 1)
                 {
+                    int rowId = 0;
                     totalChunks++;
                     for (int i = 0; i < totalChunks; i++)
                     {
@@ -85,28 +91,41 @@ namespace Claims.TempFileStorage
                         byte[] buffer = new byte[toRead];
                         stream.Read(buffer, 0, buffer.Length);
                         dicParm = new Dictionary<string, dynamic>();
+                        dicParm["ClientId"] = tempFileConfig.ClientId;
+                        dicParm["TableName"]= "TEMP_CHUNK_STORAGE";
+                        dicParm["FieldContentName"] = "FILE_CONTENT";
+                        dicParm["FieldRowIDName"] = "ROW_ID";
+
                         dicParm["UploadId"] = UploadId.ToString();
                         dicParm["FileName"] = FileName;
                         dicParm["ChunkNumber"] = i;
                         dicParm["ChunkSize"] = totalChunks;
                         using (var ms = new MemoryStream(buffer))
                         {
-                            AddChunksInDb(dicParm, ms, tempFileConfig);
+                            using (DbWriter objWriter = FileStorageCommon.AddChunksInDb(dicParm, tempFileConfig.ConnectionString))
+                            {
+                                rowId= SaveFileDetail(tempFileConfig.ConnectionString, objWriter, ms, dicParm);
+                            }
                         }
                     }
-
-                    TempDbStroageProcess(fileData.FileName, UploadId, null, true, tempFileConfig);
+                    if (rowId > 0)
+                    {
+                        isSucessCount= TempDbStroageProcess(fileData.FileName, UploadId, null, true, tempFileConfig);
+                    }
                 }
                 else
                 {
-                    TempDbStroageProcess(fileData.FileName, UploadId, stream, false, tempFileConfig);
+                    isSucessCount= TempDbStroageProcess(fileData.FileName, UploadId, stream, false, tempFileConfig);
                 }
-                FileResponse response = new FileResponse
+                if (isSucessCount > 0)
                 {
-                    FileName = fileData.FileName,
-                    UploadId = UploadId.ToString(),
-                    Success = true
-                };
+                    response = new FileResponse
+                    {
+                        FileName = fileData.FileName,
+                        UploadId = UploadId.ToString(),
+                        Success = true
+                    };
+                }
                 return response;
             }
            
@@ -129,10 +148,23 @@ namespace Claims.TempFileStorage
         /// <returns>Get File detail</returns>
         public FileDetail GetFile(string FileName, TempFileUploadConfig tempFileConfig)
         {
+            string TableName = "TEMP_DOCUMENT_STORAGE";
+            string FileConentFieldName = "FILE_CONTENT";
             FileDetail fileDetail = new FileDetail();
             fileDetail.FileContent = new MemoryStream();
-            List<StreamedUploadDocumentType> Finalfile = GetFilesFromTempDocDb(FileName, tempFileConfig);
-            foreach (var strm in Finalfile)
+            List<StreamedUploadDocumentType> FileContentList = new List<StreamedUploadDocumentType>();
+            StreamedUploadDocumentType fileContent = FileStorageCommon.GetFilesFromDb(TableName, FileConentFieldName, FileName, tempFileConfig.ConnectionString);
+
+            if (fileContent != null && fileContent.IsChunk)
+            {
+                TableName = "TEMP_CHUNK_STORAGE";
+                FileContentList = FileStorageCommon.GetChunksFromDb(TableName,fileContent.UploadId, tempFileConfig.ConnectionString, tempFileConfig.ClientId);
+            }
+            else if (fileContent != null)
+            {
+                FileContentList.Add(fileContent);
+            }
+            foreach (var strm in FileContentList)
             {
                 MemoryStream ms = new MemoryStream(strm.FileContents);
                 ms.CopyTo(fileDetail.FileContent);
@@ -141,14 +173,24 @@ namespace Claims.TempFileStorage
             fileDetail.FileContent.Position = 0;
             return fileDetail;
         }
-        private void TempDbStroageProcess(string fileName, Guid UploadId, MemoryStream stream, bool IsChunk, TempFileUploadConfig tempFileConfig)
+        private int TempDbStroageProcess(string fileName, Guid UploadId, MemoryStream stream, bool IsChunk, TempFileUploadConfig tempFileConfig)
         {
+            int iRowId = 0;
            string FileName = fileName + "$^$" + DateTime.Now.ToString("yyyyMMddHHmmss");
             Dictionary<string, dynamic> dicParm = new Dictionary<string, dynamic>();
-            dicParm.Add("fileName", FileName);
+            dicParm["ClientId"] = tempFileConfig.ClientId;
+            dicParm.Add("TableName", "TEMP_DOCUMENT_STORAGE");
+            dicParm.Add("FieldContentName", "FILE_CONTENT");
+            dicParm.Add("FieldRowIDName", "ROW_ID");
+
+            dicParm.Add("FileName", FileName);
             dicParm.Add("UploadId", UploadId);
             dicParm.Add("IsChunk", IsChunk);
-            AddFileInTempDbStorage(dicParm, stream, tempFileConfig);
+            using (DbWriter objWriter = FileStorageCommon.AddFileInDbStorage(dicParm, tempFileConfig.ConnectionString))
+            {
+                iRowId= SaveFileDetail(tempFileConfig.ConnectionString, objWriter, stream, dicParm);
+            }
+            return iRowId;
         }
 
         /// <summary>
@@ -161,12 +203,22 @@ namespace Claims.TempFileStorage
         {
             int iRowId;
             FileResponse response= null;
+            string connectionStr = tempFileConfig.ConnectionString;
             string FileName = fileDetails.FileName + "$^$" + DateTime.Now.ToString("yyyyMMddHHmmss");
             Dictionary<string, dynamic> parms = new Dictionary<string, dynamic>();
-            parms.Add("fileName", FileName);
+            parms["ClientId"] = tempFileConfig.ClientId;
+            parms.Add("TableName", "TEMP_DOCUMENT_STORAGE");
+            parms.Add("FieldContentName", "FILE_CONTENT");
+            parms.Add("FieldRowIDName", "ROW_ID");
+            parms.Add("FileName", FileName);
             parms.Add("UploadId", fileDetails.UploadId);
             parms.Add("IsChunk", true);
-            iRowId = AddFileInTempDbStorage(parms, null, tempFileConfig);
+
+            using (DbWriter objWriter = FileStorageCommon.AddFileInDbStorage(parms, tempFileConfig.ConnectionString))
+            {
+                iRowId = SaveFileDetail(connectionStr, objWriter, null, parms);
+            }
+
             if (iRowId > 0)
             {
                 response = new FileResponse
@@ -185,300 +237,6 @@ namespace Claims.TempFileStorage
             return DateTime.Now.ToString("yyyyMMddHHmmssFFF");
         }
 
-        private int AddChunksInDb(Dictionary<string,dynamic> parm, MemoryStream chunkStream, TempFileUploadConfig tempFileConfig)
-        {
-            string sTableName = "TEMP_CHUNK_STORAGE";
-            DbWriter objWriter = null;
-            int iRowId;
-            try
-            {
-                objWriter = DbFactory.GetDbWriter(tempFileConfig.ConnectionString);
-                objWriter.Tables.Add(sTableName);
-                objWriter.Fields.Add("FILENAME", parm["FileName"]);
-                objWriter.Fields.Add("CHUNK_NUMBER", parm["ChunkNumber"]);
-                objWriter.Fields.Add("UPLOAD_ID", parm["UploadId"]);
-                iRowId = SaveFileDetail(tempFileConfig, objWriter, chunkStream, sTableName);
-                return iRowId;
-
-            }
-            finally
-            {
-                if (objWriter != null)
-                {
-                    objWriter.Dispose();
-                }
-            }
-        }
-        private int SaveFileDetail(TempFileUploadConfig tempFileConfig, DbWriter objWriter, MemoryStream mStream, string sTableName)
-        {
-            int iRowId;
-            if (DbFactory.GetDatabaseType(tempFileConfig.ConnectionString) == eDatabaseType.DBMS_IS_ORACLE)
-            {
-                iRowId = Convert.ToInt32(DbFactory.ExecuteScalar(tempFileConfig.ConnectionString, "SELECT SEQ_DOCUMENT_STORAGE_ROW_ID.NEXTVAL FROM DUAL"));
-                objWriter.Fields.Add("ROW_ID", iRowId);
-                objWriter.Execute();
-                if (mStream != null)
-                    DBStorageforOracleWithMemStrm(iRowId, mStream, tempFileConfig.ConnectionString);
-            }
-            else
-            {
-                objWriter.Fields.Add("ROW_ID", 0, System.Data.ParameterDirection.Output);
-                objWriter.JoinSQL = "SELECT @ROW_ID = SCOPE_IDENTITY();";
-                Dictionary<string, object> retValues = objWriter.Execute(DbWriter.ExecuteMode.OutParam);
-                iRowId = Convert.ToInt32(retValues["ROW_ID"]);
-                if (mStream != null)
-                    DBStorageforSQLWithMemStrm(iRowId, mStream, tempFileConfig.ConnectionString, sTableName);
-            }
-            return iRowId;
-        }
-
-        private void DBStorageforSQLWithMemStrm(int iRowId, MemoryStream mStream, string sConnenctionString, string sTableName)
-        {
-            BinaryReader br = null;
-            SqlConnection sqlCon = null;
-            SqlCommand sqlCmd = null, cmdUploadBinary = null;
-            int BUFFER_LENGTH = 12768, Offset = 0;
-            string sNewConnString;
-            Byte[] Buffer = null;
-            SqlParameter OffsetParam, BytesParam;
-            try
-            {
-                br = new System.IO.BinaryReader(mStream);
-                Offset = 0;
-
-                Buffer = br.ReadBytes(BUFFER_LENGTH);
-
-
-                sNewConnString = sConnenctionString.Substring(sConnenctionString.IndexOf(';') + 1);
-                sqlCon = new SqlConnection(sNewConnString);
-
-                sqlCmd = new SqlCommand("SET NOCOUNT ON;UPDATE " + sTableName + " SET FILE_CONTENT = 0x0 WHERE ROW_ID =" + iRowId, sqlCon);
-                sqlCmd.CommandTimeout = 6000;
-                sqlCon.Open();
-                sqlCmd.ExecuteNonQuery();
-                cmdUploadBinary = new SqlCommand();
-                cmdUploadBinary.Connection = sqlCon;
-                cmdUploadBinary.CommandTimeout = 6000;
-                cmdUploadBinary.CommandText = "UPDATE " + sTableName + " SET FILE_CONTENT.write(@Bytes,@Offset," + Buffer.Length + ") WHERE ROW_ID =" + iRowId;
-
-
-                OffsetParam = cmdUploadBinary.Parameters.Add("@Offset", SqlDbType.Int);
-                OffsetParam.Value = Offset;
-                BytesParam = cmdUploadBinary.Parameters.Add("@Bytes", SqlDbType.Binary, BUFFER_LENGTH);
-                BytesParam.Value = Buffer;
-
-                while (Buffer.Length > 0)
-                {
-                    cmdUploadBinary.ExecuteNonQuery();
-                    Offset += Buffer.Length;
-                    OffsetParam.Value = Offset;
-                    Buffer = br.ReadBytes(BUFFER_LENGTH);
-                    BytesParam.Value = Buffer;
-                }
-            }
-            finally
-            {
-                sqlCon.Close();
-                br.Close();
-                cmdUploadBinary.Dispose();
-                sqlCmd.Dispose();
-                mStream.Close();
-
-            }
-        }
-
-        private void DBStorageforOracleWithMemStrm(int iRowId, MemoryStream mStream, string sConnectionString)
-        {
-            StringBuilder strDocDbCmd = new StringBuilder();
-            string strDbmsCmd = string.Empty;
-            string strDbmsParam = string.Empty;
-            string strDocDbParam = string.Empty;
-
-            strDbmsCmd = "DECLARE xx BLOB; BEGIN DBMS_LOB.CREATETEMPORARY(xx, false, 0); :TempBLOB := xx; END;";
-            strDbmsParam = "TempBLOB";
-            strDocDbParam = "TEXT_Lob";
-            strDocDbCmd.Append("UPDATE TEMP_DOCUMENT_STORAGE SET FILE_CONTENT=:TEXT_Lob WHERE ROW_ID=");
-            strDocDbCmd.Append(iRowId);
-            string connString = TranslateConnectionStringToNative(sConnectionString);
-            OracleBlobWriter(mStream, connString, strDbmsCmd, strDbmsParam, strDocDbCmd.ToString(), strDocDbParam);
-        }
-
-        public string TranslateConnectionStringToNative(string sConnectionString)
-        {
-            string strParsedConnectionString = string.Empty, strProviderConnectionString = string.Empty;
-            strParsedConnectionString = RemoveNameValuePair(sConnectionString, "driver");
-            string ORCL_REGEX = "(Server=(?<TNS_NAME>[^;]+);Dbq=(?<TNS_NAME>[^;]+);UID=(?<UID>[^;]+);PWD=(?<PWD>[^;]+);)|(DBQ=(?<TNS_NAME>[^;]+);UID=(?<UID>[^;]+);PWD=(?<PWD>[^;]+);)";
-            string ORCL_REPLACE_REGEX = "Data Source=${TNS_NAME};User Id=${UID};Password=${PWD};";
-            strProviderConnectionString = Regex.Replace(strParsedConnectionString, ORCL_REGEX, ORCL_REPLACE_REGEX, RegexOptions.IgnoreCase);
-            return strProviderConnectionString;
-
-        }
-        private string RemoveNameValuePair(string sSource, string sItemName)
-        {
-            string[] sPairs = sSource.Split(';');
-            string[] sPair = null;
-            for (int i = 0; i < sPairs.Length; i++)
-            {
-                sPair = sPairs[i].Split('=');
-                if (sPair[0].Trim().Equals(sItemName, StringComparison.OrdinalIgnoreCase))
-                    return String.Join(";", sPairs, 0, i) + String.Join(";", sPairs, i + 1, ((sPairs.Length - i) - 1));
-            }
-            return sSource;
-        }
-
-        private static void OracleBlobWriter(Stream sourceStream, string connString, string declarationCmd, string declarationParameterName, string updateCmd, string updateParameterName)
-        {
-            OracleConnection orclCon = null;
-            OracleCommand orclCmd = null;
-            OracleBlob myLob = null;
-            OracleTransaction orclTrans = null;
-            String strSQL = string.Empty;
-            int offset = 0;
-            byte[] b_Buffer = null;
-            int BUFFER_LENGTH = 32768;
-            BinaryReader b_Reader = null;
-            try
-            {
-                b_Reader = new System.IO.BinaryReader(sourceStream);
-
-                orclCon = new OracleConnection(connString);
-
-                using (orclCon)
-                {
-                    orclCon.Open();
-                    orclTrans = orclCon.BeginTransaction();
-                    orclCmd = orclCon.CreateCommand();
-                    orclCmd.Transaction = orclTrans;
-                    strSQL = declarationCmd;
-                    OracleParameter parmData = new OracleParameter();
-                    parmData.Direction = ParameterDirection.Output;
-                    parmData.OracleDbType = OracleDbType.Blob;
-                    parmData.ParameterName = declarationParameterName;
-                    orclCmd.Parameters.Add(parmData);
-                    orclCmd.CommandText = strSQL;
-                    orclCmd.ExecuteNonQuery();
-
-                    myLob = (OracleBlob)orclCmd.Parameters[0].Value;
-                    b_Buffer = b_Reader.ReadBytes(BUFFER_LENGTH);
-                    while (b_Buffer.Length > 0)
-                    {
-                        myLob.Write(b_Buffer, offset, b_Buffer.Length);
-
-                        b_Buffer = b_Reader.ReadBytes(BUFFER_LENGTH);
-                    }
-                    myLob.Write(b_Buffer, offset, b_Buffer.Length);
-                    strSQL = updateCmd;
-                    orclCmd = orclCon.CreateCommand();
-                    orclCmd.Transaction = orclTrans;
-                    parmData = new OracleParameter();
-                    parmData.Direction = ParameterDirection.Input;
-                    parmData.OracleDbType = OracleDbType.Blob;
-                    parmData.ParameterName = updateParameterName;
-                    parmData.Value = myLob;
-                    orclCmd.Parameters.Add(parmData);
-                    orclCmd.CommandText = strSQL;
-                    orclCmd.ExecuteNonQuery();
-                    orclTrans.Commit();
-                }
-            }
-            finally
-            {
-                b_Reader.Close();
-                sourceStream.Close();
-                orclCmd.Dispose();
-                orclCon.Close();
-            }
-        }
-
-
-        /// <summary>
-        /// Retrieve multiple files matching the Criteria
-        /// </summary>
-        /// <param name="fileUploaddetail">fileUploaddetail</param>
-        /// <param name="tempFileConfig">tempFileConfig</param>
-        /// <returns>List of StreamedUploadDocumentType containing FileContents, FileName</returns>
-        private List<StreamedUploadDocumentType> GetChunksFromDb(string uploadId, TempFileUploadConfig tempFileConfig)
-        {
-            List<StreamedUploadDocumentType> fileDetails = null;
-            string sSql;
-            StreamedUploadDocumentType objImport = null;
-            
-                sSql = "SELECT FILENAME, FILE_CONTENT FROM TEMP_CHUNK_STORAGE WHERE UPLOAD_ID = '" + uploadId + "' ORDER BY CHUNK_NUMBER ASC";
-                fileDetails = new List<StreamedUploadDocumentType>();
-                using (DbReader objRdr = DbFactory.GetDbReader(tempFileConfig.ConnectionString, sSql))
-                {
-                    while (objRdr.Read())
-                    {
-                        objImport = new StreamedUploadDocumentType();
-                        objImport.FileName = objRdr["FILENAME"].ToString();
-                        objImport.FileContents = objRdr.GetAllBytes("FILE_CONTENT");
-                        fileDetails.Add(objImport);
-                    }
-                }
-           
-            return fileDetails;
-
-        }
-
-        private int AddFileInTempDbStorage(Dictionary<string, dynamic> parm, MemoryStream mStream, TempFileUploadConfig tempFileConfig)
-        {
-            string sTableName = "TEMP_DOCUMENT_STORAGE";
-            DbWriter objWriter = null;
-            int iRowId;
-            try
-            {
-                objWriter = DbFactory.GetDbWriter(tempFileConfig.ConnectionString);
-                objWriter.Tables.Add(sTableName);
-                objWriter.Fields.Add("FILENAME", parm["fileName"]);
-                objWriter.Fields.Add("IS_CHUNK", parm["IsChunk"]);
-                objWriter.Fields.Add("UPLOAD_ID", parm["UploadId"]);
-                iRowId = SaveFileDetail(tempFileConfig, objWriter, mStream, sTableName);
-                return iRowId;
-
-            }
-            finally
-            {
-                if (objWriter != null)
-                {
-                    objWriter.Dispose();
-                }
-                
-            }
-        }
-
-        private List<StreamedUploadDocumentType> GetFilesFromTempDocDb(string filename, TempFileUploadConfig tempFileConfig)
-        {
-            string sSql;
-            bool isChunk = false;
-            string uploadId = string.Empty;
-            List<StreamedUploadDocumentType> FileContentList = new List<StreamedUploadDocumentType>();
-            StreamedUploadDocumentType FileContent = null;
-            
-                sSql = "SELECT FILENAME,FILE_CONTENT,IS_CHUNK,UPLOAD_ID FROM TEMP_DOCUMENT_STORAGE WHERE FILENAME = '" + filename + "'";
-                using (DbReader objRdr = DbFactory.GetDbReader(tempFileConfig.ConnectionString, sSql))
-                {
-                    while (objRdr.Read())
-                    {
-                        FileContent = new StreamedUploadDocumentType();
-                        FileContent.FileContents = objRdr.GetAllBytes("FILE_CONTENT");
-                        FileContent.FileName = objRdr.GetString("FILENAME");
-                        isChunk = objRdr.GetBoolean("IS_CHUNK");
-                        uploadId = objRdr.GetString("UPLOAD_ID");
-                    }
-                }
-                if (isChunk)
-                {
-                    FileContentList = GetChunksFromDb(uploadId, tempFileConfig);
-                }
-                else if(FileContent != null)
-                {
-                    FileContentList.Add(FileContent);
-                }
-           
-            return FileContentList;
-
-        }
-
         /// <summary>
         /// RemoveFile form db
         /// </summary>
@@ -487,54 +245,54 @@ namespace Claims.TempFileStorage
         /// <returns>FileResponse</returns>
         public FileResponse RemoveFile(string FileName, TempFileUploadConfig tempFileConfig)
         {
-            string sSql;
-            bool isChunk = false;
-            string uploadId = string.Empty;
-            Dictionary<string, object> dictParams;
-            int ret;
-           
-                sSql = string.Format("SELECT IS_CHUNK,UPLOAD_ID FROM TEMP_DOCUMENT_STORAGE WHERE FILENAME ='{0}'", FileName);
-                using (DbReader objRdr = DbFactory.GetDbReader(tempFileConfig.ConnectionString, sSql))
+            string tabelName = "TEMP_DOCUMENT_STORAGE";
+            String chunkTableName = "TEMP_CHUNK_STORAGE";
+            int ret= FileStorageCommon.RemoveFileFromDB(tabelName, chunkTableName,FileName, tempFileConfig.ConnectionString);
+            FileResponse response;
+            if (ret > 0)
+            {
+                response = new FileResponse
                 {
-                    while (objRdr.Read())
-                    {
-                        isChunk = objRdr.GetBoolean("IS_CHUNK");
-                        uploadId = objRdr.GetString("UPLOAD_ID");
-                    }
-                }
-
-                dictParams = new Dictionary<string, object>();
-                dictParams.Add("filename", FileName);
-                sSql = string.Format("DELETE FROM TEMP_DOCUMENT_STORAGE WHERE FILENAME ={0}", "~filename~");
-                ret = DbFactory.ExecuteNonQuery(tempFileConfig.ConnectionString, sSql, dictParams);
-                if (isChunk)
+                    FileName = FileName,
+                    Success = true
+                };
+            }
+            else
+            {
+                response = new FileResponse
                 {
-                    dictParams = new Dictionary<string, object>();
-                    dictParams.Add("UploadId", uploadId);
-                    sSql = string.Format("DELETE FROM TEMP_CHUNK_STORAGE WHERE UPLOAD_ID ={0}", "~UploadId~");
-                    ret = DbFactory.ExecuteNonQuery(tempFileConfig.ConnectionString, sSql, dictParams);
-                }
-                FileResponse response;
-                if (ret > 0)
-                {
-                    response = new FileResponse
-                    {
-                        FileName = FileName,
-                        UploadId = uploadId,
-                        Success = true
-                    };
-                }
-                else
-                {
-                    response = new FileResponse
-                    {
-                        FileName = FileName,
-                        UploadId = uploadId,
-                        Success = false
-                    };
-                }
-                return response;
+                    FileName = FileName,
+                    Success = false
+                };
+            }
+            return response;
         }
-       
+
+        private int SaveFileDetail(string connectionStr, DbWriter objWriter, MemoryStream mStream, Dictionary<string, dynamic> parm)
+        {
+            string sTableName = parm["TableName"];
+            string FieldContentName = parm["FieldContentName"];
+            string FieldRowIDName = parm["FieldRowIDName"];
+            int iRowId;
+            if (DbFactory.GetDatabaseType(connectionStr) == eDatabaseType.DBMS_IS_ORACLE)
+            {
+                iRowId = Convert.ToInt32(DbFactory.ExecuteScalar(connectionStr, "SELECT SEQ_" + sTableName + "_" + FieldRowIDName + ".NEXTVAL FROM DUAL"));
+                objWriter.Fields.Add(FieldRowIDName, iRowId);
+                objWriter.Execute();
+                if (mStream != null)
+                   FileStorageCommon.DBStorageforOracleWithMemStrm(iRowId, mStream, connectionStr, sTableName, FieldContentName, FieldRowIDName);
+            }
+            else
+            {
+                objWriter.Fields.Add(FieldRowIDName, 0, System.Data.ParameterDirection.Output);
+                objWriter.JoinSQL = "SELECT @" + FieldRowIDName + " = SCOPE_IDENTITY();";
+                Dictionary<string, object> retValues = objWriter.Execute(DbWriter.ExecuteMode.OutParam);
+                iRowId = Convert.ToInt32(retValues[FieldRowIDName]);
+                if (mStream != null)
+                    FileStorageCommon.DBStorageforSQLWithMemStrm(iRowId, mStream, connectionStr, sTableName, FieldContentName, FieldRowIDName);
+            }
+            return iRowId;
+        }
+
     }
 }

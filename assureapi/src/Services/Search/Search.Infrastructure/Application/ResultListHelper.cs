@@ -17,7 +17,7 @@ namespace Search.Infrastructure.Helpers
     using Claims.Security.Encryption;
     using Claims.Settings;
     using Microsoft.Extensions.Configuration;
-    using Search.API.Helpers;
+    
     using Search.Application.Models;
 
     /// <summary>
@@ -219,7 +219,7 @@ namespace Search.Infrastructure.Helpers
         /// </summary>
         /// <param name="orgEntityTblId">The org entity table identifier.</param>
         /// <returns>Org Level.</returns>
-        public string SetOrgLevel(string orgEntityTblId)
+        public static string SetOrgLevel(string orgEntityTblId)
         {
             var setOrgLevel = orgEntityTblId switch
             {
@@ -266,7 +266,7 @@ namespace Search.Infrastructure.Helpers
                 }
 
                 searchJustFieldNames = searchJustFieldNames + objField.Table + "." + objField.Name + "  FLD" + cnt;
-                searchJustFieldNames = this.SetMultiCurrencyCodeFields(searchJustFieldNames, objField, cnt, objSearchRun);
+                searchJustFieldNames = SetMultiCurrencyCodeFields(searchJustFieldNames, objField, cnt, objSearchRun);
                 if (bIsTempTable)
                 {
                     if (!dTempTables.ContainsKey(objField.Table))
@@ -289,7 +289,7 @@ namespace Search.Infrastructure.Helpers
         /// <param name="fieldsList">The fields list.</param>
         /// <param name="arrlstTextSuppFields">The array list text fields.</param>
         /// <returns>Evaluate Distinct.</returns>
-        internal string EvaluateDistinct(string fieldsList, List<string> arrlstTextSuppFields)
+        internal static string EvaluateDistinct(string fieldsList, List<string> arrlstTextSuppFields)
         {
             Hashtable textFieldColloction = new Hashtable
             {
@@ -362,51 +362,11 @@ namespace Search.Infrastructure.Helpers
         }
 
         /// <summary>
-        /// SetViewID.
-        /// </summary>
-        /// <param name="objSearchRun">objSearchRun.</param>
-        /// <returns>view id.</returns>
-        internal int SetViewID(SearchRun objSearchRun)
-        {
-            int viewId;
-            if (Convert.ToInt64(objSearchRun.LookUpId) != 0)
-            {
-                objSearchRun.LookUpId = "-1";
-            }
-
-            if (!Convert.ToBoolean(Convert.ToInt32(objSearchRun.LookUpId)))
-            {
-                if (objSearchRun.IsSoundexEnabled == null)
-                {
-                    objSearchRun.IsSoundexEnabled = "false";
-                }
-
-                if ((objSearchRun.ViewId == 0) && !string.IsNullOrEmpty(objSearchRun.ViewName))
-                {
-                    Dictionary<string, string> dicparms = new Dictionary<string, string>
-                    {
-                        { "viewname", objSearchRun.ViewName },
-                    };
-                    objSearchRun.ViewId = Conversion.ConvertObjToInt(DbFactory.ExecuteScalar(this.userlogin.objRiskmasterDatabase.ConnectionString, "SELECT VIEW_ID FROM SEARCH_VIEW WHERE VIEW_NAME=~viewname~", dicparms), this.userlogin.ClientId);
-                }
-
-                viewId = objSearchRun.ViewId;
-            }
-            else
-            {
-                objSearchRun.IsSoundexEnabled = "false";
-                viewId = Convert.ToInt32(objSearchRun.LookUpId);
-            }
-
-            return viewId;
-        }
-
-        /// <summary>
         /// SetSearchOperator.
         /// </summary>
         /// <param name="searchOperator">searchOperator.</param>
         /// <returns>string.</returns>
-        internal string SetSearchOperator(string searchOperator)
+        internal static string SetSearchOperator(string searchOperator)
         {
             switch (searchOperator)
             {
@@ -422,25 +382,6 @@ namespace Search.Infrastructure.Helpers
         }
 
         /// <summary>
-        /// SuppleFieldCheck.
-        /// </summary>
-        /// <param name="objField">objField.</param>
-        internal void SuppleFieldCheck(Field objField)
-        {
-            switch (Convert.ToInt32(objField.FieldType))
-            {
-                case 3:
-                case 6:
-                case 14:
-                case 15:
-                case 16:
-                    break;
-                default:
-                    throw new RMAppException(CommonFunctions.FilterBusinessMessage(Globalization.GetString("ResultList.DoSearch.FieldError", this.userlogin.ClientId), this.userlogin.objUser.NlsCode.ToString(), this.configuration) + objField.Type);
-            }
-        }
-
-        /// <summary>
         /// GetCriteriaOnOperater.
         /// </summary>
         /// <param name="objField">objField.</param>
@@ -450,7 +391,7 @@ namespace Search.Infrastructure.Helpers
         /// <param name="caseSen">caseSen.</param>
         /// <param name="dictParamsQuery">dictParamsQuery.</param>
         /// <param name="cntcriteria">cntcriteria.</param>
-        internal void GetCriteriaOnOperater(Field objField, ref string criteria, string searchOperator, string searchValue, int caseSen, Dictionary<string, object> dictParamsQuery, int cntcriteria)
+        internal static void GetCriteriaOnOperater(Field objField, ref string criteria, string searchOperator, string searchValue, int caseSen, Dictionary<string, object> dictParamsQuery, int cntcriteria)
         {
             string searchName = objField.Name + cntcriteria;
 
@@ -478,7 +419,7 @@ namespace Search.Infrastructure.Helpers
         /// <param name="caseSen">caseSen.</param>
         /// <param name="dictParamsQuery">dictParamsQuery.</param>
         /// <param name="cntcriteria">cntcriteria.</param>
-        internal void GetCriteriaOnOperaterBetween(Field objField, ref string criteria, string searchValueEnd, string searchValue, int caseSen, Dictionary<string, object> dictParamsQuery, int cntcriteria)
+        internal static void GetCriteriaOnOperaterBetween(Field objField, ref string criteria, string searchValueEnd, string searchValue, int caseSen, Dictionary<string, object> dictParamsQuery, int cntcriteria)
         {
             string searchName1 = "value1" + cntcriteria;
             string searchName2 = "value2" + cntcriteria;
@@ -510,26 +451,6 @@ namespace Search.Infrastructure.Helpers
         }
 
         /// <summary>
-        /// GetCriteriaOnsecondaryValue.
-        /// </summary>
-        /// <param name="secondaryValue">secondaryValue.</param>
-        /// <param name="criteria">criteria.</param>
-        /// <param name="secondaryField">secondaryField.</param>
-        /// <param name="searchOperator">searchOperator.</param>
-        /// <param name="objField">objField.</param>
-        /// <param name="includeSecondaryCritria">includeSecondaryCritria.</param>
-        /// <param name="caseSen">caseSen.</param>
-        internal void GetCriteriaOnsecondaryValue(string secondaryValue, ref string criteria, string secondaryField, string searchOperator, Field objField, bool includeSecondaryCritria, int caseSen)
-        {
-            ResultList objResultList = new ResultList(this.userlogin, this.configuration, this.connectionStrings);
-
-            if (includeSecondaryCritria && secondaryValue != string.Empty)
-            {
-                criteria = this.GetCriteria(secondaryValue, objField.Table, secondaryField, searchOperator, caseSen, objResultList.DictParamsQuery, objResultList.Cntcriteria);
-            }
-        }
-
-        /// <summary>
         /// GetCriteriaOnsearchValue.
         /// </summary>
         /// <param name="searchValue">searchValue.</param>
@@ -539,9 +460,9 @@ namespace Search.Infrastructure.Helpers
         /// <param name="caseSen">caseSen.</param>
         /// <param name="dictParamsQuery">dictParamsQuery.</param>
         /// <param name="cntcriteria">cntcriteria.</param>
-        internal void GetCriteriaOnsearchValue(string searchValue, ref string criteria, string searchOperator, Field objField, int caseSen, Dictionary<string, object> dictParamsQuery, int cntcriteria)
+        internal static void GetCriteriaOnsearchValue(string searchValue, ref string criteria, string searchOperator, Field objField, int caseSen, Dictionary<string, object> dictParamsQuery, int cntcriteria)
         {
-            criteria = this.GetCriteria(searchValue, objField.Table, objField.Name, searchOperator, caseSen, dictParamsQuery, cntcriteria);
+            criteria = GetCriteria(searchValue, objField.Table, objField.Name, searchOperator, caseSen, dictParamsQuery, cntcriteria);
         }
 
         /// <summary>
@@ -549,7 +470,7 @@ namespace Search.Infrastructure.Helpers
         /// </summary>
         /// <param name="arrlstFieldTypes">arrlstFieldTypes.</param>
         /// <param name="objField">objField.</param>
-        internal void SetArrlstFieldTypes(ArrayList arrlstFieldTypes, Field objField)
+        internal static void SetArrlstFieldTypes(ArrayList arrlstFieldTypes, Field objField)
         {
             if (!string.IsNullOrEmpty(objField.CodeTable) && objField.CodeTable.ToUpper() == "STATES")
             {
@@ -578,7 +499,7 @@ namespace Search.Infrastructure.Helpers
         /// </summary>
         /// <param name="objSearchRun">objSearchRun.</param>
         /// <returns>sFinalSort.</returns>
-        internal string[] ConstructSortFields(SearchRun objSearchRun)
+        internal static string[] ConstructSortFields(SearchRun objSearchRun)
         {
             string[] sFinalSort = null;
             if (!string.IsNullOrEmpty(objSearchRun.SortFields))
@@ -608,7 +529,7 @@ namespace Search.Infrastructure.Helpers
         /// <param name="arrlstFieldTypes">arrlstFieldTypes.</param>
         /// <param name="sortOrder">sortOrder.</param>
         /// <param name="orderbylist">orderbylist.</param>
-        internal void SetOrderByList(Field objField, SearchRun objSearchRun, int cnt, ArrayList arrlstFieldTypes, string sortOrder, ref List<Tuple<string, string>> orderbylist)
+        internal static void SetOrderByList(Field objField, SearchRun objSearchRun, int cnt, ArrayList arrlstFieldTypes, string sortOrder, ref List<Tuple<string, string>> orderbylist)
         {
             string sort1 = string.Empty;
             string sort2 = string.Empty;
@@ -616,7 +537,7 @@ namespace Search.Infrastructure.Helpers
             Tuple<string, string> orderby;
             if (!string.IsNullOrEmpty(objSearchRun.SortFields))
             {
-                string[] sort = this.ConstructSortFields(objSearchRun);
+                string[] sort = ConstructSortFields(objSearchRun);
 
                 if (sort != null)
                 {
@@ -666,7 +587,7 @@ namespace Search.Infrastructure.Helpers
         /// <param name="caseSen">caseSen.</param>
         /// <param name="dictParamsQuery">dictParamsQuery.</param>
         /// <param name="cntcriteria">cntcriteria.</param>
-        internal void CriteriaonsearchValueTime(string searchValue, ref string criteria, Field objField, int caseSen, Dictionary<string, object> dictParamsQuery, int cntcriteria)
+        internal static void CriteriaonsearchValueTime(string searchValue, ref string criteria, Field objField, int caseSen, Dictionary<string, object> dictParamsQuery, int cntcriteria)
         {
             string searchName1 = "value1" + cntcriteria;
             string searchName2 = "value2" + cntcriteria;
@@ -707,7 +628,7 @@ namespace Search.Infrastructure.Helpers
         /// </summary>
         /// <param name="objGetSearchJSON">objGetSearchJSON.</param>
         /// <param name="arrlstQueryTables">arrlstQueryTables.</param>
-        internal void SetSearchQueryTable(SearchRender objGetSearchJSON, List<string> arrlstQueryTables)
+        internal static void SetSearchQueryTable(SearchRender objGetSearchJSON, List<string> arrlstQueryTables)
         {
             objGetSearchJSON.DisplayFields.ForEach(objdisplayfields =>
             {
@@ -722,29 +643,325 @@ namespace Search.Infrastructure.Helpers
                     case "RPTD_ENTITY":
                     case "PI_SUPP":
                     case "EVENT":
-                        this.AddUnique(arrlstQueryTables, "EVENT");
+                        AddUnique(arrlstQueryTables, "EVENT");
                         break;
                     case "EVENT_X_OSHA_SUPP":
-                        this.AddUnique(arrlstQueryTables, "EVENT_X_OSHA_SUPP");
+                        AddUnique(arrlstQueryTables, "EVENT_X_OSHA_SUPP");
                         break;
                     case "PI_X_INJURY_SUPP":
-                        this.AddUnique(arrlstQueryTables, "PI_X_INJURY_SUPP");
+                        AddUnique(arrlstQueryTables, "PI_X_INJURY_SUPP");
                         break;
                     case "CLAIM_X_ARB":
-                        this.AddUnique(arrlstQueryTables, "CLAIM_X_ARB");
+                        AddUnique(arrlstQueryTables, "CLAIM_X_ARB");
                         break;
                 }
 
                 switch (objField.SearchInputValue)
                 {
                     case "PropSalvage":
-                        this.AddUnique(arrlstQueryTables, "CLAIM_X_PROPERTYLOSS");
+                        AddUnique(arrlstQueryTables, "CLAIM_X_PROPERTYLOSS");
                         break;
                     case "UnitSalvage":
-                        this.AddUnique(arrlstQueryTables, "UNIT_X_CLAIM");
+                        AddUnique(arrlstQueryTables, "UNIT_X_CLAIM");
                         break;
                 }
             });
+        }
+
+        /// <summary>
+        /// Adds the unique.
+        /// </summary>
+        /// <param name="arrlstTable">The array list table.</param>
+        /// <param name="item">The item.</param>
+        internal static void AddUnique(List<string> arrlstTable, string item)
+        {
+            if (!arrlstTable.Contains(item))
+            {
+                arrlstTable.Add(item);
+            }
+        }
+
+        /// <summary>
+        /// SetValues.
+        /// </summary>
+        /// <param name="objField">objField.</param>
+        /// <param name="values">values.</param>
+        /// <param name="opt">opt.</param>
+        /// <param name="criteria">criteria.</param>
+        internal static void SetValues(Field objField, ref StringBuilder values, ref string opt, ref string criteria)
+        {
+            foreach (TableValue obj2 in objField.TableValues)
+            {
+                if (values.Length != 0)
+                {
+                    values.Append(',');
+                }
+
+                values.Append(obj2.TableId);
+                opt = "IN";
+            }
+
+            if (criteria != string.Empty)
+            {
+                criteria += " AND ";
+            }
+
+            criteria = criteria + objField.Table + "." + objField.Name + " " + opt + " " + "(" + values + ")";
+        }
+
+        /// <summary>
+        /// for entuty type field, support mu;ti values for search.
+        /// </summary>
+        /// <param name="objField">objField.</param>
+        /// <param name="values">values.</param>
+        /// <param name="opt">operator.</param>
+        /// <param name="criteria">criteria.</param>
+        internal static void SetMultiValuesForEntityTableId(Field objField, ref StringBuilder values, ref string opt, ref string criteria)
+        {
+            foreach (CodeValue code in objField.CodeValues)
+            {
+                if (values.Length != 0)
+                {
+                    values.Append(',');
+                }
+
+                values.Append(code.CodeId);
+                opt = "IN";
+            }
+
+            if (criteria != string.Empty)
+            {
+                criteria += " AND ";
+            }
+
+            criteria = criteria + objField.Table + "." + objField.Name + " " + opt + " " + "(" + values + ")";
+        }
+
+        /// <summary>
+        /// Checks the utility settings.
+        /// </summary>
+        /// <param name="objField">objField.</param>
+        /// <param name="objSettings">objSettings.</param>
+        /// <returns>Utility Settings.</returns>
+        internal static bool CheckUtilSettings(Field objField, SysSettings objSettings)
+        {
+            bool returnValue = true;
+
+            switch (objField.Table)
+            {
+                case "ENTITY_X_ADDRESSES":
+                    returnValue = objSettings.UseMultipleAddresses;
+                    break;
+                case "PATIENT_ENTITY":
+                case "PHYS_ENTITY":
+                case "ENTITY":
+                case "MED_ENTITY":
+                case "ORG_ENTITY":
+                    if (objField.Name == "ENTITY_APPROVAL_STATUS")
+                    {
+                        returnValue = objSettings.UseEntityApproval;
+                    }
+
+                    break;
+            }
+
+            return returnValue;
+        }
+
+        /// <summary>
+        /// IndexInArray.
+        /// </summary>
+        /// <param name="p_arrlstArray">p_arrlstArray.</param>
+        /// <param name="p_sItem">p_sItem.</param>
+        /// <returns>int.</returns>
+        internal static int IndexInArray(List<string> p_arrlstArray, string p_sItem)
+        {
+            if (p_arrlstArray.Contains(p_sItem))
+            {
+                return p_arrlstArray.IndexOf(p_sItem);
+            }
+            else
+            {
+                return -1;
+            }
+        }
+
+        /// <summary>
+        /// IsDate.
+        /// </summary>
+        /// <param name="p_sDate">p_sDate.</param>
+        /// <param name="dateFormat">dateFormat.</param>
+        /// <returns>bool.</returns>
+        internal static bool IsDate(string p_sDate, string dateFormat)
+        {
+            bool bRetVal;
+            try
+            {
+                DateTime.ParseExact(p_sDate, dateFormat, CultureInfo.InvariantCulture);
+                bRetVal = true;
+            }
+            catch
+            {
+                return false;
+            }
+
+            return bRetVal;
+        }
+
+        private static string SetMultiCurrencyCodeFields(string searchJustFieldNames, Field objField, int cnt, SearchRun objSearchRun)
+        {
+            switch (objField.Table.ToUpper())
+            {
+                case "FUNDS":
+                    return ProcessMultiCurrencyFieldsForFunds(searchJustFieldNames, objField, cnt, objSearchRun);
+                case "FUNDS_TRANS_SPLIT":
+                    return ProcessMultiCurrencyFieldsForFundsSplit(searchJustFieldNames, objField, cnt, objSearchRun);
+                case "FUNDS_TRANS_SPLIT_BENEFIT":
+                    return ProcessMultiCurrencyFieldsForFundsSplitBenifit(searchJustFieldNames, objField, cnt, objSearchRun);
+                default:
+                    return searchJustFieldNames;
+            }
+        }
+
+        private static string ProcessMultiCurrencyFieldsForFundsSplit(string searchJustFieldNames, Field objField, int cnt, SearchRun objSearchRun)
+        {
+            switch (objField.Name.ToUpper())
+            {
+                case "INVOICE_AMOUNT":
+                    string invoiceCurrencyCodeAlias = "FLD" + cnt + "_INVOICE_CURRENCY_CODE";
+                    string invoiceCurrencyCodeField = objField.Table + ".INVOICE_CURRENCY_CODE " + invoiceCurrencyCodeAlias;
+                    searchJustFieldNames = string.IsNullOrEmpty(searchJustFieldNames) ? searchJustFieldNames : searchJustFieldNames + ",";
+                    searchJustFieldNames += invoiceCurrencyCodeField;
+                    objSearchRun.MultiCurrencyCodeFields.Add(invoiceCurrencyCodeAlias);
+                    break;
+                default:
+                    return searchJustFieldNames;
+            }
+
+            return searchJustFieldNames;
+        }
+
+        private static string ProcessMultiCurrencyFieldsForFundsSplitBenifit(string searchJustFieldNames, Field objField, int cnt, SearchRun objSearchRun)
+        {
+            switch (objField.Name.ToUpper())
+            {
+                case "ELIGIBLE_AMOUNT":
+                case "INELIGIBLE_AMOUNT":
+                    string pmtCurrencyCodeAlias = "FLD" + cnt + "_PMT_CURRENCY_CODE";
+                    string pmtCurrencyCodeField = "FUNDS.PMT_CURRENCY_CODE " + pmtCurrencyCodeAlias;
+                    searchJustFieldNames = string.IsNullOrEmpty(searchJustFieldNames) ? searchJustFieldNames : searchJustFieldNames + ",";
+                    searchJustFieldNames += pmtCurrencyCodeField;
+                    objSearchRun.MultiCurrencyCodeFields.Add(pmtCurrencyCodeAlias);
+                    break;
+                default:
+                    return searchJustFieldNames;
+            }
+
+            return searchJustFieldNames;
+        }
+
+        private static string ProcessMultiCurrencyFieldsForFunds(string searchJustFieldNames, Field objField, int cnt, SearchRun objSearchRun)
+        {
+            switch (objField.Name.ToUpper())
+            {
+                case "PMT_CURRENCY_AMOUNT":
+                    string pmtCurrencyCodeAlias = "FLD" + cnt + "_PMT_CURRENCY_CODE";
+                    string pmtCurrencyCodeField = objField.Table + ".PMT_CURRENCY_CODE " + pmtCurrencyCodeAlias;
+                    searchJustFieldNames = string.IsNullOrEmpty(searchJustFieldNames) ? searchJustFieldNames : searchJustFieldNames + ",";
+                    searchJustFieldNames += pmtCurrencyCodeField;
+                    objSearchRun.MultiCurrencyCodeFields.Add(pmtCurrencyCodeAlias);
+                    break;
+                case "CLAIM_CURRENCY_AMOUNT":
+                    string claimCurrencyCodeAlias = "FLD" + cnt + "_CLAIM_CURRENCY_CODE";
+                    string claimCurrencyCodeField = objField.Table + ".CLAIM_CURRENCY_CODE " + claimCurrencyCodeAlias;
+                    searchJustFieldNames = string.IsNullOrEmpty(searchJustFieldNames) ? searchJustFieldNames : searchJustFieldNames + ",";
+                    searchJustFieldNames += claimCurrencyCodeField;
+                    objSearchRun.MultiCurrencyCodeFields.Add(claimCurrencyCodeAlias);
+                    break;
+                default:
+                    return searchJustFieldNames;
+            }
+
+            return searchJustFieldNames;
+        }
+
+        /// <summary>
+        /// GetCriteriaOnsecondaryValue.
+        /// </summary>
+        /// <param name="secondaryValue">secondaryValue.</param>
+        /// <param name="criteria">criteria.</param>
+        /// <param name="secondaryField">secondaryField.</param>
+        /// <param name="searchOperator">searchOperator.</param>
+        /// <param name="objField">objField.</param>
+        /// <param name="includeSecondaryCritria">includeSecondaryCritria.</param>
+        /// <param name="caseSen">caseSen.</param>
+        internal void GetCriteriaOnsecondaryValue(string secondaryValue, ref string criteria, string secondaryField, string searchOperator, Field objField, bool includeSecondaryCritria, int caseSen)
+        {
+            ResultList objResultList = new ResultList(this.userlogin, this.configuration, this.connectionStrings);
+
+            if (includeSecondaryCritria && secondaryValue != string.Empty)
+            {
+                criteria = GetCriteria(secondaryValue, objField.Table, secondaryField, searchOperator, caseSen, objResultList.DictParamsQuery, objResultList.Cntcriteria);
+            }
+        }
+
+        /// <summary>
+        /// SetViewID.
+        /// </summary>
+        /// <param name="objSearchRun">objSearchRun.</param>
+        /// <returns>view id.</returns>
+        internal int SetViewID(SearchRun objSearchRun)
+        {
+            int viewId;
+            if (Convert.ToInt64(objSearchRun.LookUpId) != 0)
+            {
+                objSearchRun.LookUpId = "-1";
+            }
+
+            if (!Convert.ToBoolean(Convert.ToInt32(objSearchRun.LookUpId)))
+            {
+                if (objSearchRun.IsSoundexEnabled == null)
+                {
+                    objSearchRun.IsSoundexEnabled = "false";
+                }
+
+                if ((objSearchRun.ViewId == 0) && !string.IsNullOrEmpty(objSearchRun.ViewName))
+                {
+                    Dictionary<string, string> dicparms = new Dictionary<string, string>
+                    {
+                        { "viewname", objSearchRun.ViewName },
+                    };
+                    objSearchRun.ViewId = Conversion.ConvertObjToInt(DbFactory.ExecuteScalar(this.userlogin.objRiskmasterDatabase.ConnectionString, "SELECT VIEW_ID FROM SEARCH_VIEW WHERE VIEW_NAME=~viewname~", dicparms), this.userlogin.ClientId);
+                }
+
+                viewId = objSearchRun.ViewId;
+            }
+            else
+            {
+                objSearchRun.IsSoundexEnabled = "false";
+                viewId = Convert.ToInt32(objSearchRun.LookUpId);
+            }
+
+            return viewId;
+        }
+
+        /// <summary>
+        /// SuppleFieldCheck.
+        /// </summary>
+        /// <param name="objField">objField.</param>
+        internal void SuppleFieldCheck(Field objField)
+        {
+            switch (Convert.ToInt32(objField.FieldType))
+            {
+                case 3:
+                case 6:
+                case 14:
+                case 15:
+                case 16:
+                    break;
+                default:
+                    throw new RMAppException(CommonFunctions.FilterBusinessMessage(Globalization.GetString("ResultList.DoSearch.FieldError", this.userlogin.ClientId), this.userlogin.objUser.NlsCode.ToString(), this.configuration) + objField.Type);
+            }
         }
 
         /// <summary>
@@ -774,7 +991,7 @@ namespace Search.Infrastructure.Helpers
                     fieldTextType = objDBReader.GetInt("FIELD_TYPE");
                     if (fieldTextType.Equals((int)SupplementalFieldTypes.SuppTypeMemo) || fieldTextType.Equals((int)SupplementalFieldTypes.SuppTypeFreeText) || fieldTextType.Equals((int)SupplementalFieldTypes.SuppTypeMultiTextCode))
                     {
-                        this.AddUnique(arrlstTextSuppFields, objField.Table + "." + objField.Name);
+                        AddUnique(arrlstTextSuppFields, objField.Table + "." + objField.Name);
                     }
                 }
             }
@@ -812,7 +1029,7 @@ namespace Search.Infrastructure.Helpers
             ResultListHelper objResultListHelper = new ResultListHelper(this.userlogin, this.configuration, this.connectionStrings);
 
             string tmpFieldTable = ((objField.IsSupp && multiValues) ? "SUPP_MULTI_VALUE " : string.Empty) + objField.Table;
-            this.AddUnique(arrlstDisplayTables, tmpFieldTable);
+            AddUnique(arrlstDisplayTables, tmpFieldTable);
             if (arrlstDisplayTables.Count != arrlstDisplayFields.Count)
             {
                 if (arrlstDisplayFields.Capacity < arrlstDisplayTables.Count)
@@ -826,26 +1043,13 @@ namespace Search.Infrastructure.Helpers
                 }
             }
 
-            index = objResultListHelper.IndexInArray(arrlstDisplayTables, tmpFieldTable);
+            index = IndexInArray(arrlstDisplayTables, tmpFieldTable);
             if (arrlstDisplayFields[index].ToString() != string.Empty)
             {
                 arrlstDisplayFields[index] = arrlstDisplayFields[index] + ",";
             }
 
             arrlstDisplayFields[index] = arrlstDisplayFields[index] + objField.Table + "." + objField.Name + "  FLD" + cnt.ToString().Trim();
-        }
-
-        /// <summary>
-        /// Adds the unique.
-        /// </summary>
-        /// <param name="arrlstTable">The array list table.</param>
-        /// <param name="item">The item.</param>
-        internal void AddUnique(List<string> arrlstTable, string item)
-        {
-            if (!arrlstTable.Contains(item))
-            {
-                arrlstTable.Add(item);
-            }
         }
 
         /// <summary>
@@ -877,62 +1081,6 @@ namespace Search.Infrastructure.Helpers
             }
 
             return returnVal;
-        }
-
-        /// <summary>
-        /// SetValues.
-        /// </summary>
-        /// <param name="objField">objField.</param>
-        /// <param name="values">values.</param>
-        /// <param name="opt">opt.</param>
-        /// <param name="criteria">criteria.</param>
-        internal void SetValues(Field objField, ref StringBuilder values, ref string opt, ref string criteria)
-        {
-            foreach (TableValue obj2 in objField.TableValues)
-            {
-                if (values.Length != 0)
-                {
-                    values.Append(",");
-                }
-
-                values.Append(obj2.TableId);
-                opt = "IN";
-            }
-
-            if (criteria != string.Empty)
-            {
-                criteria += " AND ";
-            }
-
-            criteria = criteria + objField.Table + "." + objField.Name + " " + opt + " " + "(" + values + ")";
-        }
-
-        /// <summary>
-        /// for entuty type field, support mu;ti values for search.
-        /// </summary>
-        /// <param name="objField">objField.</param>
-        /// <param name="values">values.</param>
-        /// <param name="opt">operator.</param>
-        /// <param name="criteria">criteria.</param>
-        internal void SetMultiValuesForEntityTableId(Field objField, ref StringBuilder values, ref string opt, ref string criteria)
-        {
-            foreach (CodeValue code in objField.CodeValues)
-            {
-                if (values.Length != 0)
-                {
-                    values.Append(",");
-                }
-
-                values.Append(code.CodeId);
-                opt = "IN";
-            }
-
-            if (criteria != string.Empty)
-            {
-                criteria += " AND ";
-            }
-
-            criteria = criteria + objField.Table + "." + objField.Name + " " + opt + " " + "(" + values + ")";
         }
 
         /// <summary>
@@ -990,77 +1138,6 @@ namespace Search.Infrastructure.Helpers
             }
 
             return false;
-        }
-
-        /// <summary>
-        /// Checks the utility settings.
-        /// </summary>
-        /// <param name="objField">objField.</param>
-        /// <param name="objSettings">objSettings.</param>
-        /// <returns>Utility Settings.</returns>
-        internal bool CheckUtilSettings(Field objField, SysSettings objSettings)
-        {
-            bool returnValue = true;
-
-            switch (objField.Table)
-            {
-                case "ENTITY_X_ADDRESSES":
-                    returnValue = objSettings.UseMultipleAddresses;
-                    break;
-                case "PATIENT_ENTITY":
-                case "PHYS_ENTITY":
-                case "ENTITY":
-                case "MED_ENTITY":
-                case "ORG_ENTITY":
-                    if (objField.Name == "ENTITY_APPROVAL_STATUS")
-                    {
-                        returnValue = objSettings.UseEntityApproval;
-                    }
-
-                    break;
-            }
-
-            return returnValue;
-        }
-
-        /// <summary>
-        /// IndexInArray.
-        /// </summary>
-        /// <param name="p_arrlstArray">p_arrlstArray.</param>
-        /// <param name="p_sItem">p_sItem.</param>
-        /// <returns>int.</returns>
-        internal int IndexInArray(List<string> p_arrlstArray, string p_sItem)
-        {
-            if (p_arrlstArray.Contains(p_sItem))
-            {
-                return p_arrlstArray.IndexOf(p_sItem);
-            }
-            else
-            {
-                return -1;
-            }
-        }
-
-        /// <summary>
-        /// IsDate.
-        /// </summary>
-        /// <param name="p_sDate">p_sDate.</param>
-        /// <param name="dateFormat">dateFormat.</param>
-        /// <returns>bool.</returns>
-        internal bool IsDate(string p_sDate, string dateFormat)
-        {
-            bool bRetVal;
-            try
-            {
-                DateTime.ParseExact(p_sDate, dateFormat, CultureInfo.InvariantCulture);
-                bRetVal = true;
-            }
-            catch
-            {
-                return false;
-            }
-
-            return bRetVal;
         }
 
         /// <summary>
@@ -1152,12 +1229,12 @@ namespace Search.Infrastructure.Helpers
             string querySql;
             try
             {
-                string searchEntityLevel = this.SetOrgLevel(orgEntityLevel.ToString());
+                string searchEntityLevel = SetOrgLevel(orgEntityLevel.ToString());
                 ArrayList arrChildEntityLevels = new ArrayList();
                 while (orgEntityLevel < 1012)
                 {
                     orgEntityLevel++;
-                    arrChildEntityLevels.Add(this.SetOrgLevel(orgEntityLevel.ToString()));
+                    arrChildEntityLevels.Add(SetOrgLevel(orgEntityLevel.ToString()));
                 }
 
                 StringBuilder childEntities = new StringBuilder();
@@ -1208,11 +1285,11 @@ namespace Search.Infrastructure.Helpers
                 }
 
                 ////Add table to table list (if not already there)
-                this.AddUnique(arrlstQueryTables, objField.Table);
+                AddUnique(arrlstQueryTables, objField.Table);
             }
         }
 
-        private string GetCriteria(string searchValue, string table, string name, string searchOperator, int caseSen, Dictionary<string, object> dictParamsQuery, int cntcriteria)
+        private static string GetCriteria(string searchValue, string table, string name, string searchOperator, int caseSen, Dictionary<string, object> dictParamsQuery, int cntcriteria)
         {
             string searchName = name + cntcriteria;
             string criteria = string.Empty;
@@ -1245,82 +1322,5 @@ namespace Search.Infrastructure.Helpers
             SearchResultsHelper objSearchResultsHelper = new SearchResultsHelper(this.configuration, this.connectionStrings, this.userlogin);
             return objSearchResultsHelper.PrepareTempSQL(tempTable);
         }
-
-        private string SetMultiCurrencyCodeFields(string searchJustFieldNames, Field objField, int cnt, SearchRun objSearchRun)
-        {
-            switch (objField.Table.ToUpper())
-            {
-                case "FUNDS":
-                    return this.ProcessMultiCurrencyFieldsForFunds(searchJustFieldNames, objField, cnt, objSearchRun);
-                case "FUNDS_TRANS_SPLIT":
-                    return this.ProcessMultiCurrencyFieldsForFundsSplit(searchJustFieldNames, objField, cnt, objSearchRun);
-                case "FUNDS_TRANS_SPLIT_BENEFIT":
-                    return this.ProcessMultiCurrencyFieldsForFundsSplitBenifit(searchJustFieldNames, objField, cnt, objSearchRun);
-                default:
-                    return searchJustFieldNames;
-            }
-        }
-
-        private string ProcessMultiCurrencyFieldsForFundsSplit(string searchJustFieldNames, Field objField, int cnt, SearchRun objSearchRun)
-        {
-            switch (objField.Name.ToUpper())
-            {
-                case "INVOICE_AMOUNT":
-                    string invoiceCurrencyCodeAlias = "FLD" + cnt + "_INVOICE_CURRENCY_CODE";
-                    string invoiceCurrencyCodeField = objField.Table + ".INVOICE_CURRENCY_CODE " + invoiceCurrencyCodeAlias;
-                    searchJustFieldNames = string.IsNullOrEmpty(searchJustFieldNames) ? searchJustFieldNames : searchJustFieldNames + ",";
-                    searchJustFieldNames += invoiceCurrencyCodeField;
-                    objSearchRun.MultiCurrencyCodeFields.Add(invoiceCurrencyCodeAlias);
-                    break;
-                default:
-                    return searchJustFieldNames;
-            }
-
-            return searchJustFieldNames;
-        }
-
-        private string ProcessMultiCurrencyFieldsForFundsSplitBenifit(string searchJustFieldNames, Field objField, int cnt, SearchRun objSearchRun)
-        {
-            switch (objField.Name.ToUpper())
-            {
-                case "ELIGIBLE_AMOUNT":
-                case "INELIGIBLE_AMOUNT":
-                    string pmtCurrencyCodeAlias = "FLD" + cnt + "_PMT_CURRENCY_CODE";
-                    string pmtCurrencyCodeField = "FUNDS.PMT_CURRENCY_CODE " + pmtCurrencyCodeAlias;
-                    searchJustFieldNames = string.IsNullOrEmpty(searchJustFieldNames) ? searchJustFieldNames : searchJustFieldNames + ",";
-                    searchJustFieldNames += pmtCurrencyCodeField;
-                    objSearchRun.MultiCurrencyCodeFields.Add(pmtCurrencyCodeAlias);
-                    break;
-                default:
-                    return searchJustFieldNames;
-            }
-
-            return searchJustFieldNames;
-        }
-
-        private string ProcessMultiCurrencyFieldsForFunds(string searchJustFieldNames, Field objField, int cnt, SearchRun objSearchRun)
-        {
-            switch (objField.Name.ToUpper())
-            {
-                case "PMT_CURRENCY_AMOUNT":
-                    string pmtCurrencyCodeAlias = "FLD" + cnt + "_PMT_CURRENCY_CODE";
-                    string pmtCurrencyCodeField = objField.Table + ".PMT_CURRENCY_CODE " + pmtCurrencyCodeAlias;
-                    searchJustFieldNames = string.IsNullOrEmpty(searchJustFieldNames) ? searchJustFieldNames : searchJustFieldNames + ",";
-                    searchJustFieldNames += pmtCurrencyCodeField;
-                    objSearchRun.MultiCurrencyCodeFields.Add(pmtCurrencyCodeAlias);
-                    break;
-                case "CLAIM_CURRENCY_AMOUNT":
-                    string claimCurrencyCodeAlias = "FLD" + cnt + "_CLAIM_CURRENCY_CODE";
-                    string claimCurrencyCodeField = objField.Table + ".CLAIM_CURRENCY_CODE " + claimCurrencyCodeAlias;
-                    searchJustFieldNames = string.IsNullOrEmpty(searchJustFieldNames) ? searchJustFieldNames : searchJustFieldNames + ",";
-                    searchJustFieldNames += claimCurrencyCodeField;
-                    objSearchRun.MultiCurrencyCodeFields.Add(claimCurrencyCodeAlias);
-                    break;
-                default:
-                    return searchJustFieldNames;
-            }
-
-            return searchJustFieldNames;
-        }
-    }
+   }
 }

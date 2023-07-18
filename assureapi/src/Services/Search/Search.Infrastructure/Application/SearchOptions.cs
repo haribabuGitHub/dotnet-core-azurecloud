@@ -22,7 +22,7 @@ namespace Search.Infrastructure.Helpers
     using Microsoft.Extensions.Configuration;
     using NJsonSchema;
     using NJsonSchema.Generation;
-    using Search.API.Helpers;
+    
     using Search.Application.Models;
 
     /// <summary>
@@ -126,7 +126,7 @@ namespace Search.Infrastructure.Helpers
                 userPrefXmlRemovedSearchField = userPrefXml.SelectNodes("//" + formNameWithViewId + "/SearchField");
             }
 
-            tableRestrict = this.GetRestrictedTable(ref formname);
+            tableRestrict = GetRestrictedTable(ref formname);
             objsearchRunTemplate.UserDateFormat = Conversion.GetDateFormatForLanguageCode(this.userLogin.objUser.NlsCode.ToString(), this.userLogin.ClientId, this.configuration, this.connectionStrings);
             bool isDynamicSearch = this.IsDynamicSearchView(objsearchRunTemplate.ViewId);
             objsearchRunTemplate.ViewName = viewId != 0 ? this.GetSearchViewName(viewId) : string.Empty;
@@ -151,7 +151,7 @@ namespace Search.Infrastructure.Helpers
                 objsearchRunTemplate.DisplayFields = fields;
             }
 
-            objsearchRunTemplate.SearchFields = this.FilterTheSearchFieldListUsingUserPrefXml(userPrefXmlRemovedSearchField, objsearchRunTemplate.SearchFields);
+            objsearchRunTemplate.SearchFields = FilterTheSearchFieldListUsingUserPrefXml(userPrefXmlRemovedSearchField, objsearchRunTemplate.SearchFields);
             objsearchRunTemplate.Links = NavigationLinkHelper.GetSelfLink(requestParams, this.httpContextAccessor, itemHref, this.configuration);
             return objsearchRunTemplate;
         }
@@ -673,7 +673,7 @@ namespace Search.Infrastructure.Helpers
             string useFullEntitySearch = objSearchrun.UseFullEntitySearch;
             try
             {
-                searchCatId = !string.IsNullOrEmpty(formName) ? this.GetCatID(formName) : objSearchrun.CatId;
+                searchCatId = !string.IsNullOrEmpty(formName) ? GetCatID(formName) : objSearchrun.CatId;
 
                 XmlElement objElem = (XmlElement)p_objUserPrefXML.SelectSingleNode("//SearchDefault");
                 if (objElem != null)
@@ -779,7 +779,7 @@ namespace Search.Infrastructure.Helpers
             return string.Empty;
         }
 
-        private string GetRestrictedTable(ref string formname)
+        private static string GetRestrictedTable(ref string formname)
         {
             string tableRestrict;
             if (formname.ToLower().Equals("entity") || formname.ToLower().Equals("orghierarchy") || string.IsNullOrEmpty(formname))
@@ -796,6 +796,215 @@ namespace Search.Infrastructure.Helpers
             }
 
             return tableRestrict;
+        }
+
+        /// <summary>
+        /// GetFiedTypeString.
+        /// </summary>
+        /// <param name="field">Field.</param>
+        /// <returns>Type.</returns>
+        private static string GetFiedTypeString(Field field)
+        {
+            switch (Convert.ToInt32(field.FieldType))
+            {
+                case 1: ////Text
+                    if (field.Name == "TAX_ID")
+                    {
+                        return "ssn";
+                    }
+                    else
+                    {
+                        return "text";
+                    }
+
+                case 2: ////Currency
+                    return "currency";
+
+                case 3: ////Code
+                    return field.MultiSelect == "True" ? "codelookupmultitext" : "codelookuptext";
+
+                case 4: ////Org. Hierarchy
+                    return "orghlookuptext";
+
+                case 5: ////Flag
+                    return "checkbox";
+
+                case 6: ////State
+                    return field.MultiSelect == "True" ? "codelookupmultitext" : "codelookuptext";
+
+                case 7: ////Date
+                    return "date";
+
+                case 9: ////Glossary
+                    return "tablelist";
+
+                case 10: ////Free Text (memo)
+                    return "textml";
+
+                case 11: ////Number
+                    return "numeric";
+
+                case 14:
+                    return "codelookupmultitext";
+
+                case 15: ////multistate
+                    return "codelookupmultitext";
+
+                case 18: ////Float
+                    return "double";
+
+                case 21: ////attached record
+                    return "attachedrecord";
+
+                case 35: ////time
+                    return "time";
+
+                case 31: ////check Box
+                    return "checkbox";
+            }
+
+            return string.Empty;
+        }
+
+        /// <summary>
+        /// GetFieldDescription.
+        /// </summary>
+        /// <param name="tableName">tableName.</param>
+        /// <param name="catname">catname.</param>
+        /// <param name="displayname">displayname.</param>
+        /// <param name="fielddesc">fielddesc.</param>
+        /// <returns>FieldDescription.</returns>
+        private static string GetFieldDescription(string tableName, string catname, string displayname, string fielddesc)
+        {
+            StringBuilder sb = new StringBuilder();
+            if (!string.IsNullOrEmpty(tableName))
+            {
+                sb.Append(catname + "->" + tableName + "->" + displayname + "->" + fielddesc);
+            }
+            else
+            {
+                sb.Append(catname + "->" + displayname + "->" + fielddesc);
+            }
+
+            return sb.ToString();
+        }
+
+        /// <summary>
+        /// Check whether the Field exist in the User Pref Xml which means it has been removed.
+        /// </summary>
+        /// <param name="userPrefXmlRemovedSearchFields">User Pref Xml Removed Search Field.</param>
+        /// <param name="searchFields"> searchFieldList.</param>
+        /// <returns>Filtered Field from User.</returns>
+        private static List<Field> FilterTheSearchFieldListUsingUserPrefXml(XmlNodeList userPrefXmlRemovedSearchFields, List<Field> searchFields)
+        {
+            if (userPrefXmlRemovedSearchFields != null && userPrefXmlRemovedSearchFields.Count > 0)
+            {
+                List<Field> filteredSearchField = searchFields
+                       .Where(x => !userPrefXmlRemovedSearchFields.Cast<XmlNode>().Any(n =>
+                     n.Attributes["Name"].InnerText.Equals(x.Name) && n.Attributes["Table"].InnerText.Equals(x.Table))).ToList();
+                return filteredSearchField;
+            }
+            else
+            {
+                return searchFields;
+            }
+        }
+
+        /// <summary>
+        /// Gets the cat identifier.
+        /// </summary>
+        /// <param name="p_sSearchCat">The search cat.</param>
+        /// <returns>Cat ID.</returns>
+        private static int GetCatID(string p_sSearchCat)
+        {
+            int searchCatId = 0;
+            switch (p_sSearchCat.ToLower())
+            {
+                case "claimgc":
+                case "claimwc":
+                case "claimva":
+                case "claimdi":
+                case "claimlc":
+                case "claimhc":
+                case "claim":
+                    searchCatId = 1;
+                    break;
+                case "event":
+                    searchCatId = 2;
+                    break;
+                case "piemployee":
+                case "employee":
+                    searchCatId = 3;
+                    break;
+                case "entity":
+                case "people":
+                case "entitymaint":
+                    searchCatId = 4;
+                    break;
+                case "vehicle":
+                    searchCatId = 5;
+                    break;
+                case "policy":
+                    searchCatId = 6;
+                    break;
+                case "policybillinglookup":
+                case "policyenh":
+                    searchCatId = 21;
+                    break;
+                case "payment":
+                    searchCatId = 7;
+                    break;
+                case "pipatient":
+                case "patient":
+                    searchCatId = 8;
+                    break;
+                case "piphysician":
+                case "physician":
+                    searchCatId = 9;
+                    break;
+                case "pimedstaff":
+                case "medstaff":
+                case "staff":
+                    searchCatId = 10;
+                    break;
+                case "at":
+                    searchCatId = 20;
+                    break;
+                case "dp":
+                case "displan":
+                    searchCatId = 11;
+                    break;
+                case "leaveplan":
+                    searchCatId = 23;
+                    break;
+                case "propertyunit":
+                    searchCatId = 12;
+                    break;
+                case "diary":
+                    searchCatId = 13;
+                    break;
+                case "catastrophe":
+                    searchCatId = 24;
+                    break;
+                case "driver":
+                    searchCatId = 25;
+                    break;
+                case "address":
+                    searchCatId = 26;
+                    break;
+
+                // asrivasta238: RMA-60162 start
+                case "orghierarchy":
+                    searchCatId = 27;
+                    break;
+
+                // asrivasta238: RMA-60162 end
+                default:
+                    searchCatId = 4;
+                    break;
+            }
+
+            return searchCatId;
         }
 
         /// <summary>
@@ -971,7 +1180,7 @@ namespace Search.Infrastructure.Helpers
                 sCategoryname = objRdr.GetString("CAT_NAME").ToString();
                 sDisplayname = objRdr.GetString("DISPLAY_CAT").ToString();
                 sFielddesc = objRdr.GetString("FIELD_DESC").ToString();
-                p_Description = this.GetFieldDescription(sTableName, sCategoryname, sDisplayname, sFielddesc);
+                p_Description = GetFieldDescription(sTableName, sCategoryname, sDisplayname, sFielddesc);
                 Field field = new Field
                 {
                     FieldId = objRdr.GetInt32("FIELD_ID").ToString(),
@@ -991,7 +1200,7 @@ namespace Search.Infrastructure.Helpers
                     Required = Conversion.ConvertObjToBool(objRdr.GetInt32("IS_REQUIRED"), this.userLogin.ClientId),
                     MultiSelect = (objRdr.GetInt32("QUERY_FIELD_TYPE") == 14 || objRdr.GetInt32("QUERY_FIELD_TYPE") == 15).ToString(),
                 };
-                field.Type = this.GetFiedTypeString(field);
+                field.Type = GetFiedTypeString(field);
                 searchFields.Add(field);
             }
             else
@@ -1011,7 +1220,7 @@ namespace Search.Infrastructure.Helpers
                         userPrompt = objRdrSupp.GetString("USER_PROMPT");
                         userPrompt = userPrompt.Replace("_", " ");
 
-                        p_Description = this.GetFieldDescription(sTableName, sCategoryname, sDisplayname, userPrompt);
+                        p_Description = GetFieldDescription(sTableName, sCategoryname, sDisplayname, userPrompt);
 
                         Field field = new Field
                         {
@@ -1029,102 +1238,11 @@ namespace Search.Infrastructure.Helpers
                             SearchInputArray = new List<SearchInputValues>(),
                             Required = Conversion.ConvertObjToBool(objRdr.GetInt32("IS_REQUIRED"), this.userLogin.ClientId),
                         };
-                        field.Type = this.GetFiedTypeString(field);
+                        field.Type = GetFiedTypeString(field);
                         searchFields.Add(field);
                     }
                 }
             }
-        }
-
-        /// <summary>
-        /// GetFiedTypeString.
-        /// </summary>
-        /// <param name="field">Field.</param>
-        /// <returns>Type.</returns>
-        private string GetFiedTypeString(Field field)
-        {
-            switch (Convert.ToInt32(field.FieldType))
-            {
-                case 1: ////Text
-                    if (field.Name == "TAX_ID")
-                    {
-                        return "ssn";
-                    }
-                    else
-                    {
-                        return "text";
-                    }
-
-                case 2: ////Currency
-                    return "currency";
-
-                case 3: ////Code
-                    return field.MultiSelect == "True" ? "codelookupmultitext" : "codelookuptext";
-
-                case 4: ////Org. Hierarchy
-                    return "orghlookuptext";
-
-                case 5: ////Flag
-                    return "checkbox";
-
-                case 6: ////State
-                    return field.MultiSelect == "True" ? "codelookupmultitext" : "codelookuptext";
-
-                case 7: ////Date
-                    return "date";
-
-                case 9: ////Glossary
-                    return "tablelist";
-
-                case 10: ////Free Text (memo)
-                    return "textml";
-
-                case 11: ////Number
-                    return "numeric";
-
-                case 14:
-                    return "codelookupmultitext";
-
-                case 15: ////multistate
-                    return "codelookupmultitext";
-
-                case 18: ////Float
-                    return "double";
-
-                case 21: ////attached record
-                    return "attachedrecord";
-
-                case 35: ////time
-                    return "time";
-
-                case 31: ////check Box
-                    return "checkbox";
-            }
-
-            return string.Empty;
-        }
-
-        /// <summary>
-        /// GetFieldDescription.
-        /// </summary>
-        /// <param name="tableName">tableName.</param>
-        /// <param name="catname">catname.</param>
-        /// <param name="displayname">displayname.</param>
-        /// <param name="fielddesc">fielddesc.</param>
-        /// <returns>FieldDescription.</returns>
-        private string GetFieldDescription(string tableName, string catname, string displayname, string fielddesc)
-        {
-            StringBuilder sb = new StringBuilder();
-            if (!string.IsNullOrEmpty(tableName))
-            {
-                sb.Append(catname + "->" + tableName + "->" + displayname + "->" + fielddesc);
-            }
-            else
-            {
-                sb.Append(catname + "->" + displayname + "->" + fielddesc);
-            }
-
-            return sb.ToString();
         }
 
         private void GetSupplFields(DbReader objRdrSupp, string formname, ref List<Field> searchFields)
@@ -1147,7 +1265,7 @@ namespace Search.Infrastructure.Helpers
 
                 sCategoryname = objRdrSupp.GetString("CAT_NAME").ToString();
                 sDisplayname = objRdrSupp.GetString("DISPLAY_CAT").ToString();
-                p_Description = this.GetFieldDescription(sTableName, sCategoryname, sDisplayname, userPrompt);
+                p_Description = GetFieldDescription(sTableName, sCategoryname, sDisplayname, userPrompt);
                 Field field = new Field
                 {
                     FieldId = objRdrSupp.GetInt32("FIELD_ID").ToString(),
@@ -1262,124 +1380,6 @@ namespace Search.Infrastructure.Helpers
             }
 
             return searchViewName;
-        }
-
-        /// <summary>
-        /// Check whether the Field exist in the User Pref Xml which means it has been removed.
-        /// </summary>
-        /// <param name="userPrefXmlRemovedSearchFields">User Pref Xml Removed Search Field.</param>
-        /// <param name="searchFields"> searchFieldList.</param>
-        /// <returns>Filtered Field from User.</returns>
-        private List<Field> FilterTheSearchFieldListUsingUserPrefXml(XmlNodeList userPrefXmlRemovedSearchFields, List<Field> searchFields)
-        {
-            if (userPrefXmlRemovedSearchFields != null && userPrefXmlRemovedSearchFields.Count > 0)
-            {
-                List<Field> filteredSearchField = searchFields
-                       .Where(x => !userPrefXmlRemovedSearchFields.Cast<XmlNode>().Any(n =>
-                     n.Attributes["Name"].InnerText.Equals(x.Name) && n.Attributes["Table"].InnerText.Equals(x.Table))).ToList();
-                return filteredSearchField;
-            }
-            else
-            {
-                return searchFields;
-            }
-        }
-
-        /// <summary>
-        /// Gets the cat identifier.
-        /// </summary>
-        /// <param name="p_sSearchCat">The search cat.</param>
-        /// <returns>Cat ID.</returns>
-        private int GetCatID(string p_sSearchCat)
-        {
-            int searchCatId = 0;
-            switch (p_sSearchCat.ToLower())
-            {
-                case "claimgc":
-                case "claimwc":
-                case "claimva":
-                case "claimdi":
-                case "claimlc":
-                case "claimhc":
-                case "claim":
-                    searchCatId = 1;
-                    break;
-                case "event":
-                    searchCatId = 2;
-                    break;
-                case "piemployee":
-                case "employee":
-                    searchCatId = 3;
-                    break;
-                case "entity":
-                case "people":
-                case "entitymaint":
-                    searchCatId = 4;
-                    break;
-                case "vehicle":
-                    searchCatId = 5;
-                    break;
-                case "policy":
-                    searchCatId = 6;
-                    break;
-                case "policybillinglookup":
-                case "policyenh":
-                    searchCatId = 21;
-                    break;
-                case "payment":
-                    searchCatId = 7;
-                    break;
-                case "pipatient":
-                case "patient":
-                    searchCatId = 8;
-                    break;
-                case "piphysician":
-                case "physician":
-                    searchCatId = 9;
-                    break;
-                case "pimedstaff":
-                case "medstaff":
-                case "staff":
-                    searchCatId = 10;
-                    break;
-                case "at":
-                    searchCatId = 20;
-                    break;
-                case "dp":
-                case "displan":
-                    searchCatId = 11;
-                    break;
-                case "leaveplan":
-                    searchCatId = 23;
-                    break;
-                case "propertyunit":
-                    searchCatId = 12;
-                    break;
-                case "diary":
-                    searchCatId = 13;
-                    break;
-                case "catastrophe":
-                    searchCatId = 24;
-                    break;
-                case "driver":
-                    searchCatId = 25;
-                    break;
-                case "address":
-                    searchCatId = 26;
-                    break;
-
-                // asrivasta238: RMA-60162 start
-                case "orghierarchy":
-                    searchCatId = 27;
-                    break;
-
-                // asrivasta238: RMA-60162 end
-                default:
-                    searchCatId = 4;
-                    break;
-            }
-
-            return searchCatId;
         }
     }
 }

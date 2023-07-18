@@ -8,6 +8,8 @@
     <ProjectReference Include="..\..\..\..\..\common-libs\Claims.Core\Claims.Core.csproj" />
     <ProjectReference Include="..\..\..\..\..\common-libs\Claims.Models\Claims.Models.csproj" />
     <ProjectReference Include="..\..\..\..\..\common-libs\Claims.Security\Claims.Security.csproj" />
+    <ProjectReference Include="..\ImportTool.Application\ImportTool.Application.csproj" />
+    <ProjectReference Include="..\ImportTool.Infrastructure\ImportTool.Infrastructure.csproj" />
 
   </ItemGroup>
 

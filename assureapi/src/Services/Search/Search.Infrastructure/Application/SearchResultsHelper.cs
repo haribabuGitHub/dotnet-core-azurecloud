@@ -8,6 +8,7 @@ namespace Search.Infrastructure.Helpers
     using System.Collections;
     using System.Collections.Generic;
     using System.Data;
+    using System.Dynamic;
     using System.Linq;
     using System.Text;
     using System.Text.RegularExpressions;
@@ -20,7 +21,7 @@ namespace Search.Infrastructure.Helpers
     using Claims.Settings;
     using Microsoft.AspNetCore.Http;
     using Microsoft.Extensions.Configuration;
-    using Search.API.Helpers;
+    
     using Search.Application.Models;
 
     /// <summary>
@@ -92,7 +93,7 @@ namespace Search.Infrastructure.Helpers
             string tmp = string.Empty;
             string tmpResult = string.Empty;
             string filler = string.Empty;
-            List<DisplayField> lstFieldsForCommaSeparatedList = objParm.fieldsForCommaSepaartedList;
+            List<DisplayField> lstFieldsForCommaSeparatedList = objParm.fieldsForCommaSepartedList;
             string columnheader = string.IsNullOrEmpty(objParm.columnHeader) ? string.Empty : objParm.columnHeader;
             if (moduleSpecificData != "Yes" && moduleSpecificData != "No")
             {
@@ -124,7 +125,7 @@ namespace Search.Infrastructure.Helpers
         /// </summary>
         /// <param name="strReplace">The string replace.</param>
         /// <returns>strRepalceString.</returns>
-        internal string ReplaceSpecialCharacterToWords(string strReplace)
+        internal static string ReplaceSpecialCharacterToWords(string strReplace)
         {
             string strRepalceString = strReplace.Replace(" ", "SBLANK").Replace("/", "SBSLASH")
                     .Replace("~", "STILED").Replace("!", "SXCLAIMATION").Replace("@", "SATADD")
@@ -132,6 +133,644 @@ namespace Search.Infrastructure.Helpers
                     .Replace("&", "SAMPERSAND").Replace("*", "SSTAR").Replace("(", "SUBRACE").Replace(")", "SLBRACE")
                     .Replace("-", "SDASH").Replace("\"", "SFSLASH").Replace("?", "SQUES").Replace(".", "SDOTS");
             return strRepalceString;
+        }
+
+        /// <summary>
+        /// PrepareOtherTempSQL.
+        /// </summary>
+        /// <param name="fieldNames">fieldNames.</param>
+        /// <param name="orderby">orderby.</param>
+        /// <param name="startindex">startindex.</param>
+        /// <param name="endindex">endindex.</param>
+        /// <param name="fromClause">fromClause.</param>
+        /// <param name="whereClause">whereClause.</param>
+        /// <param name="sendAllResults">sendAllResults.</param>
+        /// <returns>string.</returns>
+        internal static string PrepareOtherTempSQL(string fieldNames, string orderby, long startindex, long endindex, string fromClause, string whereClause, bool sendAllResults)
+        {
+            string temp;
+            if (!string.IsNullOrEmpty(whereClause))
+            {
+                temp = "SELECT " + fieldNames + ", ROW_NUMBER() OVER( ORDER BY " + orderby + ")  RNO FROM " + fromClause + " WHERE " + whereClause;
+            }
+            else
+            {
+                temp = "SELECT " + fieldNames + ", ROW_NUMBER() OVER( ORDER BY " + orderby + ")  RNO FROM " + fromClause;
+            }
+
+            if (sendAllResults)
+            {
+                return string.IsNullOrEmpty(orderby) ? temp : temp + " ORDER BY " + orderby;
+            }
+
+            return "SELECT * FROM  (" + temp + " )  RESULTS WHERE RESULTS.RNO >= " + startindex + " AND RESULTS.RNO <= " + endindex + " ORDER BY  RESULTS.RNO ASC ";
+        }
+
+        /// <summary>
+        /// GetCurrencyCodeAndAmount.
+        /// </summary>
+        /// <param name="moduleSpecificData">moduleSpecificData.</param>
+        /// <param name="currencyCode">currencyCode.</param>
+        /// <param name="amount">amount.</param>
+        internal static void GetCurrencyCodeAndAmount(string moduleSpecificData, ref int currencyCode, ref double amount)
+        {
+            if (!string.IsNullOrEmpty(moduleSpecificData))
+            {
+                string[] arrCurrency = moduleSpecificData.Split('_');
+                if (string.Equals(moduleSpecificData.Trim(), "_"))
+                {
+                    amount = 0;
+                    currencyCode = 0;
+                }
+                else if (arrCurrency != null)
+                {
+                    if (arrCurrency.Length > 1)
+                    {
+                        amount = Conversion.CastToType<double>(arrCurrency[0].Trim(), out bool success);
+                        currencyCode = int.Parse(arrCurrency[1].Trim());
+                    }
+                    else
+                    {
+                        amount = Conversion.CastToType<double>(arrCurrency[0].Trim(), out bool sucess);
+                        currencyCode = 0;
+                    }
+                }
+            }
+        }
+
+        private static string GetRestrictTableData(string tableRestrict, ref string[] arrRestrictTables)
+        {
+            string restrictTables = string.Empty;
+            if (!string.IsNullOrEmpty(tableRestrict) && tableRestrict.Trim().Length > 0)
+            {
+                arrRestrictTables = tableRestrict.Split(",".ToCharArray());
+                for (int index = 0; index < arrRestrictTables.Length; index++)
+                {
+                    restrictTables = index == 0 ? "'" + arrRestrictTables[index] + "'" : restrictTables + ",'" + arrRestrictTables[index] + "'";
+                }
+            }
+
+            return restrictTables;
+        }
+
+        private static void SetSearchJson(bool displayOnly, Field fields, SearchRender outSearchJson, ref int tabIndex)
+        {
+            if (displayOnly)
+            {
+                outSearchJson.DisplayFields.Add(fields);
+            }
+            else
+            {
+                fields.TabIndex = tabIndex.ToString();
+                tabIndex += 1;
+                outSearchJson.SearchFields.Add(fields);
+            }
+        }
+
+        private static void GetFieldsOnLevel(Field fields, LocalCache objCache)
+        {
+            long level = Convert.ToInt64(fields.ItemType);
+
+            if (level == 0)
+            {
+                fields.Level = Convert.ToString(level);
+                fields.TableId = string.Empty;
+                fields.Type = "orghlookuptext";
+                fields.Label = fields.Text;
+                dynamic params5 = new ExpandoObject();
+                params5.tableName = "orgh";
+                params5.sFieldName = fields.Name;
+                params5.fieldTitle = string.Empty;
+                params5.desSearch = string.Empty;
+                params5.sFilter = string.Empty;
+                params5.key = "orgh";
+                fields.Params = params5;
+            }
+            else if (level >= 1005 && level <= 1012)
+            {
+                fields.Level = Convert.ToString(level);
+                fields.Type = "orghlookuptext";
+                fields.Label = fields.Text;
+                dynamic params6 = new ExpandoObject();
+                params6.tableName = "orgh";
+                params6.sFieldName = fields.Name;
+                params6.fieldTitle = string.Empty;
+                params6.desSearch = string.Empty;
+                params6.sFilter = string.Empty;
+                params6.key = "orgh";
+                fields.Params = params6;
+            }
+            else
+            {
+                string sTable = objCache.GetTableName(Convert.ToInt32(level));
+                fields.Level = Convert.ToString(sTable);
+                if (sTable != "OTHER_PEOPLE")
+                {
+                    fields.TableId = sTable;
+                }
+
+                fields.Type = "entity";
+                fields.Label = fields.Text;
+                dynamic params10 = new ExpandoObject();
+                params10.tableName = fields.Table;
+                params10.sFieldName = fields.Name;
+                params10.fieldTitle = string.Empty;
+                params10.desSearch = string.Empty;
+                params10.sFilter = string.Empty;
+                params10.key = "codes";
+                fields.Params = params10;
+            }
+        }
+
+        private static string GetQueryOnRestrictTables(string restrictTables, string[] arrRestrictTables, int catId, Field field)
+        {
+            string query = "SELECT GLOSSARY.TABLE_ID,GLOSSARY_TEXT.TABLE_NAME FROM GLOSSARY,GLOSSARY_TEXT";
+            if (restrictTables != "'otherpeople'")
+            {
+                query += string.Format(" WHERE GLOSSARY.TABLE_ID = GLOSSARY_TEXT.TABLE_ID AND GLOSSARY.GLOSSARY_TYPE_CODE IN ( {0} ) ", field.CodeTable.Replace("|", ","));
+                if (arrRestrictTables != null && arrRestrictTables.Length > 1)
+                {
+                    query += string.Format("AND GLOSSARY.SYSTEM_TABLE_NAME IN ( {0} ) ORDER BY GLOSSARY_TEXT.TABLE_NAME", restrictTables);
+                }
+                else if (catId == 27)
+                {
+                    query += " ORDER BY GLOSSARY_TEXT.TABLE_ID";
+                }
+                else
+                {
+                    query += " ORDER BY GLOSSARY_TEXT.TABLE_NAME";
+                }
+            }
+            else
+            {
+                query += " WHERE GLOSSARY_TEXT.TABLE_ID=GLOSSARY.TABLE_ID AND GLOSSARY.GLOSSARY_TYPE_CODE=7 ORDER BY GLOSSARY_TEXT.TABLE_NAME";
+            }
+
+            return query;
+        }
+
+        private static string GetCodeIdValues(Field objField)
+        {
+            if (objField.CodeIDValues != null && objField.CodeIDValues.Count > 0)
+            {
+                return string.Join(",", objField.CodeIDValues.Select(x => x.CodeId));
+            }
+
+            return string.Empty;
+        }
+
+        private static string GetFormNameOnCatId(SearchRun objSearchRun)
+        {
+            string formName;
+            switch (objSearchRun.CatId)
+            {
+                case ConstGlobals.ENTITYSEARCH:
+                    formName = "ENTITY";
+                    break;
+                default:
+                    formName = objSearchRun.FormName;
+                    break;
+            }
+
+            return formName;
+        }
+
+        private static string GetSafeString(DbReader objReader, string fieldName)
+        {
+            if (objReader.GetValue(fieldName) != DBNull.Value && objReader.GetValue(fieldName).ToString().ToUpper() != "NULL")
+            {
+                return Conversion.ConvertObjToStr(objReader.GetValue(fieldName));
+            }
+            else
+            {
+                return string.Empty;
+            }
+        }
+
+        /// <summary>
+        /// Gets the name of the search.
+        /// </summary>
+        /// <param name="searchCat">The search cat.</param>
+        /// <returns>Search Name.</returns>
+        private static string GetSearchName(string searchCat)
+        {
+            string searchName;
+            switch (searchCat.ToLower())
+            {
+                case "claimgc": // Claim search
+                case "claimwc":
+                case "claimva":
+                case "claimdi":
+                case "claim":
+                case "claimlc":
+                case "claimhc":
+                    searchName = "Claim";
+                    break;
+                case "event": // Event search
+                    searchName = "Event";
+                    break;
+                case "piemployee":
+                case "employee": // employee search
+                case "employee.lastname":
+                case "employees":
+
+                    searchName = "Employee";
+                    break;
+                case "entity":
+                case "people":
+                case "entitymaint":
+                    searchName = "Entity";
+                    break;
+                case "vehicle": // vehicle search
+                    searchName = "Vehicle";
+                    break;
+                case "policy": // policy search
+                    searchName = "Policy Tracking";
+                    break;
+                case "payment":
+                case "funds": // payment search
+                    searchName = "Payment";
+                    break;
+                case "pipatient":
+                case "patient": // patient search
+                    searchName = "Patient";
+                    break;
+                case "piphysician":
+                case "physician": // physician search
+                    searchName = "Physician";
+                    break;
+                case "pimedstaff":
+                case "medstaff": // medstaff search
+                case "staff":
+                    searchName = "Medical Staff";
+                    break;
+                case "adm":
+                case "at":
+                    searchName = "Admin Tracking";
+                    break;
+                case "dp":
+                case "plan":
+                case "displan": // Adding "displan" to execute "Return to Search" in case of Disability Plan
+                    searchName = "Disability Plan";
+                    break;
+                case "policyenh":
+                case "policyenhal":
+                case "policyenhgl":
+                case "policyenhpc":
+                case "policyenhwc":
+                case "policybilling":
+                    searchName = "Policy Management";
+                    break;
+                case "leaveplan":
+                    searchName = "Leave Plan";
+                    break;
+                case "admintracking":
+                    searchName = "Admin Tracking";
+                    break;
+                case "propertyunit":
+                    searchName = "Property";
+                    break;
+                case "diary":
+                    searchName = "Diary";
+                    break;
+                case "catastrophe":
+                    searchName = "Catastrophe";
+                    break;
+                case "driver":
+                    searchName = "Driver";
+                    break;
+                case "address":
+                    searchName = "Address";
+                    break;
+                case "orghierarchy":
+                    searchName = "Org. Hierarchy";
+                    break;
+                case "customhierarchy":
+                    searchName = "Custom Hierarchy";
+                    break;
+                case "clientprog":
+                    searchName = "Client Program";
+                    break;
+                case "bankaccount":
+                    searchName = "Bank Account";
+                    break;
+                default:
+                    searchName = "Entity";
+                    break;
+            }
+
+            return searchName;
+        }
+
+        /// <summary>
+        /// ExistsInArray.
+        /// </summary>
+        /// <param name="p_arrlstArray">p_arrlstArray.</param>
+        /// <param name="p_sItem">p_sItem.</param>
+        /// <returns>bool.</returns>
+        internal static bool ExistsInArray(List<string> p_arrlstArray, string p_sItem)
+        {
+            return p_arrlstArray.Contains(p_sItem);
+        }
+
+        /// <summary>
+        /// ReplaceFieldName.
+        /// </summary>
+        /// <param name="fieldnames">fieldnames.</param>
+        /// <returns>string.</returns>
+        internal static string ReplaceFieldName(string fieldnames)
+        {
+            fieldnames = fieldnames.Replace("FUNDS.PMT_CURRENCY_AMOUNT", "CONCAT( CONCAT( FUNDS.PMT_CURRENCY_AMOUNT , '_') , FUNDS.PMT_CURRENCY_CODE)");
+            fieldnames = fieldnames.Replace("FUNDS.CLAIM_CURRENCY_AMOUNT", "CONCAT( CONCAT( FUNDS.CLAIM_CURRENCY_AMOUNT , '_') , FUNDS.CLAIM_CURRENCY_CODE)");
+            return fieldnames;
+        }
+
+        /// <summary>
+        /// Get Form name on Entity RoleOn.
+        /// </summary>
+        /// <param name="p_iTableId">p_iTableId.</param>
+        /// <returns>Entity form Name.</returns>
+        internal static string GetFormNameEntiyRoleOn(int p_iTableId)
+        {
+            if (p_iTableId >= 1005 && p_iTableId <= 1012)
+            {
+                return "orghierarchymaint|" + p_iTableId;
+            }
+            else
+            {
+                return "entitymaint";
+            }
+        }
+
+        /// <summary>
+        /// GetClaimFilters.
+        /// </summary>
+        /// <param name="sql">sql.</param>
+        /// <param name="arr">arr.</param>
+        /// <param name="lineOfBussiness">lineOfBussiness.</param>
+        /// <param name="addBracket">addBracket.</param>
+        internal static void GetClaimFilters(StringBuilder sql, string[,] arr, string lineOfBussiness, ref int addBracket)
+        {
+            StringBuilder typeFilter = new StringBuilder();
+            StringBuilder typeFilter1 = new StringBuilder();
+            StringBuilder typeFilter2 = new StringBuilder();
+            for (int i = 0; i < Convert.ToInt32(arr.Length / 2); i++)
+            {
+                if (arr[i, 0] != "0" && arr[i, 1] != "0")
+                {
+                    if (i > 0 && typeFilter.Length > 0)
+                    {
+                        typeFilter.Append(" AND ");
+                    }
+
+                    typeFilter.Append("NOT(CLAIM.CLAIM_TYPE_CODE =" + arr[i, 0]
+                            + " AND "
+                            + "CLAIM.CLAIM_STATUS_CODE =" + arr[i, 1]
+                            + ")");
+                }
+                else if (arr[i, 0] != "0" || arr[i, 1] != "0")
+                {
+                    SettypeFilter(ref typeFilter1, arr, i, ref typeFilter2);
+                }
+
+                Setsql(typeFilter, typeFilter1, typeFilter2, lineOfBussiness, ref addBracket, ref sql);
+            }
+        }
+
+        /// <summary>
+        /// SettypeFilter.
+        /// </summary>
+        /// <param name="typeFilter1">typeFilter1.</param>
+        /// <param name="arr">arr.</param>
+        /// <param name="i">i.</param>
+        /// <param name="typeFilter2">typeFilter2.</param>
+        internal static void SettypeFilter(ref StringBuilder typeFilter1, string[,] arr, int i, ref StringBuilder typeFilter2)
+        {
+            if (arr[i, 0] == "0")
+            {
+                if (i > 0 && typeFilter2.Length > 0)
+                {
+                    typeFilter2.Append(',');
+                }
+
+                typeFilter2.Append(arr[i, 1]);
+
+                return;
+            }
+
+            if (i > 0 && typeFilter1.Length > 0)
+            {
+                typeFilter1.Append(',');
+            }
+
+            typeFilter1.Append(arr[i, 0]);
+        }
+
+        /// <summary>
+        /// Setsql.
+        /// </summary>
+        /// <param name="typeFilter">typeFilter.</param>
+        /// <param name="typeFilter1">typeFilter1.</param>
+        /// <param name="typeFilter2">typeFilter2.</param>
+        /// <param name="lineOfBussiness">lineOfBussiness.</param>
+        /// <param name="addBracket">addBracket.</param>
+        /// <param name="sql">sql.</param>
+        internal static void Setsql(StringBuilder typeFilter, StringBuilder typeFilter1, StringBuilder typeFilter2, string lineOfBussiness, ref int addBracket, ref StringBuilder sql)
+        {
+            StringBuilder claimLimitFilter = new StringBuilder();
+
+            if (typeFilter.Length > 0)
+            {
+                claimLimitFilter.Append(typeFilter);
+            }
+
+            if (typeFilter1.Length > 0)
+            {
+                claimLimitFilter.Append(!string.IsNullOrEmpty(claimLimitFilter.ToString()) ? " AND " : " ");
+                claimLimitFilter.Append("CLAIM.CLAIM_TYPE_CODE NOT IN (" + typeFilter1 + ")");
+            }
+
+            if (typeFilter2.Length > 0)
+            {
+                claimLimitFilter.Append(!string.IsNullOrEmpty(claimLimitFilter.ToString()) ? " AND " : " ");
+                claimLimitFilter.Append("CLAIM.CLAIM_TYPE_CODE NOT IN (" + typeFilter2 + ")");
+            }
+
+            if (string.IsNullOrEmpty(sql.ToString()))
+            {
+                addBracket = 1;
+                sql.Append(" ((CLAIM.LINE_OF_BUS_CODE= " + lineOfBussiness + " AND " + claimLimitFilter + ")");
+            }
+            else
+            {
+                sql.Append(" OR (CLAIM.LINE_OF_BUS_CODE= " + lineOfBussiness + " AND " + claimLimitFilter + ")");
+            }
+        }
+
+        /// <summary>
+        /// CaseORGH_LOOKUP.
+        /// </summary>
+        /// <param name="moduleSpecificData">moduleSpecificData.</param>
+        /// <param name="objCache">objCache.</param>
+        /// <returns>string.</returns>
+        internal static string CaseORGH_LOOKUP(string moduleSpecificData, LocalCache objCache)
+        {
+            string result;
+            string tmp = string.Empty;
+            string tmpResult = string.Empty;
+            string filler = string.Empty;
+            objCache.GetOrgInfo(Conversion.ConvertStrToInteger(moduleSpecificData), ref tmp, ref tmpResult);
+            if (tmp != string.Empty && tmpResult != string.Empty)
+            {
+                filler = " - ";
+            }
+
+            result = tmp + filler + tmpResult;
+            return result;
+        }
+
+        /// <summary>
+        /// CaseENTITY.
+        /// </summary>
+        /// <param name="moduleSpecificData">moduleSpecificData.</param>
+        /// <param name="objCache">objCache.</param>
+        /// <returns>string.</returns>
+        internal static string CaseENTITY(string moduleSpecificData, LocalCache objCache)
+        {
+            string result;
+            string tmp = string.Empty;
+            string tmpResult = string.Empty;
+            objCache.GetEntityInfo(Conversion.ConvertStrToLong(moduleSpecificData), ref tmp, ref tmpResult);
+            result = (!string.IsNullOrEmpty(tmp) && !string.IsNullOrEmpty(tmpResult)) ? tmpResult + ", " + tmp : tmp + " " + tmpResult;
+            result = result.Trim();
+            return result;
+        }
+
+        /// <summary>
+        /// FormatDisplayField.
+        /// </summary>
+        /// <param name="objParm">objParm.</param>
+        /// <param name="moduleSpecificData">moduleSpecificData.</param>
+        /// <param name="col">col.</param>
+        /// <param name="arrlstFieldTypes">arrlstFieldTypes.</param>
+        /// <param name="objCache">objCache.</param>
+        /// <param name="codeId">codeId.</param>
+        /// <param name="langCode">langCode.</param>
+        /// <returns>string.</returns>
+        internal string FormatDisplayField(dynamic objParm, string moduleSpecificData, int col, ArrayList arrlstFieldTypes, LocalCache objCache, out string codeId, string langCode = "1033")
+        {
+            string result = string.Empty;
+            string tmp = string.Empty;
+            string tmpResult = string.Empty;
+            string filler = string.Empty;
+            bool inSuccess;
+            codeId = string.Empty;
+            try
+            {
+                switch (arrlstFieldTypes[col - 1].ToString())
+                {
+                    case GlobalConstants.CHECK_BOX:
+                        result = ((moduleSpecificData != string.Empty) && (moduleSpecificData != "0")) ? "Yes" : "No";
+                        break;
+                    case GlobalConstants.CODE_LOOKUP:
+                    case GlobalConstants.CODE:
+                    case GlobalConstants.CODE_MULTILOOKUP:
+                        result = CaseCODE_MULTILOOKUP(moduleSpecificData, objCache, objParm);
+                        codeId = moduleSpecificData;
+                        break;
+                    case GlobalConstants.ORGH_LOOKUP:
+                        result = CaseORGH_LOOKUP(moduleSpecificData, objCache);
+                        codeId = moduleSpecificData;
+                        break;
+                    case GlobalConstants.ACCOUNT:
+                        result = objCache.GetBankAccountName(Conversion.ConvertStrToInteger(moduleSpecificData));
+                        break;
+                    case GlobalConstants.STATE:
+                    case GlobalConstants.MULTI_STATE:
+                        objCache.GetStateInfo(Conversion.ConvertStrToInteger(moduleSpecificData), ref tmp, ref tmpResult);
+                        if (tmp != string.Empty && tmpResult != string.Empty)
+                        {
+                            filler = " - ";
+                        }
+
+                        result = tmp + filler + tmpResult;
+                        codeId = moduleSpecificData;
+                        break;
+                    case GlobalConstants.ENTITY_LIST:
+                    case GlobalConstants.ENTITY:
+                        result = CaseENTITY(moduleSpecificData, objCache);
+
+                        break;
+                    case GlobalConstants.CURRENCY:
+                        result = this.SetCurrency(objParm, moduleSpecificData);
+                        break;
+                    case GlobalConstants.NUMERIC:
+                        result = moduleSpecificData;
+                        break;
+                    case GlobalConstants.DOUBLE:
+                        result = moduleSpecificData;
+                        break;
+                    case GlobalConstants.TEXT:
+                        result = moduleSpecificData;
+                        break;
+
+                    case GlobalConstants.SSN:
+                        result = this.SetSSNMask(objParm, moduleSpecificData);
+                        break;
+                    case GlobalConstants.DATE:
+                        if (string.IsNullOrEmpty(objParm.UserDateFormat))
+                        {
+                            result = moduleSpecificData;
+                        }
+                        else
+                        {
+                            result = Conversion.GetUIDate(moduleSpecificData, langCode, this.userLogin.ClientId, this.configuration, this.connectionStrings);
+                        }
+
+                        break;
+                    case GlobalConstants.TIME:
+                        result = Conversion.GetDBTimeFormat(moduleSpecificData, "t");
+                        break;
+                    case GlobalConstants.TABLE_LIST:
+                        result = objCache.GetUserTableName(Conversion.ConvertStrToLong(moduleSpecificData));
+                        break;
+                    case GlobalConstants.TEXTML:
+                    case GlobalConstants.FREECODE:
+
+                        result = moduleSpecificData;
+                        result = result.Replace((char)13, ' ');
+                        result = result.Replace((char)10, ' ');
+                        break;
+                    case GlobalConstants.ATTACHEDRECORD:
+                        result = moduleSpecificData;
+                        break;
+                    case GlobalConstants.USER_LOOKUP + "|0":
+                    case GlobalConstants.USER_LOOKUP + "|1":
+                    case GlobalConstants.USER_MULTILOOKUP + "|0":
+                    case GlobalConstants.USER_MULTILOOKUP + "|1":
+                        string fieldType = arrlstFieldTypes[col - 1].ToString();
+                        bool isUser = false;
+                        if (Conversion.CastToType<int>(fieldType.Substring(fieldType.IndexOf("|") + 1, 1), out inSuccess) == 0)
+                        {
+                            isUser = true;
+                        }
+
+                        if (!isUser)
+                        {
+                            result = objCache.GetGroupName(Conversion.CastToType<int>(moduleSpecificData, out inSuccess), this.userLogin.DatabaseId);
+                        }
+
+                        break;
+                    default:
+                        throw new RMAppException(Globalization.GetString("ResultList.FormatDisplayField.FieldError", this.userLogin.ClientId));
+                }
+
+                return result;
+            }
+            catch (Exception p_objException)
+            {
+                throw new RMAppException(Globalization.GetString("SearchResults.FormatDisplayField.FormatError", this.userLogin.ClientId), p_objException);
+            }
         }
 
         /// <summary>
@@ -334,60 +973,6 @@ namespace Search.Infrastructure.Helpers
         }
 
         /// <summary>
-        /// PrepareOtherTempSQL.
-        /// </summary>
-        /// <param name="fieldNames">fieldNames.</param>
-        /// <param name="orderby">orderby.</param>
-        /// <param name="startindex">startindex.</param>
-        /// <param name="endindex">endindex.</param>
-        /// <param name="fromClause">fromClause.</param>
-        /// <param name="whereClause">whereClause.</param>
-        /// <param name="sendAllResults">sendAllResults.</param>
-        /// <returns>string.</returns>
-        internal string PrepareOtherTempSQL(string fieldNames, string orderby, long startindex, long endindex, string fromClause, string whereClause, bool sendAllResults)
-        {
-            string temp;
-            if (!string.IsNullOrEmpty(whereClause))
-            {
-                temp = "SELECT " + fieldNames + ", ROW_NUMBER() OVER( ORDER BY " + orderby + ")  RNO FROM " + fromClause + " WHERE " + whereClause;
-            }
-            else
-            {
-                temp = "SELECT " + fieldNames + ", ROW_NUMBER() OVER( ORDER BY " + orderby + ")  RNO FROM " + fromClause;
-            }
-
-            if (sendAllResults)
-            {
-                return string.IsNullOrEmpty(orderby) ? temp : temp + " ORDER BY " + orderby;
-            }
-
-            return "SELECT * FROM  (" + temp + " )  RESULTS WHERE RESULTS.RNO >= " + startindex + " AND RESULTS.RNO <= " + endindex + " ORDER BY  RESULTS.RNO ASC ";
-        }
-
-        /// <summary>
-        /// ExistsInArray.
-        /// </summary>
-        /// <param name="p_arrlstArray">p_arrlstArray.</param>
-        /// <param name="p_sItem">p_sItem.</param>
-        /// <returns>bool.</returns>
-        internal bool ExistsInArray(List<string> p_arrlstArray, string p_sItem)
-        {
-            return p_arrlstArray.Contains(p_sItem);
-        }
-
-        /// <summary>
-        /// ReplaceFieldName.
-        /// </summary>
-        /// <param name="fieldnames">fieldnames.</param>
-        /// <returns>string.</returns>
-        internal string ReplaceFieldName(string fieldnames)
-        {
-            fieldnames = fieldnames.Replace("FUNDS.PMT_CURRENCY_AMOUNT", "CONCAT( CONCAT( FUNDS.PMT_CURRENCY_AMOUNT , '_') , FUNDS.PMT_CURRENCY_CODE)");
-            fieldnames = fieldnames.Replace("FUNDS.CLAIM_CURRENCY_AMOUNT", "CONCAT( CONCAT( FUNDS.CLAIM_CURRENCY_AMOUNT , '_') , FUNDS.CLAIM_CURRENCY_CODE)");
-            return fieldnames;
-        }
-
-        /// <summary>
         /// GetLinkOnCategoryId.
         /// </summary>
         /// <param name="catId">catId.</param>
@@ -539,7 +1124,7 @@ namespace Search.Infrastructure.Helpers
             p_iTableId = objCache.GetOrgTableId(entityId);
             if (this.SysSettingsGlobal.UseEntityRole)
             {
-                return this.GetFormNameEntiyRoleOn(p_iTableId);
+                return GetFormNameEntiyRoleOn(p_iTableId);
             }
 
             if (p_iTableId == objCache.GetTableId("EMPLOYEES"))
@@ -563,25 +1148,8 @@ namespace Search.Infrastructure.Helpers
                 }
                 else
                 {
-                    return this.GetFormNameEntiyRoleOn(p_iTableId);
+                    return GetFormNameEntiyRoleOn(p_iTableId);
                 }
-            }
-        }
-
-        /// <summary>
-        /// Get Form name on Entity RoleOn.
-        /// </summary>
-        /// <param name="p_iTableId">p_iTableId.</param>
-        /// <returns>Entity form Name.</returns>
-        internal string GetFormNameEntiyRoleOn(int p_iTableId)
-        {
-            if (p_iTableId >= 1005 && p_iTableId <= 1012)
-            {
-                return "orghierarchymaint|" + p_iTableId;
-            }
-            else
-            {
-                return "entitymaint";
             }
         }
 
@@ -596,277 +1164,6 @@ namespace Search.Infrastructure.Helpers
             bool isHttps = request.Request.IsHttps;
             var scheme = CommonFunctions.GetServerRequestScheme(this.configuration, isHttps);
             return string.Concat(scheme, "://", request.Request.Host.ToUriComponent());
-        }
-
-        /// <summary>
-        /// GetClaimFilters.
-        /// </summary>
-        /// <param name="sql">sql.</param>
-        /// <param name="arr">arr.</param>
-        /// <param name="lineOfBussiness">lineOfBussiness.</param>
-        /// <param name="addBracket">addBracket.</param>
-        internal void GetClaimFilters(StringBuilder sql, string[,] arr, string lineOfBussiness, ref int addBracket)
-        {
-            StringBuilder typeFilter = new StringBuilder();
-            StringBuilder typeFilter1 = new StringBuilder();
-            StringBuilder typeFilter2 = new StringBuilder();
-            for (int i = 0; i < Convert.ToInt32(arr.Length / 2); i++)
-            {
-                if (arr[i, 0] != "0" && arr[i, 1] != "0")
-                {
-                    if (i > 0 && typeFilter.Length > 0)
-                    {
-                        typeFilter.Append(" AND ");
-                    }
-
-                    typeFilter.Append("NOT(CLAIM.CLAIM_TYPE_CODE =" + arr[i, 0]
-                            + " AND "
-                            + "CLAIM.CLAIM_STATUS_CODE =" + arr[i, 1]
-                            + ")");
-                }
-                else if (arr[i, 0] != "0" || arr[i, 1] != "0")
-                {
-                    this.SettypeFilter(ref typeFilter1, arr, i, ref typeFilter2);
-                }
-
-                this.Setsql(typeFilter, typeFilter1, typeFilter2, lineOfBussiness, ref addBracket, ref sql);
-            }
-        }
-
-        /// <summary>
-        /// SettypeFilter.
-        /// </summary>
-        /// <param name="typeFilter1">typeFilter1.</param>
-        /// <param name="arr">arr.</param>
-        /// <param name="i">i.</param>
-        /// <param name="typeFilter2">typeFilter2.</param>
-        internal void SettypeFilter(ref StringBuilder typeFilter1, string[,] arr, int i, ref StringBuilder typeFilter2)
-        {
-            if (arr[i, 0] == "0")
-            {
-                if (i > 0 && typeFilter2.Length > 0)
-                {
-                    typeFilter2.Append(",");
-                }
-
-                typeFilter2.Append(arr[i, 1]);
-
-                return;
-            }
-
-            if (i > 0 && typeFilter1.Length > 0)
-            {
-                typeFilter1.Append(",");
-            }
-
-            typeFilter1.Append(arr[i, 0]);
-        }
-
-        /// <summary>
-        /// Setsql.
-        /// </summary>
-        /// <param name="typeFilter">typeFilter.</param>
-        /// <param name="typeFilter1">typeFilter1.</param>
-        /// <param name="typeFilter2">typeFilter2.</param>
-        /// <param name="lineOfBussiness">lineOfBussiness.</param>
-        /// <param name="addBracket">addBracket.</param>
-        /// <param name="sql">sql.</param>
-        internal void Setsql(StringBuilder typeFilter, StringBuilder typeFilter1, StringBuilder typeFilter2, string lineOfBussiness, ref int addBracket, ref StringBuilder sql)
-        {
-            StringBuilder claimLimitFilter = new StringBuilder();
-
-            if (typeFilter.Length > 0)
-            {
-                claimLimitFilter.Append(typeFilter);
-            }
-
-            if (typeFilter1.Length > 0)
-            {
-                claimLimitFilter.Append(!string.IsNullOrEmpty(claimLimitFilter.ToString()) ? " AND " : " ");
-                claimLimitFilter.Append("CLAIM.CLAIM_TYPE_CODE NOT IN (" + typeFilter1 + ")");
-            }
-
-            if (typeFilter2.Length > 0)
-            {
-                claimLimitFilter.Append(!string.IsNullOrEmpty(claimLimitFilter.ToString()) ? " AND " : " ");
-                claimLimitFilter.Append("CLAIM.CLAIM_TYPE_CODE NOT IN (" + typeFilter2 + ")");
-            }
-
-            if (string.IsNullOrEmpty(sql.ToString()))
-            {
-                addBracket = 1;
-                sql.Append(" ((CLAIM.LINE_OF_BUS_CODE= " + lineOfBussiness + " AND " + claimLimitFilter + ")");
-            }
-            else
-            {
-                sql.Append(" OR (CLAIM.LINE_OF_BUS_CODE= " + lineOfBussiness + " AND " + claimLimitFilter + ")");
-            }
-        }
-
-        /// <summary>
-        /// FormatDisplayField.
-        /// </summary>
-        /// <param name="objParm">objParm.</param>
-        /// <param name="moduleSpecificData">moduleSpecificData.</param>
-        /// <param name="col">col.</param>
-        /// <param name="arrlstFieldTypes">arrlstFieldTypes.</param>
-        /// <param name="objCache">objCache.</param>
-        /// <param name="codeId">codeId.</param>
-        /// <param name="langCode">langCode.</param>
-        /// <returns>string.</returns>
-        internal string FormatDisplayField(dynamic objParm, string moduleSpecificData, int col, ArrayList arrlstFieldTypes, LocalCache objCache, out string codeId, string langCode = "1033")
-        {
-            string result = string.Empty;
-            string tmp = string.Empty;
-            string tmpResult = string.Empty;
-            string filler = string.Empty;
-            bool inSuccess;
-            codeId = string.Empty;
-            try
-            {
-                switch (arrlstFieldTypes[col - 1].ToString())
-                {
-                    case GlobalConstants.CHECK_BOX:
-                        result = ((moduleSpecificData != string.Empty) && (moduleSpecificData != "0")) ? "Yes" : "No";
-                        break;
-                    case GlobalConstants.CODE_LOOKUP:
-                    case GlobalConstants.CODE:
-                    case GlobalConstants.CODE_MULTILOOKUP:
-                        result = CaseCODE_MULTILOOKUP(moduleSpecificData, objCache, objParm);
-                        codeId = moduleSpecificData;
-                        break;
-                    case GlobalConstants.ORGH_LOOKUP:
-                        result = this.CaseORGH_LOOKUP(moduleSpecificData, objCache);
-                        codeId = moduleSpecificData;
-                        break;
-                    case GlobalConstants.ACCOUNT:
-                        result = objCache.GetBankAccountName(Conversion.ConvertStrToInteger(moduleSpecificData));
-                        break;
-                    case GlobalConstants.STATE:
-                    case GlobalConstants.MULTI_STATE:
-                        objCache.GetStateInfo(Conversion.ConvertStrToInteger(moduleSpecificData), ref tmp, ref tmpResult);
-                        if (tmp != string.Empty && tmpResult != string.Empty)
-                        {
-                            filler = " - ";
-                        }
-
-                        result = tmp + filler + tmpResult;
-                        codeId = moduleSpecificData;
-                        break;
-                    case GlobalConstants.ENTITY_LIST:
-                    case GlobalConstants.ENTITY:
-                        result = this.CaseENTITY(moduleSpecificData, objCache);
-
-                        break;
-                    case GlobalConstants.CURRENCY:
-                        result = this.SetCurrency(objParm, moduleSpecificData);
-                        break;
-                    case GlobalConstants.NUMERIC:
-                        result = moduleSpecificData;
-                        break;
-                    case GlobalConstants.DOUBLE:
-                        result = moduleSpecificData;
-                        break;
-                    case GlobalConstants.TEXT:
-                        result = moduleSpecificData;
-                        break;
-
-                    case GlobalConstants.SSN:
-                        result = this.SetSSNMask(objParm, moduleSpecificData);
-                        break;
-                    case GlobalConstants.DATE:
-                        if (string.IsNullOrEmpty(objParm.UserDateFormat))
-                        {
-                            result = moduleSpecificData;
-                        }
-                        else
-                        {
-                            result = Conversion.GetUIDate(moduleSpecificData, langCode, this.userLogin.ClientId, this.configuration, this.connectionStrings);
-                        }
-
-                        break;
-                    case GlobalConstants.TIME:
-                        result = Conversion.GetDBTimeFormat(moduleSpecificData, "t");
-                        break;
-                    case GlobalConstants.TABLE_LIST:
-                        result = objCache.GetUserTableName(Conversion.ConvertStrToLong(moduleSpecificData));
-                        break;
-                    case GlobalConstants.TEXTML:
-                    case GlobalConstants.FREECODE:
-
-                        result = moduleSpecificData;
-                        result = result.Replace((char)13, ' ');
-                        result = result.Replace((char)10, ' ');
-                        break;
-                    case GlobalConstants.ATTACHEDRECORD:
-                        result = moduleSpecificData;
-                        break;
-                    case GlobalConstants.USER_LOOKUP + "|0":
-                    case GlobalConstants.USER_LOOKUP + "|1":
-                    case GlobalConstants.USER_MULTILOOKUP + "|0":
-                    case GlobalConstants.USER_MULTILOOKUP + "|1":
-                        string fieldType = arrlstFieldTypes[col - 1].ToString();
-                        bool isUser = false;
-                        if (Conversion.CastToType<int>(fieldType.Substring(fieldType.IndexOf("|") + 1, 1), out inSuccess) == 0)
-                        {
-                            isUser = true;
-                        }
-
-                        if (!isUser)
-                        {
-                            result = objCache.GetGroupName(Conversion.CastToType<int>(moduleSpecificData, out inSuccess), this.userLogin.DatabaseId);
-                        }
-
-                        break;
-                    default:
-                        throw new RMAppException(Globalization.GetString("ResultList.FormatDisplayField.FieldError", this.userLogin.ClientId));
-                }
-
-                return result;
-            }
-            catch (Exception p_objException)
-            {
-                throw new RMAppException(Globalization.GetString("SearchResults.FormatDisplayField.FormatError", this.userLogin.ClientId), p_objException);
-            }
-        }
-
-        /// <summary>
-        /// CaseORGH_LOOKUP.
-        /// </summary>
-        /// <param name="moduleSpecificData">moduleSpecificData.</param>
-        /// <param name="objCache">objCache.</param>
-        /// <returns>string.</returns>
-        internal string CaseORGH_LOOKUP(string moduleSpecificData, LocalCache objCache)
-        {
-            string result;
-            string tmp = string.Empty;
-            string tmpResult = string.Empty;
-            string filler = string.Empty;
-            objCache.GetOrgInfo(Conversion.ConvertStrToInteger(moduleSpecificData), ref tmp, ref tmpResult);
-            if (tmp != string.Empty && tmpResult != string.Empty)
-            {
-                filler = " - ";
-            }
-
-            result = tmp + filler + tmpResult;
-            return result;
-        }
-
-        /// <summary>
-        /// CaseENTITY.
-        /// </summary>
-        /// <param name="moduleSpecificData">moduleSpecificData.</param>
-        /// <param name="objCache">objCache.</param>
-        /// <returns>string.</returns>
-        internal string CaseENTITY(string moduleSpecificData, LocalCache objCache)
-        {
-            string result;
-            string tmp = string.Empty;
-            string tmpResult = string.Empty;
-            objCache.GetEntityInfo(Conversion.ConvertStrToLong(moduleSpecificData), ref tmp, ref tmpResult);
-            result = (!string.IsNullOrEmpty(tmp) && !string.IsNullOrEmpty(tmpResult)) ? tmpResult + ", " + tmp : tmp + " " + tmpResult;
-            result = result.Trim();
-            return result;
         }
 
         /// <summary>
@@ -905,7 +1202,7 @@ namespace Search.Infrastructure.Helpers
             }
             else
             {
-                this.GetCurrencyCodeAndAmount(moduleSpecificData, ref currencyCode, ref amount);
+                GetCurrencyCodeAndAmount(moduleSpecificData, ref currencyCode, ref amount);
 
                 if (currencyCode > 0)
                 {
@@ -918,38 +1215,6 @@ namespace Search.Infrastructure.Helpers
             }
 
             return result;
-        }
-
-        /// <summary>
-        /// GetCurrencyCodeAndAmount.
-        /// </summary>
-        /// <param name="moduleSpecificData">moduleSpecificData.</param>
-        /// <param name="currencyCode">currencyCode.</param>
-        /// <param name="amount">amount.</param>
-        internal void GetCurrencyCodeAndAmount(string moduleSpecificData, ref int currencyCode, ref double amount)
-        {
-            if (!string.IsNullOrEmpty(moduleSpecificData))
-            {
-                string[] arrCurrency = moduleSpecificData.Split('_');
-                if (string.Equals(moduleSpecificData.Trim(), "_"))
-                {
-                    amount = 0;
-                    currencyCode = 0;
-                }
-                else if (arrCurrency != null)
-                {
-                    if (arrCurrency.Length > 1)
-                    {
-                        amount = Conversion.CastToType<double>(arrCurrency[0].Trim(), out bool success);
-                        currencyCode = int.Parse(arrCurrency[1].Trim());
-                    }
-                    else
-                    {
-                        amount = Conversion.CastToType<double>(arrCurrency[0].Trim(), out bool sucess);
-                        currencyCode = 0;
-                    }
-                }
-            }
         }
 
         private static string UpdateSquareBrackets(string query)
@@ -1023,7 +1288,7 @@ namespace Search.Infrastructure.Helpers
 
             if (Convert.ToBoolean(objParm.DoNotFormatCurrencyAmount))
             {
-                this.GetCurrencyCodeAndAmount(moduleSpecificData, ref currencyCode, ref amount);
+                GetCurrencyCodeAndAmount(moduleSpecificData, ref currencyCode, ref amount);
                 result = amount.ToString();
             }
             else

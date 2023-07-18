@@ -40,6 +40,42 @@ namespace Search.Infrastructure.Helpers
         /// </summary>
         internal DbConnection DbConnection { get; set; }
 
+        private static void AddFundsXPayeeInPaymentSearch(List<string> arrLstDisplayTables, List<string> arrLstQueryTables, SearchResults objSearchResults)
+        {
+            objSearchResults.Tablelist.Add("FUNDS_X_PAYEE");
+            objSearchResults.Tablelist.Add("FUNDS_X_PAYEE_ENTITY");
+            objSearchResults.Tablelist.Add("FUNDSXPAYEE_PARENT1099_ENTITY");
+            objSearchResults.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "FUNDS.TRANS_ID", "FUNDS_X_PAYEE.FUNDS_TRANS_ID", " FUNDS_X_PAYEE");
+            objSearchResults.Tablelist.Add("FUNDS_X_PAYEE_ENTITY");
+            objSearchResults.Tablelist.Add("FUNDSXPAYEE_PARENT1099_ENTITY");
+            objSearchResults.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "FUNDS_X_PAYEE.PAYEE_EID", "FUNDS_X_PAYEE_ENTITY.ENTITY_ID", "ENTITY FUNDS_X_PAYEE_ENTITY");
+            objSearchResults.Tablelist.Add("FUNDSXPAYEE_PARENT1099_ENTITY");
+            objSearchResults.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "FUNDS_X_PAYEE_ENTITY.PARENT_1099_EID", "FUNDSXPAYEE_PARENT1099_ENTITY.ENTITY_ID", "ENTITY FUNDSXPAYEE_PARENT1099_ENTITY");
+            if (objSearchResults.SysSettingsGlobal.UseEntityRole)
+            {
+                objSearchResults.Tablelist.Add("FUNDS_X_PAYEE_ENTITY");
+                objSearchResults.Tablelist.Add("ENTITY_X_CATEGORY");
+                objSearchResults.Tablelist.Add("FUNDSXPAYEE_PARENT1099_CATEGORY");
+                objSearchResults.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "FUNDS_X_PAYEE_ENTITY.ENTITY_ID", "ENTITY_X_CATEGORY.ENTITY_ID", "ENTITY_X_CATEGORY");
+
+                objSearchResults.Tablelist.Add("FUNDSXPAYEE_PARENT1099_CATEGORY");
+                objSearchResults.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "FUNDS_X_PAYEE_ENTITY.PARENT_1099_EID", "FUNDSXPAYEE_PARENT1099_CATEGORY.ENTITY_ID", "ENTITY_X_CATEGORY FUNDSXPAYEE_PARENT1099_CATEGORY");
+            }
+        }
+
+        private static void AddEventInPayementSearch(List<string> arrLstDisplayTables, List<string> arrLstQueryTables, SearchResults objSearchResults)
+        {
+            objSearchResults.Tablelist.Add("CLAIM");
+            objSearchResults.Tablelist.Add("EVENT");
+            objSearchResults.Tablelist.Add("ORG_ENTITY");
+            objSearchResults.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "CLAIM.CLAIM_ID", "FUNDS.CLAIM_ID", "CLAIM");
+            objSearchResults.Tablelist.Add("EVENT");
+            objSearchResults.Tablelist.Add("ORG_ENTITY");
+            objSearchResults.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "CLAIM.EVENT_ID", "EVENT.EVENT_ID", "EVENT");
+            objSearchResults.Tablelist.Add("ORG_ENTITY");
+            objSearchResults.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "EVENT.DEPT_EID", "ORG_ENTITY.ENTITY_ID", "ENTITY ORG_ENTITY");
+        }
+
         /// <summary>
         /// Do payment search.
         /// </summary>
@@ -74,7 +110,7 @@ namespace Search.Infrastructure.Helpers
             p_sPaymentData = objSearchResults.GetResultString(objSearchRun, justFieldNames, orderBy, "FUNDS.TRANS_ID", dictParams);
         }
 
-        private void AddFundsPayeeInPaymentSearch(List<string> arrLstDisplayTables, List<string> arrLstQueryTables, SearchResults objSearchResults)
+        private static void AddFundsPayeeInPaymentSearch(List<string> arrLstDisplayTables, List<string> arrLstQueryTables, SearchResults objSearchResults)
         {
             objSearchResults.Tablelist.Add("PAYEE_ENTITY");
             objSearchResults.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "FUNDS.PAYEE_EID", "PAYEE_ENTITY.ENTITY_ID", " ENTITY PAYEE_ENTITY");
@@ -89,7 +125,7 @@ namespace Search.Infrastructure.Helpers
         private void AddFundsClaimantInPaymentSearch(List<string> arrLstDisplayTables, List<string> arrLstQueryTables, SearchResults objSearchResults)
         {
             SearchResultsHelper objSearchResultsHelper = new SearchResultsHelper(this.configuration, this.connectionStrings, this.userLogin);
-            if (objSearchResultsHelper.ExistsInArray(arrLstQueryTables, "PAYEE_ENT_ID_TYPE") || objSearchResultsHelper.ExistsInArray(arrLstDisplayTables, "PAYEE_ENT_ID_TYPE"))
+            if (SearchResultsHelper.ExistsInArray(arrLstQueryTables, "PAYEE_ENT_ID_TYPE") || SearchResultsHelper.ExistsInArray(arrLstDisplayTables, "PAYEE_ENT_ID_TYPE"))
             {
                 objSearchResults.Tablelist.Add("PAYEE_ENT_ID_TYPE");
 
@@ -105,16 +141,16 @@ namespace Search.Infrastructure.Helpers
             objSearchResults.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "CLAIMANT_ENTITY.ENTITY_ID", "CLAIMANT.CLAIMANT_EID", "ENTITY CLAIMANT_ENTITY");
             objSearchResults.Tablelist.Add("CLAIM_ADJ");
             objSearchResults.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "CLAIM_ADJ.CLAIM_ID", "FUNDS.CLAIM_ID", " CLAIM CLAIM_ADJ");
-            if (objSearchResultsHelper.ExistsInArray(arrLstQueryTables, "ADJUSTER_ENTITY") || objSearchResultsHelper.ExistsInArray(arrLstDisplayTables, "ADJUSTER_ENTITY"))
+            if (SearchResultsHelper.ExistsInArray(arrLstQueryTables, "ADJUSTER_ENTITY") || SearchResultsHelper.ExistsInArray(arrLstDisplayTables, "ADJUSTER_ENTITY"))
             {
                 objSearchResults.Tablelist.Add("ADJUSTER_ENTITY");
                 objSearchResults.CreateOuterJoin("CLAIM.CLAIM_ID", "CLAIM_ADJUSTER.CLAIM_ID", "CLAIM_ADJUSTER");
                 objSearchResults.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "CLAIM_ADJUSTER.ADJUSTER_EID", "ADJUSTER_ENTITY.ENTITY_ID", "ENTITY ADJUSTER_ENTITY");
             }
 
-            if (objSearchResultsHelper.ExistsInArray(arrLstQueryTables, "CLAIMANT_ENT_ID_TYPE") || objSearchResultsHelper.ExistsInArray(arrLstDisplayTables, "CLAIMANT_ENT_ID_TYPE"))
+            if (SearchResultsHelper.ExistsInArray(arrLstQueryTables, "CLAIMANT_ENT_ID_TYPE") || SearchResultsHelper.ExistsInArray(arrLstDisplayTables, "CLAIMANT_ENT_ID_TYPE"))
             {
-                if (!objSearchResultsHelper.ExistsInArray(arrLstQueryTables, "CLAIMANT_ENTITY"))
+                if (!SearchResultsHelper.ExistsInArray(arrLstQueryTables, "CLAIMANT_ENTITY"))
                 {
                     objSearchResults.CreateInnerJoin("CLAIMANT.CLAIM_ID", "FUNDS.CLAIM_ID", "CLAIMANT", "CLAIMANT.PRIMARY_CLMNT_FLAG = -1");
                     objSearchResults.CreateInnerJoin("CLAIMANT_ENTITY.ENTITY_ID", "CLAIMANT.CLAIMANT_EID", "ENTITY CLAIMANT_ENTITY");
@@ -130,7 +166,7 @@ namespace Search.Infrastructure.Helpers
             SearchResultsHelper objSearchResultsHelper = new SearchResultsHelper(this.configuration, this.connectionStrings, this.userLogin);
             objSearchResults.Tablelist.Add("FUNDS_ACCOUNT");
             bool bAccountAdded = objSearchResults.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "FUNDS.ACCOUNT_ID", "FUNDS_ACCOUNT.ACCOUNT_ID", " ACCOUNT FUNDS_ACCOUNT");
-            if (!bAccountAdded && (objSearchResultsHelper.ExistsInArray(arrLstDisplayTables, "FUNDS_ACCOUNT_ENTITY") || objSearchResultsHelper.ExistsInArray(arrLstQueryTables, "FUNDS_ACCOUNT_ENTITY")))
+            if (!bAccountAdded && (SearchResultsHelper.ExistsInArray(arrLstDisplayTables, "FUNDS_ACCOUNT_ENTITY") || SearchResultsHelper.ExistsInArray(arrLstQueryTables, "FUNDS_ACCOUNT_ENTITY")))
             {
                 objSearchResults.Tablelist.Add("FUNDS_ACCOUNT");
                 objSearchResults.CreateOuterJoin("FUNDS.ACCOUNT_ID", "FUNDS_ACCOUNT.ACCOUNT_ID", " ACCOUNT FUNDS_ACCOUNT");
@@ -141,7 +177,7 @@ namespace Search.Infrastructure.Helpers
             objSearchResults.Tablelist.Add("FUNDS_ACCOUNT_ENTITY");
             objSearchResults.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "FUNDS_ACCOUNT_ENTITY.ENTITY_ID", "FUNDS_ACCOUNT.BANK_EID", "ENTITY FUNDS_ACCOUNT_ENTITY");
 
-            if (!bAccountAdded && (objSearchResultsHelper.ExistsInArray(arrLstDisplayTables, "FUNDS_ACCOUNT_ORG_ENTITY") || objSearchResultsHelper.ExistsInArray(arrLstQueryTables, "FUNDS_ACCOUNT_ORG_ENTITY")))
+            if (!bAccountAdded && (SearchResultsHelper.ExistsInArray(arrLstDisplayTables, "FUNDS_ACCOUNT_ORG_ENTITY") || SearchResultsHelper.ExistsInArray(arrLstQueryTables, "FUNDS_ACCOUNT_ORG_ENTITY")))
             {
                 objSearchResults.Tablelist.Add("FUNDS_ACCOUNT");
                 objSearchResults.CreateOuterJoin("FUNDS.ACCOUNT_ID", "FUNDS_ACCOUNT.ACCOUNT_ID", " ACCOUNT FUNDS_ACCOUNT");
@@ -152,35 +188,12 @@ namespace Search.Infrastructure.Helpers
             objSearchResults.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "FUNDS_ACCOUNT_ORG_ENTITY.ENTITY_ID", "FUNDS_ACCOUNT.OWNER_EID", "ENTITY FUNDS_ACCOUNT_ORG_ENTITY");
         }
 
-        private void AddFundsXPayeeInPaymentSearch(List<string> arrLstDisplayTables, List<string> arrLstQueryTables, SearchResults objSearchResults)
-        {
-            objSearchResults.Tablelist.Add("FUNDS_X_PAYEE");
-            objSearchResults.Tablelist.Add("FUNDS_X_PAYEE_ENTITY");
-            objSearchResults.Tablelist.Add("FUNDSXPAYEE_PARENT1099_ENTITY");
-            objSearchResults.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "FUNDS.TRANS_ID", "FUNDS_X_PAYEE.FUNDS_TRANS_ID", " FUNDS_X_PAYEE");
-            objSearchResults.Tablelist.Add("FUNDS_X_PAYEE_ENTITY");
-            objSearchResults.Tablelist.Add("FUNDSXPAYEE_PARENT1099_ENTITY");
-            objSearchResults.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "FUNDS_X_PAYEE.PAYEE_EID", "FUNDS_X_PAYEE_ENTITY.ENTITY_ID", "ENTITY FUNDS_X_PAYEE_ENTITY");
-            objSearchResults.Tablelist.Add("FUNDSXPAYEE_PARENT1099_ENTITY");
-            objSearchResults.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "FUNDS_X_PAYEE_ENTITY.PARENT_1099_EID", "FUNDSXPAYEE_PARENT1099_ENTITY.ENTITY_ID", "ENTITY FUNDSXPAYEE_PARENT1099_ENTITY");
-            if (objSearchResults.SysSettingsGlobal.UseEntityRole)
-            {
-                objSearchResults.Tablelist.Add("FUNDS_X_PAYEE_ENTITY");
-                objSearchResults.Tablelist.Add("ENTITY_X_CATEGORY");
-                objSearchResults.Tablelist.Add("FUNDSXPAYEE_PARENT1099_CATEGORY");
-                objSearchResults.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "FUNDS_X_PAYEE_ENTITY.ENTITY_ID", "ENTITY_X_CATEGORY.ENTITY_ID", "ENTITY_X_CATEGORY");
-
-                objSearchResults.Tablelist.Add("FUNDSXPAYEE_PARENT1099_CATEGORY");
-                objSearchResults.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "FUNDS_X_PAYEE_ENTITY.PARENT_1099_EID", "FUNDSXPAYEE_PARENT1099_CATEGORY.ENTITY_ID", "ENTITY_X_CATEGORY FUNDSXPAYEE_PARENT1099_CATEGORY");
-            }
-        }
-
         private void AddFundsSuppInPaymentSearch(List<string> arrLstDisplayTables, List<string> arrLstQueryTables, SearchResults objSearchResults)
         {
             SearchResultsHelper objSearchResultsHelper = new SearchResultsHelper(this.configuration, this.connectionStrings, this.userLogin);
             objSearchResults.Tablelist.Add("FUNDS_SUPP");
             objSearchResults.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "FUNDS.TRANS_ID", "FUNDS_SUPP.TRANS_ID", "FUNDS_SUPP");
-            if (objSearchResultsHelper.ExistsInArray(arrLstQueryTables, "FUNDS_TRANS_SPLIT_SUPP") || objSearchResultsHelper.ExistsInArray(arrLstDisplayTables, "FUNDS_TRANS_SPLIT_SUPP"))
+            if (SearchResultsHelper.ExistsInArray(arrLstQueryTables, "FUNDS_TRANS_SPLIT_SUPP") || SearchResultsHelper.ExistsInArray(arrLstDisplayTables, "FUNDS_TRANS_SPLIT_SUPP"))
             {
                 objSearchResults.Tablelist.Add("FUNDS_TRANS_SPLIT");
                 objSearchResults.Tablelist.Add("FUNDS_TRANS_SPLIT_SUPP");
@@ -190,27 +203,14 @@ namespace Search.Infrastructure.Helpers
 
         private void AddFundsChildInPaymentSearch(List<string> arrLstDisplayTables, List<string> arrLstQueryTables, ref string queryFields, SearchResults objSearchResults)
         {
-            this.AddFundsPayeeInPaymentSearch(arrLstDisplayTables, arrLstQueryTables, objSearchResults);
+            AddFundsPayeeInPaymentSearch(arrLstDisplayTables, arrLstQueryTables, objSearchResults);
             this.AddFundsTransSplitInPaymentSearch(arrLstDisplayTables, arrLstQueryTables, objSearchResults);
             this.AddFundsSuppInPaymentSearch(arrLstDisplayTables, arrLstQueryTables, objSearchResults);
             this.AddFundsHoldReasonInPaymentSearch(arrLstDisplayTables, arrLstQueryTables, ref queryFields, objSearchResults);
             this.AddFundsClaimantInPaymentSearch(arrLstDisplayTables, arrLstQueryTables, objSearchResults);
             this.AddFundsAccountInPaymentSearch(arrLstDisplayTables, arrLstQueryTables, objSearchResults);
-            this.AddFundsXPayeeInPaymentSearch(arrLstDisplayTables, arrLstQueryTables, objSearchResults);
-            this.AddEventInPayementSearch(arrLstDisplayTables, arrLstQueryTables, objSearchResults);
-        }
-
-        private void AddEventInPayementSearch(List<string> arrLstDisplayTables, List<string> arrLstQueryTables, SearchResults objSearchResults)
-        {
-            objSearchResults.Tablelist.Add("CLAIM");
-            objSearchResults.Tablelist.Add("EVENT");
-            objSearchResults.Tablelist.Add("ORG_ENTITY");
-            objSearchResults.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "CLAIM.CLAIM_ID", "FUNDS.CLAIM_ID", "CLAIM");
-            objSearchResults.Tablelist.Add("EVENT");
-            objSearchResults.Tablelist.Add("ORG_ENTITY");
-            objSearchResults.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "CLAIM.EVENT_ID", "EVENT.EVENT_ID", "EVENT");
-            objSearchResults.Tablelist.Add("ORG_ENTITY");
-            objSearchResults.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "EVENT.DEPT_EID", "ORG_ENTITY.ENTITY_ID", "ENTITY ORG_ENTITY");
+            AddFundsXPayeeInPaymentSearch(arrLstDisplayTables, arrLstQueryTables, objSearchResults);
+            AddEventInPayementSearch(arrLstDisplayTables, arrLstQueryTables, objSearchResults);
         }
 
         private void AddFundsTransSplitInPaymentSearch(List<string> arrLstDisplayTables, List<string> arrLstQueryTables, SearchResults objSearchResults)
@@ -227,7 +227,7 @@ namespace Search.Infrastructure.Helpers
             }
             else
             {
-                if (objSearchResultsHelper.ExistsInArray(arrLstQueryTables, "RESERVE_CURRENT") || objSearchResultsHelper.ExistsInArray(arrLstDisplayTables, "RESERVE_CURRENT"))
+                if (SearchResultsHelper.ExistsInArray(arrLstQueryTables, "RESERVE_CURRENT") || SearchResultsHelper.ExistsInArray(arrLstDisplayTables, "RESERVE_CURRENT"))
                 {
                     objSearchResults.CreateInnerJoin("FUNDS.TRANS_ID", "FUNDS_TRANS_SPLIT.TRANS_ID", "FUNDS_TRANS_SPLIT");
                     objSearchResults.Tablelist.Add("RESERVE_CURRENT");
@@ -237,7 +237,7 @@ namespace Search.Infrastructure.Helpers
 
             objSearchResults.Tablelist.Add("FUNDS_TRANS_SPLIT");
             objSearchResults.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "FUNDS.TRANS_ID", "FUNDS_TRANS_SPLIT.TRANS_ID", "FUNDS_TRANS_SPLIT");
-            if (objSearchResultsHelper.ExistsInArray(arrLstQueryTables, "FUNDS_TRANS_SPLIT_BENEFIT") || objSearchResultsHelper.ExistsInArray(arrLstDisplayTables, "FUNDS_TRANS_SPLIT_BENEFIT"))
+            if (SearchResultsHelper.ExistsInArray(arrLstQueryTables, "FUNDS_TRANS_SPLIT_BENEFIT") || SearchResultsHelper.ExistsInArray(arrLstDisplayTables, "FUNDS_TRANS_SPLIT_BENEFIT"))
             {
                 objSearchResults.CreateInnerJoin("FUNDS.TRANS_ID", "FUNDS_TRANS_SPLIT.TRANS_ID", "FUNDS_TRANS_SPLIT");
 
@@ -249,14 +249,14 @@ namespace Search.Infrastructure.Helpers
         private void AddFundsHoldReasonInPaymentSearch(List<string> arrLstDisplayTables, List<string> arrLstQueryTables, ref string queryFields, SearchResults objSearchResults)
         {
             SearchResultsHelper objSearchResultsHelper = new SearchResultsHelper(this.configuration, this.connectionStrings, this.userLogin);
-            if (objSearchResultsHelper.ExistsInArray(arrLstQueryTables, "HOLD_REASON") || objSearchResultsHelper.ExistsInArray(arrLstDisplayTables, "HOLD_REASON"))
+            if (SearchResultsHelper.ExistsInArray(arrLstQueryTables, "HOLD_REASON") || SearchResultsHelper.ExistsInArray(arrLstDisplayTables, "HOLD_REASON"))
             {
                 objSearchResults.Tablelist.Add("HOLD_REASON");
                 objSearchResults.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "FUNDS.TRANS_ID", "HOLD_REASON.ON_HOLD_ROW_ID", "HOLD_REASON");
                 objSearchResults.Tablelist.Add("GLOSSARY");
                 objSearchResults.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "HOLD_REASON.ON_HOLD_TABLE_ID", "GLOSSARY.TABLE_ID", "GLOSSARY", "GLOSSARY.SYSTEM_TABLE_NAME = 'FUNDS'");
             }
-            else if (objSearchResultsHelper.ExistsInArray(arrLstQueryTables, "HOLD_REASON"))
+            else if (SearchResultsHelper.ExistsInArray(arrLstQueryTables, "HOLD_REASON"))
             {
                 queryFields = queryFields.Replace("HOLD_REASON.", "HOLD_REASON_FUNDS.");
             }

@@ -20,7 +20,7 @@ namespace Search.Infrastructure.Helpers
     using Claims.Security;
     using Claims.Settings;
     using Microsoft.Extensions.Configuration;
-    using Search.API.Helpers;
+    
     using Search.Application.Models;
 
     /// <summary>
@@ -58,6 +58,255 @@ namespace Search.Infrastructure.Helpers
         /// The DSN identifier.
         /// </value>
         public long DsnId { get; set; }
+
+        private static void SetSearchJson(bool displayOnly, Field fields, SearchRender outSearchJson, ref int tabIndex)
+        {
+            if (displayOnly)
+            {
+                outSearchJson.DisplayFields.Add(fields);
+            }
+            else
+            {
+                fields.TabIndex = tabIndex.ToString();
+                tabIndex += 1;
+                outSearchJson.SearchFields.Add(fields);
+            }
+        }
+
+        private static void GetFieldsOnLevel(Field fields, LocalCache objCache)
+        {
+            long level = Convert.ToInt64(fields.ItemType);
+
+            if (level == 0)
+            {
+                fields.Level = Convert.ToString(level);
+                fields.TableId = string.Empty;
+                fields.Type = "orghlookuptext";
+                fields.Label = fields.Text;
+                dynamic params5 = new ExpandoObject();
+                params5.tableName = "orgh";
+                params5.sFieldName = fields.Name;
+                params5.fieldTitle = string.Empty;
+                params5.desSearch = string.Empty;
+                params5.sFilter = string.Empty;
+                params5.key = "orgh";
+                fields.Params = params5;
+            }
+            else if (level >= 1005 && level <= 1012)
+            {
+                fields.Level = Convert.ToString(level);
+                fields.Type = "orghlookuptext";
+                fields.Label = fields.Text;
+                dynamic params6 = new ExpandoObject();
+                params6.tableName = "orgh";
+                params6.sFieldName = fields.Name;
+                params6.fieldTitle = string.Empty;
+                params6.desSearch = string.Empty;
+                params6.sFilter = string.Empty;
+                params6.key = "orgh";
+                fields.Params = params6;
+            }
+            else
+            {
+                string sTable = objCache.GetTableName(Convert.ToInt32(level));
+                fields.Level = Convert.ToString(sTable);
+                if (sTable != "OTHER_PEOPLE")
+                {
+                    fields.TableId = sTable;
+                }
+
+                fields.Type = "entity";
+                fields.Label = fields.Text;
+                dynamic params10 = new ExpandoObject();
+                params10.tableName = fields.Table;
+                params10.sFieldName = fields.Name;
+                params10.fieldTitle = string.Empty;
+                params10.desSearch = string.Empty;
+                params10.sFilter = string.Empty;
+                params10.key = "codes";
+                fields.Params = params10;
+            }
+        }
+
+        private static string GetQueryOnRestrictTables(string restrictTables, string[] arrRestrictTables, int catId, Field field)
+        {
+            string query = "SELECT GLOSSARY.TABLE_ID,GLOSSARY_TEXT.TABLE_NAME FROM GLOSSARY,GLOSSARY_TEXT";
+            if (restrictTables != "'otherpeople'")
+            {
+                query += string.Format(" WHERE GLOSSARY.TABLE_ID = GLOSSARY_TEXT.TABLE_ID AND GLOSSARY.GLOSSARY_TYPE_CODE IN ( {0} ) ", field.CodeTable.Replace("|", ","));
+                if (arrRestrictTables != null && arrRestrictTables.Length > 1)
+                {
+                    query += string.Format("AND GLOSSARY.SYSTEM_TABLE_NAME IN ( {0} ) ORDER BY GLOSSARY_TEXT.TABLE_NAME", restrictTables);
+                }
+                else if (catId == 27)
+                {
+                    query += " ORDER BY GLOSSARY_TEXT.TABLE_ID";
+                }
+                else
+                {
+                    query += " ORDER BY GLOSSARY_TEXT.TABLE_NAME";
+                }
+            }
+            else
+            {
+                query += " WHERE GLOSSARY_TEXT.TABLE_ID=GLOSSARY.TABLE_ID AND GLOSSARY.GLOSSARY_TYPE_CODE=7 ORDER BY GLOSSARY_TEXT.TABLE_NAME";
+            }
+
+            return query;
+        }
+
+        private static string GetCodeIdValues(Field objField)
+        {
+            if (objField.CodeIDValues != null && objField.CodeIDValues.Count > 0)
+            {
+                return string.Join(",", objField.CodeIDValues.Select(x => x.CodeId));
+            }
+
+            return string.Empty;
+        }
+
+        private static string GetFormNameOnCatId(SearchRun objSearchRun)
+        {
+            string formName;
+            switch (objSearchRun.CatId)
+            {
+                case ConstGlobals.ENTITYSEARCH:
+                    formName = "ENTITY";
+                    break;
+                default:
+                    formName = objSearchRun.FormName;
+                    break;
+            }
+
+            return formName;
+        }
+
+        private static string GetSafeString(DbReader objReader, string fieldName)
+        {
+            if (objReader.GetValue(fieldName) != DBNull.Value && objReader.GetValue(fieldName).ToString().ToUpper() != "NULL")
+            {
+                return Conversion.ConvertObjToStr(objReader.GetValue(fieldName));
+            }
+            else
+            {
+                return string.Empty;
+            }
+        }
+
+        /// <summary>
+        /// Gets the name of the search.
+        /// </summary>
+        /// <param name="searchCat">The search cat.</param>
+        /// <returns>Search Name.</returns>
+        private static string GetSearchName(string searchCat)
+        {
+            string searchName;
+            switch (searchCat.ToLower())
+            {
+                case "claimgc": // Claim search
+                case "claimwc":
+                case "claimva":
+                case "claimdi":
+                case "claim":
+                case "claimlc":
+                case "claimhc":
+                    searchName = "Claim";
+                    break;
+                case "event": // Event search
+                    searchName = "Event";
+                    break;
+                case "piemployee":
+                case "employee": // employee search
+                case "employee.lastname":
+                case "employees":
+
+                    searchName = "Employee";
+                    break;
+                case "entity":
+                case "people":
+                case "entitymaint":
+                    searchName = "Entity";
+                    break;
+                case "vehicle": // vehicle search
+                    searchName = "Vehicle";
+                    break;
+                case "policy": // policy search
+                    searchName = "Policy Tracking";
+                    break;
+                case "payment":
+                case "funds": // payment search
+                    searchName = "Payment";
+                    break;
+                case "pipatient":
+                case "patient": // patient search
+                    searchName = "Patient";
+                    break;
+                case "piphysician":
+                case "physician": // physician search
+                    searchName = "Physician";
+                    break;
+                case "pimedstaff":
+                case "medstaff": // medstaff search
+                case "staff":
+                    searchName = "Medical Staff";
+                    break;
+                case "adm":
+                case "at":
+                    searchName = "Admin Tracking";
+                    break;
+                case "dp":
+                case "plan":
+                case "displan": // Adding "displan" to execute "Return to Search" in case of Disability Plan
+                    searchName = "Disability Plan";
+                    break;
+                case "policyenh":
+                case "policyenhal":
+                case "policyenhgl":
+                case "policyenhpc":
+                case "policyenhwc":
+                case "policybilling":
+                    searchName = "Policy Management";
+                    break;
+                case "leaveplan":
+                    searchName = "Leave Plan";
+                    break;
+                case "admintracking":
+                    searchName = "Admin Tracking";
+                    break;
+                case "propertyunit":
+                    searchName = "Property";
+                    break;
+                case "diary":
+                    searchName = "Diary";
+                    break;
+                case "catastrophe":
+                    searchName = "Catastrophe";
+                    break;
+                case "driver":
+                    searchName = "Driver";
+                    break;
+                case "address":
+                    searchName = "Address";
+                    break;
+                case "orghierarchy":
+                    searchName = "Org. Hierarchy";
+                    break;
+                case "customhierarchy":
+                    searchName = "Custom Hierarchy";
+                    break;
+                case "clientprog":
+                    searchName = "Client Program";
+                    break;
+                case "bankaccount":
+                    searchName = "Bank Account";
+                    break;
+                default:
+                    searchName = "Entity";
+                    break;
+            }
+
+            return searchName;
+        }
 
         /// <summary>
         /// Gets the sql query along with dictionary parameters to obtain serach view definition.
@@ -113,10 +362,10 @@ namespace Search.Infrastructure.Helpers
             outSearchJson.PageId = "255";
             outSearchJson.Id = viewId.ToString();
             outSearchJson.DsnId = this.DsnId.ToString();
-            outSearchJson.SearchName = this.GetSearchName(objSearchRun.FormName);
+            outSearchJson.SearchName = GetSearchName(objSearchRun.FormName);
 
             outSearchJson.UserDateFormat = Conversion.GetDateFormatForLanguageCode(this.userlogin.objUser.NlsCode.ToString(), this.userlogin.ClientId, this.configuration, this.connectionStrings);
-            restrictTables = this.GetRestrictTableData(objSearchRun.TableRestrict, ref arrRestrictTables);
+            restrictTables = GetRestrictTableData(objSearchRun.TableRestrict, ref arrRestrictTables);
             viewId = this.GetSearchViewID(objSearchRun.FormName, Convert.ToInt32(outSearchJson.ViewID), isPayAdvanceSearch, ref bestSearchDone);
 
             outSearchJson.ViewID = viewId;
@@ -268,7 +517,7 @@ namespace Search.Infrastructure.Helpers
             }
             else if (objField.CodeIDValues != null)
             {
-                objField.CodeList = this.GetCodeIdValues(objField);
+                objField.CodeList = GetCodeIdValues(objField);
                 if (objField.CodeIDValues.Count == 1)
                 {
                     objField.CodeId = objField.CodeIDValues[0].CodeId;
@@ -309,20 +558,7 @@ namespace Search.Infrastructure.Helpers
             }
         }
 
-        private void PrepareSearchandDisplayField(bool bisDynamicSearch, SearchRun objSearchRun, Dictionary<string, string> strDictResourceValues, dynamic objExp, List<Field> lstSearchDisplayFields, int caseSen)
-        {
-            if (bisDynamicSearch)
-            {
-                this.BindDynamicSearchQueryFields(objSearchRun, lstSearchDisplayFields, objExp, caseSen);
-                this.BindDynamicSearchDisplayFields(objSearchRun, lstSearchDisplayFields, objExp, caseSen);
-            }
-            else
-            {
-                this.BindSearchFields(strDictResourceValues, objExp, lstSearchDisplayFields, objSearchRun);
-            }
-        }
-
-        private string GetRestrictTableData(string tableRestrict, ref string[] arrRestrictTables)
+        private static string GetRestrictTableData(string tableRestrict, ref string[] arrRestrictTables)
         {
             string restrictTables = string.Empty;
             if (!string.IsNullOrEmpty(tableRestrict) && tableRestrict.Trim().Length > 0)
@@ -335,6 +571,19 @@ namespace Search.Infrastructure.Helpers
             }
 
             return restrictTables;
+        }
+
+        private void PrepareSearchandDisplayField(bool bisDynamicSearch, SearchRun objSearchRun, Dictionary<string, string> strDictResourceValues, dynamic objExp, List<Field> lstSearchDisplayFields, int caseSen)
+        {
+            if (bisDynamicSearch)
+            {
+                this.BindDynamicSearchQueryFields(objSearchRun, lstSearchDisplayFields, objExp, caseSen);
+                this.BindDynamicSearchDisplayFields(objSearchRun, lstSearchDisplayFields, objExp, caseSen);
+            }
+            else
+            {
+                this.BindSearchFields(strDictResourceValues, objExp, lstSearchDisplayFields, objSearchRun);
+            }
         }
 
         private void FindBestSearchCase(SearchRender outSearchJson, ref int viewId, ref int catId, ref bool bestSearchDone)
@@ -436,25 +685,25 @@ namespace Search.Infrastructure.Helpers
                 while (objReaderSupp.Read())
                 {
                     Field field = new Field();
-                    catName = this.GetSafeString(objReaderSupp, "USER_PROMPT");
+                    catName = GetSafeString(objReaderSupp, "USER_PROMPT");
                     strDictResourceValues.TryGetValue(Regex.Replace(searchKey + Convert.ToString(objReaderSupp.GetValue(4)) + catName, "[^a-zA-Z0-9]+", " ").Replace(" ", string.Empty), out string resourceVal);
-                    field.Id = "FLDSP" + this.GetSafeString(objReaderSupp, "FIELD_ID");
-                    field.FieldId = this.GetSafeString(objReaderSupp, "FIELD_ID");
+                    field.Id = "FLDSP" + GetSafeString(objReaderSupp, "FIELD_ID");
+                    field.FieldId = GetSafeString(objReaderSupp, "FIELD_ID");
                     field.SeqNum = Convert.ToInt32(objReaderSupp.GetValue("SEQ_NUM"));
-                    field.Name = this.GetSafeString(objReaderSupp, "SYS_FIELD_NAME");
+                    field.Name = GetSafeString(objReaderSupp, "SYS_FIELD_NAME");
                     field.IsSupp = true;
-                    field.FileID = this.GetSafeString(objReaderSupp, "CODE_FILE_ID");
-                    field.MultiSelect = this.GetSafeString(objReaderSupp, "MULTISELECT");
-                    field.Table = this.GetSafeString(objReaderSupp, "SUPP_TABLE_NAME");
+                    field.FileID = GetSafeString(objReaderSupp, "CODE_FILE_ID");
+                    field.MultiSelect = GetSafeString(objReaderSupp, "MULTISELECT");
+                    field.Table = GetSafeString(objReaderSupp, "SUPP_TABLE_NAME");
                     field.Text = resourceVal ?? catName;
-                    field.FieldType = this.GetSafeString(objReaderSupp, "FIELD_TYPE");
-                    field.ItemType = this.GetSafeString(objReaderSupp, "ITEM_TYPE");
-                    if (!string.IsNullOrEmpty(this.GetSafeString(objReaderSupp, "IS_REQUIRED")) && objReaderSupp.GetValue("IS_REQUIRED") != DBNull.Value)
+                    field.FieldType = GetSafeString(objReaderSupp, "FIELD_TYPE");
+                    field.ItemType = GetSafeString(objReaderSupp, "ITEM_TYPE");
+                    if (!string.IsNullOrEmpty(GetSafeString(objReaderSupp, "IS_REQUIRED")) && objReaderSupp.GetValue("IS_REQUIRED") != DBNull.Value)
                     {
                         field.Required = Convert.ToBoolean(objReaderSupp.GetValue("IS_REQUIRED"));
                     }
 
-                    string fieldLink = this.GetFormNameOnCatId(objSearchRun) + "|" + field.Table + "|" + field.Name;
+                    string fieldLink = GetFormNameOnCatId(objSearchRun) + "|" + field.Table + "|" + field.Name;
                     this.UpdateFieldtypeForSupp(field);
                     Field searchfield = objSearchRun.SearchFields.FirstOrDefault(o => o.FieldLink.ToUpper() == fieldLink.ToUpper());
                     if (searchfield != null)
@@ -614,21 +863,7 @@ namespace Search.Infrastructure.Helpers
                     continue;
                 }
 
-                this.SetSearchJson(displayOnly, objField, outSearchJson, ref tabIndex);
-            }
-        }
-
-        private void SetSearchJson(bool displayOnly, Field fields, SearchRender outSearchJson, ref int tabIndex)
-        {
-            if (displayOnly)
-            {
-                outSearchJson.DisplayFields.Add(fields);
-            }
-            else
-            {
-                fields.TabIndex = tabIndex.ToString();
-                tabIndex += 1;
-                outSearchJson.SearchFields.Add(fields);
+                SetSearchJson(displayOnly, objField, outSearchJson, ref tabIndex);
             }
         }
 
@@ -691,7 +926,7 @@ namespace Search.Infrastructure.Helpers
                     fields.Params = params4;
                     break;
                 case 8:
-                    this.GetFieldsOnLevel(fields, objCache);
+                    GetFieldsOnLevel(fields, objCache);
                     break;
                 case 9:
                     fields.CodeTable = "STATES";
@@ -823,61 +1058,6 @@ namespace Search.Infrastructure.Helpers
             fields.Params = params8;
         }
 
-        private void GetFieldsOnLevel(Field fields, LocalCache objCache)
-        {
-            long level = Convert.ToInt64(fields.ItemType);
-
-            if (level == 0)
-            {
-                fields.Level = Convert.ToString(level);
-                fields.TableId = string.Empty;
-                fields.Type = "orghlookuptext";
-                fields.Label = fields.Text;
-                dynamic params5 = new ExpandoObject();
-                params5.tableName = "orgh";
-                params5.sFieldName = fields.Name;
-                params5.fieldTitle = string.Empty;
-                params5.desSearch = string.Empty;
-                params5.sFilter = string.Empty;
-                params5.key = "orgh";
-                fields.Params = params5;
-            }
-            else if (level >= 1005 && level <= 1012)
-            {
-                fields.Level = Convert.ToString(level);
-                fields.Type = "orghlookuptext";
-                fields.Label = fields.Text;
-                dynamic params6 = new ExpandoObject();
-                params6.tableName = "orgh";
-                params6.sFieldName = fields.Name;
-                params6.fieldTitle = string.Empty;
-                params6.desSearch = string.Empty;
-                params6.sFilter = string.Empty;
-                params6.key = "orgh";
-                fields.Params = params6;
-            }
-            else
-            {
-                string sTable = objCache.GetTableName(Convert.ToInt32(level));
-                fields.Level = Convert.ToString(sTable);
-                if (sTable != "OTHER_PEOPLE")
-                {
-                    fields.TableId = sTable;
-                }
-
-                fields.Type = "entity";
-                fields.Label = fields.Text;
-                dynamic params10 = new ExpandoObject();
-                params10.tableName = fields.Table;
-                params10.sFieldName = fields.Name;
-                params10.fieldTitle = string.Empty;
-                params10.desSearch = string.Empty;
-                params10.sFilter = string.Empty;
-                params10.key = "codes";
-                fields.Params = params10;
-            }
-        }
-
         private void UpdateFieldType(Field fields, string restrictTables, int catId, string[] arrRestrictTables)
         {
             LocalCache objCache = new LocalCache(this.userlogin.objRiskmasterDatabase.ConnectionString, this.userlogin.ClientId, this.configuration, this.connectionStrings);
@@ -940,7 +1120,7 @@ namespace Search.Infrastructure.Helpers
                 case 9: // Glossary
                     fields.Type = "tablelist";
                     List<TableValue> lstTableValues = new List<TableValue>();
-                    query = this.GetQueryOnRestrictTables(restrictTables, arrRestrictTables, catId, fields);
+                    query = GetQueryOnRestrictTables(restrictTables, arrRestrictTables, catId, fields);
                     using (DbReader objReader = DbFactory.ExecuteReader(this.userlogin.objRiskmasterDatabase.ConnectionString, query))
                     {
                         while (objReader.Read())
@@ -1038,33 +1218,6 @@ namespace Search.Infrastructure.Helpers
             }
         }
 
-        private string GetQueryOnRestrictTables(string restrictTables, string[] arrRestrictTables, int catId, Field field)
-        {
-            string query = "SELECT GLOSSARY.TABLE_ID,GLOSSARY_TEXT.TABLE_NAME FROM GLOSSARY,GLOSSARY_TEXT";
-            if (restrictTables != "'otherpeople'")
-            {
-                query += string.Format(" WHERE GLOSSARY.TABLE_ID = GLOSSARY_TEXT.TABLE_ID AND GLOSSARY.GLOSSARY_TYPE_CODE IN ( {0} ) ", field.CodeTable.Replace("|", ","));
-                if (arrRestrictTables != null && arrRestrictTables.Length > 1)
-                {
-                    query += string.Format("AND GLOSSARY.SYSTEM_TABLE_NAME IN ( {0} ) ORDER BY GLOSSARY_TEXT.TABLE_NAME", restrictTables);
-                }
-                else if (catId == 27)
-                {
-                    query += " ORDER BY GLOSSARY_TEXT.TABLE_ID";
-                }
-                else
-                {
-                    query += " ORDER BY GLOSSARY_TEXT.TABLE_NAME";
-                }
-            }
-            else
-            {
-                query += " WHERE GLOSSARY_TEXT.TABLE_ID=GLOSSARY.TABLE_ID AND GLOSSARY.GLOSSARY_TYPE_CODE=7 ORDER BY GLOSSARY_TEXT.TABLE_NAME";
-            }
-
-            return query;
-        }
-
         private void BindDynamicSearchQueryFields(SearchRun objSearchRun, List<Field> lstSearchDisplayFields, dynamic objExp, int caseSen)
         {
             int iseq = 1;
@@ -1118,15 +1271,15 @@ namespace Search.Infrastructure.Helpers
                 while (objReader.Read())
                 {
                     Field field = new Field();
-                    field.Text = this.GetSafeString(objReader, "FIELD_DESC");
-                    field.FieldId = this.GetSafeString(objReader, "FIELD_ID");
-                    field.Id = "FLD" + this.GetSafeString(objReader, "FIELD_ID");
+                    field.Text = GetSafeString(objReader, "FIELD_DESC");
+                    field.FieldId = GetSafeString(objReader, "FIELD_ID");
+                    field.Id = "FLD" + GetSafeString(objReader, "FIELD_ID");
                     field.SeqNum = searchfield.SeqNum;
-                    field.Name = this.GetSafeString(objReader, "FIELD_NAME");
-                    field.Table = this.GetSafeString(objReader, "FIELD_TABLE");
-                    field.FieldType = this.GetSafeString(objReader, "FIELD_TYPE");
-                    field.CodeTable = this.GetSafeString(objReader, "CODE_TABLE");
-                    field.Mask = this.GetSafeString(objReader, "OPT_MASK");
+                    field.Name = GetSafeString(objReader, "FIELD_NAME");
+                    field.Table = GetSafeString(objReader, "FIELD_TABLE");
+                    field.FieldType = GetSafeString(objReader, "FIELD_TYPE");
+                    field.CodeTable = GetSafeString(objReader, "CODE_TABLE");
+                    field.Mask = GetSafeString(objReader, "OPT_MASK");
                     field.FieldLink = searchfield.FieldLink;
                     field.ItemType = "0";
                     this.UpdateFieldType(field, objExp.restrictTables, objExp.catId, objExp.arrRestrictTables);
@@ -1166,16 +1319,6 @@ namespace Search.Infrastructure.Helpers
             objField.TableID = inputField.TableID;
             objField.TableValues = inputField.TableValues;
             objField.FirstName = inputField.FirstName;
-        }
-
-        private string GetCodeIdValues(Field objField)
-        {
-            if (objField.CodeIDValues != null && objField.CodeIDValues.Count > 0)
-            {
-                return string.Join(",", objField.CodeIDValues.Select(x => x.CodeId));
-            }
-
-            return string.Empty;
         }
 
         private void BindDynamicSearchDisplayFields(SearchRun objSearchRun, List<Field> lstSearchDisplayFields, dynamic objExp, int caseSen)
@@ -1223,17 +1366,17 @@ namespace Search.Infrastructure.Helpers
                 if (objReader.Read())
                 {
                     Field field = new Field();
-                    var catName = this.GetSafeString(objReader, "FIELD_DESC");
+                    var catName = GetSafeString(objReader, "FIELD_DESC");
                     catName = string.IsNullOrEmpty(displayfield.Text) ? catName : displayfield.Text;
                     field.Text = catName;
-                    field.FieldId = this.GetSafeString(objReader, "FIELD_ID");
-                    field.Id = "FLD" + this.GetSafeString(objReader, "FIELD_ID");
+                    field.FieldId = GetSafeString(objReader, "FIELD_ID");
+                    field.Id = "FLD" + GetSafeString(objReader, "FIELD_ID");
                     field.SeqNum = displayfield.SeqNum;
-                    field.Name = this.GetSafeString(objReader, "FIELD_NAME");
-                    field.Table = this.GetSafeString(objReader, "FIELD_TABLE");
-                    field.FieldType = this.GetSafeString(objReader, "FIELD_TYPE");
-                    field.CodeTable = this.GetSafeString(objReader, "CODE_TABLE");
-                    field.Mask = this.GetSafeString(objReader, "OPT_MASK");
+                    field.Name = GetSafeString(objReader, "FIELD_NAME");
+                    field.Table = GetSafeString(objReader, "FIELD_TABLE");
+                    field.FieldType = GetSafeString(objReader, "FIELD_TYPE");
+                    field.CodeTable = GetSafeString(objReader, "CODE_TABLE");
+                    field.Mask = GetSafeString(objReader, "OPT_MASK");
                     field.ItemType = "1";
                     field.FieldLink = displayfield.FieldLink;
                     this.UpdateFieldType(field, objExp.restrictTables, objExp.catId, objExp.arrRestrictTables);
@@ -1254,33 +1397,33 @@ namespace Search.Infrastructure.Helpers
                     Field field = new Field();
 
                     string searchKey = string.Empty;
-                    string catName = this.GetSafeString(objReader, "FIELD_DESC");
-                    strDictResourceValues.TryGetValue(Regex.Replace(searchKey + this.GetSafeString(objReader, "DISPLAY_CAT") + catName, "[^a-zA-Z0-9]+", " ").Replace(" ", string.Empty), out string resourceVal);
-                    field.Id = "FLD" + this.GetSafeString(objReader, "FIELD_ID");
-                    field.FieldId = this.GetSafeString(objReader, "FIELD_ID");
+                    string catName = GetSafeString(objReader, "FIELD_DESC");
+                    strDictResourceValues.TryGetValue(Regex.Replace(searchKey + GetSafeString(objReader, "DISPLAY_CAT") + catName, "[^a-zA-Z0-9]+", " ").Replace(" ", string.Empty), out string resourceVal);
+                    field.Id = "FLD" + GetSafeString(objReader, "FIELD_ID");
+                    field.FieldId = GetSafeString(objReader, "FIELD_ID");
                     field.SeqNum = Convert.ToInt32(objReader.GetValue("SEQ_NUM"));
-                    field.Text = resourceVal ?? this.GetSafeString(objReader, "FIELD_DESC");
-                    field.Name = this.GetSafeString(objReader, "FIELD_NAME");
-                    field.Table = this.GetSafeString(objReader, "FIELD_TABLE");
-                    if (this.GetSafeString(objReader, "QUERY_FIELD_TYPE") == "0" || this.GetSafeString(objReader, "QUERY_FIELD_TYPE") == string.Empty)
+                    field.Text = resourceVal ?? GetSafeString(objReader, "FIELD_DESC");
+                    field.Name = GetSafeString(objReader, "FIELD_NAME");
+                    field.Table = GetSafeString(objReader, "FIELD_TABLE");
+                    if (GetSafeString(objReader, "QUERY_FIELD_TYPE") == "0" || GetSafeString(objReader, "QUERY_FIELD_TYPE") == string.Empty)
                     {
-                        field.FieldType = this.GetSafeString(objReader, "FIELD_TYPE");
+                        field.FieldType = GetSafeString(objReader, "FIELD_TYPE");
                     }
                     else
                     {
-                        field.FieldType = this.GetSafeString(objReader, "QUERY_FIELD_TYPE");
+                        field.FieldType = GetSafeString(objReader, "QUERY_FIELD_TYPE");
                     }
 
-                    field.Mask = this.GetSafeString(objReader, "OPT_MASK");
-                    field.CodeTable = this.GetSafeString(objReader, "CODE_TABLE");
-                    field.ItemType = this.GetSafeString(objReader, "ITEM_TYPE");
+                    field.Mask = GetSafeString(objReader, "OPT_MASK");
+                    field.CodeTable = GetSafeString(objReader, "CODE_TABLE");
+                    field.ItemType = GetSafeString(objReader, "ITEM_TYPE");
 
-                    if (!string.IsNullOrEmpty(this.GetSafeString(objReader, "IS_REQUIRED")) && objReader.GetValue("IS_REQUIRED") != DBNull.Value)
+                    if (!string.IsNullOrEmpty(GetSafeString(objReader, "IS_REQUIRED")) && objReader.GetValue("IS_REQUIRED") != DBNull.Value)
                     {
                         field.Required = Convert.ToBoolean(objReader.GetValue("IS_REQUIRED"));
                     }
 
-                    string fieldLink = this.GetFormNameOnCatId(objSearchRun) + "|" + field.Table + "|" + field.Name;
+                    string fieldLink = GetFormNameOnCatId(objSearchRun) + "|" + field.Table + "|" + field.Name;
                     this.UpdateFieldType(field, objExp.restrictTables, objExp.catId, objExp.arrRestrictTables);
                     Field searchfield = objSearchRun.SearchFields.FirstOrDefault(o => o.FieldLink.ToUpper() == fieldLink.ToUpper());
                     if (searchfield != null)
@@ -1313,22 +1456,6 @@ namespace Search.Infrastructure.Helpers
             {
                 lstSearchDisplayFields.Add(this.GetCategoryFieldForEron(systemCodes, shortCode));
             }
-        }
-
-        private string GetFormNameOnCatId(SearchRun objSearchRun)
-        {
-            string formName;
-            switch (objSearchRun.CatId)
-            {
-                case ConstGlobals.ENTITYSEARCH:
-                    formName = "ENTITY";
-                    break;
-                default:
-                    formName = objSearchRun.FormName;
-                    break;
-            }
-
-            return formName;
         }
 
         private void GetCategoryCodeId(string tableName, SearchRun objSearchRun, List<Field> lstSearchDisplayFields, out string shortCode)
@@ -1395,18 +1522,6 @@ namespace Search.Infrastructure.Helpers
             objField.Text = "Category";
             objField.Type = "codelookuptext";
             return objField;
-        }
-
-        private string GetSafeString(DbReader objReader, string fieldName)
-        {
-            if (objReader.GetValue(fieldName) != DBNull.Value && objReader.GetValue(fieldName).ToString().ToUpper() != "NULL")
-            {
-                return Conversion.ConvertObjToStr(objReader.GetValue(fieldName));
-            }
-            else
-            {
-                return string.Empty;
-            }
         }
 
         /// <summary>
@@ -1601,121 +1716,6 @@ namespace Search.Infrastructure.Helpers
             }
 
             return viewId;
-        }
-
-        /// <summary>
-        /// Gets the name of the search.
-        /// </summary>
-        /// <param name="searchCat">The search cat.</param>
-        /// <returns>Search Name.</returns>
-        private string GetSearchName(string searchCat)
-        {
-            string searchName;
-            switch (searchCat.ToLower())
-            {
-                case "claimgc": // Claim search
-                case "claimwc":
-                case "claimva":
-                case "claimdi":
-                case "claim":
-                case "claimlc":
-                case "claimhc":
-                    searchName = "Claim";
-                    break;
-                case "event": // Event search
-                    searchName = "Event";
-                    break;
-                case "piemployee":
-                case "employee": // employee search
-                case "employee.lastname":
-                case "employees":
-
-                    searchName = "Employee";
-                    break;
-                case "entity":
-                case "people":
-                case "entitymaint":
-                    searchName = "Entity";
-                    break;
-                case "vehicle": // vehicle search
-                    searchName = "Vehicle";
-                    break;
-                case "policy": // policy search
-                    searchName = "Policy Tracking";
-                    break;
-                case "payment":
-                case "funds": // payment search
-                    searchName = "Payment";
-                    break;
-                case "pipatient":
-                case "patient": // patient search
-                    searchName = "Patient";
-                    break;
-                case "piphysician":
-                case "physician": // physician search
-                    searchName = "Physician";
-                    break;
-                case "pimedstaff":
-                case "medstaff": // medstaff search
-                case "staff":
-                    searchName = "Medical Staff";
-                    break;
-                case "adm":
-                case "at":
-                    searchName = "Admin Tracking";
-                    break;
-                case "dp":
-                case "plan":
-                case "displan": // Adding "displan" to execute "Return to Search" in case of Disability Plan
-                    searchName = "Disability Plan";
-                    break;
-                case "policyenh":
-                case "policyenhal":
-                case "policyenhgl":
-                case "policyenhpc":
-                case "policyenhwc":
-                case "policybilling":
-                    searchName = "Policy Management";
-                    break;
-                case "leaveplan":
-                    searchName = "Leave Plan";
-                    break;
-                case "admintracking":
-                    searchName = "Admin Tracking";
-                    break;
-                case "propertyunit":
-                    searchName = "Property";
-                    break;
-                case "diary":
-                    searchName = "Diary";
-                    break;
-                case "catastrophe":
-                    searchName = "Catastrophe";
-                    break;
-                case "driver":
-                    searchName = "Driver";
-                    break;
-                case "address":
-                    searchName = "Address";
-                    break;
-                case "orghierarchy":
-                    searchName = "Org. Hierarchy";
-                    break;
-                case "customhierarchy":
-                    searchName = "Custom Hierarchy";
-                    break;
-                case "clientprog":
-                    searchName = "Client Program";
-                    break;
-                case "bankaccount":
-                    searchName = "Bank Account";
-                    break;
-                default:
-                    searchName = "Entity";
-                    break;
-            }
-
-            return searchName;
         }
 
         /// <summary>

@@ -3,7 +3,6 @@
 // </copyright>
 namespace Claims.ResourceAPI.Models
 {
-
     /// <summary>
     /// GridColumn model class.
     /// </summary>

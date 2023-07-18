@@ -9,12 +9,12 @@ using Microsoft.AspNetCore.Http;
 using System;
 using Microsoft.Extensions.Configuration;
 using Claims.Security;
-using Microsoft.Extensions.Primitives;
 using Claims.Security.Encryption;
 using System.IO;
 using System.Net;
 using System.Net.Http;
 using System.Net.Http.Headers;
+using Microsoft.Extensions.Primitives;
 
 namespace FileUpload.API.Controllers
 {
@@ -260,5 +260,6 @@ namespace FileUpload.API.Controllers
         {
             return Ok(this.tempFileStorage.RemoveFile(FileName, TempFileConfig));
         }
+       
     }
 }
