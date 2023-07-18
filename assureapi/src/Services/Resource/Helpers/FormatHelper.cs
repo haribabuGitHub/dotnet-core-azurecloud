@@ -155,7 +155,7 @@ namespace Claims.ResourceAPI.Helpers
         /// Get Theme Color.
         /// </summary>
         /// <param name="themeColor">Theme Color.</param>
-        private static ThemeColor GetThemeColor(string themeColor)
+        private static ThemeColor  GetThemeColor(string themeColor)
         {
             ThemeColor theme;
             try

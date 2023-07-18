@@ -5,9 +5,9 @@ namespace Claims.OrganisationHierarchyAPI
 {
     using Claims.Core.Handlers;
     using Claims.Core.Installers;
-    using Microsoft.AspNetCore.Http;
     using Microsoft.AspNetCore.Builder;
     using Microsoft.AspNetCore.Hosting;
+    using Microsoft.AspNetCore.Http;
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.DependencyInjection;
     using Microsoft.Extensions.Hosting;
@@ -58,7 +58,8 @@ namespace Claims.OrganisationHierarchyAPI
             app.UseCors();
             app.UseHttpsRedirection();
             app.UseSerilogRequestLogging();
-            //New Change for including organisationhierarchy
+
+            // New Change for including organisationhierarchy
             app.UsePathBase(new PathString("/organisationhierarchy"));
             app.UseRouting();
             app.UseAuthentication();

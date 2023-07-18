@@ -4,8 +4,7 @@
 
 namespace Claims.OrganisationHierarchyAPI.Models
 {
-    using System;
-    using System.Collections.Generic;
+    
 
     /// <summary>
     /// Organisation Hierarchy ListView class.

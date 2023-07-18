@@ -3,16 +3,16 @@
 // </copyright>
 namespace Claims.OrganisationHierarchyAPI
 {
+    using System;
     using Microsoft.AspNetCore.Hosting;
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.Hosting;
     using Serilog;
-    using System;
 
     /// <summary>
     /// Program class.
     /// </summary>
-    public class Program
+    public static class Program
     {
         /// <summary>
         /// Main method.

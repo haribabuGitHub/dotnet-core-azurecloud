@@ -5,7 +5,7 @@
 //-----------------------------------------------------------------------
 namespace Claims.OrganisationHierarchyAPI.Models
 {
-    using System;
+   
     using System.Collections.Generic;
 
     /// <summary>

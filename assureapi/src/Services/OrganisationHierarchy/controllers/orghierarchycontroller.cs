@@ -23,7 +23,7 @@ namespace Claims.OrganisationHierarchyAPI.Controllers
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.Primitives;
-    using OrganisationHierarchy.API.models;
+    using OrganisationHierarchy.API.Models;
     using RMConfigurationManager = Claims.Common.RMConfigurationManager;
 
     /// <summary>

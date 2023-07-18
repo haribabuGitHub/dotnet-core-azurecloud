@@ -7,9 +7,9 @@ namespace Claims.CodesAPI
 {
     using Claims.Core.Handlers;
     using Claims.Core.Installers;
-    using Microsoft.AspNetCore.Http;
     using Microsoft.AspNetCore.Builder;
     using Microsoft.AspNetCore.Hosting;
+    using Microsoft.AspNetCore.Http;
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.DependencyInjection;
     using Microsoft.Extensions.Hosting;
@@ -64,7 +64,8 @@ namespace Claims.CodesAPI
 
             app.UseHttpsRedirection();
             app.UseSerilogRequestLogging();
-            //New Change for including codes
+
+            // New Change for including codes
             app.UsePathBase(new PathString("/codes"));
             app.UseRouting();
             app.UseAuthentication();

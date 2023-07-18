@@ -2,7 +2,7 @@
 // Copyright (c) PlaceholderCompany. All rights reserved.
 // </copyright>
 
-namespace OrganisationHierarchy.API.models
+namespace OrganisationHierarchy.API.Models
 {
     /// <summary>
     /// OrgHierarchyQueryParams.
