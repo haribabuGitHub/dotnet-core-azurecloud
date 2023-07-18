@@ -4,6 +4,7 @@ using Claims.ExceptionTypes;
 using Claims.Db;
 using System.Data;
 using Claims.Common;
+using System.Text;
 
 namespace Utilities.Infrastructure.UtilitiesAdaptor
 {
@@ -16,7 +17,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// Private connection string variable
         /// </summary>
         private string m_sConnStr = "";
-        private int m_iClientId = 0;
+        private readonly int m_iClientId = 0;
         /// <summary>
         /// Default Constructor
         /// </summary>
@@ -37,8 +38,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         {
             string sId = "";
             string sSQL = "";
-            string sFilterType = "";
-            string sDefVal = "";
             string sData = "";
             XmlElement objElm = null;
             DataTable objTbl = null;
@@ -58,19 +57,13 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
                 objElm = (XmlElement)p_objXmlDoc.SelectSingleNode("//templateid");
                 templateId = objElm != null ? objElm.InnerText : templateId;
-
-                SelectedNodeSql = (WpaAutoDiarySetup.XFilters != null && WpaAutoDiarySetup.XFilters.ContainsKey(templateId) && WpaAutoDiarySetup.XFilters[templateId].ContainsKey(sId)) ?
+                SelectedNodeSql = (WpaAutoDiarySetup.XFilters != null && WpaAutoDiarySetup.XFilters.TryGetValue(templateId, out System.Collections.Generic.Dictionary<string, string> TemplateId) && WpaAutoDiarySetup.XFilters[templateId].TryGetValue(sId, out string sid)) ?
                 WpaAutoDiarySetup.XFilters[templateId][sId] : SelectedNodeSql;
+
 
 
                 objElm = (XmlElement)p_objXmlDoc.SelectSingleNode("//SQLFill");
                 sSQL = objElm != null ? SelectedNodeSql : sSQL;
-
-                objElm = (XmlElement)p_objXmlDoc.SelectSingleNode("//FilterType");
-
-                sFilterType = objElm != null ? objElm.InnerText : sFilterType;
-                objElm = (XmlElement)p_objXmlDoc.SelectSingleNode("//DefValue");
-                sDefVal = objElm != null ? objElm.InnerText : sDefVal;
                 objElm = (XmlElement)p_objXmlDoc.SelectSingleNode("//data");
 
                 sData = objElm != null ? objElm.InnerText : sData;
@@ -78,15 +71,15 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 using (DbReader objRdr = DbFactory.GetDbReader(m_sConnStr, sSQL))
                 {
                     objTbl = objRdr.GetSchemaTable();
+                    StringBuilder sName = new();
                     while (objRdr.Read())
                     {
-                        string sName = "";
                         for (int iCtr = 0; iCtr < objRdr.FieldCount - 1; iCtr++)
                         {
-                            sName += objRdr.GetString(iCtr) + " ";
+                            sName = sName.Append(objRdr.GetString(iCtr) + " ");
                         }
 
-                        p_objXmlDoc=GetAppendElement(p_objXmlDoc, sData, objRdr, objNewElm, sName, objSelLst, objAvlLst);
+                        p_objXmlDoc = GetAppendElement(p_objXmlDoc, sData, objRdr, objNewElm, sName.ToString(), objSelLst, objAvlLst);
                     }
                 }
 
@@ -102,7 +95,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             }
             finally
             {
-                objElm = null;
                 if (objTbl != null)
                 {
                     objTbl.Dispose();
@@ -110,7 +102,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             }
         }
 
-        public XmlDocument GetAppendElement(XmlDocument p_objXmlDoc, string sData, DbReader objRdr, XmlElement objNewElm, string sName, XmlElement objSelLst, XmlElement objAvlLst)
+        public static XmlDocument GetAppendElement(XmlDocument p_objXmlDoc, string sData, DbReader objRdr, XmlElement objNewElm, string sName, XmlElement objSelLst, XmlElement objAvlLst)
         {
             if (sData.IndexOf("," + objRdr[objRdr.FieldCount - 1].ToString() + ",") != -1)
             {
