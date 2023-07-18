@@ -1,5 +1,7 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using System.Dynamic;
+using System.Text.RegularExpressions;
 
 namespace ImportTools.Models
 {
@@ -11,43 +13,37 @@ namespace ImportTools.Models
 
         }
         //sbose34 added a parameter of Globals class object
-        public string GetAPIUrl(dynamic inputobject, Globals Globals)
+        public static string GetAPIUrl(dynamic inputobject, Globals Globals)
         {
-            switch(Globals.ImportType.ToUpper())
+
+            string pattern = @"[^{}]+(?=})";
+
+            foreach (Match match in Regex.Matches(Globals.Metadata.sURL, pattern))
             {
-                
-                case "FUNDS":
-                    return "claim" + inputobject.sysExData.claimlob + "/" + inputobject.claimId + "/transaction";
-                default:
-                    return APIUrl(inputobject, Globals); // sbose34 changes for RMA-99900
+
+                if ((((IDictionary<string, object>)inputobject).ContainsKey(match.ToString())))
+                {
+                    Globals.Metadata.sURL = Globals.Metadata.sURL.Replace("{" + match.ToString() + "}", (Convert.ToString(((IDictionary<string, object>)inputobject)[match.ToString()])));
+                }
             }
-        }
-        //sbose34 added for API URL Manipulation
-        public string APIUrl(dynamic inputobject, Globals Globals)
-        {
-            if ((((IDictionary<string, object>)inputobject).ContainsKey("parentformName")) && (((IDictionary<string, object>)inputobject).ContainsKey("formId")) && (((IDictionary<string, object>)inputobject).ContainsKey("parentId")))
-            {
-                string url = Globals.Metadata.sURL.Replace("{formName}", inputobject.parentformName).Replace("{formId}", inputobject.formId).Replace("{parentId}", inputobject.parentId);
-                Globals.Metadata.sURL = url;
-            }
+
             return Globals.Metadata.sURL;
         }
+
+
         //sbose34 added for HTTP Method Identification
-        public string HTTPMethods(dynamic inputobject, Globals Globals)
+        public static string HTTPMethods(dynamic inputobject, Globals Globals)
         {
-            //sbose34 changes for RMA-100680-start
-
-            if ((((IDictionary<string, object>)inputobject).ContainsKey("httpMethod")) && (Globals.Metadata.HTTPMethods == "{HTTPMethod}"))
+            string pattern = @"[^{}]+(?=})";
+            foreach (Match match in Regex.Matches(Globals.Metadata.HTTPMethods, pattern))
             {
-                Globals.Metadata.HTTPMethods = Globals.Metadata.HTTPMethods.Replace("{HTTPMethod}", inputobject.httpMethod);
+                if ((((IDictionary<string, object>)inputobject).ContainsKey(match.ToString())))
+                {
+                    Globals.Metadata.HTTPMethods = Globals.Metadata.HTTPMethods.Replace("{" + match.ToString() + "}", (Convert.ToString(((IDictionary<string, object>)inputobject)[match.ToString()])));
+                }
             }
-            else if (((IDictionary<string, object>)inputobject).ContainsKey("httpMethod"))
-            {
-                Globals.Metadata.HTTPMethods = inputobject.httpMethod;
-            }
-            //sbose34 changes for RMA-100680 -end
-
             return Globals.Metadata.HTTPMethods;
+
         }
         //sbose34 added for PPY
         public object GetMatchingValue(dynamic obj, string name)
@@ -100,34 +96,13 @@ namespace ImportTools.Models
             }
             return  null;
         }
-        //sbose34 added a parameter of Globals class object
-        public string GetDisplayErrorField(Globals Globals)
-        {
-            switch (Globals.ImportType.ToUpper())
-            {
 
-                case "FUNDS":
-                    return "ctlNumber";
-                default:
-                    return string.Empty;
-            }
-        }
         //sbose34 added a parameter of Globals class object
         public string GetSourceErrorField(Globals Globals)
         {
             return Globals.Metadata.SourceErrorField;
         }
-        //sbose34 added a parameter of Globals class object
-        public string GetKeyPropertyName(Globals Globals)
-        {
-            switch (Globals.ImportType.ToUpper())
-            {
-                case "FUNDS":
-                    return "ctlNumber";  //vini new
-                default:
-                    return string.Empty;
-            }
-        }
+
         //sbose34 added a parameter of Globals class object
         public dynamic CreateOptionSet(Globals Globals)
         {

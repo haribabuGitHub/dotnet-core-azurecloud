@@ -19,7 +19,6 @@ namespace ImportTools.Helpers
         //sbose34 added a parameter of Globals class object
         public void ValidateData(Globals Globals)
         {
-            LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.ImportTool.ValidateData", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()), (int)LoggingProcess.LogType.Information, Globals);
             BaseHelper baseHelper = new BaseHelper(false, _DbLayer, _Logger, Globals);
             if (Globals.IsSilentmode)
             {
