@@ -234,7 +234,7 @@ namespace Search.Infrastructure.Helpers
                 objParm.fieldsForCommaSepaartedList = lstFieldsForCommaSepaartedList;
                 this.BindResponseJsonColumnHeader(objParm, arrlstFieldTypes, ref arrClaimSpecificData, ref fieldCount, objResponseJson);
                 Tuple<int, bool, string, string> paramTuple = new Tuple<int, bool, string, string>(fieldCount, first, state, constWidth);
-                this.GetJsonResultSubMethod3(arrlstFieldTypes, lstColDef, arrlstColumnHeaders, paramTuple);
+                GetJsonResultSubMethod3(arrlstFieldTypes, lstColDef, arrlstColumnHeaders, paramTuple);
                 first = false;
                 lstResponse.Add(objResponseJson);
             }
@@ -271,7 +271,7 @@ namespace Search.Infrastructure.Helpers
             else
             {
                 ClaimsGridState model = JsonConvert.DeserializeObject<ClaimsGridState>(state);
-                this.GetJsonResultSubMethod1(model, arrlstColumnHeaders);
+                GetJsonResultSubMethod1(model, arrlstColumnHeaders);
                 objSearchResultList.State = model;
             }
 
@@ -374,9 +374,9 @@ namespace Search.Infrastructure.Helpers
 
             long rowEnd = (rowStart - 1) + pageSize;
             string orderBy = orderByList != null ? this.FormatOrderBy(orderByList) : string.Empty;
-            orderBy = this.UpdateOrderBy(orderBy, objSearchRun.CatId);
-            orderBy = this.UpdateOrderByPrimaryColumn(orderBy, hipaaColumn);
-            string sqlQuery1 = objSearchResultsHelper.PrepareOtherTempSQL(fieldNames, orderBy, rowStart, rowEnd, this.FromClause, this.WhereClause, objSearchRun.SendAllResults);
+            orderBy = UpdateOrderBy(orderBy, objSearchRun.CatId);
+            orderBy = UpdateOrderByPrimaryColumn(orderBy, hipaaColumn);
+            string sqlQuery1 = SearchResultsHelper.PrepareOtherTempSQL(fieldNames, orderBy, rowStart, rowEnd, this.FromClause, this.WhereClause, objSearchRun.SendAllResults);
 
             StringBuilder objSB = new StringBuilder();
             string sepatrator = "~*~";
@@ -391,7 +391,7 @@ namespace Search.Infrastructure.Helpers
                         {
                             int index = objSB.ToString().LastIndexOf(sepatrator);
                             objSB.Remove(index, sepatrator.Length);
-                            objSB.Append("_");
+                            objSB.Append('_');
                             objSB.Append(Conversion.ConvertObjToStr(objReader.GetValue(j)));
                             objSB.Append(sepatrator);
                         }
@@ -538,13 +538,13 @@ namespace Search.Infrastructure.Helpers
                         continue;
                     }
 
-                    objSearchResultsHelper.GetClaimFilters(sql, arr, lineOfBussiness, ref addBracket);
+                    SearchResultsHelper.GetClaimFilters(sql, arr, lineOfBussiness, ref addBracket);
                 }
             }
 
             if (addBracket == 1)
             {
-                sql.Append(")");
+                sql.Append(')');
             }
 
             return sql.ToString();
@@ -596,7 +596,7 @@ namespace Search.Infrastructure.Helpers
             }
         }
 
-        private void GetJsonResultSubMethod3(ArrayList arrlstFieldTypes, List<ClaimsGridColumns> lstColDef, ArrayList arrlstColumnHeaders, Tuple<int, bool, string, string> paramTuple)
+        private static void GetJsonResultSubMethod3(ArrayList arrlstFieldTypes, List<ClaimsGridColumns> lstColDef, ArrayList arrlstColumnHeaders, Tuple<int, bool, string, string> paramTuple)
         {
             int fieldCount = paramTuple.Item1;
             bool first = paramTuple.Item2;
@@ -631,7 +631,7 @@ namespace Search.Infrastructure.Helpers
             }
         }
 
-        private void GetJsonResultSubMethod1(ClaimsGridState model, ArrayList arrlstColumnHeaders)
+        private static void GetJsonResultSubMethod1(ClaimsGridState model, ArrayList arrlstColumnHeaders)
         {
             var firstColumn = model.Columns.FirstOrDefault(x => ConstGlobals.ReplaceWordsToSpecialCharacter(x.Field) == arrlstColumnHeaders[0].ToString());
             if (firstColumn != null)
@@ -639,6 +639,53 @@ namespace Search.Infrastructure.Helpers
                 firstColumn.CellRenderer = "simpleCellRenderer";
                 firstColumn.CellEditor = "simplecellClickRenderer";
             }
+        }
+
+        private static void SetColumnHeaderValue(dynamic objParm, ArrayList arrlstFieldTypes, IDictionary<string, object> objResponseJson, int currField, string tmp, string columnHeader, string codeId)
+        {
+            if (arrlstFieldTypes[currField - 1].ToString() == GlobalConstants.CURRENCY && !Convert.ToBoolean(objParm.DoNotFormatCurrencyAmount))
+            {
+                objResponseJson[columnHeader] = tmp.Substring(0, 1) == "-" || tmp.Substring(0, 1) == "(" ? "(" + tmp.Substring(1).Replace(")", string.Empty) + ")" : tmp;
+            }
+            else
+            {
+                objResponseJson[columnHeader] = tmp;
+                if (!string.IsNullOrEmpty(codeId))
+                {
+                    objResponseJson[columnHeader + "_cid"] = codeId;
+                }
+            }
+        }
+
+        private static string UpdateOrderBy(string orderby, int catId)
+        {
+            if (catId == ConstGlobals.CLAIMSEARCH)
+            {
+                orderby = orderby.Replace("ADJUSTER_ENTITY.CURRENT_ADJ_FLAG", "CLAIM_ADJUSTER.CURRENT_ADJ_FLAG");
+                orderby = orderby.Replace("ADJUSTER_ENTITY.ADJUSTER_TYPE", "CLAIM_ADJUSTER.ADJUSTER_TYPE");
+
+                orderby = orderby.Replace("ADJUSTER_ENTITY.ADJUSTER_STATUS_CODE", "CLAIM_ADJUSTER.ADJUSTER_STATUS_CODE");
+
+                orderby = orderby.Replace("ADJUSTER_ENTITY.CURRENT_ADJ_FLAG", "CLAIM_ADJUSTER.CURRENT_ADJ_FLAG");
+                orderby = orderby.Replace("ADJUSTER_ENTITY.ADJUSTER_TYPE", "CLAIM_ADJUSTER.ADJUSTER_TYPE");
+                orderby = orderby.Replace("ADJUSTER_ENTITY.ADJUSTER_STATUS_CODE", "CLAIM_ADJUSTER.ADJUSTER_STATUS_CODE");
+            }
+
+            return orderby;
+        }
+
+        private static string UpdateOrderByPrimaryColumn(string orderBy, string hipaaColumn)
+        {
+            if (orderBy.Length > 0)
+            {
+                orderBy = orderBy.ToUpper().Contains(hipaaColumn.ToUpper()) ? orderBy : orderBy + ", " + hipaaColumn.ToUpper() + " ASC ";
+            }
+            else
+            {
+                orderBy = hipaaColumn.ToUpper() + " ASC ";
+            }
+
+            return orderBy;
         }
 
         private string FormatOrderBy(List<Tuple<string, string>> orderByList)
@@ -653,7 +700,7 @@ namespace Search.Infrastructure.Helpers
             {
                 if (searchOrderBy.Length > 0)
                 {
-                    searchOrderBy.Append(",");
+                    searchOrderBy.Append(',');
                 }
 
                 string tablealias;
@@ -665,28 +712,28 @@ namespace Search.Infrastructure.Helpers
                     case "codelookuptext":
                         tablealias = ("CD_" + sortCol).Replace(".", "_");
                         tablealias = tablealias.Length > 30 ? tablealias.Substring(0, 30) : tablealias;
-                        searchOrderBy.Append(" ").Append(tablealias).Append(".SHORT_CODE " + sortOrder + " ");
+                        searchOrderBy.Append(' ').Append(tablealias).Append(".SHORT_CODE " + sortOrder + " ");
                         this.CreateOuterJoin(tablealias + ".CODE_ID", sortCol, " CODES " + tablealias);
                         break;
                     case "state":
                         tablealias = ("ST_" + sortCol).Replace(".", "_");
                         tablealias = tablealias.Length > 30 ? tablealias.Substring(0, 30) : tablealias;
-                        searchOrderBy.Append(" ").Append(tablealias).Append(".STATE_ID " + sortOrder + " ");
+                        searchOrderBy.Append(' ').Append(tablealias).Append(".STATE_ID " + sortOrder + " ");
                         this.CreateOuterJoin(tablealias + ".STATE_ROW_ID", sortCol, " STATES " + tablealias);
                         break;
                     case "orghlookuptext":
                         tablealias = ("ORG_" + sortCol).Replace(".", "_");
                         tablealias = tablealias.Length > 30 ? tablealias.Substring(0, 30) : tablealias;
-                        searchOrderBy.Append(" ").Append(tablealias).Append(".ABBREVIATION " + sortOrder + " ");
+                        searchOrderBy.Append(' ').Append(tablealias).Append(".ABBREVIATION " + sortOrder + " ");
                         this.CreateOuterJoin(tablealias + ".ENTITY_ID", sortCol, " ENTITY " + tablealias);
                         break;
                     case "Tablelist":
                         tablealias = ("TBL_" + sortCol).Replace(".", "_").Substring(0, 30);
-                        searchOrderBy.Append(" ").Append(tablealias).Append(".TABLE_NAME " + sortOrder + " ");
+                        searchOrderBy.Append(' ').Append(tablealias).Append(".TABLE_NAME " + sortOrder + " ");
                         this.CreateOuterJoin(tablealias + ".TABLE_ID", sortCol, " GLOSSARY_TEXT " + tablealias);
                         break;
                     default:
-                        searchOrderBy.Append(" ").Append(orderby.Item1).Append(" ");
+                        searchOrderBy.Append(' ').Append(orderby.Item1).Append(' ');
                         break;
                 }
             }
@@ -714,62 +761,15 @@ namespace Search.Infrastructure.Helpers
                 tmp = objSearchResultsHelper.FormatDisplayField(objParm, arrClaimSpecificData[currField], currField, arrlstFieldTypes, objCache, out codeId, this.userLogin.objUser.NlsCode.ToString());
 
                 ////Save data
-                columnHeader = objSearchResultsHelper.ReplaceSpecialCharacterToWords(arrlstColumnHeaders[currField - 1].ToString());
+                columnHeader = SearchResultsHelper.ReplaceSpecialCharacterToWords(arrlstColumnHeaders[currField - 1].ToString());
 
                 if ((currField - 1) == 0 && (tmp == null || tmp == string.Empty))
                 {
                     tmp = "No Data";
                 }
 
-                this.SetColumnHeaderValue(objParm, arrlstFieldTypes, objResponseJson, currField, tmp, columnHeader, codeId);
+                SetColumnHeaderValue(objParm, arrlstFieldTypes, objResponseJson, currField, tmp, columnHeader, codeId);
             }
-        }
-
-        private void SetColumnHeaderValue(dynamic objParm, ArrayList arrlstFieldTypes, IDictionary<string, object> objResponseJson, int currField, string tmp, string columnHeader, string codeId)
-        {
-            if (arrlstFieldTypes[currField - 1].ToString() == GlobalConstants.CURRENCY && !Convert.ToBoolean(objParm.DoNotFormatCurrencyAmount))
-            {
-                objResponseJson[columnHeader] = tmp.Substring(0, 1) == "-" || tmp.Substring(0, 1) == "(" ? "(" + tmp.Substring(1).Replace(")", string.Empty) + ")" : tmp;
-            }
-            else
-            {
-                objResponseJson[columnHeader] = tmp;
-                if (!string.IsNullOrEmpty(codeId))
-                {
-                    objResponseJson[columnHeader + "_cid"] = codeId;
-                }
-            }
-        }
-
-        private string UpdateOrderBy(string orderby, int catId)
-        {
-            if (catId == ConstGlobals.CLAIMSEARCH)
-            {
-                orderby = orderby.Replace("ADJUSTER_ENTITY.CURRENT_ADJ_FLAG", "CLAIM_ADJUSTER.CURRENT_ADJ_FLAG");
-                orderby = orderby.Replace("ADJUSTER_ENTITY.ADJUSTER_TYPE", "CLAIM_ADJUSTER.ADJUSTER_TYPE");
-
-                orderby = orderby.Replace("ADJUSTER_ENTITY.ADJUSTER_STATUS_CODE", "CLAIM_ADJUSTER.ADJUSTER_STATUS_CODE");
-
-                orderby = orderby.Replace("ADJUSTER_ENTITY.CURRENT_ADJ_FLAG", "CLAIM_ADJUSTER.CURRENT_ADJ_FLAG");
-                orderby = orderby.Replace("ADJUSTER_ENTITY.ADJUSTER_TYPE", "CLAIM_ADJUSTER.ADJUSTER_TYPE");
-                orderby = orderby.Replace("ADJUSTER_ENTITY.ADJUSTER_STATUS_CODE", "CLAIM_ADJUSTER.ADJUSTER_STATUS_CODE");
-            }
-
-            return orderby;
-        }
-
-        private string UpdateOrderByPrimaryColumn(string orderBy, string hipaaColumn)
-        {
-            if (orderBy.Length > 0)
-            {
-                orderBy = orderBy.ToUpper().Contains(hipaaColumn.ToUpper()) ? orderBy : orderBy + ", " + hipaaColumn.ToUpper() + " ASC ";
-            }
-            else
-            {
-                orderBy = hipaaColumn.ToUpper() + " ASC ";
-            }
-
-            return orderBy;
         }
     }
 }

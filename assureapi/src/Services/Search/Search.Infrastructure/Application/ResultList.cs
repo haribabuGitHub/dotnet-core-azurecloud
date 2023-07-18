@@ -300,7 +300,7 @@ namespace Search.Infrastructure.Helpers
                 if (objSearchRun.FormName != string.Empty)
                 {
                     strTmp = objSearchRun.FormName;
-                    strTmp = strTmp.Substring(0, 1).ToUpper() + strTmp.Substring(1);
+                    strTmp = string.Concat(strTmp.Substring(0, 1).ToUpper(), strTmp.AsSpan(1));
                     strFormName = strTmp + " Search";
                 }
 
@@ -810,21 +810,21 @@ namespace Search.Infrastructure.Helpers
                 switch (Convert.ToInt32(objGetSearchJSON.CatId))
                 {
                     case ConstGlobals.CLAIMSEARCH:
-                        objResultListHelper.AddUnique(arrlstQueryTables, "CLAIM");
+                        ResultListHelper.AddUnique(arrlstQueryTables, "CLAIM");
                         criteriaAddendum = "CLAIM.CLAIM_ID";
                         searchJustFieldNames = "CLAIM.EVENT_ID,CLAIM.LINE_OF_BUS_CODE,CLAIM.CLAIM_ID";
-                        objResultListHelper.SetSearchQueryTable(objGetSearchJSON, arrlstQueryTables);
+                        ResultListHelper.SetSearchQueryTable(objGetSearchJSON, arrlstQueryTables);
 
                         break;
                     case ConstGlobals.ENTITYSEARCH:
-                        objResultListHelper.AddUnique(arrlstQueryTables, "ENTITY");
+                        ResultListHelper.AddUnique(arrlstQueryTables, "ENTITY");
                         criteriaAddendum = "ENTITY.ENTITY_ID";
                         searchJustFieldNames = "ENTITY.ENTITY_ID";
                         this.SetEntityTableRestrict(objSearchRun, objSysSettings, objCache);
 
                         break;
                     case ConstGlobals.PAYMENTSEARCH:
-                        objResultListHelper.AddUnique(arrlstQueryTables, "FUNDS");
+                        ResultListHelper.AddUnique(arrlstQueryTables, "FUNDS");
                         criteriaAddendum = "FUNDS.TRANS_ID";
                         searchJustFieldNames = "FUNDS.TRANS_ID";
 
@@ -845,7 +845,7 @@ namespace Search.Infrastructure.Helpers
                     {
                         this.Cntcriteria += 1;
                         objField = searchproperty;
-                        settingOn = objResultListHelper.CheckUtilSettings(objField, objSysSettings);
+                        settingOn = ResultListHelper.CheckUtilSettings(objField, objSysSettings);
                         if (!settingOn)
                         {
                             return;
@@ -871,7 +871,7 @@ namespace Search.Infrastructure.Helpers
                 {
                     objField = displayproperty;
                     cnt += 1;
-                    settingOn = objResultListHelper.CheckUtilSettings(objField, objSysSettings);
+                    settingOn = ResultListHelper.CheckUtilSettings(objField, objSysSettings);
                     if (!settingOn)
                     {
                         return;
@@ -879,9 +879,9 @@ namespace Search.Infrastructure.Helpers
 
                     searchJustFieldNames = objResultListHelper.SetsearchJustFieldNames(searchJustFieldNames, objField, arrlstTextSuppFields, cnt, ref multiValues, dTempTables, objSearchRun);
                     arrlstColumnHeaders.Add(objField.Text);
-                    objResultListHelper.SetArrlstFieldTypes(arrlstFieldTypes, objField);
+                    ResultListHelper.SetArrlstFieldTypes(arrlstFieldTypes, objField);
                     searchQueryFields = this.SetSearchQueryAndDisplayField(arrlstQueryTables, searchQueryFields, objField, cnt, arrlstDisplayTables, arrlstDisplayFields, multiValues);
-                    objResultListHelper.SetOrderByList(objField, objSearchRun, cnt, arrlstFieldTypes, sortOrder, ref orderbylist);
+                    ResultListHelper.SetOrderByList(objField, objSearchRun, cnt, arrlstFieldTypes, sortOrder, ref orderbylist);
                 });
 
                 objSearchRun.SearchQueryFields = searchQueryFields;
@@ -1007,7 +1007,7 @@ namespace Search.Infrastructure.Helpers
                 switch (objSearchRun.CatId)
                 {
                     case ConstGlobals.CLAIMSEARCH: //// Claim search
-                        if (objResultListHelper.EvaluateDistinct(objSearchRun.SearchJustFieldNames, arrlstTextSuppFields) == " DISTINCT ")
+                        if (ResultListHelper.EvaluateDistinct(objSearchRun.SearchJustFieldNames, arrlstTextSuppFields) == " DISTINCT ")
                         {
                             objSearchRun.SearchJustFieldNames = " DISTINCT " + objSearchRun.SearchJustFieldNames;
                         }
@@ -1109,13 +1109,13 @@ namespace Search.Infrastructure.Helpers
                     if (totalCount > 500)
                     {
                         totalCount = 0;
-                        inClause.Append(",");
+                        inClause.Append(',');
                     }
                     else
                     {
                         if (inClause.Length != 0)
                         {
-                            inClause.Append(",");
+                            inClause.Append(',');
                         }
                     }
 
@@ -1222,7 +1222,7 @@ namespace Search.Infrastructure.Helpers
                     criteria = criteria + objField.Table + "." + objField.Name + " " + searchOperator + " " + searchValue;
                 }
 
-                objResultListHelper.AddUnique(arrlstQueryTables, objField.Table);
+                ResultListHelper.AddUnique(arrlstQueryTables, objField.Table);
             }
         }
 
@@ -1319,14 +1319,14 @@ namespace Search.Infrastructure.Helpers
 
                 if (searchOperator != "BETWEEN")
                 {
-                    objResultListHelper.GetCriteriaOnOperater(objField, ref criteria, searchOperator, searchValue, this.caseSen, this.DictParamsQuery, this.Cntcriteria);
+                    ResultListHelper.GetCriteriaOnOperater(objField, ref criteria, searchOperator, searchValue, this.caseSen, this.DictParamsQuery, this.Cntcriteria);
                 }
                 else
                 {
-                    objResultListHelper.GetCriteriaOnOperaterBetween(objField, ref criteria, searchValueEnd, searchValue, this.caseSen, this.DictParamsQuery, this.Cntcriteria);
+                    ResultListHelper.GetCriteriaOnOperaterBetween(objField, ref criteria, searchValueEnd, searchValue, this.caseSen, this.DictParamsQuery, this.Cntcriteria);
                 }
 
-                objResultListHelper.AddUnique(arrlstQueryTables, objField.Table);
+                ResultListHelper.AddUnique(arrlstQueryTables, objField.Table);
             }
         }
 
@@ -1358,7 +1358,7 @@ namespace Search.Infrastructure.Helpers
                     criteria = criteria + objField.Table + "." + objField.Name + " " + searchOperator + " " + "~" + searchName + "~";
                 }
 
-                objResultListHelper.AddUnique(arrlstQueryTables, objField.Table);
+                ResultListHelper.AddUnique(arrlstQueryTables, objField.Table);
             }
         }
 
@@ -1404,7 +1404,7 @@ namespace Search.Infrastructure.Helpers
             {
                 if (Conversion.ConvertStrToDouble(searchValue) != 0)
                 {
-                    searchOperator = objResultListHelper.SetSearchOperator(searchOperator);
+                    searchOperator = ResultListHelper.SetSearchOperator(searchOperator);
                     alias = "SMV" + Conversion.ConvertStrToDouble(objField.Id.Substring(5));
                     UpdateCriteriaWithAndCondition(ref criteria);
 
@@ -1412,12 +1412,12 @@ namespace Search.Infrastructure.Helpers
                     criteria = criteria + "(" + alias + ".CODE_ID " + searchOperator + " (" + paramClause + " AND " + alias + ".FIELD_ID = " + Conversion.ConvertStrToDouble(objField.Id.Substring(5));
                     criteria = criteria + " AND " + alias + ".RECORD_ID = " + criteriaAddendum + ")";
                     ////Add table to table list (if not already there)
-                    objResultListHelper.AddUnique(arrlstQueryTables, "SUPP_MULTI_VALUE " + alias);
+                    ResultListHelper.AddUnique(arrlstQueryTables, "SUPP_MULTI_VALUE " + alias);
                 }
             }
             else
             {
-                searchOperator = objResultListHelper.SetSearchOperator(searchOperator);
+                searchOperator = ResultListHelper.SetSearchOperator(searchOperator);
                 string inCaluse = this.PrepareParameterizedInClause(searchValue, objField);
                 if (!string.IsNullOrEmpty(inCaluse.ToString()))
                 {
@@ -1438,7 +1438,7 @@ namespace Search.Infrastructure.Helpers
                     }
                 }
 
-                objResultListHelper.AddUnique(arrlstQueryTables, objField.Table);
+                ResultListHelper.AddUnique(arrlstQueryTables, objField.Table);
             }
         }
 
@@ -1465,13 +1465,13 @@ namespace Search.Infrastructure.Helpers
                     this.attachedRecord = objField.Name + ",|~@^ " + secondaryField;
                 }
 
-                objResultListHelper.AddUnique(arrlstQueryTables, objField.Table);
+                ResultListHelper.AddUnique(arrlstQueryTables, objField.Table);
                 if (searchValue != string.Empty || (includeSecondaryCritria && secondaryValue != string.Empty))
                 {
                     searchValue = this.RemoveSingleQuotes(searchValue);
                     secondaryValue = this.RemoveSingleQuotes(secondaryValue);
                     searchOperator = "LIKE";
-                    objResultListHelper.GetCriteriaOnsearchValue(searchValue, ref criteria, searchOperator, objField, this.caseSen, this.DictParamsQuery, this.Cntcriteria);
+                    ResultListHelper.GetCriteriaOnsearchValue(searchValue, ref criteria, searchOperator, objField, this.caseSen, this.DictParamsQuery, this.Cntcriteria);
                     objResultListHelper.GetCriteriaOnsecondaryValue(secondaryValue, ref criteria, secondaryField, searchOperator, objField, includeSecondaryCritria, this.caseSen);
                 }
             }
@@ -1479,7 +1479,7 @@ namespace Search.Infrastructure.Helpers
 
         private string RemoveSingleQuotes(string value)
         {
-            if (value.Contains("'"))
+            if (value.Contains('\''))
             {
                 value = value.Replace("'", string.Empty);
             }
@@ -1505,7 +1505,7 @@ namespace Search.Infrastructure.Helpers
                         secondaryValue = objField.FirstName;
                     }
 
-                    objResultListHelper.AddUnique(arrlstQueryTables, "ENTITY");
+                    ResultListHelper.AddUnique(arrlstQueryTables, "ENTITY");
                     includeSecondaryCritria = true;
                     break;
                 case "claimant":
@@ -1516,7 +1516,7 @@ namespace Search.Infrastructure.Helpers
                         secondaryValue = objField.FirstName;
                     }
 
-                    objResultListHelper.AddUnique(arrlstQueryTables, "CLAIMANT");
+                    ResultListHelper.AddUnique(arrlstQueryTables, "CLAIMANT");
                     includeSecondaryCritria = true;
                     break;
                 case "event":
@@ -1533,7 +1533,7 @@ namespace Search.Infrastructure.Helpers
                         secondaryValue = objField.FirstName;
                     }
 
-                    objResultListHelper.AddUnique(arrlstQueryTables, "PERSON_INVOLVED");
+                    ResultListHelper.AddUnique(arrlstQueryTables, "PERSON_INVOLVED");
                     includeSecondaryCritria = true;
                     break;
                 case "policy":
@@ -1582,13 +1582,13 @@ namespace Search.Infrastructure.Helpers
                 string paramClause = this.PrepareParameterizedInClause(searchValue, objField);
                 criteria = criteria + "(" + alias + ".CODE_ID " + searchOperator + " (" + paramClause + " AND " + alias + ".FIELD_ID = " + Conversion.ConvertStrToDouble(objField.Id.Substring(5));
                 criteria = criteria + " AND " + alias + ".RECORD_ID = " + criteriaAddendum + ")";
-                objResultListHelper.AddUnique(arrlstQueryTables, "SUPP_MULTI_VALUE " + alias);
+                ResultListHelper.AddUnique(arrlstQueryTables, "SUPP_MULTI_VALUE " + alias);
             }
             else
             {
                 if (Conversion.ConvertStrToDouble(searchValue) != 0)
                 {
-                    searchOperator = objResultListHelper.SetSearchOperator(searchOperator);
+                    searchOperator = ResultListHelper.SetSearchOperator(searchOperator);
                     if (criteria != string.Empty)
                     {
                         criteria += " AND ";
@@ -1597,7 +1597,7 @@ namespace Search.Infrastructure.Helpers
                     this.DictParamsQuery.Add(searchName, searchValue);
                     searchTmp = "(" + "~" + searchName + "~" + ")";
                     criteria = criteria + objField.Table + "." + objField.Name + " " + searchOperator + " " + searchTmp;
-                    objResultListHelper.AddUnique(arrlstQueryTables, objField.Table);
+                    ResultListHelper.AddUnique(arrlstQueryTables, objField.Table);
                 }
             }
         }
@@ -1638,7 +1638,7 @@ namespace Search.Infrastructure.Helpers
                     {
                         StringBuilder values = new StringBuilder();
                         string opt = string.Empty;
-                        objResultListHelper.SetValues(objField, ref values, ref opt, ref criteria);
+                        ResultListHelper.SetValues(objField, ref values, ref opt, ref criteria);
                     }
                 }
             }
@@ -1646,7 +1646,7 @@ namespace Search.Infrastructure.Helpers
             {
                 StringBuilder values = new StringBuilder();
                 string opt = string.Empty;
-                objResultListHelper.SetMultiValuesForEntityTableId(objField, ref values, ref opt, ref criteria);
+                ResultListHelper.SetMultiValuesForEntityTableId(objField, ref values, ref opt, ref criteria);
             }
 
             objResultListHelper.SetCriteriaTABLELIST(objSearchRun, ref criteria, searchValue, searchOperator, objField, arrlstQueryTables, this.DictParamsQuery);
@@ -1698,7 +1698,7 @@ namespace Search.Infrastructure.Helpers
                     criteria = criteria + "(" + objField.Table + "." + objField.Name + " " + searchOperator + " " + "~" + searchName1 + "~" + " OR " + objField.Table + "." + objField.Name + " " + searchOperator + " " + "~" + searchName2 + "~" + ")";
                 }
 
-                objResultListHelper.AddUnique(arrlstQueryTables, objField.Table);
+                ResultListHelper.AddUnique(arrlstQueryTables, objField.Table);
             }
         }
 
@@ -1718,7 +1718,7 @@ namespace Search.Infrastructure.Helpers
             if (searchValue != string.Empty)
             {
                 // if (Utilities.IsDate(searchValue))
-                if (objResultListHelper.IsDate(searchValue, Conversion.GetDateFormatForLanguageCode(this.objUserLogin.objUser.NlsCode.ToString(), this.objUserLogin.ClientId, this.configuration, this.connectionStrings)))
+                if (ResultListHelper.IsDate(searchValue, Conversion.GetDateFormatForLanguageCode(this.objUserLogin.objUser.NlsCode.ToString(), this.objUserLogin.ClientId, this.configuration, this.connectionStrings)))
                 {
                     if (criteria != string.Empty)
                     {
@@ -1733,12 +1733,12 @@ namespace Search.Infrastructure.Helpers
                     }
                     else
                     {
-                        objResultListHelper.CriteriaonsearchValueTime(searchValue, ref criteria, objField, this.caseSen, this.DictParamsQuery, this.Cntcriteria);
+                        ResultListHelper.CriteriaonsearchValueTime(searchValue, ref criteria, objField, this.caseSen, this.DictParamsQuery, this.Cntcriteria);
                     }
                 }
 
                 ////Add table to table list (if not already there)
-                objResultListHelper.AddUnique(arrlstQueryTables, objField.Table);
+                ResultListHelper.AddUnique(arrlstQueryTables, objField.Table);
             }
         }
 
@@ -1781,7 +1781,7 @@ namespace Search.Infrastructure.Helpers
                     criteria += " = 0";
                 }
 
-                objResultListHelper.AddUnique(arrlstQueryTables, objField.Table);
+                ResultListHelper.AddUnique(arrlstQueryTables, objField.Table);
             }
         }
 
@@ -1903,7 +1903,7 @@ namespace Search.Infrastructure.Helpers
                     criteria = criteria + this.PrepareParameterizedInClause(searchValue, objField);
                 }
 
-                objResultListHelper.AddUnique(arrlstQueryTables, objField.Table);
+                ResultListHelper.AddUnique(arrlstQueryTables, objField.Table);
             }
         }
 
@@ -1921,9 +1921,9 @@ namespace Search.Infrastructure.Helpers
 
                 criteria = criteria + "." + objField.Name + searchOperator + searchValue;
                 criteria = criteria + " AND" + " ENTITY" + adminSearchCount + ".ENTITY_ID " + searchOperator + "." + objField.Name;
-                objResultListHelper.AddUnique(arrlstQueryTables, "ENTITY");
-                objResultListHelper.AddUnique(arrlstQueryTables, "ENTITY" + adminSearchCount);
-                objResultListHelper.AddUnique(arrlstQueryTables, objField.Table);
+                ResultListHelper.AddUnique(arrlstQueryTables, "ENTITY");
+                ResultListHelper.AddUnique(arrlstQueryTables, "ENTITY" + adminSearchCount);
+                ResultListHelper.AddUnique(arrlstQueryTables, objField.Table);
             }
         }
 
@@ -1982,7 +1982,7 @@ namespace Search.Infrastructure.Helpers
 
             this.CriteriaTextType(ref criteria, objField, searchValue, searchOperator);
             ////Add table to table list (if not already there)
-            objResultListHelper.AddUnique(arrlstQueryTables, objField.Table);
+            ResultListHelper.AddUnique(arrlstQueryTables, objField.Table);
         }
 
         private void CriteriaTextType(ref string criteria, Field objField, string searchValue, string searchOperator)
@@ -2166,7 +2166,7 @@ namespace Search.Infrastructure.Helpers
                     if (isTmpValue.Length == 9)
                     {
                         string value1 = isTmpValue.Substring(0, 3) + "-" + isTmpValue.Substring(3, 2) + "-" + isTmpValue.Substring(5);
-                        string value2 = isTmpValue.Substring(0, 2) + "-" + isTmpValue.Substring(2);
+                        string value2 = string.Concat(isTmpValue.AsSpan(0, 2), "-", isTmpValue.AsSpan(2));
                         string value3 = isTmpValue.Substring(0, 3) + "-" + isTmpValue.Substring(3, 3) + "-" + isTmpValue.Substring(6);
                         this.DictParamsQuery.Add(searchName1, value1);
                         this.DictParamsQuery.Add(searchName2, value2);
@@ -2181,7 +2181,7 @@ namespace Search.Infrastructure.Helpers
                     }
                 }
 
-                objResultListHelper.AddUnique(arrlstQueryTables, objField.Table);
+                ResultListHelper.AddUnique(arrlstQueryTables, objField.Table);
             }
         }
 
@@ -2238,7 +2238,7 @@ namespace Search.Infrastructure.Helpers
                         criteria = criteria + objField.Table + "." + objField.Name + " " + searchOperator + " " + "~" + searchName + "~";
                     }
 
-                    objResultListHelper.AddUnique(arrlstQueryTables, objField.Table);
+                    ResultListHelper.AddUnique(arrlstQueryTables, objField.Table);
                 }
             }
         }
@@ -2264,7 +2264,7 @@ namespace Search.Infrastructure.Helpers
             if (searchValue != string.Empty)
             {
                 this.SetCriteriaCurrencyType(objField, ref criteria, searchOperator, searchValue, searchValueEnd);
-                objResultListHelper.AddUnique(arrlstQueryTables, objField.Table);
+                ResultListHelper.AddUnique(arrlstQueryTables, objField.Table);
             }
         }
 
@@ -2334,9 +2334,9 @@ namespace Search.Infrastructure.Helpers
                     this.DictParamsQuery.Add(searchName, searchValue);
                     criteria = string.Format("{0}{1}{2} {3} ", criteria, objField.Name, searchOperator, "~" + searchName + "~");
                     criteria = string.Format("{0} AND ENTITY{1}.ENTITY_ID = {2}", criteria, adminSearchCount, objField.Name);
-                    objResultListHelper.AddUnique(arrlstQueryTables, "ENTITY");
-                    objResultListHelper.AddUnique(arrlstQueryTables, "ENTITY" + adminSearchCount);
-                    objResultListHelper.AddUnique(arrlstQueryTables, objField.Table);
+                    ResultListHelper.AddUnique(arrlstQueryTables, "ENTITY");
+                    ResultListHelper.AddUnique(arrlstQueryTables, "ENTITY" + adminSearchCount);
+                    ResultListHelper.AddUnique(arrlstQueryTables, objField.Table);
                 }
                 else
                 {
@@ -2347,7 +2347,7 @@ namespace Search.Infrastructure.Helpers
 
                     this.DictParamsQuery.Add(searchName, searchValue);
                     criteria = string.Format("{0}{1}.{2} {3} {4}", criteria, objField.Table, objField.Name, searchOperator, "~" + searchName + "~");
-                    objResultListHelper.AddUnique(arrlstQueryTables, objField.Table);
+                    ResultListHelper.AddUnique(arrlstQueryTables, objField.Table);
                 }
             }
         }
@@ -2385,7 +2385,7 @@ namespace Search.Infrastructure.Helpers
                 criteria = criteria + "(" + alias + ".CODE_ID " + searchOperator + " (" + paramClause + " AND " + alias + ".FIELD_ID = " + Conversion.ConvertStrToDouble(objField.Id.Substring(5));
                 criteria = criteria + " AND " + alias + ".RECORD_ID = " + criteriaAddendum + ")";
                 ////Add table to table list (if not already there)
-                objResultListHelper.AddUnique(arrlstQueryTables, "SUPP_MULTI_VALUE " + alias);
+                ResultListHelper.AddUnique(arrlstQueryTables, "SUPP_MULTI_VALUE " + alias);
             }
         }
 
@@ -2481,7 +2481,7 @@ namespace Search.Infrastructure.Helpers
                 criteria = criteria + " (" + objField.Table + "." + objField.Name + " " + searchOperator + " " + " (" + paramClause + " )";
             }
 
-            objResultListHelper.AddUnique(arrlstQueryTables, objField.Table);
+            ResultListHelper.AddUnique(arrlstQueryTables, objField.Table);
         }
 
         private string PrepareParameterizedInClauseForNumeric(Field objField, string searchOperator)

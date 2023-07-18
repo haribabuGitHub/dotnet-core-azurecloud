@@ -50,7 +50,7 @@ namespace Search.API.Helpers
         /// <returns>Seach Results.</returns>
         public ApiResponse<Results> GetSearchResults(SearchRun objSearchRun, HttpRequest httpRequest, UserLogin userLogin, IConfiguration configuration, ConnectionStrings connectionStrings, string formname)
         {
-            this.DecryptFieldLink(objSearchRun);
+            DecryptFieldLink(objSearchRun);
             int start = 0;
             string sortColumn = string.Empty;
             SearchResult result = new SearchResult();
@@ -66,7 +66,7 @@ namespace Search.API.Helpers
             objSearchRun.SortFields = sortColumn;
             string parentSysFormName = CommonFunctions.GetQueryString(httpRequest, "parentSysFormName");
             bool isPayAdvanceSearch = Conversion.ConvertStrToBool(CommonFunctions.GetQueryString(httpRequest, "isPayAdvanceSearch"));
-            objSearchRun.CatId = this.SearchFormName(ref formname);
+            objSearchRun.CatId = SearchFormName(ref formname);
             objSearchRun.FormName = formname;
             if (Convert.ToUInt64(objSearchRun.PageSize) < 1)
             {
@@ -86,7 +86,7 @@ namespace Search.API.Helpers
             }
             else
             {
-                this.CalculateStart(ref start, pageSize, httpRequest);
+                CalculateStart(ref start, pageSize, httpRequest);
             }
 
             start--;
@@ -118,7 +118,7 @@ namespace Search.API.Helpers
         public dynamic SearchFormOptions(UserLogin userLogin, HttpRequest httpRequest, IConfiguration configuration, ConnectionStrings connectionStrings, string formname)
         {
             SearchOptions objSearchOptions = new SearchOptions(configuration, connectionStrings, userLogin, this.httpContextAccessor, this.linkGenerator);
-            int catID = this.SearchFormName(ref formname);
+            int catID = SearchFormName(ref formname);
             return objSearchOptions.SearchFormOptions(formname, httpRequest, catID);
         }
 
@@ -134,7 +134,7 @@ namespace Search.API.Helpers
         public dynamic SearchViewOptions(UserLogin userLogin, IConfiguration configuration, ConnectionStrings connectionStrings, string formname, int viewId)
         {
             SearchOptions objSearchOptions = new SearchOptions(configuration, connectionStrings, userLogin, this.httpContextAccessor, this.linkGenerator);
-            int catID = this.SearchFormName(ref formname);
+            int catID = SearchFormName(ref formname);
             return objSearchOptions.SearchFormViewOptions(formname, viewId, catID);
         }
 
@@ -163,7 +163,7 @@ namespace Search.API.Helpers
         /// <returns>list of serach views based on search categories.</returns>
         public ApiResponse<ViewList> GetSearchFormViews(HttpRequest request, UserLogin userLogin, IConfiguration configuration, ConnectionStrings connectionStrings, string formname)
         {
-            int catId = this.SearchFormName(ref formname);
+            int catId = SearchFormName(ref formname);
             SearchOptions objSearchOptions = new SearchOptions(configuration, connectionStrings, userLogin, this.httpContextAccessor, this.linkGenerator, request);
             return objSearchOptions.GetSearchFormViews(catId, formname);
         }
@@ -180,7 +180,7 @@ namespace Search.API.Helpers
         /// <returns>search view definition.</returns>
         public SearchRun GetSearchViewDefinition(HttpRequest request, UserLogin userLogin, IConfiguration configuration, ConnectionStrings connectionStrings, string formname, int viewId)
         {
-            int catId = this.SearchFormName(ref formname);
+            int catId = SearchFormName(ref formname);
             SearchOptions objSearchOptions = new SearchOptions(configuration, connectionStrings, userLogin, this.httpContextAccessor, this.linkGenerator, request);
             return objSearchOptions.GetSearchRunObject(catId, viewId, formname);
         }
@@ -241,7 +241,7 @@ namespace Search.API.Helpers
             return true;
         }
 
-        private void CalculateStart(ref int start, int pageSize, HttpRequest httpRequest)
+        private static void CalculateStart(ref int start, int pageSize, HttpRequest httpRequest)
         {
             if (pageSize == 1)
             {
@@ -254,7 +254,7 @@ namespace Search.API.Helpers
             }
         }
 
-        private int SearchFormName(ref string formname)
+        private static int SearchFormName(ref string formname)
         {
             int catID = 0;
             switch (formname.ToUpper())
@@ -308,7 +308,7 @@ namespace Search.API.Helpers
         /// Decrypt FieldLink.
         /// </summary>
         /// <param name="objSearchRun">SearchRun.</param>
-        private void DecryptFieldLink(SearchRun objSearchRun)
+        private static void DecryptFieldLink(SearchRun objSearchRun)
         {
             if (objSearchRun.SearchFields != null)
             {
