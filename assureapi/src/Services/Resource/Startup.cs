@@ -62,13 +62,14 @@ namespace Claims.ResourceAPI
 
             app.UseHttpsRedirection();
             app.UseSerilogRequestLogging();
-            //New Change for including resource
+
+            // New Change for including resource
             app.UsePathBase(new PathString("/resource"));
             app.UseRouting();
             app.UseAuthentication();
             app.UseAuthorization();
 
-            // .UseMiddleware<DsnHandler>();
+
             app.UseEndpoints(endpoints =>
             {
                 endpoints.MapControllers();

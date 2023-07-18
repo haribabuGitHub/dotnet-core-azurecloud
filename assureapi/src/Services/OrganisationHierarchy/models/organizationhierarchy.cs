@@ -50,5 +50,4 @@ namespace Claims.OrganisationHierarchyAPI.Models
         /// </value>
         public string Label { get; set; }
     }
-
 }

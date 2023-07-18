@@ -7,13 +7,12 @@ namespace Claims.OrganisationHierarchyAPI.OrgHierarchy
     using System.Collections.Generic;
     using System.Threading.Tasks;
     using Claims.Cache;
-    using Claims.Common;
     using Claims.Models;
     using Claims.OrganisationHierarchyAPI.Models;
     using Claims.Settings;
     using Microsoft.AspNetCore.Http;
     using Microsoft.AspNetCore.Mvc;
-    using Microsoft.Extensions.Configuration;   
+    using Microsoft.Extensions.Configuration;
 
     /// <summary>
     /// IOrganisationHierarchy model class.
@@ -44,7 +43,7 @@ namespace Claims.OrganisationHierarchyAPI.OrgHierarchy
         /// Gets the org hierarchy children.
         /// </summary>
         /// <param name="configKeys">the config keys.</param>
-        /// <param name="url">The URL.</param>        
+        /// <param name="url">The URL.</param>
         /// <param name="userLogin">The user login.</param>
         /// <param name="isFromLookup">if set to <c>true</c> [is from lookup].</param>
         /// <param name="chkFilter">The CHK filter.</param>

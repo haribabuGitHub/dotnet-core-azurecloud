@@ -107,7 +107,7 @@ namespace Claims.ResourceAPI.Helpers
                             settings.TypeaheadEntity = Conversion.ConvertObjToStr(objReader["STR_PARM_VALUE"]);
                             break;
                         case "theme_color":
-                            settings.ThemeColor = this.GetThemeColor(Conversion.ConvertObjToStr(objReader["STR_PARM_VALUE"]));
+                            settings.ThemeColor = GetThemeColor(Conversion.ConvertObjToStr(objReader["STR_PARM_VALUE"]));
                             break;
                         case "use_theme_dark_mode":
                             settings.IsDarkMode = Conversion.ConvertObjToBool(objReader["STR_PARM_VALUE"], userLogin.ClientId);
@@ -155,7 +155,7 @@ namespace Claims.ResourceAPI.Helpers
         /// Get Theme Color.
         /// </summary>
         /// <param name="themeColor">Theme Color.</param>
-        private ThemeColor GetThemeColor(string themeColor)
+        private static ThemeColor  GetThemeColor(string themeColor)
         {
             ThemeColor theme;
             try

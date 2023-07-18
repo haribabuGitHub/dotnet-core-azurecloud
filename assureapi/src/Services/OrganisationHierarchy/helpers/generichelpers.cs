@@ -19,7 +19,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.Primitives;
-    using OrganisationHierarchy.API.models;
+    using OrganisationHierarchy.API.Models;
 
     /// <summary>
     /// GenericHelpers class.
