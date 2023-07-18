@@ -5,7 +5,7 @@ using System.Collections.Generic;
 
 namespace Utilities.Application.Models
 {
-    public class LOBParameter : ViewModel
+    public class LobParameter : ViewModel
     {
         /// <summary>
         /// Gets or sets the LineOfBusiness.
@@ -332,7 +332,7 @@ namespace Utilities.Application.Models
         /// </value>
         [Mapping(rmARef = "/Instance/Document/LOB/LOBParms/Options/ClaimOptions/LevelTypesList", RowNodeName = "Types")]
 		public List<Dictionary<string, object>> OrgLevelList { get; set; }
-        //public int OrgLevel { get; set; }
+       
 
         /// <summary>
         /// Gets or sets a value indicating whether [CheckDuplicateClaim].
@@ -421,7 +421,7 @@ namespace Utilities.Application.Models
         ///   Selected ClaimDuration.
         /// </value>
         [Mapping(rmARef = "/Instance/Document/LOB/LOBParms/Options/ClaimOptions/PeriodTypesList", RowNodeName = "Types")]
-        //public int ClaimDuration { get; set; }
+       
 		 public List<Dictionary<string, object>> ClaimDurationList { get; set; }
 
         /// <summary>
@@ -450,7 +450,7 @@ namespace Utilities.Application.Models
         ///   Selected OrgForClaimCaptionLevel.
         /// </value>
         [Mapping(rmARef = "/Instance/Document/LOB/LOBParms/Options/ClaimOptions/CaptionTypesList", RowNodeName = "Types")]
-        //public int OrgForClaimCaptionLevel { get; set; }
+        
 		public List<Dictionary<string, object>> OrgForClaimCaptionLevelList { get; set; }
 
         /// <summary>

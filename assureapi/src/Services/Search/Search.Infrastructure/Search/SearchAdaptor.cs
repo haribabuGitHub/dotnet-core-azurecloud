@@ -69,7 +69,7 @@ namespace Search.Infrastructure.Adaptors
             SysSettings objSettings = new SysSettings(this.userLogin.objRiskmasterDatabase.ConnectionString, this.userLogin.ClientId, this.configuration, this.connectionStrings);
             if (!objSettings.UseEntityRole && outSearchRun.CatId == 4)
             {
-                this.SetTableRestrict(parentSysFormName, outSearchRun);
+                SetTableRestrict(parentSysFormName, outSearchRun);
             }
 
             outResultList = new ResultList(this.userLogin, this.configuration, this.connectionStrings);
@@ -135,7 +135,7 @@ namespace Search.Infrastructure.Adaptors
             }
         }
 
-        private void SetTableRestrict(string parentSysFormName, SearchRun outSearchRun)
+        private static void SetTableRestrict(string parentSysFormName, SearchRun outSearchRun)
         {
             if (!string.IsNullOrEmpty(parentSysFormName) && parentSysFormName.ToLower() == "admintracking")
             {

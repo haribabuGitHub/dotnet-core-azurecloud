@@ -51,7 +51,7 @@ namespace Utilities.API.Controllers
         {
             XElement xmlTemplate = null;
             string sreturnValue = string.Empty;
-            LOBParameter lobParameter = new LOBParameter();
+            LobParameter lobParameter = new LobParameter();
             LobParameterHelper objLobParameterHelper = new LobParameterHelper();
             lobParameter.LineOfBusiness = (int)LOBCode.GC;
             this.CallCWS("LOBParmsAdaptor.Get", xmlTemplate, out sreturnValue, true, true, lobParameter, "generalclaimparameter");
@@ -75,7 +75,7 @@ namespace Utilities.API.Controllers
         {
             XElement xmlTemplate = null;
             string sreturnValue = string.Empty;
-            LOBParameter lobParameter = new LOBParameter();
+            LobParameter lobParameter = new LobParameter();
             LobParameterHelper objLobParameterHelper = new LobParameterHelper();
             lobParameter.LineOfBusiness = (int)LOBCode.HC;
             this.CallCWS("LOBParmsAdaptor.Get", xmlTemplate, out sreturnValue, true, true, lobParameter, "healthclaimparameter");
@@ -99,7 +99,7 @@ namespace Utilities.API.Controllers
         {
             XElement xmlTemplate = null;
             string sreturnValue = string.Empty;
-            LOBParameter lobParameter = new LOBParameter();
+            LobParameter lobParameter = new LobParameter();
             LobParameterHelper objLobParameterHelper = new LobParameterHelper();
             lobParameter.LineOfBusiness = (int)LOBCode.LC;
             this.CallCWS("LOBParmsAdaptor.Get", xmlTemplate, out sreturnValue, true, true, lobParameter, "lifeclaimparameter");
@@ -123,7 +123,7 @@ namespace Utilities.API.Controllers
         {
             XElement xmlTemplate = null;
             string sreturnValue = string.Empty;
-            LOBParameter lobParameter = new LOBParameter();
+            LobParameter lobParameter = new LobParameter();
             LobParameterHelper objLobParameterHelper = new LobParameterHelper();
             lobParameter.LineOfBusiness = (int)LOBCode.DI;
             this.CallCWS("LOBParmsAdaptor.Get", xmlTemplate, out sreturnValue, true, true, lobParameter, "nonoccparameter");
@@ -146,7 +146,7 @@ namespace Utilities.API.Controllers
         public IActionResult GetPropertyClaimParameter()
         {
             XElement xmlTemplate = null;
-            LOBParameter lobParameter = new LOBParameter();
+            LobParameter lobParameter = new LobParameter();
             LobParameterHelper objLobParameterHelper = new LobParameterHelper();
             lobParameter.LineOfBusiness = (int)LOBCode.PC;
             this.CallCWS("LOBParmsAdaptor.Get", xmlTemplate, out _, true, true, lobParameter, "propertyclaimparameter");
@@ -170,7 +170,7 @@ namespace Utilities.API.Controllers
         {
             XElement xmlTemplate = null;
             string sreturnValue = string.Empty;
-            LOBParameter lobParameter = new LOBParameter();
+            LobParameter lobParameter = new LobParameter();
             LobParameterHelper objLobParameterHelper = new LobParameterHelper();
             lobParameter.LineOfBusiness = (int)LOBCode.VA;
             this.CallCWS("LOBParmsAdaptor.Get", xmlTemplate, out sreturnValue, true, true, lobParameter, "vehicleclaimparameter");
@@ -194,7 +194,7 @@ namespace Utilities.API.Controllers
         {
             XElement xmlTemplate = null;
             string sreturnValue = string.Empty;
-            LOBParameter lobParameter = new LOBParameter();
+            LobParameter lobParameter = new LobParameter();
             LobParameterHelper objLobParameterHelper = new LobParameterHelper();
             lobParameter.LineOfBusiness = (int)LOBCode.WC;
             this.CallCWS("LOBParmsAdaptor.Get", xmlTemplate, out sreturnValue, true, true, lobParameter, "workercompparameter");
@@ -215,7 +215,7 @@ namespace Utilities.API.Controllers
         [Route("GC", Name = "generalclaimparameter_update")]
         [HttpPut]
         [ModuleAuthorize(permissionType: "update", smsFunctionName: "generalclaimparameter")]
-        public IActionResult SaveGeneralClaimParameter([FromBody]LOBParameter lobParameter)
+        public IActionResult SaveGeneralClaimParameter([FromBody]LobParameter lobParameter)
         {
             XElement xmlTemplate = null;
             LobParameterHelper objLobParameterHelper = new LobParameterHelper();
@@ -239,7 +239,7 @@ namespace Utilities.API.Controllers
         [Route("HC", Name = "healthclaimparameter_update")]
         [HttpPut]
         [ModuleAuthorize(permissionType: "update", smsFunctionName: "healthclaimparameter")]
-        public IActionResult SaveHealthClaimParameter([FromBody]LOBParameter lobParameter)
+        public IActionResult SaveHealthClaimParameter([FromBody]LobParameter lobParameter)
         {
             XElement xmlTemplate = null;
             LobParameterHelper objLobParameterHelper = new LobParameterHelper();
@@ -263,7 +263,7 @@ namespace Utilities.API.Controllers
         [Route("LC", Name = "lifeclaimparameter_update")]
         [HttpPut]
         [ModuleAuthorize(permissionType: "update", smsFunctionName: "lifeclaimparameter")]
-        public IActionResult SaveLifeClaimParameter([FromBody]LOBParameter lobParameter)
+        public IActionResult SaveLifeClaimParameter([FromBody]LobParameter lobParameter)
         {
             XElement xmlTemplate = null;
             LobParameterHelper objLobParameterHelper = new LobParameterHelper();
@@ -287,7 +287,7 @@ namespace Utilities.API.Controllers
         [Route("DI", Name = "nonoccparameter_update")]
         [HttpPut]
         [ModuleAuthorize(permissionType: "update", smsFunctionName: "nonoccparameter")]
-        public IActionResult SaveNonOccuptionalParameter([FromBody]LOBParameter lobParameter)
+        public IActionResult SaveNonOccuptionalParameter([FromBody]LobParameter lobParameter)
         {
             XElement xmlTemplate = null;
             LobParameterHelper objLobParameterHelper = new LobParameterHelper();
@@ -311,7 +311,7 @@ namespace Utilities.API.Controllers
         [Route("PC", Name = "propertyclaimparameter_update")]
         [HttpPut]
         [ModuleAuthorize(permissionType: "update", smsFunctionName: "propertyclaimparameter")]
-        public IActionResult SavePropertyClaimParameter([FromBody]LOBParameter lobParameter)
+        public IActionResult SavePropertyClaimParameter([FromBody]LobParameter lobParameter)
         {
             XElement xmlTemplate = null;
             LobParameterHelper objLobParameterHelper = new LobParameterHelper();
@@ -335,7 +335,7 @@ namespace Utilities.API.Controllers
         [Route("WC", Name = "workercompparameter_update")]
         [HttpPut]
         [ModuleAuthorize(permissionType: "update", smsFunctionName: "workercompparameter")]
-        public IActionResult SaveWorkerCompenstationParameter([FromBody]LOBParameter lobParameter)
+        public IActionResult SaveWorkerCompenstationParameter([FromBody]LobParameter lobParameter)
         {
             XElement xmlTemplate = null;
             LobParameterHelper objLobParameterHelper = new LobParameterHelper();
@@ -359,7 +359,7 @@ namespace Utilities.API.Controllers
         [Route("VA", Name = "vehicleclaimparameter_update")]
         [HttpPut]
         [ModuleAuthorize(permissionType: "update", smsFunctionName: "vehicleclaimparameter")]
-        public IActionResult SaveVehicleClaimParameter([FromBody]LOBParameter lobParameter)
+        public IActionResult SaveVehicleClaimParameter([FromBody]LobParameter lobParameter)
         {
             XElement xmlTemplate = null;
             LobParameterHelper objLobParameterHelper = new LobParameterHelper();
@@ -382,7 +382,7 @@ namespace Utilities.API.Controllers
         /// <returns>ClaimTypeReserve.</returns>
         [Route("{lobCode:int}/ClaimTypeReserve")]
         [HttpPost]
-        public IActionResult SaveClaimTypeReserve([FromBody]LOBParameter lobParameter)
+        public IActionResult SaveClaimTypeReserve([FromBody]LobParameter lobParameter)
         {
             XElement xmlTemplate = null;
             string sreturnValue = string.Empty;
@@ -506,7 +506,7 @@ namespace Utilities.API.Controllers
         {
             XElement xmlTemplate = null;
             string sreturnValue = string.Empty;
-            LOBParameter lobParameter = new LOBParameter();
+            LobParameter lobParameter = new LobParameter();
             LobParameterHelper objLobParameterHelper = new LobParameterHelper();
             lobParameter.LineOfBusiness = lobCode;
             lobParameter.ClaimType = claimtype;

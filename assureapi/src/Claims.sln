@@ -214,6 +214,7 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "ClaimsUtilitiesAutoAssignAd
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Claims.ImportExtract.Models", "..\..\data-exchange-libs\Claims.ImportExtract.Models\Claims.ImportExtract.Models.csproj", "{186573C1-45FE-4292-8DEA-40A595B07601}"
 EndProject
+
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Search.API", "Services\Search\Search.API\Search.API.csproj", "{14344249-7735-4062-9161-905849B5AFC0}"
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Search.Application", "Services\Search\Search.Application\Search.Application.csproj", "{69363DB6-ECA8-4D88-ABCB-50C5691302A5}"
@@ -910,6 +911,7 @@ Global
 		{186573C1-45FE-4292-8DEA-40A595B07601}.Release|Any CPU.Build.0 = Release|Any CPU
 		{186573C1-45FE-4292-8DEA-40A595B07601}.Release|x64.ActiveCfg = Release|Any CPU
 		{186573C1-45FE-4292-8DEA-40A595B07601}.Release|x64.Build.0 = Release|Any CPU
+
 		{14344249-7735-4062-9161-905849B5AFC0}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
 		{14344249-7735-4062-9161-905849B5AFC0}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{14344249-7735-4062-9161-905849B5AFC0}.Debug|x64.ActiveCfg = Debug|Any CPU
@@ -966,6 +968,7 @@ Global
 		{3177E37A-06F2-4EFD-9814-D05EB5DE44C4}.Release|Any CPU.Build.0 = Release|Any CPU
 		{3177E37A-06F2-4EFD-9814-D05EB5DE44C4}.Release|x64.ActiveCfg = Release|Any CPU
 		{3177E37A-06F2-4EFD-9814-D05EB5DE44C4}.Release|x64.Build.0 = Release|Any CPU
+
 		{845BEFFF-2CD0-4FDF-ACDD-F3A85ECBFF2A}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
 		{845BEFFF-2CD0-4FDF-ACDD-F3A85ECBFF2A}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{845BEFFF-2CD0-4FDF-ACDD-F3A85ECBFF2A}.Debug|x64.ActiveCfg = Debug|Any CPU
