@@ -513,7 +513,6 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
             objOrganisationHierarchyData.Embedded = orgHierarchy;
             objOrganisationHierarchyData.Errortext = orgHierarchyList.Errortext;
             objOrganisationHierarchyData.Links = CommonFunctions.GetNavigationLinks(requestParams, start, pageSize, urlHelper, orgHierarchyList.Total, configuration);
-            
             objOrganisationHierarchyData.OrgLevelList = GetOrgLevelList(userlogin.objRiskmasterDatabase.ConnectionString);
 
             return objOrganisationHierarchyData;
@@ -3613,7 +3612,6 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
         internal int GetOrgPreferenceXml(string nodeCategory, bool bLoadLevel, out string nodeCat)
         {
             int iPrefXml = 0;
-            
             string sXml = string.Empty;
             XmlElement objElem = null;
             XmlDocument objPrefXml = null;
@@ -3937,7 +3935,6 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
                     {
                         p_sNodcat = string.Empty;
                         this.sNodCat = p_sNodcat;
-                       
                         objOrg = this.OpenToThisLevel(configKeys, format, iMax_Number_Item, this.sNodCat, this.lLevel, this.table, this.rowId, isLookup, p_sNodcat, urlHelper, isHttps);
                         objOrg.ErrorText = Globalization.GetString("OrgHierarchyNoSearch", this.clientId, this.languageCode);
                         return objOrg;
@@ -5099,7 +5096,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
         private static string AddAdditionalFilter(string cityName, long stateId, string zipCode, string p_sLevel, bool p_isCaseSensitive)
         {
             string sSQL = string.Empty;
-            string operatorExpresion;
+            string operatorExpresion = "=";
             try
             {
                 if (cityName.Trim() != string.Empty)
