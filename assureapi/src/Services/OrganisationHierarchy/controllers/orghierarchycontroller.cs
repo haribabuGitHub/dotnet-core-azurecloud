@@ -376,12 +376,12 @@ namespace Claims.OrganisationHierarchyAPI.Controllers
                             if (orgHierarchyQueryParams.Format.Equals("tree", StringComparison.InvariantCultureIgnoreCase))
                             {
                                 GenericHelpers.FormatTreeResponse(this.httpContextAccessor, this.configKeys, ref objOrgHierarchyHelper, ref objOrganizationHierarchy);
-                                objOrganizationHierarchy.Links = objOrgHierarchyHelper.SetLinksData(this.configKeys, this.httpContextAccessor);
+                                objOrganizationHierarchy.Links = OrgHierarchyHelper.SetLinksData(this.configKeys, this.httpContextAccessor);
                                 return new OkObjectResult(objOrganizationHierarchy);
                             }
                             else
                             {
-                                return new OkObjectResult(objOrgHierarchyHelper.FormatTreeData(objOrganizationHierarchy));
+                                return new OkObjectResult(OrgHierarchyHelper.FormatTreeData(objOrganizationHierarchy));
                             }
                         }
                         else
@@ -389,12 +389,12 @@ namespace Claims.OrganisationHierarchyAPI.Controllers
                             objOrganizationHierarchy = this.organisationHierarchy.GetOrgHierarchyTreeView(this.configKeys, this.httpContextAccessor, orgHierarchyQueryParams.Format, this.Url, orgHierarchyQueryParams.AllowedLevel, orgHierarchyQueryParams.DefaultLevel, orgHierarchyQueryParams.Effdatefilter, orgHierarchyQueryParams.Isfromlookup, orgHierarchyQueryParams.MaximumNumberItem);
                             if (orgHierarchyQueryParams.Format.Equals("tree", StringComparison.InvariantCultureIgnoreCase))
                             {
-                                objOrganizationHierarchy.Links = objOrgHierarchyHelper.SetLinksData(this.configKeys, this.httpContextAccessor);
+                                objOrganizationHierarchy.Links = OrgHierarchyHelper.SetLinksData(this.configKeys, this.httpContextAccessor);
                                 return new OkObjectResult(objOrganizationHierarchy);
                             }
                             else
                             {
-                                return new OkObjectResult(objOrgHierarchyHelper.FormatTreeData(objOrganizationHierarchy));
+                                return new OkObjectResult(OrgHierarchyHelper.FormatTreeData(objOrganizationHierarchy));
                             }
                         }
                     }
@@ -405,7 +405,7 @@ namespace Claims.OrganisationHierarchyAPI.Controllers
                         string sortColumn = string.Empty;
                         string sortOrder = string.Empty;
                         string filterKey = "entityid,level,abbreviation,name,address1,address2,city,addr1,addr2,state,zip,country,isactive,effectivedate,expirationdate,addedbyuser,updatedbyuser,dttmrcdadded,adddate,dttmrcdlastupd,updatedate";
-                        objOrgHierarchyHelper.SetFilterData(filterKey, this.Request, this.UserLogin, this.configKeys, this.connectionStringKeys, filterData, this.GridState, ref sortColumn, ref sortOrder);
+                        OrgHierarchyHelper.SetFilterData(filterKey, this.Request, this.UserLogin, this.configKeys, this.connectionStringKeys, filterData, this.GridState, ref sortColumn, ref sortOrder);
 
                         OrgHierarchyList orgHierarchyList = await GenericHelpers.OrgHierarchyListData(orgHierarchyQueryParams, this.organisationHierarchy, this.userLogin, start, filterData, sortColumn, sortOrder, pageSize, this.configKeys, this.connectionStringKeys, this.LocalCache, this.SystemSettings, this.IsOracleDatabase);
                         start--;
@@ -423,7 +423,7 @@ namespace Claims.OrganisationHierarchyAPI.Controllers
                 default:
                     {
                         objOrganizationHierarchy = this.organisationHierarchy.GetOrgHierarchyTreeView(this.configKeys, this.httpContextAccessor, orgHierarchyQueryParams.Format, this.Url, orgHierarchyQueryParams.AllowedLevel, orgHierarchyQueryParams.DefaultLevel, orgHierarchyQueryParams.Effdatefilter, orgHierarchyQueryParams.Isfromlookup, orgHierarchyQueryParams.MaximumNumberItem);
-                        objOrganizationHierarchy.Links = objOrgHierarchyHelper.SetLinksData(this.configKeys, this.httpContextAccessor);
+                        objOrganizationHierarchy.Links = OrgHierarchyHelper.SetLinksData(this.configKeys, this.httpContextAccessor);
                     }
 
                     break;

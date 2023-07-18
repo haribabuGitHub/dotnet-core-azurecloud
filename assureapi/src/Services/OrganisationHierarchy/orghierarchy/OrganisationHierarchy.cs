@@ -198,7 +198,7 @@ namespace Claims.OrganisationHierarchyAPI.OrgHierarchy
 
             if (lSelectedId > 0 && sSelectedLevel != null)
             {
-                rootLoadToLevel = this.Helper.GetRoot(this.connectionString, sSelectedLevel, lSelectedId);
+                rootLoadToLevel = OrgHierarchyHelper.GetRoot(this.connectionString, sSelectedLevel, lSelectedId);
             }
 
             this.sqlParameters.Add("m_eventDate", this.eventDate);
@@ -407,7 +407,7 @@ namespace Claims.OrganisationHierarchyAPI.OrgHierarchy
                 searchCriteria = searchCriteria.Replace("*", "%").Replace("%%", "%");
             }
 
-            int entityId = this.Helper.GetCodeTableId(nodeCat);
+            int entityId = OrgHierarchyHelper.GetCodeTableId(nodeCat);
             searchCriteria = searchCriteria.Replace("'", "''");
             cityName = cityName.Replace("'", "''");
             zipCode = zipCode.Replace("'", "''");
@@ -430,7 +430,7 @@ namespace Claims.OrganisationHierarchyAPI.OrgHierarchy
 
             sbsql.AppendFormat(this.Helper.GetFilterCriteria(this.userLogin.objRiskmasterDatabase.ConnectionString, this.userLogin.ClientId, isOracleDatabase, systemSettings, objFilterData));
 
-            string finalquery = this.Helper.GetPagingSQL(sbsql.ToString(), this.Helper.GetOrgSortingOrder(sortOrder, systemSettings), startIndex, endIndex, isOracleDatabase);
+            string finalquery = OrgHierarchyHelper.GetPagingSQL(sbsql.ToString(), this.Helper.GetOrgSortingOrder(sortOrder, systemSettings), startIndex, endIndex, isOracleDatabase);
             StringBuilder countQuery = new StringBuilder();
             countQuery.Append("SELECT COUNT(1) AS TOTALCOUNT ");
             string count = sbsql.ToString();
@@ -498,7 +498,7 @@ namespace Claims.OrganisationHierarchyAPI.OrgHierarchy
 
             if (lSelectedId > 0 && sSelectedLevel != null)
             {
-                rootLoadToLevel = this.Helper.GetRoot(this.connectionString, sSelectedLevel, lSelectedId);
+                rootLoadToLevel = OrgHierarchyHelper.GetRoot(this.connectionString, sSelectedLevel, lSelectedId);
             }
 
             this.sqlParameters.Add("m_eventDate", this.eventDate);
@@ -529,18 +529,18 @@ namespace Claims.OrganisationHierarchyAPI.OrgHierarchy
                 if (this.Helper.GetOrgPreferenceXml(p_sOrgCat, p_bLoadLevel, out string nodeCat) == 1)
                 {
                     objOrg = this.Helper.OpenToThisLevel(configKeys, format, m_OrgHierarchySettings, nodeCat, p_lLevel, p_tableName, p_lRowId, bLookup, allowedLevel, urlHelper, this.sFilter, this.clientId, this.sqlParameters, this.systemDate, this.isHttps, rootLoadToLevel);
-                    objOrg.Links = this.Helper.NoNavigationPage(httpContextAccessor, configKeys);
+                    objOrg.Links = OrgHierarchyHelper.NoNavigationPage(httpContextAccessor, configKeys);
                     return objOrg;
                 }
                 else
                 {
                     objOrg = this.Helper.OpenToThisLevel(configKeys, format, m_OrgHierarchySettings, "C", 1, p_tableName, p_lRowId, bLookup, allowedLevel, urlHelper, this.sFilter, this.clientId, this.sqlParameters, this.systemDate, this.isHttps, rootLoadToLevel);
-                    objOrg.Links = this.Helper.NoNavigationPage(httpContextAccessor, configKeys);
+                    objOrg.Links = OrgHierarchyHelper.NoNavigationPage(httpContextAccessor, configKeys);
                     return objOrg;
                 }
             }
 
-            objOrg.Links = this.Helper.NoNavigationPage(httpContextAccessor, configKeys);
+            objOrg.Links = OrgHierarchyHelper.NoNavigationPage(httpContextAccessor, configKeys);
             return objOrg;
         }
 
@@ -642,7 +642,7 @@ namespace Claims.OrganisationHierarchyAPI.OrgHierarchy
                 }
 
                 objOrg = await this.Helper.GetJSONbyName(sqlParameter, configKeys, format, m_OrgHierarchySettings, sSql, nodeCategory, entityId, isLookup, urlHelper, this.isHttps);
-                objOrg.Links = this.Helper.NoNavigationPage(httpContextAccessor, configKeys);
+                objOrg.Links = OrgHierarchyHelper.NoNavigationPage(httpContextAccessor, configKeys);
             }
 
             return objOrg;
@@ -691,7 +691,7 @@ namespace Claims.OrganisationHierarchyAPI.OrgHierarchy
             // if user has clicked on one of the org tree node
             if (iParentID != 0)
             {
-                switch (this.Helper.GetCodeNameByCodeId(Convert.ToString(this.Helper.GetEntityTableIdenfier(iParentID))))
+                switch (OrgHierarchyHelper.GetCodeNameByCodeId(Convert.ToString(this.Helper.GetEntityTableIdenfier(iParentID))))
                 {
                     case CLIENT:
                         this.sqlParameters.Add("p_iParentId", iParentID);
@@ -796,7 +796,7 @@ namespace Claims.OrganisationHierarchyAPI.OrgHierarchy
             if (entityId > 0)
             {
                 string sTempCode = Convert.ToString(this.Helper.GetEntityTableId(this.connectionString, entityId.ToString()));
-                nodeCategory = this.Helper.GetCodeNameByCodeId(sTempCode);
+                nodeCategory = OrgHierarchyHelper.GetCodeNameByCodeId(sTempCode);
             }
 
             // end
@@ -826,7 +826,7 @@ namespace Claims.OrganisationHierarchyAPI.OrgHierarchy
 
                         sbsql.AppendFormat(sSQL);
                         sbsql.AppendFormat(this.Helper.GetFilterCriteria(this.connectionString, this.clientId, isOracleDatabase, systemSettings, objFilterData));
-                        finalquery = this.Helper.GetPagingSQL(sbsql.ToString(), orderByClause, startIndex, endIndex, isOracleDatabase);
+                        finalquery = OrgHierarchyHelper.GetPagingSQL(sbsql.ToString(), orderByClause, startIndex, endIndex, isOracleDatabase);
                         countQuery = new StringBuilder();
                         countQuery.Append("SELECT COUNT(1) AS TOTALCOUNT ");
                         count = sbsql.ToString();
@@ -839,7 +839,7 @@ namespace Claims.OrganisationHierarchyAPI.OrgHierarchy
                         sSQL = this.Helper.GetGridViewCompanySQL(entityId, operatorExpresion, nodeCategory, searchCriteria, cityName, stateId, zipCode, isCaseSensitive, this.isBesEnabled, isAdmin, this.userId);
                         sbsql.AppendFormat(sSQL);
                         sbsql.AppendFormat(this.Helper.GetFilterCriteria(this.connectionString, this.clientId, isOracleDatabase, systemSettings, objFilterData));
-                        finalquery = this.Helper.GetPagingSQL(sbsql.ToString(), orderByClause, startIndex, endIndex, isOracleDatabase);
+                        finalquery = OrgHierarchyHelper.GetPagingSQL(sbsql.ToString(), orderByClause, startIndex, endIndex, isOracleDatabase);
                         countQuery = new StringBuilder();
                         countQuery.Append("SELECT COUNT(1) AS TOTALCOUNT ");
                         count = sbsql.ToString();
@@ -853,7 +853,7 @@ namespace Claims.OrganisationHierarchyAPI.OrgHierarchy
                         sSQL = this.Helper.GetGridViewOperationSQL(entityId, operatorExpresion, nodeCategory, searchCriteria, cityName, stateId, zipCode, isCaseSensitive, this.isBesEnabled, isAdmin, this.userId);
                         sbsql.AppendFormat(sSQL);
                         sbsql.AppendFormat(this.Helper.GetFilterCriteria(this.connectionString, this.clientId, isOracleDatabase, systemSettings, objFilterData));
-                        finalquery = this.Helper.GetPagingSQL(sbsql.ToString(), orderByClause, startIndex, endIndex, isOracleDatabase);
+                        finalquery = OrgHierarchyHelper.GetPagingSQL(sbsql.ToString(), orderByClause, startIndex, endIndex, isOracleDatabase);
                         countQuery = new StringBuilder();
                         countQuery.Append("SELECT COUNT(1) AS TOTALCOUNT ");
                         count = sbsql.ToString();
@@ -866,7 +866,7 @@ namespace Claims.OrganisationHierarchyAPI.OrgHierarchy
                         sSQL = this.Helper.GetGridViewRegionSQL(entityId, operatorExpresion, nodeCategory, searchCriteria, cityName, stateId, zipCode, isCaseSensitive, this.isBesEnabled, isAdmin, this.userId);
                         sbsql.AppendFormat(sSQL);
                         sbsql.AppendFormat(this.Helper.GetFilterCriteria(this.connectionString, this.clientId, isOracleDatabase, systemSettings, objFilterData));
-                        finalquery = this.Helper.GetPagingSQL(sbsql.ToString(), orderByClause, startIndex, endIndex, isOracleDatabase);
+                        finalquery = OrgHierarchyHelper.GetPagingSQL(sbsql.ToString(), orderByClause, startIndex, endIndex, isOracleDatabase);
                         countQuery = new StringBuilder();
                         countQuery.Append("SELECT COUNT(1) AS TOTALCOUNT ");
                         count = sbsql.ToString();
@@ -879,7 +879,7 @@ namespace Claims.OrganisationHierarchyAPI.OrgHierarchy
                         sSQL = this.Helper.GetGridViewDivisionSQL(entityId, operatorExpresion, nodeCategory, searchCriteria, cityName, stateId, zipCode, isCaseSensitive, this.isBesEnabled, isAdmin, this.userId);
                         sbsql.AppendFormat(sSQL);
                         sbsql.AppendFormat(this.Helper.GetFilterCriteria(this.connectionString, this.clientId, isOracleDatabase, systemSettings, objFilterData));
-                        finalquery = this.Helper.GetPagingSQL(sbsql.ToString(), orderByClause, startIndex, endIndex, isOracleDatabase);
+                        finalquery = OrgHierarchyHelper.GetPagingSQL(sbsql.ToString(), orderByClause, startIndex, endIndex, isOracleDatabase);
                         countQuery = new StringBuilder();
                         countQuery.Append("Select Count(1) As TotalCount ");
                         count = sbsql.ToString();
@@ -892,7 +892,7 @@ namespace Claims.OrganisationHierarchyAPI.OrgHierarchy
                         sSQL = this.Helper.GetGridViewLocationSQL(entityId, operatorExpresion, nodeCategory, searchCriteria, cityName, stateId, zipCode, isCaseSensitive, this.isBesEnabled, isAdmin, this.userId);
                         sbsql.AppendFormat(sSQL);
                         sbsql.AppendFormat(this.Helper.GetFilterCriteria(this.connectionString, this.clientId, isOracleDatabase, systemSettings, objFilterData));
-                        finalquery = this.Helper.GetPagingSQL(sbsql.ToString(), orderByClause, startIndex, endIndex, isOracleDatabase);
+                        finalquery = OrgHierarchyHelper.GetPagingSQL(sbsql.ToString(), orderByClause, startIndex, endIndex, isOracleDatabase);
                         countQuery = new StringBuilder();
                         countQuery.Append("Select Count(1) As TotalCount ");
                         count = sbsql.ToString();
@@ -905,7 +905,7 @@ namespace Claims.OrganisationHierarchyAPI.OrgHierarchy
                         sSQL = this.Helper.GetGridViewFacilitySQL(entityId, operatorExpresion, nodeCategory, searchCriteria, cityName, stateId, zipCode, isCaseSensitive, this.isBesEnabled, isAdmin, this.userId);
                         sbsql.AppendFormat(sSQL);
                         sbsql.AppendFormat(this.Helper.GetFilterCriteria(this.connectionString, this.clientId, isOracleDatabase, systemSettings, objFilterData));
-                        finalquery = this.Helper.GetPagingSQL(sbsql.ToString(), orderByClause, startIndex, endIndex, isOracleDatabase);
+                        finalquery = OrgHierarchyHelper.GetPagingSQL(sbsql.ToString(), orderByClause, startIndex, endIndex, isOracleDatabase);
                         countQuery = new StringBuilder();
                         countQuery.Append("Select Count(1) As TotalCount ");
                         count = sbsql.ToString();
@@ -918,7 +918,7 @@ namespace Claims.OrganisationHierarchyAPI.OrgHierarchy
                         sSQL = this.Helper.GetGridViewDepartmentSQL(entityId, operatorExpresion, nodeCategory, searchCriteria, cityName, stateId, zipCode, isCaseSensitive, this.isBesEnabled, isAdmin, this.userId);
                         sbsql.AppendFormat(sSQL);
                         sbsql.AppendFormat(this.Helper.GetFilterCriteria(this.connectionString, this.clientId, isOracleDatabase, systemSettings, objFilterData));
-                        finalquery = this.Helper.GetPagingSQL(sbsql.ToString(), orderByClause, startIndex, endIndex, isOracleDatabase);
+                        finalquery = OrgHierarchyHelper.GetPagingSQL(sbsql.ToString(), orderByClause, startIndex, endIndex, isOracleDatabase);
                         countQuery = new StringBuilder();
                         countQuery.Append("Select Count(1) As TotalCount ");
                         count = sbsql.ToString();
@@ -1026,7 +1026,7 @@ namespace Claims.OrganisationHierarchyAPI.OrgHierarchy
 
             if (string.IsNullOrEmpty(nodeCategory) && entityId > 0)
             {
-                return this.Helper.GetCodeNameByCodeId(Convert.ToString(this.Helper.GetEntityTableId(this.connectionString, entityId.ToString())));
+                return OrgHierarchyHelper.GetCodeNameByCodeId(Convert.ToString(this.Helper.GetEntityTableId(this.connectionString, entityId.ToString())));
             }
 
             return nodeCategory;
@@ -1047,7 +1047,7 @@ namespace Claims.OrganisationHierarchyAPI.OrgHierarchy
             List<OrgHierarchyElement> rows = new List<OrgHierarchyElement>();
             if (childTable != null && childTable.Rows.Count > 0)
             {
-                int nodeCatTableId = this.Helper.GetCodeTableId(sChildCodeID);
+                int nodeCatTableId = OrgHierarchyHelper.GetCodeTableId(sChildCodeID);
                 rows = childTable.AsEnumerable().Select(row => new OrgHierarchyElement
                 {
                     Id = Conversion.ConvertObjToInt64(row["ENTITY_ID"], this.clientId),
@@ -1060,7 +1060,7 @@ namespace Claims.OrganisationHierarchyAPI.OrgHierarchy
                     Code = sChildCodeID,
                     Format = DataFormat.UX.ToString(),
                     Links = (Conversion.ConvertObjToInt(row["ENTITY_TABLE_ID"], this.clientId) == 1012) ? new ChildLink() : GenericHelpers.GetChildLink(configKeys, url, Convert.ToInt32(Conversion.ConvertObjToInt64(row["ENTITY_ID"], this.clientId)), this.isHttps),
-                    State = new NodeState { Disabled = isFromLookup && allowedLevel != -1 && this.Helper.GetLevel(sChildCodeID) != allowedLevel },
+                    State = new NodeState { Disabled = isFromLookup && allowedLevel != -1 && OrgHierarchyHelper.GetLevel(sChildCodeID) != allowedLevel },
                     Children = Conversion.ConvertObjToInt(row["ENTITY_TABLE_ID"], this.clientId) != 1012 && Conversion.ConvertObjToInt(row["ENTITY_TABLE_ID"], this.clientId) >= nodeCatTableId,
                     Embedded = new OrganisationHierarchyDataChildren() { Items = (Conversion.ConvertObjToInt(row["ENTITY_TABLE_ID"], this.clientId) != 1012) && Conversion.ConvertObjToInt(row["ENTITY_TABLE_ID"], this.clientId) >= nodeCatTableId },
                 }).ToList();

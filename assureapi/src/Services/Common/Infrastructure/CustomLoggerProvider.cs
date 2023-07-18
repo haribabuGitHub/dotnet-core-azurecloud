@@ -1,7 +1,7 @@
 ﻿namespace Claims.CommonAPI.Infrastructure
 {
     using System.Collections.Concurrent;
-    using Claims.Models;
+   
     using Microsoft.AspNetCore.Http;
     using Microsoft.Extensions.Configuration;
     using Framework = Microsoft.Extensions.Logging;

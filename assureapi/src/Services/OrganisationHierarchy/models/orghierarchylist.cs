@@ -289,5 +289,4 @@ namespace Claims.OrganisationHierarchyAPI.Models
         /// </value>
         public Sort Sort { get; set; }
     }
-     
 }
