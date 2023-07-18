@@ -233,7 +233,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
         /// <param name="sortColumn">The s sort column.</param>
         /// <param name="sortOrder">The s sort order.</param>
         /// <returns>The sort order integer.</returns>
-        internal string MapSortOrder(string sortColumn, string sortOrder)
+        internal static string MapSortOrder(string sortColumn, string sortOrder)
         {
             string returnValue = "0";
             if (sortOrder.Equals("ASC", StringComparison.InvariantCultureIgnoreCase))
@@ -379,7 +379,6 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
             long lNextTableID = 0;
             long lTableID = 0;
             XmlDocument objXMLOut = null;
-            string sSQL = string.Empty;
             string sConnString = string.Empty;
             try
             {
@@ -421,7 +420,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
         /// <param name="gridState">State of the grid.</param>
         /// <param name="sortColumn">The sort column.</param>
         /// <param name="sortOrder">The sort order.</param>
-        internal void SetFilterData(string filterString, HttpRequest request, UserLogin userLogin, IConfiguration configJson, ConnectionStrings connectionStringKeys, Dictionary<string, string> filterData, string gridState, ref string sortColumn, ref string sortOrder)
+        internal static void SetFilterData(string filterString, HttpRequest request, UserLogin userLogin, IConfiguration configJson, ConnectionStrings connectionStringKeys, Dictionary<string, string> filterData, string gridState, ref string sortColumn, ref string sortOrder)
         {
             List<string> filterColumns = new List<string>();
             filterColumns = filterString.Split(",").ToList();
@@ -478,6 +477,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
                     return "Asc";
                 }
             }
+
             sortColumn = string.Empty;
             return string.Empty;
         }
@@ -508,13 +508,13 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
         /// <returns></returns>
         internal OrganisationHierarchyData FormatResponse(UserLogin userlogin, IHttpContextAccessor urlHelper, Dictionary<string, string> requestParams, OrgHierarchyList orgHierarchyList, int start, IConfiguration configuration, int pageSize)
         {
-            ListOrganisationHierarchy orgHierarchy = this.FormatResponse(orgHierarchyList);
+            ListOrganisationHierarchy orgHierarchy = FormatResponse(orgHierarchyList);
             OrganisationHierarchyData objOrganisationHierarchyData = new OrganisationHierarchyData();
             objOrganisationHierarchyData.Embedded = orgHierarchy;
             objOrganisationHierarchyData.Errortext = orgHierarchyList.Errortext;
             objOrganisationHierarchyData.Links = CommonFunctions.GetNavigationLinks(requestParams, start, pageSize, urlHelper, orgHierarchyList.Total, configuration);
-            // objOrganisationHierarchyData.Links = this.NoNavigationPage(urlHelper, configuration);
-            objOrganisationHierarchyData.OrgLevelList = this.GetOrgLevelList(userlogin.objRiskmasterDatabase.ConnectionString);
+            
+            objOrganisationHierarchyData.OrgLevelList = GetOrgLevelList(userlogin.objRiskmasterDatabase.ConnectionString);
 
             return objOrganisationHierarchyData;
         }
@@ -530,8 +530,8 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
         internal void NoRecord(UserLogin userlogin, OrganisationHierarchyData objOrganisationHierarchyData, OrgHierarchyList orgHierarchyList, int start, int pageSize, IHttpContextAccessor httpContextAccessor, IConfiguration configuration)
         {
             objOrganisationHierarchyData.Errortext = orgHierarchyList.Errortext;
-            objOrganisationHierarchyData.OrgLevelList = this.GetOrgLevelList(userlogin.objRiskmasterDatabase.ConnectionString);
-            objOrganisationHierarchyData.Links = this.NoNavigationPage(httpContextAccessor, configuration);
+            objOrganisationHierarchyData.OrgLevelList = GetOrgLevelList(userlogin.objRiskmasterDatabase.ConnectionString);
+            objOrganisationHierarchyData.Links = NoNavigationPage(httpContextAccessor, configuration);
             objOrganisationHierarchyData.Embedded = new ListOrganisationHierarchy();
         }
 
@@ -543,8 +543,8 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
         {
             OrganisationHierarchyTree objOrganizationHierarchy = new OrganisationHierarchyTree();
             objOrganizationHierarchy.Embedded = new OrganizationHierarchy();
-            objOrganizationHierarchy.Links = this.NoNavigationPage(httpContextAccessor, configuration);
-            objOrganizationHierarchy.OrgLevelList = this.GetOrgLevelList(this.connectionString);
+            objOrganizationHierarchy.Links = NoNavigationPage(httpContextAccessor, configuration);
+            objOrganizationHierarchy.OrgLevelList = GetOrgLevelList(this.connectionString);
             return objOrganizationHierarchy;
         }
 
@@ -553,7 +553,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
         /// </summary>
         /// <param name="orgHierarchyList">The org hierarchy list.</param>
         /// <returns></returns>
-        internal ListOrganisationHierarchy FormatResponse(OrgHierarchyList orgHierarchyList)
+        internal static ListOrganisationHierarchy FormatResponse(OrgHierarchyList orgHierarchyList)
         {
             ListOrganisationHierarchy listOrgHierarchy = new ListOrganisationHierarchy();
             listOrgHierarchy.OrgHierarchy = orgHierarchyList.List;
@@ -582,7 +582,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
                 objBuildSQL.Append(@"SELECT DISTINCT B.LAST_NAME,B.ABBREVIATION,B.ENTITY_ID FROM  ENTITY B WHERE B.PARENT_EID= ~nodeId~ AND B.DELETED_FLAG=0 ");
                 if (string.Compare(sFilter, "1", true) == 0)
                 {
-                    objBuildSQL.Append(this.GetTriggerSQL("B", tableName, systemDate, claimDate, eventDate, policyDate));
+                    objBuildSQL.Append(GetTriggerSQL("B", tableName, systemDate, claimDate, eventDate, policyDate));
                 }
 
                 objBuildSQL.Append(" ORDER BY B.LAST_NAME");
@@ -722,7 +722,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
                 this.sSQL = "SELECT ENTITY_ID, LAST_NAME LastName, ABBREVIATION , PARENT_EID ,ENTITY_TABLE_ID , SYSTEM_TABLE_NAME" +
                     " FROM ENTITY JOIN GLOSSARY ON ENTITY.ENTITY_TABLE_ID = GLOSSARY.TABLE_ID" +
                     " WHERE ENTITY_ID<>0 AND ENTITY.DELETED_FLAG<>-1 AND ENTITY_TABLE_ID IN (";
-                int iLevel = this.GetLevel(nodCat);
+                int iLevel = GetLevel(nodCat);
                 for (int count = 0; count < iLevel; count++)
                 {
                     this.sSQL = this.sSQL + this.arrTableEntId[count];
@@ -749,7 +749,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
 
                 if (string.Compare(filter, "1", true) == 0)
                 {
-                    this.sSQL = this.sSQL + this.GetTriggerSQL(string.Empty, tableName, systemDate, claimDate, eventDate, policyDate);
+                    this.sSQL = this.sSQL + GetTriggerSQL(string.Empty, tableName, systemDate, claimDate, eventDate, policyDate);
                 }
 
                 DataSet ds = DbFactory.ExecuteDataSet(connString, this.sSQL, sqlParameters, iClientId);
@@ -798,7 +798,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
 
                 if (string.Compare(filter, "1", true) == 0)
                 {
-                    this.sSQL = this.sSQL + this.GetTriggerSQL(string.Empty, tableName, systemDate, claimDate, eventDate, policyDate);
+                    this.sSQL = this.sSQL + GetTriggerSQL(string.Empty, tableName, systemDate, claimDate, eventDate, policyDate);
                 }
 
                 DataSet ds = DbFactory.ExecuteDataSet(connString, this.sSQL, sqlParameters, iClientId);
@@ -855,7 +855,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
 
                 if (string.Compare(sFilter, "1", true) == 0)
                 {
-                    this.sSQL = this.sSQL + this.GetTriggerSQL("B", tableName, systemDate, claimDate, eventDate, policyDate);
+                    this.sSQL = this.sSQL + GetTriggerSQL("B", tableName, systemDate, claimDate, eventDate, policyDate);
                 }
 
                 if (isBesEnabled && !isAdmin)
@@ -923,7 +923,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
                     }
                 }
 
-                this.sSQL = this.sSQL + this.AddAdditionalFilter(sqlParameter, cityName, stateId, zipCode, nodeCategory.ToUpper(), isCaseSensitive);
+                this.sSQL = this.sSQL + AddAdditionalFilter(sqlParameter, cityName, stateId, zipCode, nodeCategory.ToUpper(), isCaseSensitive);
 
                 if (nodeId != 0)
                 {
@@ -1003,7 +1003,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
                     }
                 }
 
-                this.sSQL = this.sSQL + this.AddAdditionalFilter(sqlParameter, cityName, stateId, zipCode, nodeCategory.ToUpper(), isCaseSensitive);
+                this.sSQL = this.sSQL + AddAdditionalFilter(sqlParameter, cityName, stateId, zipCode, nodeCategory.ToUpper(), isCaseSensitive);
 
                 if (nodeId != 0)
                 {
@@ -1084,7 +1084,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
                     }
                 }
 
-                this.sSQL = this.sSQL + this.AddAdditionalFilter(sqlParameter, cityName, stateId, zipCode, nodeCategory.ToUpper(), isCaseSensitive);
+                this.sSQL = this.sSQL + AddAdditionalFilter(sqlParameter, cityName, stateId, zipCode, nodeCategory.ToUpper(), isCaseSensitive);
 
                 if (nodeId != 0)
                 {
@@ -1170,7 +1170,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
                     }
                 }
 
-                this.sSQL = this.sSQL + this.AddAdditionalFilter(sqlParameter, cityName, stateId, zipCode, nodeCategory.ToUpper(), isCaseSensitive);
+                this.sSQL = this.sSQL + AddAdditionalFilter(sqlParameter, cityName, stateId, zipCode, nodeCategory.ToUpper(), isCaseSensitive);
 
                 if (nodeId != 0)
                 {
@@ -1254,7 +1254,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
                     }
                 }
 
-                this.sSQL = this.sSQL + this.AddAdditionalFilter(sqlParameter, cityName, stateId, zipCode, nodeCategory.ToUpper(), isCaseSensitive);
+                this.sSQL = this.sSQL + AddAdditionalFilter(sqlParameter, cityName, stateId, zipCode, nodeCategory.ToUpper(), isCaseSensitive);
 
                 if (nodeId != 0)
                 {
@@ -1338,7 +1338,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
                     }
                 }
 
-                this.sSQL = this.sSQL + this.AddAdditionalFilter(sqlParameter, cityName, stateId, zipCode, nodeCategory.ToUpper(), isCaseSensitive);
+                this.sSQL = this.sSQL + AddAdditionalFilter(sqlParameter, cityName, stateId, zipCode, nodeCategory.ToUpper(), isCaseSensitive);
 
                 if (nodeId != 0)
                 {
@@ -1422,7 +1422,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
                     }
                 }
 
-                this.sSQL = this.sSQL + this.AddAdditionalFilter(sqlParameter, cityName, stateId, zipCode, nodeCategory.ToUpper(), isCaseSensitive);
+                this.sSQL = this.sSQL + AddAdditionalFilter(sqlParameter, cityName, stateId, zipCode, nodeCategory.ToUpper(), isCaseSensitive);
 
                 if (nodeId != 0)
                 {
@@ -1507,7 +1507,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
                     }
                 }
 
-                this.sSQL = this.sSQL + this.AddAdditionalFilter(sqlParameter, cityName, stateId, zipCode, nodeCategory.ToUpper(), isCaseSensitive);
+                this.sSQL = this.sSQL + AddAdditionalFilter(sqlParameter, cityName, stateId, zipCode, nodeCategory.ToUpper(), isCaseSensitive);
 
                 if (nodeId != 0)
                 {
@@ -1574,7 +1574,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
                     }
                 }
 
-                this.sSQL = this.sSQL + this.AddAdditionalFilter(queryParamenters, cityName, stateId, zipCode, "GRID_VIEW", isCaseSensitive);
+                this.sSQL = this.sSQL + AddAdditionalFilter(queryParamenters, cityName, stateId, zipCode, "GRID_VIEW", isCaseSensitive);
                 if (this.sSQL.Contains("B.ABBREVIATION"))
                 {
                     if (isBesEnabled && !isAdmin)
@@ -1659,7 +1659,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
             else
             {
                 this.sSQL = "SELECT ENTITY_ID,ABBREVIATION,LAST_NAME,ENTITY_TABLE_ID,ADDR1,ADDR2,CITY,STATE_ID,COUNTRY_CODE,ZIP_CODE,DELETED_FLAG, EFFECTIVE_DATE, EXPIRATION_DATE, ADDED_BY_USER, UPDATED_BY_USER, DTTM_RCD_ADDED, DTTM_RCD_LAST_UPD FROM (SELECT PARENT_EID, ENTITY_ID,ABBREVIATION,LAST_NAME,ENTITY_TABLE_ID,ADDR1,ADDR2,CITY,STATE_ID,COUNTRY_CODE,ZIP_CODE,DELETED_FLAG, EFFECTIVE_DATE, EXPIRATION_DATE, ADDED_BY_USER, UPDATED_BY_USER, DTTM_RCD_ADDED, DTTM_RCD_LAST_UPD FROM ( SELECT ENTITY_ID,PARENT_EID,ABBREVIATION,LAST_NAME,ENTITY_TABLE_ID,ADDR1,ADDR2,CITY,STATE_ID,COUNTRY_CODE,ZIP_CODE,DELETED_FLAG, EFFECTIVE_DATE, EXPIRATION_DATE, ADDED_BY_USER, UPDATED_BY_USER, DTTM_RCD_ADDED, DTTM_RCD_LAST_UPD FROM ENTITY WHERE DELETED_FLAG= 0 " + "AND ENTITY_TABLE_ID IN (";
-                int levelId = this.GetListLevel(entityId);
+                int levelId = GetListLevel(entityId);
                 for (int count = 0; count < levelId; count++)
                 {
                     this.sSQL = this.sSQL + this.arrTableEntId[count] + (count != levelId - 1 ? "," : ")) T ");
@@ -1679,7 +1679,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
         private void Enity1005(int entityId)
         {
             this.sSQL = "SELECT ENTITY_ID,ABBREVIATION,LAST_NAME,ENTITY_TABLE_ID,ADDR1,ADDR2,CITY,STATE_ID,COUNTRY_CODE,ZIP_CODE,DELETED_FLAG, EFFECTIVE_DATE, EXPIRATION_DATE, ADDED_BY_USER, UPDATED_BY_USER, DTTM_RCD_ADDED, DTTM_RCD_LAST_UPD FROM ( SELECT ENTITY_ID,PARENT_EID,ABBREVIATION,LAST_NAME,ENTITY_TABLE_ID,ADDR1,ADDR2,CITY,STATE_ID,COUNTRY_CODE,ZIP_CODE,DELETED_FLAG, EFFECTIVE_DATE, EXPIRATION_DATE, ADDED_BY_USER, UPDATED_BY_USER, DTTM_RCD_ADDED, DTTM_RCD_LAST_UPD FROM ENTITY WHERE DELETED_FLAG=0" + " AND ENTITY_TABLE_ID IN (";
-            int levelId = this.GetListLevel(entityId);
+            int levelId = GetListLevel(entityId);
             for (int count = 0; count < levelId; count++)
             {
                 this.sSQL = this.sSQL + this.arrTableEntId[count] + (count != levelId - 1 ? "," : ")) T ");
@@ -1696,7 +1696,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
         private void Entity1007(int entityId)
         {
             this.sSQL = "SELECT ENTITY_ID,ABBREVIATION,LAST_NAME,ENTITY_TABLE_ID,ADDR1,ADDR2,CITY,STATE_ID,COUNTRY_CODE,ZIP_CODE,DELETED_FLAG, EFFECTIVE_DATE, EXPIRATION_DATE, ADDED_BY_USER, UPDATED_BY_USER, DTTM_RCD_ADDED, DTTM_RCD_LAST_UPD FROM (SELECT PARENT_EID, ENTITY_ID,ABBREVIATION,LAST_NAME,ENTITY_TABLE_ID,ADDR1,ADDR2,CITY,STATE_ID,COUNTRY_CODE,ZIP_CODE,DELETED_FLAG, EFFECTIVE_DATE, EXPIRATION_DATE, ADDED_BY_USER, UPDATED_BY_USER, DTTM_RCD_ADDED, DTTM_RCD_LAST_UPD FROM ( SELECT ENTITY_ID,PARENT_EID,ABBREVIATION,LAST_NAME,ENTITY_TABLE_ID,ADDR1,ADDR2,CITY,STATE_ID,COUNTRY_CODE,ZIP_CODE,DELETED_FLAG, EFFECTIVE_DATE, EXPIRATION_DATE, ADDED_BY_USER, UPDATED_BY_USER, DTTM_RCD_ADDED, DTTM_RCD_LAST_UPD FROM ENTITY WHERE DELETED_FLAG= 0 " + "AND ENTITY_TABLE_ID IN (";
-            int levelId = this.GetListLevel(entityId);
+            int levelId = GetListLevel(entityId);
             for (int count = 0; count < levelId; count++)
             {
                 this.sSQL = this.sSQL + this.arrTableEntId[count] + (count != levelId - 1 ? "," : ")) T ");
@@ -1716,7 +1716,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
         private void Entity1008(int entityId)
         {
             this.sSQL = "SELECT ENTITY_ID,ABBREVIATION,LAST_NAME,ENTITY_TABLE_ID,ADDR1,ADDR2,CITY,STATE_ID,COUNTRY_CODE,ZIP_CODE,DELETED_FLAG, EFFECTIVE_DATE, EXPIRATION_DATE, ADDED_BY_USER, UPDATED_BY_USER, DTTM_RCD_ADDED, DTTM_RCD_LAST_UPD FROM (SELECT PARENT_EID, ENTITY_ID,ABBREVIATION,LAST_NAME,ENTITY_TABLE_ID,ADDR1,ADDR2,CITY,STATE_ID,COUNTRY_CODE,ZIP_CODE,DELETED_FLAG, EFFECTIVE_DATE, EXPIRATION_DATE, ADDED_BY_USER, UPDATED_BY_USER, DTTM_RCD_ADDED, DTTM_RCD_LAST_UPD FROM ( SELECT ENTITY_ID,PARENT_EID,ABBREVIATION,LAST_NAME,ENTITY_TABLE_ID,ADDR1,ADDR2,CITY,STATE_ID,COUNTRY_CODE,ZIP_CODE,DELETED_FLAG, EFFECTIVE_DATE, EXPIRATION_DATE, ADDED_BY_USER, UPDATED_BY_USER, DTTM_RCD_ADDED, DTTM_RCD_LAST_UPD FROM ENTITY WHERE DELETED_FLAG= 0 " + "AND ENTITY_TABLE_ID IN (";
-            int levelId = this.GetListLevel(entityId);
+            int levelId = GetListLevel(entityId);
             for (int count = 0; count < levelId; count++)
             {
                 this.sSQL = this.sSQL + this.arrTableEntId[count] + (count != levelId - 1 ? "," : ")) T ");
@@ -1736,7 +1736,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
         private void Entity1009(int entityId)
         {
             this.sSQL = "SELECT ENTITY_ID,ABBREVIATION,LAST_NAME,ENTITY_TABLE_ID,ADDR1,ADDR2,CITY,STATE_ID,COUNTRY_CODE,ZIP_CODE,DELETED_FLAG, EFFECTIVE_DATE, EXPIRATION_DATE, ADDED_BY_USER, UPDATED_BY_USER, DTTM_RCD_ADDED, DTTM_RCD_LAST_UPD FROM (SELECT PARENT_EID, ENTITY_ID,ABBREVIATION,LAST_NAME,ENTITY_TABLE_ID,ADDR1,ADDR2,CITY,STATE_ID,COUNTRY_CODE,ZIP_CODE,DELETED_FLAG, EFFECTIVE_DATE, EXPIRATION_DATE, ADDED_BY_USER, UPDATED_BY_USER, DTTM_RCD_ADDED, DTTM_RCD_LAST_UPD FROM ( SELECT ENTITY_ID,PARENT_EID,ABBREVIATION,LAST_NAME,ENTITY_TABLE_ID,ADDR1,ADDR2,CITY,STATE_ID,COUNTRY_CODE,ZIP_CODE,DELETED_FLAG, EFFECTIVE_DATE, EXPIRATION_DATE, ADDED_BY_USER, UPDATED_BY_USER, DTTM_RCD_ADDED, DTTM_RCD_LAST_UPD FROM ENTITY WHERE DELETED_FLAG= 0 " + "AND ENTITY_TABLE_ID IN (";
-            int levelId = this.GetListLevel(entityId);
+            int levelId = GetListLevel(entityId);
             for (int count = 0; count < levelId; count++)
             {
                 this.sSQL = this.sSQL + this.arrTableEntId[count] + (count != levelId - 1 ? "," : ")) T ");
@@ -1756,7 +1756,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
         private void Entity1010(int entityId)
         {
             this.sSQL = "SELECT ENTITY_ID,ABBREVIATION,LAST_NAME,ENTITY_TABLE_ID,ADDR1,ADDR2,CITY,STATE_ID,COUNTRY_CODE,ZIP_CODE,DELETED_FLAG, EFFECTIVE_DATE, EXPIRATION_DATE, ADDED_BY_USER, UPDATED_BY_USER, DTTM_RCD_ADDED, DTTM_RCD_LAST_UPD FROM (SELECT PARENT_EID, ENTITY_ID,ABBREVIATION,LAST_NAME,ENTITY_TABLE_ID,ADDR1,ADDR2,CITY,STATE_ID,COUNTRY_CODE,ZIP_CODE,DELETED_FLAG, EFFECTIVE_DATE, EXPIRATION_DATE, ADDED_BY_USER, UPDATED_BY_USER, DTTM_RCD_ADDED, DTTM_RCD_LAST_UPD FROM ( SELECT ENTITY_ID,PARENT_EID,ABBREVIATION,LAST_NAME,ENTITY_TABLE_ID,ADDR1,ADDR2,CITY,STATE_ID,COUNTRY_CODE,ZIP_CODE,DELETED_FLAG, EFFECTIVE_DATE, EXPIRATION_DATE, ADDED_BY_USER, UPDATED_BY_USER, DTTM_RCD_ADDED, DTTM_RCD_LAST_UPD FROM ENTITY WHERE DELETED_FLAG= 0 " + "AND ENTITY_TABLE_ID IN (";
-            int levelId = this.GetListLevel(entityId);
+            int levelId = GetListLevel(entityId);
             for (int count = 0; count < levelId; count++)
             {
                 this.sSQL = this.sSQL + this.arrTableEntId[count] + (count != levelId - 1 ? "," : ")) T ");
@@ -1775,7 +1775,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
         private void Entity1011(int entityId)
         {
             this.sSQL = "SELECT ENTITY_ID,ABBREVIATION,LAST_NAME,ENTITY_TABLE_ID,ADDR1,ADDR2,CITY,STATE_ID,COUNTRY_CODE,ZIP_CODE,DELETED_FLAG, EFFECTIVE_DATE, EXPIRATION_DATE, ADDED_BY_USER, UPDATED_BY_USER, DTTM_RCD_ADDED, DTTM_RCD_LAST_UPD FROM (SELECT PARENT_EID, ENTITY_ID,ABBREVIATION,LAST_NAME,ENTITY_TABLE_ID,ADDR1,ADDR2,CITY,STATE_ID,COUNTRY_CODE,ZIP_CODE,DELETED_FLAG, EFFECTIVE_DATE, EXPIRATION_DATE, ADDED_BY_USER, UPDATED_BY_USER, DTTM_RCD_ADDED, DTTM_RCD_LAST_UPD FROM ( SELECT ENTITY_ID,PARENT_EID,ABBREVIATION,LAST_NAME,ENTITY_TABLE_ID,ADDR1,ADDR2,CITY,STATE_ID,COUNTRY_CODE,ZIP_CODE,DELETED_FLAG, EFFECTIVE_DATE, EXPIRATION_DATE, ADDED_BY_USER, UPDATED_BY_USER, DTTM_RCD_ADDED, DTTM_RCD_LAST_UPD FROM ENTITY WHERE DELETED_FLAG= 0 " + "AND ENTITY_TABLE_ID IN (";
-            int levelId = this.GetListLevel(entityId);
+            int levelId = GetListLevel(entityId);
             for (int count = 0; count < levelId; count++)
             {
                 this.sSQL = this.sSQL + this.arrTableEntId[count] + (count != levelId - 1 ? "," : ")) T ");
@@ -1886,7 +1886,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
                     }
                 }
 
-                this.sSQL = this.sSQL + this.AddAdditionalFilter(cityName, stateId, zipCode, nodeCategory.ToUpper(), isCaseSensitive);
+                this.sSQL = this.sSQL + AddAdditionalFilter(cityName, stateId, zipCode, nodeCategory.ToUpper(), isCaseSensitive);
 
                 if (isBesEnabled && !isAdmin)
                 {
@@ -1942,7 +1942,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
                     }
                 }
 
-                this.sSQL = this.sSQL + this.AddAdditionalFilter(cityName, stateId, zipCode, nodeCategory.ToUpper(), isCaseSensitive);
+                this.sSQL = this.sSQL + AddAdditionalFilter(cityName, stateId, zipCode, nodeCategory.ToUpper(), isCaseSensitive);
 
                 if (isBesEnabled && !isAdmin)
                 {
@@ -1999,7 +1999,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
                     }
                 }
 
-                this.sSQL = this.sSQL + this.AddAdditionalFilter(cityName, stateId, zipCode, nodeCategory.ToUpper(), isCaseSensitive);
+                this.sSQL = this.sSQL + AddAdditionalFilter(cityName, stateId, zipCode, nodeCategory.ToUpper(), isCaseSensitive);
 
                 if (isBesEnabled && !isAdmin)
                 {
@@ -2061,7 +2061,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
                     }
                 }
 
-                this.sSQL = this.sSQL + this.AddAdditionalFilter(cityName, stateId, zipCode, nodeCategory.ToUpper(), isCaseSensitive);
+                this.sSQL = this.sSQL + AddAdditionalFilter(cityName, stateId, zipCode, nodeCategory.ToUpper(), isCaseSensitive);
 
                 if (isBesEnabled && !isAdmin)
                 {
@@ -2121,7 +2121,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
                     }
                 }
 
-                this.sSQL = this.sSQL + this.AddAdditionalFilter(cityName, stateId, zipCode, nodeCategory.ToUpper(), isCaseSensitive);
+                this.sSQL = this.sSQL + AddAdditionalFilter(cityName, stateId, zipCode, nodeCategory.ToUpper(), isCaseSensitive);
 
                 if (isBesEnabled && !isAdmin)
                 {
@@ -2181,7 +2181,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
                     }
                 }
 
-                this.sSQL = this.sSQL + this.AddAdditionalFilter(cityName, stateId, zipCode, nodeCategory.ToUpper(), isCaseSensitive);
+                this.sSQL = this.sSQL + AddAdditionalFilter(cityName, stateId, zipCode, nodeCategory.ToUpper(), isCaseSensitive);
 
                 if (isBesEnabled && !isAdmin)
                 {
@@ -2241,7 +2241,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
                     }
                 }
 
-                this.sSQL = this.sSQL + this.AddAdditionalFilter(cityName, stateId, zipCode, nodeCategory.ToUpper(), isCaseSensitive);
+                this.sSQL = this.sSQL + AddAdditionalFilter(cityName, stateId, zipCode, nodeCategory.ToUpper(), isCaseSensitive);
                 if (isBesEnabled && !isAdmin)
                 {
                     this.sSQL = this.sSQL + " AND B.ENTITY_ID IN (SELECT ENTITY_ID FROM ENTITY_MAP,ORG_SECURITY_USER,GROUP_MAP WHERE ORG_SECURITY_USER.GROUP_ID=GROUP_MAP.GROUP_ID AND GROUP_MAP.SUPER_GROUP_ID = ENTITY_MAP.GROUP_ID AND ORG_SECURITY_USER.USER_ID= " + userIdentifier + ")";
@@ -2301,7 +2301,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
                     }
                 }
 
-                this.sSQL = this.sSQL + this.AddAdditionalFilter(cityName, stateId, zipCode, nodeCategory.ToUpper(), isCaseSensitive);
+                this.sSQL = this.sSQL + AddAdditionalFilter(cityName, stateId, zipCode, nodeCategory.ToUpper(), isCaseSensitive);
 
                 if (isBesEnabled && !isAdmin)
                 {
@@ -2323,7 +2323,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
         /// <param name="p_sSelectedLevel">Selected level.</param>
         /// <param name="lSelectedId">selected id(entity id).</param>
         /// <returns>long value.</returns>
-        internal long GetRoot(string sConnString, string p_sSelectedLevel, long lSelectedId)
+        internal static long GetRoot(string sConnString, string p_sSelectedLevel, long lSelectedId)
         {
             string sSQL = string.Empty;
             long sRoot = default(long);
@@ -2514,7 +2514,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
             }
         }
 
-        private string AppendDeletedFlag(KeyValuePair<string,string> item)
+        private static string AppendDeletedFlag(KeyValuePair<string,string> item)
         {
             if (string.Compare(item.Value.ToUpper(), "YES", true) > 0)
             {
@@ -2526,7 +2526,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
             }
         }
 
-        private string AppendStateId(string sIds)
+        private static string AppendStateId(string sIds)
         {
             if (!string.IsNullOrEmpty(sIds))
             {
@@ -2541,7 +2541,6 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
         {
             DbReader odbreader = null;
             string sSql = string.Empty;
-            string sIds = string.Empty;
             return string.Format(" AND {0}", string.Join(" AND ", filterData.Select(item =>
             {
                 if (string.Compare(item.Key.ToUpper(), "ABBREVIATION", true) == 0)
@@ -2554,7 +2553,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
                 }
                 else if (string.Compare(item.Key.ToUpper(), "LEVEL", true) == 0)
                 {
-                    return this.LevelQuery(m_sConnectionString, item);
+                    return LevelQuery(m_sConnectionString, item);
                 }
                 else if (string.Compare(item.Key.ToUpper(), "ADDRESS1", true) == 0 || string.Compare(item.Key.ToUpper(), "ADDR1", true) == 0)
                 {
@@ -2617,7 +2616,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
             }
         }
 
-        private string DeletedFlagQuery(KeyValuePair<string, string> item)
+        private static string DeletedFlagQuery(KeyValuePair<string, string> item)
         {
             if (string.Compare(item.Value.ToUpper(), "YES", true) > 0)
             {
@@ -2629,7 +2628,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
             }
         }
 
-        private string CountryQuery(DbReader odbreader)
+        private static string CountryQuery(DbReader odbreader)
         {
             string sIds = string.Empty;
             while (odbreader.Read())
@@ -2641,7 +2640,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
             return string.Format(" UPPER(COUNTRY_CODE) LIKE '%{0}%' ", sIds.ToUpper());
         }
 
-        private string StateQuery(DbReader odbreader)
+        private static string StateQuery(DbReader odbreader)
         {
             string sIds = string.Empty;
             while (odbreader.Read())
@@ -2659,7 +2658,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
             return " UPPER(STATE_ID) = -1 ";
         }
 
-        private string LevelQuery(string m_sConnectionString, KeyValuePair<string, string> item)
+        private static string LevelQuery(string m_sConnectionString, KeyValuePair<string, string> item)
         {
             string stableIds = string.Empty;
             string sIds = string.Empty;
@@ -2683,7 +2682,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
         /// <param name="startIndex">start index.</param>
         /// <param name="endIndex">end index.</param>
         /// <returns>the string value.</returns>
-        internal string GetPagingSQL(string selectClause, string orderByClause, long startIndex, long endIndex, bool isOracleDatabase)
+        internal static string GetPagingSQL(string selectClause, string orderByClause, long startIndex, long endIndex, bool isOracleDatabase)
         {
             StringBuilder returnValue = new StringBuilder();
             if (isOracleDatabase)
@@ -2837,7 +2836,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
         /// </summary>
         /// <param name="nodeCategory">Level.</param>
         /// <returns>Level depending upon the given parameter.</returns>
-        internal int GetLevel(string nodeCategory)
+        internal static int GetLevel(string nodeCategory)
         {
             switch (nodeCategory.ToUpper())
             {
@@ -2861,7 +2860,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
                     return 1;
             }
         }
-        internal int GetLevelForSearch(string nodeCategory)
+        internal static int GetLevelForSearch(string nodeCategory)
         {
             switch (nodeCategory.ToUpper())
             {
@@ -2898,106 +2897,106 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
             switch (sortId)
             {
                 case 1:
-                    returnValue = this.GetSortOrder(systemSettings.OracleCaseIns != default(int), " ORDER BY UPPER(ENTITY_ID) ASC", " ORDER BY ENTITY_ID ASC");
+                    returnValue = GetSortOrder(systemSettings.OracleCaseIns != default(int), " ORDER BY UPPER(ENTITY_ID) ASC", " ORDER BY ENTITY_ID ASC");
                     break;
                 case 2:
-                    returnValue = this.GetSortOrder(systemSettings.OracleCaseIns != default(int), " ORDER BY UPPER(ENTITY_TABLE_ID) ASC", " ORDER BY ENTITY_TABLE_ID ASC");
+                    returnValue = GetSortOrder(systemSettings.OracleCaseIns != default(int), " ORDER BY UPPER(ENTITY_TABLE_ID) ASC", " ORDER BY ENTITY_TABLE_ID ASC");
                     break;
                 case 3:
-                    returnValue = this.GetSortOrder(systemSettings.OracleCaseIns != default(int), " ORDER BY UPPER(ABBREVIATION) ASC", " ORDER BY ABBREVIATION ASC");
+                    returnValue = GetSortOrder(systemSettings.OracleCaseIns != default(int), " ORDER BY UPPER(ABBREVIATION) ASC", " ORDER BY ABBREVIATION ASC");
                     break;
                 case 4:
-                    returnValue = this.GetSortOrder(systemSettings.OracleCaseIns != default(int), " ORDER BY UPPER(ABBREVIATION) ASC, UPPER(LAST_NAME) ASC", " ORDER BY ABBREVIATION ASC, LAST_NAME ASC");
+                    returnValue = GetSortOrder(systemSettings.OracleCaseIns != default(int), " ORDER BY UPPER(ABBREVIATION) ASC, UPPER(LAST_NAME) ASC", " ORDER BY ABBREVIATION ASC, LAST_NAME ASC");
                     break;
                 case 5:
-                    returnValue = this.GetSortOrder(systemSettings.OracleCaseIns != default(int), " ORDER BY UPPER(ADDR1) ASC", " ORDER BY ADDR1 ASC");
+                    returnValue = GetSortOrder(systemSettings.OracleCaseIns != default(int), " ORDER BY UPPER(ADDR1) ASC", " ORDER BY ADDR1 ASC");
                     break;
                 case 6:
-                    returnValue = this.GetSortOrder(systemSettings.OracleCaseIns != default(int), " ORDER BY UPPER(ADDR2) ASC", " ORDER BY ADDR2 ASC");
+                    returnValue = GetSortOrder(systemSettings.OracleCaseIns != default(int), " ORDER BY UPPER(ADDR2) ASC", " ORDER BY ADDR2 ASC");
                     break;
                 case 7:
-                    returnValue = this.GetSortOrder(systemSettings.OracleCaseIns != default(int), " ORDER BY UPPER(CITY) ASC", " ORDER BY CITY ASC");
+                    returnValue = GetSortOrder(systemSettings.OracleCaseIns != default(int), " ORDER BY UPPER(CITY) ASC", " ORDER BY CITY ASC");
                     break;
                 case 8:
-                    returnValue = this.GetSortOrder(systemSettings.OracleCaseIns != default(int), " ORDER BY UPPER(STATE_ID) ASC", " ORDER BY STATE_ID ASC");
+                    returnValue = GetSortOrder(systemSettings.OracleCaseIns != default(int), " ORDER BY UPPER(STATE_ID) ASC", " ORDER BY STATE_ID ASC");
                     break;
                 case 9:
-                    returnValue = this.GetSortOrder(systemSettings.OracleCaseIns != default(int), " ORDER BY UPPER(ZIP_CODE) ASC", " ORDER BY ZIP_CODE ASC");
+                    returnValue = GetSortOrder(systemSettings.OracleCaseIns != default(int), " ORDER BY UPPER(ZIP_CODE) ASC", " ORDER BY ZIP_CODE ASC");
                     break;
                 case 10:
-                    returnValue = this.GetSortOrder(systemSettings.OracleCaseIns != default(int), " ORDER BY UPPER(COUNTRY_CODE) ASC", " ORDER BY COUNTRY_CODE ASC");
+                    returnValue = GetSortOrder(systemSettings.OracleCaseIns != default(int), " ORDER BY UPPER(COUNTRY_CODE) ASC", " ORDER BY COUNTRY_CODE ASC");
                     break;
                 case 11:
-                    returnValue = this.GetSortOrder(systemSettings.OracleCaseIns != default(int), " ORDER BY UPPER(DELETED_FLAG) ASC", " ORDER BY DELETED_FLAG ASC");
+                    returnValue = GetSortOrder(systemSettings.OracleCaseIns != default(int), " ORDER BY UPPER(DELETED_FLAG) ASC", " ORDER BY DELETED_FLAG ASC");
                     break;
                 case 12:
-                    returnValue = this.GetSortOrder(systemSettings.OracleCaseIns != default(int), " ORDER BY UPPER(EFFECTIVE_DATE) ASC", " ORDER BY EFFECTIVE_DATE ASC");
+                    returnValue = GetSortOrder(systemSettings.OracleCaseIns != default(int), " ORDER BY UPPER(EFFECTIVE_DATE) ASC", " ORDER BY EFFECTIVE_DATE ASC");
                     break;
                 case 13:
-                    returnValue = this.GetSortOrder(systemSettings.OracleCaseIns != default(int), " ORDER BY UPPER(EXPIRATION_DATE) ASC", " ORDER BY EXPIRATION_DATE ASC");
+                    returnValue = GetSortOrder(systemSettings.OracleCaseIns != default(int), " ORDER BY UPPER(EXPIRATION_DATE) ASC", " ORDER BY EXPIRATION_DATE ASC");
                     break;
                 case 14:
-                    returnValue = this.GetSortOrder(systemSettings.OracleCaseIns != default(int), " ORDER BY UPPER(ADDED_BY_USER) ASC", " ORDER BY ADDED_BY_USER ASC");
+                    returnValue = GetSortOrder(systemSettings.OracleCaseIns != default(int), " ORDER BY UPPER(ADDED_BY_USER) ASC", " ORDER BY ADDED_BY_USER ASC");
                     break;
                 case 15:
-                    returnValue = this.GetSortOrder(systemSettings.OracleCaseIns != default(int), " ORDER BY UPPER(UPDATED_BY_USER) ASC", " ORDER BY UPDATED_BY_USER ASC");
+                    returnValue = GetSortOrder(systemSettings.OracleCaseIns != default(int), " ORDER BY UPPER(UPDATED_BY_USER) ASC", " ORDER BY UPDATED_BY_USER ASC");
                     break;
                 case 16:
-                    returnValue = this.GetSortOrder(systemSettings.OracleCaseIns != default(int), " ORDER BY UPPER(DTTM_RCD_ADDED) ASC", " ORDER BY DTTM_RCD_ADDED ASC");
+                    returnValue = GetSortOrder(systemSettings.OracleCaseIns != default(int), " ORDER BY UPPER(DTTM_RCD_ADDED) ASC", " ORDER BY DTTM_RCD_ADDED ASC");
                     break;
                 case 17:
-                    returnValue = this.GetSortOrder(systemSettings.OracleCaseIns != default(int), " ORDER BY UPPER(DTTM_RCD_LAST_UPD) ASC", " ORDER BY DTTM_RCD_LAST_UPD ASC");
+                    returnValue = GetSortOrder(systemSettings.OracleCaseIns != default(int), " ORDER BY UPPER(DTTM_RCD_LAST_UPD) ASC", " ORDER BY DTTM_RCD_LAST_UPD ASC");
                     break;
                 case 18:
-                    returnValue = this.GetSortOrder(systemSettings.OracleCaseIns != default(int), " ORDER BY UPPER(ENTITY_ID) DESC", " ORDER BY ENTITY_ID DESC");
+                    returnValue = GetSortOrder(systemSettings.OracleCaseIns != default(int), " ORDER BY UPPER(ENTITY_ID) DESC", " ORDER BY ENTITY_ID DESC");
                     break;
                 case 19:
-                    returnValue = this.GetSortOrder(systemSettings.OracleCaseIns != default(int), " ORDER BY UPPER(ENTITY_TABLE_ID) DESC", " ORDER BY ENTITY_TABLE_ID DESC");
+                    returnValue = GetSortOrder(systemSettings.OracleCaseIns != default(int), " ORDER BY UPPER(ENTITY_TABLE_ID) DESC", " ORDER BY ENTITY_TABLE_ID DESC");
                     break;
                 case 20:
-                    returnValue = this.GetSortOrder(systemSettings.OracleCaseIns != default(int), " ORDER BY UPPER(ABBREVIATION) DESC", " ORDER BY ABBREVIATION DESC");
+                    returnValue = GetSortOrder(systemSettings.OracleCaseIns != default(int), " ORDER BY UPPER(ABBREVIATION) DESC", " ORDER BY ABBREVIATION DESC");
                     break;
                 case 21:
-                    returnValue = this.GetSortOrder(systemSettings.OracleCaseIns != default(int), " ORDER BY UPPER(ABBREVIATION) DESC, UPPER(LAST_NAME) DESC", " ORDER BY ABBREVIATION DESC, LAST_NAME DESC");
+                    returnValue = GetSortOrder(systemSettings.OracleCaseIns != default(int), " ORDER BY UPPER(ABBREVIATION) DESC, UPPER(LAST_NAME) DESC", " ORDER BY ABBREVIATION DESC, LAST_NAME DESC");
                     break;
                 case 22:
-                    returnValue = this.GetSortOrder(systemSettings.OracleCaseIns != default(int), " ORDER BY UPPER(ADDR1) DESC", " ORDER BY ADDR1 DESC");
+                    returnValue = GetSortOrder(systemSettings.OracleCaseIns != default(int), " ORDER BY UPPER(ADDR1) DESC", " ORDER BY ADDR1 DESC");
                     break;
                 case 23:
-                    returnValue = this.GetSortOrder(systemSettings.OracleCaseIns != default(int), " ORDER BY UPPER(ADDR2) DESC", " ORDER BY ADDR2 DESC");
+                    returnValue = GetSortOrder(systemSettings.OracleCaseIns != default(int), " ORDER BY UPPER(ADDR2) DESC", " ORDER BY ADDR2 DESC");
                     break;
                 case 24:
-                    returnValue = this.GetSortOrder(systemSettings.OracleCaseIns != default(int), " ORDER BY UPPER(CITY) DESC", " ORDER BY CITY DESC");
+                    returnValue = GetSortOrder(systemSettings.OracleCaseIns != default(int), " ORDER BY UPPER(CITY) DESC", " ORDER BY CITY DESC");
                     break;
                 case 25:
-                    returnValue = this.GetSortOrder(systemSettings.OracleCaseIns != default(int), " ORDER BY UPPER(STATE_ID) DESC", " ORDER BY STATE_ID DESC");
+                    returnValue = GetSortOrder(systemSettings.OracleCaseIns != default(int), " ORDER BY UPPER(STATE_ID) DESC", " ORDER BY STATE_ID DESC");
                     break;
                 case 26:
-                    returnValue = this.GetSortOrder(systemSettings.OracleCaseIns != default(int), " ORDER BY UPPER(ZIP_CODE) DESC", " ORDER BY ZIP_CODE DESC");
+                    returnValue = GetSortOrder(systemSettings.OracleCaseIns != default(int), " ORDER BY UPPER(ZIP_CODE) DESC", " ORDER BY ZIP_CODE DESC");
                     break;
                 case 27:
-                    returnValue = this.GetSortOrder(systemSettings.OracleCaseIns != default(int), " ORDER BY UPPER(COUNTRY_CODE) DESC", " ORDER BY COUNTRY_CODE DESC");
+                    returnValue = GetSortOrder(systemSettings.OracleCaseIns != default(int), " ORDER BY UPPER(COUNTRY_CODE) DESC", " ORDER BY COUNTRY_CODE DESC");
                     break;
                 case 28:
-                    returnValue = this.GetSortOrder(systemSettings.OracleCaseIns != default(int), " ORDER BY UPPER(DELETED_FLAG) DESC", " ORDER BY DELETED_FLAG DESC");
+                    returnValue = GetSortOrder(systemSettings.OracleCaseIns != default(int), " ORDER BY UPPER(DELETED_FLAG) DESC", " ORDER BY DELETED_FLAG DESC");
                     break;
                 case 29:
-                    returnValue = this.GetSortOrder(systemSettings.OracleCaseIns != default(int), " ORDER BY UPPER(EFFECTIVE_DATE) DESC", " ORDER BY EFFECTIVE_DATE DESC");
+                    returnValue = GetSortOrder(systemSettings.OracleCaseIns != default(int), " ORDER BY UPPER(EFFECTIVE_DATE) DESC", " ORDER BY EFFECTIVE_DATE DESC");
                     break;
                 case 30:
-                    returnValue = this.GetSortOrder(systemSettings.OracleCaseIns != default(int), " ORDER BY UPPER(EXPIRATION_DATE) DESC", " ORDER BY EXPIRATION_DATE DESC");
+                    returnValue = GetSortOrder(systemSettings.OracleCaseIns != default(int), " ORDER BY UPPER(EXPIRATION_DATE) DESC", " ORDER BY EXPIRATION_DATE DESC");
                     break;
                 case 31:
-                    returnValue = this.GetSortOrder(systemSettings.OracleCaseIns != default(int), " ORDER BY UPPER(ADDED_BY_USER) DESC", " ORDER BY ADDED_BY_USER DESC");
+                    returnValue = GetSortOrder(systemSettings.OracleCaseIns != default(int), " ORDER BY UPPER(ADDED_BY_USER) DESC", " ORDER BY ADDED_BY_USER DESC");
                     break;
                 case 32:
-                    returnValue = this.GetSortOrder(systemSettings.OracleCaseIns != default(int), " ORDER BY UPPER(UPDATED_BY_USER) DESC", " ORDER BY UPDATED_BY_USER DESC");
+                    returnValue = GetSortOrder(systemSettings.OracleCaseIns != default(int), " ORDER BY UPPER(UPDATED_BY_USER) DESC", " ORDER BY UPDATED_BY_USER DESC");
                     break;
                 case 33:
-                    returnValue = this.GetSortOrder(systemSettings.OracleCaseIns != default(int), " ORDER BY UPPER(DTTM_RCD_ADDED) DESC", " ORDER BY DTTM_RCD_ADDED DESC");
+                    returnValue = GetSortOrder(systemSettings.OracleCaseIns != default(int), " ORDER BY UPPER(DTTM_RCD_ADDED) DESC", " ORDER BY DTTM_RCD_ADDED DESC");
                     break;
                 case 34:
-                    returnValue = this.GetSortOrder(systemSettings.OracleCaseIns != default(int), " ORDER BY UPPER(DTTM_RCD_LAST_UPD) DESC", " ORDER BY DTTM_RCD_LAST_UPD DESC");
+                    returnValue = GetSortOrder(systemSettings.OracleCaseIns != default(int), " ORDER BY UPPER(DTTM_RCD_LAST_UPD) DESC", " ORDER BY DTTM_RCD_LAST_UPD DESC");
                     break;
                 default:
                     returnValue = " ORDER BY ABBREVIATION ASC ";
@@ -3007,7 +3006,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
             return returnValue;
         }
 
-        private string GetSortOrder(bool oracleCaseIns, string upperCaseQuery, string normalQuery)
+        private static string GetSortOrder(bool oracleCaseIns, string upperCaseQuery, string normalQuery)
         {
             if (oracleCaseIns)
             {
@@ -3218,7 +3217,6 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
         /// <returns>object of OrganisationHierarchyTree model class.</returns>
         internal OrganisationHierarchyTree MakeJSON(IConfiguration configKeys, string format, DataSet p_objDtSet, string p_nodeCategory, string p_sErrorMessage, bool isLookup, string allowedLevel, IUrlHelper urlHelper, bool isHttps, long rootLoadToLevel = -1)
         {
-            IEnumerable<OrgHierarchyElement> root = new List<OrgHierarchyElement>();
             OrganisationHierarchyTree orghStructure = new OrganisationHierarchyTree();
             orghStructure.Embedded = new OrganizationHierarchy();
             int nodeCatTableId = default(int);
@@ -3227,7 +3225,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
                 if (p_objDtSet.Tables[0].Rows.Count > 0)
                 {
                     long rootClientId = default(long);
-                    nodeCatTableId = this.GetCodeTableId(p_nodeCategory);
+                    nodeCatTableId = GetCodeTableId(p_nodeCategory);
                     DataTable table = p_objDtSet.Tables[0];
                     List<OrgHierarchyElement> rows = table.AsEnumerable().Select(row => new OrgHierarchyElement
                     {
@@ -3238,8 +3236,8 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
                         ParentId = Conversion.ConvertObjToInt64(row["PARENT_EID"], this.clientId),
                         EntityTableId = Conversion.ConvertObjToInt(row["ENTITY_TABLE_ID"], this.clientId),
                         SystemTableName = Conversion.ConvertObjToStr(row["SYSTEM_TABLE_NAME"]),
-                        Code = this.GetCode(Conversion.ConvertObjToInt(row["ENTITY_TABLE_ID"], this.clientId)),
-                        Level = this.GetLevel(Conversion.ConvertObjToInt(row["ENTITY_TABLE_ID"], this.clientId)),
+                        Code = GetCode(Conversion.ConvertObjToInt(row["ENTITY_TABLE_ID"], this.clientId)),
+                        Level = GetLevel(Conversion.ConvertObjToInt(row["ENTITY_TABLE_ID"], this.clientId)),
                         Children = Conversion.ConvertObjToInt64(row["ENTITY_TABLE_ID"], this.clientId) >= nodeCatTableId,
                         Embedded = new OrganisationHierarchyDataChildren() { Items = Conversion.ConvertObjToInt64(row["ENTITY_TABLE_ID"], this.clientId) >= nodeCatTableId },
                     }).ToList();
@@ -3253,7 +3251,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
                     orghStructure.ErrorText = p_sErrorMessage;
                 }
 
-                orghStructure.OrgLevelList = this.GetOrgLevelList(this.connectionString);
+                orghStructure.OrgLevelList = GetOrgLevelList(this.connectionString);
                 return orghStructure;
             }
             catch (Exception ex)
@@ -3267,7 +3265,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
         /// </summary>
         /// <param name="objOrganizationHierarchy">The object organization hierarchy.</param>
         /// <returns>object of OrganisationHierarchyUX model class.</returns>
-        internal OrganisationHierarchyUX FormatTreeData(OrganisationHierarchyTree objOrganizationHierarchy)
+        internal static OrganisationHierarchyUX FormatTreeData(OrganisationHierarchyTree objOrganizationHierarchy)
         {
             OrganisationHierarchyUX objOrganisationHierarchyUX = new OrganisationHierarchyUX();
             objOrganisationHierarchyUX.Client = objOrganizationHierarchy.Embedded.OrgHierarchy;
@@ -3313,8 +3311,8 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
                         ParentId = Conversion.ConvertObjToInt64(row["PARENT_EID"], this.clientId),
                         EntityTableId = Conversion.ConvertObjToInt(row["ENTITY_TABLE_ID"], this.clientId),
                         SystemTableName = Conversion.ConvertObjToStr(row["SYSTEM_TABLE_NAME"]),
-                        Code = this.GetCode(Conversion.ConvertObjToInt(row["ENTITY_TABLE_ID"], this.clientId)),
-                        Level = this.GetLevel(Conversion.ConvertObjToInt(row["ENTITY_TABLE_ID"], this.clientId)),
+                        Code = GetCode(Conversion.ConvertObjToInt(row["ENTITY_TABLE_ID"], this.clientId)),
+                        Level = GetLevel(Conversion.ConvertObjToInt(row["ENTITY_TABLE_ID"], this.clientId)),
                         Embedded = new OrganisationHierarchyDataChildren() { Items = Conversion.ConvertObjToInt64(row["ENTITY_TABLE_ID"], this.clientId) >= nodeCatTableId },
                     }).ToList();
 
@@ -3326,7 +3324,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
                     orghStructure.ErrorText = p_sErrorMessage;
                 }
 
-                orghStructure.OrgLevelList = this.GetOrgLevelList(this.connectionString);
+                orghStructure.OrgLevelList = GetOrgLevelList(this.connectionString);
                 return orghStructure;
             }
             catch (Exception ex)
@@ -3340,7 +3338,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
         /// </summary>
         /// <param name="nodeCat">The node cat.</param>
         /// <returns>the integer value.</returns>
-        internal int GetCodeTableId(string nodeCat)
+        internal static int GetCodeTableId(string nodeCat)
         {
             int returnValue = 1012;
             switch (nodeCat)
@@ -3419,7 +3417,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
                 }
 
                 objOrg = this.MakeJSON(configKeys, format, objDataSet, this.sNodCat, p_sErrorMessage, isLookup, allowedLevel, urlHelper, isHttps, rootLoadToLevel);
-                objOrg.OrgLevelList = this.GetOrgLevelList(this.connectionString);
+                objOrg.OrgLevelList = GetOrgLevelList(this.connectionString);
             }
             catch (Exception ex)
             {
@@ -3492,7 +3490,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
                 }
 
                 objOrg = this.MakeJSON(configKeys, format, objDataSet, this.sNodCat, p_sErrorMessage, isLookup, allowedLevel, urlHelper, isHttps, rootLoadToLevel);
-                objOrg.OrgLevelList = this.GetOrgLevelList(this.connectionString);
+                objOrg.OrgLevelList = GetOrgLevelList(this.connectionString);
             }
             catch (Exception ex)
             {
@@ -3531,7 +3529,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
         /// </summary>
         /// <param name="connString">The connection string.</param>
         /// <returns>list of object of OrganisationLevelData model class.</returns>
-        internal List<OrganisationLevelData> GetOrgLevelList(string connString)
+        internal static List<OrganisationLevelData> GetOrgLevelList(string connString)
         {
             List<OrganisationLevelData> lstOrganisationLevelData = new List<OrganisationLevelData>();
 
@@ -3615,7 +3613,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
         internal int GetOrgPreferenceXml(string nodeCategory, bool bLoadLevel, out string nodeCat)
         {
             int iPrefXml = 0;
-            string sSql = string.Empty;
+            
             string sXml = string.Empty;
             XmlElement objElem = null;
             XmlDocument objPrefXml = null;
@@ -3744,7 +3742,6 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
         internal int GetOrgPreferenceXml(string nodeCategory, bool bLoadLevel)
         {
             int iPrefXml = 0;
-            string sSql = string.Empty;
             string sXml = string.Empty;
             XmlElement objElem = null;
             XmlDocument objPrefXml = null;
@@ -3932,7 +3929,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
             {
                 objOrg = new OrganisationHierarchyTree();
                 objOrg.Embedded = new OrganizationHierarchy();
-                this.lLevel = this.GetLevelForSearch(p_sNodcat);
+                this.lLevel = GetLevelForSearch(p_sNodcat);
                 this.isError = false;
                 using (System.Data.Common.DbDataReader oDbReader = await DbFactory.ExecuteReaderAsync(this.connectionString, s_sql, sqlParameter))
                 {
@@ -3940,7 +3937,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
                     {
                         p_sNodcat = string.Empty;
                         this.sNodCat = p_sNodcat;
-                        int iResult = this.GetOrgPreferenceXml(p_sNodcat, false);
+                       
                         objOrg = this.OpenToThisLevel(configKeys, format, iMax_Number_Item, this.sNodCat, this.lLevel, this.table, this.rowId, isLookup, p_sNodcat, urlHelper, isHttps);
                         objOrg.ErrorText = Globalization.GetString("OrgHierarchyNoSearch", this.clientId, this.languageCode);
                         return objOrg;
@@ -3967,7 +3964,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
                                         OrgHierarchyElement objClient = this.GetClientJSON(format, configKeys, urlHelper, isHttps, ref iNodeCount, lClientId, ref sClientName, objOrg, oDbReader, isLookup, allowedLevel, this.clientId);
                                         objClient.Embedded.Items = new List<OrgHierarchyElement>();
                                         lCompanyId = Convert.ToInt64(oDbReader["COID"]);
-                                        OrgHierarchyElement objCompany = this.GetCompanyJSON(format, configKeys, urlHelper, isHttps, ref iNodeCount, lCompanyId, oDbReader, objClient, isLookup, allowedLevel, this.clientId, false);
+                                        OrgHierarchyElement objCompany = GetCompanyJSON(format, configKeys, urlHelper, isHttps, ref iNodeCount, lCompanyId, oDbReader, objClient, isLookup, allowedLevel, this.clientId, false);
                                         objCompany.Children = true;
                                         objCompany.Embedded.Items = true;
                                         objOrg.Selectedlevel = p_sNodcat;
@@ -3980,10 +3977,10 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
                                         OrgHierarchyElement objClient = this.GetClientJSON(format, configKeys, urlHelper, isHttps, ref iNodeCount, lClientId, ref sClientName, objOrg, oDbReader, isLookup, allowedLevel, this.clientId);
 
                                         lCompanyId = Convert.ToInt64(oDbReader["COID"]);
-                                        OrgHierarchyElement objCompany = this.GetCompanyJSON(format, configKeys, urlHelper, isHttps, ref iNodeCount, lCompanyId, oDbReader, objClient, isLookup, allowedLevel, this.clientId);
+                                        OrgHierarchyElement objCompany = GetCompanyJSON(format, configKeys, urlHelper, isHttps, ref iNodeCount, lCompanyId, oDbReader, objClient, isLookup, allowedLevel, this.clientId);
 
                                         lOperationId = Convert.ToInt64(oDbReader["OID"]);
-                                        OrgHierarchyElement objOperation = this.GetOperationJSON(format, configKeys, urlHelper, isHttps, ref iNodeCount, lOperationId, oDbReader, objCompany, isLookup, allowedLevel, this.clientId, false);
+                                        OrgHierarchyElement objOperation = GetOperationJSON(format, configKeys, urlHelper, isHttps, ref iNodeCount, lOperationId, oDbReader, objCompany, isLookup, allowedLevel, this.clientId, false);
                                         objOperation.Embedded.Items = true;
                                         objOperation.Children = true;
                                         objOrg.Selectedlevel = p_sNodcat;
@@ -3996,13 +3993,13 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
                                         OrgHierarchyElement objClient = this.GetClientJSON(format, configKeys, urlHelper, isHttps, ref iNodeCount, lClientId, ref sClientName, objOrg, oDbReader, isLookup, allowedLevel, this.clientId);
 
                                         lCompanyId = Convert.ToInt64(oDbReader["COID"]);
-                                        OrgHierarchyElement objCompany = this.GetCompanyJSON(format, configKeys, urlHelper, isHttps, ref iNodeCount, lCompanyId, oDbReader, objClient, isLookup, allowedLevel, this.clientId);
+                                        OrgHierarchyElement objCompany = GetCompanyJSON(format, configKeys, urlHelper, isHttps, ref iNodeCount, lCompanyId, oDbReader, objClient, isLookup, allowedLevel, this.clientId);
 
                                         lOperationId = Convert.ToInt64(oDbReader["OID"]);
-                                        OrgHierarchyElement objOperation = this.GetOperationJSON(format, configKeys, urlHelper, isHttps, ref iNodeCount, lOperationId, oDbReader, objCompany, isLookup, allowedLevel, this.clientId);
+                                        OrgHierarchyElement objOperation = GetOperationJSON(format, configKeys, urlHelper, isHttps, ref iNodeCount, lOperationId, oDbReader, objCompany, isLookup, allowedLevel, this.clientId);
 
                                         lRegionId = Convert.ToInt64(oDbReader["RID"]);
-                                        OrgHierarchyElement objRegion = this.GetRegionJSON(format, configKeys, urlHelper, isHttps, ref iNodeCount, lRegionId, oDbReader, objOperation, isLookup, allowedLevel, this.clientId, false);
+                                        OrgHierarchyElement objRegion = GetRegionJSON(format, configKeys, urlHelper, isHttps, ref iNodeCount, lRegionId, oDbReader, objOperation, isLookup, allowedLevel, this.clientId, false);
                                         objRegion.Embedded.Items = true;
                                         objRegion.Children = true;
                                         objOrg.Selectedlevel = p_sNodcat;
@@ -4015,16 +4012,16 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
                                         OrgHierarchyElement objClient = this.GetClientJSON(format, configKeys, urlHelper, isHttps, ref iNodeCount, lClientId, ref sClientName, objOrg, oDbReader, isLookup, allowedLevel, this.clientId);
 
                                         lCompanyId = Convert.ToInt64(oDbReader["COID"]);
-                                        OrgHierarchyElement objCompany = this.GetCompanyJSON(format, configKeys, urlHelper, isHttps, ref iNodeCount, lCompanyId, oDbReader, objClient, isLookup, allowedLevel, this.clientId);
+                                        OrgHierarchyElement objCompany = GetCompanyJSON(format, configKeys, urlHelper, isHttps, ref iNodeCount, lCompanyId, oDbReader, objClient, isLookup, allowedLevel, this.clientId);
 
                                         lOperationId = Convert.ToInt64(oDbReader["OID"]);
-                                        OrgHierarchyElement objOperation = this.GetOperationJSON(format, configKeys, urlHelper, isHttps, ref iNodeCount, lOperationId, oDbReader, objCompany, isLookup, allowedLevel, this.clientId);
+                                        OrgHierarchyElement objOperation = GetOperationJSON(format, configKeys, urlHelper, isHttps, ref iNodeCount, lOperationId, oDbReader, objCompany, isLookup, allowedLevel, this.clientId);
 
                                         lRegionId = Convert.ToInt64(oDbReader["RID"]);
-                                        OrgHierarchyElement objRegion = this.GetRegionJSON(format, configKeys, urlHelper, isHttps, ref iNodeCount, lRegionId, oDbReader, objOperation, isLookup, allowedLevel, this.clientId);
+                                        OrgHierarchyElement objRegion = GetRegionJSON(format, configKeys, urlHelper, isHttps, ref iNodeCount, lRegionId, oDbReader, objOperation, isLookup, allowedLevel, this.clientId);
 
                                         lDivisionId = Convert.ToInt64(oDbReader["DID"]);
-                                        OrgHierarchyElement objDivision = this.GetDivisionJSON(format, configKeys, urlHelper, isHttps, ref iNodeCount, lDivisionId, oDbReader, objRegion, isLookup, allowedLevel, this.clientId, false);
+                                        OrgHierarchyElement objDivision = GetDivisionJSON(format, configKeys, urlHelper, isHttps, ref iNodeCount, lDivisionId, oDbReader, objRegion, isLookup, allowedLevel, this.clientId, false);
                                         objDivision.Embedded.Items = true;
                                         objDivision.Children = true;
                                         objOrg.Selectedlevel = p_sNodcat;
@@ -4037,19 +4034,19 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
                                         OrgHierarchyElement objClient = this.GetClientJSON(format, configKeys, urlHelper, isHttps, ref iNodeCount, lClientId, ref sClientName, objOrg, oDbReader, isLookup, allowedLevel, this.clientId);
 
                                         lCompanyId = Convert.ToInt64(oDbReader["COID"]);
-                                        OrgHierarchyElement objCompany = this.GetCompanyJSON(format, configKeys, urlHelper, isHttps, ref iNodeCount, lCompanyId, oDbReader, objClient, isLookup, allowedLevel, this.clientId);
+                                        OrgHierarchyElement objCompany = GetCompanyJSON(format, configKeys, urlHelper, isHttps, ref iNodeCount, lCompanyId, oDbReader, objClient, isLookup, allowedLevel, this.clientId);
 
                                         lOperationId = Convert.ToInt64(oDbReader["OID"]);
-                                        OrgHierarchyElement objOperation = this.GetOperationJSON(format, configKeys, urlHelper, isHttps, ref iNodeCount, lOperationId, oDbReader, objCompany, isLookup, allowedLevel, this.clientId);
+                                        OrgHierarchyElement objOperation = GetOperationJSON(format, configKeys, urlHelper, isHttps, ref iNodeCount, lOperationId, oDbReader, objCompany, isLookup, allowedLevel, this.clientId);
 
                                         lRegionId = Convert.ToInt64(oDbReader["RID"]);
-                                        OrgHierarchyElement objRegion = this.GetRegionJSON(format, configKeys, urlHelper, isHttps, ref iNodeCount, lRegionId, oDbReader, objOperation, isLookup, allowedLevel, this.clientId);
+                                        OrgHierarchyElement objRegion = GetRegionJSON(format, configKeys, urlHelper, isHttps, ref iNodeCount, lRegionId, oDbReader, objOperation, isLookup, allowedLevel, this.clientId);
 
                                         lDivisionId = Convert.ToInt64(oDbReader["DID"]);
-                                        OrgHierarchyElement objDivision = this.GetDivisionJSON(format, configKeys, urlHelper, isHttps, ref iNodeCount, lDivisionId, oDbReader, objRegion, isLookup, allowedLevel, this.clientId);
+                                        OrgHierarchyElement objDivision = GetDivisionJSON(format, configKeys, urlHelper, isHttps, ref iNodeCount, lDivisionId, oDbReader, objRegion, isLookup, allowedLevel, this.clientId);
 
                                         lLocationId = Convert.ToInt64(oDbReader["LID"]);
-                                        OrgHierarchyElement objLocation = this.GetLocationJSON(format, configKeys, urlHelper, isHttps, ref iNodeCount, lLocationId, oDbReader, objDivision, isLookup, allowedLevel, this.clientId, false);
+                                        OrgHierarchyElement objLocation = GetLocationJSON(format, configKeys, urlHelper, isHttps, ref iNodeCount, lLocationId, oDbReader, objDivision, isLookup, allowedLevel, this.clientId, false);
                                         objLocation.Embedded.Items = true;
                                         objLocation.Children = true;
                                         objOrg.Selectedlevel = p_sNodcat;
@@ -4062,22 +4059,22 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
                                         OrgHierarchyElement objClient = this.GetClientJSON(format, configKeys, urlHelper, isHttps, ref iNodeCount, lClientId, ref sClientName, objOrg, oDbReader, isLookup, allowedLevel, this.clientId);
 
                                         lCompanyId = Convert.ToInt64(oDbReader["COID"]);
-                                        OrgHierarchyElement objCompany = this.GetCompanyJSON(format, configKeys, urlHelper, isHttps, ref iNodeCount, lCompanyId, oDbReader, objClient, isLookup, allowedLevel, this.clientId);
+                                        OrgHierarchyElement objCompany = GetCompanyJSON(format, configKeys, urlHelper, isHttps, ref iNodeCount, lCompanyId, oDbReader, objClient, isLookup, allowedLevel, this.clientId);
 
                                         lOperationId = Convert.ToInt64(oDbReader["OID"]);
-                                        OrgHierarchyElement objOperation = this.GetOperationJSON(format, configKeys, urlHelper, isHttps, ref iNodeCount, lOperationId, oDbReader, objCompany, isLookup, allowedLevel, this.clientId);
+                                        OrgHierarchyElement objOperation = GetOperationJSON(format, configKeys, urlHelper, isHttps, ref iNodeCount, lOperationId, oDbReader, objCompany, isLookup, allowedLevel, this.clientId);
 
                                         lRegionId = Convert.ToInt64(oDbReader["RID"]);
-                                        OrgHierarchyElement objRegion = this.GetRegionJSON(format, configKeys, urlHelper, isHttps, ref iNodeCount, lRegionId, oDbReader, objOperation, isLookup, allowedLevel, this.clientId);
+                                        OrgHierarchyElement objRegion = GetRegionJSON(format, configKeys, urlHelper, isHttps, ref iNodeCount, lRegionId, oDbReader, objOperation, isLookup, allowedLevel, this.clientId);
 
                                         lDivisionId = Convert.ToInt64(oDbReader["DID"]);
-                                        OrgHierarchyElement objDivision = this.GetDivisionJSON(format, configKeys, urlHelper, isHttps, ref iNodeCount, lDivisionId, oDbReader, objRegion, isLookup, allowedLevel, this.clientId);
+                                        OrgHierarchyElement objDivision = GetDivisionJSON(format, configKeys, urlHelper, isHttps, ref iNodeCount, lDivisionId, oDbReader, objRegion, isLookup, allowedLevel, this.clientId);
 
                                         lLocationId = Convert.ToInt64(oDbReader["LID"]);
-                                        OrgHierarchyElement objLocation = this.GetLocationJSON(format, configKeys, urlHelper, isHttps, ref iNodeCount, lLocationId, oDbReader, objDivision, isLookup, allowedLevel, this.clientId);
+                                        OrgHierarchyElement objLocation = GetLocationJSON(format, configKeys, urlHelper, isHttps, ref iNodeCount, lLocationId, oDbReader, objDivision, isLookup, allowedLevel, this.clientId);
 
                                         lFacilityId = Convert.ToInt64(oDbReader["FID"]);
-                                        OrgHierarchyElement objFacility = this.GetFacilityJSON(format, configKeys, urlHelper, isHttps, ref iNodeCount, lFacilityId, oDbReader, objLocation, isLookup, allowedLevel, this.clientId, false);
+                                        OrgHierarchyElement objFacility = GetFacilityJSON(format, configKeys, urlHelper, isHttps, ref iNodeCount, lFacilityId, oDbReader, objLocation, isLookup, allowedLevel, this.clientId, false);
                                         objFacility.Embedded.Items = true;
                                         objFacility.Children = true;
                                         objOrg.Selectedlevel = p_sNodcat;
@@ -4091,22 +4088,22 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
                                         OrgHierarchyElement objClient = this.GetClientJSON(format, configKeys, urlHelper, isHttps, ref iNodeCount, lClientId, ref sClientName, objOrg, oDbReader, isLookup, allowedLevel, this.clientId);
 
                                         lCompanyId = Convert.ToInt64(oDbReader["COID"]);
-                                        OrgHierarchyElement objCompany = this.GetCompanyJSON(format, configKeys, urlHelper, isHttps, ref iNodeCount, lCompanyId, oDbReader, objClient, isLookup, allowedLevel, this.clientId);
+                                        OrgHierarchyElement objCompany = GetCompanyJSON(format, configKeys, urlHelper, isHttps, ref iNodeCount, lCompanyId, oDbReader, objClient, isLookup, allowedLevel, this.clientId);
 
                                         lOperationId = Convert.ToInt64(oDbReader["OID"]);
-                                        OrgHierarchyElement objOperation = this.GetOperationJSON(format, configKeys, urlHelper, isHttps, ref iNodeCount, lOperationId, oDbReader, objCompany, isLookup, allowedLevel, this.clientId);
+                                        OrgHierarchyElement objOperation = GetOperationJSON(format, configKeys, urlHelper, isHttps, ref iNodeCount, lOperationId, oDbReader, objCompany, isLookup, allowedLevel, this.clientId);
 
                                         lRegionId = Convert.ToInt64(oDbReader["RID"]);
-                                        OrgHierarchyElement objRegion = this.GetRegionJSON(format, configKeys, urlHelper, isHttps, ref iNodeCount, lRegionId, oDbReader, objOperation, isLookup, allowedLevel, this.clientId);
+                                        OrgHierarchyElement objRegion = GetRegionJSON(format, configKeys, urlHelper, isHttps, ref iNodeCount, lRegionId, oDbReader, objOperation, isLookup, allowedLevel, this.clientId);
 
                                         lDivisionId = Convert.ToInt64(oDbReader["DID"]);
-                                        OrgHierarchyElement objDivision = this.GetDivisionJSON(format, configKeys, urlHelper, isHttps, ref iNodeCount, lDivisionId, oDbReader, objRegion, isLookup, allowedLevel, this.clientId);
+                                        OrgHierarchyElement objDivision = GetDivisionJSON(format, configKeys, urlHelper, isHttps, ref iNodeCount, lDivisionId, oDbReader, objRegion, isLookup, allowedLevel, this.clientId);
 
                                         lLocationId = Convert.ToInt64(oDbReader["LID"]);
-                                        OrgHierarchyElement objLocation = this.GetLocationJSON(format, configKeys, urlHelper, isHttps, ref iNodeCount, lLocationId, oDbReader, objDivision, isLookup, allowedLevel, this.clientId);
+                                        OrgHierarchyElement objLocation = GetLocationJSON(format, configKeys, urlHelper, isHttps, ref iNodeCount, lLocationId, oDbReader, objDivision, isLookup, allowedLevel, this.clientId);
 
                                         lFacilityId = Convert.ToInt64(oDbReader["FID"]);
-                                        OrgHierarchyElement objFacility = this.GetFacilityJSON(format, configKeys, urlHelper, isHttps, ref iNodeCount, lFacilityId, oDbReader, objLocation, isLookup, allowedLevel, this.clientId);
+                                        OrgHierarchyElement objFacility = GetFacilityJSON(format, configKeys, urlHelper, isHttps, ref iNodeCount, lFacilityId, oDbReader, objLocation, isLookup, allowedLevel, this.clientId);
 
                                         lDepartmentId = Convert.ToInt64(oDbReader["DTID"]);
                                         iNodeCount = GetDepartmentData(lDepartmentId, lDepartment, oDbReader, ref objFacility, iNodeCount);
@@ -4121,7 +4118,6 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
                             if (iNodeCount > iMax_Number_Item)
                             {
                                 this.sNodCat = "C";
-                                int iResult = this.GetOrgPreferenceXml(this.sNodCat, false);
                                 objOrg = this.OpenToThisLevel(configKeys, format, iMax_Number_Item, "C", this.lLevel, string.Empty, 0, isLookup, allowedLevel, urlHelper, isHttps);
                                 objOrg.ErrorText = Globalization.GetString("OrgHierarchy.TooManyItems", this.clientId);
                                 return objOrg;
@@ -4130,7 +4126,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
                     }
                 }
 
-                objOrg.OrgLevelList = this.GetOrgLevelList(this.connectionString);
+                objOrg.OrgLevelList = GetOrgLevelList(this.connectionString);
                 return objOrg;
             }
             catch (Exception ex)
@@ -4166,7 +4162,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
         /// </summary>
         /// <param name="level">The level.</param>
         /// <returns></returns>
-        internal string GetCodeBySearchLevel(long level)
+        internal static string GetCodeBySearchLevel(long level)
         {
             switch (level)
             {
@@ -4196,7 +4192,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
         /// </summary>
         /// <param name="p_sCatId">Level.</param>
         /// <returns>Code name depending upon the given parameter.</returns>
-        internal string GetCodeNameByCodeId(string p_sCatId)
+        internal static string GetCodeNameByCodeId(string p_sCatId)
         {
             switch (p_sCatId)
             {
@@ -4226,7 +4222,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
         /// </summary>
         /// <param name="tableId">The table identifier.</param>
         /// <returns></returns>
-        private string GetCode(int tableId)
+        private static string GetCode(int tableId)
         {
             string code = string.Empty;
             switch (tableId)
@@ -4268,7 +4264,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
         /// </summary>
         /// <param name="tableId">The table identifier.</param>
         /// <returns></returns>
-        private string GetLevel(int tableId)
+        private static string GetLevel(int tableId)
         {
             string level = string.Empty;
             switch (tableId)
@@ -4314,7 +4310,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
         /// <param name="objLocation">The object location.</param>
         /// <param name="isChild">if set to <c>true</c> [is child].</param>
         /// <returns>the object of OrgHierarchyElement.</returns>
-        private OrgHierarchyElement GetFacilityJSON(string format, IConfiguration configKeys, IUrlHelper urlHelper, bool isHttps, ref int iNodeCount, long lFacilityId, System.Data.Common.DbDataReader oDbReader, OrgHierarchyElement objLocation, bool isLookup, string allowedLevel, int clientId, bool isChild = true)
+        private static OrgHierarchyElement GetFacilityJSON(string format, IConfiguration configKeys, IUrlHelper urlHelper, bool isHttps, ref int iNodeCount, long lFacilityId, System.Data.Common.DbDataReader oDbReader, OrgHierarchyElement objLocation, bool isLookup, string allowedLevel, int clientId, bool isChild = true)
         {
             IEnumerable<dynamic> topAgents;
             if (string.IsNullOrEmpty(format) || format.Equals("tree", StringComparison.InvariantCultureIgnoreCase))
@@ -4377,7 +4373,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
         /// <param name="objDivision">The object division.</param>
         /// <param name="isChild">if set to <c>true</c> [is child].</param>
         /// <returns>the object of OrgHierarchyElement.</returns>
-        private OrgHierarchyElement GetLocationJSON(string format, IConfiguration configKeys, IUrlHelper urlHelper, bool isHttps, ref int iNodeCount, long lLocationId, System.Data.Common.DbDataReader oDbReader, OrgHierarchyElement objDivision, bool isLookup, string allowedLevel, int clientId, bool isChild = true)
+        private static OrgHierarchyElement GetLocationJSON(string format, IConfiguration configKeys, IUrlHelper urlHelper, bool isHttps, ref int iNodeCount, long lLocationId, System.Data.Common.DbDataReader oDbReader, OrgHierarchyElement objDivision, bool isLookup, string allowedLevel, int clientId, bool isChild = true)
         {
             IEnumerable<dynamic> topAgents;
             if (string.IsNullOrEmpty(format) || format.Equals("tree", StringComparison.InvariantCultureIgnoreCase))
@@ -4420,7 +4416,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
         /// <param name="objRegion">The object region.</param>
         /// <param name="isChild">if set to <c>true</c> [is child].</param>
         /// <returns>the object of OrgHierarchyElement.</returns>
-        private OrgHierarchyElement GetDivisionJSON(string format, IConfiguration configKeys, IUrlHelper urlHelper, bool isHttps, ref int iNodeCount, long lDivisionId, System.Data.Common.DbDataReader oDbReader, OrgHierarchyElement objRegion, bool isLookup, string allowedLevel, int clientId, bool isChild = true)
+        private static OrgHierarchyElement GetDivisionJSON(string format, IConfiguration configKeys, IUrlHelper urlHelper, bool isHttps, ref int iNodeCount, long lDivisionId, System.Data.Common.DbDataReader oDbReader, OrgHierarchyElement objRegion, bool isLookup, string allowedLevel, int clientId, bool isChild = true)
         {
             IEnumerable<dynamic> topAgents;
             if (string.IsNullOrEmpty(format) || format.Equals("tree", StringComparison.InvariantCultureIgnoreCase))
@@ -4463,7 +4459,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
         /// <param name="objOperation">The object operation.</param>
         /// <param name="isChild">if set to <c>true</c> [is child].</param>
         /// <returns>the object of OrgHierarchyElement.</returns>
-        private OrgHierarchyElement GetRegionJSON(string format, IConfiguration configKeys, IUrlHelper urlHelper, bool isHttps, ref int iNodeCount, long lRegionId, System.Data.Common.DbDataReader oDbReader, OrgHierarchyElement objOperation, bool isLookup, string allowedLevel, int clientId, bool isChild = true)
+        private static OrgHierarchyElement GetRegionJSON(string format, IConfiguration configKeys, IUrlHelper urlHelper, bool isHttps, ref int iNodeCount, long lRegionId, System.Data.Common.DbDataReader oDbReader, OrgHierarchyElement objOperation, bool isLookup, string allowedLevel, int clientId, bool isChild = true)
         {
             IEnumerable<dynamic> topAgents;
             if (string.IsNullOrEmpty(format) || format.Equals("tree", StringComparison.InvariantCultureIgnoreCase))
@@ -4507,7 +4503,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
         /// <param name="objCompany">The object company.</param>
         /// <param name="isChild">if set to <c>true</c> [is child].</param>
         /// <returns>the object of OrgHierarchyElement.</returns>
-        private OrgHierarchyElement GetOperationJSON(string format, IConfiguration configKeys, IUrlHelper urlHelper, bool isHttps, ref int iNodeCount, long lOperationId, System.Data.Common.DbDataReader oDbReader, OrgHierarchyElement objCompany, bool isLookup, string allowedLevel, int clientId, bool isChild = true)
+        private static OrgHierarchyElement GetOperationJSON(string format, IConfiguration configKeys, IUrlHelper urlHelper, bool isHttps, ref int iNodeCount, long lOperationId, System.Data.Common.DbDataReader oDbReader, OrgHierarchyElement objCompany, bool isLookup, string allowedLevel, int clientId, bool isChild = true)
         {
             IEnumerable<dynamic> topAgents;
             if (string.IsNullOrEmpty(format) || format.Equals("tree", StringComparison.InvariantCultureIgnoreCase))
@@ -4550,7 +4546,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
         /// <param name="objClient">The object client.</param>
         /// <param name="isChild">if set to <c>true</c> [is child].</param>
         /// <returns>the object of OrgHierarchyElement.</returns>
-        private OrgHierarchyElement GetCompanyJSON(string format, IConfiguration configKeys, IUrlHelper urlHelper, bool isHttps, ref int iNodeCount, long lCompanyId, System.Data.Common.DbDataReader oDbReader, OrgHierarchyElement objClient, bool isLookup, string allowedLevel, int clientId, bool isChild = true)
+        private static OrgHierarchyElement GetCompanyJSON(string format, IConfiguration configKeys, IUrlHelper urlHelper, bool isHttps, ref int iNodeCount, long lCompanyId, System.Data.Common.DbDataReader oDbReader, OrgHierarchyElement objClient, bool isLookup, string allowedLevel, int clientId, bool isChild = true)
         {
             IEnumerable<dynamic> topAgents;
             if (string.IsNullOrEmpty(format) || format.Equals("tree", StringComparison.InvariantCultureIgnoreCase))
@@ -4589,7 +4585,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
         /// </summary>
         /// <param name="nodeCategory">Level.</param>
         /// <returns>Code depending upon the given parameter.</returns>
-        private string GetCode(string nodeCategory)
+        private static string GetCode(string nodeCategory)
         {
             switch (nodeCategory.ToUpper())
             {
@@ -4642,7 +4638,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
                 objClient.Text = !string.IsNullOrEmpty(sClientName) ? oDbReader["C_AB"].ToString() + "-" + sClientName : NOENTITY;
                 objClient.LastName = string.IsNullOrEmpty(sClientName) ? string.Empty : sClientName;
                 objClient.Abbreviation = string.IsNullOrEmpty(oDbReader["C_AB"].ToString()) ? string.Empty : oDbReader["C_AB"].ToString();
-                objClient.Code = this.GetCode("CLIENT");
+                objClient.Code = GetCode("CLIENT");
                 objClient.Id = lClientId;
                 objClient.State = new NodeState();
                 objClient.State.Opened = isChild;
@@ -4942,7 +4938,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
         /// </summary>
         /// <param name="nodeCategory">Level.</param>
         /// <returns>Level depending upon the given parameter.</returns>
-        private int GetListLevel(long nodeCategory)
+        private static int GetListLevel(long nodeCategory)
         {
             switch (nodeCategory)
             {
@@ -4977,7 +4973,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
         /// <param name="p_sLevel"></param>
         /// <param name="p_isCaseSensitive"></param>
         /// <returns>AddAdditionalFilter string.</returns>
-        private string AddAdditionalFilter(Dictionary<string, object> queryParamenters, string cityName, long stateId, string zipCode, string p_sLevel, bool p_isCaseSensitive)
+        private static string AddAdditionalFilter(Dictionary<string, object> queryParamenters, string cityName, long stateId, string zipCode, string p_sLevel, bool p_isCaseSensitive)
         {
             string sSQL = string.Empty;
             string operatorExpresion = "=";
@@ -5100,10 +5096,10 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
         /// <param name="p_sLevel">Level.</param>
         /// <param name="p_isCaseSensitive">Case Ins.</param>
         /// <returns>Filter clause.</returns>
-        private string AddAdditionalFilter(string cityName, long stateId, string zipCode, string p_sLevel, bool p_isCaseSensitive)
+        private static string AddAdditionalFilter(string cityName, long stateId, string zipCode, string p_sLevel, bool p_isCaseSensitive)
         {
             string sSQL = string.Empty;
-            string operatorExpresion = "=";
+            string operatorExpresion;
             try
             {
                 if (cityName.Trim() != string.Empty)
@@ -5189,7 +5185,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
         /// <returns>the string value.</returns>
         private string GetSqlForLevel(string p_sSql, string treeNode, long nodeId)
         {
-            return this.GetSqlForLevel(p_sSql, treeNode, nodeId, string.Empty);
+            return GetSqlForLevel(p_sSql, treeNode, nodeId, string.Empty);
         }
 
         /// <summary>
@@ -5200,9 +5196,9 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
         /// <param name="nodeId">The node.</param>
         /// <param name="p_sAliasName">Name of the alias.</param>
         /// <returns>the string value.</returns>
-        private string GetSqlForLevel(string p_sSql, string treeNode, long nodeId, string p_sAliasName)
+        private static string GetSqlForLevel(string p_sSql, string treeNode, long nodeId, string p_sAliasName)
         {
-            string tableName = string.Empty;
+            string tableName ;
 
             try
             {
@@ -5261,7 +5257,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
         /// <param name="eventDate">the eventDate.</param>
         /// <param name="policyDate">the policyDate.</param>
         /// <returns>the string value.</returns>
-        private string GetTriggerSQL(string p_sCode, string p_sTname, string systemDate, string claimDate, string eventDate, string policyDate)
+        private static string GetTriggerSQL(string p_sCode, string p_sTname, string systemDate, string claimDate, string eventDate, string policyDate)
         {
             string sSQL = string.Empty;
             try
@@ -5352,57 +5348,57 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
                 switch (p_sNodcat)
                 {
                     case CLIENT:
-                        sSql = sSql + this.GetTriggerSQL("H", tableName, systemDate, claimDate, eventDate, policyDate);
+                        sSql = sSql + GetTriggerSQL("H", tableName, systemDate, claimDate, eventDate, policyDate);
                         break;
                     case COMPANY:
-                        sSql = this.GetTriggerSQL("G", tableName, systemDate, claimDate, eventDate, policyDate)
-                            + this.GetTriggerSQL("H", tableName, systemDate, claimDate, eventDate, policyDate);
+                        sSql = GetTriggerSQL("G", tableName, systemDate, claimDate, eventDate, policyDate)
+                            + GetTriggerSQL("H", tableName, systemDate, claimDate, eventDate, policyDate);
                         break;
                     case OPERATION:
-                        sSql = this.GetTriggerSQL("F", tableName, systemDate, claimDate, eventDate, policyDate)
-                            + this.GetTriggerSQL("G", tableName, systemDate, claimDate, eventDate, policyDate)
-                            + this.GetTriggerSQL("H", tableName, systemDate, claimDate, eventDate, policyDate);
+                        sSql = GetTriggerSQL("F", tableName, systemDate, claimDate, eventDate, policyDate)
+                            + GetTriggerSQL("G", tableName, systemDate, claimDate, eventDate, policyDate)
+                            + GetTriggerSQL("H", tableName, systemDate, claimDate, eventDate, policyDate);
                         break;
                     case REGION:
-                        sSql = this.GetTriggerSQL("E", tableName, systemDate, claimDate, eventDate, policyDate)
-                            + this.GetTriggerSQL("F", tableName, systemDate, claimDate, eventDate, policyDate)
-                            + this.GetTriggerSQL("G", tableName, systemDate, claimDate, eventDate, policyDate)
-                            + this.GetTriggerSQL("H", tableName, systemDate, claimDate, eventDate, policyDate);
+                        sSql = GetTriggerSQL("E", tableName, systemDate, claimDate, eventDate, policyDate)
+                            + GetTriggerSQL("F", tableName, systemDate, claimDate, eventDate, policyDate)
+                            + GetTriggerSQL("G", tableName, systemDate, claimDate, eventDate, policyDate)
+                            + GetTriggerSQL("H", tableName, systemDate, claimDate, eventDate, policyDate);
                         break;
                     case DIVISION:
-                        sSql = this.GetTriggerSQL("D", tableName, systemDate, claimDate, eventDate, policyDate)
-                            + this.GetTriggerSQL("E", tableName, systemDate, claimDate, eventDate, policyDate)
-                            + this.GetTriggerSQL("F", tableName, systemDate, claimDate, eventDate, policyDate)
-                            + this.GetTriggerSQL("G", tableName, systemDate, claimDate, eventDate, policyDate)
-                            + this.GetTriggerSQL("H", tableName, systemDate, claimDate, eventDate, policyDate);
+                        sSql = GetTriggerSQL("D", tableName, systemDate, claimDate, eventDate, policyDate)
+                            + GetTriggerSQL("E", tableName, systemDate, claimDate, eventDate, policyDate)
+                            + GetTriggerSQL("F", tableName, systemDate, claimDate, eventDate, policyDate)
+                            + GetTriggerSQL("G", tableName, systemDate, claimDate, eventDate, policyDate)
+                            + GetTriggerSQL("H", tableName, systemDate, claimDate, eventDate, policyDate);
                         break;
                     case LOCATION:
-                        sSql = this.GetTriggerSQL("C", tableName, systemDate, claimDate, eventDate, policyDate)
-                         + this.GetTriggerSQL("D", tableName, systemDate, claimDate, eventDate, policyDate)
-                         + this.GetTriggerSQL("E", tableName, systemDate, claimDate, eventDate, policyDate)
-                         + this.GetTriggerSQL("F", tableName, systemDate, claimDate, eventDate, policyDate)
-                         + this.GetTriggerSQL("G", tableName, systemDate, claimDate, eventDate, policyDate)
-                         + this.GetTriggerSQL("H", tableName, systemDate, claimDate, eventDate, policyDate);
+                        sSql = GetTriggerSQL("C", tableName, systemDate, claimDate, eventDate, policyDate)
+                         + GetTriggerSQL("D", tableName, systemDate, claimDate, eventDate, policyDate)
+                         + GetTriggerSQL("E", tableName, systemDate, claimDate, eventDate, policyDate)
+                         + GetTriggerSQL("F", tableName, systemDate, claimDate, eventDate, policyDate)
+                         + GetTriggerSQL("G", tableName, systemDate, claimDate, eventDate, policyDate)
+                         + GetTriggerSQL("H", tableName, systemDate, claimDate, eventDate, policyDate);
                         break;
                     case FACILITY:
-                        sSql = this.GetTriggerSQL("B", tableName, systemDate, claimDate, eventDate, policyDate)
-                         + this.GetTriggerSQL("C", tableName, systemDate, claimDate, eventDate, policyDate)
-                         + this.GetTriggerSQL("D", tableName, systemDate, claimDate, eventDate, policyDate)
-                         + this.GetTriggerSQL("E", tableName, systemDate, claimDate, eventDate, policyDate)
-                         + this.GetTriggerSQL("F", tableName, systemDate, claimDate, eventDate, policyDate)
-                         + this.GetTriggerSQL("G", tableName, systemDate, claimDate, eventDate, policyDate)
-                         + this.GetTriggerSQL("H", tableName, systemDate, claimDate, eventDate, policyDate);
+                        sSql = GetTriggerSQL("B", tableName, systemDate, claimDate, eventDate, policyDate)
+                         + GetTriggerSQL("C", tableName, systemDate, claimDate, eventDate, policyDate)
+                         + GetTriggerSQL("D", tableName, systemDate, claimDate, eventDate, policyDate)
+                         + GetTriggerSQL("E", tableName, systemDate, claimDate, eventDate, policyDate)
+                         + GetTriggerSQL("F", tableName, systemDate, claimDate, eventDate, policyDate)
+                         + GetTriggerSQL("G", tableName, systemDate, claimDate, eventDate, policyDate)
+                         + GetTriggerSQL("H", tableName, systemDate, claimDate, eventDate, policyDate);
                         break;
                     case DEPARTMENT:
                     case ALL:
-                        sSql = this.GetTriggerSQL("B1", tableName, systemDate, claimDate, eventDate, policyDate)
-                            + this.GetTriggerSQL("B", tableName, systemDate, claimDate, eventDate, policyDate)
-                            + this.GetTriggerSQL("C", tableName, systemDate, claimDate, eventDate, policyDate)
-                            + this.GetTriggerSQL("D", tableName, systemDate, claimDate, eventDate, policyDate)
-                            + this.GetTriggerSQL("E", tableName, systemDate, claimDate, eventDate, policyDate)
-                            + this.GetTriggerSQL("F", tableName, systemDate, claimDate, eventDate, policyDate)
-                            + this.GetTriggerSQL("G", tableName, systemDate, claimDate, eventDate, policyDate)
-                            + this.GetTriggerSQL("H", tableName, systemDate, claimDate, eventDate, policyDate);
+                        sSql = GetTriggerSQL("B1", tableName, systemDate, claimDate, eventDate, policyDate)
+                            + GetTriggerSQL("B", tableName, systemDate, claimDate, eventDate, policyDate)
+                            + GetTriggerSQL("C", tableName, systemDate, claimDate, eventDate, policyDate)
+                            + GetTriggerSQL("D", tableName, systemDate, claimDate, eventDate, policyDate)
+                            + GetTriggerSQL("E", tableName, systemDate, claimDate, eventDate, policyDate)
+                            + GetTriggerSQL("F", tableName, systemDate, claimDate, eventDate, policyDate)
+                            + GetTriggerSQL("G", tableName, systemDate, claimDate, eventDate, policyDate)
+                            + GetTriggerSQL("H", tableName, systemDate, claimDate, eventDate, policyDate);
                         break;
                 }
 
@@ -5422,7 +5418,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
         /// <param name="httpcontextaccessor"></param>
         /// <param name="configuration"></param>
         /// <returns></returns>
-        internal NavigationLinks NoNavigationPage(IHttpContextAccessor httpcontextaccessor, IConfiguration configuration, int pageSize = 0)
+        internal static NavigationLinks NoNavigationPage(IHttpContextAccessor httpcontextaccessor, IConfiguration configuration, int pageSize = 0)
         {
             string self = string.Empty;
             try
@@ -5434,7 +5430,10 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
                 string baseRequestUrl = string.Concat(scheme, "://", request.Request.Host.ToUriComponent(), request.Request.PathBase.ToUriComponent(), request.Request.Path.ToUriComponent());
                 self = !request.Request.QueryString.HasValue ? baseRequestUrl + "?_count=0&_num=10" : string.Concat(baseRequestUrl, request.Request.QueryString) + "&_count=0";
             }
-            catch { }
+            catch
+            {
+            }
+
             NavigationLinks navigationLinks = new NavigationLinks();
             navigationLinks.First = new First() { Href = string.Empty };
             navigationLinks.Last = new Last() { Href = string.Empty };
@@ -5448,7 +5447,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
         /// Noes the navigation page.
         /// </summary>
         /// <returns></returns>
-        internal NavigationLinks SetLinksData(IConfiguration configuration, IHttpContextAccessor httpContextAccessor)
+        internal static NavigationLinks SetLinksData(IConfiguration configuration, IHttpContextAccessor httpContextAccessor)
         {
             var request = httpContextAccessor.HttpContext;
             NavigationLinks navigationLinks = new NavigationLinks();

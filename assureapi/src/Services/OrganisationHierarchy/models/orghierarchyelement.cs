@@ -1,12 +1,12 @@
-﻿//-----------------------------------------------------------------------
+﻿    //-----------------------------------------------------------------------
 // <copyright file="orghierarchyelement.cs" company="PlaceholderCompany">
 // Copyright (c) PlaceholderCompany. All rights reserved.
 // </copyright>
 //-----------------------------------------------------------------------
 namespace Claims.OrganisationHierarchyAPI.Models
 {
-    using Newtonsoft.Json;
     using System.Dynamic;
+    using Newtonsoft.Json;
 
     /// <summary>
     /// OrgHierarchyElement class.
