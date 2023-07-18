@@ -22,7 +22,7 @@ namespace Search.Infrastructure.Helpers
     using Microsoft.Extensions.Configuration;
     using NJsonSchema;
     using NJsonSchema.Generation;
-    using Search.API.Helpers;
+    
     using Search.Application.Models;
 
     /// <summary>

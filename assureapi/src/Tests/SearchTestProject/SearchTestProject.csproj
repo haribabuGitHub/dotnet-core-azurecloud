@@ -11,11 +11,15 @@
     <PackageReference Include="nunit" Version="$(nunit)" />
     <PackageReference Include="NUnit3TestAdapter" Version="$(NUnit3TestAdapter)" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="$(MicrosoftNETTestSdk)" />
-    <PackageReference Include="StyleCop.Analyzers" Version="$(StyleCopAnalyzers)"/>
+    <PackageReference Include="StyleCop.Analyzers" Version="$(StyleCopAnalyzers)" />
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\Services\Search\Search.API.csproj" />
+    <ProjectReference Include="..\..\..\..\common-libs\Claims.Models\Claims.Models.csproj" />
+    <ProjectReference Include="..\..\..\..\common-libs\Claims.Security\Claims.Security.csproj" />
+    <ProjectReference Include="..\..\Services\Search\Search.API\Search.API.csproj" />
+    <ProjectReference Include="..\..\Services\Search\Search.Application\Search.Application.csproj" />
+    <ProjectReference Include="..\..\Services\Search\Search.Infrastructure\Search.Infrastructure.csproj" />
   </ItemGroup>
 
 </Project>

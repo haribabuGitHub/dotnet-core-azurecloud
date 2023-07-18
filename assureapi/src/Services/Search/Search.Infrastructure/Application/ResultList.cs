@@ -25,7 +25,7 @@ namespace Search.Infrastructure.Helpers
     using DocumentFormat.OpenXml.Spreadsheet;
     using Microsoft.AspNetCore.Http;
     using Microsoft.Extensions.Configuration;
-    using Search.API.Helpers;
+    
     using Search.Application.Models;
     using Field = Search.Application.Models.Field;
 

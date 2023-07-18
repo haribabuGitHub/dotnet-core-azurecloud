@@ -1,7 +1,7 @@
 ﻿// <copyright file="ConstGlobals.cs" company="PlaceholderCompany">
 // Copyright (c) PlaceholderCompany. All rights reserved.
 // </copyright>
-namespace Search.API.Helpers
+namespace Search.Infrastructure.Helpers
 {
     /// <summary>
     /// Class declaring constants.

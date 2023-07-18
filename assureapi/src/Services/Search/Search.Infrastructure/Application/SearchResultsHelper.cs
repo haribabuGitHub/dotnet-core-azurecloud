@@ -21,7 +21,7 @@ namespace Search.Infrastructure.Helpers
     using Claims.Settings;
     using Microsoft.AspNetCore.Http;
     using Microsoft.Extensions.Configuration;
-    using Search.API.Helpers;
+    
     using Search.Application.Models;
 
     /// <summary>
@@ -93,7 +93,7 @@ namespace Search.Infrastructure.Helpers
             string tmp = string.Empty;
             string tmpResult = string.Empty;
             string filler = string.Empty;
-            List<DisplayField> lstFieldsForCommaSeparatedList = objParm.fieldsForCommaSepaartedList;
+            List<DisplayField> lstFieldsForCommaSeparatedList = objParm.fieldsForCommaSepartedList;
             string columnheader = string.IsNullOrEmpty(objParm.columnHeader) ? string.Empty : objParm.columnHeader;
             if (moduleSpecificData != "Yes" && moduleSpecificData != "No")
             {

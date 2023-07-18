@@ -13,8 +13,7 @@ namespace Search.Infrastructure.Helpers
     using Claims.Db;
     using Claims.Models;
     using Claims.Security;
-    using Microsoft.Extensions.Configuration;
-    using Search.API.Helpers;
+    using Microsoft.Extensions.Configuration;    
     using Search.Application.Models;
 
     /// <summary>

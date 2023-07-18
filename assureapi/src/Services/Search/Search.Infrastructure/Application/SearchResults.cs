@@ -22,7 +22,7 @@ namespace Search.Infrastructure.Helpers
     using Microsoft.AspNetCore.Http;
     using Microsoft.Extensions.Configuration;
     using Newtonsoft.Json;
-    using Search.API.Helpers;
+    
     using Search.Application.Models;
 
     /// <summary>
@@ -210,7 +210,11 @@ namespace Search.Infrastructure.Helpers
             lstColDef = new List<ClaimsGridColumns>();
             gridID = "search_" + searchViewId.ToString();
             constWidth = "*";
-            List<DisplayField> lstFieldsForCommaSepaartedList = objSearchRun.DisplayFields.Where(x => x.IsCommaListRequired).ToList();
+            List<DisplayField> lstfieldsForCommaSepartedList = new List<DisplayField>();
+            if (objSearchRun.DisplayFields != null)
+            {
+                lstfieldsForCommaSepartedList = objSearchRun.DisplayFields.Where(x => x.IsCommaListRequired).ToList();
+            }
             for (claimCount = 0; claimCount < maxLoop; claimCount++)
             {
                 var objResponseJson = new Dictionary<string, object>(StringComparer.CurrentCultureIgnoreCase);
@@ -231,7 +235,7 @@ namespace Search.Infrastructure.Helpers
                 objParm.viewId = objSearchRun.ViewId;
                 objParm.DoNotFormatCurrencyAmount = objSearchRun.DoNotFormatCurrencyAmount;
                 objParm.UserDateFormat = objSearchRun.UserDateFormat;
-                objParm.fieldsForCommaSepaartedList = lstFieldsForCommaSepaartedList;
+                objParm.fieldsForCommaSepartedList = lstfieldsForCommaSepartedList;
                 this.BindResponseJsonColumnHeader(objParm, arrlstFieldTypes, ref arrClaimSpecificData, ref fieldCount, objResponseJson);
                 Tuple<int, bool, string, string> paramTuple = new Tuple<int, bool, string, string>(fieldCount, first, state, constWidth);
                 GetJsonResultSubMethod3(arrlstFieldTypes, lstColDef, arrlstColumnHeaders, paramTuple);

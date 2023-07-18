@@ -68,7 +68,7 @@
     <ProjectReference Include="..\ImportTool\ImportTool.API\ImportTool.API.csproj" />
     <ProjectReference Include="..\OrganisationHierarchy\OrganisationHierarchy.API.csproj" />
     <ProjectReference Include="..\Resource\Resource.API.csproj" />
-    <ProjectReference Include="..\Search\Search.API.csproj" />
+    <ProjectReference Include="..\Search\Search.API\Search.API.csproj" />
     <ProjectReference Include="..\Settings\Settings.API.csproj" />
     <ProjectReference Include="..\Utilities\Utilities.API\Utilities.API.csproj" />
   </ItemGroup>

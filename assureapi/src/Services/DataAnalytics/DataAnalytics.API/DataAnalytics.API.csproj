@@ -18,5 +18,7 @@
     <ProjectReference Include="..\..\..\..\..\common-libs\Claims.Security\Claims.Security.csproj" />
     <ProjectReference Include="..\..\..\..\..\data-exchange-libs\Claims.ExtractTool\Claims.ExtractTool.csproj" />
     <ProjectReference Include="..\..\..\..\..\data-exchange-libs\Claims.ImportTool\Claims.ImportTools.csproj" />
+    <ProjectReference Include="..\DataAnalytics.Application\DataAnalytics.Application.csproj" />
+    <ProjectReference Include="..\DataAnalytics.Infrastructure\DataAnalytics.Infrastructure.csproj" />
   </ItemGroup>
 </Project>
