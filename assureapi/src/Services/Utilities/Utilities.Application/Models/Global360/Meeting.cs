@@ -4,7 +4,7 @@
 
 namespace Utilities.Application.Models.Global360
 {
-    using Newtonsoft.Json;
+   
 
     /// <summary>
     /// create a meeting in global 360.

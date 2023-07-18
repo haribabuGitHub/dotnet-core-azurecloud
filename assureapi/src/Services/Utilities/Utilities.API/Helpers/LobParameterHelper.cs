@@ -223,7 +223,7 @@ namespace Utilities.API.Helpers
         /// <param name="objUserLogin">UserLogin  Instance.</param>
         /// <param name="configKeys">Appsetting keys.</param>
         /// <param name="connectionStringKeys">connectionString List.</param>
-        internal void LoadReserveType(LOBParameter objLobParameter, UserLogin objUserLogin, IConfiguration configKeys, ConnectionStrings connectionStringKeys)
+        internal void LoadReserveType(LobParameter objLobParameter, UserLogin objUserLogin, IConfiguration configKeys, ConnectionStrings connectionStringKeys)
         {
             UtilitiesHelper objUtilitiesHelper = new UtilitiesHelper();
             using LocalCache objCache = new LocalCache(objUserLogin.objRiskmasterDatabase.ConnectionString, objUserLogin.ClientId, configKeys, connectionStringKeys);
@@ -239,7 +239,7 @@ namespace Utilities.API.Helpers
         /// <param name="connectionStringKeys">connectionString List.</param>
         /// <param name="authToken">Authentication Token.</param>
         /// <param name="logger">Logger.</param>
-        internal void LoadLobParameter(LOBParameter objLobParameter, UserLogin objUserLogin, IConfiguration configKeys, ConnectionStrings connectionStringKeys, string authToken, ILogger logger)
+        internal void LoadLobParameter(LobParameter objLobParameter, UserLogin objUserLogin, IConfiguration configKeys, ConnectionStrings connectionStringKeys, string authToken, ILogger logger)
         {
             objLobParameter.ClosedClaimListOptions = this.GetClosedClaimListOptions(objLobParameter);
 
@@ -351,7 +351,7 @@ namespace Utilities.API.Helpers
         /// Loads Printer Options.
         /// </summary>
         /// <param name="objLobParameter">objLobParameter.</param>
-        internal void LoadPrinterOptions(LOBParameter objLobParameter)
+        internal void LoadPrinterOptions(LobParameter objLobParameter)
         {
             int index = 1;
             dynamic objItem;
@@ -412,7 +412,7 @@ namespace Utilities.API.Helpers
         /// PreSave Validation for LobParameter.
         /// </summary>
         /// <param name="objLobParameter">LobParameter Instance.</param>
-        internal void PreSaveLobParameter(LOBParameter objLobParameter)
+        internal void PreSaveLobParameter(LobParameter objLobParameter)
         {
             switch (objLobParameter.ClosedClaimListOptions)
             {
@@ -808,7 +808,7 @@ namespace Utilities.API.Helpers
             return lstItem;
         }
 
-        private int GetClosedClaimListOptions(LOBParameter objLobParameter)
+        private int GetClosedClaimListOptions(LobParameter objLobParameter)
         {
             if (objLobParameter.DoNothingFlag == -1)
             {
