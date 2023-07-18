@@ -3,7 +3,7 @@
 // </copyright>
 namespace Utilities.Application
 {
-    using Claims.Common;
+    
     using Claims.Models;
     using Claims.Security;
     using Microsoft.Extensions.Configuration;

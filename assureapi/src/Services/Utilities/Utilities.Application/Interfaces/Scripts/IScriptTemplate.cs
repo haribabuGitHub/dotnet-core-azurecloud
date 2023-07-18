@@ -1,9 +1,6 @@
 ﻿namespace Utilities.Application
 {
-    using System;
-    using System.Collections.Generic;
-    using System.Linq;
-    using System.Threading.Tasks;
+   
     using Claims.Security;
     using Utilities.Application.Models.Scripts;
 

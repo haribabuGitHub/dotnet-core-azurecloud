@@ -4,10 +4,9 @@
 
 namespace Utilities.Application.Models.LocalizationSetup
 {
-    using Claims.Models;
-    using Newtonsoft.Json;
+    
     using System.Collections.Generic;
-    using Utilities.Application.Models;
+    
 
     /// <summary>
     /// Global Configuration modal class.

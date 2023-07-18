@@ -4,7 +4,7 @@
 
 namespace Utilities.Application.Models.CodeRelationship
 {
-    using System.Collections.Generic;
+   
     using System.Xml.Serialization;
 
     /// <summary>

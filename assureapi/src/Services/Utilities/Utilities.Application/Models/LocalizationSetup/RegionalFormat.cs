@@ -6,7 +6,7 @@ namespace Utilities.Application.Models.LocalizationSetup
 {
     using System.Collections.Generic;
     using Claims.Models;
-    using Utilities.Application.Models;
+   
     /// <summary>
     /// Regional Format Resource modal class.
     /// </summary>
