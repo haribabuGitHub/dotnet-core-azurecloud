@@ -170,7 +170,6 @@ namespace ImportTools.Helpers
         //Json creation for HeaderTrailer Data
         private static ImportToolDataModel CreateJsonforRuleEngine(IDictionary<string, dynamic> HeaderObject, IDictionary<string, dynamic> TrailerObject, List<IDictionary<string, dynamic>> DetailsJson, Globals Globals, int detailscount)
         {
-            RmAApi RmAApi = new RmAApi();
             ImportToolDataModel Json = new ImportToolDataModel
             {
                 HeaderJson = HeaderObject,
@@ -185,7 +184,7 @@ namespace ImportTools.Helpers
             Json.Optionset = new Optionset
             {
                 OptionsetId = Globals.OptionSetId,
-                SelectedOptionset = Models.RmAApi.CreateOptionSet(Globals)
+                SelectedOptionset = RmAApi.CreateOptionSet(Globals)
             };
             return Json;
         }
