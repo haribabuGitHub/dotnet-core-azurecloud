@@ -76,7 +76,8 @@ namespace Claims.ExtractTool
                 string Message = GetExceptionInfo(ex);
                 if (_jobLogger != null)
                 {
-                    _jobLogger.LogError(Message);
+                    _jobLogger.LogError("{Message}", Message);
+
                 }
                 else
                 {
@@ -104,7 +105,7 @@ namespace Claims.ExtractTool
             return oGlobals.APIResponse;
         }
 
-        private string GetExceptionInfo(Exception exception)
+        private static string GetExceptionInfo(Exception exception)
         {
             ExceptionInfo exceptionInfo = new ExceptionInfo();
             
@@ -141,7 +142,7 @@ namespace Claims.ExtractTool
 
             if (string.IsNullOrEmpty(oGlobals.AuthToken))
             {
-                token = tokenService.GetRMAJWT(jwtParms, _jobLogger);
+                token = JwtTokenAuth.GetRMAJWT(jwtParms, _jobLogger);
                 oGlobals.AuthToken = token;
                 oGlobals.IsAPIExport = false;
             }
@@ -344,15 +345,15 @@ namespace Claims.ExtractTool
             oGlobals.ProcessLogCollection.Add(Message);
             if (_jobLogger != null)
             {
-                _jobLogger.LogInformation(Message);
+                _jobLogger.LogInformation("{Message}", Message);
             }
         }
 
         private string GetValueFromDictionary(Dictionary<string, string> dictKeys, string key)
         { 
-            if (dictKeys.ContainsKey(key))
+            if (dictKeys.TryGetValue(key, out string Key))
             {
-                return dictKeys[key];
+                return Key;
             }
             else
             {

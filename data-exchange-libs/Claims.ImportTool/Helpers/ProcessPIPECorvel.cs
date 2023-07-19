@@ -126,7 +126,7 @@ namespace ImportTools.Helpers
             }
         }
         //sbose34 added a parameter of Globals class object
-        public void AddChildProperty(ExpandoObject RowObj, string PrimaryKeyValue, object propertyvalue, Globals Globals)
+        public static void AddChildProperty(ExpandoObject RowObj, string PrimaryKeyValue, object propertyvalue, Globals Globals)
         {
             CommonService Common = null;
             Common = new CommonService();
@@ -147,7 +147,7 @@ namespace ImportTools.Helpers
                             }
                             else
                             {
-                                propertyvalue = Common.GetPropertyValueCorvel(config);
+                                propertyvalue = CommonService.GetPropertyValueCorvel(config);
                                 childRecord.Add(config.PropertyName, propertyvalue);
                                 parentProperty = new Tuple<string, string>(config.ParentProperty, config.IsList.ToString());
                             }

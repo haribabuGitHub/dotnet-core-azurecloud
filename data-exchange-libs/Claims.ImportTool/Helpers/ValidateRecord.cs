@@ -118,7 +118,7 @@ namespace ImportTools.Helpers
 
         }
 
-        public void ValidatingRecord(BaseHelper baseHelper, Dictionary<string, ImportToolDataModel> lstvalidaterecord, Globals Globals)
+        public static void ValidatingRecord(BaseHelper baseHelper, Dictionary<string, ImportToolDataModel> lstvalidaterecord, Globals Globals)
         {
             if (!Globals.AllowParallelProcessing)
             {

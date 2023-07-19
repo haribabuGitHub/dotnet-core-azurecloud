@@ -16,7 +16,7 @@ namespace Claims.ExtractTool.Services
         {
             
         }
-        public string GetRMAJWT( JwtParameters jwtParms, ILogger logger)
+        public static string GetRMAJWT( JwtParameters jwtParms, ILogger logger)
         {
             string jwt = string.Empty;
             string sJsonString = string.Empty;
@@ -58,7 +58,7 @@ namespace Claims.ExtractTool.Services
                 string error = Globalization.GetString("Claims.Scheduler.ExtractTool.ErrorFetchingJWT", Convert.ToInt32(jwtParms.ClientId), jwtParms.LanguageCode);
                 sb.AppendLine(error);
                 sb.AppendLine(ex.Message);
-                logger.LogError(sb.ToString());
+                logger.LogError("{sb.ToString()}", sb.ToString());
                 Exception exception = new Exception(sb.ToString());
                 throw exception;
             }

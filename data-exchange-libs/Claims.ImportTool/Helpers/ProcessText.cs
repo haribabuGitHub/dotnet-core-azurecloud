@@ -185,7 +185,7 @@ namespace ImportTools.Helpers
             Json.Optionset = new Optionset
             {
                 OptionsetId = Globals.OptionSetId,
-                SelectedOptionset = RmAApi.CreateOptionSet(Globals)
+                SelectedOptionset = Models.RmAApi.CreateOptionSet(Globals)
             };
             return Json;
         }

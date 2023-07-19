@@ -173,7 +173,7 @@ namespace Claims.ExtractTool.Services
             return _globals.OutputFileName;
         }
 
-        private void CreateDirectory(string path)
+        private static void CreateDirectory(string path)
         {            
             if (!Directory.Exists(path))
             {
@@ -181,7 +181,7 @@ namespace Claims.ExtractTool.Services
             }
         }
 
-        private string GetOutputFileExtension(string ExportType)
+        private static string GetOutputFileExtension(string ExportType)
         {
             switch (ExportType.ToUpper())
             {

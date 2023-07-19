@@ -213,7 +213,7 @@
             return result;
         }
 
-        public void GetTextNumFromsConnectionStr(ref int num, int num3, string sConnectionStr, ref string text2)
+        public static void GetTextNumFromsConnectionStr(ref int num, int num3, string sConnectionStr, ref string text2)
         {
             if (num == -1)
             {
@@ -272,7 +272,6 @@
                             objOptionXmlElement.SetAttribute("cf_lc_value", sValue);
                             objOptionXmlElement.InnerText = objDbReader.GetString("POLICY_SYSTEM_NAME");
                             objRootElement.AppendChild(objOptionXmlElement);
-                            objOptionXmlElement = null;
                             if (objDbReader.GetBoolean("DEFAULT_POL_FLAG"))
                             {
                                 p_iDefaultPolicyId = objDbReader.GetInt("POLICY_SYSTEM_ID");

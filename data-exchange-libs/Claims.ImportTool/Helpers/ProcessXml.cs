@@ -65,7 +65,7 @@ namespace ImportTools.Helpers
             return true;
         }
         //sbose34 added a parameter of Globals class object
-        public void CreateJson(DataRow row, BaseHelper objBasehelp, Globals Globals)
+        public static void CreateJson(DataRow row, BaseHelper objBasehelp, Globals Globals)
         {
             CommonService Common = null;
             Common = new CommonService();

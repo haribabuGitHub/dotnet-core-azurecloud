@@ -130,9 +130,9 @@ namespace Claims.ExtractTool.Services
             if (Convert.ToBoolean(islist))
             {
                 List<dynamic> objList;
-                if (expandoDict.ContainsKey(sparentPropertyName))
+                if (expandoDict.TryGetValue(sparentPropertyName, out object parentPropertyName))
                 {
-                    List<dynamic> objlistDic = expandoDict[sparentPropertyName] as List<dynamic>;
+                    List<dynamic> objlistDic = parentPropertyName as List<dynamic>;
                     objlistDic.Add(propertyValue);
                 }
                 else
@@ -180,9 +180,9 @@ namespace Claims.ExtractTool.Services
         {
             dynamic tmpexpando = null;
 
-            if (expandoDict.ContainsKey(nodeName))
+            if (expandoDict.TryGetValue(nodeName ,out object NodeName))
             {
-                List<dynamic> list = (List<dynamic>)expandoDict[nodeName];
+                List<dynamic> list = (List<dynamic>)NodeName;
 
                 string uniqueRowIdentifierSearchProp = parentConfig.ArrayRowIdentifierProperties[0].SearchPropertyName;
                 
@@ -199,7 +199,7 @@ namespace Claims.ExtractTool.Services
                 foreach (dynamic obj in list)
                 {
                     string valueFromExpando = GetValueFromList(obj as ExpandoObject, uniqueRowIdentifierJsonProp); //get value from Expando
-                    string valueFromSearchRow = currentSearchResultRow.ContainsKey(uniqueRowIdentifierSearchProp) ? currentSearchResultRow[uniqueRowIdentifierSearchProp].ToString() : string.Empty;
+                    string valueFromSearchRow = currentSearchResultRow.TryGetValue(uniqueRowIdentifierSearchProp, out object UniqueRowIdentifierSearchProp) ? UniqueRowIdentifierSearchProp.ToString() : string.Empty;
                     
                     if (valueFromExpando == valueFromSearchRow)
                     {
@@ -216,14 +216,14 @@ namespace Claims.ExtractTool.Services
         {
             try
             {
-                if (uniqueRowIdentifierPath.Contains("."))
+                if (uniqueRowIdentifierPath.Contains('.'))
                 {
                     var tempexpandodict = obj as IDictionary<string, object>;
                     string currentKey = uniqueRowIdentifierPath.Split(".")[0];
                     string stempPropertyName = uniqueRowIdentifierPath.Substring(uniqueRowIdentifierPath.IndexOf('.') + 1);
-                    if (tempexpandodict.ContainsKey(currentKey))
+                    if (tempexpandodict.TryGetValue(currentKey, out object Currentkey))
                     {
-                        return GetValueFromList(tempexpandodict[currentKey] as ExpandoObject, stempPropertyName);
+                        return GetValueFromList(Currentkey as ExpandoObject, stempPropertyName);
                     }
                     else
                     {
@@ -233,9 +233,9 @@ namespace Claims.ExtractTool.Services
                 else
                 {
                     var dobj = obj as IDictionary<string, object>;
-                    if (dobj.ContainsKey(uniqueRowIdentifierPath))
+                    if (dobj.TryGetValue(uniqueRowIdentifierPath, out object UniqueRowIdentifierPath))
                     {
-                        return dobj[uniqueRowIdentifierPath].ToString();
+                        return UniqueRowIdentifierPath.ToString();
                     }
                     else
                     {
@@ -288,7 +288,7 @@ namespace Claims.ExtractTool.Services
                 {
                     ParentNode = currentDisplayField.ParentProperty;
                 }
-                if (ParentNode.Contains(".") && ParentNode.Split(".").Length > 1)
+                if (ParentNode.Contains('.') && ParentNode.Split(".").Length > 1)
                 {
                     stemParentNode = ParentNode.Substring(ParentNode.IndexOf('.') + 1);
                     ParentNode = ParentNode.Split(".")[0];
@@ -310,9 +310,9 @@ namespace Claims.ExtractTool.Services
             string content = JsonConvert.SerializeObject(JData);
             if (_globals.IsAPIExport)
             {
-                if (_globals.APIResponse.ContainsKey(_globals.Module))
+                if (_globals.APIResponse.TryGetValue(_globals.Module, out ExtractToolResponse globalsModule))
                 {
-                    _globals.APIResponse[_globals.Module].Response = content;
+                    globalsModule.Response = content;
                 }
                 else
                 {

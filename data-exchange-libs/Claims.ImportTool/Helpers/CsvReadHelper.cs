@@ -101,7 +101,7 @@ namespace ImportTools.Helpers
             }
         }
 
-        public void AddColumn(DataTable dataTable, CsvRow row, int rows, string value, bool bAddHeader, int iindex)
+        public static void AddColumn(DataTable dataTable, CsvRow row, int rows, string value, bool bAddHeader, int iindex)
         {
             if (rows < row.Count)
                 row[rows] = value;
@@ -114,7 +114,7 @@ namespace ImportTools.Helpers
                 
             }
         }
-        public void Readvalue(CsvRow row, int pos)
+        public static void Readvalue(CsvRow row, int pos)
         {
             while (pos < row.LineText.Length)
             {

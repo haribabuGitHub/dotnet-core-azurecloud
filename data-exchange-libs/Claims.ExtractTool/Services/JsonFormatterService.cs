@@ -141,9 +141,9 @@ namespace Claims.ExtractTool.Services
         {            
             if (_globals.IsAPIExport)
             {
-                if (_globals.APIResponse.ContainsKey(_globals.Module))
+                if (_globals.APIResponse.TryGetValue(_globals.Module, out ExtractToolResponse globalsModule))
                 {
-                    _globals.APIResponse[_globals.Module].Response = jFinalList;
+                    globalsModule.Response = jFinalList;
                 }
                 else
                 {
@@ -159,7 +159,7 @@ namespace Claims.ExtractTool.Services
             }
         }
 
-        public void DeepCopyJObjects(Dictionary<string, object> srcObj, JObject destObj)
+        public static void DeepCopyJObjects(Dictionary<string, object> srcObj, JObject destObj)
         {
             foreach (KeyValuePair<string, object> srcKey in srcObj)
             {

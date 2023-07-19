@@ -84,7 +84,7 @@ namespace Claims.ExtractTool.Services
         public string GetPrimaryFieldValue(Dictionary<string, object> obj, string primaryFieldHeader)
         {
             string key = ReplaceSpecialCharacterToWords(primaryFieldHeader);
-            return obj.ContainsKey(key) ? Convert.ToString(obj[key]) : string.Empty;
+            return obj.TryGetValue(key, out object Key) ? Convert.ToString(Key) : string.Empty;
         }
 
         public void AddValidationLogForMissingValues(List<string> missingValues, Dictionary<string, string> PrimaryKeyValues)
@@ -151,12 +151,12 @@ namespace Claims.ExtractTool.Services
                     return GetValueFromOptionSetAddSettingsSource(field.FieldLink, field.ValueFn);
                 default:
                     string key = ReplaceSpecialCharacterToWords(PropertyName);
-                    var value = objProperty.ContainsKey(key) ? Convert.ToString(objProperty[key]) : string.Empty;
+                    var value = objProperty.TryGetValue(key,out object Keys) ? Convert.ToString(Keys) : string.Empty;
 
                     if (profile != null && string.IsNullOrEmpty(value) && !string.IsNullOrEmpty(profile.FallBackPropertyName))
                     {
                         key = ReplaceSpecialCharacterToWords(profile.FallBackPropertyName);
-                        value = objProperty.ContainsKey(key) ? Convert.ToString(objProperty[key]) : string.Empty;
+                        value = objProperty.TryGetValue(key,out object KEYS) ? Convert.ToString(KEYS) : string.Empty;
                     }
                     return value;
             }
@@ -164,9 +164,9 @@ namespace Claims.ExtractTool.Services
         public string GetPropertryValueByName(Dictionary<string, object> row, string PropertyName)
         {
             string PropValue = string.Empty;
-            if (row.ContainsKey(PropertyName))
+            if (row.TryGetValue(PropertyName, out object propertyName))
             {
-                PropValue = row[PropertyName].ToString();
+                PropValue = propertyName.ToString();
             }
             return PropValue;
         }
@@ -292,7 +292,7 @@ namespace Claims.ExtractTool.Services
             }
             return string.Empty;
         }
-        public double GetValueFromExtractListForSum(string FieldLink, JArray List)
+        public static double GetValueFromExtractListForSum(string FieldLink, JArray List)
         {
             return List.Where(x => x["IsValidRecord"].ToString().ToLower() == bool.TrueString.ToLower()).Sum(x => Convert.ToDouble(x[FieldLink].ToString().Trim()));
         }
@@ -594,7 +594,7 @@ namespace Claims.ExtractTool.Services
                 return ProcessWrapStringCharacter(profile, sb.ToString());
             }
         }
-        private string ProcessDeptAbbrivationProfile(Profile profile, string value)
+        private static string ProcessDeptAbbrivationProfile(Profile profile, string value)
         {
             if (profile.DeptAbbrivationOnly)
             {
@@ -615,7 +615,7 @@ namespace Claims.ExtractTool.Services
             }
             return value;
         }
-        private string ProcessShortCodeProfile(Profile profile, string value)
+        private static string ProcessShortCodeProfile(Profile profile, string value)
         {
             if (profile.DisplayShortcodeOnly)
             {
@@ -628,7 +628,7 @@ namespace Claims.ExtractTool.Services
             return value;
         }
 
-        private string ProcessUpperString(Profile profile, string value)
+        private static string ProcessUpperString(Profile profile, string value)
         {
             if (profile.DisplayUpperChar && !string.IsNullOrEmpty(value))
             {
@@ -637,7 +637,7 @@ namespace Claims.ExtractTool.Services
             return value;
         }
 
-        private string ProcessCodeDescProfile(Profile profile, string value)
+        private static string ProcessCodeDescProfile(Profile profile, string value)
         {
             if (profile.DisplayCodeDescOnly && !string.IsNullOrEmpty(value))
             {
@@ -650,7 +650,7 @@ namespace Claims.ExtractTool.Services
             return value;
         }
 
-        private string ProcessReplaceString(Profile profile, string value)
+        private static string ProcessReplaceString(Profile profile, string value)
         {
             if (profile.Replace != null)
             {
@@ -665,7 +665,7 @@ namespace Claims.ExtractTool.Services
             return value;
         }
 
-        private string ProcessDefaultValue(Profile profile, string value)
+        private static string ProcessDefaultValue(Profile profile, string value)
         {
             if (!string.IsNullOrEmpty(profile.DefaultValue) && string.IsNullOrEmpty(value))
             {
@@ -697,7 +697,7 @@ namespace Claims.ExtractTool.Services
             return returnVal;
         }
 
-        private string ModifyNumberValue(Profile profile, string value)
+        private static string ModifyNumberValue(Profile profile, string value)
         {
             if (profile.MultiplyWith != 0 && !string.IsNullOrEmpty(value))
             {
@@ -737,7 +737,7 @@ namespace Claims.ExtractTool.Services
             }
         }
 
-        private void SetFractionValue(Profile profile)
+        private static void SetFractionValue(Profile profile)
         {
             if (profile.CharToAppendForFraction != '\0')
             {
@@ -745,7 +745,7 @@ namespace Claims.ExtractTool.Services
             }
         }
 
-        private string ProcessDateFormat(Profile profile, string value)
+        private static string ProcessDateFormat(Profile profile, string value)
         {
             if (!string.IsNullOrEmpty(profile.DateFormat) && !string.IsNullOrEmpty(value) && value != "00000000")
             {
@@ -755,7 +755,7 @@ namespace Claims.ExtractTool.Services
             return value;
         }
 
-        private string ProcessDateTimeFormat(Profile profile, string value)
+        private static string ProcessDateTimeFormat(Profile profile, string value)
         {
             if (!string.IsNullOrEmpty(profile.DateTimeFormat) && !string.IsNullOrEmpty(value))
             {
@@ -783,12 +783,12 @@ namespace Claims.ExtractTool.Services
             return value;
         }
 
-        private string GetCurrentDate()
+        private static string GetCurrentDate()
         {
             return DateTime.Now.ToString("yyyyMMdd");
         }
 
-        private string GetCurrentTime()
+        private static string GetCurrentTime()
         {
             return DateTime.Now.ToString("yyyyMMddHHmmss");
         }
@@ -798,12 +798,12 @@ namespace Claims.ExtractTool.Services
             return Convert.ToString(List.Where(x => Convert.ToString(x["IsValidRecord"]).ToLower() == bool.TrueString.ToLower()).Select(x => x[FieldLink]).FirstOrDefault());
         }
 
-        private string GetValueFromRuleEngineForSelf(string FieldLink, Dictionary<string, object> RuleEngineObject)
+        private static string GetValueFromRuleEngineForSelf(string FieldLink, Dictionary<string, object> RuleEngineObject)
         {
             string value = string.Empty;
             if (RuleEngineObject != null)
             {
-                value = RuleEngineObject.ContainsKey(FieldLink) ? RuleEngineObject[FieldLink].ToString() : string.Empty;
+                value = RuleEngineObject.TryGetValue(FieldLink, out object fieldLink) ? fieldLink.ToString() : string.Empty;
             }
             return value;
         }

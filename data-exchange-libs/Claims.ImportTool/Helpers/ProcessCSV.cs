@@ -109,7 +109,7 @@ namespace ImportTools.Helpers
             CommonService Common = null;
             Common = new CommonService();
             string parentProp = string.Empty;
-            if (config.ParentProperty.Contains(","))
+            if (config.ParentProperty.Contains(','))
             {
                 SplitingObject(config, RowObj, propertyvalue, parentProp, Globals);
             }
@@ -123,7 +123,7 @@ namespace ImportTools.Helpers
             }
         }
         //sbose34 added a parameter of Globals class object
-        public void SplitingObject(MappingConfigField config, ExpandoObject RowObj, object propertyvalue, string parentProp, Globals Globals)
+        public static void SplitingObject(MappingConfigField config, ExpandoObject RowObj, object propertyvalue, string parentProp, Globals Globals)
         {
             CommonService Common = null;
             Common = new CommonService();

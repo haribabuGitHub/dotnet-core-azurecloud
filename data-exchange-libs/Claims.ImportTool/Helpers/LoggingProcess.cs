@@ -224,25 +224,25 @@ namespace ImportTools.Helpers
 
             //sbose34 added for RMA-104073-start
 
-            if (importToolDataModel.Errors.ContainsKey(Globals.ValidationErrors) && (importToolDataModel.Errors[Globals.ValidationErrors].Count > 0))
+            if (importToolDataModel.Errors.TryGetValue(Globals.ValidationErrors, out List<string> GlobalsValidationErrors) && (GlobalsValidationErrors.Count > 0))
             {
                 Common.AddProcessLog(Globals, importToolDataModel.InputObject, importToolDataModel.Sourceobject, message: "Record is invalid. Refer validation file for more details.", recordvalid: "false", recordimported: "false", errorreported: "true");
-                LogErrorsinStaging(importToolDataModel.Errors[Globals.ValidationErrors], Globals.ValidationErrors, importToolDataModel.Sourceobject, Globals, rmAApi.GetSourceErrorField(Globals), Convert.ToString(rmAApi.GetPropertyValue(importToolDataModel.Sourceobject, Globals.Metadata.SourceErrorValue)));
+                LogErrorsinStaging(importToolDataModel.Errors[Globals.ValidationErrors], Globals.ValidationErrors, importToolDataModel.Sourceobject, Globals, RmAApi.GetSourceErrorField(Globals), Convert.ToString(rmAApi.GetPropertyValue(importToolDataModel.Sourceobject, Globals.Metadata.SourceErrorValue)));
                 if (importToolDataModel.Errors.TryGetValue(Globals.ValidationWarnings, out List<string> value) && (value.Count > 0))
                 {
-                    LogErrorsinStaging(importToolDataModel.Errors[Globals.ValidationWarnings], Globals.ValidationWarnings, importToolDataModel.Sourceobject, Globals, rmAApi.GetSourceErrorField(Globals), Convert.ToString(rmAApi.GetPropertyValue(importToolDataModel.Sourceobject, Globals.Metadata.SourceErrorValue)));
+                    LogErrorsinStaging(importToolDataModel.Errors[Globals.ValidationWarnings], Globals.ValidationWarnings, importToolDataModel.Sourceobject, Globals, RmAApi.GetSourceErrorField(Globals), Convert.ToString(rmAApi.GetPropertyValue(importToolDataModel.Sourceobject, Globals.Metadata.SourceErrorValue)));
                 }
             }
             else if (importToolDataModel.Errors.TryGetValue(Globals.ValidationWarnings, out List<string> value) && (value.Count > 0))
             {
                 if (Globals.Mode == "VALIDATION")
                 {
-                    LogErrorsinStaging(importToolDataModel.Errors[Globals.ValidationWarnings], Globals.ValidationWarnings, importToolDataModel.Sourceobject, Globals, rmAApi.GetSourceErrorField(Globals), Convert.ToString(rmAApi.GetPropertyValue(importToolDataModel.Sourceobject, Globals.Metadata.SourceErrorValue)));
+                    LogErrorsinStaging(importToolDataModel.Errors[Globals.ValidationWarnings], Globals.ValidationWarnings, importToolDataModel.Sourceobject, Globals, RmAApi.GetSourceErrorField(Globals), Convert.ToString(rmAApi.GetPropertyValue(importToolDataModel.Sourceobject, Globals.Metadata.SourceErrorValue)));
                     Common.AddProcessLog(Globals, importToolDataModel.InputObject, importToolDataModel.Sourceobject, message: "Record is valid however having some warnings. Please refer warning log file for more details.", recordvalid: "true", recordimported: "false", errorreported: "false");
                 }
                 else
                 {
-                    LogErrorsinStaging(importToolDataModel.Errors[Globals.ValidationWarnings], Globals.ValidationWarnings, importToolDataModel.Sourceobject, Globals, rmAApi.GetSourceErrorField(Globals), Convert.ToString(rmAApi.GetPropertyValue(importToolDataModel.Sourceobject, Globals.Metadata.SourceErrorValue)));
+                    LogErrorsinStaging(importToolDataModel.Errors[Globals.ValidationWarnings], Globals.ValidationWarnings, importToolDataModel.Sourceobject, Globals, RmAApi.GetSourceErrorField(Globals), Convert.ToString(rmAApi.GetPropertyValue(importToolDataModel.Sourceobject, Globals.Metadata.SourceErrorValue)));
                 }
             }
             else if (Globals.Mode == "VALIDATION")
@@ -258,13 +258,13 @@ namespace ImportTools.Helpers
             switch (MessageCode)
             {
                 case 1:
-                    Globals.Logger.LogError(MessageCode + "---" + System.DateTime.Now.ToString() + "---" + content + " ");
+                    Globals.Logger.LogError("{MessageCode + \"---\" + System.DateTime.Now.ToString() + \"---\" + content + \" \"}", MessageCode + "---" + System.DateTime.Now.ToString() + "---" + content + " ");
                     break;
                 case 2:
-                    Globals.Logger.LogInformation(MessageCode + "---" + System.DateTime.Now.ToString() + "---" + content + " ");
+                    Globals.Logger.LogInformation("{MessageCode + \"---\" + System.DateTime.Now.ToString() + \"---\" + content + \" \"}", MessageCode + "---" + System.DateTime.Now.ToString() + "---" + content + " ");
                     break;
                 case 3:
-                    Globals.Logger.LogWarning(MessageCode + "---" + System.DateTime.Now.ToString() + "---" + content + " ");
+                    Globals.Logger.LogWarning("{MessageCode + \"---\" + System.DateTime.Now.ToString() + \"---\" + content + \" \"}", MessageCode + "---" + System.DateTime.Now.ToString() + "---" + content + " ");
                     break;
             }
         }

@@ -33,7 +33,7 @@ namespace Claims.ImportTools
 
                 LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.ImportTool.ProcessStarted", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()), (int)LoggingProcess.LogType.Information, Globals);
 
-                Common.GetConfiguration(Globals);
+                CommonService.GetConfiguration(Globals);
 
                 GetOptionSet();
 
@@ -100,7 +100,7 @@ namespace Claims.ImportTools
                                 break; //sbose34 added of MMSEA for Query Response
                             case "CLAIM":
                                 LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.MMSEA.ProcessCLAIMFILE", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()), (int)LoggingProcess.LogType.Information, Globals);
-                                baseHelper.ReadMetaData(Globals); //sbose34 added for claim response RMA- 99987 -start
+                                BaseHelper.ReadMetaData(Globals); //sbose34 added for claim response RMA- 99987 -start
                                 result = FileAuthentication(Globals, objConsumer, baseHelper);
                                 break;//sbose34 added of MMSEA for Claim Response -end
 
@@ -175,7 +175,7 @@ namespace Claims.ImportTools
                         //sbose34 added for standalone application
                         else
                         {
-                            baseHelper.ReadMetaData(Globals);
+                            BaseHelper.ReadMetaData(Globals);
                             objConsumer.ValidateData(Globals);
                         }
 
@@ -184,7 +184,7 @@ namespace Claims.ImportTools
                         //sbose34 added for standalone application
                         LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.ImportTool.DataImportMode", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()), (int)LoggingProcess.LogType.Information, Globals);
 
-                        baseHelper.ReadMetaData(Globals);
+                        BaseHelper.ReadMetaData(Globals);
                         objConsumer.SaveDatatormA(Globals);
                         break;
                     case "BOTH":
@@ -346,7 +346,7 @@ namespace Claims.ImportTools
                 Globals.HTTPClientTimeOut = GetValueFromDictionary(args, "HTTPClientTimeOut");
 
                 ConfigServices ConfigServices = new ConfigServices();
-                var serviceProvider = ConfigServices.ConfigureServices(Globals);
+                var serviceProvider = global::ImportTools.Helpers.ConfigServices.ConfigureServices(Globals);
                 var loggingProcess = serviceProvider.GetService<ILoggingProcess>();
                 InitiateProcess(serviceProvider, loggingProcess, Globals);
                 loggingProcess.CreateLogfiles(Globals);
@@ -524,9 +524,9 @@ namespace Claims.ImportTools
         }
         private string GetValueFromDictionary(Dictionary<string, string> dictKeys, string key)
         {
-            if (dictKeys.ContainsKey(key))
+            if (dictKeys.TryGetValue(key,out string KeyValue))
             {
-                return dictKeys[key];
+                return KeyValue;
             }
             else
             {

@@ -76,7 +76,7 @@ namespace ImportTools.Helpers
             AddRow(H, L, DataTableH, DataTableL, drH, drL);
         }
 
-        public void AddValue(int rows, string value, int H, int L, DataRow drH, DataRow drL, CsvRow row)
+        public static void AddValue(int rows, string value, int H, int L, DataRow drH, DataRow drL, CsvRow row)
         {
             if (rows < row.Count)
             {
@@ -97,7 +97,7 @@ namespace ImportTools.Helpers
             }
 
         }
-        public void PopulateLastItems(int H, int L, CsvRow row, int rows, string value, DataRow drH, DataRow drL)
+        public static void PopulateLastItems(int H, int L, CsvRow row, int rows, string value, DataRow drH, DataRow drL)
         {
             value = "";
             if (rows < row.Count)
@@ -116,7 +116,7 @@ namespace ImportTools.Helpers
 
         }
 
-        public void AddRow(int H, int L, DataTable DataTableH, DataTable DataTableL, DataRow drH, DataRow drL)
+        public static void AddRow(int H, int L, DataTable DataTableH, DataTable DataTableL, DataRow drH, DataRow drL)
         {
             if (H == 1)
             {

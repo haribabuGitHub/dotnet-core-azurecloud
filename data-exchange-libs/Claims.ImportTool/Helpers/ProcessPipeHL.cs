@@ -125,7 +125,7 @@ namespace ImportTools.Helpers
             }
         }
         //sbose34 added a parameter of Globals class object
-        public bool AddChildProperty(ExpandoObject RowObj, string PrimaryKeyValue, object propertyvalue, DataTable L, List<string> requiredfieldvalidation, Globals Globals)
+        public static bool AddChildProperty(ExpandoObject RowObj, string PrimaryKeyValue, object propertyvalue, DataTable L, List<string> requiredfieldvalidation, Globals Globals)
         {
             CommonService Common = null;
             Common = new CommonService();
@@ -221,7 +221,7 @@ namespace ImportTools.Helpers
             }
             HeaderLineItemsNotMapped(HL, Globals);
         }
-        public void HeaderLineItemsNotMapped(DataSet HL, Globals Globals)
+        public static void HeaderLineItemsNotMapped(DataSet HL, Globals Globals)
         {
             CommonService Common = null;
             Common = new CommonService();
