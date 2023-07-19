@@ -6,12 +6,10 @@ namespace Utilities.API.Helpers
 {
     using System;
     using System.Collections.Generic;
-    using System.Drawing.Printing;
     using System.Dynamic;
     using System.Linq;
     using System.Net.Http;
     using System.Net.Http.Headers;
-    using System.Runtime.InteropServices;
     using System.Text;
     using System.Xml.Linq;
     using Claims.Cache;
@@ -55,8 +53,6 @@ namespace Utilities.API.Helpers
 
             List<IDictionary<string, object>> lstItem = new List<IDictionary<string, object>>();
             JObject jobject = default(JObject);
-            IDictionary<string, object> objItem;
-            int index = 1;
 
             try
             {
@@ -122,40 +118,6 @@ namespace Utilities.API.Helpers
                 lstItem = new List<IDictionary<string, object>>();
                 filteredResoureItem.Clear();
 
-                filteredResoureItem = ((JToken)resourceData.First()).ToObject<IDictionary<string, object>>().Where(x => x.Key.Contains("printerList")).ToDictionary(x => x.Key, x => x.Value);
-                lstItem = this.PrintCheckOptions(filteredResoureItem);
-
-                objPaymentParameter.ShowDirectPrinter = RuntimeInformation.IsOSPlatform(OSPlatform.Windows);
-
-                if (objPaymentParameter.ShowDirectPrinter)
-                {
-                    try
-                    {
-                        foreach (string printer in PrinterSettings.InstalledPrinters)
-                        {
-                            if (printer == objPaymentParameter.PrinterName)
-                            {
-                                objPaymentParameter.PrinterId = index;
-                            }
-
-                            objItem = new Dictionary<string, object>
-                    {
-                        { "value", index },
-                        { "label", printer },
-                    };
-                            index++;
-                            lstItem.Add(objItem);
-                        }
-                    }
-                    catch (System.ComponentModel.Win32Exception)
-                    {
-                        // Log PrinterList Load Error
-                    }
-
-                    objPaymentParameter.PrinterList = lstItem;
-                    objPaymentParameter.PrinterPaperBinList = this.LoadPaperBin(objPaymentParameter.PrinterName);
-                }
-
                 objPaymentParameter.DupCriteriaList = this.GetDuplicatePaymentCriteriaList(objPaymentParameter.DupCriteria, objPaymentParameter.DuplicateNoOfDays, ((JToken)resourceData.First()).ToObject<IDictionary<string, object>>());
                 this.GetPaymentNotificationList(objUserLogin, ((JToken)resourceData.First()).ToObject<IDictionary<string, object>>(), ref objPaymentParameter);
                 objPaymentParameter.OrderBankAccountList = this.GetOrderBankAcctList(((JToken)resourceData.First()).ToObject<IDictionary<string, object>>());
@@ -185,7 +147,6 @@ namespace Utilities.API.Helpers
                     case "timeFrame_option1":
                     case "financialKeyFilter_option1":
                     case "scheduleDay_option1":
-                    case "printerList_option1":
                         objItem.Add("value", (int)ConstantId.Zero);
                         objItem.Add("label", ((JContainer)((JObject)item.Value).First).First.ToString());
                         lstItem.Add(objItem);
@@ -484,29 +445,6 @@ namespace Utilities.API.Helpers
 
                 objPaymentParameter.DateCriteriaList = lstItem;
             }
-        }
-
-        private List<IDictionary<string, object>> LoadPaperBin(string printerName)
-        {
-            List<IDictionary<string, object>> lstPaperBin = new List<IDictionary<string, object>>();
-            IDictionary<string, object> objItem;
-            PrintDocument oPrintDocument = new PrintDocument();
-
-            if (!string.IsNullOrEmpty(printerName))
-            {
-                oPrintDocument.PrinterSettings.PrinterName = printerName;
-                foreach (PaperSource oPaperSource in oPrintDocument.PrinterSettings.PaperSources)
-                {
-                    objItem = new Dictionary<string, object>
-                    {
-                        { "value", oPaperSource.RawKind },
-                        { "label", oPaperSource.SourceName },
-                    };
-                    lstPaperBin.Add(objItem);
-                }
-            }
-
-            return lstPaperBin;
         }
 
         private List<IDictionary<string, object>> GetDuplicatePaymentCriteriaList(int selectedDupCriteria, int dupNoOfDays, IDictionary<string, object> resoureItem)

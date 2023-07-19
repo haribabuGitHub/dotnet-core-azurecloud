@@ -1109,23 +1109,6 @@ namespace Utilities.API.Helpers
             return true;
         }
 
-        /// <summary>
-        /// Method will used to Line Of Business.
-        /// </summary>
-        /// <param name="oSettings">Sys Settings.</param>
-        /// <returns>Line of business Permission.</returns>
-        internal bool LineOfBusinessPermission(SysSettings oSettings)
-        {
-            bool bIsClaimGCEnabled = oSettings.UseGCLOB;
-            bool bIsClaimDIEnabled = oSettings.UseDILOB;
-            bool bIsClaimPCEnabled = oSettings.UsePCLOB;
-            bool bIsClaimVAEnabled = oSettings.UseVALOB;
-            bool bIsClaimWCEnabled = oSettings.UseWCLOB;
-            bool bIsClaimHCEnabled = oSettings.UseHCLOB;
-            bool bIsClaimLCEnabled = oSettings.UseLCLOB;
-            return bIsClaimDIEnabled || bIsClaimPCEnabled || bIsClaimVAEnabled || bIsClaimWCEnabled || bIsClaimGCEnabled || bIsClaimHCEnabled || bIsClaimLCEnabled;
-        }
-
         private static bool CheckSettings(bool settingEnabled)
         {
             if (!settingEnabled)

@@ -398,24 +398,6 @@ namespace Utilities.API.Controllers
         }
 
         /// <summary>
-        /// Get Printer Paper Source.
-        /// </summary>
-        /// <param name="printerName">printer Name.</param>
-        /// <returns>Printer Paper Source.</returns>
-        [Route("paperbins")]
-        [HttpGet]
-        public IActionResult GetPrinterPaperSource([FromQuery]string printerName)
-        {
-            LobParameterHelper objLobParameterHelper = new LobParameterHelper();
-            if (string.IsNullOrEmpty(printerName))
-            {
-                throw new RMAppException(this.Errors[0].ErrorDescription);
-            }
-
-            return new OkObjectResult(objLobParameterHelper.LoadPaperBin(printerName));
-        }
-
-        /// <summary>
         /// Saves Duplicate Claim Criteria.
         /// </summary>
         /// <param name="lobCode">LOB Code.</param>
