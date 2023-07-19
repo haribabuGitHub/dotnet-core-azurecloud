@@ -40,7 +40,7 @@
                 return -1;
             }
 
-            Int32.TryParse(stringValue, out int iRetVal);
+            int.TryParse(stringValue, out int iRetVal);
             return iRetVal;
         }
 

@@ -141,7 +141,7 @@
 				if (strClause.Length > 0)
 				{
 					strClause.Insert(0, "(");
-					strClause.Append(")");
+					strClause.Append(')');
 				}
 			}
 			return strClause.ToString();

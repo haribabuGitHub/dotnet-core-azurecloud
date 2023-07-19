@@ -66,9 +66,7 @@
         {
             uint[] intHashValue;
 
-            DtgCrypt32 objCrypt = new DtgCrypt32();
-
-            intHashValue = objCrypt.ComputeHash(bytArray, CRYPTKEY);
+            intHashValue = DtgCrypt32.ComputeHash(bytArray, CRYPTKEY);
 
             return intHashValue;
         } 

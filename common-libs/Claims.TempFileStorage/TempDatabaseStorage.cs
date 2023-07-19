@@ -237,7 +237,10 @@ namespace Claims.TempFileStorage
             return DateTime.Now.ToString("yyyyMMddHHmmssFFF");
         }
 
+        private static void DBStorageforSQLWithMemStrm(int iRowId, MemoryStream mStream, string sConnenctionString, string sTableName)
+        private static string RemoveNameValuePair(string sSource, string sItemName)
         /// <summary>
+        private static List<StreamedUploadDocumentType> GetChunksFromDb(string uploadId, TempFileUploadConfig tempFileConfig)
         /// RemoveFile form db
         /// </summary>
         /// <param name="FileName">The FileName</param>

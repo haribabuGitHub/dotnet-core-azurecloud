@@ -45,7 +45,7 @@ namespace Claims.Settings
 
         protected static readonly List<KeyValuePair<int, int>> m_objAuthList = new List<KeyValuePair<int, int>>();
 
-        public List<KeyValuePair<int, int>> AuthUserList
+        public static List<KeyValuePair<int, int>> AuthUserList
         {
             get
             {
@@ -517,7 +517,7 @@ namespace Claims.Settings
 
         }
 
-        private void SetValue(DbWriter writer, string fldName, object value)
+        private static void SetValue(DbWriter writer, string fldName, object value)
         {
             if (HasField(writer, fldName))
             {
@@ -1034,65 +1034,65 @@ namespace Claims.Settings
                     htProp["DeleteAllClaimDiaries"] = rdr.GetInt16("DELETE_ALL_CLAIM_DIARIES");
 
                     htProp["UseDiariesDen"] = Convert.ToBoolean(rdr.GetInt16("REVIEWED_DIARIES_DEN"));
-                    this.GetSetting<bool>(htProp, rdr, m_DataTable, "PRINT_OSHA_DESC", "PrintOSHADesc");
-                    this.GetSetting<string>(htProp, rdr, m_DataTable, "HIERARCHY_LEVEL", "HierarchyLevel");
-                    this.GetSetting<Int32>(htProp, rdr, m_DataTable, "PRINT_CLAIMS_ADMIN", "PrintClaimsAdmin");
-                    this.GetSetting<string>(htProp, rdr, m_DataTable, "BLANK_FIELD_FLAG", "BlankFieldFlag");
-                    this.GetSetting<Int16>(htProp, rdr, m_DataTable, "FIN_HIST_EVAL", "FinHostEval");
-                    this.GetSetting<Int16>(htProp, rdr, m_DataTable, "STATE_EVAL", "StateEval");
-                    this.GetSetting<string>(htProp, rdr, m_DataTable, "WC_PRINTER_SETUP", "WCPrinterSetup");
-                    this.GetSetting<double>(htProp, rdr, m_DataTable, "X_AXIS", "XAxis");
-                    this.GetSetting<double>(htProp, rdr, m_DataTable, "Y_AXIS", "YAxis");
-                    this.GetSetting<Int16>(htProp, rdr, m_DataTable, "SECURITY_FLAG", "SecurityFlag");
-                    this.GetSetting<Int16>(htProp, rdr, m_DataTable, "DEFAULT_TIME_FLAG", "DefaultTimeFlag");
-                    this.GetSetting<Int16>(htProp, rdr, m_DataTable, "DEFAULT_DEPT_FLAG", "DefaultDeptFlag");
-                    this.GetSetting<Int32>(htProp, rdr, m_DataTable, "FILTER_OTH_PEOPLE", "FilterOthPeople");
-                    this.GetSetting<Int16>(htProp, rdr, m_DataTable, "FREEZE_EVENT_DESC", "FreezeEventDesc");
-                    this.GetSetting<Int16>(htProp, rdr, m_DataTable, "FREEZE_LOC_DESC", "FreezeLocDesc");
-                    this.GetBoolSettingFromInt16(htProp, rdr, m_DataTable, "USE_MAST_BANK_ACCT", "UseMastBankAcct");
-                    this.GetBoolSettingFromInt16(htProp, rdr, m_DataTable, "USE_RES_FILTER", "UseResFilter");
-                    this.GetBoolSettingFromInt16(htProp, rdr, m_DataTable, "ASSIGN_SUB_ACCOUNT", "AssignCheckStockToSubAcc");
-                    this.GetSetting<Int16>(htProp, rdr, m_DataTable, "FBBAL_DT_OPT", "FundsAcountBalanceDateCriteria");
-                    this.GetSetting<string>(htProp, rdr, m_DataTable, "P2_LOGIN", "P2Login");
-                    this.GetSetting<string>(htProp, rdr, m_DataTable, "P2_PASS", "P2Pass");
-                    this.GetSetting<string>(htProp, rdr, m_DataTable, "P2_URL", "P2Url");
-                    this.GetSetting<string>(htProp, rdr, m_DataTable, "SERVICEURL", "StratwareServiceUrl");
-                    this.GetSetting<string>(htProp, rdr, m_DataTable, "CONSUMERURL", "StratawareConsumerUrl");
-                    this.GetSetting<Int16>(htProp, rdr, m_DataTable, "DATE_EVENT_DESC", "DateEventDesc");
-                    this.GetSetting<Int32>(htProp, rdr, m_DataTable, "ORDER_BANK_ACC", "OrderBankAcc");
-                    this.GetSetting<Int16>(htProp, rdr, m_DataTable, "SUPP_FLD_SEC_FLAG", "SuppFldSecFlag");
-                    this.GetSetting<Int32>(htProp, rdr, m_DataTable, "ENH_HIERARCHY_LIST", "EnhHierarchyList");
-                    this.GetSetting<Int32>(htProp, rdr, m_DataTable, "EV_CAPTION_LEVEL", "EvCaptionLevel");
-                    this.GetSetting<Int32>(htProp, rdr, m_DataTable, "USE_ENH_POL_FLAG", "UseEnhPolFlag");
-                    this.GetSetting<Int32>(htProp, rdr, m_DataTable, "USE_BILLING_FLAG", "UseBillingFlag");
-                    this.GetSetting<Int32>(htProp, rdr, m_DataTable, "ORACLE_CASE_INS", "OracleCaseIns");
-                    this.GetSetting<bool>(htProp, rdr, m_DataTable, "USE_ACROSOFT_INTERFACE", "UseAcrosoftInterface");
-                    this.GetBoolSettingFromInt16(htProp, rdr, m_DataTable, "MULTIPLE_INSURER", "MultipleInsurer");
-                    this.GetBoolSettingFromInt16(htProp, rdr, m_DataTable, "MULTIPLE_REINSURER", "MultipleReInsurer");
-                    this.GetBoolSettingFromInt16(htProp, rdr, m_DataTable, "POLICY_DROP_DOWN", "PolicyDropDown");
-                    this.GetSetting<Int16>(htProp, rdr, m_DataTable, "USE_FL_WC_MAX_FLAG", "UseFLMaxRate");
-                    this.GetSetting<Int16>(htProp, rdr, m_DataTable, "ENH_PRINT_ORDER1", "EnhPrintOrder1");
-                    this.GetSetting<Int16>(htProp, rdr, m_DataTable, "ENH_PRINT_ORDER2", "EnhPrintOrder2");
-                    this.GetSetting<Int16>(htProp, rdr, m_DataTable, "ENH_PRINT_ORDER3", "EnhPrintOrder3");
-                    this.GetSetting<Int16>(htProp, rdr, m_DataTable, "FRZ_EXISTING_NOTES", "FreezeExistingNotes");
-                    this.GetSetting<string>(htProp, rdr, m_DataTable, "NOTE_TYPE", "NoteType");
-                    this.GetBoolSettingFromInt16(htProp, rdr, m_DataTable, "USE_BILL_REV_FEE", "UseBillReview");
-                    this.GetSetting<Int16>(htProp, rdr, m_DataTable, "ORG_BILL_REV_FEE", "OrgBillLevel");
-                    this.GetSetting<Int16>(htProp, rdr, m_DataTable, "ORG_BILL_REV_FEE_EID", "OrgBillLevelEntityId");
-                    this.GetBoolSettingFromInt16(htProp, rdr, m_DataTable, "CLM_LTR_FLAG", "ClaimLetterFlag");
-                    this.GetBoolSettingFromInt16(htProp, rdr, m_DataTable, "AUTO_FROIACORD_FLAG", "AutoFROIACORDFlag");
-                    this.GetBoolSettingFromInt16(htProp, rdr, m_DataTable, "HOSP_PHYS_ANY_ENT", "PhysicianSearchFlag");
-                    this.GetSetting<Int16>(htProp, rdr, m_DataTable, "SHOW_JURISDICTION", "ShowJurisdiction");
-                    this.GetSetting<bool>(htProp, rdr, m_DataTable, "CREATE_WL_RES_RCDS", "AutoCrtWrkLossRest");
-                    this.GetSetting<bool>(htProp, rdr, m_DataTable, "USE_LEGACY_COMMENTS", "UseLegacyComments");
-                    this.GetSetting<bool>(htProp, rdr, m_DataTable, "RMX_LSS_ENABLE", "RMXLSSEnable");
-                    this.GetSetting<Int16>(htProp, rdr, m_DataTable, "ENB_CUSTOM_HIERARHCY", "EnableCustomHierarchy");
-                    this.GetSetting<Int16>(htProp, rdr, m_DataTable, "CLAIM_LINK_LEVEL", "ClaimLinkLevel");
-                    this.GetSetting<bool>(htProp, rdr, m_DataTable, "RMX_AML_ENABLE", "RMXAMLEnable");
-                    this.GetSetting<bool>(htProp, rdr, m_DataTable, "RMX_VP_ENABLE", "RMXVPEnable");
+                    this.GetSetting<bool>(htProp, rdr, m_DataTable, "PRINT_OSHA_DESC", nameof(PrintOSHADesc));
+                    this.GetSetting<string>(htProp, rdr, m_DataTable, "HIERARCHY_LEVEL", nameof(HierarchyLevel));
+                    this.GetSetting<Int32>(htProp, rdr, m_DataTable, "PRINT_CLAIMS_ADMIN", nameof(PrintClaimsAdmin));
+                    this.GetSetting<string>(htProp, rdr, m_DataTable, "BLANK_FIELD_FLAG", nameof(BlankFieldFlag));
+                    this.GetSetting<Int16>(htProp, rdr, m_DataTable, "FIN_HIST_EVAL", nameof(FinHostEval));
+                    this.GetSetting<Int16>(htProp, rdr, m_DataTable, "STATE_EVAL", nameof(StateEval));
+                    this.GetSetting<string>(htProp, rdr, m_DataTable, "WC_PRINTER_SETUP", nameof(WCPrinterSetup));
+                    this.GetSetting<double>(htProp, rdr, m_DataTable, "X_AXIS", nameof(XAxis));
+                    this.GetSetting<double>(htProp, rdr, m_DataTable, "Y_AXIS", nameof(YAxis));
+                    this.GetSetting<Int16>(htProp, rdr, m_DataTable, "SECURITY_FLAG", nameof(SecurityFlag));
+                    this.GetSetting<Int16>(htProp, rdr, m_DataTable, "DEFAULT_TIME_FLAG", nameof(DefaultTimeFlag));
+                    this.GetSetting<Int16>(htProp, rdr, m_DataTable, "DEFAULT_DEPT_FLAG", nameof(DefaultDeptFlag));
+                    this.GetSetting<Int32>(htProp, rdr, m_DataTable, "FILTER_OTH_PEOPLE", nameof(FilterOthPeople));
+                    this.GetSetting<Int16>(htProp, rdr, m_DataTable, "FREEZE_EVENT_DESC", nameof(FreezeEventDesc));
+                    this.GetSetting<Int16>(htProp, rdr, m_DataTable, "FREEZE_LOC_DESC", nameof(FreezeLocDesc));
+                    GetBoolSettingFromInt16(htProp, rdr, m_DataTable, "USE_MAST_BANK_ACCT", nameof(UseMastBankAcct));
+                    GetBoolSettingFromInt16(htProp, rdr, m_DataTable, "USE_RES_FILTER", nameof(UseResFilter));
+                    GetBoolSettingFromInt16(htProp, rdr, m_DataTable, "ASSIGN_SUB_ACCOUNT", nameof(AssignCheckStockToSubAcc));
+                    this.GetSetting<Int16>(htProp, rdr, m_DataTable, "FBBAL_DT_OPT", nameof(FundsAcountBalanceDateCriteria));
+                    this.GetSetting<string>(htProp, rdr, m_DataTable, "P2_LOGIN", nameof(P2Login));
+                    this.GetSetting<string>(htProp, rdr, m_DataTable, "P2_PASS", nameof(P2Pass));
+                    this.GetSetting<string>(htProp, rdr, m_DataTable, "P2_URL", nameof(P2Url));
+                    this.GetSetting<string>(htProp, rdr, m_DataTable, "SERVICEURL", nameof(StratwareServiceUrl));
+                    this.GetSetting<string>(htProp, rdr, m_DataTable, "CONSUMERURL", nameof(StratawareConsumerUrl));
+                    this.GetSetting<Int16>(htProp, rdr, m_DataTable, "DATE_EVENT_DESC", nameof(DateEventDesc));
+                    this.GetSetting<Int32>(htProp, rdr, m_DataTable, "ORDER_BANK_ACC", nameof(OrderBankAcc));
+                    this.GetSetting<Int16>(htProp, rdr, m_DataTable, "SUPP_FLD_SEC_FLAG", nameof(SuppFldSecFlag));
+                    this.GetSetting<Int32>(htProp, rdr, m_DataTable, "ENH_HIERARCHY_LIST", nameof(EnhHierarchyList));
+                    this.GetSetting<Int32>(htProp, rdr, m_DataTable, "EV_CAPTION_LEVEL", nameof(EvCaptionLevel));
+                    this.GetSetting<Int32>(htProp, rdr, m_DataTable, "USE_ENH_POL_FLAG", nameof(UseEnhPolFlag));
+                    this.GetSetting<Int32>(htProp, rdr, m_DataTable, "USE_BILLING_FLAG", nameof(UseBillingFlag));
+                    this.GetSetting<Int32>(htProp, rdr, m_DataTable, "ORACLE_CASE_INS", nameof(OracleCaseIns));
+                    this.GetSetting<bool>(htProp, rdr, m_DataTable, "USE_ACROSOFT_INTERFACE", nameof(UseAcrosoftInterface));
+                    GetBoolSettingFromInt16(htProp, rdr, m_DataTable, "MULTIPLE_INSURER", nameof(MultipleInsurer));
+                    GetBoolSettingFromInt16(htProp, rdr, m_DataTable, "MULTIPLE_REINSURER", nameof(MultipleReInsurer));
+                    GetBoolSettingFromInt16(htProp, rdr, m_DataTable, "POLICY_DROP_DOWN", nameof(PolicyDropDown));
+                    this.GetSetting<Int16>(htProp, rdr, m_DataTable, "USE_FL_WC_MAX_FLAG", nameof(UseFLMaxRate));
+                    this.GetSetting<Int16>(htProp, rdr, m_DataTable, "ENH_PRINT_ORDER1", nameof(EnhPrintOrder1));
+                    this.GetSetting<Int16>(htProp, rdr, m_DataTable, "ENH_PRINT_ORDER2", nameof(EnhPrintOrder2));
+                    this.GetSetting<Int16>(htProp, rdr, m_DataTable, "ENH_PRINT_ORDER3", nameof(EnhPrintOrder3));
+                    this.GetSetting<Int16>(htProp, rdr, m_DataTable, "FRZ_EXISTING_NOTES", nameof(FreezeExistingNotes));
+                    this.GetSetting<string>(htProp, rdr, m_DataTable, "NOTE_TYPE", nameof(NoteType));
+                    GetBoolSettingFromInt16(htProp, rdr, m_DataTable, "USE_BILL_REV_FEE", nameof(UseBillReview));
+                    this.GetSetting<Int16>(htProp, rdr, m_DataTable, "ORG_BILL_REV_FEE", nameof(OrgBillLevel));
+                    this.GetSetting<Int16>(htProp, rdr, m_DataTable, "ORG_BILL_REV_FEE_EID", nameof(OrgBillLevelEntityId));
+                    GetBoolSettingFromInt16(htProp, rdr, m_DataTable, "CLM_LTR_FLAG", nameof(ClaimLetterFlag));
+                    GetBoolSettingFromInt16(htProp, rdr, m_DataTable, "AUTO_FROIACORD_FLAG", nameof(AutoFROIACORDFlag));
+                    GetBoolSettingFromInt16(htProp, rdr, m_DataTable, "HOSP_PHYS_ANY_ENT", nameof(PhysicianSearchFlag));
+                    this.GetSetting<Int16>(htProp, rdr, m_DataTable, "SHOW_JURISDICTION", nameof(ShowJurisdiction));
+                    this.GetSetting<bool>(htProp, rdr, m_DataTable, "CREATE_WL_RES_RCDS", nameof(AutoCrtWrkLossRest));
+                    this.GetSetting<bool>(htProp, rdr, m_DataTable, "USE_LEGACY_COMMENTS", nameof(UseLegacyComments));
+                    this.GetSetting<bool>(htProp, rdr, m_DataTable, "RMX_LSS_ENABLE", nameof(RMXLSSEnable));
+                    this.GetSetting<Int16>(htProp, rdr, m_DataTable, "ENB_CUSTOM_HIERARHCY", nameof(EnableCustomHierarchy));
+                    this.GetSetting<Int16>(htProp, rdr, m_DataTable, "CLAIM_LINK_LEVEL", nameof(ClaimLinkLevel));
+                    this.GetSetting<bool>(htProp, rdr, m_DataTable, "RMX_AML_ENABLE", nameof(RMXAMLEnable));
+                    this.GetSetting<bool>(htProp, rdr, m_DataTable, "RMX_VP_ENABLE", nameof(RMXVPEnable));
                     this.GetSetting<bool>(htProp, rdr, m_DataTable, "ODG_RTW_ENABLE", "ODGRTWENABLE");
-                    this.GetSetting<bool>(htProp, rdr, m_DataTable, "ODG_RISKSCORE_Enable", "ODGRiskScoreEnable");
-                    this.GetSetting<bool>(htProp, rdr, m_DataTable, "RMX_VP_ENABLE", "RMXVPEnable");
+                    this.GetSetting<bool>(htProp, rdr, m_DataTable, "ODG_RISKSCORE_Enable", nameof(ODGRiskScoreEnable));
+                    this.GetSetting<bool>(htProp, rdr, m_DataTable, "RMX_VP_ENABLE", nameof(RMXVPEnable));
                 }
 
                 this.DataChanged = false;
@@ -1135,7 +1135,7 @@ namespace Claims.Settings
             }
         }
 
-        private void GetBoolSettingFromInt16(Hashtable htProp, DbReader rdr, DataTable m_DataTable, string columnName, string propertyName)
+        private static void GetBoolSettingFromInt16(Hashtable htProp, DbReader rdr, DataTable m_DataTable, string columnName, string propertyName)
         {
             DataRow[] rows = m_DataTable.Select($"ColumnName='{columnName}'");
             if (rows.GetLength(0) == 1)
@@ -4156,7 +4156,7 @@ namespace Claims.Settings
                 AssignSystemSettings("USE_SILVERLIGHT", value.ToString().ToUpper() == "TRUE" ? "-1" : "0", false);
             }
         }
-        public bool UploadSuppToPolicy
+        public static bool UploadSuppToPolicy
         {
             get
             {
@@ -4272,7 +4272,7 @@ namespace Claims.Settings
         }
         //dbisht6 end
 
-        public int PolicySystemUpdate
+        public static int PolicySystemUpdate
         {
 
             get

@@ -267,7 +267,7 @@ namespace Claims.Settings
                         string sLOB = rdr.GetInt32("LINE_OF_BUS_CODE").ToString();
                         if (sbLOBs.Length > 0)
                         {
-                            sbLOBs.Append(",");
+                            sbLOBs.Append(',');
                         }
 
                         sbLOBs.Append(sLOB);
@@ -435,7 +435,7 @@ namespace Claims.Settings
                 if (oLob.AdjRsvPerClaim)
                 {
                     if (sbAdjRsvPerClaimLOBs.Length > 0)
-                        sbAdjRsvPerClaimLOBs.Append(",");
+                        sbAdjRsvPerClaimLOBs.Append(',');
                     sbAdjRsvPerClaimLOBs.Append(sLOB);
                 }
             }
@@ -446,7 +446,7 @@ namespace Claims.Settings
             if (oLob.ResByClmType)
             {
                 if (sbResByClmTypeLOBs.Length > 0)
-                    sbResByClmTypeLOBs.Append(",");
+                    sbResByClmTypeLOBs.Append(',');
                 sbResByClmTypeLOBs.Append(sLOB);
             }
         }
@@ -1194,7 +1194,7 @@ namespace Claims.Settings
 		/// <summary>
 		///Property to access m_bSetToZero.
 		/// </summary>
-		public bool SetToZero
+		public static bool SetToZero
 		{
 			get { return false; }
 		}

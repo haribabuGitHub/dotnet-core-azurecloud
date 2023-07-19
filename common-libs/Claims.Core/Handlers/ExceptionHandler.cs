@@ -60,7 +60,7 @@ namespace Claims.Core.Handlers
                 List<int> statusCodes = new List<int>() { (int)HttpStatusCode.NotFound, (int)HttpStatusCode.Forbidden, (int)HttpStatusCode.Unauthorized, (int)HttpStatusCode.NoContent };
                 if (statusCodes.Contains(context.Response.StatusCode))
                 {
-                    var body = await this.FormatResponse(context.Response);
+                    var body = await FormatResponse(context.Response);
                     await this.HandleNotSuccessRequestAsync(context, context.Response.StatusCode, body);
                 }
             }
@@ -127,7 +127,7 @@ namespace Claims.Core.Handlers
             apiResponse.Message = string.IsNullOrEmpty(apiResponse.Message) ? message : apiResponse.Message;
 
             context.Response.StatusCode = code;
-            this.logger.LogError(apiResponse.Message);
+            this.logger.LogError("{apiResponse.Message}", apiResponse.Message);
             return context.Response.WriteAsync(System.Text.Json.JsonSerializer.Serialize(apiResponse));
         }
 
@@ -149,7 +149,7 @@ namespace Claims.Core.Handlers
 
             // Log error in File or in Database
             object[] exInfo = new object[3] { exceptionInfo.ClassName, exceptionInfo.MethodName, exceptionInfo.LineNumber };
-            this.logger.LogError(exception, exception.Message + "{ClassName} {MethodName} {LineNumber}", exInfo);
+            this.logger.LogError(exception, "{ exception.Message} {ClassName} {MethodName} {LineNumber}", exception.Message, exInfo[0], exInfo[1], exInfo[2]);
 
             if (exceptionType == typeof(UnauthorizedAccessException))
             {
@@ -180,7 +180,7 @@ namespace Claims.Core.Handlers
             }
         }
 
-        private async Task<string> FormatResponse(HttpResponse response)
+        private static async Task<string> FormatResponse(HttpResponse response)
         {
             response.Body.Seek(0, SeekOrigin.Begin);
             var plainBodyText = await new StreamReader(response.Body).ReadToEndAsync().ConfigureAwait(false);

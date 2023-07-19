@@ -210,7 +210,7 @@ namespace Claims.Common
             bool readOnlyPageExceptSupp = this.SetReadOnlyPageExceptSupp(isLookupButton, isLookupInputField);
             bool readOnlyPageForSupp = this.SetreadOnlyPageForSupp(ctlName, isLookupButton, isLookupInputField);
             bool? returnValue = Conversion.CastToType<bool>(isReadOnlyInXml, out _);
-            if (this.GetReadOnlyPageExceptSupp(ctlName, isReadOnly, readOnlyPageExceptSupp, readOnlyPageForSupp))
+            if (GetReadOnlyPageExceptSupp(ctlName, isReadOnly, readOnlyPageExceptSupp, readOnlyPageForSupp))
             {
                 return true;
             }
@@ -253,7 +253,7 @@ namespace Claims.Common
         public bool MakeControlMandatory(string rmaRef, string ctlName, string formName, string isrequiredinxml)
         {
             bool returnValue = isrequiredinxml == "yes";
-            var propName = this.ToCamelCase(rmaRef);
+            var propName = ToCamelCase(rmaRef);
             var actualRefPath = this.GenerateRef(rmaRef, formName, "ref");
             if (!string.IsNullOrEmpty(actualRefPath))
             {
@@ -332,21 +332,21 @@ namespace Claims.Common
                 firstRef = firstRef.Substring(0, firstRef.LastIndexOf("/@"));
             }
 
-            formName = this.SetFormName(formName);
+            formName = SetFormName(formName);
 
             if (nodeName == "parentControl")
             {
                 string[] list = firstRef.Split('/');
-                switch (list.Count())
+                switch (list.Length)
                 {
                     case 1:
-                        return this.ToCamelCase(list[0]);
+                        return ToCamelCase(list[0]);
                     case 2:
-                        return this.ToCamelCase(list[0]) + "." + this.ToCamelCase(list[1]);
+                        return ToCamelCase(list[0]) + "." + ToCamelCase(list[1]);
                     case 3:
-                        return this.ToCamelCase(list[0]) + "." + this.ToCamelCase(list[1]) + "." + this.ToCamelCase(list[2]);
+                        return ToCamelCase(list[0]) + "." + ToCamelCase(list[1]) + "." + ToCamelCase(list[2]);
                     case 4:
-                        return this.ToCamelCase(list[0]) + "." + this.ToCamelCase(list[1]) + "." + this.ToCamelCase(list[2]) + "." + this.ToCamelCase(list[3]);
+                        return ToCamelCase(list[0]) + "." + ToCamelCase(list[1]) + "." + ToCamelCase(list[2]) + "." + ToCamelCase(list[3]);
                 }
             }
             else
@@ -378,7 +378,7 @@ namespace Claims.Common
 
                 if (nodeFormId != null)
                 {
-                    propName = this.ToCamelCase(nodeFormId.Attribute("ref").Value);
+                    propName = ToCamelCase(nodeFormId.Attribute("ref").Value);
                 }
             }
 
@@ -398,7 +398,7 @@ namespace Claims.Common
             }
 
             refPath = refPath[(refPath.LastIndexOf("/") + 1)..];
-            refPath = this.ToCamelCase(refPath);
+            refPath = ToCamelCase(refPath);
             return refPath;
         }
 
@@ -407,7 +407,7 @@ namespace Claims.Common
         /// </summary>
         /// <param name="title">The title.</param>
         /// <returns>the title after changes.</returns>
-        public string RemoveSpecialCharacters(string title)
+        public static string RemoveSpecialCharacters(string title)
         {
             title = title.Replace(@"\", @"\\").Replace("\"", "\\\"");
             return title;
@@ -483,7 +483,7 @@ namespace Claims.Common
         /// </summary>
         /// <param name="referencePath">The reference path.</param>
         /// <returns>The node reference in camel case.</returns>
-        public string ToCamelCase(string referencePath)
+        public static string ToCamelCase(string referencePath)
         {
             bool isSupplementals = false;
 
@@ -631,12 +631,12 @@ namespace Claims.Common
         private string GetParentInstanceValue(string firstRef)
         {
             string[] list = firstRef.Split('/');
-            int count = firstRef.Split('/').Count();
+            int count = firstRef.Split('/').Length;
             for (int i = 0; i < count; i++)
             {
                 if (list[i].ToLower() == "parent" && list[i + 1].ToLower() == "instance")
                 {
-                    return "sysExData." + this.ToCamelCase(list[i + 2]);
+                    return "sysExData." + ToCamelCase(list[i + 2]);
                 }
             }
 
@@ -646,12 +646,12 @@ namespace Claims.Common
         private string GetInstanceValue(string firstRef)
         {
             string[] list = firstRef.Split('/');
-            int count = firstRef.Split('/').Count();
+            int count = firstRef.Split('/').Length;
             for (int i = 0; i < count; i++)
             {
                 if (list[i].ToLower() == "sysexdata" && list[i + 2].ToLower() == "instance")
                 {
-                    return "sysExData." + this.ToCamelCase(list[i + 1]) + "." + this.ToCamelCase(list[i + 3]);
+                    return "sysExData." + ToCamelCase(list[i + 1]) + "." + ToCamelCase(list[i + 3]);
                 }
             }
 
@@ -675,24 +675,24 @@ namespace Claims.Common
             else if (matchThree.Success)
             {
                 string[] list = firstRef.Split('/');
-                int count = firstRef.Split('/').Count();
+                int count = firstRef.Split('/').Length;
                 for (int i = 0; i < count; i++)
                 {
                     if (list[i].ToLower() == "sysexdata")
                     {
-                        return "sysExData." + this.ToCamelCase(formName) + "." + this.ToCamelCase(list[i + 2]);
+                        return "sysExData." + ToCamelCase(formName) + "." + ToCamelCase(list[i + 2]);
                     }
                 }
             }
             else if (matchOne.Success)
             {
                 string[] list = firstRef.Split('/');
-                int count = firstRef.Split('/').Count();
+                int count = firstRef.Split('/').Length;
                 for (int i = 0; i < count; i++)
                 {
                     if (list[i].ToLower() == "sysexdata")
                     {
-                        return "sysExData." + this.ToCamelCase(formName);
+                        return "sysExData." + ToCamelCase(formName);
                     }
                 }
             }
@@ -726,7 +726,7 @@ namespace Claims.Common
                     {
                         refList.RemoveAt(refList.Count - 1);
                         List<string> camelCaseRef = new List<string>();
-                        refList.ForEach(x => { camelCaseRef.Add(this.ToCamelCase(x)); });
+                        refList.ForEach(x => { camelCaseRef.Add(ToCamelCase(x)); });
                         return string.Join(".", camelCaseRef);
                     }
                 }
@@ -735,7 +735,7 @@ namespace Claims.Common
             return returnValue;
         }
 
-        private string SetFormName(string formName)
+        private static string SetFormName(string formName)
         {
             switch (formName)
             {
@@ -818,7 +818,7 @@ namespace Claims.Common
             return formName;
         }
 
-        private bool GetReadOnlyPageExceptSupp(string ctlName, bool isReadOnly, bool readOnlyPageExceptSupp, bool readOnlyPageForSupp)
+        private static bool GetReadOnlyPageExceptSupp(string ctlName, bool isReadOnly, bool readOnlyPageExceptSupp, bool readOnlyPageForSupp)
         {
             if (isReadOnly)
             {
