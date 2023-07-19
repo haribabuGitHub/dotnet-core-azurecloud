@@ -50,10 +50,6 @@ namespace Utilities.Infrastructure
                 p_objErrOut.Add(p_objException, Globalization.GetString("SysParmTnEAdaptor.SavePermission.Error", base.ClientId), BusinessAdaptorErrorType.Error);
                 return false;
             }
-            finally
-            {
-                objTnE = null;
-            }
         }
         #endregion
     }

@@ -1,10 +1,6 @@
 ﻿namespace Utilities.Infrastructure
 {
     using System;
-    using System.Collections.Generic;
-    using System.Linq;
-    using System.Text;
-    using System.Threading.Tasks;
     using System.Xml;
     using Utilities.Infrastructure.Common;
     using Utilities.Infrastructure.UtilitiesAdaptor;
@@ -33,10 +29,6 @@
                 p_objErrOut.Add(p_objException, Globalization.GetString("LimitTrackingSetupAdaptor.LoadData", base.ClientId), BusinessAdaptorErrorType.Error);
                 return false;
             }
-            finally
-            {
-                objLimitTrackingSetup = null;
-            }
         }
        public bool SaveData(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
        {
@@ -57,10 +49,6 @@
            {
                p_objErrOut.Add(p_objException, Globalization.GetString("LimitTrackingSetupAdaptor.SaveData", base.ClientId), BusinessAdaptorErrorType.Error);
                return false;
-           }
-           finally
-           {
-               objLimitTrackingSetup = null;
            }
        }
     }

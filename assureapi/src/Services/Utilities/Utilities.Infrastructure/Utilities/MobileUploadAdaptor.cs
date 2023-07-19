@@ -51,10 +51,6 @@
             {
                 throw new RMAppException(Globalization.GetString("MobileUploadAdaptor.GetStatus.Error", base.ClientId), p_objException);
             }
-            finally
-            {
-                objMobile = null;
-            }
         }
 
         #endregion

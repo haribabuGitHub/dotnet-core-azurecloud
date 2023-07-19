@@ -133,8 +133,6 @@ namespace Utilities.Infrastructure
             string sLobCode = string.Empty;
             XmlNode objNode = null;
             bool bValidateFail = false;
-            try
-            {
 
                 objNode = p_objXmlIn.SelectSingleNode(".//AllowToApplyDedPayments");
 
@@ -155,12 +153,7 @@ namespace Utilities.Infrastructure
                 }
 
 
-                return !bValidateFail;
-            }
-            catch (RMAppException)
-            {
-                throw;
-            }
+            return !bValidateFail;
         }
         /// <summary>
         /// Saves the Claim Type Reserve information
@@ -236,7 +229,6 @@ namespace Utilities.Infrastructure
             try
             {
                 objParms = new LocParms(connectionString, userLogin.LoginName, base.ClientId, configKeys, connectionStringKeys, userLogin);
-                bool bReturnStatus = objParms.SaveDupPolNoOfDays(p_objXmlIn);
                 return true;
             }
             catch (RMAppException p_objException)

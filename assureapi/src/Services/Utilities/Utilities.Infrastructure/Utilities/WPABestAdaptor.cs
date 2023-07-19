@@ -50,10 +50,6 @@ namespace Utilities.Infrastructure
             {
                 throw new RMAppException(Globalization.GetString("WPABestAdaptor.Get.GetErr", base.ClientId), p_objException);
             }
-            finally
-            {
-                objAuto = null;
-            }
         }
 
         /// <summary>
@@ -82,10 +78,6 @@ namespace Utilities.Infrastructure
             catch (Exception p_objException)
             {
                 throw new RMAppException(Globalization.GetString("WPABestAdaptor.Save.Err", base.ClientId), p_objException);
-            }
-            finally
-            {
-                objAuto = null;
             }
         }
 

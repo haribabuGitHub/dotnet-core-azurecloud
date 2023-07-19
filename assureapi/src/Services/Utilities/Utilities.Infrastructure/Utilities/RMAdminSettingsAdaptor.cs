@@ -184,10 +184,6 @@ namespace Utilities.Infrastructure
                     BusinessAdaptorErrorType.Error);
                 return false;
             }
-            finally
-            {
-                objAdm = null;
-            }
         }
 
         private string GetImage(string p_sFileName, ref BusinessAdaptorErrors p_objErrOut)
@@ -209,10 +205,6 @@ namespace Utilities.Infrastructure
                 p_objErrOut.Add(p_objException, Globalization.GetString("RMAdminSettingsAdaptor.GetImage.Error", base.ClientId),
                     BusinessAdaptorErrorType.Error);
                 return string.Empty;
-            }
-            finally
-            {
-                objAdm = null;
             }
         }
 
@@ -244,10 +236,6 @@ namespace Utilities.Infrastructure
                 p_objErrOut.Add(p_objException, Globalization.GetString("RMAdminSettingsAdaptor.SaveAdminConfig.Error", base.ClientId),
                     BusinessAdaptorErrorType.Error);
                 return false;
-            }
-            finally
-            {
-                objAdm = null;
             }
         }
 
@@ -284,10 +272,6 @@ namespace Utilities.Infrastructure
                     BusinessAdaptorErrorType.Error);
                 return false;
             }
-            finally
-            {
-                objAdm = null;
-            }
         }
 
         /// <summary>
@@ -323,10 +307,6 @@ namespace Utilities.Infrastructure
                     BusinessAdaptorErrorType.Error);
                 return false;
             }
-            finally
-            {
-                objAdm = null;
-            }
         }
 
 
@@ -350,10 +330,6 @@ namespace Utilities.Infrastructure
                 p_objErrOut.Add(p_objException, Globalization.GetString("RMAdminSettingsAdaptor.GetCustomFiles.Error", base.ClientId),
                     BusinessAdaptorErrorType.Error);
                 return false;
-            }
-            finally
-            {
-                objAdm = null;
             }
         }
 
@@ -383,10 +359,6 @@ namespace Utilities.Infrastructure
                 p_objErrOut.Add(p_objException, Globalization.GetString("RMAdminSettingsAdaptor.SetCustomFile.Error", base.ClientId),
                     BusinessAdaptorErrorType.Error);
                 return false;
-            }
-            finally
-            {
-                objAdm = null;
             }
         }
 

@@ -52,10 +52,6 @@ namespace Utilities.Infrastructure
                 p_objErrOut.Add(p_objException, Globalization.GetString("UserPrivilegesAdaptor.Get.Error", base.ClientId), BusinessAdaptorErrorType.Error);
                 return false;
             }
-            finally
-            {
-                objPriv = null;
-            }
         }
 
         /// <summary>
@@ -92,11 +88,6 @@ namespace Utilities.Infrastructure
             {
                 p_objErrOut.Add(p_objException, Globalization.GetString("UserPrivilegesAdaptor.Save.Error", base.ClientId), BusinessAdaptorErrorType.Error);
                 return false;
-            }
-            finally
-            {
-                objPriv = null;
-                objElm = null;
             }
         }
 

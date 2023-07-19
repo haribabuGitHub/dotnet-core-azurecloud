@@ -126,7 +126,7 @@ namespace Utilities.Infrastructure
                     bIsPrimaryAdjuster = Conversion.ConvertObjToBool(objXmlNode.InnerText, base.ClientId);
                 }
               bool result=  PrimaryAdjuster(bIsPrimaryAdjuster, iClaimId, iAdjusterEid,ref  p_objXmlOut, ref  objXmlElement, ref  p_objErrOut);
-                if (result == false)
+                if (!result)
                     return false;
             }
             return true;
@@ -134,7 +134,7 @@ namespace Utilities.Infrastructure
 
         private bool PrimaryAdjuster(bool bIsPrimaryAdjuster, int iClaimId, int iAdjusterEid,ref XmlDocument p_objXmlOut, ref XmlElement objXmlElement, ref BusinessAdaptorErrors p_objErrOut)
         {
-            if (iClaimId != 0 && bIsPrimaryAdjuster == true)
+            if (iClaimId != 0 && bIsPrimaryAdjuster)
             {
                 try
                 {
@@ -170,7 +170,7 @@ namespace Utilities.Infrastructure
         {
             DbReader objReader = null;
             int iClaimId = 0;
-            if (!p_sClaimNumber.Equals(""))
+            if (!string.IsNullOrEmpty(p_sClaimNumber))
             {
                 try
                 {
@@ -189,11 +189,6 @@ namespace Utilities.Infrastructure
                 {
 
                     return iClaimId;
-                }
-
-                finally
-                {
-                    objReader = null;
                 }
 
             }

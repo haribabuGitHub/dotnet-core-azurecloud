@@ -1,8 +1,6 @@
 namespace Utilities.Infrastructure
 {
     using System;
-    using System.IO;
-    using System.Text;
     using System.Xml;
     using Utilities.Infrastructure.Common;
     using Utilities.Infrastructure.UtilitiesAdaptor;
@@ -49,10 +47,6 @@ namespace Utilities.Infrastructure
             {
                 p_objErrOut.Add(p_objException, Globalization.GetString("FLMaxRateSetupAdaptor.Get.Error", base.ClientId), BusinessAdaptorErrorType.Error);
                 return false;
-            }
-            finally
-            {
-                objMaxRate = null;
             }
         }
         #endregion

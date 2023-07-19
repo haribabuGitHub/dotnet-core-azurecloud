@@ -53,10 +53,6 @@ namespace Utilities.Infrastructure
 					BusinessAdaptorErrorType.Error);
 				return false;
 			}
-			finally
-			{
-				objMedInfo=null;
-			}
 		}
 
 		/// <summary>
@@ -88,10 +84,6 @@ namespace Utilities.Infrastructure
                 p_objErrOut.Add(p_objException, Globalization.GetString("MedicalInfoAdaptor.Save.Error", base.ClientId),
 					BusinessAdaptorErrorType.Error);
 				return false;
-			}
-			finally
-			{
-				objMedInfo=null;
 			}
 		}
 		#endregion

@@ -1,8 +1,8 @@
 namespace Utilities.Infrastructure.UtilitiesAdaptor
 {
     using System;
-    using System.Collections;
     using System.IO;
+    using System.Text;
     using System.Xml;
     using Claims.Common;
     using Claims.Db;
@@ -19,7 +19,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// <summary>
         /// Private Connection String variable.
         /// </summary>
-        private readonly string m_sConnStr = string.Empty;
+        private readonly string m_sConnStr;
 
         /// <summary>
         /// Private variable for LOB.
@@ -57,14 +57,9 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         private bool m_bTopic = false;
 
         /// <summary>
-        /// BP Name.
-        /// </summary>
-        string m_sBPName = string.Empty;
-
-        /// <summary>
         /// Info Setting Object.
         /// </summary>
-        private InfoSetting objInfoSet;
+        private InfoSetting objInfoSet =new() ;
 
         /// <summary>
         /// Available Auto definitions.
@@ -138,6 +133,8 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         private void SaveobjInfoDef(string sTmp, int iCtr, ref string sData, ref BestDefinition objBestDef, ref InfoDefinition objInfoDef)
         {
             string sSQL = "";
+            StringBuilder sbData;
+
             if (sTmp.Substring(0, 1) == "*")
             {
                 if (sTmp == "*")
@@ -150,9 +147,10 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 }
                 using (DbReader objRdr = DbFactory.GetDbReader(m_sConnStr, sSQL))
                 {
+                    sbData = new StringBuilder();
                     while (objRdr.Read())
                     {
-                        sData = sData + "," + objRdr.GetInt32("CODE_ID");
+                        sbData = sbData.Append(',').Append(objRdr.GetInt32("CODE_ID"));
                     }
                 }
 
@@ -268,8 +266,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
 
                     }
-                    if (objTran != null)
-                        objTran.Commit();
+                    objTran?.Commit();
                 }
                 return p_objXmlDoc;
             }
@@ -327,9 +324,8 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// <param name="sLine"></param>
         private void CheckBPCon(XmlDocument p_objXmlDoc, string sLine)
         {
-
             string sKeyword = sLine.Substring(1, sLine.Length - 2);
-            m_sBPName = sKeyword;
+            string m_sBPName = sKeyword;
             CheckBP(p_objXmlDoc, m_sBPName);
             m_iBPID = 0;
             m_iRole = 0;
@@ -398,9 +394,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             XmlNode objPreDef = null;
 
 
-            try
-            {
-                if (p_sName != "")
+            if (p_sName != "")
                 {
 
                     CheckBPsSelectedRole(ref p_objXmlDoc, ref objPreDef);
@@ -412,12 +406,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                         objPreDef.AppendChild(objNewElm);
                         m_iAvailableDefs++;
                     }
-                }
-            }
-            finally
-            {
-                objNewElm = null;
-            }
+                }   
         }
 
         /// <summary>
@@ -443,7 +432,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
             if (sSelectedRole.Trim() != string.Empty)
             {
-                m_bRole = CheckWhetherExists(sSelectedRole, m_iRole) ? true : false;
+                m_bRole = CheckWhetherExists(sSelectedRole, m_iRole);
             }
             else
                 m_bRole = true;
@@ -454,14 +443,14 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 m_bLOB = true;
             else
             {
-                m_bLOB = CheckWhetherExists(sSelectedLOB, m_iLOB) ? true : false;
+                m_bLOB = CheckWhetherExists(sSelectedLOB, m_iLOB);
             }
 
             sSelectedTopics = ((XmlElement)p_objXmlDoc.SelectSingleNode("//control[@name='SelTopicsIdList']")).InnerText;
             if (sSelectedTopics.Trim() != string.Empty)
             {
                 sSelectedTopics = "|" + sSelectedTopics + "|";
-                m_bTopic = sSelectedTopics.IndexOf("|" + m_iTopic.ToString() + "|") != -1 ? true : false;
+                m_bTopic = sSelectedTopics.IndexOf("|" + m_iTopic.ToString() + "|") != -1;
 
             }
             else
@@ -470,7 +459,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         }
 
 
-        private bool CheckWhetherExists(string p_sSelectedValues, int p_iExistingValue)
+        private static bool CheckWhetherExists(string p_sSelectedValues, int p_iExistingValue)
         {
             int[] iarrExistingValues = new int[5] { 0, 0, 0, 0, 0 };
             string[] sarrSelectedValues;
@@ -588,7 +577,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
         }
 
-        private int LoadInfosswitch(string sTmp)
+        private static int LoadInfosswitch(string sTmp)
         {
             int iDbType = 0;
             switch (sTmp.ToUpper())
@@ -666,7 +655,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// </summary>
         /// <param name="sValue"></param>
         /// <param name="objInfoDef"></param>
-        private void LoadInfoTYPE(string sValue, int iFilterNum, ref InfoDefinition objInfoDef)
+        private static void LoadInfoTYPE(string sValue, int iFilterNum, ref InfoDefinition objInfoDef)
         {
 
             switch (sValue.ToUpper())
@@ -698,7 +687,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// <param name="sValue"></param>
         /// <param name="iFilterNum"></param>
         /// <param name="objInfoDef"></param>
-        private void LoadInfoMin(string sValue, int iFilterNum, ref InfoDefinition objInfoDef)
+        private static void LoadInfoMin(string sValue, int iFilterNum, ref InfoDefinition objInfoDef)
         {
 
             switch (sValue)
@@ -718,7 +707,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// <param name="sValue"></param>
         /// <param name="iFilterNum"></param>
         /// <param name="objInfoDef"></param>
-        private void LoadInfoDefault(string sValue, int iFilterNum, ref InfoDefinition objInfoDef)
+        private static void LoadInfoDefault(string sValue, int iFilterNum, ref InfoDefinition objInfoDef)
         {
             switch (sValue)
             {
@@ -883,14 +872,11 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         {
             string sFileName = "";
             StreamReader objSRdr = null;
-            Claims.Settings.SysSettings objSys = null;
             InfoDefinition objInfoDef;
 
             try
             {
                 objInfoDef = new InfoDefinition();
-                objSys = new Claims.Settings.SysSettings(m_sConnStr, m_iClientId, configKeys, connectionStrings);
-                objSys = null;
                 sFileName = String.Format(@"{0}\{1}", UTILITY.GetAppFilesDirectory("WPA", configKeys), UTILITY.GetConfigUtilitySettings(m_sConnStr, m_iClientId, configKeys)["WPAInfoDevFile"]);
                 objInfoDef.FilterDef = new FilterDefinition[50];
 
@@ -909,11 +895,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             {
                 throw new RMAppException(Globalization.GetString("WPAAutoDiarySetup.LoadInfoDef.Err", m_iClientId), p_objEx);
             }
-            finally
-            {
-
-                objSys = null;
-            }
         }
 
 
@@ -922,7 +903,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// </summary>
         /// <param name="p_iIndex">Index</param>
         /// <returns>Selected Index</returns>
-        private int GetFilterIndex(InfoDefinition p_objInfoDef, int p_iIndex)
+        private static int GetFilterIndex(InfoDefinition p_objInfoDef, int p_iIndex)
         {
             for (int iCtr = 0; iCtr <= p_objInfoDef.NumFilters - 1; iCtr++)
             {

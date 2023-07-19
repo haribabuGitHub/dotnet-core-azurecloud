@@ -30,10 +30,6 @@
                 p_objErrOut.Add(p_objException, Globalization.GetString("TPACodeMappingAdaptor.GetTPASystem.Error", base.ClientId), BusinessAdaptorErrorType.Error);
                 return false;
             }
-            finally
-            {
-                objTPACodeMapping = null;
-            }
         }
 
         public bool Get(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
@@ -55,10 +51,6 @@
             {
                 p_objErrOut.Add(p_objException, Globalization.GetString("TPACodeMappingAdaptor.Get.Error", base.ClientId), BusinessAdaptorErrorType.Error);
                 return false;
-            }
-            finally
-            {
-                objTPACodeMapping = null;
             }
         }
 
@@ -82,10 +74,6 @@
                 p_objErrOut.Add(p_objException, Globalization.GetString("TPACodeMappingAdaptor.Get.Error", base.ClientId), BusinessAdaptorErrorType.Error);
                 return false;
             }
-            finally
-            {
-                objTPACodeMapping = null;
-            }
         }
 
         public bool GetCodeDetails(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
@@ -107,10 +95,6 @@
             {
                 p_objErrOut.Add(p_objException, Globalization.GetString("TPACodeMappingAdaptor.Get.Error", base.ClientId), BusinessAdaptorErrorType.Error);
                 return false;
-            }
-            finally
-            {
-                objTPACodeMapping = null;
             }
         }
 
@@ -168,10 +152,6 @@
                 p_objErrOut.Add(p_objException, Globalization.GetString("TPACodeMappingAdaptor.Save.Error", base.ClientId), BusinessAdaptorErrorType.Error);
                 return false;
             }
-            finally
-            {
-                objTPACodeMapping = null;
-            }
         }
 
         public bool DeleteTPACodeMapping(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
@@ -192,10 +172,6 @@
             {
                 p_objErrOut.Add(p_objException, Globalization.GetString("TPACodeMappingAdaptor.Delete.Error", base.ClientId), BusinessAdaptorErrorType.Error);
                 return false;
-            }
-            finally
-            {
-                objTPACodeMapping = null;
             }
         }
 
@@ -228,10 +204,6 @@
                 p_objErrOut.Add(p_objException, Globalization.GetString("TPACodeMappingAdaptor.TPAAdd.Error", base.ClientId), BusinessAdaptorErrorType.Error);
                 return false;
             }
-            finally
-            {
-                objTPACodeMapping = null;
-            }
         }
 
         public bool GetTPAMapping(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
@@ -252,10 +224,6 @@
             {
                 p_objErrOut.Add(p_objException, Globalization.GetString("TPACodeMappingAdaptor.GetTPA.Error", base.ClientId), BusinessAdaptorErrorType.Error);
                 return false;
-            }
-            finally
-            {
-                objTPACodeMapping = null;
             }
         }
 
@@ -278,16 +246,11 @@
                 p_objErrOut.Add(p_objException, Globalization.GetString("TPACodeMappingAdaptor.DeleteTPA.Error", base.ClientId), BusinessAdaptorErrorType.Error);
                 return false;
             }
-            finally
-            {
-                objTPACodeMapping = null;
-            }
         }
 
         public bool RefershNewMapping(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
         {
             TPACodeMapping objTPACodeMapping = null;
-            string sError = string.Empty;
 
             try
             {
@@ -304,10 +267,6 @@
             {
                 p_objErrOut.Add(p_objException, Globalization.GetString("TPACodeMappingAdaptor.GetTPA.Error", base.ClientId), BusinessAdaptorErrorType.Error);
                 return false;
-            }
-            finally
-            {
-                objTPACodeMapping = null;
             }
         }
 
@@ -331,10 +290,6 @@
                 p_objErrOut.Add(p_objException, Globalization.GetString("TPACodeMappingAdaptor.GetAvailableProcess.Error", base.ClientId), BusinessAdaptorErrorType.Error);
                 return false;
             }
-            finally
-            {
-                objTPACodeMapping = null;
-            }
         }
 
         public bool GetAvailableProcess(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
@@ -355,10 +310,6 @@
             {
                 p_objErrOut.Add(p_objException, Globalization.GetString("TPACodeMappingAdaptor.GetTPA.Error", base.ClientId), BusinessAdaptorErrorType.Error);
                 return false;
-            }
-            finally
-            {
-                objTPACodeMapping = null;
             }
         }
 
@@ -391,10 +342,6 @@
                 p_objErrOut.Add(p_objException, Globalization.GetString("TPACodeMappingAdaptor.ProcessAdd.Error", base.ClientId), BusinessAdaptorErrorType.Error);
                 return false;
             }
-            finally
-            {
-                objTPACodeMapping = null;
-            }
         }
 
         public bool DeleteProcessMapping(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
@@ -415,10 +362,6 @@
             {
                 p_objErrOut.Add(p_objException, Globalization.GetString("TPACodeMappingAdaptor.DeleteTPA.Error", base.ClientId), BusinessAdaptorErrorType.Error);
                 return false;
-            }
-            finally
-            {
-                objTPACodeMapping = null;
             }
         }
     }

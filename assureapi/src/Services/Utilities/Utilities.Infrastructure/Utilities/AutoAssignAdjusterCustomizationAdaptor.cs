@@ -59,10 +59,6 @@ namespace Utilities.Infrastructure
                     BusinessAdaptorErrorType.Error);
                 return false;
             }
-            finally
-            {
-                objAAA = null;
-            }
         }
 
 		/// <summary>
@@ -93,10 +89,6 @@ namespace Utilities.Infrastructure
 				p_objErrOut.Add(p_objException, Globalization.GetString("AutoAssignAdjusterCustomizationAdaptor.GetCustomization.Error", base.ClientId),
 					BusinessAdaptorErrorType.Error);
 				return false;
-			}
-			finally
-			{
-				objAAA=null;
 			}
 		}
 

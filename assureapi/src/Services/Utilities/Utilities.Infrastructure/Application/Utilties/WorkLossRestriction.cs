@@ -16,7 +16,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// <summary>
         /// Fields mapping with database fields
         /// </summary>
-        private string[,] arrFields = {
+        private readonly string[,] arrFields = {
 			{"RowId", "WRKLOS_ROWID"},
 			{"RecordType","WRKLOS_RSTRCT_CODE"},
 			{"TransTypeCode","TRANS_TYPE_CODE"},
@@ -24,7 +24,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 									  };
 
 
-        private int m_iClientId = 0;
+        private readonly int m_iClientId = 0;
         #endregion
 
         #region Constructor
@@ -41,9 +41,9 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 ConnectString = p_sConnString;
                 this.Initialize();
             }
-            catch (RMAppException p_objEx)
+            catch (RMAppException)
             {
-                throw p_objEx;
+                throw;
             }
             catch (Exception p_objEx)
             {
@@ -62,9 +62,9 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 base.InitFields(arrFields);
                 base.Initialize();
             }
-            catch (RMAppException p_objEx)
+            catch (RMAppException)
             {
-                throw p_objEx;
+                throw;
             }
             catch (Exception p_objEx)
             {
@@ -85,9 +85,9 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             {
                 return p_objXMLDocument;
             }
-            catch (RMAppException p_objEx)
+            catch (RMAppException)
             {
-                throw p_objEx;
+                throw;
             }
             catch (Exception p_objEx)
             {
@@ -118,10 +118,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             {
                 throw new RMAppException(Globalization.GetString("WorkLossRestriction.Get.Err", m_iClientId), p_objEx);
             }
-            finally
-            {
-                			objNode = null;
-            }
         }
 
        
@@ -141,9 +137,9 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 bReturnValue = true;
                 return bReturnValue;
             }
-            catch (RMAppException p_objEx)
+            catch (RMAppException)
             {
-                throw p_objEx;
+                throw;
             }
             catch (Exception p_objEx)
             {
@@ -167,9 +163,9 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 bReturnValue = true;
                 return bReturnValue;
             }
-            catch (RMAppException p_objEx)
+            catch (RMAppException)
             {
-                throw p_objEx;
+                throw;
             }
             catch (Exception p_objEx)
             {

@@ -40,7 +40,7 @@
 		/// </summary>
 		/// <param name="p_objXmlDoc">Document containing ID and DSN ID.</param>
 		/// <param name="p_objSecurity">Security object.</param>
-		private void SetIds(ref XmlDocument p_objXmlDoc, ref Security p_objSecurity)
+		private static void SetIds(ref XmlDocument p_objXmlDoc, ref Security p_objSecurity)
 		{
 			try
 			{

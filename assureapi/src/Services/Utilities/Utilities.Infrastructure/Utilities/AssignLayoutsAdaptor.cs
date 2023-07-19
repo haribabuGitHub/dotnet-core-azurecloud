@@ -1,9 +1,7 @@
 namespace Claims.BusinessAdaptor
 {
 	using System;
-	using System.Text;
 	using System.Xml;
-	using System.IO;
 	using Claims.Common;
 	using Claims.ExceptionTypes;
 	using Utilities.Infrastructure.UtilitiesAdaptor;
@@ -59,10 +57,6 @@ namespace Claims.BusinessAdaptor
                 p_objErrOut.Add(p_objException, Globalization.GetString("AssignLayoutsAdaptor.Get.Error", base.ClientId), BusinessAdaptorErrorType.Error);
 				return false;
 			}
-			finally
-			{
-				objLayouts=null;
-			}
 		}
 		/// <summary>
 		/// This function Saves Layout data
@@ -103,10 +97,6 @@ namespace Claims.BusinessAdaptor
 			{
                 p_objErrOut.Add(p_objException, Globalization.GetString("AssignLayoutsAdaptor.Save.Error", base.ClientId), BusinessAdaptorErrorType.Error);
 				return false;
-			}
-			finally
-			{
-				objLayouts=null;
 			}
 		}
 		#endregion

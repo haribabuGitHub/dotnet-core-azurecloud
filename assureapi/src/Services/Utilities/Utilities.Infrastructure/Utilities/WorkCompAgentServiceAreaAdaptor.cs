@@ -48,10 +48,6 @@ namespace Claims.BusinessAdaptor
                 p_objErrOut.Add(p_objException, Globalization.GetString("WorkCompAgentServiceAreaAdaptor.Get.Error", base.ClientId), BusinessAdaptorErrorType.Error);
                 return false;
             }
-            finally
-            {
-                objServiceArea = null;
-            }
         }
         /// <summary>
         /// Retrieves the Zip information
@@ -83,10 +79,6 @@ namespace Claims.BusinessAdaptor
                 p_objErrOut.Add(p_objException, Globalization.GetString("WorkCompAgentServiceAreaAdaptor.FindZip.Error", base.ClientId), BusinessAdaptorErrorType.Error);
                 return false;
             }
-            finally
-            {
-                objServiceArea = null;
-            }
         }
         /// <summary>
         /// Deletes the Agency information
@@ -116,10 +108,6 @@ namespace Claims.BusinessAdaptor
             {
                 p_objErrOut.Add(p_objException, Globalization.GetString("WorkCompAgentServiceAreaAdaptor.DeleteAgency.Error", base.ClientId), BusinessAdaptorErrorType.Error);
                 return false;
-            }
-            finally
-            {
-                objServiceArea = null;
             }
         }
         /// <summary>
@@ -151,10 +139,6 @@ namespace Claims.BusinessAdaptor
                 p_objErrOut.Add(p_objException, Globalization.GetString("WorkCompAgentServiceAreaAdaptor.AddJurisPostalCodes.Error", base.ClientId), BusinessAdaptorErrorType.Error);
                 return false;
             }
-            finally
-            {
-                objServiceArea = null;
-            }
         }
         /// <summary>
         /// Deletes the Postal Codes information
@@ -184,10 +168,6 @@ namespace Claims.BusinessAdaptor
             {
                 p_objErrOut.Add(p_objException, Globalization.GetString("WorkCompAgentServiceAreaAdaptor.DeleteJurisPostalCodes.Error", base.ClientId), BusinessAdaptorErrorType.Error);
                 return false;
-            }
-            finally
-            {
-                objServiceArea = null;
             }
         }
         /// <summary>
@@ -219,10 +199,6 @@ namespace Claims.BusinessAdaptor
                 p_objErrOut.Add(p_objException, Globalization.GetString("WorkCompAgentServiceAreaAdaptor.Save.Error", base.ClientId), BusinessAdaptorErrorType.Error);
                 return false;
             }
-            finally
-            {
-                objServiceArea = null;
-            }
         }
         /// <summary>
         /// Saves the Zip information
@@ -252,10 +228,6 @@ namespace Claims.BusinessAdaptor
             {
                 p_objErrOut.Add(p_objException, Globalization.GetString("WorkCompAgentServiceAreaAdaptor.SaveZips.Error", base.ClientId), BusinessAdaptorErrorType.Error);
                 return false;
-            }
-            finally
-            {
-                objServiceArea = null;
             }
         }
         #endregion

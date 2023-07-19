@@ -47,10 +47,6 @@
                 p_objErrOut.Add(p_objException, Globalization.GetString("AutoFroiAcordAdaptor.Get.Error", base.ClientId), BusinessAdaptorErrorType.Error);
                 return false;
             }
-            finally
-            {
-                objSys = null;
-            }
         }
 
         /// <summary>
@@ -81,10 +77,6 @@
             {
                 p_objErrOut.Add(p_objException, Globalization.GetString("AutoFroiAcordAdaptor.Save.Error", base.ClientId), BusinessAdaptorErrorType.Error);
                 return false;
-            }
-            finally
-            {
-                objSys = null;
             }
         }
 

@@ -44,11 +44,6 @@
                 p_objErrOut.Add(p_objException, Globalization.GetString("RestrictedClaimsUserOverrideAdaptor.Get.Error"), BusinessAdaptorErrorType.Error);
                 return false;
             }
-            finally
-            {
-                objRestrictedClaims = null;
-                
-            }
         }
        
         /// <summary>
@@ -77,10 +72,6 @@
             {
                 p_objErrout.Add(p_objException, Globalization.GetString("RestrictedClaimsUserOverrideAdaptor.Save.Error"), BusinessAdaptorErrorType.Error);
                 return false;
-            }
-            finally
-            {
-                objRestrictedClaims = null;
             }
         }  
 

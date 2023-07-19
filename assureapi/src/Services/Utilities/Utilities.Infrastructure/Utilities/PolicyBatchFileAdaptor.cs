@@ -1,9 +1,6 @@
 ﻿namespace Utilities.Infrastructure
 {
     using System;
-    using System.IO;
-    using System.Security;
-    using System.Text;
     using System.Xml;
     using Utilities.Infrastructure.Common;
     using Utilities.Infrastructure.UtilitiesAdaptor;
@@ -35,10 +32,6 @@
                 p_objErrOut.Add(p_objException, Globalization.GetString("PolicyBatchFileAdaptor.Get.Error", base.ClientId), BusinessAdaptorErrorType.Error);
 				return false;
 			}
-			finally
-			{
-                objPolicyBatchFile = null;
-			}
 		}
 
         public bool CreateFile(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
@@ -61,10 +54,6 @@
                 p_objErrOut.Add(p_objException, Globalization.GetString("PolicyBatchFileAdaptor.WriteFile.Error", base.ClientId), BusinessAdaptorErrorType.Error);
                 return false;
             }
-            finally
-            {
-                objPolicyBatchFile = null;
-            }
         }
 
         public bool GetTransactions(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
@@ -86,10 +75,6 @@
             {
                 p_objErrOut.Add(p_objException, Globalization.GetString("PolicyBatchFileAdaptor.GetTransaction.Error", base.ClientId), BusinessAdaptorErrorType.Error);
                 return false;
-            }
-            finally
-            {
-                objPolicyBatchFile = null;
             }
         }
     }

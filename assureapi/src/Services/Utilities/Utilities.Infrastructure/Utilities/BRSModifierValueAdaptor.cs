@@ -49,10 +49,6 @@ namespace Utilities.Infrastructure
 				p_objErrOut.Add(p_objException, Globalization.GetString("BRSModifierValueAdaptor.New.Error",base.ClientId),BusinessAdaptorErrorType.Error);
 				return false;
 			}
-			finally
-			{
-				objBRSMod = null;
-			}
 		}
 
 		/// <summary>
@@ -82,10 +78,6 @@ namespace Utilities.Infrastructure
 			{
 				p_objErrOut.Add(p_objException, Globalization.GetString("BRSModifierValueAdaptor.Save.Error",base.ClientId),BusinessAdaptorErrorType.Error);
 				return false;
-			}
-			finally
-			{
-				objBRSMod = null;
 			}
 		}
 
@@ -117,10 +109,6 @@ namespace Utilities.Infrastructure
 				p_objErrOut.Add(p_objException, Globalization.GetString("BRSModifierValueAdaptor.Delete.Error",base.ClientId),BusinessAdaptorErrorType.Error);
 				return false;
 			}
-			finally
-			{
-				objBRSMod = null;
-			}
 		}
 
 		/// <summary>
@@ -150,10 +138,6 @@ namespace Utilities.Infrastructure
 			{
 				p_objErrOut.Add(p_objException, Globalization.GetString("BRSModifierValueAdaptor.Get.Error",base.ClientId),BusinessAdaptorErrorType.Error);
 				return false;
-			}
-			finally
-			{
-				objMod = null;
 			}
 		}
 

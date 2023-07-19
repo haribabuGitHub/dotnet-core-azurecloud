@@ -13,15 +13,8 @@
         public bool GetHeaderConfig(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
         {
             HeaderConfiguration objHeader = null;
-            try
-            {
                 objHeader = new HeaderConfiguration(connectionString,base.userID, configKeys, connectionStringKeys);
                 p_objXmlOut = objHeader.GetHeaderConfig(userID);
-            }
-            finally
-            {
-                objHeader = null;
-            }
             return true;
         }
 
@@ -72,10 +65,6 @@
                 p_objErrOut.Add(p_objException, Globalization.GetString("HeaderConfigAdaptor.GetDiarySuppHeaderConfig.Error"), BusinessAdaptorErrorType.Error);
                 return false;
             }
-            finally
-            {
-                objHeader = null;
-            }
         }
 
         /// <summary>
@@ -108,10 +97,6 @@
             {
                 p_objErrOut.Add(p_objException, Globalization.GetString("HeaderConfigAdaptor.SaveDiarySuppHeaderConfig.Error"), BusinessAdaptorErrorType.Error);
                 return false;
-            }
-            finally
-            {
-                objHeader = null;
             }
         }
        

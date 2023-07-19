@@ -51,15 +51,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// <summary>
         /// Connection string
         /// </summary>
-        private string m_sDSN = "";
-        /// <summary>
-        /// DSN id
-        /// </summary>
-        private string m_sDsnId = "";
-        /// <summary>
-        /// Security DB connection string
-        /// </summary>
-        private string m_sSecureDSN = "";
         private readonly int m_iClientId = 0;
 
         #endregion
@@ -68,39 +59,15 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// <summary>
         /// DSN id
         /// </summary>
-        public string DSNID
-        {
-            set
-            {
-                m_sDsnId = value;
-            }
-            get { return m_sDsnId; }
-
-        }
+        public string DSNID { set; get; } = "";
         /// <summary>
         /// Connection string
         /// </summary>
-        public string DSN
-        {
-            set
-            {
-                m_sDSN = value;
-            }
-            get { return m_sDSN; }
-
-        }
+        public string DSN { set; get; } = "";
         /// <summary>
         /// Security DSN
         /// </summary>
-        public string SecureDSN
-        {
-            set
-            {
-                m_sSecureDSN = value;
-            }
-            get { return m_sSecureDSN; }
-
-        }
+        public string SecureDSN { set; get; } = "";
         #endregion
 
         #region Constructor
@@ -113,9 +80,9 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// <param name="p_sDSN">Connection string</param>
         public WPAUtil(string p_sDSNID, string p_sUserId, string p_sSecureDSN, string p_sDSN, int p_iClientId)
         {
-            m_sSecureDSN = p_sSecureDSN;
-            m_sDsnId = p_sDSNID;
-            m_sDSN = p_sDSN;
+            SecureDSN = p_sSecureDSN;
+            DSNID = p_sDSNID;
+            DSN = p_sDSN;
             m_iClientId = p_iClientId;
         }
         /// <summary>
@@ -137,19 +104,17 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 sbSQL = new StringBuilder();
                 sbSQL.Append("SELECT LOGIN_NAME");
                 sbSQL.Append(" FROM USER_DETAILS_TABLE");
-                sbSQL.Append(" WHERE USER_DETAILS_TABLE.DSNID =" + m_sDsnId);
+                sbSQL.Append(" WHERE USER_DETAILS_TABLE.DSNID =" + DSNID);
                 sbSQL.Append(" AND USER_DETAILS_TABLE.USER_ID = " + p_sUserId);
-                using (DbReader objReader = DbFactory.GetDbReader(m_sSecureDSN, sbSQL.ToString()))
+                using DbReader objReader = DbFactory.GetDbReader(SecureDSN, sbSQL.ToString());
+                if (objReader.Read())
                 {
-                    if (objReader.Read())
-                    {
-                        sReturn = Conversion.ConvertObjToStr(objReader.GetValue("LOGIN_NAME"));
-                    }
-                    else
-                    {
-                        sReturn = "";
-                    }
-                }               
+                    sReturn = Conversion.ConvertObjToStr(objReader.GetValue("LOGIN_NAME"));
+                }
+                else
+                {
+                    sReturn = "";
+                }
             }
             catch (RMAppException)
             {
@@ -187,7 +152,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 sTo = objNode.InnerText;
                 sFrom = Conversion.GetDate(sFrom);
                 sTo = Conversion.GetDate(sTo);
-                if ((!sFrom.Equals("")) && (!sTo.Equals("")))
+                if ((!string.IsNullOrEmpty(sFrom)) && (!string.IsNullOrEmpty(sTo)))
                 {
                     sbTemp.Append(" COMPLETE_DATE BETWEEN '" + sFrom + "' AND '" + sTo + "'");
                 }
@@ -290,7 +255,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
         }
 
-        private StringBuilder CreatePurgearrSelectedUsers(string[]  arrSelectedUsers, StringBuilder sbTemp)
+        private void CreatePurgearrSelectedUsers(string[]  arrSelectedUsers, StringBuilder sbTemp)
         {
             if (arrSelectedUsers != null)
             {
@@ -306,10 +271,9 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     }
                 }
             }
-            return sbTemp;
         }
 
-        private string CreatePurgeSwitch(int p_iDiaryStatus, out string sSQL, XmlDocument objDOM, string sStatus)
+        private static void CreatePurgeSwitch(int p_iDiaryStatus, out string sSQL, XmlDocument objDOM, string sStatus)
         {
             XmlNode objNode = null;
             sSQL = "";
@@ -320,7 +284,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     if (objNode.InnerText != null)
                         sStatus = objNode.InnerText;
                     if (!sStatus.Trim().ToLower().Equals("true"))
-                        return "";
+                        return;
                     sSQL = " UPDATE WPA_DIARY_ENTRY SET DIARY_VOID = -1";
                     break;
                 case 2://close
@@ -328,13 +292,12 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     if (objNode.InnerText != null)
                         sStatus = objNode.InnerText;
                     if (!sStatus.Trim().ToLower().Equals("true"))
-                        return "";
+                        return;
                     sSQL = " UPDATE WPA_DIARY_ENTRY SET DIARY_DELETED = -1";
                     break;
             }
-            return sSQL;
         }
-        private string CreatePurgeSwitchSec(int p_iDiaryStatus, out string sWhere)
+        private static void CreatePurgeSwitchSec(int p_iDiaryStatus, out string sWhere)
         {
             sWhere = "";
             switch (p_iDiaryStatus)
@@ -346,7 +309,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     sWhere = " WHERE STATUS_OPEN = 0";
                     break;
             }
-            return sWhere;
         }
 
         private XmlDocument GetOwners()
@@ -354,8 +316,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             XmlDocument objDOM = null;
             XmlElement objElemChild = null;
             XmlElement objElemParent = null;
-            XmlElement objElemTemp = null;            
-            string sName = "";
+            XmlElement objElemTemp = null;
             string sFName = "";
             string sLName = "";
             StringBuilder sbSQL = null;
@@ -369,16 +330,16 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 objDOM.FirstChild.AppendChild(objElemChild);
                 sbSQL.Append("SELECT USER_DETAILS_TABLE.USER_ID,USER_DETAILS_TABLE.LOGIN_NAME,USER_TABLE.LAST_NAME,USER_TABLE.FIRST_NAME");
                 sbSQL.Append(" FROM USER_DETAILS_TABLE,USER_TABLE");
-                sbSQL.Append(" WHERE USER_DETAILS_TABLE.DSNID =" + m_sDsnId);
+                sbSQL.Append(" WHERE USER_DETAILS_TABLE.DSNID =" + DSNID);
                 sbSQL.Append(" AND USER_DETAILS_TABLE.USER_ID = USER_TABLE.USER_ID");
-                using (DbReader objReader = DbFactory.GetDbReader(m_sSecureDSN, sbSQL.ToString()))
+                using (DbReader objReader = DbFactory.GetDbReader(SecureDSN, sbSQL.ToString()))
                 {
                     while (objReader.Read())
                     {
-                        sName = "";
+                        string sName = "";
                         sFName = Conversion.ConvertObjToStr(objReader.GetValue("FIRST_NAME")).Trim();
                         sLName = Conversion.ConvertObjToStr(objReader.GetValue("LAST_NAME")).Trim();
-                        if (sFName.Equals(""))
+                        if (string.IsNullOrEmpty(sFName))
                         {
                             sName = sLName;
                         }
@@ -417,7 +378,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             string sSQL = "";
             DbConnection objConn = null;
             DbTransaction objTran = null;
-            DbCommand objCommand = null;
             int iRowsAffected = 0;
             ArrayList arrlstSql = null;
             try
@@ -430,9 +390,9 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 }
                 if (arrlstSql.Count > 0)
                 {
-                    objConn = DbFactory.GetDbConnection(m_sDSN);
+                    objConn = DbFactory.GetDbConnection(DSN);
                     objConn.Open();
-                    objCommand = objConn.CreateCommand();
+                    DbCommand objCommand = objConn.CreateCommand();
                     objTran = objConn.BeginTransaction();
                     objCommand.Transaction = objTran;
                     objCommand.CommandType = CommandType.Text;
@@ -443,9 +403,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     }
                     objTran.Commit();
                     objConn.Dispose();
-                    objCommand = null;
-                    if (objTran != null)
-                        objTran.Dispose();
+                    objTran?.Dispose();
                     p_iRowsAffected = iRowsAffected;
                     return false;
                 }
@@ -457,13 +415,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             catch (Exception p_objEx)
             {
                 throw new RMAppException(Globalization.GetString("WPAUtil.SaveDiaryTransfer.Error", m_iClientId), p_objEx);
-            }
-            finally
-            {
-                objConn = null;
-                objTran = null;
-                objCommand = null;
-                arrlstSql = null;
             }
             return true;
         }
@@ -477,7 +428,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             string sSQL = "";
             DbConnection objConn = null;
             DbTransaction objTran = null;
-            DbCommand objCommand = null;
             ArrayList arrlstSql = null;
             try
             {
@@ -494,9 +444,9 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 }
                 if (arrlstSql.Count > 0)
                 {
-                    objConn = DbFactory.GetDbConnection(m_sDSN);
+                    objConn = DbFactory.GetDbConnection(DSN);
                     objConn.Open();
-                    objCommand = objConn.CreateCommand();
+                    DbCommand objCommand = objConn.CreateCommand();
                     objTran = objConn.BeginTransaction();
                     objCommand.Transaction = objTran;
                     objCommand.CommandType = CommandType.Text;
@@ -507,9 +457,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     }
                     objTran.Commit();
                     objConn.Dispose();
-                    objCommand = null;
-                    if (objTran != null)
-                        objTran.Dispose();
+                    objTran?.Dispose();
                 }
             }
             catch (RMAppException)
@@ -520,13 +468,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             {
                 throw new RMAppException(Globalization.GetString("WPAUtil.SaveDiaryPurge.Error", m_iClientId), p_objEx);
             }
-            finally
-            {
-                objConn = null;
-                objTran = null;
-                objCommand = null;
-                arrlstSql = null;
-            }
             return true;
         }
         /// <summary>
@@ -535,7 +476,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// <returns>Xml containing the data to be populated on screen</returns>
         public XmlDocument Get()
         {
-            XmlDocument objDOM = null;
+            XmlDocument objDOM;
             XmlDocument objTempDOM = null;
             XmlNode objNode = null;
             string sTemp = "";
@@ -561,12 +502,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             catch (Exception p_objEx)
             {
                 throw new RMAppException(Globalization.GetString("WPAUtil.Get.Error", m_iClientId), p_objEx);
-            }
-            finally
-            {
-                objDOM = null;
-                objTempDOM = null;
-                objNode = null;
             }
 
         }

@@ -50,10 +50,6 @@ namespace Utilities.Infrastructure
 				p_objErrOut.Add(p_objException, Globalization.GetString("BRSCPTBasicCodeDetailsAdaptor.Get.Error",base.ClientId),BusinessAdaptorErrorType.Error);
 				return false;
 			}
-			finally
-			{
-				objBRSCPT = null;
-			}
 		}
 
 		/// <summary>
@@ -81,10 +77,6 @@ namespace Utilities.Infrastructure
 			{
 				p_objErrOut.Add(p_objException, Globalization.GetString("BRSCPTBasicCodeDetailsAdaptor.Save.Error",base.ClientId),BusinessAdaptorErrorType.Error);
 				return false;
-			}
-			finally
-			{
-				objBRSCPT = null;
 			}
 		}      
 		#endregion
