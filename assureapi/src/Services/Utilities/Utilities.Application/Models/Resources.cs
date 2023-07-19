@@ -26,7 +26,7 @@ namespace Utilities.Application.Models
         /// <value>
         /// The embedded.
         /// </value>
-        [JsonProperty("_embedded")]
+        [JsonProperty(nameof(_embedded))]
         public ResourcesList _embedded { get; set; }
 
         /// <summary>
@@ -35,7 +35,7 @@ namespace Utilities.Application.Models
         /// <value>
         /// The links.
         /// </value>
-        [JsonProperty("_links")]
+        [JsonProperty(nameof(_links))]
         public NavigationLinks _links { get; set; }
     }
 }
