@@ -1,10 +1,6 @@
 ﻿using Claims.Models;
 using Newtonsoft.Json;
-using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
-
 namespace Utilities.Application.Models
 {
     public class DeductibleReserveMapping
@@ -50,7 +46,7 @@ namespace Utilities.Application.Models
         /// <value>
         /// The embedded.
         /// </value>
-        [JsonProperty("_embedded")]
+        [JsonProperty(nameof(_embedded))]
         public ReserveMappingList _embedded { get; set; }
 
         /// <summary>
@@ -59,7 +55,7 @@ namespace Utilities.Application.Models
         /// <value>
         /// The links.
         /// </value>
-        [JsonProperty("_links")]
+        [JsonProperty(nameof(_links))]
         public NavigationLinks _links { get; set; }
     }
 }
