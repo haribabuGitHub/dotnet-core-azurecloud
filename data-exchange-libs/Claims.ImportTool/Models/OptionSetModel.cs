@@ -15,6 +15,7 @@
         public bool BypassActivityLogs { get; set; }
         public bool PerformDataVerification { get; set; }
         public bool DiaryNotificationToAdj { get; set; }
+        public int ExcludedProcessorCount { get; set; }
     }
     public class Codes
     {

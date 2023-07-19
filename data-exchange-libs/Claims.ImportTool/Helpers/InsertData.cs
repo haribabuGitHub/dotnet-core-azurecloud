@@ -5,7 +5,7 @@ using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
 using System.IO;
-using System.Linq;
+using System.Threading.Tasks;
 
 namespace ImportTools.Helpers
 {
@@ -148,9 +148,13 @@ namespace ImportTools.Helpers
             }
             else
             {
-                lstimportrecord.AsParallel().ForAll(record =>
+                Parallel.ForEach(lstimportrecord.Values, new ParallelOptions
                 {
-                    ImportToolDataModel outputobject = objBasehelp.CallruleEngineforDataSave(record.Value, Globals);
+                    MaxDegreeOfParallelism = Environment.ProcessorCount - Globals.ExcludedProcessorCount
+                },
+                (ImportToolDataModel item) =>
+                {
+                    ImportToolDataModel outputobject = objBasehelp.CallruleEngineforDataSave(item, Globals);
                     CallAPIProcessLog(Globals, outputobject);
 
                 });

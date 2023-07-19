@@ -4,6 +4,7 @@ using Claims.Security.Encryption;
 using ImportTools.Interfaces;
 using ImportTools.Models;
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Dynamic;
 using System.IO;
@@ -134,7 +135,8 @@ namespace ImportTools.Helpers
                         Errorreported = errorreported,
                         Jobid = Globals.JobId
                     };
-                    Globals.ProcessLogList.Add(fieldname + srecordname + sourcekeyvalue, ProcessLogObject);
+                    Globals.ProcessLogList.TryAdd(fieldname + srecordname + sourcekeyvalue, ProcessLogObject);
+                    
                 }
             }
             catch (Exception e)
@@ -149,7 +151,8 @@ namespace ImportTools.Helpers
         {
             if (Globals.ProcessLogList == null)
             {
-                Globals.ProcessLogList = new Dictionary<string, ProcessLogObject>();
+                 Globals.ProcessLogList = new ConcurrentDictionary<string, ProcessLogObject>();
+              
 
             }
         }
@@ -208,7 +211,8 @@ namespace ImportTools.Helpers
                 Jobid = Globals.JobId
             };
 
-            Globals.ProcessLogList.Add(message, ProcessLogObject);
+           
+            Globals.ProcessLogList.TryAdd(message, ProcessLogObject);
 
         }
 

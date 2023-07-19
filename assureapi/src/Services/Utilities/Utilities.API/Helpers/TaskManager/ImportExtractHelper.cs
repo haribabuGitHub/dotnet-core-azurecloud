@@ -532,6 +532,9 @@ namespace Utilities.API.Helpers.TaskManager
         /// sbose34 changes for RMA 100727
         public string PrepareImportOptionSetConfigJson(object obj)
         {
+            dynamic items = obj;
+            items.AllowParallelProcessing = Convert.ToBoolean(RMConfigurationManager.GetAppkeys("AllowParallelProcessing", this.objUser.objRiskmasterDatabase.ConnectionString, this.objUser.ClientId, this.objUser.Configuration));
+            items.ExcludedProcessorCount = Convert.ToInt32(RMConfigurationManager.GetAppkeys("Excludedprocessorcount", this.objUser.objRiskmasterDatabase.ConnectionString, this.objUser.ClientId, this.objUser.Configuration));
             Dictionary<string, object> dictObj = new Dictionary<string, object>();
             var optionsetProps = obj.GetType().GetProperties(BindingFlags.Public | BindingFlags.Instance).Where(p => p.GetCustomAttributes(typeof(ImportOptionsetPropertyAttribute)).Any()).ToList();
             foreach (var prop in optionsetProps)
