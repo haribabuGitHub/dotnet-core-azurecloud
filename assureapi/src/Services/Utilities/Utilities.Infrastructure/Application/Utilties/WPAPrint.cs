@@ -1,5 +1,3 @@
-using System;
-
 namespace Utilities.Infrastructure.UtilitiesAdaptor
 {
 	/// <summary>
@@ -9,9 +7,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 	{
 		public WPAPrint()
 		{
-			//
-			// TODO: Add constructor logic here
-			//
+			
 		}
 	}
 }
