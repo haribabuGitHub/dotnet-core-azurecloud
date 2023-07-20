@@ -123,26 +123,26 @@ namespace ImportTools.Helpers
         //sbose34 added a paramter Globals class 
         private void DownloadFileFromSharedPath(string filepath, Globals Globals)
         {
-            string fileextention = Globals.FileFormat.ToLower();
-            if ((string.Equals(Globals.FileFormat, "MDB")) || (string.Equals(Globals.FileFormat, "MDBCORVEL")))
+            string fileextention;
+
+            switch (Globals.FileFormat)
             {
-                fileextention = "ACCDB"; //sbose34 changes for mdb
-            }
-            if ((string.Equals(Globals.FileFormat, "PIPEMULTIPLESPLITS")) || (string.Equals(Globals.FileFormat, "PIPECORVEL")))
-            {
-                fileextention = "txt"; //sbose34 changes for pipe
-            }
-            if (string.Equals(Globals.FileFormat, "ACCOUNT_NUMBER_LENGTH_10") || string.Equals(Globals.FileFormat, "ACCOUNT_NUMBER_LENGTH_13"))
-            {
-                fileextention = "txt"; //sbose34 for ppy changes
-            }
-            if (string.Equals(Globals.FileFormat, "XML"))
-            {
-                fileextention = "xml"; //sbose34 added for BEAKON
-            }
-            if (string.Equals(Globals.FileFormat, "QUERY") || string.Equals(Globals.FileFormat.ToUpper(), "CLAIM"))
-            {
-                fileextention = "txt"; //sbose34 added for MMSEA
+                case "MDB":
+                case "MDBCORVEL":
+                    fileextention = "ACCDB";
+                    break;
+
+                case "XML":
+                    fileextention = "xml";
+                    break;
+
+                case "CSV":
+                    fileextention = "csv";
+                    break;
+
+                default:
+                    fileextention = "txt";
+                    break;
             }
 
             string[] files = Directory.GetFiles(filepath, "*." + fileextention);
@@ -199,26 +199,25 @@ namespace ImportTools.Helpers
         //sbose34 added a paramter Globals class 
         private bool DownloadFile(SftpClient client, SftpFile file, string directory, Globals Globals)
         {
-            string fileextention = Globals.FileFormat;
-            if ((string.Equals(Globals.FileFormat, "MDB")) || (string.Equals(Globals.FileFormat, "MDBCORVEL")))
+            string fileextention;
+            switch (Globals.FileFormat)
             {
-                fileextention = "ACCDB"; //sbose34 changes for mdb
-            }
-            if ((string.Equals(Globals.FileFormat, "PIPEMULTIPLESPLITS")) || (string.Equals(Globals.FileFormat, "PIPECORVEL")))
-            {
-                fileextention = "txt"; //sbose34 changes for pipe
-            }
-            if (string.Equals(Globals.FileFormat, "ACCOUNT_NUMBER_LENGTH_10") || string.Equals(Globals.FileFormat, "ACCOUNT_NUMBER_LENGTH_13"))
-            {
-                fileextention = "txt"; //sbose34 for ppy changes
-            }
-            if (string.Equals(Globals.FileFormat, "XML"))
-            {
-                fileextention = "xml"; //sbose34 added for BEAKON
-            }
-            if (string.Equals(Globals.FileFormat, "QUERY") || string.Equals(Globals.FileFormat.ToUpper(), "CLAIM"))
-            {
-                fileextention = "txt"; //sbose34 added for MMSEA
+                case "MDB":
+                case "MDBCORVEL":
+                    fileextention = "ACCDB";
+                    break;
+
+                case "XML":
+                    fileextention = "xml";
+                    break;
+
+                case "CSV":
+                    fileextention = "csv";
+                    break;
+
+                default:
+                    fileextention = "txt";
+                    break;
             }
             string filename;
            
@@ -258,7 +257,7 @@ namespace ImportTools.Helpers
             IAmazonS3 s3Client = null;
             try
             {
-                string fileextention = Globals.FileFormat;
+                string fileextention;
 
                 switch (Globals.FileFormat)
                 {
@@ -267,21 +266,17 @@ namespace ImportTools.Helpers
                         fileextention = "ACCDB";
                         break;
 
-                    case "PIPEMULTIPLESPLITS":
-                    case "PIPECORVEL":
-                    case "ACCOUNT_NUMBER_LENGTH_10":
-                    case "ACCOUNT_NUMBER_LENGTH_13":
-                        fileextention = "txt";
-                        break;
-
                     case "XML":
                         fileextention = "xml";
                         break;
-                    case "QUERY":
-                    case "CLAIM":
-                        fileextention = "txt"; //sbose34 added for MMSEA
+
+                    case "CSV":
+                        fileextention = "csv";
                         break;
 
+                    default:
+                        fileextention = "txt";
+                        break;
                 }
                 string filename;
                 

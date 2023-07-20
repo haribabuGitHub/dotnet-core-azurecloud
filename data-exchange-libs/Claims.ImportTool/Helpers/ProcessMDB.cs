@@ -129,13 +129,13 @@ namespace ImportTools.Helpers
                     if (childds1.Tables[0].Rows.Count > 0)
                     {
                         foreach (DataRow objrow in childds1.Tables[0].Rows)
-                            Common.AddProcessLog(Globals, "", objrow, message: "Invalid Header item.Bill document number is a required field", errorreported: "true");
+                            Common.AddProcessLog(Globals, "", objrow, message: "Invalid "+ Globals.Metadata.TableName +"."+Globals.Metadata.Primarykey + " is a required field", errorreported: "true");
                     }
 
                     if (childds2.Tables[0].Rows.Count > 0)
                     {
                         foreach (DataRow objrow in childds2.Tables[0].Rows)
-                            Common.AddProcessLog(Globals, "", objrow, message: "Invalid Line item.Bill document number is a required field", errorreported: "true");
+                            Common.AddProcessLog(Globals, "", objrow, message: "Invalid " + Globals.Metadata.JoinColumn +" number is a required field", errorreported: "true");
                     }
 
 
@@ -152,7 +152,7 @@ namespace ImportTools.Helpers
                     if (childds3.Tables[0].Rows.Count > 0)
                     {
                         foreach (DataRow objrow in childds3.Tables[0].Rows)
-                            Common.AddProcessLog(Globals, "", objrow, message: "Invalid Header item.Bill document number is not mapped to any Line Item" + " " + (Globals.Metadata.JoinColumn).Split('.')[1], errorreported: "true");
+                            Common.AddProcessLog(Globals, "", objrow, message: "Invalid "+ Globals.Metadata.TableName +"."+ Globals.Metadata.Primarykey + " is not mapped to any Line Item" + " " + (Globals.Metadata.JoinColumn).Split('.')[1], errorreported: "true");
                     }
 
                     using (OleDbCommand command = new OleDbCommand(queryInvalidLineItemNotMapped, connection))
@@ -166,7 +166,7 @@ namespace ImportTools.Helpers
                     if (childds4.Tables[0].Rows.Count > 0)
                     {
                         foreach (DataRow objrow in childds4.Tables[0].Rows)
-                            Common.AddProcessLog(Globals, "", objrow, message: "Invalid Line item.Bill document number is not mapped to any Header" + " " + (Globals.Metadata.JoinColumn).Split('.')[1], errorreported: "true");
+                            Common.AddProcessLog(Globals, "", objrow, message: "Invalid " + Globals.Metadata.JoinColumn +" is not mapped to any Header" + " " + (Globals.Metadata.JoinColumn).Split('.')[1], errorreported: "true");
                     }
 
 
