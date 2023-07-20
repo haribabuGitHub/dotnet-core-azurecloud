@@ -5,8 +5,6 @@
 //-----------------------------------------------------------------------
 namespace Claims.OrganisationHierarchyAPI.Models
 {
-   
-
     /// <summary>
     /// CustomOrgHierarchy class.
     /// </summary>
