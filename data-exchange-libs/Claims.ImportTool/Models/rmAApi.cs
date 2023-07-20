@@ -21,9 +21,9 @@ namespace ImportTools.Models
             foreach (Match match in Regex.Matches(Globals.Metadata.sURL, pattern))
             {
 
-                if ((((IDictionary<string, object>)inputobject).ContainsKey(match.ToString())))
+                if (((IDictionary<string, object>)inputobject).TryGetValue(match.ToString(), out object matchValue))
                 {
-                    Globals.Metadata.sURL = Globals.Metadata.sURL.Replace("{" + match.ToString() + "}", (Convert.ToString(((IDictionary<string, object>)inputobject)[match.ToString()])));
+                    Globals.Metadata.sURL = Globals.Metadata.sURL.Replace("{" + match.ToString() + "}", (Convert.ToString(matchValue)));
                 }
             }
 
@@ -37,9 +37,9 @@ namespace ImportTools.Models
             string pattern = @"[^{}]+(?=})";
             foreach (Match match in Regex.Matches(Globals.Metadata.HTTPMethods, pattern))
             {
-                if ((((IDictionary<string, object>)inputobject).ContainsKey(match.ToString())))
+                if (((IDictionary<string, object>)inputobject).TryGetValue(match.ToString(), out object matchValue))
                 {
-                    Globals.Metadata.HTTPMethods = Globals.Metadata.HTTPMethods.Replace("{" + match.ToString() + "}", (Convert.ToString(((IDictionary<string, object>)inputobject)[match.ToString()])));
+                    Globals.Metadata.HTTPMethods = Globals.Metadata.HTTPMethods.Replace("{" + match.ToString() + "}", (Convert.ToString(matchValue)));
                 }
             }
             return Globals.Metadata.HTTPMethods;
