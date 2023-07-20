@@ -162,7 +162,6 @@ namespace Search.Infrastructure.Helpers
 
         private void AddFundsAccountInPaymentSearch(List<string> arrLstDisplayTables, List<string> arrLstQueryTables, SearchResults objSearchResults)
         {
-            SearchResultsHelper objSearchResultsHelper = new SearchResultsHelper(this.configuration, this.connectionStrings, this.userLogin);
             objSearchResults.Tablelist.Add("FUNDS_ACCOUNT");
             bool bAccountAdded = objSearchResults.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "FUNDS.ACCOUNT_ID", "FUNDS_ACCOUNT.ACCOUNT_ID", " ACCOUNT FUNDS_ACCOUNT");
             if (!bAccountAdded && (SearchResultsHelper.ExistsInArray(arrLstDisplayTables, "FUNDS_ACCOUNT_ENTITY") || SearchResultsHelper.ExistsInArray(arrLstQueryTables, "FUNDS_ACCOUNT_ENTITY")))
