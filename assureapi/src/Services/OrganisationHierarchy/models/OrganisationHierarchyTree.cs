@@ -7,7 +7,6 @@ namespace Claims.OrganisationHierarchyAPI.Models
 {
     using System.Collections.Generic;
     using Claims.Models;
-    
 
     /// <summary>
     /// OrganisationHierarchyTree model class.
