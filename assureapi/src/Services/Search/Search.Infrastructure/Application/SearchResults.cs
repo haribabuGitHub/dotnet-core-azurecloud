@@ -372,7 +372,6 @@ namespace Search.Infrastructure.Helpers
             int countExtra = 0;
             int pageSize = Convert.ToInt32(objSearchRun.PageSize);
             long rowStart = Convert.ToInt32(objSearchRun.RowStart);
-            SearchResultsHelper objSearchResultsHelper = new SearchResultsHelper(this.configuration, this.connectionStrings, this.userLogin);
 
             rowStart = rowStart == 0 ? 1 : rowStart;
 
