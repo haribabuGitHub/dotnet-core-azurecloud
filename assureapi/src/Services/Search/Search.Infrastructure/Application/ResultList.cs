@@ -2196,7 +2196,7 @@ namespace Search.Infrastructure.Helpers
             string searchOperator = objField.Operation;
             if (objField.SearchInputArray != null && objField.SearchInputArray.Count > 0)
             {
-                this.GetSearchInputArray(objField, ref criteria, arrlstQueryTables, objResultListHelper, searchOperator);
+                this.GetSearchInputArray(objField, ref criteria, arrlstQueryTables, searchOperator);
             }
             else
             {
@@ -2428,7 +2428,7 @@ namespace Search.Infrastructure.Helpers
             return inClause.ToString();
         }
 
-        private void GetSearchInputArray(Field objField, ref string criteria, List<string> arrlstQueryTables, ResultListHelper objResultListHelper, string searchOperator)
+        private void GetSearchInputArray(Field objField, ref string criteria, List<string> arrlstQueryTables, string searchOperator)
         {
             var searchInputArray = objField.SearchInputArray.Select(x => x.Value).Distinct().ToList();
             if (criteria != string.Empty)
