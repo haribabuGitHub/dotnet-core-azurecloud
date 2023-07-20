@@ -1,13 +1,11 @@
 ﻿using Claims.Common;
 using ImportTools.Interfaces;
 using ImportTools.Models;
-using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Dynamic;
-using System.Linq;
-
+using System.Xml;
 
 namespace ImportTools.Helpers
 {
@@ -32,30 +30,12 @@ namespace ImportTools.Helpers
         {
 
             BaseHelper objBasehelp = new BaseHelper(true, _DbLayer, _Logger, Globals);
-            DataTable DataTable = null;
-            DataSet ds;
             try
             {
                 LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.ImportTool.ReadFile", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()), (int)LoggingProcess.LogType.Information, Globals);
 
-                XmlFileReader reader = new XmlFileReader(Globals.FileName);
-                ds = reader.XmlReadFile(separator, Globals);
-
-                if (Globals.AllowParallelProcessing)
-                {
-                    DataTable.AsEnumerable().AsParallel().ForAll(row =>
-                    {
-                        CreateJson(row, objBasehelp, Globals);
-                    });
-                }
-                else
-                {
-                    foreach (DataRow objrow in ds.Tables[0].Rows)
-                    {
-
-                        CreateJson(objrow, objBasehelp, Globals);
-                    }
-                }
+                XmlReadFile(objBasehelp, Globals);
+                
             }
             catch (Exception)
             {
@@ -64,54 +44,46 @@ namespace ImportTools.Helpers
             }
             return true;
         }
-        //sbose34 added a parameter of Globals class object
-        public static void CreateJson(DataRow row, BaseHelper objBasehelp, Globals Globals)
-        {
-            CommonService Common = null;
-            Common = new CommonService();
-            object propertyvalue = null;
-            IDictionary<string, dynamic> RowObj = new ExpandoObject();
-            Tuple<string, string> parentProperty = null;
 
+        public static void XmlReadFile(BaseHelper baseHelper, Globals Globals)
+        {
             try
             {
 
-                List<string> requiredfieldvalidation = new List<string>();
-                Globals.RawConfig.ForEach(
-                           config =>
-                           {
-                               if (!string.IsNullOrEmpty(config.PropertyName))
-                               {
-                                   propertyvalue = Common.GetPropertyValue(Convert.ToString(row[config.SourceFieldName]), config, requiredfieldvalidation);
-                                   config.Value = Convert.ToString(row[config.SourceFieldName]);
-                                   var condition = config.IsList != null;
-                                   var isListflag = condition;
-                                   parentProperty = new Tuple<string, string>(config.ParentProperty, isListflag.ToString());
+                DataTable DataTable = new DataTable();
+                BaseHelper.ColumnCreation(Globals.RawConfig, DataTable);
+                XmlDocument doc = new XmlDocument();
+                doc.Load(Globals.FileName);
+                XmlNodeList items = doc.SelectNodes(Globals.Metadata.XPath);
+               
+                IDictionary<string, dynamic> RowObj;
+                foreach (XmlNode item in items)
+                    {
+                        CsvRow row = new CsvRow();
+                        DataRow dr1 = DataTable.NewRow();
+                        int rows = 0;
+                        string value = "";
 
+                        Globals.RawConfig.ForEach(
+                        config =>
+                        {
+                            value = (item[config.SourceFieldName].InnerText);
+                            row.Add(value);
 
-                                   if (string.IsNullOrEmpty(config.ParentProperty))
-                                   {
+                            dr1[rows] = value;
+                            rows++;
 
-                                       (RowObj).Add(config.PropertyName, propertyvalue);
-
-                                   }
-                                   else
-                                   {
-
-                                       Common.AddChildProperty(RowObj as ExpandoObject, config.PropertyName, config.ParentProperty, propertyvalue, isListflag, config, Globals);
-
-                                   }
-                               }
-                           });
-
-                var SourceObject = JsonConvert.DeserializeObject<List<MappingConfigField>>(JsonConvert.SerializeObject(Globals.RawConfig));
-                RowObj.Add("Sourceobject", SourceObject);
-                objBasehelp.InsertfileDataintoStaging(RowObj as ExpandoObject, requiredfieldvalidation, Globals, RowObj["Sourceobject"]);
-                RowObj = new ExpandoObject();
+                        });
+                        RowObj = BaseHelper.CreateInputObject(Globals.RawConfig, dr1, Globals);
+                        DataTable.Rows.Clear();
+                        baseHelper.InsertfileDataintoStaging(RowObj as ExpandoObject, RowObj["RequiredFields"], Globals, RowObj["Sourceobject"]);
+                    }
+                DataTable.Clear();
+               
             }
-            catch (Exception e)
+            catch (Exception)
             {
-                Common.AddProcessLog(Globals, "", RowObj, message: "Error occured while reading input file: " + e.Message, errorreported: "true");
+                LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.ImportTool.ReadingFileError", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()), (int)LoggingProcess.LogType.Error, Globals);
                 throw;
             }
         }
