@@ -26,8 +26,8 @@ namespace Claims.ImportTools.Helpers
             IDictionary<string, dynamic> HeaderObject = null;
             IDictionary<string, dynamic> TrailerObject;
             
-            CsvRow headerrow = new CsvRow();
-            CsvRow trailerrow = new CsvRow();
+            FileRow headerrow = new FileRow();
+            FileRow trailerrow = new FileRow();
             
             ImportToolDataModel importToolDataModel;
             CommonService Common = new CommonService();
@@ -112,7 +112,7 @@ namespace Claims.ImportTools.Helpers
             return sucess;
         }
 
-        public static DataRow CreateDataRow(List<MappingConfigField> RawConfig, CsvRow row, DataRow dr)
+        public static DataRow CreateDataRow(List<MappingConfigField> RawConfig, FileRow row, DataRow dr)
         {
             int pos = 0;
             int rows = 0;
@@ -214,7 +214,7 @@ namespace Claims.ImportTools.Helpers
         {
             dynamic textdata;
             int Detailscount = 0;
-            CsvRow detailsrow = new CsvRow();
+            FileRow detailsrow = new FileRow();
             ImportToolDataModel importToolDataModel;
             DataTable DataTableDetails = new DataTable();
             IDictionary<string, dynamic> DetailObject = null;

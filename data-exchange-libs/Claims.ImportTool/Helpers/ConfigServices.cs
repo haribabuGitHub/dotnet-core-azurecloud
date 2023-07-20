@@ -23,7 +23,7 @@ namespace ImportTools.Helpers
                 serviceCollection.AddSingleton(Globals); //sbose34 added a singleton method of Globals class
                 serviceCollection.AddTransient<ProcessMdb>();
 
-                serviceCollection.AddTransient<ProcessCsv>();
+                
                 serviceCollection.AddTransient<ProcessPipeHL>();//sbose34 changes for pipe
                 serviceCollection.AddTransient<ProcessText>();//sbose34 added for PPY
                 serviceCollection.AddTransient<ProcessMdbCorvel>(); //sbose34 added for corvel changes
@@ -54,10 +54,9 @@ namespace ImportTools.Helpers
                             return serviceProvider.GetService<ProcessMdb>();
                         case "MDBCORVEL":
                             return serviceProvider.GetService<ProcessMdbCorvel>(); 
-                        case "CSV":
-                        case "PIPE":
-                            return serviceProvider.GetService<ProcessCsv>();
                         case "PIPEMULTIPLESPLITS":
+                        case "PIPE":
+                        case "CSV":
                             return serviceProvider.GetService<ProcessPipeHL>();
                         case "PIPECORVEL":
                             return serviceProvider.GetService<ProcessPipeCorvel>(); 
