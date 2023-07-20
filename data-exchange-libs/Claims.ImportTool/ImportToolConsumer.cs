@@ -346,7 +346,7 @@ namespace Claims.ImportTools
                 Globals.HTTPClientTimeOut = GetValueFromDictionary(args, "HTTPClientTimeOut");
 
                 ConfigServices ConfigServices = new ConfigServices();
-                var serviceProvider = global::ImportTools.Helpers.ConfigServices.ConfigureServices(Globals);
+                var serviceProvider = ConfigServices.ConfigureServices(Globals);
                 var loggingProcess = serviceProvider.GetService<ILoggingProcess>();
                 InitiateProcess(serviceProvider, loggingProcess, Globals);
                 loggingProcess.CreateLogfiles(Globals);

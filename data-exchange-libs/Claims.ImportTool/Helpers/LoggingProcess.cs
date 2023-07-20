@@ -5,6 +5,7 @@ using Microsoft.Extensions.Logging;
 using System;
 using System.Collections.Generic;
 using System.IO;
+using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace ImportTools.Helpers
 {
@@ -255,16 +256,17 @@ namespace ImportTools.Helpers
         //sbose34 added a paramter Globals class 
         public static void ProcessLogger(string content, int MessageCode, Globals Globals)
         {
+            string Date = System.DateTime.Now.ToString();
             switch (MessageCode)
             {
                 case 1:
-                    Globals.Logger.LogError("{MessageCode + \"---\" + System.DateTime.Now.ToString() + \"---\" + content + \" \"}", MessageCode + "---" + System.DateTime.Now.ToString() + "---" + content + " ");
+                    Globals.Logger.LogError("{MessageCode}---{Date:l}---{content:l} ", MessageCode, Date, content);
                     break;
                 case 2:
-                    Globals.Logger.LogInformation("{MessageCode + \"---\" + System.DateTime.Now.ToString() + \"---\" + content + \" \"}", MessageCode + "---" + System.DateTime.Now.ToString() + "---" + content + " ");
+                    Globals.Logger.LogInformation("{MessageCode}---{Date:l}---{content:l} ", MessageCode, Date, content);
                     break;
                 case 3:
-                    Globals.Logger.LogWarning("{MessageCode + \"---\" + System.DateTime.Now.ToString() + \"---\" + content + \" \"}", MessageCode + "---" + System.DateTime.Now.ToString() + "---" + content + " ");
+                    Globals.Logger.LogWarning("{MessageCode}---{Date:l}---{content:l} ", MessageCode, Date, content);
                     break;
             }
         }

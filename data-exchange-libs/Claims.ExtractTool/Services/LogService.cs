@@ -132,16 +132,17 @@ namespace Claims.ExtractTool.Services
             ProcessLogCollection.Add(System.DateTime.Now.ToString() + " " + content);
             if (Logger != null)
             {
+                string Date = System.DateTime.Now.ToString();
                 switch (MessageCode)
                 {
                     case 1:
-                        Logger.LogError("{System.DateTime.Now.ToString() + \"---\" + content + \" \"}", System.DateTime.Now.ToString() + "---" + content + " ");
+                        Logger.LogError("{Date:l}---{content} ", Date,content);
                         break;
                     case 2:
-                        Logger.LogInformation("{System.DateTime.Now.ToString() + \"---\" + content + \" \"}", System.DateTime.Now.ToString() + "---" + content + " ");
+                        Logger.LogInformation("{Date:l}---{content} ", Date, content);
                         break;
                     case 3:
-                        Logger.LogWarning("{System.DateTime.Now.ToString() + \"---\" + content + \" \"}", System.DateTime.Now.ToString() + "---" + content + " ");
+                        Logger.LogWarning("{Date:l}---{content} ", Date, content);
                         break;
 
                 }
