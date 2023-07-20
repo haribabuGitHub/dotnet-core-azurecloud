@@ -609,6 +609,8 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             XmlElement objLstRow = null;
             XmlNode objNode = null;
             StringBuilder sbSql;
+            try
+            {
                 if (!sAgents.Trim().Equals(""))
                 {
                     sbSql = new StringBuilder();
@@ -689,6 +691,14 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     SqlResultPostal(p_objXmlDocument, sRowId, sOffice, sTemp, slPostalCodes);
 
                 }
+            }
+
+
+            catch (Exception)
+            {
+                throw;
+
+            }
 
         }
 

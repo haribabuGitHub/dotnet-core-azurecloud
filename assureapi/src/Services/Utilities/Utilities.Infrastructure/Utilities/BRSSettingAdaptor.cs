@@ -84,9 +84,7 @@
                 p_objBrsSetting = new BrsSettings(connectionString, base.ClientId);
             }
 
-            XElement oXmlOut = XElement.Parse("<Settings/>") ?? throw new Exception();
-            try
-            {
+            XElement oXmlOut = XElement.Parse("<Settings/>");
             if (oXmlOut != null)
             {
                 RMConfigurator objRMConfig = new RMConfigurator(configKeys);
@@ -142,12 +140,6 @@
                 p_objXmlOut = new XmlDocument();
             }
             p_objXmlOut.LoadXml(oXmlOut.ToString());
-        }
-            finally
-            {
-                 // Nothing
-            }
-
         }
         private static XElement GetSettingsDupCriteria(string sDupSplitsCriteria, XElement xDupSplitsCriteria)
         {

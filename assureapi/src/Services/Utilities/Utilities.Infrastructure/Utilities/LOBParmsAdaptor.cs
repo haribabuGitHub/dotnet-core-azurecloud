@@ -133,6 +133,8 @@ namespace Utilities.Infrastructure
             string sLobCode = string.Empty;
             XmlNode objNode = null;
             bool bValidateFail = false;
+            try
+            {
 
                 objNode = p_objXmlIn.SelectSingleNode(".//AllowToApplyDedPayments");
 
@@ -145,15 +147,20 @@ namespace Utilities.Infrastructure
                     }
 
                     objNode = p_objXmlIn.SelectSingleNode("//DedRecoveryIdentifierChar");
-                    ValidateSwitch(objNode, sLobCode, 1, ref p_objErrOut,ref bValidateFail);
+                    ValidateSwitch(objNode, sLobCode, 1, ref p_objErrOut, ref bValidateFail);
 
 
                     objNode = p_objXmlIn.SelectSingleNode("//ManualDedRecoveryIdentifierChar");
-                    ValidateSwitch(objNode, sLobCode, 2, ref p_objErrOut,ref bValidateFail);
+                    ValidateSwitch(objNode, sLobCode, 2, ref p_objErrOut, ref bValidateFail);
                 }
 
 
-            return !bValidateFail;
+                return !bValidateFail;
+            }
+            catch (RMAppException)
+            {
+                throw;
+            }
         }
         /// <summary>
         /// Saves the Claim Type Reserve information
@@ -226,9 +233,11 @@ namespace Utilities.Infrastructure
         public bool SaveDupPolNoOfDays(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
         {
             LocParms objParms = null;
+            bool bReturnStatus;
             try
             {
                 objParms = new LocParms(connectionString, userLogin.LoginName, base.ClientId, configKeys, connectionStringKeys, userLogin);
+                 bReturnStatus = objParms.SaveDupPolNoOfDays(p_objXmlIn);
                 return true;
             }
             catch (RMAppException p_objException)

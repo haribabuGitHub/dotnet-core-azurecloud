@@ -127,7 +127,7 @@ namespace Claims.Core.Handlers
             apiResponse.Message = string.IsNullOrEmpty(apiResponse.Message) ? message : apiResponse.Message;
 
             context.Response.StatusCode = code;
-            this.logger.LogError(apiResponse.Message);
+            this.logger.LogError("{apiResponse.Message}", apiResponse.Message);
             return context.Response.WriteAsync(System.Text.Json.JsonSerializer.Serialize(apiResponse));
         }
 
@@ -149,7 +149,7 @@ namespace Claims.Core.Handlers
 
             // Log error in File or in Database
             object[] exInfo = new object[3] { exceptionInfo.ClassName, exceptionInfo.MethodName, exceptionInfo.LineNumber };
-            this.logger.LogError(exception, exception.Message + "{ClassName} {MethodName} {LineNumber}", exInfo);
+            this.logger.LogError(exception, "{ exception.Message} {ClassName} {MethodName} {LineNumber}", exception.Message, exInfo[0], exInfo[1], exInfo[2]);
 
             if (exceptionType == typeof(UnauthorizedAccessException))
             {
