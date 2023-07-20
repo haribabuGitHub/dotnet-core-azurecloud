@@ -108,6 +108,7 @@ namespace Claims.ImportTools.Helpers
 
                 LogMessage(sucess, Globals);
             }
+            Globals.ImportToolDataModel = null;
             return sucess;
         }
 
@@ -245,6 +246,7 @@ namespace Claims.ImportTools.Helpers
                 importToolDataModel = CreateImportToolDataModelforRuleEngine(HeaderObject, TrailerObject, DetailsJson, Globals, Detailscount);
                 Globals.DetailsJson = DetailsJson;
             }
+            Globals.ImportToolDataModel = importToolDataModel;  
             Globals.Detailscount = Detailscount;
 
             DataTableDetails.Clear();
