@@ -4,6 +4,7 @@ using ImportTools.Models;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading.Tasks;
 
 namespace ImportTools.Helpers
 {
@@ -131,9 +132,13 @@ namespace ImportTools.Helpers
             }
             else
             {
-                lstvalidaterecord.AsParallel().ForAll(record =>
+                Parallel.ForEach(lstvalidaterecord.Values, new ParallelOptions
                 {
-                    baseHelper.ValidateData(record.Value, Globals);
+                    MaxDegreeOfParallelism = Environment.ProcessorCount - Globals.ExcludedProcessorCount
+                },
+                (ImportToolDataModel item) =>
+                {
+                    baseHelper.ValidateData(item, Globals);
                 });
             }
         }

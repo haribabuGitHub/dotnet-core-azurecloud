@@ -6,10 +6,12 @@ using Claims.Common;
 using ImportTools.Interfaces;
 using ImportTools.Models;
 using Microsoft.Extensions.Configuration;
+using Newtonsoft.Json;
 using Renci.SshNet;
 using Renci.SshNet.Sftp;
 using System;
 using System.Collections.Generic;
+using System.Data;
 using System.Dynamic;
 using System.IO;
 using System.Linq;
@@ -376,7 +378,7 @@ namespace ImportTools.Helpers
         /// </summary>
         /// //sbose34 added a paramter Globals class 
 
-        private void ReadConfig(Globals Globals)
+        public void ReadConfig(Globals Globals)
         {
             ConfigurationBuilder oConfigurationBuilder;
             IConfiguration m_oConfig;
@@ -757,6 +759,62 @@ namespace ImportTools.Helpers
             catch (Exception ex)
             {
                 LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.ImportTool.Exception", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()) + ex.Message, (int)LoggingProcess.LogType.Error, Globals);
+                throw;
+            }
+        }
+
+        //DataTable column creation
+        public static void ColumnCreation(List<MappingConfigField> RawConfig, DataTable DataTable)
+        {
+            RawConfig.ForEach(config =>
+            {
+                DataTable.Columns.Add(config.SourceFieldName);
+            });
+        }
+
+        //Creation of InputObject for API calling
+        public static IDictionary<string, dynamic> CreateInputObject(List<MappingConfigField> RawConfig, DataRow row, Globals Globals)
+        {
+            CommonService Common = null;
+            Common = new CommonService();
+            object propertyvalue = null;
+            IDictionary<string, dynamic> RowObj = new ExpandoObject();
+            List<string> requiredfieldvalidation = new List<string>();
+
+            try
+            {
+                RawConfig.ForEach(
+                  config =>
+                  {
+
+                      if (!string.IsNullOrEmpty(config.PropertyName))
+                      {
+                          propertyvalue = Common.GetPropertyValue(Convert.ToString(row[config.SourceFieldName]), config, requiredfieldvalidation);
+                          config.Value = Convert.ToString(row[config.SourceFieldName]);
+
+
+                          if (string.IsNullOrEmpty(config.ParentProperty))
+                          {
+
+                              (RowObj).Add(config.PropertyName, propertyvalue);
+
+                          }
+                          else
+                          {
+
+                              Common.AddChildProperty(RowObj as ExpandoObject, config.PropertyName, config.ParentProperty, propertyvalue, Convert.ToBoolean(config.IsList), config, Globals);
+
+                          }
+                      }
+                  });
+                var SourceObject = JsonConvert.DeserializeObject<List<MappingConfigField>>(JsonConvert.SerializeObject(RawConfig));
+                RowObj.Add("Sourceobject", SourceObject);
+                RowObj.Add("RequiredFields", requiredfieldvalidation);
+                return RowObj;
+            }
+            catch (Exception e)
+            {
+                Common.AddProcessLog(Globals, "", RowObj, message: "Error occured while reading input file: " + e.Message, errorreported: "true");
                 throw;
             }
         }

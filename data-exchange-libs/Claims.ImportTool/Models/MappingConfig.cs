@@ -132,6 +132,7 @@ namespace ImportTools.Models
         public string APICategory { get; set; }
 
         public string AdvancedHeaderTrailerAuthentication { get; set; }
+		public char Seperator { get; set; }
     }
     public class HeaderMappingConfigMedataContent
     {

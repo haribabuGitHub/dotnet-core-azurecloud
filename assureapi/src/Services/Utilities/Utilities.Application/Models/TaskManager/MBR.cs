@@ -258,9 +258,15 @@ namespace Utilities.Application.Models.TaskManager
         /// </summary>
         [OptionsetPropertyAttribute]
         [ImportOptionsetPropertyAttribute]//sbose34 changes for RMA 100727
-        public bool AllowParallelProcessing { get; set; } = false;
+        public bool AllowParallelProcessing { get; set; }
 
-
+ 		/// <summary>
+        /// Gets or set ExcludedProcessorCount.
+        /// </summary>
+        [OptionsetPropertyAttribute]
+        [ImportOptionsetPropertyAttribute]
+        public int ExcludedProcessorCount { get; set; }
+		
         /// <summary>
         /// Gets or sets check box.
         /// </summary>
