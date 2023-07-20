@@ -9,7 +9,6 @@
             "Metadata": {
               "sURL": "claim{parentformName}/{parentformId}/transaction",
               "HTTPMethods": "POST",
-              "Seperator": "",
               "Keyname": "ctlNumber",
               "SourceErrorField": "BillDocumentNumber",
               "SourceErrorValue": "BILL_DOC_NO_TEXT",
@@ -1029,7 +1028,6 @@
 
             "Metadata": {
               "sURL": "claim{parentformName}/{parentformId}/transaction",
-              "Seperator": "",
               "HTTPMethods": "POST",
               "Keyname": "ctlNumber",
               "SourceErrorField": "BillDocumentNumber",
@@ -2056,7 +2054,6 @@
           "CLEARCHECK": {
             "Metadata": {
               "sURL": "markchecksclear?IsImportTool=Y",
-              "Seperator": "",
               "HTTPMethods": "POST",
               "Keyname": "transId",
               "SourceErrorField": "CHECK_NUMBER",
@@ -2118,7 +2115,6 @@
           "CLEARCHECK": {
             "Metadata": {
               "sURL": "markchecksclear?IsImportTool=Y",
-              "Seperator": "",
               "HTTPMethods": "POST",
               "Keyname": "transId",
               "SourceErrorField": "CHECK_NUMBER",
@@ -2180,7 +2176,6 @@
         "GeneralClaims": {
           "Metadata": {
             "sURL": "events/0/claimgc",
-            "Seperator": "",
             "HTTPMethods": "POST",
             "Keyname": "claimNumber",
             "SourceErrorField": "FormID",
@@ -2486,7 +2481,6 @@
           "CLAIMANTMMSEA": {
             "Metadata": {
               "sURL": "{parentformName}/{parentformId}/claimants/{formId}/claimantmmsea",
-              "Seperator": "",
               "HTTPMethods": "{httpMethod}",
               "PostRuleEngineMethod": "true",
               "Keyname": "beneficiarydetailsId",
@@ -4934,7 +4928,6 @@
             "Metadata": {
               "sURL": "{parentformName}/{parentformId}/claimants/{formId}/claimantmmsea",
               "HTTPMethods": "PUT",
-              "Seperator": "",
               "PostRuleEngineMethod": "true",
               "Keyname": "claimantRowId",
               "SourceErrorField": "submittedClaimNumber",
@@ -5437,7 +5430,6 @@
           "TINMMSEA": {
             "Metadata": {
               "APICategory": "NONE",
-              "Seperator": "",
               "Keyname": "entityMMSEARowId",
               "SourceErrorField": "RREID",
               "SourceErrorValue": "RREID",
