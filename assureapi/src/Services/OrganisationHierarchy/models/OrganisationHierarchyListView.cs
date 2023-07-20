@@ -4,8 +4,6 @@
 
 namespace Claims.OrganisationHierarchyAPI.Models
 {
-    
-
     /// <summary>
     /// Organisation Hierarchy ListView class.
     /// </summary>
