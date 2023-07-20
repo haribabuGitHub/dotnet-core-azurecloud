@@ -1,4 +1,5 @@
-﻿using Claims.Security;
+﻿using Claims.Common;
+using Claims.Security;
 
 namespace Claims.FileStorage
 {
@@ -24,7 +25,7 @@ namespace Claims.FileStorage
             }
             else
             {
-                string error = "Document Storage Type is not configured";
+                string error = Globalization.GetString("FileStorageFactory.DocumentStorage.Error", m_userLogin.ClientId);
                 Exception ex = new Exception(error);
                 throw ex;
             }
