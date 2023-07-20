@@ -2513,7 +2513,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
             }
         }
 
-        private static string AppendDeletedFlag(KeyValuePair<string,string> item)
+        private static string AppendDeletedFlag(KeyValuePair<string, string> item)
         {
             if (string.Compare(item.Value.ToUpper(), "YES", true) > 0)
             {
@@ -2859,6 +2859,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
                     return 1;
             }
         }
+
         internal static int GetLevelForSearch(string nodeCategory)
         {
             switch (nodeCategory.ToUpper())
@@ -5195,7 +5196,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
         /// <returns>the string value.</returns>
         private static string GetSqlForLevel(string p_sSql, string treeNode, long nodeId, string p_sAliasName)
         {
-            string tableName ;
+            string tableName;
 
             try
             {
