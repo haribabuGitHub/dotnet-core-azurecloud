@@ -31,20 +31,19 @@ namespace ImportTools.Helpers
         public bool ProcessData(char separator, Globals Globals)
         {
             BaseHelper objBasehelp = new BaseHelper(true, _DbLayer, _Logger, Globals);
-            DataTable DataTable = null;
             DataSet HL = new DataSet();
             try
             {
                 LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.ImportTool.ReadFile", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()), (int)LoggingProcess.LogType.Information, Globals);
 
                 PipeFileReader reader1 = new PipeFileReader(Globals.FileName);
-                HL = reader1.ReadFile(separator, Globals,objBasehelp);
+                HL = reader1.ReadFile(separator, Globals, objBasehelp);
                 if (Globals.Metadata.JoinTables != null)
                 {
                     PipeFileValidation(HL, Globals);
                     if (Globals.AllowParallelProcessing)
                     {
-                        DataTable.AsEnumerable().AsParallel().ForAll(row =>
+                        HL.Tables[0].AsEnumerable().AsParallel().ForAll(row =>
                         {
                             CreateJson(row, HL.Tables[1], objBasehelp, Globals);
                         });
@@ -61,7 +60,7 @@ namespace ImportTools.Helpers
                 {
                     if (Globals.AllowParallelProcessing)
                     {
-                        DataTable.AsEnumerable().AsParallel().ForAll(row =>
+                        HL.Tables[0].AsEnumerable().AsParallel().ForAll(row =>
                         {
                             IDictionary<string, dynamic> RowObj;
                             RowObj = BaseHelper.CreateInputObject(Globals.RawConfig, row, Globals);
@@ -77,7 +76,7 @@ namespace ImportTools.Helpers
                             objBasehelp.InsertfileDataintoStaging(RowObj as ExpandoObject, RowObj["RequiredFields"], Globals, RowObj["Sourceobject"]);
                         }
                     }
-                    
+
                 }
             }
             catch (Exception)
@@ -241,7 +240,7 @@ namespace ImportTools.Helpers
             {
                 foreach (DataRow objrowL in InvalidHeaderitemrows)
                 {
-                    Common.AddProcessLog(Globals, "", objrowL, message: "Invalid "+ Globals.Metadata.TableName + "." + Globals.Metadata.Primarykey +" is a required field", errorreported: "true");
+                    Common.AddProcessLog(Globals, "", objrowL, message: "Invalid " + Globals.Metadata.TableName + "." + Globals.Metadata.Primarykey + " is a required field", errorreported: "true");
                 }
             }
             HeaderLineItemsNotMapped(HL, Globals);
@@ -268,7 +267,7 @@ namespace ImportTools.Helpers
 
                     if (!InvalidHeaderitemrows1.Any())
                     {
-                        Common.AddProcessLog(Globals, "", objrowH, message: "Invalid" + Globals.Metadata.TableName + "." + Globals.Metadata.Primarykey +" is not mapped to any Line Items", errorreported: "true");
+                        Common.AddProcessLog(Globals, "", objrowH, message: "Invalid" + Globals.Metadata.TableName + "." + Globals.Metadata.Primarykey + " is not mapped to any Line Items", errorreported: "true");
                     }
                 }
             }
@@ -282,7 +281,7 @@ namespace ImportTools.Helpers
 
                     if (!InvalidLineitemrows1.Any())
                     {
-                        Common.AddProcessLog(Globals, "", objrowL, message: "Invalid " + Globals.Metadata.JoinColumn +" is not mapped to any Header", errorreported: "true");
+                        Common.AddProcessLog(Globals, "", objrowL, message: "Invalid " + Globals.Metadata.JoinColumn + " is not mapped to any Header", errorreported: "true");
                     }
                 }
             }
