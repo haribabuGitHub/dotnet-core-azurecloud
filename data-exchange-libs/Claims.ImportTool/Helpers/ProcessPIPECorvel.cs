@@ -32,7 +32,6 @@ namespace ImportTools.Helpers
         {
 
             BaseHelper objBasehelp = new BaseHelper(true, _DbLayer, _Logger, Globals);
-            DataTable DataTable = null;
             DataSet HL;
             try
             {
@@ -41,7 +40,7 @@ namespace ImportTools.Helpers
                 HL = reader.ReadFile(separator, Globals, objBasehelp);
                 if (Globals.AllowParallelProcessing)
                 {
-                    DataTable.AsEnumerable().AsParallel().ForAll(row =>
+                    HL.Tables[0].AsEnumerable().AsParallel().ForAll(row =>
                     {
                         CreateJson(row, objBasehelp, Globals);
                     });
