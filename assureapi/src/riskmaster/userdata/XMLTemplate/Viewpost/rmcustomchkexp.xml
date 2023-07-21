@@ -16,12 +16,6 @@
 <field tablename="FUNDS" column="CHECK_MEMO" lookuptable="" headertext="Check Memo Line 2" special="" format="" concatenatefield="" concatenatecharacter=""/>
 <field tablename="ACCOUNT" column="ROUTING_NUMBER" lookuptable="" headertext="Routing Number" special="" format="" concatenatefield="" concatenatecharacter=""/>
 <field tablename="ACCOUNT" column="ACCOUNT_NUMBER" lookuptable="" headertext="Account Number" special="" format="" concatenatefield="" concatenatecharacter=""/>
-<!-- <field tablename="ADDRESS" column="ADDR1" lookuptable="" headertext="Payee Address Line 1" special="" format="" concatenatefield="" concatenatecharacter=""/> -->
-<!-- <field tablename="ADDRESS" column="ADDR2" lookuptable="" headertext="Payee Address Line 2" special="" format="" concatenatefield="" concatenatecharacter=""/> -->
-<!-- <field tablename="ADDRESS" column="CITY" lookuptable="" headertext="Payee Address City" special="" format="" concatenatefield="" concatenatecharacter=""/> -->
-<!-- <field tablename="ADDRESS" column="STATE_ID" lookuptable="" headertext="Payee Address State" special="" format="" concatenatefield="" concatenatecharacter=""/> -->
-<!-- <field tablename="ADDRESS" column="ZIP_CODE" lookuptable="" headertext="Payee Address Postal Code" special="" format="" concatenatefield="" concatenatecharacter=""/> -->
-<!-- <field tablename="ADDRESS" column="COUNTRY_CODE" lookuptable="" headertext="Payee Address Country" special="" format="" concatenatefield="" concatenatecharacter=""/> -->
 <field tablename="FUNDS" column="ADDR1" lookuptable="" headertext="Payee Address Line 1" special="" format="" concatenatefield="" concatenatecharacter=""/>
 <field tablename="FUNDS" column="ADDR2" lookuptable="" headertext="Payee Address Line 2" special="" format="" concatenatefield="" concatenatecharacter=""/>
 <field tablename="FUNDS" column="CITY" lookuptable="" headertext="Payee Address City" special="" format="" concatenatefield="" concatenatecharacter=""/>

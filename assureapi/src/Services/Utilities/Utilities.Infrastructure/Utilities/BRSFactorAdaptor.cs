@@ -51,10 +51,6 @@ namespace Utilities.Infrastructure
 				p_objErrOut.Add(p_objException, Globalization.GetString("BRSFactorAdaptor.Get.Error",base.ClientId),BusinessAdaptorErrorType.Error);
 				return false;
 			}
-			finally
-			{
-				objBRSFct = null;
-			}
 		}
 
 
@@ -83,10 +79,6 @@ namespace Utilities.Infrastructure
 			{
 				p_objErrOut.Add(p_objException, Globalization.GetString("BRSFactorAdaptor.New.Error",base.ClientId),BusinessAdaptorErrorType.Error);
 				return false;
-			}
-			finally
-			{
-				objBRSFct = null;
 			}
 		}
 
@@ -118,10 +110,6 @@ namespace Utilities.Infrastructure
 				p_objErrOut.Add(p_objException, Globalization.GetString("BRSFactorAdaptor.Save.Error",base.ClientId),BusinessAdaptorErrorType.Error);
 				return false;
 			}
-			finally
-			{
-				objBRSFct = null;
-			}
 		}
 
 		/// <summary>
@@ -150,10 +138,6 @@ namespace Utilities.Infrastructure
 			{
 				p_objErrOut.Add(p_objException, Globalization.GetString("BRSFactorAdaptor.Delete.Error",base.ClientId),BusinessAdaptorErrorType.Error);
 				return false;
-			}
-			finally
-			{
-				objBRSFct = null;
 			}
 		}
 		#endregion

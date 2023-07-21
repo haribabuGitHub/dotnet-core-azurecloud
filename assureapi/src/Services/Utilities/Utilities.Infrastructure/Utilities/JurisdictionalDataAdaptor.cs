@@ -9,7 +9,6 @@ namespace Utilities.Infrastructure
     using Claims.Models;
     using Claims.Security;
     using Microsoft.Extensions.Configuration;
-	using Utilities.Infrastructure;
 
 
 	/// <summary>	
@@ -55,10 +54,6 @@ namespace Utilities.Infrastructure
 			{
                 objErrOut.Add(objException, Globalization.GetString("JurisdictionalDataAdaptor.Get.Error", base.ClientId), BusinessAdaptorErrorType.Error);
 				return false;
-			}
-			finally
-			{
-				objJurisdictionalData = null;
 			}
 		}
 		#endregion

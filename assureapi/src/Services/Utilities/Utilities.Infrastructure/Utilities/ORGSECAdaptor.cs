@@ -68,10 +68,6 @@ namespace Utilities.Infrastructure
                 p_objErrOut.Add(p_objException, Globalization.GetString("ORGSECAdaptor.LoadOrgSet.Error", base.ClientId), BusinessAdaptorErrorType.SystemError);
 				return false;
 			}
-			finally
-			{
-				objORGSEC=null;
-			}
 		}
 
 		/// <summary>
@@ -114,10 +110,6 @@ namespace Utilities.Infrastructure
                 p_objErrOut.Add(p_objException, Globalization.GetString("ORGSECAdaptor.LoadOrgSet.Error", base.ClientId), BusinessAdaptorErrorType.Error);
 				return true;
 			}
-			finally
-			{
-				objORGSEC=null;
-			}
 		}
 
 		/// <summary>
@@ -157,10 +149,6 @@ namespace Utilities.Infrastructure
                 p_objErrOut.Add(p_objException, Globalization.GetString("ORGSECAdaptor.LoadGroupDef.Error", base.ClientId), BusinessAdaptorErrorType.Error);
 				return false;
 			}
-			finally
-			{
-				objORGSEC=null;
-			}
 		}
 
 		/// <summary>
@@ -194,10 +182,6 @@ namespace Utilities.Infrastructure
 			{
                 p_objErrOut.Add(p_objException, Globalization.GetString("ORGSECAdaptor.SaveGroupDef.Error", base.ClientId), BusinessAdaptorErrorType.SystemError);
 				return false;
-			}
-			finally
-			{
-				objORGSEC=null;
 			}
 		}
 
@@ -234,10 +218,6 @@ namespace Utilities.Infrastructure
 			{
                 p_objErrOut.Add(p_objException, Globalization.GetString("ORGSECAdaptor.UpdateGroupDef.Error", base.ClientId), BusinessAdaptorErrorType.Error);
 				return false;
-			}
-			finally
-			{
-				objORGSEC=null;
 			}
 		}
 		
@@ -282,10 +262,6 @@ namespace Utilities.Infrastructure
                 p_objErrOut.Add(p_objException, Globalization.GetString("ORGSECAdaptor.DeleteGroupDef.Error", base.ClientId), BusinessAdaptorErrorType.SystemError);
 				return false;
 			}
-			finally
-			{
-				objORGSEC=null;
-			}
 		}
 		
 		/// <summary>
@@ -325,10 +301,6 @@ namespace Utilities.Infrastructure
 			{
                 p_objErrOut.Add(p_objException, Globalization.GetString("ORGSECAdaptor.DisableOrgSec.Error", base.ClientId), BusinessAdaptorErrorType.SystemError);
 				return false;
-			}
-			finally
-			{
-				objORGSEC=null;
 			}
 		}
 
@@ -374,10 +346,6 @@ namespace Utilities.Infrastructure
                 p_objErrOut.Add(p_objException, Globalization.GetString("ORGSECAdaptor.IsOrgSetFirstTime.Error", base.ClientId), BusinessAdaptorErrorType.Error);
 				return false;
 			}
-			finally
-			{
-				objORGSEC=null;
-			}
 		}
 		/// <summary>
 		/// This function is used to execute a setup for BES
@@ -417,12 +385,6 @@ namespace Utilities.Infrastructure
 			{
                 p_objErrOut.Add(p_objException, Globalization.GetString("ORGSECAdaptor.PrintOrgSec.Error", base.ClientId), BusinessAdaptorErrorType.Error);
 				return false;
-			}
-			finally
-			{
-				objORGSEC=null;
-				objMemory=null;
-				objTempElement=null;
 			}
 		}
 		#endregion

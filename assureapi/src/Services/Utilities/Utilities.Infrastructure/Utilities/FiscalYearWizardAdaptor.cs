@@ -1,8 +1,6 @@
 namespace Utilities.Infrastructure
 {
     using System;
-    using System.IO;
-    using System.Text;
     using System.Xml;
     using Utilities.Infrastructure.Common;
     using Utilities.Infrastructure.UtilitiesAdaptor;
@@ -99,10 +97,6 @@ namespace Utilities.Infrastructure
 				p_objErrOut.Add(p_objException,Globalization.GetString("FiscalYearWizardAdaptor.Get.Error",base.ClientId),BusinessAdaptorErrorType.Error);
 				return false;
 			}
-			finally
-			{
-				objWizard=null;
-			}
 		}
 		/// <summary>
 		///  This function saves fiscal years information
@@ -181,10 +175,6 @@ namespace Utilities.Infrastructure
 			{			
 				p_objErrOut.Add(p_objException,Globalization.GetString("FiscalYearWizardAdaptor.Save.Error",base.ClientId),BusinessAdaptorErrorType.Error);
 				return false;
-			}
-			finally
-			{
-				objWizard=null;
 			}
 		}
 		/// <summary>
@@ -266,10 +256,6 @@ namespace Utilities.Infrastructure
 				p_objErrOut.Add(p_objException,Globalization.GetString("FiscalYearWizardAdaptor.BuildPeriods.Error",base.ClientId),BusinessAdaptorErrorType.Error);
 				return false;
 			}
-			finally
-			{
-				objWizard=null;
-			}
 		}
 		/// <summary>
 		/// This function saves tax mapping information
@@ -349,10 +335,6 @@ namespace Utilities.Infrastructure
 			{			
 				p_objErrOut.Add(p_objException,Globalization.GetString("FiscalYearWizardAdaptor.BuildQuaters.Error",base.ClientId),BusinessAdaptorErrorType.Error);
 				return false;
-			}
-			finally
-			{
-				objWizard=null;
 			}
 		}
 		#endregion

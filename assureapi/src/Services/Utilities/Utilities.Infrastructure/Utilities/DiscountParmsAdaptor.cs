@@ -95,10 +95,6 @@ namespace Utilities.Infrastructure
                 p_objErrOut.Add(p_objException, Globalization.GetString("DiscountParmsAdaptor.Get.Error", base.ClientId), BusinessAdaptorErrorType.Error);
 				return false;
 			}
-			finally
-			{
-				objDiscountParms=null;
-			}
 		}
 
 		/// <summary>
@@ -150,10 +146,6 @@ namespace Utilities.Infrastructure
                 p_objErrOut.Add(p_objException, Globalization.GetString("DiscountParmsAdaptor.Save.Error", base.ClientId), BusinessAdaptorErrorType.Error);
 				return false;
 			}
-			finally
-			{
-				objDiscountParms=null;
-			}
 		}
 
 		/// <summary>
@@ -197,10 +189,6 @@ namespace Utilities.Infrastructure
                 p_objErrOut.Add(p_objException, Globalization.GetString("DiscountParmsAdaptor.Delete.Error", base.ClientId), BusinessAdaptorErrorType.Error);
 				return false;
 			}
-			finally
-			{
-				objDiscountParms=null;
-			}
 		}
        
         public bool UseVoulmeDiscount(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
@@ -221,10 +209,6 @@ namespace Utilities.Infrastructure
             {
                 p_objErrOut.Add(p_objException, Globalization.GetString("DiscountParmsAdaptor.Get.Error", base.ClientId), BusinessAdaptorErrorType.Error);
                 return false;
-            }
-            finally
-            {
-                objDiscountParms = null;
             }
         }
 

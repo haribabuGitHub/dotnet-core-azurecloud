@@ -2,8 +2,6 @@
 using Claims.Common;
 using Claims.ExceptionTypes;
 using System;
-using System.Collections.Generic;
-using System.Text;
 using System.Xml;
 using Utilities.Infrastructure.Common;
 using Utilities.Infrastructure.UtilitiesAdaptor;
@@ -14,7 +12,7 @@ namespace Utilities.Infrastructure
     {
         public bool GetProcessName(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
         {
-            TPAProcessCodeMapping objTPACodeMapping = null;
+            TPAProcessCodeMapping objTPACodeMapping;
             try
             {
                 objTPACodeMapping = new TPAProcessCodeMapping(connectionString, base.ClientId, configKeys, connectionStringKeys);
@@ -31,10 +29,6 @@ namespace Utilities.Infrastructure
             {
                 p_objErrOut.Add(p_objException, Globalization.GetString("TPACodeMappingAdaptor.GetProcessName.Error", base.ClientId), BusinessAdaptorErrorType.Error);
                 return false;
-            }
-            finally
-            {
-                objTPACodeMapping = null;
             }
         }
 
@@ -58,10 +52,6 @@ namespace Utilities.Infrastructure
                 p_objErrOut.Add(p_objException, Globalization.GetString("TPACodeMappingAdaptor.GetTableDetails.Error", base.ClientId), BusinessAdaptorErrorType.Error);
                 return false;
             }
-            finally
-            {
-                objTPACodeMapping = null;
-            }
         }
 
         public bool GetTableMapping(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
@@ -82,10 +72,6 @@ namespace Utilities.Infrastructure
             {
                 p_objErrOut.Add(p_objException, Globalization.GetString("TPACodeMappingAdaptor.GetTPA.Error", base.ClientId), BusinessAdaptorErrorType.Error);
                 return false;
-            }
-            finally
-            {
-                objTPACodeMapping = null;
             }
         }
 
@@ -118,10 +104,6 @@ namespace Utilities.Infrastructure
                 p_objErrOut.Add(p_objException, Globalization.GetString("TPACodeMappingAdaptor.TPAAddTable.Error", base.ClientId), BusinessAdaptorErrorType.Error);
                 return false;
             }
-            finally
-            {
-                objTPACodeMapping = null;
-            }
         }
 
         public bool DeleteTableMapping(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
@@ -142,10 +124,6 @@ namespace Utilities.Infrastructure
             {
                 p_objErrOut.Add(p_objException, Globalization.GetString("TPACodeMappingAdaptor.DeleteTableMapping.Error", base.ClientId), BusinessAdaptorErrorType.Error);
                 return false;
-            }
-            finally
-            {
-                objTPACodeMapping = null;
             }
         }
     }

@@ -53,10 +53,6 @@
                 p_objErrOut.Add(p_objException, Globalization.GetString("PrintBatchFroiAdaptor.Get.Error", base.ClientId), BusinessAdaptorErrorType.Error);
                 return false;
             }
-            finally
-            {
-                objFroi = null;
-            }
         }
 
         /// <summary>
@@ -87,10 +83,6 @@
                 p_objErrOut.Add(p_objException, Globalization.GetString("PrintBatchFroiAdaptor.GetPath.Error", base.ClientId), BusinessAdaptorErrorType.Error);
                 return false;
             }
-            finally
-            {
-                objFroi = null;
-            }
         }
 
         /// <summary>
@@ -120,10 +112,6 @@
             {
                 p_objErrOut.Add(p_objException, Globalization.GetString("PrintBatchFroiAdaptor.Get.Error", base.ClientId), BusinessAdaptorErrorType.Error);
                 return false;
-            }
-            finally
-            {
-                objFroi = null;
             }
         }
 
@@ -156,10 +144,6 @@
                 p_objErrOut.Add(p_objException, Globalization.GetString("PrintBatchFroiAdaptor.Save.Error", base.ClientId), BusinessAdaptorErrorType.Error);
                 return false;
             }
-            finally
-            {
-                objFroi = null;
-            }
         }
         /// <summary>
         ///		This method is a wrapper to Riskmaster.Application.RMUtilities.PrintBatchFroiAdaptor.SaveAcord() method.		
@@ -189,10 +173,6 @@
             {
                 p_objErrOut.Add(p_objException, Globalization.GetString("PrintBatchFroiAdaptor.Save.Error", base.ClientId), BusinessAdaptorErrorType.Error);
                 return false;
-            }
-            finally
-            {
-                objFroi = null;
             }
         }
 
@@ -242,8 +222,6 @@
             }
             finally
             {
-                objXmlFileName = null;
-                objXmlElement = null;
                 if (objMemoryStream != null)
                 {
                     objMemoryStream.Dispose();
@@ -285,11 +263,6 @@
                 p_objErrOut.Add(p_objException, Globalization.GetString("PrintBatchFroiAdaptor.RemoveFileFromDisk.Error", base.ClientId), BusinessAdaptorErrorType.Error);
                 return false;
             }
-            finally
-            {
-                objXmlFileName = null;
-                objXmlElement = null;
-            }
         }
 
         /// <summary>
@@ -329,9 +302,7 @@
                 if (objBinaryReader != null)
                 {
                     objBinaryReader.Close();
-                    objBinaryReader = null;
                 }
-                arrByte = null;
                 if (objMemoryStream != null)
                 {
                     objMemoryStream.Close();

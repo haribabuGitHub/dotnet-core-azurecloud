@@ -51,10 +51,6 @@ namespace Utilities.Infrastructure
                 p_objErrOut.Add(p_objException, Globalization.GetString("BRSFeeTableAdaptor.Get.Error", base.ClientId), BusinessAdaptorErrorType.Error);
 				return false;
 			}
-			finally
-			{
-				objBRSFee = null;
-			}
 		}
 
 		/// <summary>
@@ -69,7 +65,6 @@ namespace Utilities.Infrastructure
 			BrsFeeTable objBRSFee=null; 			
 			try
 			{
-                //objBRSFee = new BRSFeeTable(connectionString, base.ClientId);
                 objBRSFee = new BrsFeeTable(connectionString, base.ClientId, base.userLogin, configKeys, connectionStringKeys);
 				
 				p_objXmlOut=objBRSFee.Delete(p_objXmlIn);
@@ -84,10 +79,6 @@ namespace Utilities.Infrastructure
 			{
                 p_objErrOut.Add(p_objException, Globalization.GetString("BRSFeeTableAdaptor.Delete.Error", base.ClientId), BusinessAdaptorErrorType.Error);
 				return false;
-			}
-			finally
-			{
-				objBRSFee = null;
 			}
 		}
 

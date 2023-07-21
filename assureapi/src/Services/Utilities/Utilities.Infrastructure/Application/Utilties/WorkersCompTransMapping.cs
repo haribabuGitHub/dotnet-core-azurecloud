@@ -25,11 +25,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// User name
         /// </summary>
         private readonly string m_sUserName = "";
-
-        /// <summary>
-        /// user's Language Code
-        /// </summary>
-        private int m_iLangCode = 0;
         private readonly int m_iClientId = 0;
 
         /// <summary>
@@ -44,17 +39,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         #endregion
         #region Properties
 
-        public int LanguageCode
-        {
-            get
-            {
-                return m_iLangCode;
-            }
-            set
-            {
-                m_iLangCode = value;
-            }
-        }
+        public int LanguageCode { get; set; } = 0;
         #endregion
         #region Constructor
 
@@ -159,7 +144,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 throw new RMAppException(Globalization.GetString("WorkersCompTransMapping.Initialize.Error", m_iClientId), p_objEx);
             }
         }
-        private string GetValue(XmlDocument p_objXmlDocument, string p_sValue)
+        private static string GetValue(XmlDocument p_objXmlDocument, string p_sValue)
         {
             XmlNode objNode = null;
             objNode = p_objXmlDocument.SelectSingleNode("//control[@name='" + p_sValue + "']");
@@ -205,11 +190,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             {
                 throw new RMAppException(Globalization.GetString("WorkersCompTransMapping.GetScreenIDFromWCPBenefit.Error", m_iClientId), p_objEx);
             }
-            finally
-            {
-                sQuery = null;
-                objRead = null;
-            }
             return lValue;
         }
         #endregion
@@ -224,11 +204,11 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         public XmlDocument Get(XmlDocument p_objXmlDocument)
         {
 
-            XmlNode objNode = null;
-            XmlElement objElement = null;
-            XmlElement objRowTxt = null;
-            XmlElement objLstRow = null;
-            StringBuilder sbSql = null;
+            XmlNode objNode;
+            XmlElement objElement;
+            XmlElement objRowTxt;
+            XmlElement objLstRow;
+            StringBuilder sbSql;
             string sTransType = "";
             string sMastReserType = "";
             string sStatePostalCode = "";
@@ -371,12 +351,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             }
             finally
             {
-
-                objNode = null;
-                objElement = null;
-                objRowTxt = null;
-                objLstRow = null;
-                sbSql = null;
                 if (objCache != null)
                 {
                     objCache.Dispose();
@@ -385,7 +359,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 {
                     objConn.Dispose();
                 }
-                objCache = null;
             }
             return XMLDoc;
         }
@@ -397,9 +370,11 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             XmlElement objLstRow = null;
             string sShortCode = "";
             string sShortDesc = "";
+            StringBuilder sbValue;
             LocalCache objCache = new LocalCache(base.ConnectString, m_iClientId, configKeys, connectionStrings);
             using (DbReader objRead = DbFactory.GetDbReader(base.ConnectString, sbSql.ToString()))
             {
+                sbValue = new StringBuilder();
                 while (objRead.Read())
                 {
                     objLstRow = p_objXmlDocument.CreateElement("listrow");
@@ -409,8 +384,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     objRowTxt.SetAttribute("name", "WCBenefitType");
                     objRowTxt.SetAttribute("title", Conversion.ConvertObjToStr(objRead.GetValue(0)));
                     objLstRow.AppendChild(objRowTxt);
-                    sValue1 = sValue1 + Conversion.ConvertObjToStr(objRead.GetValue(1)) + "|";
-
+                    sbValue = sbValue.Append(sValue1).Append(Conversion.ConvertObjToStr(objRead.GetValue(1))).Append('|');
                     sShortCode = "";
                     sShortDesc = "";
                     objCache.GetCodeInfo(Conversion.ConvertObjToInt(objRead.GetValue(2), m_iClientId), ref sShortCode, ref sShortDesc, this.LanguageCode);
@@ -420,8 +394,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     objRowTxt.SetAttribute("name", "WCTransactionType");
                     objRowTxt.SetAttribute("title", sShortCode + " " + sShortDesc);
                     objLstRow.AppendChild(objRowTxt);
-                    sValue1 = sValue1 + Conversion.ConvertObjToStr(objRead.GetValue(2)) + "**";
-
+                    sbValue.Append(sValue1).Append(Conversion.ConvertObjToStr(objRead.GetValue(2))).Append("**");
                     objRowTxt = p_objXmlDocument.CreateElement("rowtext");
                     objRowTxt.SetAttribute("type", "label");
                     objRowTxt.SetAttribute("name", "UseCalc");
@@ -482,12 +455,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             catch (Exception p_objEx)
             {
                 throw new RMAppException(Globalization.GetString("WorkersCompTransMapping.DeleteMapping.Error", m_iClientId), p_objEx);
-            }
-            finally
-            {
-                arrlstSql = null;
-                objNode = null;
-                arrValues = null;
             }
             return bReturnValue;
         }
@@ -564,11 +531,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             catch (Exception p_objEx)
             {
                 throw new RMAppException(Globalization.GetString("WorkersCompTransMapping.Save.Error", m_iClientId), p_objEx);
-            }
-            finally
-            {
-                objQuery = null;
-                objRead = null;
             }
             return bReturnValue;
         }

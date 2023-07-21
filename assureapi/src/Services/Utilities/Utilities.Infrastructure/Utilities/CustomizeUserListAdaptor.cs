@@ -2,9 +2,6 @@
 namespace Utilities.Infrastructure
 {
     using System;
-    using System.IO;
-    using System.Security;
-    using System.Text;
     using System.Xml;
     using Utilities.Infrastructure.Common;
     using Utilities.Infrastructure.UtilitiesAdaptor;
@@ -39,7 +36,7 @@ namespace Utilities.Infrastructure
         public bool GetUserList(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
         {
             CustomizeUserList objCustomizeUserList = null;
-            SysSettings oSettings = null;
+            SysSettings oSettings;
             XmlNode callerNode; 
             string sSQL = string.Empty;
             bool bRestrictDiariesFlag = false;
@@ -90,11 +87,6 @@ namespace Utilities.Infrastructure
                 p_objErrOut.Add(p_objException, Globalization.GetString("CustomizeUserListAdaptor.Get.Error", base.ClientId), BusinessAdaptorErrorType.Error);
                 return false;
             }
-            finally
-            {
-                objCustomizeUserList = null;
-                oSettings = null;
-            }
         }
 
         /// <summary>
@@ -137,10 +129,6 @@ namespace Utilities.Infrastructure
             {
                 p_objErrOut.Add(p_objException, Globalization.GetString("CustomizeUserListAdaptor.Get.Error", base.ClientId), BusinessAdaptorErrorType.Error);
                 return false;
-            }
-            finally
-            {
-                objCustomizeUserList = null;                
             }
         }
         #endregion

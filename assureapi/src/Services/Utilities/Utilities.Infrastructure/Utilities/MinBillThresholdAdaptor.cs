@@ -57,10 +57,6 @@ namespace Utilities.Infrastructure
 				p_objErrOut.Add(p_objException,Globalization.GetString("MinBillThresholdAdaptor.Get.Error", base.ClientId),BusinessAdaptorErrorType.Error);
 				return false;
 			}
-			finally
-			{
-				objMinBillThreshold=null;
-			}
 		}
 
 		/// <summary>
@@ -88,10 +84,6 @@ namespace Utilities.Infrastructure
 			{
                 p_objErrOut.Add(p_objException, Globalization.GetString("MinBillThresholdAdaptor.Save.Error", base.ClientId), BusinessAdaptorErrorType.Error);
 				return false;
-			}
-			finally
-			{
-				objMinBillThreshold=null;
 			}
 		}
 		#endregion

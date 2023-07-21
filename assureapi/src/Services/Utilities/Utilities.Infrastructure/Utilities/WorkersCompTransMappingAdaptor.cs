@@ -55,10 +55,6 @@ namespace Utilities.Infrastructure
                 p_objErrOut.Add(p_objException, Globalization.GetString("WorkersCompTransMappingAdaptor.Get.Error", userLogin.ClientId), BusinessAdaptorErrorType.Error);
                 return false;
             }
-            finally
-            {
-                objMapping = null;
-            }
         }
         /// <summary>
         /// Deletes the Mapping information
@@ -89,10 +85,6 @@ namespace Utilities.Infrastructure
                 p_objErrOut.Add(p_objException, Globalization.GetString("WorkersCompTransMappingAdaptor.DeleteMapping.Error", userLogin.ClientId), BusinessAdaptorErrorType.Error);
                 return false;
             }
-            finally
-            {
-                objMapping = null;
-            }
         }
         /// <summary>
         /// Saves the Mapping information
@@ -122,10 +114,6 @@ namespace Utilities.Infrastructure
             {
                 p_objErrOut.Add(p_objException, Globalization.GetString("WorkersCompTransMappingAdaptor.Save.Error", userLogin.ClientId), BusinessAdaptorErrorType.Error);
                 return false;
-            }
-            finally
-            {
-                objMapping = null;
             }
         }
         #endregion

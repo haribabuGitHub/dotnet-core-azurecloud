@@ -52,10 +52,6 @@ namespace Utilities.Infrastructure
                 p_objErrOut.Add(p_objException, Globalization.GetString("BRSModifierValuesAdaptor.Get.Error", base.ClientId), BusinessAdaptorErrorType.Error);
 				return false;
 			}
-			finally
-			{
-				objBRSMod = null;
-			}
 		}
 		#endregion
 	}

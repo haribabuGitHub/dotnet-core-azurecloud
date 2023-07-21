@@ -1,8 +1,6 @@
 namespace Utilities.Infrastructure
 {
     using System;
-    using System.IO;
-    using System.Text;
     using System.Xml;
     using Utilities.Infrastructure.Common;
     using Utilities.Infrastructure.UtilitiesAdaptor;
@@ -81,10 +79,6 @@ namespace Utilities.Infrastructure
                 p_objErrOut.Add(p_objException, Globalization.GetString("WPAUtilAdaptor.Get.Error", base.ClientId), BusinessAdaptorErrorType.Error);
                 return false;
             }
-            finally
-            {
-                objUtil = null;
-            }
         }
         /// <summary>
         /// This function Saves Diary data
@@ -153,10 +147,6 @@ namespace Utilities.Infrastructure
                 p_objErrOut.Add(p_objException, Globalization.GetString("WPAUtilAdaptor.SaveDiaryTransfer.Error", base.ClientId), BusinessAdaptorErrorType.Error);
                 return false;
             }
-            finally
-            {
-                objUtil = null;
-            }
         }
         /// <summary>
         /// This function Saves Diary data
@@ -219,10 +209,6 @@ namespace Utilities.Infrastructure
             {
                 p_objErrOut.Add(p_objException, Globalization.GetString("WPAUtilAdaptor.SaveDiaryPurge.Error", base.ClientId), BusinessAdaptorErrorType.Error);
                 return false;
-            }
-            finally
-            {
-                objUtil = null;
             }
         }
         #endregion

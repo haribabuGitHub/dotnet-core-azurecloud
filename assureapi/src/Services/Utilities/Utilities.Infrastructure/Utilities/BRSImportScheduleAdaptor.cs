@@ -102,7 +102,7 @@ namespace Utilities.Infrastructure
         /// </summary>
         public bool DeleteFiles(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
         {
-            BrsImportSchedule objBRSImp = null; 
+            BrsImportSchedule objBRSImp ; 
             try
             {
                 objBRSImp = new BrsImportSchedule(connectionString, p_objXmlIn, base.ClientId, base.userLogin, configKeys, connectionStringKeys);

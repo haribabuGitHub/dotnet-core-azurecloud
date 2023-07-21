@@ -14,7 +14,6 @@
 	/// </summary>
     public class NavigationTreeCustomizationAdaptor:BusinessAdaptorBase
     {
-        private string m_strUtilityImagesPath = string.Empty;
 		/// <summary>
 		/// Default Constructor
 		/// </summary>
@@ -54,10 +53,6 @@
                     BusinessAdaptorErrorType.Error);
                 return false;
             }
-            finally
-            {
-                objAppNavTree = null;
-            }
         }
 
 		/// <summary>
@@ -88,10 +83,6 @@
                 p_objErrOut.Add(p_objException, Globalization.GetString("NavigationTreeCustomizationAdaptor.GetCustomization.Error", base.ClientId),
 					BusinessAdaptorErrorType.Error);
 				return false;
-			}
-			finally
-			{
-                objAppNavTree = null;
 			}
 		}
 

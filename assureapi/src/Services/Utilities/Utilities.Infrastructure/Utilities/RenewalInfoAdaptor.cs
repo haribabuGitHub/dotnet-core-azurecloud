@@ -59,10 +59,6 @@ namespace Utilities.Infrastructure
 				p_objErrOut.Add(p_objException,Globalization.GetString("RenewalInfoAdaptor.Get.Error", base.ClientId),BusinessAdaptorErrorType.Error);
 				return false;
 			}
-			finally
-			{
-				objRenewalInfo=null;
-			}
 		}
 
 		/// <summary>
@@ -90,10 +86,6 @@ namespace Utilities.Infrastructure
 			{
                 p_objErrOut.Add(p_objException, Globalization.GetString("RenewalInfoAdaptor.Save.Error", base.ClientId), BusinessAdaptorErrorType.Error);
 				return false;
-			}
-			finally
-			{
-				objRenewalInfo=null;
 			}
 		}
 		#endregion
