@@ -59,7 +59,7 @@ namespace ImportTools.Helpers
                 IDictionary<string, dynamic> RowObj;
                 foreach (XmlNode item in items)
                     {
-                        CsvRow row = new CsvRow();
+                        FileRow row = new FileRow();
                         DataRow dr1 = DataTable.NewRow();
                         int rows = 0;
                         string value = "";

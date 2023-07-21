@@ -27,7 +27,7 @@ namespace ImportTools.Helpers
             //variables declaration for reading file
             DataTable DataTable = new DataTable();
             DataRow dr = DataTable.NewRow();
-            CsvRow row = new CsvRow();
+            FileRow row = new FileRow();
             bool result = true;
             int i = 0;
 
@@ -76,7 +76,7 @@ namespace ImportTools.Helpers
             return result;
         }
 
-        public static void CreateDataRow(Globals Globals, CsvRow row, DataRow dr)
+        public static void CreateDataRow(Globals Globals, FileRow row, DataRow dr)
         {
             int pos = 0;
             int rows = 0;
