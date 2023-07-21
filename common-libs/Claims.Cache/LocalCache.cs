@@ -418,7 +418,7 @@ namespace Claims.Cache
                     return m_Cache.RetriveValue<int>(sKey);
                 else
                 {
-                    if (tableName.Contains(" "))
+                    if (tableName.Contains(' '))
                     {
                         tableName = tableName.Replace(" ", "_");
                     }
@@ -1123,7 +1123,7 @@ namespace Claims.Cache
                 {
                     if (m_Cache.ContainsKey(sKey))
                     {
-                        List<string> sSplit = Regex.Split(m_Cache.RetriveValue<string>(sKey), ",").ToList();
+                        List<string> sSplit = RegexCollectionCache.Comma().Split(m_Cache.RetriveValue<string>(sKey)).ToList();
                         p_ShortCode = sSplit.FirstOrDefault();
                         p_sDesc = string.Join(",", sSplit.Skip(1));
                     }
@@ -1172,7 +1172,7 @@ namespace Claims.Cache
                 int iLangCode = CCL.Conversion.ConvertStringToInteger(localConfig.GetValue<string>("RMABaseLangCodeWithCulture").Split('|')[0]);
                 if (m_Cache.ContainsKey(sKey))
                 {
-                    List<string> sSplit = Regex.Split(m_Cache.RetriveValue<string>(sKey), ",").ToList();
+                    List<string> sSplit = RegexCollectionCache.Comma().Split(m_Cache.RetriveValue<string>(sKey)).ToList();
                     p_ShortCode = sSplit.FirstOrDefault();
                     p_sDesc = string.Join(",", sSplit.Skip(1));
                 }
@@ -1359,7 +1359,7 @@ namespace Claims.Cache
             {
                 if (m_Cache.ContainsKey(sKey))
                 {
-                    String[] sSplit = Regex.Split(m_Cache.RetriveValue<string>(sKey), ",");
+                    String[] sSplit = RegexCollectionCache.Comma().Split(m_Cache.RetriveValue<string>(sKey));
                     p_sAbbreviation = sSplit[0];
                     p_sName = sSplit[1];
                 }
@@ -1404,7 +1404,7 @@ namespace Claims.Cache
             {
                 if (m_Cache.ContainsKey(sKey))
                 {
-                    String[] sSplit = Regex.Split(m_Cache.RetriveValue<string>(sKey), ",");
+                    String[] sSplit = RegexCollectionCache.Comma().Split(m_Cache.RetriveValue<string>(sKey));
                     p_sCovGroupCode = sSplit[0];
                     p_CovGroupDesc = sSplit[1];
                 }
@@ -1448,7 +1448,7 @@ namespace Claims.Cache
             {
                 if (m_DynCache.ContainsKey(sKey))
                 {
-                    String[] sSplit = Regex.Split(m_DynCache.RetriveValue<string>(sKey), ",");
+                    String[] sSplit = RegexCollectionCache.Comma().Split(m_DynCache.RetriveValue<string>(sKey));
                     p_sFirstName = sSplit[0];
                     p_sLastName = sSplit[1];
                 }
@@ -1681,7 +1681,7 @@ namespace Claims.Cache
             {
                 if (m_DynCache.ContainsKey(sKey))
                 {
-                    String[] sSplit = Regex.Split(m_DynCache.RetriveValue<string>(sKey), ",");
+                    String[] sSplit = RegexCollectionCache.Comma().Split(m_DynCache.RetriveValue<string>(sKey));
                     p_sAbbreviation = sSplit[0];
                     p_sName = sSplit[1];
                 }
@@ -1718,7 +1718,7 @@ namespace Claims.Cache
         {
             try
             {
-                p_iParentId = CCL.Conversion.ConvertObjectToInt(DbFactory.ExecuteScalar(this.DbConnectionString, String.Format("SELECT {0}_EID FROM ORG_HIERARCHY WHERE DEPARTMENT_EID={1}", this.EntityTableIdToOrgTableName(p_iParentLevel), p_iEntityId)));
+                p_iParentId = CCL.Conversion.ConvertObjectToInt(DbFactory.ExecuteScalar(this.DbConnectionString, String.Format("SELECT {0}_EID FROM ORG_HIERARCHY WHERE DEPARTMENT_EID={1}", EntityTableIdToOrgTableName(p_iParentLevel), p_iEntityId)));
             }
             catch (Exception p_objException)
             {
@@ -1787,7 +1787,7 @@ namespace Claims.Cache
                                 sList.Append(objReader.GetString(0));
                             else
                             {
-                                sList.Append(",");
+                                sList.Append(',');
                                 sList.Append(objReader.GetString(0));
                             }
                         }
@@ -2373,7 +2373,7 @@ namespace Claims.Cache
         /// </summary>
         /// <param name="p_sSystemTableName">System Table Name to check if it exist in Org Hierarchy or not</param>
         /// <returns>True if System Table Name is from Org Hierarchy</returns>
-        public bool FromOrgHierarchy(string p_sSystemTableName)
+        public static bool FromOrgHierarchy(string p_sSystemTableName)
         {
             bool bFromOrgHierarchy = default;
 
@@ -2420,7 +2420,7 @@ namespace Claims.Cache
                         sList.Append(objReader.GetValue("CODE_ID"));
                     else
                     {
-                        sList.Append(",");
+                        sList.Append(',');
                         sList.Append(objReader.GetValue("CODE_ID"));
                     }
                 }
@@ -2468,7 +2468,7 @@ namespace Claims.Cache
         /// </summary>
         /// <param name="s">String which has to be converted</param>
         /// <returns>CamelCase string</returns>
-        public string UppercaseFirst(string s)
+        public static string UppercaseFirst(string s)
         {
             if (string.IsNullOrEmpty(s))
             {
@@ -3007,7 +3007,7 @@ namespace Claims.Cache
         /// </summary>
         /// <param name="sKeyID">The s key identifier.</param>
         /// <returns></returns>
-        private string AppendErrorCode(string sKeyID)
+        private static string AppendErrorCode(string sKeyID)
         {
             if (string.IsNullOrEmpty(sKeyID))
             {
@@ -3038,7 +3038,7 @@ namespace Claims.Cache
                         ? keyValue.Key.Split(this.sDataSeparator, StringSplitOptions.RemoveEmptyEntries)[2] : keyValue.Key, new Resource()
                         {
                             Description = keyValue.Value,
-                            Type = this.GetResourceType(Enums.ResType.LOCAL.ToString(), keyValue.Key.Split(this.sDataSeparator, StringSplitOptions.RemoveEmptyEntries)[1]),
+                            Type = GetResourceType(Enums.ResType.LOCAL.ToString(), keyValue.Key.Split(this.sDataSeparator, StringSplitOptions.RemoveEmptyEntries)[1]),
                         });
                 });
             }
@@ -3050,7 +3050,7 @@ namespace Claims.Cache
         /// <param name="resourceType">Type of the resource.</param>
         /// <param name="type">The type.</param>
         /// <returns>the string value.</returns>
-        private string GetResourceType(string resourceType, string type)
+        private static string GetResourceType(string resourceType, string type)
         {
             string resourceTypeText = string.Empty;
 
@@ -3122,7 +3122,7 @@ namespace Claims.Cache
             return resourceTypeText;
         }
 
-        private string EntityTableIdToOrgTableName(int tableId)
+        private static string EntityTableIdToOrgTableName(int tableId)
         {
             return tableId switch
             {

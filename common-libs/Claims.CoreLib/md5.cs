@@ -43,43 +43,47 @@ namespace Claims.Security.Encryption
 		{
 		}
 
-		//////////////////////////////////////////////////////////////////////////
-		//
-		//  Non-linear functions, one for each of four rounds
-		//
+        //////////////////////////////////////////////////////////////////////////
+        //
+        //  Non-linear functions, one for each of four rounds
+        //
 
-		//  Function for round 1
-		uint F (uint X, uint Y, uint Z)
+        //  Function for round 1
+        static uint F (uint X, uint Y, uint Z)
 		{  return (X & Y) | (~X & Z);  }
-		//------------------------------------------------------------------------
-		  
-		//  Function for round 2
-		uint G (uint X, uint Y, uint Z)
+
+        //------------------------------------------------------------------------
+
+        //  Function for round 2
+        static uint G (uint X, uint Y, uint Z)
 		{  return  (X & Z) | (Y & ~Z);  }
-		//------------------------------------------------------------------------  
 
-		//  Function for round 3
-		uint H (uint X, uint Y, uint Z)
+        //------------------------------------------------------------------------  
+
+        //  Function for round 3
+        static uint H (uint X, uint Y, uint Z)
 		{  return  X ^ Y ^ Z;  }
-		//------------------------------------------------------------------------
-		  
-		//  Function for round 4
-		uint I (uint X, uint Y, uint Z)
+
+        //------------------------------------------------------------------------
+
+        //  Function for round 4
+        static uint I (uint X, uint Y, uint Z)
 		{  return Y ^ (X | ~Z);  }
-		//------------------------------------------------------------------------
+
+        //------------------------------------------------------------------------
 
 
-		//////////////////////////////////////////////////////////////////////////
-		//
-		//  Compression function:   a = b + ((f(b,c,d) + M[j] + t[j]) <<< s)
-		//
+        //////////////////////////////////////////////////////////////////////////
+        //
+        //  Compression function:   a = b + ((f(b,c,d) + M[j] + t[j]) <<< s)
+        //
 
-		//  RotateLeft
-		//      Rotate-left 32-bit number by given bits
-		//      (IN) DWORD n    The number to rotate
-		//      (IN) int s      Rotation length
-		//      RETURNS:    number n rotated left by s bits
-		uint RotateLeft (uint n, int s)
+        //  RotateLeft
+        //      Rotate-left 32-bit number by given bits
+        //      (IN) DWORD n    The number to rotate
+        //      (IN) int s      Rotation length
+        //      RETURNS:    number n rotated left by s bits
+        static uint RotateLeft (uint n, int s)
 		{  return (n << s) | (n >> (32 - s));  }
 		//------------------------------------------------------------------------
 

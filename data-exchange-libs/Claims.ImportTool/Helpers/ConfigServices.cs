@@ -15,7 +15,7 @@ namespace ImportTools.Helpers
         /// </summary>
         /// <returns>ServiceProvider</returns>
         /// //sbose34 added a paramter Globals class
-        public ServiceProvider ConfigureServices(Globals Globals)
+        public static ServiceProvider ConfigureServices(Globals Globals)
         {
             try
             {

@@ -862,6 +862,6 @@ namespace Claims.Security
         /// Riskmaster.Security.CRCMatches matches the Crc code in the database  with the computed CRC code.
         /// </summary>
         /// <returns>Returns true if both matches else returns false.</returns>
-        internal bool CRCMatches => true;
+        internal static bool CRCMatches => true;
     }
 }

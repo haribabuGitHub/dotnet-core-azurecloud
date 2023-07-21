@@ -20,7 +20,7 @@ namespace Claims.Core.Helpers
         /// </summary>
         /// <param name="tableName">TableName.</param>
         /// <returns>Return permissions.</returns>
-        internal string GetImplicitSecurityPermissions(string tableName)
+        internal static string GetImplicitSecurityPermissions(string tableName)
         {
             string returnValue = string.Empty;
             switch (tableName)
@@ -68,7 +68,7 @@ namespace Claims.Core.Helpers
         /// </summary>
         /// <param name="element">Element.</param>
         /// <returns>Return Path.</returns>
-        internal string Path(XElement element)
+        internal static string Path(XElement element)
         {
             List<string> nodeName = new List<string>();
             XElement node = element;
@@ -169,30 +169,30 @@ namespace Claims.Core.Helpers
                     }
 
                 case "demandoffer":
-                    this.GetDemandOfferQuery(ref tableName, recordid, controllername, connstring, ref sql);
+                    GetDemandOfferQuery(ref tableName, recordid, controllername, connstring, ref sql);
                     break;
                 case "casemanagement":
                 case "cmxaccommodation":
                 case "cmxvocrehab":
-                    this.GetCaseManagementQuery(ref tableName, recordid, controllername, connstring, ref sql);
+                    GetCaseManagementQuery(ref tableName, recordid, controllername, connstring, ref sql);
                     break;
                 case "cmxcmgrhist":
-                    this.GetCmxCmgrHist(ref tableName, recordid, controllername, connstring, ref sql);
+                    GetCmxCmgrHist(ref tableName, recordid, controllername, connstring, ref sql);
                     break;
                 case "cmxtreatmentpln":
-                    this.GetCmxTreatmentPlan(ref tableName, recordid, controllername, connstring, ref sql);
+                    GetCmxTreatmentPlan(ref tableName, recordid, controllername, connstring, ref sql);
 
                     break;
                 case "cmxmedicalcertificate":
-                    this.GetCmxMedicalCertificateQuery(ref tableName, recordid, controllername, connstring, ref sql);
+                    GetCmxMedicalCertificateQuery(ref tableName, recordid, controllername, connstring, ref sql);
 
                     break;
                 case "cmxmedmgtsavings":
-                    this.GetCmxMedmgtSavingsQuery(ref tableName, recordid, controllername, connstring, ref sql);
+                    GetCmxMedmgtSavingsQuery(ref tableName, recordid, controllername, connstring, ref sql);
 
                     break;
                 case "casemgrnotes":
-                    this.GetCasemgrNotesQuery(ref tableName, recordid, controllername, connstring, ref sql);
+                    GetCasemgrNotesQuery(ref tableName, recordid, controllername, connstring, ref sql);
 
                     break;
                 case "piemployee":
@@ -244,7 +244,7 @@ namespace Claims.Core.Helpers
             return sql;
         }
 
-        private void GetCasemgrNotesQuery(ref string tableName, string recordid, string controllername, string connstring, ref string sql)
+        private static void GetCasemgrNotesQuery(ref string tableName, string recordid, string controllername, string connstring, ref string sql)
         {
             if (controllername.Equals("notes") || controllername.Equals("attachment"))
             {
@@ -266,7 +266,7 @@ namespace Claims.Core.Helpers
             }
         }
 
-        private void GetCmxMedmgtSavingsQuery(ref string tableName, string recordid, string controllername, string connstring, ref string sql)
+        private static void GetCmxMedmgtSavingsQuery(ref string tableName, string recordid, string controllername, string connstring, ref string sql)
         {
             if (controllername.Equals("notes") || controllername.Equals("attachment"))
             {
@@ -292,7 +292,7 @@ namespace Claims.Core.Helpers
             }
         }
 
-        private void GetCmxMedicalCertificateQuery(ref string tableName, string recordid, string controllername, string connstring, ref string sql)
+        private static void GetCmxMedicalCertificateQuery(ref string tableName, string recordid, string controllername, string connstring, ref string sql)
         {
             if (controllername.Equals("notes") || controllername.Equals("attachment"))
             {
@@ -318,7 +318,7 @@ namespace Claims.Core.Helpers
             }
         }
 
-        private void GetCmxTreatmentPlan(ref string tableName, string recordid, string controllername, string connstring, ref string sql)
+        private static void GetCmxTreatmentPlan(ref string tableName, string recordid, string controllername, string connstring, ref string sql)
         {
             if (controllername.Equals("notes") || controllername.Equals("attachment"))
             {
@@ -344,7 +344,7 @@ namespace Claims.Core.Helpers
             }
         }
 
-        private void GetCmxCmgrHist(ref string tableName, string recordid, string controllername, string connstring, ref string sql)
+        private static void GetCmxCmgrHist(ref string tableName, string recordid, string controllername, string connstring, ref string sql)
         {
             if (controllername.Equals("notes") || controllername.Equals("attachment"))
             {
@@ -365,7 +365,7 @@ namespace Claims.Core.Helpers
             }
         }
 
-        private void GetCaseManagementQuery(ref string tableName, string recordid, string controllername, string connstring, ref string sql)
+        private static void GetCaseManagementQuery(ref string tableName, string recordid, string controllername, string connstring, ref string sql)
         {
             if (controllername.Equals("notes") || controllername.Equals("attachment"))
             {
@@ -386,7 +386,7 @@ namespace Claims.Core.Helpers
             }
         }
 
-        private void GetDemandOfferQuery(ref string tableName, string recordid, string controllername, string connstring, ref string sql)
+        private static void GetDemandOfferQuery(ref string tableName, string recordid, string controllername, string connstring, ref string sql)
         {
             if (controllername.Equals("notes"))
             {

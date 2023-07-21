@@ -18,7 +18,7 @@
         public bool IsWCPolEnhEnabled { get; set; }
         public bool IsPCPolEnhEnabled { get; set; }
 
-        public bool IsSMSAndUPSPermittedUser(int p_iUserID, out bool blnIsSMSPermitted, int m_iClientId, string securityString)
+        public static bool IsSMSAndUPSPermittedUser(int p_iUserID, out bool blnIsSMSPermitted, int m_iClientId, string securityString)
         {
             bool blnIsUPSPermitted = false;
             blnIsSMSPermitted = false;           
@@ -46,7 +46,7 @@
 
         }
 
-        public bool IsHistTrackEnabled(IConfiguration configuration, int clientId, string connectionString)
+        public static bool IsHistTrackEnabled(IConfiguration configuration, int clientId, string connectionString)
         {
             
            return Conversion.ConvertStrToBool(RMConfigurationManager.GetAppkeys("IsHistTrackInstalled", connectionString, clientId, configuration));
@@ -76,19 +76,19 @@
                             switch (objReader[0].ToString())
                             {
                                 case "241":
-                                    IsGLPolEnhEnabled = this.CheckWhetherValueNotValid(objReader[1].ToString(), "-1");
+                                    IsGLPolEnhEnabled = CheckWhetherValueNotValid(objReader[1].ToString(), "-1");
                                     break;
                                 case "242":
-                                    IsALPolEnhEnabled = this.CheckWhetherValueNotValid(objReader[1].ToString(), "-1");
+                                    IsALPolEnhEnabled = CheckWhetherValueNotValid(objReader[1].ToString(), "-1");
                                     break;
                                 case "243":
-                                    IsWCPolEnhEnabled = this.CheckWhetherValueNotValid(objReader[1].ToString(), "-1");
+                                    IsWCPolEnhEnabled = CheckWhetherValueNotValid(objReader[1].ToString(), "-1");
                                     break;
                                 case "845":
-                                    IsPCPolEnhEnabled = this.CheckWhetherValueNotValid(objReader[1].ToString(), "-1");
+                                    IsPCPolEnhEnabled = CheckWhetherValueNotValid(objReader[1].ToString(), "-1");
                                     break;                              
                                 case "847":
-                                    IsHCPolEnhEnabled = this.CheckWhetherValueNotValid(objReader[1].ToString(), "-1");
+                                    IsHCPolEnhEnabled = CheckWhetherValueNotValid(objReader[1].ToString(), "-1");
                                     break;                                
                                 default:
                                     break;
@@ -111,7 +111,7 @@
             return bRetVal;
         }
 
-        public bool IsBillingSysEnabled(string p_sConnectionString, int p_iClientId)
+        public static bool IsBillingSysEnabled(string p_sConnectionString, int p_iClientId)
         {
             bool bRetVal = false;
             DbConnection objConn;
@@ -141,7 +141,7 @@
             return bRetVal;
         }
 
-        public bool IsScriptEditorEnabled(string p_sConnectionString, int p_iClientId)
+        public static bool IsScriptEditorEnabled(string p_sConnectionString, int p_iClientId)
         {
             bool bRetVal = false;
             DbConnection objConn;
@@ -173,7 +173,7 @@
             return bRetVal;
         }
 
-        private bool CheckWhetherValueNotValid(string value, string compareValue)
+        private static bool CheckWhetherValueNotValid(string value, string compareValue)
         {
             return value != null && value.Equals(compareValue);
         }

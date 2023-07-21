@@ -21,7 +21,7 @@ namespace ImportTools.Helpers
     public class CommonService
     {
 
-        public string GetLocalIPAddress()
+        public static string GetLocalIPAddress()
         {
             var host = Dns.GetHostEntry(Dns.GetHostName());
             foreach (var ip in host.AddressList)
@@ -37,7 +37,7 @@ namespace ImportTools.Helpers
 
         //sbose34 converts the method from static to non static
 
-        public void AddErrorsToDictionary(ImportToolDataModel importToolDataModel, string errortype, string error)
+        public static void AddErrorsToDictionary(ImportToolDataModel importToolDataModel, string errortype, string error)
         {
             List<string> errorlist = null;
 
@@ -157,7 +157,7 @@ namespace ImportTools.Helpers
             }
         }
         //sbose34 added a paramter Globals class 
-        public dynamic LoadInputObject(dynamic inputobject, Globals Globals)
+        public static dynamic LoadInputObject(dynamic inputobject, Globals Globals)
         {
             dynamic obj;
             System.Type type = inputobject.GetType();
@@ -173,7 +173,7 @@ namespace ImportTools.Helpers
             return obj;
         }
         //sbose34 added a paramter Globals class 
-        public string GetRecordName(dynamic srecordvalue, Globals Globals)
+        public static string GetRecordName(dynamic srecordvalue, Globals Globals)
         {
             string srecordname = string.Empty;
             System.Type type = srecordvalue.GetType();
@@ -216,7 +216,7 @@ namespace ImportTools.Helpers
 
         }
 
-        public bool PropertyExists(dynamic obj, string name)
+        public static bool PropertyExists(dynamic obj, string name)
         {
             if (obj == null) return false;
             if (obj.GetType() == typeof(IDictionary<String, object>))
@@ -291,10 +291,10 @@ namespace ImportTools.Helpers
                     string stempPropertyName = sparentPropertyName.Substring(sparentPropertyName.IndexOf('.') + 1);
                     dynamic tempexpando = new ExpandoObject();
                     bool bproperExists = false;
-                    if (expandoDict.ContainsKey(sparentPropertyName.Split('.')[0]))
+                    if (expandoDict.TryGetValue(sparentPropertyName.Split('.')[0],out object SParentPropertyName))
                     {
                         bproperExists = true;
-                        tempexpando = expandoDict[sparentPropertyName.Split('.')[0]];
+                        tempexpando = SParentPropertyName;
                     }
                     AddChildProperty(tempexpando, propertyName, stempPropertyName, propertyValue, islist, mappingConfig, Globals);
                     if (!bproperExists)
@@ -315,9 +315,9 @@ namespace ImportTools.Helpers
             {
                 //sbose34 added for supplementals
                 List<dynamic> objList = null;
-                if (expandoDict.ContainsKey(sparentPropertyName))
+                if (expandoDict.TryGetValue(sparentPropertyName,out object SparentPropertyName))
                 {
-                    List<dynamic> objlistDic = expandoDict[sparentPropertyName] as List<dynamic>;
+                    List<dynamic> objlistDic = SparentPropertyName as List<dynamic>;
                     objlistDic.Add(propertyValue);
                 }
                 else
@@ -345,9 +345,9 @@ namespace ImportTools.Helpers
             if (!string.IsNullOrEmpty(sparentPropertyName))
             {
 
-                if (expandoDict.ContainsKey(sparentPropertyName))
+                if (expandoDict.TryGetValue(sparentPropertyName,out object sparentpropertyname))
                 {
-                    dynamic objtempexpando = expandoDict[sparentPropertyName];
+                    dynamic objtempexpando = sparentpropertyname;
 
                     AddChildProperty(objtempexpando as ExpandoObject, propertyName, string.Empty, propertyValue, islist, mappingConfig, Globals);
                 }
@@ -420,7 +420,7 @@ namespace ImportTools.Helpers
 
             if (string.IsNullOrEmpty(Globals.AuthToken))
             {
-                JwtTokenAuth.GetRMAJWT(Globals);
+                Helpers.JwtTokenAuth.GetRMAJWT(Globals);
             }
             headers = new ImportToolToolHttpHeaders
             {
@@ -443,7 +443,7 @@ namespace ImportTools.Helpers
 
             if (string.IsNullOrEmpty(Globals.AuthToken))
             {
-                JwtTokenAuth.GetRMAJWT(Globals);
+                Helpers.JwtTokenAuth.GetRMAJWT(Globals);
             }
             headers = new ImportToolToolHttpHeaders
             {
@@ -468,7 +468,7 @@ namespace ImportTools.Helpers
 
             if (string.IsNullOrEmpty(Globals.AuthToken))
             {
-                JwtTokenAuth.GetRMAJWT(Globals);
+                Helpers.JwtTokenAuth.GetRMAJWT(Globals);
             }
             headers = new ImportToolToolHttpHeaders
             {
@@ -492,7 +492,7 @@ namespace ImportTools.Helpers
 
             if (string.IsNullOrEmpty(Globals.AuthToken))
             {
-                JwtTokenAuth.GetRMAJWT(Globals);
+                Helpers.JwtTokenAuth.GetRMAJWT(Globals);
             }
             headers = new ImportToolToolHttpHeaders
             {
@@ -539,7 +539,7 @@ namespace ImportTools.Helpers
         //sbose34 added a paramter Globals class 
 
         //sbose34 added a paramter Globals class 
-        public void GetConfiguration(Globals Globals)
+        public static void GetConfiguration(Globals Globals)
         {
 
             LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.ImportTool.ReadConfiguration", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()), (int)LoggingProcess.LogType.Information, Globals);
@@ -827,7 +827,7 @@ namespace ImportTools.Helpers
             return propertyvalue;
         }
          //sbose34 added for entitylookupid
-        public void SetEntityLookupId(dynamic entity, string spropertyvalue)
+        public static void SetEntityLookupId(dynamic entity, string spropertyvalue)
         {
             if (string.IsNullOrEmpty(spropertyvalue))
             {
@@ -841,7 +841,7 @@ namespace ImportTools.Helpers
         }
         //sbose34 converts the method from static to non static
         //sbose34 added for multiple supplemental fields
-        public void Multiplecodesupplemental(string[] multisplit, List<dynamic> multicodelist, string Type)
+        public static void Multiplecodesupplemental(string[] multisplit, List<dynamic> multicodelist, string Type)
         {
 
             foreach (string split1 in multisplit)
@@ -910,7 +910,7 @@ namespace ImportTools.Helpers
             return propertyvalue;
 
         }
-        public object Dateconversioncheck(string spropertyvalue, MappingConfigField config, object propertyvalue)
+        public static object Dateconversioncheck(string spropertyvalue, MappingConfigField config, object propertyvalue)
         {
             if (config.Dateconversion != "false")
             {
@@ -925,7 +925,7 @@ namespace ImportTools.Helpers
         }
         //sbose34 added for Corvel MDB & PIPE
         //sbose34 converts the method from static to non static
-        public object GetPropertyValueCorvel(MappingConfigField config)
+        public static object GetPropertyValueCorvel(MappingConfigField config)
         {
             object propertyvalue = null;
 

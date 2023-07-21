@@ -134,7 +134,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             public string sSendSupName;
         }
 
-        private void GetEscalateHighestLevel(InfoSetting objInfoSet, XmlElement objElm)
+        private static void GetEscalateHighestLevel(InfoSetting objInfoSet, XmlElement objElm)
         {
             switch (objInfoSet.Escalate_Highest_Level.ToString())
             {
@@ -169,7 +169,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             XmlElement objDefElm = null;
             XmlElement objElm = null;
             int iDefId = 0;
-            int iTempId = 0;
             XmlElement objElementTemp = null;
             try
             {
@@ -190,7 +189,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 {
                     objElementTemp = (XmlElement)p_objXmlDoc.SelectSingleNode("//DiaryTemplate");
                     objElementTemp.SetAttribute("selectedid", objElm.GetAttribute("value"));
-                    iTempId = Conversion.ConvertStrToInteger(objElm.GetAttribute("value"));
                     objElm.SetAttribute("selected", "1");
                 }
 
@@ -236,11 +234,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             catch (Exception p_objEx)
             {
                 throw new RMAppException(Globalization.GetString("WPAAutoDiarySetup.Get.Error", m_iClientId), p_objEx);
-            }
-            finally
-            {
-                objDefElm = null;
-                objElm = null;
             }
 
         }
@@ -333,7 +326,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             
         }
 
-        private void CheckGroup(DataSet objDsGroups, string flag, XmlElement objElm, string groupObject, string groupIdPath, string groupNamePath, ref XmlDocument p_objXmlDoc)
+        private static void CheckGroup(DataSet objDsGroups, string flag, XmlElement objElm, string groupObject, string groupIdPath, string groupNamePath, ref XmlDocument p_objXmlDoc)
         {
             string[] arrStrng = null;
             XmlElement objNewElm = null;
@@ -417,7 +410,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             }
         }
 
-        private void NextSibling(XmlNode node, ref bool bLastItemRequired, ref string sPrevious, ref Dictionary<string, string> temp)
+        private static void NextSibling(XmlNode node, ref bool bLastItemRequired, ref string sPrevious, ref Dictionary<string, string> temp)
         {
 
             if (node.NextSibling != null)
@@ -640,10 +633,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         private void SaveobjElements(ref MultiParamsStruct multiparameters, ref XmlDocument p_objXmlDoc)
         {
             XmlElement objElm = null;
-
-            try
-            {
-
                 objElm = (XmlElement)p_objXmlDoc.SelectSingleNode("//NotificationDays");
                 if (objElm != null)
                     multiparameters.iSendNotifyDys = Conversion.ConvertStrToInteger(objElm.InnerText);
@@ -694,11 +683,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 {
                     multiparameters.iRowId = Claims.Common.Utilities.GetNextUID(m_sConnStr, "WPA_AUTO_SET", m_iClientId);
                 }
-            }
-            finally
-            {
-                objElm = null;
-            }
         }
 
         private void SaveobjElement(ref MultiParamsStruct multiparameters, ref XmlDocument p_objXmlDoc)
@@ -953,7 +937,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
         }
 
-        private XmlDocument SaveXmlElementSec(XmlDocument p_objXmlDoc, DbCommand objCommand, int iRowId)
+        private static XmlDocument SaveXmlElementSec(XmlDocument p_objXmlDoc, DbCommand objCommand, int iRowId)
         {
             string[] arrIds;
             if (((XmlElement)p_objXmlDoc.SelectSingleNode("//SendDiariesTo/SendGroupsIdList")).InnerText.Trim() != string.Empty)
@@ -1236,18 +1220,15 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             const int LOB_FOR_VA = 242;
             const int LOB_FOR_PC = 845;
             XmlElement objNewTmplate = null;
-            Claims.Settings.SysSettings objSys;
             int iInfoNum = 0;
             try
             {
                 objInfoDef.NumFilters = 0;
-                objSys = new Claims.Settings.SysSettings(m_sConnStr, m_iClientId, configKeys, connectionStrings);
                 ColLobSettings objLobSettings = new ColLobSettings(m_sConnStr, m_iClientId);
                 multiparam.bUseEnhPolforAL = objLobSettings[LOB_FOR_VA].UseEnhPolFlag == -1;
                 multiparam.bUseEnhPolforGL = objLobSettings[LOB_FOR_GC].UseEnhPolFlag == -1;
                 multiparam.bUseEnhPolforPC = objLobSettings[LOB_FOR_PC].UseEnhPolFlag == -1;
                 multiparam.bUseEnhPolforWC = objLobSettings[LOB_FOR_WC].UseEnhPolFlag == -1;
-                objSys = null;
                 string sFileName = string.Format("{0}\\wpainfo.def", UTILITY.GetAppFilesDirectory("WPA", this.configKeys));
                 objInfoDef.FilterDef = new FilterDefinition[182];
 

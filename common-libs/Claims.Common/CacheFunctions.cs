@@ -116,8 +116,8 @@ namespace Claims.Settings
 		public int GetCodeIDWithShort(string p_ShortCode, string p_sSysTableName)
 		{
 			int iCodeIDWithShort = 0;
-			p_ShortCode = Regex.Replace(p_ShortCode, "'", "''");
-			p_sSysTableName = Regex.Replace(p_sSysTableName, "'", "''");
+			p_ShortCode = RegexCollection.SingleQuote().Replace(p_ShortCode, "''");
+			p_sSysTableName = RegexCollection.SingleQuote().Replace(p_sSysTableName, "''");
 			try
 			{
                 using DbReader rdr = DbFactory.GetDbReader(m_sConnectString, "SELECT CODES.CODE_ID FROM CODES,GLOSSARY WHERE CODES.SHORT_CODE = '" + p_ShortCode +

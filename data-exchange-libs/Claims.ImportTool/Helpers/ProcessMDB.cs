@@ -83,7 +83,7 @@ namespace ImportTools.Helpers
             return true;
         }
         //sbose34 added a parameter of Globals class object
-        public void FileValidation(string ConnectionString, Globals Globals)
+        public static void FileValidation(string ConnectionString, Globals Globals)
         {
             CommonService Common = null;
             Common = new CommonService();
@@ -309,7 +309,7 @@ namespace ImportTools.Helpers
         }
         //sbose34 added for RMA-94693
 
-        public string GetQuery(System.Type type, string query, string First, string Second, DataRow objrow, Globals Globals)
+        public static string GetQuery(System.Type type, string query, string First, string Second, DataRow objrow, Globals Globals)
         {
 
             if (type == typeof(string) || (type == typeof(System.DBNull)))

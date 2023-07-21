@@ -82,7 +82,7 @@ namespace ImportTools.Helpers
         }
 
         //sbose34 added a paramter Globals class 
-        public void DisposeItems(Globals Globals)
+        public static void DisposeItems(Globals Globals)
         {
             Globals.RawConfig = null;
             Globals.Metadata = null;
@@ -90,7 +90,7 @@ namespace ImportTools.Helpers
 
         //sbose34 added for standalone application
         //sbose34 added a paramter Globals class 
-        public void ReadMetaData(Globals Globals)
+        public static void ReadMetaData(Globals Globals)
         {
 
             try
@@ -167,7 +167,7 @@ namespace ImportTools.Helpers
 
         }
         //sbose34 added a paramter Globals class 
-        private void CreateFile(byte[] file, string filename, Globals Globals)
+        private static void CreateFile(byte[] file, string filename, Globals Globals)
         {
             File.WriteAllBytes(Globals.appsettingsConfig.filedownloadpath + Path.DirectorySeparatorChar + filename, file);
 
@@ -197,7 +197,7 @@ namespace ImportTools.Helpers
             }
         }
         //sbose34 added a paramter Globals class 
-        private bool DownloadFile(SftpClient client, SftpFile file, string directory, Globals Globals)
+        private static bool DownloadFile(SftpClient client, SftpFile file, string directory, Globals Globals)
         {
             string fileextention;
             switch (Globals.FileFormat)
@@ -239,7 +239,7 @@ namespace ImportTools.Helpers
         }
 
         //sbose34 added a paramter Globals class 
-        private void DownloadDirectory(SftpClient client, string source, string destination, Globals Globals)
+        private static void DownloadDirectory(SftpClient client, string source, string destination, Globals Globals)
         {
             var files = client.ListDirectory(source);
             foreach (var file in files)
@@ -252,7 +252,7 @@ namespace ImportTools.Helpers
             }
         }
         //sbose34 added a paramter Globals class 
-        private void DownloadfileFromAWSS3(string directory, Globals Globals)//psable for S3 bucket support changes
+        private static void DownloadfileFromAWSS3(string directory, Globals Globals)//psable for S3 bucket support changes
         {
             IAmazonS3 s3Client = null;
             try
@@ -499,7 +499,7 @@ namespace ImportTools.Helpers
                 }
             });
         }
-        private void GetParentProperty(MappingConfigField record, FieldMapping mappingobject)
+        private static void GetParentProperty(MappingConfigField record, FieldMapping mappingobject)
         {
             if (string.IsNullOrEmpty(record.ParentProperty))
             {
@@ -533,7 +533,7 @@ namespace ImportTools.Helpers
 
             if ((aPIMessage.Message != null) && (aPIMessage.Type != null))
             {
-                _Logger.WriteLoginStaging(aPIMessage.Message, Globals.ProcessLog, importToolDataModel.InputObject, Globals, rmAApi.GetSourceErrorField(Globals), Convert.ToString(rmAApi.GetPropertyValue(importToolDataModel.Sourceobject, Globals.Metadata.SourceErrorValue)));
+                _Logger.WriteLoginStaging(aPIMessage.Message, Globals.ProcessLog, importToolDataModel.InputObject, Globals, RmAApi.GetSourceErrorField(Globals), Convert.ToString(rmAApi.GetPropertyValue(importToolDataModel.Sourceobject, Globals.Metadata.SourceErrorValue)));
             }
             else
             {
@@ -559,9 +559,9 @@ namespace ImportTools.Helpers
                 ImportToolDataModel details = new ImportToolDataModel
                 {
                     FileFormat = Globals.FileFormat,
-                    ValidatingMachineId = Common.GetLocalIPAddress(),
-                    InsertingMachineId = Common.GetLocalIPAddress(),
-                    ImportingMachineId = Common.GetLocalIPAddress(),
+                    ValidatingMachineId = CommonService.GetLocalIPAddress(),
+                    InsertingMachineId = CommonService.GetLocalIPAddress(),
+                    ImportingMachineId = CommonService.GetLocalIPAddress(),
                     InputObject = rowObj,
                     OptionsetName = Globals.OptionsetName,
                     DataVerification = Globals.PerformDataVerification,
@@ -576,12 +576,12 @@ namespace ImportTools.Helpers
                 details.Optionset = new Optionset
                 {
                     OptionsetId = Globals.OptionSetId,
-                    SelectedOptionset=  RmAApi.CreateOptionSet(Globals)
+                    SelectedOptionset= Models.RmAApi.CreateOptionSet(Globals)
                 };
 
                 foreach (string serror in requiredfieldvalidation)
                 {
-                    Common.AddErrorsToDictionary(details, Globals.ValidationErrors, serror);
+                    CommonService.AddErrorsToDictionary(details, Globals.ValidationErrors, serror);
                 }
 
                 details.ClientId = Globals.ClientId;
@@ -623,7 +623,7 @@ namespace ImportTools.Helpers
                 details.InputObject = rowObj;
                 foreach (string serror in requiredfieldvalidation)
                 {
-                    Common.AddErrorsToDictionary(details, Globals.ValidationErrors, serror);
+                    CommonService.AddErrorsToDictionary(details, Globals.ValidationErrors, serror);
                 }
                 details.JobId = Globals.JobId;
                 details.ClientId = Globals.ClientId;
@@ -654,7 +654,7 @@ namespace ImportTools.Helpers
 
                 if ((aPIMessage.Message != null) && (aPIMessage.Type != null))
                 {
-                    _Logger.WriteLoginStaging(aPIMessage.Message, Globals.ProcessLog, importToolDataModel.InputObject, Globals, rmAApi.GetSourceErrorField(Globals), Convert.ToString(rmAApi.GetPropertyValue(importToolDataModel.Sourceobject, Globals.Metadata.SourceErrorValue)));
+                    _Logger.WriteLoginStaging(aPIMessage.Message, Globals.ProcessLog, importToolDataModel.InputObject, Globals, RmAApi.GetSourceErrorField(Globals), Convert.ToString(rmAApi.GetPropertyValue(importToolDataModel.Sourceobject, Globals.Metadata.SourceErrorValue)));
                     return null;
                 }
                 else
@@ -686,7 +686,7 @@ namespace ImportTools.Helpers
 
                 if ((aPIMessage.Message != null) && (aPIMessage.Type != null))
                 {
-                    _Logger.WriteLoginStaging(aPIMessage.Message, Globals.ProcessLog, importToolDataModel.InputObject, Globals, rmAApi.GetSourceErrorField(Globals), Convert.ToString(rmAApi.GetPropertyValue(importToolDataModel.Sourceobject, Globals.Metadata.SourceErrorValue)));
+                    _Logger.WriteLoginStaging(aPIMessage.Message, Globals.ProcessLog, importToolDataModel.InputObject, Globals, RmAApi.GetSourceErrorField(Globals), Convert.ToString(rmAApi.GetPropertyValue(importToolDataModel.Sourceobject, Globals.Metadata.SourceErrorValue)));
                     return null;
                 }
                 else

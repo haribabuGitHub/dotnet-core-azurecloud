@@ -32,11 +32,11 @@
             }
             else
             {
-                this.ClaimsAuthentication(services, configuration);
+                ClaimsAuthentication(services, configuration);
             }
         }
 
-        private void ClaimsAuthentication(IServiceCollection services, IConfiguration configuration)
+        private static void ClaimsAuthentication(IServiceCollection services, IConfiguration configuration)
         {
             _ = new CustomJwtFormat(default,null,configuration);
             services.AddAuthentication(x =>
@@ -141,7 +141,7 @@
                                         string token = context.HttpContext.Request.Headers["Authorization"].ToString().Replace("bearer", string.Empty).Trim();
                                         string userName = context.Principal.Claims.First(x => x.Type.Equals("username")).Value;
                                         userName = userName[(userName.IndexOf("_") + 1)..];
-                                        string dsnName = this.GetDsnForCognito(token, connectionStrings.SessionDataSource);
+                                        string dsnName = GetDsnForCognito(token, connectionStrings.SessionDataSource);
 
                                         if (string.IsNullOrEmpty(userName) || string.IsNullOrEmpty(dsnName))
                                         {
@@ -218,7 +218,7 @@
             }
         }
 
-        private string GetDsnForCognito(string token, string sessionConnectionString)
+        private static string GetDsnForCognito(string token, string sessionConnectionString)
         {
             string queryString = "SELECT RMA_DSN FROM JWT WHERE ACCESS_TOKEN = ~ACCESS_TOKEN~ ";
             Dictionary<string, object> parameters = new Dictionary<string, object>

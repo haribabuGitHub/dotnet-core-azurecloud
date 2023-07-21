@@ -7,6 +7,17 @@ namespace Claims.Common
     {
         [GeneratedRegex("[^a-zA-Z0-9]+")]
         public static partial Regex AlphaNumeric();
+
+        [GeneratedRegex("'")]
+        public static partial Regex SingleQuote();
+
+        [GeneratedRegex("[^0-9\\-]")]
+        public static partial Regex m_IsNumericRegEx();
+
+        [GeneratedRegex("[^a-z0-9]")]
+        public static partial Regex SmallAlphaNumeric();
+        [GeneratedRegex(" @\"SysExData/([A-Za-z0-9\\-]+)/Instance\", RegexOptions.IgnoreCase")]
+        public static partial Regex SysEXData();
     }
 
 }

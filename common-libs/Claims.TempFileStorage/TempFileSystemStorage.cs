@@ -78,7 +78,7 @@ namespace Claims.TempFileStorage
             return response;
         }
 
-        private void Merge(ref FileStream outPutFile, FileData chunk, string FileName, TempFileUploadConfig tempFileConfig)
+        private static void Merge(ref FileStream outPutFile, FileData chunk, string FileName, TempFileUploadConfig tempFileConfig)
         {
             int bytesRead = 0;
             

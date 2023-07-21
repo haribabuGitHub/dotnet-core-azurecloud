@@ -485,12 +485,12 @@ namespace Claims.DataModel
 
         private static void UpdateReserveOnClosedClaim(LobSettings objLob, int resStatus, ReserveCurrent objRes, double dTmpBalanceinbasecurrency, double dTempBalanceinClaimCurrency, double dTempBalanceinPolicyCurrency)
         {
-            if (objLob.SetToZero || objLob.NegBalToZero || objLob.BalToZero)
+            if (LobSettings.SetToZero || objLob.NegBalToZero || objLob.BalToZero)
             {
                 double resChangeAmountinClaimCurrency = 0;
                 double resChangeAmountinBaseCurrency = 0;
                 double resChangeAmountinPolicyCurrency = 0;
-                if (objLob.SetToZero)
+                if (LobSettings.SetToZero)
                 {
                     resChangeAmountinBaseCurrency = -(objRes.ReserveAmount);
                     resChangeAmountinClaimCurrency = -(objRes.ClaimCurrReserveAmt);

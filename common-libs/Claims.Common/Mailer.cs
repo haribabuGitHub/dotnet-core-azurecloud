@@ -393,7 +393,7 @@
         /// <param name="strRecipients">string specifying all available recipients for a mail message</param>
         /// <param name="strDelimiter">string specifying a separation delimiter</param>
         /// <returns>generic string list which contains all available recipients</returns>
-        private List<string> GetRecipients(string strRecipients, string strDelimiter)
+        private static List<string> GetRecipients(string strRecipients, string strDelimiter)
         {
             string[] arrRecipients = strRecipients.Split((strDelimiter).ToCharArray(), StringSplitOptions.RemoveEmptyEntries);
             List<string> arrParsedRecipients = new List<string>();

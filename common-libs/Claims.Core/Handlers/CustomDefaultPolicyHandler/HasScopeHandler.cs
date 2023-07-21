@@ -23,7 +23,7 @@ namespace Claims.Core.Handlers.CustomDefaultPolicyHandler
         /// <returns>The context task.</returns>
         protected override Task HandleRequirementAsync(AuthorizationHandlerContext context, HasScopeRequirement requirement)
         {
-            string[] scopes = new string[] { };
+            string[] scopes = System.Array.Empty<string>();
 
             // Split the scopes string into an array
             if (context.User.HasClaim(c => c.Type == "scope"))

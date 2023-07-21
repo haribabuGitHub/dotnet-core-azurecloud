@@ -47,7 +47,7 @@ namespace Claims.Common
         /// </summary>
         /// <param name="objMailMessage"></param>
         /// <returns></returns>
-        private SendGridApi GetSendGridAPIObject(MailMessage objMailMessage)
+        private static SendGridApi GetSendGridAPIObject(MailMessage objMailMessage)
         {
             SendGridApi objSendGridAPI = new SendGridApi();
 
@@ -162,7 +162,7 @@ namespace Claims.Common
             List<EmailAttachment> lstattachement = new List<EmailAttachment>();
             if (objMailMessage.Attachments.Count > 0)
             {
-                for (int iIndex = 0; iIndex < objMailMessage.Attachments.Count(); iIndex++)
+                for (int iIndex = 0; iIndex < objMailMessage.Attachments.Count; iIndex++)
                 {
                     EmailAttachment objattachement = new EmailAttachment();
                     string sTempPath = ((System.IO.FileStream)objMailMessage.Attachments[iIndex].ContentStream).Name;

@@ -132,7 +132,7 @@ namespace ImportTools.Helpers
             }
         }
         //sbose34 added a parameter of Globals class object
-        public void AddChildPropertyforCorvel(Object propertyvalue, IDictionary<string, dynamic> RowObj, DataRow objrow, BaseHelper objBasehelp, List<string> requiredfieldvalidation, (string First, string Second) child, Globals Globals)
+        public static void AddChildPropertyforCorvel(Object propertyvalue, IDictionary<string, dynamic> RowObj, DataRow objrow, BaseHelper objBasehelp, List<string> requiredfieldvalidation, (string First, string Second) child, Globals Globals)
         {
             CommonService Common = null;
             Common = new CommonService();
@@ -152,7 +152,7 @@ namespace ImportTools.Helpers
                         }
                         else
                         {
-                            propertyvalue = Common.GetPropertyValueCorvel(config);
+                            propertyvalue = CommonService.GetPropertyValueCorvel(config);
                         }
 
                         childRecord.Add(config.PropertyName, propertyvalue);

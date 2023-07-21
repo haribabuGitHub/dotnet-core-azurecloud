@@ -75,7 +75,7 @@
                 return;
             }
 
-            PostRequestToXybionAPI("BILLSTATUS", CreateXybionDataJsonforbillstatus(sBillId));
+            PostRequestToXybionAPI("BILLSTATUS", XybionWrapper.CreateXybionDataJsonforbillstatus(sBillId));
 
             if (string.IsNullOrEmpty(checknumber))
             {
@@ -84,12 +84,12 @@
 
             if (voidFlag || (iCheckStatus == objcache.GetCodeId("RD", "CHECK_STATUS")) || (iCheckStatus == objcache.GetCodeId("P", "CHECK_STATUS")))
             {
-                PostRequestToXybionAPI("BILLAMOUNT", CreateXybionDataJsonforbillamount(amt, checknumber, sBillId));
+                PostRequestToXybionAPI("BILLAMOUNT", XybionWrapper.CreateXybionDataJsonforbillamount(amt, checknumber, sBillId));
                 UpdateClaimtpinfo(amt);
             }
         }
 
-        private dynamic CreateXybionDataJsonforbillstatus(string sBillId)
+        private static dynamic CreateXybionDataJsonforbillstatus(string sBillId)
         {
             dynamic jsonobject = new ExpandoObject();
             jsonobject.billid = sBillId;
@@ -108,7 +108,7 @@
             objWriter.Execute();
         }
 
-        private dynamic CreateXybionDataJsonforbillamount(double dblamount, string scheckno, string sBillId)
+        private static dynamic CreateXybionDataJsonforbillamount(double dblamount, string scheckno, string sBillId)
         {
             dynamic jsonobject = new ExpandoObject();
             jsonobject.billid = sBillId;
@@ -134,7 +134,7 @@
             }
         }
 
-        private string Serialize<T>(T obj)
+        private static string Serialize<T>(T obj)
         {
             return JsonConvert.SerializeObject(obj);
         }

@@ -91,7 +91,7 @@ namespace Claims.Common
             {
                 if (totalRecordCount > 0)
                 {
-                    this.FirstPage = string.Concat(baseRequestUrl, this.PagingFromQueryStringHoFirst(requestParams, 0, pageSize));
+                    this.FirstPage = string.Concat(baseRequestUrl, PagingFromQueryStringHoFirst(requestParams, 0, pageSize));
                 }
                 if (totalRecordCount > 0 && (pageNo + 1 != pageCount))
                 {
@@ -116,9 +116,9 @@ namespace Claims.Common
             bool isHttps = request.Request.IsHttps;
             var scheme = CommonFunctions.GetServerRequestScheme(configuration, isHttps);
             string baseRequestUrl = string.Concat(scheme, "://", request.Request.Host.ToUriComponent(), request.Request.PathBase.ToUriComponent(), request.Request.Path.ToUriComponent());
-            this.Self = requestParams.Count == 0 ? baseRequestUrl : string.Concat(baseRequestUrl, this.PageFromQueryString(requestParams));
-            this.FirstPage = requestParams.Count == 0 ? baseRequestUrl : string.Concat(baseRequestUrl, this.PageFromQueryString(requestParams));
-            this.LastPage = requestParams.Count == 0 ? baseRequestUrl : string.Concat(baseRequestUrl, this.PageFromQueryString(requestParams));
+            this.Self = requestParams.Count == 0 ? baseRequestUrl : string.Concat(baseRequestUrl, PageFromQueryString(requestParams));
+            this.FirstPage = requestParams.Count == 0 ? baseRequestUrl : string.Concat(baseRequestUrl, PageFromQueryString(requestParams));
+            this.LastPage = requestParams.Count == 0 ? baseRequestUrl : string.Concat(baseRequestUrl, PageFromQueryString(requestParams));
 
         }
 
@@ -130,8 +130,8 @@ namespace Claims.Common
         /// <returns>the string value.</returns>
         public string PagingFromQueryString(Dictionary<string, string> requestParams, int pageNo, int pageSize, long count = 0, string format = "")
         {
-            this.AddCount(requestParams, count);
-            this.AddNum(requestParams, pageSize, format);
+            AddCount(requestParams, count);
+            AddNum(requestParams, pageSize, format);
 
             StringBuilder sb = new StringBuilder();
             foreach (var obj in requestParams)
@@ -152,7 +152,7 @@ namespace Claims.Common
             return "?" + sb.ToString().TrimEnd('&');
         }
 
-        private void AddNum(Dictionary<string, string> requestParams, int pageSize, string format)
+        private static void AddNum(Dictionary<string, string> requestParams, int pageSize, string format)
         {
             bool numExist = requestParams.ContainsKey("_num");
             if (!format.Equals("all", StringComparison.InvariantCultureIgnoreCase))
@@ -168,7 +168,7 @@ namespace Claims.Common
             }
         }
 
-        private void AddCount(Dictionary<string, string> requestParams, long count)
+        private static void AddCount(Dictionary<string, string> requestParams, long count)
         {
             bool countExist = requestParams.ContainsKey("_count");
             if (countExist)
@@ -181,7 +181,7 @@ namespace Claims.Common
             }
         }
 
-        public string PagingFromQueryStringNoCount(Dictionary<string, string> requestParams, int pageNo, int pageSize)
+        public static string PagingFromQueryStringNoCount(Dictionary<string, string> requestParams, int pageNo, int pageSize)
         {
             bool numExist = requestParams.ContainsKey("_num");
             if (numExist)
@@ -211,7 +211,7 @@ namespace Claims.Common
 
             return "?" + sb.ToString().TrimEnd('&');
         }
-        public string PageFromQueryString(Dictionary<string, string> requestParams)
+        public static string PageFromQueryString(Dictionary<string, string> requestParams)
         {
             StringBuilder sb = new StringBuilder();
             foreach (var obj in requestParams)
@@ -232,7 +232,7 @@ namespace Claims.Common
         /// <param name="requestParams">The request parameters.</param>
         /// <param name="pageNo">The page no.</param>
         /// <returns>the string value.</returns>
-        public string PagingFromQueryStringHoFirst(Dictionary<string, string> requestParams, int pageNo, int pageSize)
+        public static string PagingFromQueryStringHoFirst(Dictionary<string, string> requestParams, int pageNo, int pageSize)
         {
             StringBuilder sb = new StringBuilder();
             foreach (var obj in requestParams)

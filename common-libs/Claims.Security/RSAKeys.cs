@@ -77,7 +77,7 @@ namespace Claims.JwtAuthenticator
                 if (rsaKeysPair is null)
                 {
                     Tuple<string, string> keys = CreatKeys();
-                    if (keys is object && this.InsertKeys(keys))
+                    if (keys is object && InsertKeys(keys))
                     {
                         rsaKeysPair = keys;
                     }
@@ -87,7 +87,7 @@ namespace Claims.JwtAuthenticator
 
         /// <summary>Loads the keys from data base.</summary>
         /// <returns>The keys from data base.</returns>
-        private Tuple<string, string> LoadKeysFromDataBase()
+        private static Tuple<string, string> LoadKeysFromDataBase()
         {
             string sql = "SELECT INTERNAL_SEC, EXTERNAL_SEC FROM APISECURITY_INFO";
             Tuple<string, string> rsaKeyPair = null;
@@ -105,7 +105,7 @@ namespace Claims.JwtAuthenticator
         /// <summary>Inserts the keys.</summary>
         /// <param name="keyPair">The key pair.</param>
         /// <returns>Is key inserted.</returns>
-        private bool InsertKeys(Tuple<string, string> keyPair)
+        private static bool InsertKeys(Tuple<string, string> keyPair)
         {
             string sql = "INSERT INTO APISECURITY_INFO (INTERNAL_SEC, EXTERNAL_SEC) VALUES(~PRIVATE_KEY~, ~PUBLIC_KEY~)";
             Dictionary<string, string> dictParams = new Dictionary<string, string>
@@ -120,7 +120,7 @@ namespace Claims.JwtAuthenticator
 
         /// <summary>Creats the keys.</summary>
         /// <returns>The new key pair.</returns>
-        private Tuple<string, string> CreatKeys()
+        private static Tuple<string, string> CreatKeys()
         {
             string publickey = string.Empty;
             string privateKey = string.Empty;

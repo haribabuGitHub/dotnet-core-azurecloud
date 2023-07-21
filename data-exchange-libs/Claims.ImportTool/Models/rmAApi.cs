@@ -46,7 +46,7 @@ namespace ImportTools.Models
 
         }
         //sbose34 added for PPY
-        public object GetMatchingValue(dynamic obj, string name)
+        public static object GetMatchingValue(dynamic obj, string name)
         {
 
             foreach (var item in obj)
@@ -98,13 +98,13 @@ namespace ImportTools.Models
         }
 
         //sbose34 added a parameter of Globals class object
-        public string GetSourceErrorField(Globals Globals)
+        public static string GetSourceErrorField(Globals Globals)
         {
             return Globals.Metadata.SourceErrorField;
         }
 
         //sbose34 added a parameter of Globals class object
-        public dynamic CreateOptionSet(Globals Globals)
+        public static dynamic CreateOptionSet(Globals Globals)
         {
             dynamic optionset;
             optionset = Globals.ImportToolsOptionset;

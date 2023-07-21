@@ -253,7 +253,7 @@ namespace Claims.Common
         /// <summary>
         /// Read property for FontSize.
         /// </summary>
-        public float FontSize
+        public static float FontSize
         {
             get
             {
@@ -264,7 +264,7 @@ namespace Claims.Common
         /// <summary>
         /// Read property for FontSize.
         /// </summary>
-        public string FontName
+        public static string FontName
         {
             get
             {
@@ -432,7 +432,7 @@ namespace Claims.Common
         /// <param name="p_dblFromY"></param>
         /// <param name="p_dblToX"></param>
         /// <param name="p_dblToY"></param>
-        public void DrawRectangle(double p_dblFromX, double p_dblFromY, double p_dblToX, double p_dblToY)
+        public static void DrawRectangle(double p_dblFromX, double p_dblFromY, double p_dblToX, double p_dblToY)
         {
             var g = CurrGraphics;
             g.DrawRectangle(new RectangleF((float)p_dblFromX, (float)p_dblFromY, (float)p_dblToX, (float)p_dblToY), new GrapeCity.Documents.Drawing.Pen(Color.Black, 1));
@@ -687,7 +687,7 @@ namespace Claims.Common
         /// <summary>
         /// Call the end event.
         /// </summary>
-        public void EndDoc()
+        public static void EndDoc()
         {
             try
             {

@@ -48,7 +48,7 @@ namespace Claims.ExtractTool.Services
             GenerateWorksheetPartContent(worksheetPart1, partSheetData);
         }
 
-        private void GenerateWorksheetPartContent(WorksheetPart worksheetPart1, SheetData sheetData1)
+        private static void GenerateWorksheetPartContent(WorksheetPart worksheetPart1, SheetData sheetData1)
         {
             Worksheet worksheet = new Worksheet() { MCAttributes = new MarkupCompatibilityAttributes() { Ignorable = "x14ac" } };
             worksheet.AddNamespaceDeclaration("r", openXMLRelationships);
@@ -91,7 +91,7 @@ namespace Claims.ExtractTool.Services
             }
             return sheetData1;
         }
-        private void GenerateWorkbookPartContent(WorkbookPart workbookPart1)
+        private static void GenerateWorkbookPartContent(WorkbookPart workbookPart1)
         {
             Workbook workbook1 = new Workbook();
             Sheets sheets1 = new Sheets();
@@ -135,7 +135,7 @@ namespace Claims.ExtractTool.Services
         /// <param name="cell">The cell.</param>
         /// <param name="text">The text.</param>
         /// <returns>Cell value</returns>
-        private Cell AddValueToCell(Cell cell, string text)
+        private static Cell AddValueToCell(Cell cell, string text)
         {
             cell.DataType = CellValues.InlineString;
             cell.RemoveAllChildren();
@@ -152,7 +152,7 @@ namespace Claims.ExtractTool.Services
         /// </summary>        
         /// <param name="text">The text.</param>        
         /// <returns>Cell Header Text</returns>
-        private Cell CreateHeaderTextCell(string text)
+        private static Cell CreateHeaderTextCell(string text)
         {
             Cell c = new Cell();
             c.DataType = CellValues.InlineString;

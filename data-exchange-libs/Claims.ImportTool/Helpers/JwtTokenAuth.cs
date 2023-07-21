@@ -13,7 +13,7 @@ namespace ImportTools.Helpers
     public class JwtTokenAuth
     {
         //sbose34 added a parameter of Globals class object
-        public void GetRMAJWT(Globals Globals)
+        public static void GetRMAJWT(Globals Globals)
         {
             string jwt = string.Empty;
             try

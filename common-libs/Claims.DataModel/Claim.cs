@@ -2119,7 +2119,7 @@ namespace Claims.DataModel
             string sClmStatus = Context.LocalCache.GetChildCodeIds(Context.LocalCache.GetTableId("CLAIMANT_STATUS"), Context.LocalCache.GetCodeId("C", "CLAIMANT_STATUS_PARENT"));
             int clmStatus = sClmStatus.Contains(",") ? Conversion.ConvertStrToInteger(sClmStatus.Split(',')[0]) : Conversion.ConvertStrToInteger(sClmStatus);
 
-            if ((objLob.SetToZero || objLob.NegBalToZero || objLob.BalToZero) && !clmStatus.Equals(0))
+            if ((LobSettings.SetToZero || objLob.NegBalToZero || objLob.BalToZero) && !clmStatus.Equals(0))
             {
                 foreach (Claimant objClm in this.ClaimantList)
                 {
@@ -2149,7 +2149,7 @@ namespace Claims.DataModel
             int resStatus = Context.LocalCache.GetCodeId("C", "RESERVE_STATUS");
             LobSettings objLob = Context.InternalSettings.ColLobSettings[this.LineOfBusCode];
 
-            if (!objLob.SetToZero && !objLob.NegBalToZero && !objLob.BalToZero) // mkaran2 - MITS 30715 - Start
+            if (!LobSettings.SetToZero && !objLob.NegBalToZero && !objLob.BalToZero) // mkaran2 - MITS 30715 - Start
             {
                 (this.ReserveCurrentList as IDataModel).IsStale = true;
             }
@@ -2157,10 +2157,10 @@ namespace Claims.DataModel
             {
                 foreach (ReserveCurrent objRes in this.ReserveCurrentList)
                 {
-                    if ((objLob.SetToZero || objLob.NegBalToZero || objLob.BalToZero))
+                    if ((LobSettings.SetToZero || objLob.NegBalToZero || objLob.BalToZero))
                     {
 
-                        if (objLob.SetToZero && this.Context.LocalCache.GetRelatedCodeId(objRes.ResStatusCode).Equals(this.Context.LocalCache.GetCodeId("C", "RESERVE_STATUS_PARENT")) && objRes.ReserveAmount == 0)
+                        if (LobSettings.SetToZero && this.Context.LocalCache.GetRelatedCodeId(objRes.ResStatusCode).Equals(this.Context.LocalCache.GetCodeId("C", "RESERVE_STATUS_PARENT")) && objRes.ReserveAmount == 0)
                         {
                             continue;
                         }
@@ -2223,9 +2223,9 @@ namespace Claims.DataModel
 
                     }
 
-                    if ((objLob.SetToZero || objLob.NegBalToZero || objLob.BalToZero))
+                    if ((LobSettings.SetToZero || objLob.NegBalToZero || objLob.BalToZero))
                     {
-                        if (objLob.SetToZero)
+                        if (LobSettings.SetToZero)
                         {
                             resChangeAmountinbasecurrency = -(objRes.ReserveAmount);
                             resChangeAmountinClaimcurrency = -objRes.ClaimCurrReserveAmt;

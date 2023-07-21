@@ -193,7 +193,7 @@ namespace Claims.TempFileStorage
             return client;
         }
 
-        private MemoryStream GetFileMemoryStrem(IFormFile fileData)
+        private static MemoryStream GetFileMemoryStrem(IFormFile fileData)
         {
             var memStream = new MemoryStream();
             fileData.CopyTo(memStream);

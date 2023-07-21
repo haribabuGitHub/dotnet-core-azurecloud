@@ -2506,14 +2506,14 @@ namespace Claims.DataModel
                         dTempBalanceinClaimCurrency = CommonFunctions.RemoveExponentialVal(dTempBalanceinClaimCurrency);
                         dTempBalanceinPolicyCurrency = CommonFunctions.RemoveExponentialVal(dTempBalanceinPolicyCurrency);
                         //Determine if we need to fiddle with actual dollar amounts based on Current LOB Settings.
-                        if (objLob.SetToZero || objLob.NegBalToZero || objLob.BalToZero)
+                        if (LobSettings.SetToZero || objLob.NegBalToZero || objLob.BalToZero)
                         {
                             //RMA-34987 :start, these values are recalculated below, so need to be reinitialized here
                             resChangeAmountinClaimCurrency = 0;
                             resChangeAmountinBaseCurrency = 0;
                             resChangeAmountinPolicyCurrency = 0;
                             //RMA-34987 :end
-                            if (objLob.SetToZero)
+                            if (LobSettings.SetToZero)
                             {
                                 resChangeAmountinBaseCurrency = -(objRes.ReserveAmount);
                                 resChangeAmountinClaimCurrency = -(objRes.ClaimCurrReserveAmt);
