@@ -677,7 +677,7 @@
                 objPrintWrapper.CurrentX = marginWidth;
                 objPrintWrapper.PrintText(sText, true);
 
-                objPrintWrapper.EndDoc();
+                PrintWrapper.EndDoc();
                 objPrintWrapper.Save(objMemoryStream);
             }
 

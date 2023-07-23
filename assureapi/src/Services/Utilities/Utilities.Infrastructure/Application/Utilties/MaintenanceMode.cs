@@ -197,7 +197,7 @@
                 if (objXMLNode != null)
                 {
                     objXmlRootElem = p_objXmlIn.CreateElement("AuthUsers");
-                    if (objSysSetting.AuthUserList.Count == 0)
+                    if (SysSettings.AuthUserList.Count == 0)
                     {
                         objXmlElem = p_objXmlIn.CreateElement("IDS");
                         objXmlAttr = p_objXmlIn.CreateAttribute("Name");
@@ -208,7 +208,7 @@
                     }
                     else
                     {
-                        foreach (var lAuthUseritem in objSysSetting.AuthUserList)
+                        foreach (var lAuthUseritem in SysSettings.AuthUserList)
                         {
                             objXmlElem = p_objXmlIn.CreateElement("IDS");
                             objXmlAttr = p_objXmlIn.CreateAttribute("Name");

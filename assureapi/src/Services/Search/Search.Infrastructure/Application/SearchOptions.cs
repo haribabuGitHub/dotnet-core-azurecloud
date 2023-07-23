@@ -335,7 +335,7 @@ namespace Search.Infrastructure.Helpers
             }
 
             start = start == 0 ? 0 : start / pageSize;
-            string qs = paging.PagingFromQueryStringNoCount(requestParams, start, pageSize);
+            string qs = PageLinkBuilder.PagingFromQueryStringNoCount(requestParams, start, pageSize);
             linkoptions.Add(this.GenerateLink("GET", "FETCH", "searchformviews", new { formname = searchformname }, null, "get search views", string.Empty));
             if (this.userLogin.IsAllowedEx(FLEXIBLESEARCHCLAIM) && catID == ConstGlobals.CLAIMSEARCH)
             {
