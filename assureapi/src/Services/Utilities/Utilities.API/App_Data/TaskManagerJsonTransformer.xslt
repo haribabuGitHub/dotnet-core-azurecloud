@@ -443,6 +443,12 @@
 			"fieldmark": "<xsl:value-of select="$fieldmark" />",
 			}
 		</xsl:when>
+      <xsl:when test=".= 'userlookup'">
+        "type": "userlookup",
+        "mode": 1,
+        "viewMode": 1,
+        "selectionType": 1
+      </xsl:when>
       <xsl:when test=".= 'entitylookup'">
         "type": "entitylookuptext",
         "params": {
