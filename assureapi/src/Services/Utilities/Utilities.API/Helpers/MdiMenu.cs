@@ -212,7 +212,7 @@ namespace Utilities.API.Helpers
             bool isCloudDeployed = userLogin.Configuration.GetValue<bool>("CloudDeployed");
             try
             {
-                this.bIsUPSPermittedUser = smsPermissions.IsSMSAndUPSPermittedUser(userLogin.UserId, out this.bIsSMSPermittedUser, userLogin.ClientId, userLogin.ConnectionStrings.RMXSecurity);
+                this.bIsUPSPermittedUser = SmsPermissions.IsSMSAndUPSPermittedUser(userLogin.UserId, out this.bIsSMSPermittedUser, userLogin.ClientId, userLogin.ConnectionStrings.RMXSecurity);
                 oSettings = new SysSettings(userLogin.objRiskmasterDatabase.ConnectionString, userLogin.ClientId, userLogin.Configuration, userLogin.ConnectionStrings);
                 oColLobSettings = new ColLobSettings(userLogin.objRiskmasterDatabase.ConnectionString, clientId);
                 objCache = new LocalCache(userLogin.objRiskmasterDatabase.ConnectionString, clientId, userLogin.Configuration, userLogin.ConnectionStrings);
@@ -222,7 +222,7 @@ namespace Utilities.API.Helpers
                 this.MdiSecureMenu4(userLogin);
                 this.MdiSecureMenu5(userLogin, isCloudDeployed, clientId, oSettings);
                 this.bIsEnhPolEnabled = smsPermissions.IsEnhPolEnabled(userLogin.objRiskmasterDatabase.ConnectionString, clientId);
-                this.bIsBillingSysEnabled = smsPermissions.IsBillingSysEnabled(userLogin.objRiskmasterDatabase.ConnectionString, clientId);
+                this.bIsBillingSysEnabled = SmsPermissions.IsBillingSysEnabled(userLogin.objRiskmasterDatabase.ConnectionString, clientId);
                 this.iIsEnhPolOrPolTrack = smsPermissions.CtrEnhPolEnabled4LOBs;
                 this.bIsPCEnhPolEnabled = smsPermissions.IsPCPolEnhEnabled;
                 this.bIsWCEnhPolEnabled = smsPermissions.IsWCPolEnhEnabled;
@@ -993,7 +993,7 @@ namespace Utilities.API.Helpers
                 this.MDIRemoveBySysName("PortalSettings");
             }
 
-            if (!smsPermissions.IsScriptEditorEnabled(userLogin.objRiskmasterDatabase.ConnectionString, clientId))
+            if (!SmsPermissions.IsScriptEditorEnabled(userLogin.objRiskmasterDatabase.ConnectionString, clientId))
             {
                 this.MDIRemoveBySysName("ScriptEditor");
             }

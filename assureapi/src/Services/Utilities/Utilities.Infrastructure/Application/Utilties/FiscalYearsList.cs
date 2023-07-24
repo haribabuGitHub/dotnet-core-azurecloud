@@ -724,7 +724,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                         CreateFooter(objPrintWrapper, 15, objPrintWrapper.GetTextHeight());
                     }
 
-                    objPrintWrapper.EndDoc();
+                    PrintWrapper.EndDoc();
                     objPrintWrapper.Save(objFileStream);
 
                     objMemoryStream.SetLength(objFileStream.Length);
@@ -902,7 +902,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
   
 				objPrintWrapper.SetFont("Arial",10);
 				objPrintWrapper.SetFontBold(true);
-				objPrintWrapper.DrawRectangle(dMarginWidth, dMarginWidth, dPageWidth, dPageHeight); //Draws Border
+                PrintWrapper.DrawRectangle(dMarginWidth, dMarginWidth, dPageWidth, dPageHeight); //Draws Border
 
 				//print header
 				objPrintWrapper.PrintLine(dMarginWidth, dMarginWidth + 25, dPageWidth + dMarginWidth, dMarginWidth + 25);

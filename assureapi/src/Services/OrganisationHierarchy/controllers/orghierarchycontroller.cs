@@ -311,7 +311,7 @@ namespace Claims.OrganisationHierarchyAPI.Controllers
             start = start == 0 ? 0 : start / pageSize;
             if (requestParams.Count > 0)
             {
-                string queryStringData = pageLinkBuilder.PagingFromQueryStringNoCount(requestParams, Convert.ToInt32(start), pageSize);
+                string queryStringData = PageLinkBuilder.PagingFromQueryStringNoCount(requestParams, Convert.ToInt32(start), pageSize);
                 if (queryStringData.IndexOf("format=") != -1)
                 {
                     link.Href = CommonFunctions.FormatHref(this.Url.Link("OrganisationHierarchy", null), this.configKeys, this.isHttps) + queryStringData;

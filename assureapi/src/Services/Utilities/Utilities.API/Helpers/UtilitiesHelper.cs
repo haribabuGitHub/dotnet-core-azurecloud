@@ -153,7 +153,7 @@ namespace Utilities.API.Helpers
         /// <returns>History tracking status.</returns>
         public static bool GetHistoryTrackingEnabledConfigSetting(UserLogin userLogin)
         {
-            if (!new SmsPermissions().IsHistTrackEnabled(userLogin.Configuration, userLogin.ClientId, userLogin.objRiskmasterDatabase.ConnectionString))
+            if (!SmsPermissions.IsHistTrackEnabled(userLogin.Configuration, userLogin.ClientId, userLogin.objRiskmasterDatabase.ConnectionString))
             {
                 return false;
             }
@@ -788,7 +788,7 @@ namespace Utilities.API.Helpers
         {
             SmsPermissions smsPermissions = new SmsPermissions();
             smsPermissions.IsEnhPolEnabled(userLogin.objRiskmasterDatabase.ConnectionString, userLogin.ClientId);
-            bool isBillingSysEnabled = smsPermissions.IsBillingSysEnabled(userLogin.objRiskmasterDatabase.ConnectionString, userLogin.ClientId);
+            bool isBillingSysEnabled = SmsPermissions.IsBillingSysEnabled(userLogin.objRiskmasterDatabase.ConnectionString, userLogin.ClientId);
             int isEnhPolOrPolTrack = smsPermissions.CtrEnhPolEnabled4LOBs;
             bool isPCEnhPolEnabled = smsPermissions.IsPCPolEnhEnabled;
             bool isWCEnhPolEnabled = smsPermissions.IsWCPolEnhEnabled;
@@ -970,7 +970,7 @@ namespace Utilities.API.Helpers
         {
             SmsPermissions smsPermissions = new SmsPermissions();
             smsPermissions.IsEnhPolEnabled(userLogin.objRiskmasterDatabase.ConnectionString, userLogin.ClientId);
-            smsPermissions.IsBillingSysEnabled(userLogin.objRiskmasterDatabase.ConnectionString, userLogin.ClientId);
+            SmsPermissions.IsBillingSysEnabled(userLogin.objRiskmasterDatabase.ConnectionString, userLogin.ClientId);
             int isEnhPolOrPolTrack = smsPermissions.CtrEnhPolEnabled4LOBs;
             bool isPCEnhPolEnabled = smsPermissions.IsPCPolEnhEnabled;
             bool isWCEnhPolEnabled = smsPermissions.IsWCPolEnhEnabled;

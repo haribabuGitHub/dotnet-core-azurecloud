@@ -332,7 +332,7 @@ namespace Claims.Core.Handlers.AccessHandler
                 return Tuple.Create(false, false);
             }
 
-            if (securityHelper.GetSecuritySettings(smsFuncName, this.oSettings))
+            if (SecurityHelper.GetSecuritySettings(smsFuncName, this.oSettings))
             {
                 await this.httpContext.Response.WriteAsync(JsonSerializer.Serialize(new ApiMessage { Message = "You don't have authority to perform the requested operation. Please contact your system Administrator to enable the permission in General System Parameter Settings.", Type = MessageType.ERROR }));
                 return Tuple.Create(false, false);
@@ -344,7 +344,7 @@ namespace Claims.Core.Handlers.AccessHandler
                 return Tuple.Create(false, false);
             }
 
-            if (securityHelper.GetSecuritySettings(Convert.ToInt32(sFuncId), 0, this.UserLogin))
+            if (SecurityHelper.GetSecuritySettings(Convert.ToInt32(sFuncId), 0, this.UserLogin))
             {
                 return Tuple.Create(false, true);
             }
@@ -450,13 +450,13 @@ namespace Claims.Core.Handlers.AccessHandler
                     smsFuncName = "flexiblesearch";
                 }
             }
-            this.AccessLevel = securityHelper.SearchFormName(this.httpContext.GetRouteData().Values["formName"].ToString());
+            this.AccessLevel = SecurityHelper.SearchFormName(this.httpContext.GetRouteData().Values["formName"].ToString());
             return this.GetValidAccessLevel(smsFuncName);
         }
 
         private void GetSecurityParameter(ref string sSecParam, ref string recordId, ref string tableName, string smsFuncName, UserLogin userLogin, ref string sql, ModuleAuthorizeAttribute accessTypeAttribute)
         {
-            sSecParam = this.authorizeHelper.GetImplicitSecurityPermissions(tableName);
+            sSecParam = ModuleAuthorizeHelper.GetImplicitSecurityPermissions(tableName);
             if (!string.IsNullOrEmpty(sSecParam))
             {
                 sSecParam = this.GetValidAccessLevel(sSecParam);
@@ -688,7 +688,7 @@ namespace Claims.Core.Handlers.AccessHandler
         {
             XDocument document = XDocument.Load(Path.Combine(this.env.ContentRootPath, Path.Combine("App_Data", "SecurityPermissions.xml")));
             var leaves = document.Descendants().Where(e => e.Attribute("funcid") != null).Select(e => e);
-            return leaves.ToDictionary(e => this.authorizeHelper.Path(e), e => e.Attribute("funcid").Value);
+            return leaves.ToDictionary(e => ModuleAuthorizeHelper.Path(e), e => e.Attribute("funcid").Value);
         }
 
         private void SetRecordId(ModuleAuthorizeAttribute accessTypeAttribute, ref string recordId)
@@ -706,13 +706,13 @@ namespace Claims.Core.Handlers.AccessHandler
                 return Tuple.Create(true, true);
             }
 
-            if (securityHelper.GetSecuritySettings(smsFuncName, this.oSettings))
+            if (SecurityHelper.GetSecuritySettings(smsFuncName, this.oSettings))
             {
                 await this.httpContext.Response.WriteAsync(JsonSerializer.Serialize(new ApiMessage { Message = "You don't have authority to perform the requested operation. Please contact your system Administrator to enable the permission in General System Parameter Settings.", Type = MessageType.ERROR }));
                 return Tuple.Create(true, false);
             }
 
-            if (securityHelper.GetSecuritySettings(Convert.ToInt32(sFuncId), 0, this.UserLogin))
+            if (SecurityHelper.GetSecuritySettings(Convert.ToInt32(sFuncId), 0, this.UserLogin))
             {
                 return Tuple.Create(true, true);
             }
