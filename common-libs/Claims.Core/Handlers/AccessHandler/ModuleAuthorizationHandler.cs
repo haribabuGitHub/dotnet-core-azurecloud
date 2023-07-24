@@ -324,7 +324,7 @@ namespace Claims.Core.Handlers.AccessHandler
             return strRequestBody;
         }
 
-        private async Task<Tuple<bool, bool>> CheckAuthority(string smsFuncName, UserLogin userLogin, SecurityHelper securityHelper, string sFuncId)
+        private async Task<Tuple<bool, bool>> CheckAuthority(string smsFuncName, UserLogin userLogin, string sFuncId)
         {
             if (smsFuncName.Equals("securitymgmt", StringComparison.InvariantCultureIgnoreCase) && !userLogin.objUser.SMSAccess)
             {
@@ -432,7 +432,7 @@ namespace Claims.Core.Handlers.AccessHandler
             recordId = this.requestParams.TryGetValue(accessTypeAttribute.RecordId, out recordId) ? recordId : string.Empty;
         }
 
-        private string GetSearchAccessLevel(ref string smsFuncName, ControllerActionDescriptor controllerActionDescriptor, SecurityHelper securityHelper, string bodyData)
+        private string GetSearchAccessLevel(ref string smsFuncName, ControllerActionDescriptor controllerActionDescriptor,  string bodyData)
         {
             string viewId = string.Empty;
             string viewName = string.Empty;
@@ -529,7 +529,7 @@ namespace Claims.Core.Handlers.AccessHandler
             }
             else if (smsFuncName.Equals("search", StringComparison.InvariantCultureIgnoreCase) || smsFuncName.Equals("flexiblesearch", StringComparison.InvariantCultureIgnoreCase))
             {
-                return GetSearchAccessLevel(ref smsFuncName, controllerActionDescriptor, securityHelper, bodyData);
+                return GetSearchAccessLevel(ref smsFuncName, controllerActionDescriptor, bodyData);
             }
 
             return this.GetValidAccessLevel(securityHelper.GetSecurityPrefix(smsFuncName, this.httpContext.GetRouteData(), this.UserLogin));
@@ -600,7 +600,7 @@ namespace Claims.Core.Handlers.AccessHandler
 
                     this.SecurityPermissions.TryGetValue(sSecParam.ToLower(), out sFuncId);
 
-                    Tuple<bool, bool> isAuthorizise = await this.CheckAuthority(smsFuncName, this.UserLogin, securityHelper, sFuncId);
+                    Tuple<bool, bool> isAuthorizise = await this.CheckAuthority(smsFuncName, this.UserLogin, sFuncId);
 
                     if (!isAuthorizise.Item1)
                     {
@@ -640,7 +640,7 @@ namespace Claims.Core.Handlers.AccessHandler
                 // search for admin tracking tables permission
                 AdminTrackingPermisson(smsFuncName, nonMCMFormName, tableName, this.UserLogin, ref sFuncId);
 
-                Tuple<bool, bool> auth = await this.ValidatePermisson(sFuncId, smsFuncName, securityHelper);
+                Tuple<bool, bool> auth = await this.ValidatePermisson(sFuncId, smsFuncName);
 
                 if (auth.Item1)
                 {
@@ -699,7 +699,7 @@ namespace Claims.Core.Handlers.AccessHandler
             }
         }
 
-        private async Task<Tuple<bool, bool>> ValidatePermisson(string sFuncId, string smsFuncName, SecurityHelper securityHelper)
+        private async Task<Tuple<bool, bool>> ValidatePermisson(string sFuncId, string smsFuncName)
         {
             if (string.IsNullOrEmpty(sFuncId))
             {

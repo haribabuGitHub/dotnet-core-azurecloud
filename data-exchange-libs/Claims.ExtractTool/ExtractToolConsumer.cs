@@ -128,7 +128,6 @@ namespace Claims.ExtractTool
             string OptionSetJsonString;
             string token = string.Empty;
             oGlobals.OptionSetCollection = new List<ExtractOptionset>();
-            JwtTokenAuth tokenService = new JwtTokenAuth();
             JwtParameters jwtParms = new JwtParameters();
             jwtParms.ClientId = oGlobals.EncryptedClientId;
             jwtParms.DsnName = oGlobals.DSN;

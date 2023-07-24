@@ -12,7 +12,7 @@ namespace Claims.ExtractTool.Services
     public class JwtTokenAuth
     {
 
-        public JwtTokenAuth()
+        protected JwtTokenAuth()
         {
             
         }

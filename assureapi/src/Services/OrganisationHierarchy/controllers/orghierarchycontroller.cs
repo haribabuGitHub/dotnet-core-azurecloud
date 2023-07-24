@@ -298,7 +298,6 @@ namespace Claims.OrganisationHierarchyAPI.Controllers
         [Route("", Name = "OrganisationHierarchyOptions")]
         public IActionResult OrganizationHierarchyOptions()
         {
-            PageLinkBuilder pageLinkBuilder = new PageLinkBuilder();
             Dictionary<string, string> requestParams = CommonFunctions.GetQueryStrings(this.Request);
             int start = CommonFunctions.GetQueryString(this.Request, "_start") != string.Empty ? Convert.ToInt32(CommonFunctions.GetQueryString(this.Request, "_start")) : 0;
             List<Link> links = new List<Link>();

@@ -54,10 +54,8 @@
 
         public bool Save(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
         {
-            HistoryMetaData objHM = null;
             try
             {
-                objHM = new HistoryMetaData(connectionString, base.ClientId);
                 return true;
             }
             catch (RMAppException p_objException)

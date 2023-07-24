@@ -22,8 +22,6 @@ namespace Claims.ImportTools
         {
             try
             {
-                CommonService Common = null;
-                Common = new CommonService();
                 
                 LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.ImportTool.ProcessStarted", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()), (int)LoggingProcess.LogType.Information, Globals);
 

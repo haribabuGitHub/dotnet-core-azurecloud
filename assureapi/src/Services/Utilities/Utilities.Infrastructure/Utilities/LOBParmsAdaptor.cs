@@ -238,7 +238,7 @@ namespace Utilities.Infrastructure
             {
                 objParms = new LocParms(connectionString, userLogin.LoginName, base.ClientId, configKeys, connectionStringKeys, userLogin);
                  bReturnStatus = objParms.SaveDupPolNoOfDays(p_objXmlIn);
-                return true;
+                return bReturnStatus;
             }
             catch (RMAppException p_objException)
             {
