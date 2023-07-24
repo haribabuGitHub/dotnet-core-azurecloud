@@ -1,5 +1,6 @@
 ﻿using Claims.Common;
 using Claims.ImportExtract.Models;
+using Claims.Models;
 using ImportTools.Interfaces;
 using ImportTools.Models;
 using System;
@@ -61,7 +62,7 @@ namespace ImportTools.Helpers
 
             try
             {
-                if (Globals.DiaryNotificationToAdj)
+                if (Globals.DiaryNotificationToAdj || Globals.DiaryNotificationToUser)
                 {
                     List<ImportToolDataModel> importcountlist = _DbLayer.GetStagingRecordsForJobId(Globals);
 
@@ -132,10 +133,9 @@ namespace ImportTools.Helpers
             }
 
             string rmUserID = (string)((IDictionary<string, object>)list.InputObject)["rmUserID"];
-            if (rmUserID != "0")
-            {
-                SendDairy(Globals, sdiarynotes, Globals.Metadata.AttachTableToDiary, AttachTableId, entryName, rmUserID, IsAttached);
-            }
+            
+            SendDairy(Globals, sdiarynotes, Globals.Metadata.AttachTableToDiary, AttachTableId, entryName, rmUserID, IsAttached);
+            
         }
 
         public static dynamic SendDairy(Globals Globals, string sdiarynotes, string table, int recordId, string entryName, string AssignedUser, bool IsAttached = false)
@@ -149,11 +149,15 @@ namespace ImportTools.Helpers
                 AttachTable = table,
                 AttachRecordid = recordId,
             };
-            LookupAssignedUser objuser = new LookupAssignedUser();
-            objuser.UserID = AssignedUser;
-            objuser.Type = "U";
             sysExData.AssignedUserList = new List<LookupAssignedUser>();
-            sysExData.AssignedUserList.Add(objuser);
+            if (Globals.DiaryNotificationToAdj && AssignedUser != "0")
+            {
+                sysExData.AssignedUserList.Add(GetAssignedUser(AssignedUser));
+            }
+            if (Globals.DiaryNotificationToUser)
+            {
+                sysExData.AssignedUserList = GetUserList(Globals, AssignedUser);
+            }
 
             sysExData.ActivityList = new List<LookupValue>();
             LookupValue lookupWorkActivity = new LookupValue();
@@ -191,6 +195,39 @@ namespace ImportTools.Helpers
             };
             string sURL = Globals.appsettingsConfig.rmAApiUrl + Path.AltDirectorySeparatorChar + "DiaryEntry/diaryrecord";
             return Common.CallAPI(sURL, "POST", wpaDiaryEntry, Globals).Result;
+        }
+
+        public static LookupAssignedUser GetAssignedUser(string AssignedUser)
+        {
+            LookupAssignedUser objuser = new LookupAssignedUser();
+            objuser.UserID = AssignedUser;
+            objuser.Type = "U";
+
+            return objuser; 
+        }
+
+        public static List<LookupAssignedUser> GetUserList(Globals Globals, string AssignedUser)
+        {
+            List<LookupAssignedUser> AssignedUserList = new List<LookupAssignedUser>();
+            
+            foreach (UserGroup user in Globals.DiaryUser)
+            {
+                    LookupAssignedUser objuser = new LookupAssignedUser();
+                    
+                    if (user.Type == "user")
+                    {
+                        objuser.UserID = user.Id.ToString();
+                        objuser.Type = "U";
+                    }
+                    else
+                    {
+                        objuser.GroupID = user.Id.ToString();
+                        objuser.Type = "G";
+                    }
+                    AssignedUserList.Add(objuser);
+            }
+
+            return AssignedUserList;
         }
 
     }

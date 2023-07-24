@@ -313,6 +313,8 @@ namespace Claims.ImportTools
                 //psable added for RMA-102437
                 
                 Globals.DiaryNotificationToAdj = ImportToolsOptionset.DiaryNotificationToAdj;
+                Globals.DiaryNotificationToUser = ImportToolsOptionset.DiaryNotificationToUser;
+                Globals.DiaryUser = ImportToolsOptionset.DiaryUser;
                 
 
                 if (Globals.DataVerification)
