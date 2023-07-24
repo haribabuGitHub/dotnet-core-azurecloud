@@ -111,6 +111,21 @@ namespace Utilities.Application.Models.TaskManager
         public bool DiaryNotificationToAdj { get; set; } = false;
 
         /// <summary>
+        /// Gets or set DiaryNotificationToUser.
+        /// </summary>
+        [OptionsetPropertyAttribute]
+        [ImportOptionsetPropertyAttribute]//psable changes for RMA 105193
+        public bool DiaryNotificationToUser { get; set; } = false;
+
+
+        /// <summary>
+        /// Gets or set DiaryUser.
+        /// </summary>
+        [OptionsetPropertyAttribute]
+        [ImportOptionsetPropertyAttribute]//psable changes for RMA 105193
+        public List<UserGroup> DiaryUser { get; set; }
+
+        /// <summary>
         /// Gets or set AllowParallelProcessing.
         /// </summary>
         [OptionsetPropertyAttribute]
