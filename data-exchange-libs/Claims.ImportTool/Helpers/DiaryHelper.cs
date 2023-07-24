@@ -150,7 +150,14 @@ namespace ImportTools.Helpers
                 AttachRecordid = recordId,
             };
             sysExData.AssignedUserList = new List<LookupAssignedUser>();
-            sysExData.AssignedUserList = GetUserList(Globals, AssignedUser);
+            if (Globals.DiaryNotificationToAdj && AssignedUser != "0")
+            {
+                sysExData.AssignedUserList.Add(GetAssignedUser(AssignedUser));
+            }
+            if (Globals.DiaryNotificationToUser)
+            {
+                sysExData.AssignedUserList = GetUserList(Globals, AssignedUser);
+            }
 
             sysExData.ActivityList = new List<LookupValue>();
             LookupValue lookupWorkActivity = new LookupValue();
@@ -190,33 +197,34 @@ namespace ImportTools.Helpers
             return Common.CallAPI(sURL, "POST", wpaDiaryEntry, Globals).Result;
         }
 
+        public static LookupAssignedUser GetAssignedUser(string AssignedUser)
+        {
+            LookupAssignedUser objuser = new LookupAssignedUser();
+            objuser.UserID = AssignedUser;
+            objuser.Type = "U";
+
+            return objuser; 
+        }
+
         public static List<LookupAssignedUser> GetUserList(Globals Globals, string AssignedUser)
         {
             List<LookupAssignedUser> AssignedUserList = new List<LookupAssignedUser>();
-            if (Globals.DiaryNotificationToAdj)
+            
+            foreach (UserGroup user in Globals.DiaryUser)
             {
-                LookupAssignedUser objuser = new LookupAssignedUser();
-                objuser.UserID = AssignedUser;
-                objuser.Type = "U";
-                AssignedUserList.Add(objuser);
-            }
-            if (Globals.DiaryNotificationToUser)
-            {
-                foreach (UserGroup user in Globals.DiaryUser)
-                {
                     LookupAssignedUser objuser = new LookupAssignedUser();
-                    objuser.UserID = user.Id.ToString();
+                    
                     if (user.Type == "user")
                     {
+                        objuser.UserID = user.Id.ToString();
                         objuser.Type = "U";
                     }
                     else
                     {
+                        objuser.GroupID = user.Id.ToString();
                         objuser.Type = "G";
                     }
-                    
                     AssignedUserList.Add(objuser);
-                }
             }
 
             return AssignedUserList;
