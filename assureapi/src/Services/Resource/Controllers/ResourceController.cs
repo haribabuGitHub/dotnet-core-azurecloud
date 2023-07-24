@@ -204,7 +204,6 @@ namespace Claims.ResourceAPI.Controllers
         [Route("pages/{pageid:int}/resources")]
         public IActionResult GetOptionsResourceByPageId(int pageid)
         {
-            PageLinkBuilder pageLinkBuilder = new PageLinkBuilder();
             Dictionary<string, string> requestParams = CommonFunctions.GetQueryStrings(this.Request);
             int start = CommonFunctions.GetQueryString(this.Request, "_start") != string.Empty ? Convert.ToInt32(CommonFunctions.GetQueryString(this.Request, "_start")) : 0;
             List<Link> links = new List<Link>();
@@ -237,7 +236,6 @@ namespace Claims.ResourceAPI.Controllers
         [Route("pages/{pagename}/resources")]
         public IActionResult GetOptionsResourceByPageName(string pagename)
         {
-            PageLinkBuilder pageLinkBuilder = new PageLinkBuilder();
             Dictionary<string, string> requestParams = CommonFunctions.GetQueryStrings(this.Request);
             int start = CommonFunctions.GetQueryString(this.Request, "_start") != string.Empty ? Convert.ToInt32(CommonFunctions.GetQueryString(this.Request, "_start")) : 0;
             List<Link> links = new List<Link>();
@@ -268,7 +266,6 @@ namespace Claims.ResourceAPI.Controllers
         [Route("resources")]
         public IActionResult GetOptionGlobalResources()
         {
-            PageLinkBuilder pageLinkBuilder = new PageLinkBuilder();
             Dictionary<string, string> requestParams = CommonFunctions.GetQueryStrings(this.Request);
             int start = CommonFunctions.GetQueryString(this.Request, "_start") != string.Empty ? Convert.ToInt32(CommonFunctions.GetQueryString(this.Request, "_start")) : 0;
             List<Link> links = new List<Link>();

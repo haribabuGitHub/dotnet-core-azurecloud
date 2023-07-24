@@ -47,8 +47,6 @@ namespace ImportTools.Helpers
         public List<ImportToolDataModel> GetValidRecordsforDataImport(Globals Globals)
         {
             //sbose34 created common class object
-            CommonService Common = null;
-            Common = new CommonService();
             Expression<Func<ImportToolDataModel, bool>> predicate = null;
             if (Globals.ImportTaskSpecific && Globals.JobId > 0)
             {
@@ -74,8 +72,6 @@ namespace ImportTools.Helpers
         public ImportToolDataModel GetValidRecordforDataImport(Globals Globals)
         {
             //sbose34 created common class object
-            CommonService Common = null;
-            Common = new CommonService();
             List<ImportToolDataModel> validrecords = GetValidRecordsforDataImport(Globals);
 
             ImportToolDataModel ImportToolDataModel = null;
@@ -103,8 +99,6 @@ namespace ImportTools.Helpers
         public ImportToolDataModel GetRecordforDataValidation(Globals Globals)
         {
             //sbose34 created common class object
-            CommonService Common = null;
-            Common = new CommonService();
             List<ImportToolDataModel> validrecords = null;
             ImportToolDataModel validarecord = null;
             validrecords = GetDataValidationRecords(Globals);
@@ -129,8 +123,6 @@ namespace ImportTools.Helpers
         public bool ValidateParallelRecord(ImportToolDataModel importToolDataModel, Globals Globals)
         {
             //sbose34 created common class object
-            CommonService Common = null;
-            Common = new CommonService();
             importToolDataModel.IsValidating = true;
             importToolDataModel.ValidatingMachineId = CommonService.GetLocalIPAddress();
             return this.ImportToolDataModelmongoDbHelper.UpdateRecord(Globals.ImportType, x => x.Id == importToolDataModel.Id && !x.IsValidating, importToolDataModel);
@@ -139,8 +131,6 @@ namespace ImportTools.Helpers
         public bool ImportParallelRecord(ImportToolDataModel importToolDataModel, Globals Globals)
         {
             //sbose34 created common class object
-            CommonService Common = null;
-            Common = new CommonService();
             importToolDataModel.IsImporting = true;
             importToolDataModel.ImportingMachineId = CommonService.GetLocalIPAddress();
             return ImportToolDataModelmongoDbHelper.UpdateRecord(Globals.ImportType, x => x.Id == importToolDataModel.Id && !x.IsImporting, importToolDataModel);
@@ -215,8 +205,6 @@ namespace ImportTools.Helpers
         public ImportToolDataModel GetRecordFromIdValue(string idvalue, string machineidentifier, Globals Globals)
         {
             //sbose34 created common class object
-            CommonService Common = null;
-            Common = new CommonService();
             List<ImportToolDataModel> validrecords = null;
             validrecords = new List<ImportToolDataModel>();
 

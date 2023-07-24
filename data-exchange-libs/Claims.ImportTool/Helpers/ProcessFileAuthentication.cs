@@ -140,7 +140,6 @@ namespace Claims.ImportTools.Helpers
 
         private static ImportToolDataModel CreateImportToolDataModelforRuleEngine(IDictionary<string, dynamic> HeaderObject, IDictionary<string, dynamic> TrailerObject, List<IDictionary<string, dynamic>> DetailsJson, Globals Globals, int detailscount)
         {
-            RmAApi RmAApi = new RmAApi();
             ImportToolDataModel Json = new ImportToolDataModel
             {
                 HeaderJson = HeaderObject,

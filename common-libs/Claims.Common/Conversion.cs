@@ -15,8 +15,6 @@ namespace Claims.Common
 {
     public class Conversion
     {
-        private static readonly Regex m_IsNumericRegEx = new Regex("[^0-9\\-]");
-
         private static CacheLanguageTable m_Cache = null;
 
         public class CacheLanguageTable

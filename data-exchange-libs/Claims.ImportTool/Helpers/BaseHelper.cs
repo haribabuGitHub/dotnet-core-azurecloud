@@ -548,10 +548,6 @@ namespace ImportTools.Helpers
         public void InsertfileDataintoStaging(ExpandoObject rowObj, List<string> requiredfieldvalidation, Globals Globals, List<MappingConfigField> SourceObject)
         {
             //sbose34 created common and RmAApi class object
-            CommonService Common = null;
-            Common = new CommonService();
-            RmAApi RmAApi = null;
-            RmAApi = new RmAApi();
             
             try
             {
@@ -616,8 +612,6 @@ namespace ImportTools.Helpers
         public void UpdateDataVerificationRecord(ExpandoObject rowObj, List<string> requiredfieldvalidation, ImportToolDataModel details, Globals Globals)
         {
             //sbose34 created common class object
-            CommonService Common = null;
-            Common = new CommonService();
             try
             {
                 details.InputObject = rowObj;

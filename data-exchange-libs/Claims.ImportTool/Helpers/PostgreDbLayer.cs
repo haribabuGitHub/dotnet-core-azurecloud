@@ -154,7 +154,6 @@ namespace ImportTools.Helpers
         public List<ImportToolDataModel> GetValidRecordsforDataImport(Globals Globals)
         {
             //sbose34 created common class object
-            CommonService Common = new CommonService();
             StringBuilder cmdst = new StringBuilder("Select Data from " + Globals.ImportType + " Where");
 
             Dictionary<string, dynamic> dicParam = new Dictionary<string, dynamic>
@@ -210,7 +209,6 @@ namespace ImportTools.Helpers
         public bool ValidateParallelRecord(ImportToolDataModel importToolDataModel, Globals Globals)
         {
             //sbose34 created common class object
-            CommonService Common = new CommonService();
             importToolDataModel.IsValidating = true;
             importToolDataModel.ValidatingMachineId = CommonService.GetLocalIPAddress();
 
@@ -227,7 +225,6 @@ namespace ImportTools.Helpers
         public bool ImportParallelRecord(ImportToolDataModel importToolDataModel, Globals Globals)
         {
             //sbose34 created common class object
-            CommonService Common = new CommonService();
             importToolDataModel.IsImporting = true;
             importToolDataModel.ImportingMachineId = CommonService.GetLocalIPAddress();
 
@@ -255,7 +252,6 @@ namespace ImportTools.Helpers
         public ImportToolDataModel GetRecordFromIdValue(string idvalue, string machineidentifier, Globals Globals)
         {
             //sbose34 created common class object
-            CommonService Common = new CommonService();
             List<ImportToolDataModel> validrecords;
             validrecords = new List<ImportToolDataModel>();
 

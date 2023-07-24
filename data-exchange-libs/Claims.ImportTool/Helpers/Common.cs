@@ -415,8 +415,6 @@ namespace ImportTools.Helpers
         {
 
             ImportToolToolHttpHeaders headers = null;
-            JwtTokenAuth JwtTokenAuth = null;
-            JwtTokenAuth = new JwtTokenAuth();
 
             if (string.IsNullOrEmpty(Globals.AuthToken))
             {
@@ -438,8 +436,6 @@ namespace ImportTools.Helpers
         {
 
             ImportToolToolHttpHeaders headers = null;
-            JwtTokenAuth JwtTokenAuth = null;
-            JwtTokenAuth = new JwtTokenAuth();
 
             if (string.IsNullOrEmpty(Globals.AuthToken))
             {
@@ -463,8 +459,6 @@ namespace ImportTools.Helpers
         {
 
             ImportToolToolHttpHeaders headers = null;
-            JwtTokenAuth JwtTokenAuth = null;
-            JwtTokenAuth = new JwtTokenAuth();
 
             if (string.IsNullOrEmpty(Globals.AuthToken))
             {
@@ -487,8 +481,6 @@ namespace ImportTools.Helpers
         {
 
             ImportToolToolHttpHeaders headers = null;
-            JwtTokenAuth JwtTokenAuth = null;
-            JwtTokenAuth = new JwtTokenAuth();
 
             if (string.IsNullOrEmpty(Globals.AuthToken))
             {

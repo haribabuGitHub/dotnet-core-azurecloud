@@ -356,7 +356,6 @@ namespace Claims.CodesAPI.Controllers
             Link link = new Link();
             List<Link> links = new List<Link>();
             var schema = NJsonSchema.JsonSchema.FromType<SystemUserRequestParams>();
-            PageLinkBuilder paging = new PageLinkBuilder();
             int start = FilterHelper.GetQueryString(this.Request, "_start") != string.Empty ? Convert.ToInt32(FilterHelper.GetQueryString(this.Request, "_start")) : 0;
             int pageSize = Conversion.ConvertObjToInt(sysSettings.CodeUserLimit, this.ClientId);
             if (!string.IsNullOrEmpty(FilterHelper.GetQueryString(this.Request, "_num")))
@@ -397,7 +396,6 @@ namespace Claims.CodesAPI.Controllers
             Link link = new Link();
             List<Link> links = new List<Link>();
             var schema = NJsonSchema.JsonSchema.FromType<SystemGroupsRequestParams>();
-            PageLinkBuilder paging = new PageLinkBuilder();
             int start = FilterHelper.GetQueryString(this.Request, "_start") != string.Empty ? Convert.ToInt32(FilterHelper.GetQueryString(this.Request, "_start")) : 0;
             int pageSize = Conversion.ConvertObjToInt(sysSettings.CodeUserLimit, this.ClientId);
             if (!string.IsNullOrEmpty(FilterHelper.GetQueryString(this.Request, "_num")))
