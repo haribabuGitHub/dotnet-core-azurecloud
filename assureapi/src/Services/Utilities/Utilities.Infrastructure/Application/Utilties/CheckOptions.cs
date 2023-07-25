@@ -279,14 +279,10 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 			XmlNode objNode=null;
 			DbReader objRead;
 			int dupNoDays=0;
-            int directToPrinter;
             int printClmtEOB;
             int printEOBDesc;
             int printPayeeEOB;
             int eobDescNext;
-            int checkPaperBin = 0;
-            int eobPaperBin = 0;
-            string printerName = string.Empty;
 			int checkToFile;
 			int dupPayCriteria=0;
             int preCheckOrgLvl = 0;
