@@ -6,26 +6,21 @@ namespace Utilities.API.Helpers
 {
     using System;
     using System.Collections.Generic;
-    using System.Drawing.Printing;
-    using System.Dynamic;
     using System.Linq;
     using System.Net.Http;
     using System.Net.Http.Headers;
-    using System.Runtime.InteropServices;
     using System.Text;
     using System.Xml.Linq;
     using Claims.Cache;
     using Claims.Common;
-    using Claims.Db;
-    using Claims.ExceptionTypes;
     using Claims.Models;
     using Claims.Security;
     using Claims.Security.Encryption;
-    using Utilities.Application.Models;
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.Logging;
     using Newtonsoft.Json;
     using Newtonsoft.Json.Linq;
+    using Utilities.Application.Models;
     using Conversion = Claims.Common.Conversion;
 
     /// <summary>
@@ -55,8 +50,6 @@ namespace Utilities.API.Helpers
 
             List<IDictionary<string, object>> lstItem = new List<IDictionary<string, object>>();
             JObject jobject = default(JObject);
-            IDictionary<string, object> objItem;
-            int index = 1;
 
             try
             {
@@ -122,40 +115,6 @@ namespace Utilities.API.Helpers
                 lstItem = new List<IDictionary<string, object>>();
                 filteredResoureItem.Clear();
 
-                filteredResoureItem = ((JToken)resourceData.First()).ToObject<IDictionary<string, object>>().Where(x => x.Key.Contains("printerList")).ToDictionary(x => x.Key, x => x.Value);
-                lstItem = this.PrintCheckOptions(filteredResoureItem);
-
-                objPaymentParameter.ShowDirectPrinter = RuntimeInformation.IsOSPlatform(OSPlatform.Windows);
-
-                if (objPaymentParameter.ShowDirectPrinter)
-                {
-                    try
-                    {
-                        foreach (string printer in PrinterSettings.InstalledPrinters)
-                        {
-                            if (printer == objPaymentParameter.PrinterName)
-                            {
-                                objPaymentParameter.PrinterId = index;
-                            }
-
-                            objItem = new Dictionary<string, object>
-                    {
-                        { "value", index },
-                        { "label", printer },
-                    };
-                            index++;
-                            lstItem.Add(objItem);
-                        }
-                    }
-                    catch (System.ComponentModel.Win32Exception)
-                    {
-                        // Log PrinterList Load Error
-                    }
-
-                    objPaymentParameter.PrinterList = lstItem;
-                    objPaymentParameter.PrinterPaperBinList = this.LoadPaperBin(objPaymentParameter.PrinterName);
-                }
-
                 objPaymentParameter.DupCriteriaList = this.GetDuplicatePaymentCriteriaList(objPaymentParameter.DupCriteria, objPaymentParameter.DuplicateNoOfDays, ((JToken)resourceData.First()).ToObject<IDictionary<string, object>>());
                 this.GetPaymentNotificationList(objUserLogin, ((JToken)resourceData.First()).ToObject<IDictionary<string, object>>(), ref objPaymentParameter);
                 objPaymentParameter.OrderBankAccountList = this.GetOrderBankAcctList(((JToken)resourceData.First()).ToObject<IDictionary<string, object>>());
@@ -170,71 +129,6 @@ namespace Utilities.API.Helpers
                 objApiMessage.Type = MessageType.ERROR;
                 objPaymentParameter.Errors.Add(objApiMessage);
             }
-        }
-
-        private List<IDictionary<string, object>> PrintCheckOptions(Dictionary<string, object> filteredResoureItem)
-        {
-            IDictionary<string, object> objItem;
-            List<IDictionary<string, object>> lstItem = new List<IDictionary<string, object>>();
-            foreach (var item in filteredResoureItem)
-            {
-                objItem = new Dictionary<string, object>();
-                switch (item.Key)
-                {
-                    case "printCheck_option1":
-                    case "timeFrame_option1":
-                    case "financialKeyFilter_option1":
-                    case "scheduleDay_option1":
-                    case "printerList_option1":
-                        objItem.Add("value", (int)ConstantId.Zero);
-                        objItem.Add("label", ((JContainer)((JObject)item.Value).First).First.ToString());
-                        lstItem.Add(objItem);
-                        break;
-                    case "printCheck_option2":
-                    case "timeFrame_option2":
-                    case "scheduleDay_option2":
-                        objItem.Add("value", (int)ConstantId.One);
-                        objItem.Add("label", ((JContainer)((JObject)item.Value).First).First.ToString());
-                        lstItem.Add(objItem);
-                        break;
-                    case "printCheck_option3":
-                    case "scheduleDay_option3":
-                        objItem.Add("value", (int)ConstantId.Two);
-                        objItem.Add("label", ((JContainer)((JObject)item.Value).First).First.ToString());
-                        lstItem.Add(objItem);
-                        break;
-                    case "printCheck_option4":
-                    case "scheduleDay_option4":
-                        objItem.Add("value", (int)ConstantId.Three);
-                        objItem.Add("label", ((JContainer)((JObject)item.Value).First).First.ToString());
-                        lstItem.Add(objItem);
-                        break;
-                    case "printCheck_option5":
-                        objItem.Add("value", (int)ConstantId.Four);
-                        objItem.Add("label", ((JContainer)((JObject)item.Value).First).First.ToString());
-                        lstItem.Add(objItem);
-                        break;
-                    case "printCheck_option6":
-                        objItem.Add("value", (int)ConstantId.Five);
-                        objItem.Add("label", ((JContainer)((JObject)item.Value).First).First.ToString());
-                        lstItem.Add(objItem);
-                        break;
-
-                    case "printCheck_option8":
-                        objItem.Add("value", (int)ConstantId.Seven);
-                        objItem.Add("label", ((JContainer)((JObject)item.Value).First).First.ToString());
-                        lstItem.Add(objItem);
-                        break;
-
-                    case "financialKeyFilter_option2":
-                        objItem.Add("value", (int)ConstantId.MinusOne);
-                        objItem.Add("label", ((JContainer)((JObject)item.Value).First).First.ToString());
-                        lstItem.Add(objItem);
-                        break;
-                }
-            }
-
-            return lstItem;
         }
 
         /// <summary>
@@ -379,6 +273,70 @@ namespace Utilities.API.Helpers
             return paymentNotifications;
         }
 
+        private List<IDictionary<string, object>> PrintCheckOptions(Dictionary<string, object> filteredResoureItem)
+        {
+            IDictionary<string, object> objItem;
+            List<IDictionary<string, object>> lstItem = new List<IDictionary<string, object>>();
+            foreach (var item in filteredResoureItem)
+            {
+                objItem = new Dictionary<string, object>();
+                switch (item.Key)
+                {
+                    case "printCheck_option1":
+                    case "timeFrame_option1":
+                    case "financialKeyFilter_option1":
+                    case "scheduleDay_option1":
+                        objItem.Add("value", (int)ConstantId.Zero);
+                        objItem.Add("label", ((JContainer)((JObject)item.Value).First).First.ToString());
+                        lstItem.Add(objItem);
+                        break;
+                    case "printCheck_option2":
+                    case "timeFrame_option2":
+                    case "scheduleDay_option2":
+                        objItem.Add("value", (int)ConstantId.One);
+                        objItem.Add("label", ((JContainer)((JObject)item.Value).First).First.ToString());
+                        lstItem.Add(objItem);
+                        break;
+                    case "printCheck_option3":
+                    case "scheduleDay_option3":
+                        objItem.Add("value", (int)ConstantId.Two);
+                        objItem.Add("label", ((JContainer)((JObject)item.Value).First).First.ToString());
+                        lstItem.Add(objItem);
+                        break;
+                    case "printCheck_option4":
+                    case "scheduleDay_option4":
+                        objItem.Add("value", (int)ConstantId.Three);
+                        objItem.Add("label", ((JContainer)((JObject)item.Value).First).First.ToString());
+                        lstItem.Add(objItem);
+                        break;
+                    case "printCheck_option5":
+                        objItem.Add("value", (int)ConstantId.Four);
+                        objItem.Add("label", ((JContainer)((JObject)item.Value).First).First.ToString());
+                        lstItem.Add(objItem);
+                        break;
+                    case "printCheck_option6":
+                        objItem.Add("value", (int)ConstantId.Five);
+                        objItem.Add("label", ((JContainer)((JObject)item.Value).First).First.ToString());
+                        lstItem.Add(objItem);
+                        break;
+
+                    case "printCheck_option8":
+                        objItem.Add("value", (int)ConstantId.Seven);
+                        objItem.Add("label", ((JContainer)((JObject)item.Value).First).First.ToString());
+                        lstItem.Add(objItem);
+                        break;
+
+                    case "financialKeyFilter_option2":
+                        objItem.Add("value", (int)ConstantId.MinusOne);
+                        objItem.Add("label", ((JContainer)((JObject)item.Value).First).First.ToString());
+                        lstItem.Add(objItem);
+                        break;
+                }
+            }
+
+            return lstItem;
+        }
+
         private void GetPaymentNotificationList(UserLogin objUserLogin, IDictionary<string, object> resoureItem, ref PaymentParameter objPaymentParameter)
         {
             string temp = string.Empty;
@@ -486,29 +444,6 @@ namespace Utilities.API.Helpers
             }
         }
 
-        private List<IDictionary<string, object>> LoadPaperBin(string printerName)
-        {
-            List<IDictionary<string, object>> lstPaperBin = new List<IDictionary<string, object>>();
-            IDictionary<string, object> objItem;
-            PrintDocument oPrintDocument = new PrintDocument();
-
-            if (!string.IsNullOrEmpty(printerName))
-            {
-                oPrintDocument.PrinterSettings.PrinterName = printerName;
-                foreach (PaperSource oPaperSource in oPrintDocument.PrinterSettings.PaperSources)
-                {
-                    objItem = new Dictionary<string, object>
-                    {
-                        { "value", oPaperSource.RawKind },
-                        { "label", oPaperSource.SourceName },
-                    };
-                    lstPaperBin.Add(objItem);
-                }
-            }
-
-            return lstPaperBin;
-        }
-
         private List<IDictionary<string, object>> GetDuplicatePaymentCriteriaList(int selectedDupCriteria, int dupNoOfDays, IDictionary<string, object> resoureItem)
         {
             List<IDictionary<string, object>> lstItem = new List<IDictionary<string, object>>();
@@ -527,7 +462,7 @@ namespace Utilities.API.Helpers
                         break;
                     case "dupPaymentCriteria_option2":
                         objItem.Add("value", (int)ConstantId.One);
-                        AddObjItem(selectedDupCriteria == (int)ConstantId.One, objItem, item, dupNoOfDays.ToString());
+                        this.AddObjItem(selectedDupCriteria == (int)ConstantId.One, objItem, item, dupNoOfDays.ToString());
                         lstItem.Add(objItem);
                         break;
                     case "dupPaymentCriteria_option3":
@@ -547,12 +482,12 @@ namespace Utilities.API.Helpers
                         break;
                     case "dupPaymentCriteria_option6":
                         objItem.Add("value", (int)ConstantId.Five);
-                        AddObjItem(selectedDupCriteria == (int)ConstantId.Five, objItem, item, dupNoOfDays.ToString());
+                        this.AddObjItem(selectedDupCriteria == (int)ConstantId.Five, objItem, item, dupNoOfDays.ToString());
                         lstItem.Add(objItem);
                         break;
                     case "dupPaymentCriteria_option7":
                         objItem.Add("value", (int)ConstantId.Six);
-                        AddObjItem(selectedDupCriteria == (int)ConstantId.Six, objItem, item, dupNoOfDays.ToString());
+                        this.AddObjItem(selectedDupCriteria == (int)ConstantId.Six, objItem, item, dupNoOfDays.ToString());
                         lstItem.Add(objItem);
                         break;
                     case "dupPaymentCriteria_option8":
@@ -562,7 +497,7 @@ namespace Utilities.API.Helpers
                         break;
                     case "dupPaymentCriteria_option9":
                         objItem.Add("value", (int)ConstantId.Eight);
-                        AddObjItem(selectedDupCriteria == (int)ConstantId.Eight, objItem, item, dupNoOfDays.ToString());
+                        this.AddObjItem(selectedDupCriteria == (int)ConstantId.Eight, objItem, item, dupNoOfDays.ToString());
                         lstItem.Add(objItem);
                         break;
                     case "dupPaymentCriteria_option10":
@@ -582,7 +517,7 @@ namespace Utilities.API.Helpers
                         break;
                     case "dupPaymentCriteria_option13":
                         objItem.Add("value", (int)ConstantId.Twelve);
-                        AddObjItem(selectedDupCriteria == (int)ConstantId.Twelve, objItem, item, dupNoOfDays.ToString());
+                        this.AddObjItem(selectedDupCriteria == (int)ConstantId.Twelve, objItem, item, dupNoOfDays.ToString());
                         lstItem.Add(objItem);
                         break;
                     case "dupPaymentCriteria_option14":
@@ -623,9 +558,9 @@ namespace Utilities.API.Helpers
         /// <summary>
         /// GetDistributionTypeList.
         /// </summary>
-        /// <param name="sourceCode"></param>
-        /// <param name="objCache"></param>
-        /// <returns></returns>
+        /// <param name="sourceCode">sourceCode.</param>
+        /// <param name="objCache">objCache.</param>
+        /// <returns>distributionTypeList.</returns>
         private List<IDictionary<string, object>> GetDistributionTypeList(string sourceCode, LocalCache objCache)
         {
             Dictionary<string, object> distributionType;

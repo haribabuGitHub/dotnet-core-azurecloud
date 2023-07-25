@@ -830,8 +830,6 @@ namespace Utilities.API.Helpers
                 "TransactionTypeChange" => objHelper.GetSecuritySettings(TRANSACTIONTYPECHANGEFUNCID, 0, userLogin.ClientId, userLogin),
                 "adminschedulelist" => objHelper.GetSecuritySettings(ADMINSCHEDULELISTFUNCID, 0, userLogin.ClientId, userLogin),
                 "LossCodeMapping" => objSettings.UsePolicyInterface && objHelper.GetSecuritySettings(POLICYINTERFACESETTINGFUNCID, 1, userLogin.ClientId, userLogin),
-                "paymentparametersetuputilities"=> objHelper.GetSecuritySettings(PAYMENTFUNCID, 1, userLogin.ClientId, userLogin),
-                "LOBParameters" => objHelper.LineOfBusinessPermission(objSettings),
                 _ => true,
             };
             return isAllowed;

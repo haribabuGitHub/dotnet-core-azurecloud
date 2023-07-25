@@ -86,9 +86,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             {"EnableDistributionDedAmtToSubsequentPmtThirdParty", "DIS_DED_AMT_SUB_PMT_TP_FLAG"},
             {"DimPercentPeryrNum","DIM_PERCENT_PERYR_NUM"},
             {"PreventPrintZeroCheck","PREVENT_ZEROCHECK_FLAG"},
-            {"DirectToPrinter","DIRECT_TO_PRINTER"},
-            {"PrinterName","PRINTER_NAME"},
-            {"PaperBinForLetters","LETTER_PAPER_BIN"},
             {"PreventCollectionForAllRsvTypes", "RESTRICT_COLL_ALL_RSV_TYPE"},
             {"PreventCollectionForPerRsvTypes", "RESTRICT_COLL_PER_RSV_TYPE"},
             {"AllowCollectionsForAssociateRsvTypes", "ALLOW_COLL_ON_ASC_REC"},
@@ -685,9 +682,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                             selectedItem = "0";
                             objElemTemp = GetNodeUseSettings(objDOM, objReader, objSysSettings, objElemParent);
 
-                            objNode = p_objXmlDocument.SelectSingleNode(".//PrinterName");
-                            objElemTemp = GetNodePrinter(objDOM, objReader, ref sPrinterName, objNode, objElemParent);
-
                             GetDuplicateDetails(objDOM, out objElemTemp, objReader, objElemParent, out string sDupDays, out int iDupCriteria);
 
                             sbSQL = new StringBuilder();
@@ -946,26 +940,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             objElemParent = (XmlElement)objDOM.SelectSingleNode("//DeductibleReserveMappingOptions");
         }
 
-        private XmlElement GetNodePrinter(XmlDocument objDOM, DbReader objReader, ref string sPrinterName, XmlNode objNode, XmlElement objElemParent)
-        {
-            XmlElement objElemTemp;
-            if (objNode != null && objNode.InnerText != null && objNode.InnerText != "")
-            {
-                sPrinterName = objNode.InnerText;
-            }
-            objElemTemp = objDOM.CreateElement("PrinterName");
-            if (sPrinterName != "")
-                objElemTemp.InnerText = sPrinterName;
-            else
-                objElemTemp.InnerText = Conversion.ConvertObjToStr(objReader.GetValue("PRINTER_NAME"));
-            objElemParent.AppendChild(objElemTemp);
-
-            objElemTemp = objDOM.CreateElement("PaperBinForLetters");
-            objElemTemp.InnerText = Conversion.ConvertObjToStr(objReader.GetValue("LETTER_PAPER_BIN"));
-            objElemParent.AppendChild(objElemTemp);
-            return objElemTemp;
-        }
-
         private XmlElement GetNodeUseSettings(XmlDocument objDOM, DbReader objReader, SysSettings objSysSettings, XmlElement objElemParent)
         {
             XmlElement objElemTemp = objDOM.CreateElement("UseAdjusterText");
@@ -1023,9 +997,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             objElemParent.AppendChild(objElemTemp);
             objElemTemp = objDOM.CreateElement("UsePolicyInterface");
             objElemTemp.InnerText = objSysSettings.UsePolicyInterface.ToString();
-            objElemParent.AppendChild(objElemTemp);
-            objElemTemp = objDOM.CreateElement("DirectToPrinter");
-            objElemTemp.InnerText = Conversion.ConvertObjToStr(objReader.GetValue("DIRECT_TO_PRINTER"));
             objElemParent.AppendChild(objElemTemp);
             return objElemTemp;
         }

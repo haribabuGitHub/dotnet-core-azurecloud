@@ -6,12 +6,10 @@ namespace Utilities.API.Helpers
 {
     using System;
     using System.Collections.Generic;
-    using System.Drawing.Printing;
     using System.Dynamic;
     using System.Linq;
     using System.Net.Http;
     using System.Net.Http.Headers;
-    using System.Runtime.InteropServices;
     using System.Text;
     using Claims.Cache;
     using Claims.Common;
@@ -260,7 +258,6 @@ namespace Utilities.API.Helpers
 
             List<IDictionary<string, object>> lstItem = new List<IDictionary<string, object>>();
             JObject resoureItem = default;
-            dynamic objItem;
 
             try
             {
@@ -309,29 +306,6 @@ namespace Utilities.API.Helpers
                 objLobParameter.DuplicateClaimCriteriaList = this.GetDuplicateClaimCriteriaList(objLobParameter.DuplicateClaimCriteria, objLobParameter.DuplicateNoOfDays, resoureItem);
                 objLobParameter.PolicyDuplicateCriteriaList = this.GetPolicyDuplicateCriteriaList(objLobParameter.PolicyDuplicateCriteria, objLobParameter.PolClaimDupNoOfDays, resoureItem);
 
-                var filteredResoureItem = ((JToken)resourceData.First()).ToObject<IDictionary<string, object>>().Where(x => x.Key.Contains("printerList")).ToDictionary(x => x.Key, x => x.Value);
-                foreach (var item in filteredResoureItem)
-                {
-                    objItem = new ExpandoObject() as IDictionary<string, object>;
-                    switch (item.Key)
-                    {
-                        case "printerList_option1":
-                            objItem.value = (int)ConstantId.Zero;
-                            objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
-                            lstItem.Add(objItem);
-                            break;
-                        default:
-                            break;
-                    }
-                }
-
-                objLobParameter.ShowDirectPrinter = RuntimeInformation.IsOSPlatform(OSPlatform.Windows);
-
-                if (objLobParameter.ShowDirectPrinter)
-                {
-                    this.LoadPrinterOptions(objLobParameter);
-                }
-
                 using LocalCache objCache = new LocalCache(objUserLogin.objRiskmasterDatabase.ConnectionString, objUserLogin.ClientId, configKeys, connectionStringKeys);
                 objLobParameter.DeductibleReserveMappingList = this.GetDedResMappingDetails(objLobParameter.LineOfBusiness, objUserLogin, objCache);
             }
@@ -345,67 +319,6 @@ namespace Utilities.API.Helpers
                 };
                 objLobParameter.Errors.Add(objApiMessage);
             }
-        }
-
-        /// <summary>
-        /// Loads Printer Options.
-        /// </summary>
-        /// <param name="objLobParameter">objLobParameter.</param>
-        internal void LoadPrinterOptions(LobParameter objLobParameter)
-        {
-            int index = 1;
-            dynamic objItem;
-            List<IDictionary<string, object>> lstItem = new List<IDictionary<string, object>>();
-
-            try
-            {
-                foreach (string printer in PrinterSettings.InstalledPrinters)
-                {
-                    if (printer == objLobParameter.PrinterName)
-                    {
-                        objLobParameter.PrinterId = index;
-                    }
-
-                    objItem = new ExpandoObject() as IDictionary<string, object>;
-                    objItem.value = index;
-                    objItem.label = printer;
-                    index++;
-                    lstItem.Add(objItem);
-                }
-            }
-            catch (System.ComponentModel.Win32Exception)
-            {
-                // Log PrinterList Load Error
-            }
-
-            objLobParameter.PrinterList = lstItem;
-            objLobParameter.PaperBinList = this.LoadPaperBin(objLobParameter.PrinterName);
-        }
-
-        /// <summary>
-        /// Loads Printer PaperBin.
-        /// </summary>
-        /// <param name="printerName">printer Name.</param>
-        /// <returns>Printer PaperBin List.</returns>
-        internal List<IDictionary<string, object>> LoadPaperBin(string printerName)
-        {
-            List<IDictionary<string, object>> lstPaperBin = new List<IDictionary<string, object>>();
-            dynamic objItem;
-            PrintDocument oPrintDocument = new PrintDocument();
-
-            if (!string.IsNullOrEmpty(printerName))
-            {
-                oPrintDocument.PrinterSettings.PrinterName = printerName;
-                foreach (PaperSource oPaperSource in oPrintDocument.PrinterSettings.PaperSources)
-                {
-                    objItem = new ExpandoObject() as IDictionary<string, object>;
-                    objItem.value = oPaperSource.RawKind;
-                    objItem.label = oPaperSource.SourceName;
-                    lstPaperBin.Add(objItem);
-                }
-            }
-
-            return lstPaperBin;
         }
 
         /// <summary>

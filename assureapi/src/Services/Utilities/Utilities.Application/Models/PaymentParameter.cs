@@ -58,33 +58,7 @@ namespace Utilities.Application.Models
         [Mapping(rmARef = "/Instance/Document/form/control[@name='PrintAdjusterOnStub']")]
         public bool PrintAdjusterOnStub { get; set; }
 
-        /// <summary>
-        /// Gets or sets a value indicating whether [DirectToPrinter].
-        /// </summary>
-        /// <value>
-        ///   <c>true</c> if [DirectToPrinter]; otherwise, <c>false</c>.
-        /// </value>
-        [Mapping(rmARef = "/Instance/Document/form/control[@name='DirectToPrinter']")]
-        public bool DirectToPrinter { get; set; }
-
-        /// <summary>
-        /// Gets or sets the PrinterName.
-        /// </summary>
-        /// <value>
-        ///   The Printer Name.
-        /// </value>
-        [Mapping(rmARef = "/Instance/Document/form/PrinterName")]
-        public string PrinterName { get; set; }
-
-        /// <summary>
-        /// Gets or sets the PrinterId.
-        /// </summary>
-        /// <value>
-        ///   The Printer Id.
-        /// </value>
-        public int PrinterId { get; set; }
-
-
+        
         /// <summary>
         /// Gets or sets the check Date.
         /// </summary>
@@ -92,13 +66,7 @@ namespace Utilities.Application.Models
         ///   The Check date List.
         /// </value>
         public List<IDictionary<string, object>> EftCheckDateList { get; set; }
-        /// <summary>
-        /// Gets or sets the PrinterList.
-        /// </summary>
-        /// <value>
-        ///   The Printer List.
-        /// </value>
-        public List<IDictionary<string, object>> PrinterList { get; set; }
+      
 
         /// <summary>
         /// Gets or sets the DateCriteriaList.
@@ -153,23 +121,6 @@ namespace Utilities.Application.Models
         public int MaxAutoChecksBatch { get; set; }
 
         /// <summary>
-        /// Gets or sets PaperBin For Checks.
-        /// </summary>
-        /// <value>
-        ///   The PaperBin For Checks.
-        /// </value>
-        [Mapping(rmARef = "/Instance/Document/form/PaperBinForChecks")]
-        public int PaperBinForChecks { get; set; }
-
-        /// <summary>
-        /// Gets or sets the PrinterPaperBin List.
-        /// </summary>
-        /// <value>
-        ///   The Printer PaperBin List.
-        /// </value>
-        public List<IDictionary<string, object>> PrinterPaperBinList { get; set; }
-
-        /// <summary>
         /// Gets or sets a value indicating whether [PrntCheckStubEOB].
         /// </summary>
         /// <value>
@@ -178,14 +129,6 @@ namespace Utilities.Application.Models
         [Mapping(rmARef = "/Instance/Document/form/control[@name='PrntCheckStubEOB']")]
         public bool PrntCheckStubEOB { get; set; }
 
-        /// <summary>
-        /// Gets or sets a PaperBinForEobs.
-        /// </summary>
-        /// <value>
-        ///   The PaperBin For Eobs.
-        /// </value>
-        [Mapping(rmARef = "/Instance/Document/form/PaperBinForEobs")]
-        public int PaperBinForEobs { get; set; }
 
         /// <summary>
         /// Gets or sets a value indicating whether [PrntAddlCheckDetailsSeparate].
@@ -1337,10 +1280,5 @@ namespace Utilities.Application.Models
         /// </value>
         [Mapping(rmARef = "/Instance/Document/form/control[@name='PolicyDropDown']")]
         public bool IncludeColToCovg { get; set; }
-
-        /// <summary>
-        /// If ShowDirectPrinter.
-        /// </summary>
-        public bool ShowDirectPrinter { get; set; }
     }
 }

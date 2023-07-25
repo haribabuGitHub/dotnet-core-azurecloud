@@ -92,12 +92,11 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             {"UseSupChain","USER_SPECIFIC_FLAG"},
             {"DaysApproval","DAYS_FOR_APPROVAL"},
             {"SpecTranTypeCodes","SH_TRANS_TYPES"},
-               {"SpecTranTypeCodes","SH_TRANS_TYPES"},
+            {"SpecTranTypeCodes","SH_TRANS_TYPES"},
             {"PrintClmtEOB","PRT_CLMNT_EOB"},
             {"PrintPayeeEOB","PRT_PAYEE_EOB"},
             {"PrintEOBDesc","PRT_EOB_DESC"},
             {"EOBDescNextLine", "EOB_DESC_NEXT"},
-            {"DirectToPrinter","DIRECT_TO_PRINTER"},
             {"PrntAddlCheckDetailsSeparate","PRT_ADDL_CHECK_SEP"},
             {"UseHoldReserve","USE_HOLD_RESERVES"},
             {"UseHoldIncurredLimits","USE_HOLD_INCURRED_LIMITS"},
@@ -280,14 +279,10 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 			XmlNode objNode=null;
 			DbReader objRead;
 			int dupNoDays=0;
-            int directToPrinter;
             int printClmtEOB;
             int printEOBDesc;
             int printPayeeEOB;
             int eobDescNext;
-            int checkPaperBin = 0;
-            int eobPaperBin = 0;
-            string printerName = string.Empty;
 			int checkToFile;
 			int dupPayCriteria=0;
             int preCheckOrgLvl = 0;
@@ -351,11 +346,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                         {
                             dupNoDays = Conversion.ConvertObjToInt(objRead.GetValue("DUP_NUM_DAYS"), m_clientId);
 
-                            checkPaperBin = Conversion.ConvertObjToInt(objRead.GetValue("CHECK_PAPER_BIN"), m_clientId);
-                            eobPaperBin = Conversion.ConvertObjToInt(objRead.GetValue("EOB_PAPER_BIN"), m_clientId);
-                            printerName = Conversion.ConvertObjToStr(objRead.GetValue("PRINTER_NAME"));
                             printClmtEOB = Conversion.ConvertObjToInt(objRead.GetValue("PRT_CLMNT_EOB"), m_clientId);
-                            directToPrinter = Conversion.ConvertObjToInt(objRead.GetValue("DIRECT_TO_PRINTER"), m_clientId);
                             eobDescNext = Conversion.ConvertObjToInt(objRead.GetValue("EOB_DESC_NEXT"), m_clientId);
                             printPayeeEOB = Conversion.ConvertObjToInt(objRead.GetValue("PRT_PAYEE_EOB"), m_clientId);
                             printEOBDesc = Conversion.ConvertObjToInt(objRead.GetValue("PRT_EOB_DESC"), m_clientId);
@@ -402,13 +393,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
                     this.SetXMLNode(ref objNode, ref p_objXmlDocument, disableHoldForIncurredLimit, supervisoryApproval, accessGrpApprove, accessGrpApproveReserve);
                                       
-                    objNode = p_objXmlDocument.SelectSingleNode("//PrinterName");
-                    objNode.InnerText = printerName;
-                    objNode = p_objXmlDocument.SelectSingleNode("//PaperBinForChecks");
-                    objNode.InnerText = checkPaperBin.ToString();
-                    objNode = p_objXmlDocument.SelectSingleNode("//PaperBinForEobs");
-                    objNode.InnerText = eobPaperBin.ToString();
-
                     objNode = p_objXmlDocument.SelectSingleNode("//control[@name='DupPayCheck']");
                     if (dupFlag == -1 || dupFlag == 1)
                     {
@@ -993,9 +977,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 			int dupNoDays=0;
 			int dupCriteria=0;
             string deletedIds=string.Empty;
-            string printerName = string.Empty; //For r5 printer
-            int paperBinForChecks=0;//For r5 printer
-            int paperBinForEobs=0;//For R5 Printer        
             DbConnection objConn = null;
             DbTransaction objTran = null;
             DbCommand objCommand = null;          
@@ -1165,41 +1146,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                         dictParams.Add("HOURS_APP_RESERVES", objNode.InnerText);
 
                     }
-
-                    objCommand.CommandText = sql;
-
-                    DbFactory.ExecuteNonQuery(objCommand.Connection.ConnectionString, sql, dictParams);
-                    objCommand.Parameters.Clear();
-                    dictParams.Clear();
-
-                    objNode = p_objXmlDocument.SelectSingleNode("//PrinterName");
-                    printerName = objNode.InnerText;
-                    sql = string.Format("UPDATE CHECK_OPTIONS SET PRINTER_NAME = {0}", "~PRINTER_NAME~");
-                    dictParams.Add("PRINTER_NAME", printerName);
-
-                    objCommand.CommandText = sql;
-
-                    DbFactory.ExecuteNonQuery(objCommand.Connection.ConnectionString, sql, dictParams);
-                    objCommand.Parameters.Clear();
-                    dictParams.Clear();
-
-                    objNode = p_objXmlDocument.SelectSingleNode("//PaperBinForChecks");
-                    paperBinForChecks = Conversion.ConvertStrToInteger(objNode.InnerText);
-
-                    sql = string.Format("UPDATE CHECK_OPTIONS SET CHECK_PAPER_BIN ={0}", "~CHECK_PAPER_BIN~");
-                    dictParams.Add("CHECK_PAPER_BIN", paperBinForChecks.ToString());
-
-                    objCommand.CommandText = sql;
-
-                    DbFactory.ExecuteNonQuery(objCommand.Connection.ConnectionString, sql, dictParams);
-                    objCommand.Parameters.Clear();
-                    dictParams.Clear();
-
-                    objNode = p_objXmlDocument.SelectSingleNode("//PaperBinForEobs");
-                    paperBinForEobs = Conversion.ConvertStrToInteger(objNode.InnerText);
-
-                    sql = string.Format("UPDATE CHECK_OPTIONS SET EOB_PAPER_BIN ={0}", "~EOB_PAPER_BIN~");
-                    dictParams.Add("EOB_PAPER_BIN", paperBinForEobs.ToString());
 
                     objCommand.CommandText = sql;
 

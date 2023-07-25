@@ -495,59 +495,9 @@ namespace Utilities.Application.Models
         /// <value>
         ///   <c>true</c> if [DirectToPrinter]; otherwise, <c>false</c>.
         /// </value>
-        [Mapping(rmARef = "/Instance/Document/LOB/LOBParms/Options/ClaimOptions/DirectToPrinter")]
-        public bool DirectToPrinter { get; set; }
-
-        /// <summary>
-        /// Gets or sets a value indicating whether [DirectToPrinter].
-        /// </summary>
-        /// <value>
-        ///   <c>true</c> if [DirectToPrinter]; otherwise, <c>false</c>.
-        /// </value>
         [Mapping(rmARef = "/Instance/Document/LOB/LOBParms/Options/ClaimOptions/UseReserveAnalytics")]
         public bool UseReserveAnalytics { get; set; }
 
-        /// <summary>
-        /// Gets or sets PrinterName.
-        /// </summary>
-        /// <value>
-        ///   PrinterName.
-        /// </value>
-        [Mapping(rmARef = "/Instance/Document/LOB/LOBParms/Options/ClaimOptions/PrinterName")]
-        public string PrinterName { get; set; }
-
-        /// <summary>
-        /// Gets or sets a value indicating whether [DeceasedPartyValidation].
-        /// </summary>
-        /// <value>
-        ///   <c>true</c> if [DeceasedPartyValidation]; otherwise, <c>false</c>.
-        /// </value>
-        public int PrinterId { get; set; }
-
-        /// <summary>
-        /// Gets or sets Printer List.
-        /// </summary>
-        /// <value>
-        ///   Printer List.
-        /// </value>
-        public List<IDictionary<string, object>> PrinterList { get; set; }
-
-        /// <summary>
-        /// Gets or sets PaperBinForLetters.
-        /// </summary>
-        /// <value>
-        ///   PaperBinForLetters.
-        /// </value>
-        [Mapping(rmARef = "/Instance/Document/LOB/LOBParms/Options/ClaimOptions/PaperBinForLetters")]
-        public int PaperBinForLetters { get; set; }
-
-        /// <summary>
-        /// Gets or sets Printer PaperBin List.
-        /// </summary>
-        /// <value>
-        ///   Printer PaperBin List.
-        /// </value>
-        public List<IDictionary<string, object>> PaperBinList { get; set; }
 
         /// <summary>
         /// Gets or sets a value indicating whether [UseAWD].
@@ -958,9 +908,5 @@ namespace Utilities.Application.Models
         [JsonIgnore]
         public string ReserveWorksheetClaimStatusIds { get; set; }
 
-        /// <summary>
-        /// If ShowDirectPrinter.
-        /// </summary>
-        public bool ShowDirectPrinter { get; set; }
     }
 }

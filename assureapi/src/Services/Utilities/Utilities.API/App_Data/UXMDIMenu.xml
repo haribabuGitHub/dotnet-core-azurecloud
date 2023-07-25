@@ -17,7 +17,6 @@
 			<item title="Property Claim Parameters" visible="True" active="True" sysName='UTILITIES'  sysModuleName="claimpc" params="" href="/utilities/lineofbusiness/pc"/>
 			<item title="Vehicle Accident Claim Parameters" visible="True" active="True" sysName='UTILITIES'  sysModuleName="claimva" params="" href="/utilities/lineofbusiness/va"/>
 			<item title="Workers' Compensation Claim Parameters" visible="True" active="True" sysName='UTILITIES' sysModuleName="claimwc" params="" href="/utilities/lineofbusiness/wc"/>
-			<item title='Line Of Business Parameter Setup' visible='True' active='True' sysName='RISKMASTERUX' sysModuleName='LOBParameters' recordId='0' href='UI/Utilities/Manager/LOBParameters'></item>
 			<item title='Policy Search Data Mapping' visible='True' active='True' sysName='RISKMASTERUX' sysModuleName='PolicySearchDataMapping' recordId='0' href='UI/Utilities/Manager/PolicySearchDataMapping'/>
 			<item title='Import Loss Codes' visible='True' active='True' sysName='RISKMASTERUX'  sysModuleName='LossCodeMapping'  recordId='0' href='UI/Utilities/Manager/LossCodeMapping' params="?IsFromConfig=true&amp;amp;IsFromUX=true"></item>
 		</item>
@@ -69,7 +68,6 @@
 			<item title='IAIABC Funds Mapping' visible='True' active='True' sysName='UTILITIES' sysModuleName='iaiabcfunds' href='/utilities/iaiabcfunds'/>
 			<item title='Move Transaction Configuration Settings' visible='True' active='True' sysName='RISKMASTERUX' sysModuleName='mpconfigsetting' href='/RiskmasterUX/utilities/#/movepaymentconfig'/>
 			<item title='Payment Parameters' visible='True' active='True'  sysName='UTILITIES'  sysModuleName='paymentparametersetup' href='/utilities/paymentparameter' params='?smpage=adminreportqueue'></item>
-			<item title='Legacy Payment Parameter Setup' visible='True' active='True'  sysName='RISKMASTERUX'  sysModuleName='paymentparametersetuputilities' recordId='0' href='UI/Utilities/Manager/paymentparametersetup'></item>
 			<item title='Proceed Calculation Options' visible='True' active='True' sysName='RISKMASTERUX' sysModuleName='proceedcalcoptions' recordId='0' href='/RiskmasterUX/lifeClaim/#/proceedcalcoption'/>
 			<item title="WC Transaction Mappings" visible="True" active="True" sysName='UTILITIES' sysModuleName="wctransactionmappings" params="" href="/utilities/workerscomptransmapping"/>
 			<item title='Work Loss/Restrictions Mapping' visible='True' active='True'  sysName='UTILITIES' sysModuleName='worklossrestrictions' href='/utilities/worklossrestrictions'/>
