@@ -978,13 +978,14 @@ namespace Claims.ExtractTool.Services
             foreach (UserGroup user in _globals.OptionSet.DiarySettings.DiaryUser)
             {
                 LookupAssignedUser objuser = new LookupAssignedUser();
-                objuser.UserID = user.Id.ToString();
                 if (user.Type == "user")
                 {
+                    objuser.UserID = user.Id.ToString();
                     objuser.Type = "U";
                 }
                 else
                 {
+                    objuser.GroupID = user.Id.ToString();
                     objuser.Type = "G";
                 }
 
