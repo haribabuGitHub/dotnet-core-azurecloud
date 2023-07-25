@@ -635,7 +635,7 @@ namespace Utilities.API.Helpers
         /// <param name="configKeys">configKeys.</param>
         /// <param name="connectionStringKeys">connectionStringKeys.</param>
         /// <returns>Menu List.</returns>
-        internal MenuList GetMenu(IWebHostEnvironment hosting, UserLogin userLogin, IConfiguration configKeys, ConnectionStrings connectionStringKeys)
+        internal MenuList GetMenu(IWebHostEnvironment hosting, UserLogin userLogin, IConfiguration configKeys, ConnectionStrings connectionStringKeys, string zoneName)
         {
             MenuList menuList = new MenuList();
             Menu menu = new Menu();
@@ -643,7 +643,7 @@ namespace Utilities.API.Helpers
             SysSettings objSettings = new SysSettings(userLogin.objRiskmasterDatabase.ConnectionString, userLogin.ClientId, configKeys, connectionStringKeys);
             this.hostingEnv = hosting;
             List<XNode> element = this.UtilitiesMenuDoc.Descendants("item").Where(e => e.Attribute("zone") != null &&
-            string.Equals(e.Attribute("zone").Value, "utilities", StringComparison.InvariantCultureIgnoreCase)).DescendantNodes().Distinct().ToList();
+            string.Equals(e.Attribute("zone").Value, zoneName, StringComparison.InvariantCultureIgnoreCase)).DescendantNodes().Distinct().ToList();
 
             if (element != null)
             {
