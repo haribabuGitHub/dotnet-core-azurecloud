@@ -515,7 +515,6 @@ namespace Utilities.API.Helpers.LocalizationSetup
                 // specially for controls like tooltips.
                 sql = "SELECT COUNT(LOCAL_RESOURCE_ID) FROM LOCAL_RESOURCE WHERE LOCAL_RESOURCE_ID=~Resource_Id~ AND LANGUAGE_ID=~Language_Code~ AND PAGE_ID=~Page_Id~";
                 sqlParameters.Add("Resource_Id", objResourceItem.ResourceId);
-                sqlParameters.Add("Resource_Key", objResourceItem.ResourceKey);
                 sqlParameters.Add("Language_Code", objResourceItem.LanguageId);
                 sqlParameters.Add("Page_Id", objResourceItem.PageId);
                 count = Convert.ToInt32(DbFactory.ExecuteScalar(viewConStr, sql, sqlParameters));
@@ -676,9 +675,6 @@ namespace Utilities.API.Helpers.LocalizationSetup
                             this.GetResourceTypeValue(lstMessage, p_PageId, p_LangCode, viewConStr, sourceElement, 2);
                             break;
                         default:
-
-                            this.GetResourceTypeValue(lstMessage, p_PageId, p_LangCode, viewConStr, sourceElement, 0);
-
                             if (sourceElement.GetAttribute("type").Equals("combobox", StringComparison.InvariantCultureIgnoreCase))
                             {
                                 StringBuilder sbSqlCb = new StringBuilder();
@@ -693,13 +689,18 @@ namespace Utilities.API.Helpers.LocalizationSetup
                                     {
                                         objMessage = new Dictionary<string, object>();
                                         objMessage.Add("resourceValue", objReader.GetString("RESOURCE_VALUE"));
-                                        objMessage.Add("resourceKey", sourceElement.GetAttribute("name"));
+                                        // RMA-105461. Resource Key should come from databse in case of combobox as it is generally in format controlname: combobox option
+                                        objMessage.Add("resourceKey", objReader.GetString("RESOURCE_KEY"));
                                         objMessage.Add("resourceId", objReader.GetInt32("LOCAL_RESOURCE_ID"));
                                         objMessage.Add("resourceType", 13);
                                         objMessage.Add("pageId", p_PageId);
                                         lstMessage.Add(objMessage);
                                     }
                                 }
+                            }
+                            else
+                            {
+                                this.GetResourceTypeValue(lstMessage, p_PageId, p_LangCode, viewConStr, sourceElement, 0);
                             }
 
                             break;
