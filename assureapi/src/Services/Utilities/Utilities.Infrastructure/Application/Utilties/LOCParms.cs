@@ -489,7 +489,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             string sLobCode = string.Empty;
             int iCount = 0;
             string sIsPolicySystemInterface = string.Empty;
-            string sPrinterName = string.Empty;
             string selectedItem = "0";
             SortedList objList;
             try
