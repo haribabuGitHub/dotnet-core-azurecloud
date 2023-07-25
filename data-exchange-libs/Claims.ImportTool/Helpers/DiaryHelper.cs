@@ -150,13 +150,13 @@ namespace ImportTools.Helpers
                 AttachRecordid = recordId,
             };
             sysExData.AssignedUserList = new List<LookupAssignedUser>();
-            if (Globals.DiaryNotificationToAdj && AssignedUser != "0")
-            {
-                sysExData.AssignedUserList.Add(GetAssignedUser(AssignedUser));
-            }
             if (Globals.DiaryNotificationToUser)
             {
                 sysExData.AssignedUserList = GetUserList(Globals, AssignedUser);
+            }
+            if (Globals.DiaryNotificationToAdj && AssignedUser != "0")
+            {
+                sysExData.AssignedUserList.Add(GetAssignedUser(AssignedUser));
             }
 
             sysExData.ActivityList = new List<LookupValue>();
