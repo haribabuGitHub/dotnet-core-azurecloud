@@ -42,17 +42,18 @@ namespace Utilities.API.Controllers
         /// <summary>
         /// Get Utilities Zone Menu.
         /// </summary>
+        /// <param name="zoneName">Zone.</param>
         /// <returns>Return Utilities Zone.</returns>
         [Authorize]
-        [Route("menu")]
+        [Route("menu/{zoneName?}")]
         [HttpGet]
-        public async Task<IActionResult> GetMenuAsync()
+        public async Task<IActionResult> GetMenuAsync([FromRoute] string zoneName = "utilities")
         {
             MenuHelper objHelper = new MenuHelper();
             MenuList menuList = null;
             try
             {
-                menuList = objHelper.GetMenu(this.HostEnvironment, this.UserLogin, this.Configuration, this.ConnectionStrings);
+                menuList = objHelper.GetMenu(this.HostEnvironment, this.UserLogin, this.Configuration, this.ConnectionStrings, zoneName);
                 menuList.Links = CommonFunctions.GetNavigationLinks(CommonFunctions.GetQueryStrings(this.Request), 0, menuList.Embedded.MenuList.Count, this.HttpContextAccessor, menuList.Embedded.MenuList.Count, this.Configuration);
             }
             catch (Exception ex)
@@ -146,6 +147,13 @@ namespace Utilities.API.Controllers
                     zoneList.Add(zoneitem);
                 }
 
+                zoneitem = new ZoneItem();
+                zoneitem.Title = "Assure Claims UX";
+                zoneitem.Ref = "claimsmenu";
+                zoneitem.IconName = "description";
+                zoneitem.MenuUrl = "menu/claims";
+                zoneitem.Active = zoneitem.Title.ToLower() == zoneName.ToLower();
+                zoneList.Add(zoneitem);
                 return this.Ok(zoneList);
             }
             catch (Exception ex)

@@ -322,4 +322,9 @@
 		<item title="Set Password Policy Parms" visible="True" active="True" sysName="PasswordPolicyParameters" href="/RiskmasterUX/security/#/passwordpolicy" />
 		<item title="User Privileges Setup" visible="True" active="True" sysName="UserPrivileges" href="/RiskmasterUX/security/#/userprivilegessetup"/>
 	</item>
+ <item zone="claims" title="Document" visible="True" active="True" sysName="CLAIMS" sysModuleName="DocumentRoot" root="true"  searchPlaceholder='Find a setting by name or feature..'>
+    <item title='New' iconName='assignment_add' visible='True' active='True' sysName='DOCUMENT'  href="" >
+      <item title="Event" visible="True" active="True" sysName="CLAIMS" sysModuleName="events" recordId="-1" localPath="" params=""  href="fdm/events/-1"/>
+    </item>
+  </item>
 </MDIMenu>
