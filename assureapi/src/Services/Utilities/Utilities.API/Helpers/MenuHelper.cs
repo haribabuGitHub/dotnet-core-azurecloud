@@ -634,6 +634,7 @@ namespace Utilities.API.Helpers
         /// <param name="userLogin">userLogin.</param>
         /// <param name="configKeys">configKeys.</param>
         /// <param name="connectionStringKeys">connectionStringKeys.</param>
+        /// <param name="zoneName">The selected zone.</param>
         /// <returns>Menu List.</returns>
         internal MenuList GetMenu(IWebHostEnvironment hosting, UserLogin userLogin, IConfiguration configKeys, ConnectionStrings connectionStringKeys, string zoneName)
         {
