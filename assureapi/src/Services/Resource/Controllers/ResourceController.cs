@@ -204,7 +204,6 @@ namespace Claims.ResourceAPI.Controllers
         [Route("pages/{pageid:int}/resources")]
         public IActionResult GetOptionsResourceByPageId(int pageid)
         {
-            PageLinkBuilder pageLinkBuilder = new PageLinkBuilder();
             Dictionary<string, string> requestParams = CommonFunctions.GetQueryStrings(this.Request);
             int start = CommonFunctions.GetQueryString(this.Request, "_start") != string.Empty ? Convert.ToInt32(CommonFunctions.GetQueryString(this.Request, "_start")) : 0;
             List<Link> links = new List<Link>();
@@ -215,7 +214,7 @@ namespace Claims.ResourceAPI.Controllers
             start = start == 0 ? 0 : start / sizeOfPage;
             if (requestParams.Count > 0)
             {
-                string queryStringData = pageLinkBuilder.PagingFromQueryStringNoCount(requestParams, Convert.ToInt32(start), sizeOfPage);
+                string queryStringData = PageLinkBuilder.PagingFromQueryStringNoCount(requestParams, Convert.ToInt32(start), sizeOfPage);
                 link.Href = CommonFunctions.FormatHref(this.Url.Link("PageResourcesByPageId", new { pageid = pageid }), this.configKeys, this.isHttps) + queryStringData;
             }
             else
@@ -237,7 +236,6 @@ namespace Claims.ResourceAPI.Controllers
         [Route("pages/{pagename}/resources")]
         public IActionResult GetOptionsResourceByPageName(string pagename)
         {
-            PageLinkBuilder pageLinkBuilder = new PageLinkBuilder();
             Dictionary<string, string> requestParams = CommonFunctions.GetQueryStrings(this.Request);
             int start = CommonFunctions.GetQueryString(this.Request, "_start") != string.Empty ? Convert.ToInt32(CommonFunctions.GetQueryString(this.Request, "_start")) : 0;
             List<Link> links = new List<Link>();
@@ -248,7 +246,7 @@ namespace Claims.ResourceAPI.Controllers
             start = start == 0 ? 0 : start / sizeOfPage;
             if (requestParams.Count > 0)
             {
-                link.Href = CommonFunctions.FormatHref(this.Url.Link("PageResourcesByPageName", new { pagename = pagename }), this.configKeys, this.isHttps) + pageLinkBuilder.PagingFromQueryStringNoCount(requestParams, Convert.ToInt32(start), sizeOfPage);
+                link.Href = CommonFunctions.FormatHref(this.Url.Link("PageResourcesByPageName", new { pagename = pagename }), this.configKeys, this.isHttps) + PageLinkBuilder.PagingFromQueryStringNoCount(requestParams, Convert.ToInt32(start), sizeOfPage);
             }
             else
             {
@@ -268,7 +266,6 @@ namespace Claims.ResourceAPI.Controllers
         [Route("resources")]
         public IActionResult GetOptionGlobalResources()
         {
-            PageLinkBuilder pageLinkBuilder = new PageLinkBuilder();
             Dictionary<string, string> requestParams = CommonFunctions.GetQueryStrings(this.Request);
             int start = CommonFunctions.GetQueryString(this.Request, "_start") != string.Empty ? Convert.ToInt32(CommonFunctions.GetQueryString(this.Request, "_start")) : 0;
             List<Link> links = new List<Link>();
@@ -279,7 +276,7 @@ namespace Claims.ResourceAPI.Controllers
             start = start == 0 ? 0 : start / sizeOfPage;
             if (requestParams.Count > 0)
             {
-                link.Href = CommonFunctions.FormatHref(this.Url.Link("GetGlobalResources", null), this.configKeys, this.isHttps) + pageLinkBuilder.PagingFromQueryStringNoCount(requestParams, Convert.ToInt32(start), sizeOfPage);
+                link.Href = CommonFunctions.FormatHref(this.Url.Link("GetGlobalResources", null), this.configKeys, this.isHttps) + PageLinkBuilder.PagingFromQueryStringNoCount(requestParams, Convert.ToInt32(start), sizeOfPage);
             }
             else
             {

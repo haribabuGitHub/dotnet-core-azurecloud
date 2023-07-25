@@ -86,7 +86,7 @@ namespace ImportTools.Helpers
             CommonService Common = null;
             Common = new CommonService();
             string parentProp = string.Empty;
-            if (config.ParentProperty.Contains(","))
+            if (config.ParentProperty.Contains(','))
             {
                 AddChild(config, RowObj, propertyvalue, parentProp, Globals);
             }
@@ -101,7 +101,7 @@ namespace ImportTools.Helpers
         }
 
         //sbose34 added a paramter Globals class
-        public void AddChild(MappingConfigField config, ExpandoObject RowObj, object propertyvalue, string parentProp, Globals Globals)
+        public static void AddChild(MappingConfigField config, ExpandoObject RowObj, object propertyvalue, string parentProp, Globals Globals)
         {
             //sbose34 created common class object
             CommonService Common = null;

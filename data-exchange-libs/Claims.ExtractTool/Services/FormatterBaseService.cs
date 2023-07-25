@@ -173,9 +173,9 @@ namespace Claims.ExtractTool.Services
             }
             if (Globals.IsAPIExport)
             {
-                if (Globals.APIResponse.ContainsKey(Globals.Module))
+                if (Globals.APIResponse.TryGetValue(Globals.Module, out ExtractToolResponse GlobalsModule))
                 {
-                    Globals.APIResponse[Globals.Module].Response = _allData;
+                    GlobalsModule.Response = _allData;
                 }
                 else
                 {

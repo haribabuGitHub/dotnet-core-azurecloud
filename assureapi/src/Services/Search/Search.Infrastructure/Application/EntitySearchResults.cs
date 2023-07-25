@@ -319,7 +319,6 @@ namespace Search.Infrastructure.Helpers
                 objSearchResults.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "ENTITY.ENTITY_TABLE_ID", "GLOSSARY.TABLE_ID", "GLOSSARY", " GLOSSARY.GLOSSARY_TYPE_CODE=11 ");
             }
 
-            SearchResultsHelper objSearchResultsHelper = new SearchResultsHelper(this.configuration, this.connectionStrings, this.userLogin);
             if (SearchResultsHelper.ExistsInArray(arrLstQueryTables, "ADDRESS") || SearchResultsHelper.ExistsInArray(arrLstDisplayTables, "ADDRESS"))
             {
                 arrLstDisplayTables.Add("ENTITY_X_ADDRESSES");

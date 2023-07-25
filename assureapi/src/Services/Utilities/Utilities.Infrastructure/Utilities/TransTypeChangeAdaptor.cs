@@ -51,10 +51,6 @@ namespace Utilities.Infrastructure
                 p_objErrOut.Add(p_objException, Globalization.GetString("TransTypeChangeAdaptor.Get.Error", base.ClientId), BusinessAdaptorErrorType.Error);
                 return false;
             }
-            finally
-            {
-                objTrans = null;
-            }
         }
 
         /// <summary>
@@ -84,10 +80,6 @@ namespace Utilities.Infrastructure
             {
                 p_objErrOut.Add(p_objException, Globalization.GetString("TransTypeChangeAdaptor.Save.Error", base.ClientId), BusinessAdaptorErrorType.Error);
                 return false;
-            }
-            finally
-            {
-                objTrans = null;
             }
         }
 

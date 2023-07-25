@@ -1026,7 +1026,6 @@ namespace Search.Infrastructure.Helpers
         internal void SetSearchArrayDisplayField(List<string> arrlstDisplayFields, Field objField, List<string> arrlstDisplayTables, int cnt, bool multiValues)
         {
             int index;
-            ResultListHelper objResultListHelper = new ResultListHelper(this.userlogin, this.configuration, this.connectionStrings);
 
             string tmpFieldTable = ((objField.IsSupp && multiValues) ? "SUPP_MULTI_VALUE " : string.Empty) + objField.Table;
             AddUnique(arrlstDisplayTables, tmpFieldTable);

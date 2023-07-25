@@ -29,14 +29,14 @@ namespace ImportTools.Helpers
         // </summary>
 
 
-        public StagingErrorJson ConvertBsonToErrorObject(BsonDocument bsonDocument)
+        public static StagingErrorJson ConvertBsonToErrorObject(BsonDocument bsonDocument)
         {
             var dotNetObj = BsonTypeMapper.MapToDotNetValue(bsonDocument);
             string json = System.Text.Json.JsonSerializer.Serialize(dotNetObj);
             StagingErrorJson MongoErrorJson = Newtonsoft.Json.JsonConvert.DeserializeObject<StagingErrorJson>(json);
             return MongoErrorJson;
         }
-        public ProcessLogObject ConvertBsonToLogObject(BsonDocument bsonDocument)
+        public static ProcessLogObject ConvertBsonToLogObject(BsonDocument bsonDocument)
         {
             var dotNetObj = BsonTypeMapper.MapToDotNetValue(bsonDocument);
             string json = System.Text.Json.JsonSerializer.Serialize(dotNetObj);
@@ -47,8 +47,6 @@ namespace ImportTools.Helpers
         public List<ImportToolDataModel> GetValidRecordsforDataImport(Globals Globals)
         {
             //sbose34 created common class object
-            CommonService Common = null;
-            Common = new CommonService();
             Expression<Func<ImportToolDataModel, bool>> predicate = null;
             if (Globals.ImportTaskSpecific && Globals.JobId > 0)
             {
@@ -56,7 +54,7 @@ namespace ImportTools.Helpers
             }
             else if (Globals.IsSilentmode)
             {
-                predicate = x => x.ClaimsDsnName == Globals.DSNName && x.ClientId == Globals.ClientId && x.IsValidObject && x.ValidationDone && !x.RecordImported && !x.ImportError && !x.ImportWarning && (string.IsNullOrEmpty(x.ClaimsRefId) || x.ClaimsRefId == "0") && x.JobId == Globals.JobId && !x.IsImporting && x.ValidatingMachineId == Common.GetLocalIPAddress();
+                predicate = x => x.ClaimsDsnName == Globals.DSNName && x.ClientId == Globals.ClientId && x.IsValidObject && x.ValidationDone && !x.RecordImported && !x.ImportError && !x.ImportWarning && (string.IsNullOrEmpty(x.ClaimsRefId) || x.ClaimsRefId == "0") && x.JobId == Globals.JobId && !x.IsImporting && x.ValidatingMachineId == CommonService.GetLocalIPAddress();
             }
             else
             {
@@ -74,8 +72,6 @@ namespace ImportTools.Helpers
         public ImportToolDataModel GetValidRecordforDataImport(Globals Globals)
         {
             //sbose34 created common class object
-            CommonService Common = null;
-            Common = new CommonService();
             List<ImportToolDataModel> validrecords = GetValidRecordsforDataImport(Globals);
 
             ImportToolDataModel ImportToolDataModel = null;
@@ -91,7 +87,7 @@ namespace ImportTools.Helpers
 
                 ImportToolDataModel = validrecords[irandom - 1];
                 ImportToolDataModel.IsImporting = true;
-                ImportToolDataModel.ImportingMachineId = Common.GetLocalIPAddress();
+                ImportToolDataModel.ImportingMachineId = CommonService.GetLocalIPAddress();
 
                 ImportToolDataModelmongoDbHelper.UpdateRecord(Globals.ImportType, x => x.Id == ImportToolDataModel.Id, ImportToolDataModel);
             }
@@ -103,8 +99,6 @@ namespace ImportTools.Helpers
         public ImportToolDataModel GetRecordforDataValidation(Globals Globals)
         {
             //sbose34 created common class object
-            CommonService Common = null;
-            Common = new CommonService();
             List<ImportToolDataModel> validrecords = null;
             ImportToolDataModel validarecord = null;
             validrecords = GetDataValidationRecords(Globals);
@@ -119,7 +113,7 @@ namespace ImportTools.Helpers
 
                 validarecord = validrecords[irandom - 1];
                 validarecord.IsValidating = true;
-                validarecord.ValidatingMachineId = Common.GetLocalIPAddress();
+                validarecord.ValidatingMachineId = CommonService.GetLocalIPAddress();
                 this.ImportToolDataModelmongoDbHelper.UpdateRecord(Globals.ImportType, x => x.Id == validarecord.Id, validarecord);
             }
             return validarecord;
@@ -129,20 +123,16 @@ namespace ImportTools.Helpers
         public bool ValidateParallelRecord(ImportToolDataModel importToolDataModel, Globals Globals)
         {
             //sbose34 created common class object
-            CommonService Common = null;
-            Common = new CommonService();
             importToolDataModel.IsValidating = true;
-            importToolDataModel.ValidatingMachineId = Common.GetLocalIPAddress();
+            importToolDataModel.ValidatingMachineId = CommonService.GetLocalIPAddress();
             return this.ImportToolDataModelmongoDbHelper.UpdateRecord(Globals.ImportType, x => x.Id == importToolDataModel.Id && !x.IsValidating, importToolDataModel);
         }
 
         public bool ImportParallelRecord(ImportToolDataModel importToolDataModel, Globals Globals)
         {
             //sbose34 created common class object
-            CommonService Common = null;
-            Common = new CommonService();
             importToolDataModel.IsImporting = true;
-            importToolDataModel.ImportingMachineId = Common.GetLocalIPAddress();
+            importToolDataModel.ImportingMachineId = CommonService.GetLocalIPAddress();
             return ImportToolDataModelmongoDbHelper.UpdateRecord(Globals.ImportType, x => x.Id == importToolDataModel.Id && !x.IsImporting, importToolDataModel);
         }
 
@@ -215,8 +205,6 @@ namespace ImportTools.Helpers
         public ImportToolDataModel GetRecordFromIdValue(string idvalue, string machineidentifier, Globals Globals)
         {
             //sbose34 created common class object
-            CommonService Common = null;
-            Common = new CommonService();
             List<ImportToolDataModel> validrecords = null;
             validrecords = new List<ImportToolDataModel>();
 
@@ -224,12 +212,12 @@ namespace ImportTools.Helpers
             {
                 case "VALIDATINGMACHINEID":
 
-                    validrecords = this.ImportToolDataModelmongoDbHelper.GetRecords(Globals.ImportType, x => x.Id == idvalue && x.ValidatingMachineId == Common.GetLocalIPAddress());
+                    validrecords = this.ImportToolDataModelmongoDbHelper.GetRecords(Globals.ImportType, x => x.Id == idvalue && x.ValidatingMachineId == CommonService.GetLocalIPAddress());
 
                     break;
                 case "IMPORTINGMACHINEID":
 
-                    validrecords = this.ImportToolDataModelmongoDbHelper.GetRecords(Globals.ImportType, x => x.Id == idvalue && x.ImportingMachineId == Common.GetLocalIPAddress());
+                    validrecords = this.ImportToolDataModelmongoDbHelper.GetRecords(Globals.ImportType, x => x.Id == idvalue && x.ImportingMachineId == CommonService.GetLocalIPAddress());
 
                     break;
 
@@ -267,7 +255,7 @@ namespace ImportTools.Helpers
         }
 
 
-        private IMongoDatabase GetMongoConnection(Globals Globals)
+        private static IMongoDatabase GetMongoConnection(Globals Globals)
         {
             try
             {
@@ -291,7 +279,7 @@ namespace ImportTools.Helpers
             IMongoDatabase _database;
             try
             {
-                _database = this.GetMongoConnection(Globals);
+                _database = GetMongoConnection(Globals);
                 BsonDocument document = BsonDocument.Parse(outputJson);
 
                 var authColl = _database.GetCollection<BsonDocument>(Globals.ImportType);
@@ -325,7 +313,7 @@ namespace ImportTools.Helpers
             IMongoDatabase _database;
             try
             {
-                _database = this.GetMongoConnection(Globals);
+                _database = GetMongoConnection(Globals);
                 BsonDocument document = BsonDocument.Parse(outputJson);
                 var authColl = _database.GetCollection<BsonDocument>(errorType);
                 authColl.InsertOne(document);

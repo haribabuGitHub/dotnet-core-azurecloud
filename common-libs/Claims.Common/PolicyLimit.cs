@@ -372,7 +372,7 @@ namespace Claims.Common.Financials
                     sbSql.AppendFormat("AND CLAIM_ID = {0} ", claimid);
                 }
 
-                sbSql.Append(")");
+                sbSql.Append(')');
 
                 return Conversion.ConvertObjToDouble(DbFactory.ExecuteScalar(m_sConnStr, sbSql.ToString()), m_iClientId);
             }

@@ -10,7 +10,7 @@ namespace ImportTools.Helpers
     ///// <summary>
     ///// Class to store one row
     ///// </summary>
-    public class PipeRow : List<string>
+    public class FileRow : List<string>
     {
         public string LineText { get; set; }
     }
@@ -30,9 +30,9 @@ namespace ImportTools.Helpers
         {
         }
 
-        public void ReadHeaderLineitems(DataTable DataTableH, DataTable DataTableL, char separator)
+        public void CreateFileRow(DataTable DataTableH, DataTable DataTableL, char separator,Globals Globals)
         {
-            CsvRow row = new CsvRow();
+            FileRow row = new FileRow();
             row.LineText = ReadLine();
             int pos = 0;
             int rows = 0;
@@ -59,6 +59,10 @@ namespace ImportTools.Helpers
                             L++;
                             pos++;
                             continue;
+                        default:
+                            H++;
+                            break;  
+                           
                     }
                 }
                 AddValue(rows, value, H, L, drH, drL, row);
@@ -76,7 +80,7 @@ namespace ImportTools.Helpers
             AddRow(H, L, DataTableH, DataTableL, drH, drL);
         }
 
-        public void AddValue(int rows, string value, int H, int L, DataRow drH, DataRow drL, CsvRow row)
+        public void AddValue(int rows, string value, int H, int L, DataRow drH, DataRow drL, FileRow row)
         {
             if (rows < row.Count)
             {
@@ -97,7 +101,7 @@ namespace ImportTools.Helpers
             }
 
         }
-        public void PopulateLastItems(int H, int L, CsvRow row, int rows, string value, DataRow drH, DataRow drL)
+        public void PopulateLastItems(int H, int L, FileRow row, int rows, string value, DataRow drH, DataRow drL)
         {
             value = "";
             if (rows < row.Count)
@@ -105,11 +109,12 @@ namespace ImportTools.Helpers
             else
                 row.Add(value);
 
-            if (H == 1)
+            if (H == 1 && rows < drH.Table.Columns.Count)
             {
                 drH[rows] = value;
+                
             }
-            else if (L == 1)
+            else if (L == 1 && rows < drL.Table.Columns.Count)
             {
                 drL[rows] = value;
             }
@@ -137,7 +142,7 @@ namespace ImportTools.Helpers
         /// <param name = "row" ></ param >
         /// < returns ></ returns >
         ///  //sbose34 added a paramter Globals class 
-        public DataSet PipeReadFile(char separator, Globals Globals)
+        public DataSet ReadFile(char separator, Globals Globals, BaseHelper baseHelper)
         {
             try
             {
@@ -148,8 +153,9 @@ namespace ImportTools.Helpers
                 int iindex = 0;
                 int i = 0;
                 string Lineitem = "";
-
-                Globals.RawConfig.ForEach(
+                if(Globals.Metadata.JoinTables!= null)
+                {
+                    Globals.RawConfig.ForEach(
                            config =>
                            {
                                if (config.SourceFieldName.Split('.')[0] == Globals.Metadata.TableName)
@@ -179,11 +185,15 @@ namespace ImportTools.Helpers
 
                                iindex++;
                            });
-
+                }
+                else
+                {
+                    BaseHelper.ColumnCreation(Globals.RawConfig, DataTableH);
+                }
 
                 while (!EndOfStream)
                 {
-                    ReadHeaderLineitems(DataTableH, DataTableL, separator);
+                    CreateFileRow(DataTableH, DataTableL, separator,Globals);
                 }
                 HL.Tables.Add(DataTableH);
                 HL.Tables.Add(DataTableL);

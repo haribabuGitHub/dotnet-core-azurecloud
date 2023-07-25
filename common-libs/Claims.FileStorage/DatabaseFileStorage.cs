@@ -40,11 +40,11 @@ namespace Claims.FileStorage
         public FileResponse AddFile(string FileName, TempFileUploadConfig tempFileConfig, string GlobalDocPath)
         {
             int IsSuccessCount = 0;
-            FileResponse? response = null ;
+            FileResponse response  ;
             Dictionary<string, dynamic> dicParm;
             string tempTableName = "TEMP_DOCUMENT_STORAGE";
             string FileConentFieldName = "FILE_CONTENT";
-            bool isFileExists =  this.FileExists("DOCUMENT_STORAGE", FileName, GlobalDocPath);
+            bool isFileExists =  FileExists("DOCUMENT_STORAGE", FileName, GlobalDocPath);
             if(isFileExists)
             {
                 throw new RMAppException(Globalization.GetString("FileStorageManager.FileExists.Error", tempFileConfig.ClientId));
@@ -114,6 +114,11 @@ namespace Claims.FileStorage
                 response.UploadId = fileContent.UploadId;
                 response.Success = true;
             }
+            else
+            {
+                response = new FileResponse();
+                response.Success = false;
+            }
             return response;
         }
 
@@ -142,7 +147,7 @@ namespace Claims.FileStorage
             return response;
         }
 
-        private int SaveFileDetail(string connectionStr, DbWriter objWriter, MemoryStream? mStream, Dictionary<string, dynamic> parm)
+        private static int SaveFileDetail(string connectionStr, DbWriter objWriter, MemoryStream? mStream, Dictionary<string, dynamic> parm)
         {
             string sTableName = parm["TableName"];
             string FieldContentName = parm["FieldContentName"];
@@ -173,7 +178,7 @@ namespace Claims.FileStorage
         /// <param name="m_sDestinationStoragePath">m_sDestinationStoragePath</param>
         /// <param name="m_iClientId">m_iClientId</param>
         /// <returns>Unique Storage Id</returns>
-        private int GetNextUID(string p_sTableName, string m_sDestinationStoragePath,int m_iClientId)
+        private static int GetNextUID(string p_sTableName, string m_sDestinationStoragePath,int m_iClientId)
         {
             int iNextUID = 0;
             int iRows = 0;
@@ -190,34 +195,35 @@ namespace Claims.FileStorage
                     StringBuilder sbSql = new StringBuilder();
                     do
                     {
-                        if (objConn is object && objConn.State != ConnectionState.Open)
+                        if (objConn is not null && objConn.State != ConnectionState.Open)
                         {
                             objConn.Open();
-                        }
-                        sbSql.Remove(0, sbSql.Length);
-                        sbSql.Append(" SELECT NEXT_UNIQUE_ID FROM DOCSTORE_IDS WHERE SYSTEM_TABLE_NAME = '" + p_sTableName + "'");
 
-                        using (DbReader objReader = objConn.ExecuteReader(sbSql.ToString()))
-                        {
-                            while (objReader.Read())
+                            sbSql.Remove(0, sbSql.Length);
+                            sbSql.Append(" SELECT NEXT_UNIQUE_ID FROM DOCSTORE_IDS WHERE SYSTEM_TABLE_NAME = '" + p_sTableName + "'");
+
+                            using (DbReader objReader = objConn.ExecuteReader(sbSql.ToString()))
                             {
-                                iNextUID = Conversion.ConvertObjToInt(objReader.GetValue("NEXT_UNIQUE_ID"), m_iClientId);
+                                while (objReader.Read())
+                                {
+                                    iNextUID = Conversion.ConvertObjToInt(objReader.GetValue("NEXT_UNIQUE_ID"), m_iClientId);
+                                }
                             }
-                        }
-                        if (iNextUID == 0)
-                        {
-                            CheckiNextUID(m_iClientId, true, "FileStorageManager.GetNextUID.NoSuchTable");
-                        }
-                        int iOrigUID = iNextUID;
-                        iNextUID = IncrementNextUID(iOrigUID, iNextUID);
-                        try
-                        {
-                            iRows = UpdateStorageNextUniqueId(objConn, p_sTableName, iNextUID, sbSql, iOrigUID);
-                        }
-                        catch (Exception p_objException)
-                        {
-                            iErrRetryCount++;
-                            ErrorRetryCount(iErrRetryCount, ERROR_RETRY_COUNT, m_iClientId, p_objException);
+                            if (iNextUID == 0)
+                            {
+                                CheckiNextUID(m_iClientId, true, "FileStorageManager.GetNextUID.NoSuchTable");
+                            }
+                            int iOrigUID = iNextUID;
+                            iNextUID = IncrementNextUID(iOrigUID, iNextUID);
+
+                            Dictionary<string, dynamic> dictParm = new Dictionary<string, dynamic>();
+                            dictParm.Add("p_sTableName", p_sTableName);
+                            dictParm.Add("iNextUID", iNextUID);
+                            dictParm.Add("iOrigUID", iOrigUID);
+                            dictParm.Add("ERROR_RETRY_COUNT", ERROR_RETRY_COUNT);
+                            dictParm.Add("m_iClientId", m_iClientId);
+
+                            iRows = GetUpdateNextRowId(objConn, sbSql, dictParm, ref iErrRetryCount);
                         }
 
                         if (iRows == 1)
@@ -240,6 +246,29 @@ namespace Claims.FileStorage
             }
         }
 
+        private static int GetUpdateNextRowId(DbConnection objConn, StringBuilder sbSql, Dictionary<string, dynamic> dictParm, ref int iErrRetryCount)
+        {
+            string p_sTableName = dictParm["p_sTableName"];
+            int iNextUID = dictParm["iNextUID"];
+            int iOrigUID = dictParm["iOrigUID"];
+            int ERROR_RETRY_COUNT = dictParm["ERROR_RETRY_COUNT"];
+            int m_iClientId = dictParm["m_iClientId"];
+
+            int iRows = 0;
+            try
+            {
+                iRows = UpdateStorageNextUniqueId(objConn, p_sTableName, iNextUID, sbSql, iOrigUID);
+            }
+            catch (Exception p_objException)
+            {
+                iErrRetryCount++;
+                ErrorRetryCount(iErrRetryCount, ERROR_RETRY_COUNT, m_iClientId, p_objException);
+            }
+
+            return iRows;
+
+        }
+
         /// <summary>
         /// CheckiNextUID.
         /// </summary>
@@ -247,7 +276,7 @@ namespace Claims.FileStorage
         /// <param name="isThrowEx">isThrowEx.</param>
         /// <param name="errorMsgContent">errorMsgContent.</param>
         /// <returns></returns>
-        private void CheckiNextUID(int m_iClientId, bool isThrowEx, string errorMsgContent)
+        private static void CheckiNextUID(int m_iClientId, bool isThrowEx, string errorMsgContent)
         {
             if (isThrowEx)
             {
@@ -300,7 +329,7 @@ namespace Claims.FileStorage
             }
         }
 
-        private bool FileExists(string TableName, string p_sFileName, string m_sDestinationStoragePath)
+        private static bool FileExists(string TableName, string p_sFileName, string m_sDestinationStoragePath)
         {
             bool bFileExist = false;
                 StringBuilder sbSql = new StringBuilder();

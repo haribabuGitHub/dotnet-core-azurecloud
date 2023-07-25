@@ -72,7 +72,7 @@ namespace UtilitiesAPI.Controllers
             }
 
             start = start == 0 ? 0 : start / pageSize;
-            string qs = paging.PagingFromQueryStringNoCount(requestParams, start, pageSize);
+            string qs = PageLinkBuilder.PagingFromQueryStringNoCount(requestParams, start, pageSize);
             link.Href = CommonFunctions.FormatHref(this.Url.Link("nccistatemappings", null), this.Configuration, this.IsHttps) + qs;
 
             link.Schema = schema;

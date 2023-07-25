@@ -2,6 +2,8 @@
 // Copyright (c) PlaceholderCompany. All rights reserved.
 // </copyright>
 //-----------------------------------------------------------------------
+using System;
+
 namespace Utilities.Infrastructure.Global360
 {
     using System;
@@ -79,7 +81,7 @@ namespace Utilities.Infrastructure.Global360
             TemplateResponse templateResponse = null;
             GlobalNetItemDetails globalNetContact = null;
 
-            string response = this.Call360API(userLogin, "/services/v3/requestForEvidenceTemplate", string.Empty, "GET", configuration, connectionStrings);
+            string response = Global360Helper.Call360API(userLogin, "/services/v3/requestForEvidenceTemplate", string.Empty, "GET", configuration, connectionStrings);
             globalNetTemplateList = JsonConvert.DeserializeObject<GlobalNetTemplateList>(response);
             templateList = new TemplateList();
             templateList.Templates = new List<TemplateResponse>();
@@ -166,9 +168,9 @@ namespace Utilities.Infrastructure.Global360
             dynamic digital360Meeting = new ExpandoObject();
             digital360Meeting.externalId = externalid;
             string jsonstring = JsonConvert.SerializeObject(digital360Meeting);
-            string response = this.Call360API(userLogin, meetinghref, jsonstring, "POST", configuration, connectionStrings);
+            string response = Global360Helper.Call360API(userLogin, meetinghref, jsonstring, "POST", configuration, connectionStrings);
             MeetingResponse meetingResponse = JsonConvert.DeserializeObject<MeetingResponse>(response);
-            this.MaprmA360Record(userLogin, meetingResponse.Links.Self.Href.Replace(APIsuffix, string.Empty), externalid, new LocalCache(userLogin.objRiskmasterDatabase.ConnectionString, userLogin.ClientId, configuration, connectionStrings).GetTableId(tablename), true);
+            MaprmA360Record(userLogin, meetingResponse.Links.Self.Href.Replace(APIsuffix, string.Empty), externalid, new LocalCache(userLogin.objRiskmasterDatabase.ConnectionString, userLogin.ClientId, configuration, connectionStrings).GetTableId(tablename), true);
             return meetingResponse;
         }
 
@@ -190,7 +192,7 @@ namespace Utilities.Infrastructure.Global360
                 return false;
             }
 
-            return JsonConvert.DeserializeObject<dynamic>(this.Call360API(userLogin, APIsuffix + meetingref, string.Empty, "GET", configuration, connectionStrings));
+            return JsonConvert.DeserializeObject<dynamic>(Global360Helper.Call360API(userLogin, APIsuffix + meetingref, string.Empty, "GET", configuration, connectionStrings));
 
         }
 
@@ -204,7 +206,7 @@ namespace Utilities.Infrastructure.Global360
         /// <returns>Error Meetings.</returns>
         public OpenMeeting OpenMeeting(UserLogin userLogin, string meetingid, IConfiguration configuration, ConnectionStrings connectionStrings)
         {
-            OpenMeeting openMeeting = JsonConvert.DeserializeObject<OpenMeeting>(Call360API(userLogin, "/services/integration/v2/share/?type=MEETING&resourceId=" + meetingid, string.Empty, "POST", configuration, connectionStrings));
+            OpenMeeting openMeeting = JsonConvert.DeserializeObject<OpenMeeting>(Global360Helper.Call360API(userLogin, "/services/integration/v2/share/?type=MEETING&resourceId=" + meetingid, string.Empty, "POST", configuration, connectionStrings));
             return openMeeting;
         }
 
@@ -303,7 +305,7 @@ namespace Utilities.Infrastructure.Global360
 
             int irecordid = 0;
             SysSettings sysSettings = new SysSettings(multiparam.userLogin.objRiskmasterDatabase.ConnectionString, multiparam.userLogin.ClientId, multiparam.configuration, multiparam.connectionStrings);
-            string smeetingresponse = this.Call360API(multiparam.userLogin, APIsuffix + multiparam.meetinghref, string.Empty, "GET", multiparam.configuration, multiparam.connectionStrings);
+            string smeetingresponse = Global360Helper.Call360API(multiparam.userLogin, APIsuffix + multiparam.meetinghref, string.Empty, "GET", multiparam.configuration, multiparam.connectionStrings);
             MeetingResponse meetingResponse = JsonConvert.DeserializeObject<MeetingResponse>(smeetingresponse);
 
             if (meetingResponse.Data.RequestForEvidence != null)
@@ -324,7 +326,7 @@ namespace Utilities.Infrastructure.Global360
                     Digital360Model rmAobject;
                     if (sysSettings.UseRuleEngine)
                     {
-                        string sresponse = this.CallrmAAPI(multiparam.userLogin, "digital360datamanipulation", JsonConvert.SerializeObject(digital360Model), multiparam.request, multiparam.configuration, "POST");
+                        string sresponse = CallrmAAPI(multiparam.userLogin, "digital360datamanipulation", JsonConvert.SerializeObject(digital360Model), multiparam.request, multiparam.configuration, "POST");
                         rmAobject = JsonConvert.DeserializeObject<Digital360Model>(sresponse);
                         if(rmAobject.InputObject != null)
                         {
@@ -363,7 +365,7 @@ namespace Utilities.Infrastructure.Global360
             bool haserror = false;
             string recordidentifier = string.Empty;
             SysSettings sysSettings = new SysSettings(multiparam.userLogin.objRiskmasterDatabase.ConnectionString, multiparam.userLogin.ClientId, multiparam.configuration, multiparam.connectionStrings);
-            string recordsaved = this.CallrmAAPI(multiparam.userLogin, uri, JsonConvert.SerializeObject(rmAobject.InputObject), multiparam.request, multiparam.configuration, "POST");
+            string recordsaved = CallrmAAPI(multiparam.userLogin, uri, JsonConvert.SerializeObject(rmAobject.InputObject), multiparam.request, multiparam.configuration, "POST");
             try
             {
                 ExpandoObject objDynamic = JsonConvert.DeserializeObject<ExpandoObject>(recordsaved);
@@ -380,7 +382,7 @@ namespace Utilities.Infrastructure.Global360
                         primarykey = "eventId";
                         break;
                 }
-                if (((IDictionary<string, object>)objDynamic).ContainsKey(recordtype))
+                if (((IDictionary<string, object>)objDynamic).TryGetValue(recordtype, out object RecordType))
                 {
                     haserror = false;
                     recordidentifier = Conversion.ConvertObjToStr(((IDictionary<string, object>)objDynamic)[recordtype]);
@@ -401,11 +403,11 @@ namespace Utilities.Infrastructure.Global360
             this.UpdateRecordinMeeting(multiparam.userLogin, multiparam.configuration, multiparam.connectionStrings, recordidentifier, multiparam.meetinghref);
             if (mappingrowid > 0 && !multiparam.importedrecorted)
             {
-                this.MaprmA360Record(multiparam.userLogin, multiparam.meetinghref, recordidentifier, tableid, !haserror, mappingrowid);
+                MaprmA360Record(multiparam.userLogin, multiparam.meetinghref, recordidentifier, tableid, !haserror, mappingrowid);
             }
             else
             {
-                this.MaprmA360Record(multiparam.userLogin, multiparam.meetinghref, recordidentifier, tableid, !haserror);
+                MaprmA360Record(multiparam.userLogin, multiparam.meetinghref, recordidentifier, tableid, !haserror);
             }
             ClaimsRecord claimsRecord = new ClaimsRecord();
 
@@ -423,7 +425,7 @@ namespace Utilities.Infrastructure.Global360
                 digital360Model.ObjectType = multiparam.parentname;
                 if(sysSettings.UseRuleEngine)
                 {
-                    this.CallrmAAPI(multiparam.userLogin, "digital360postsave", JsonConvert.SerializeObject(digital360Model), multiparam.request, multiparam.configuration, "POST");
+                    CallrmAAPI(multiparam.userLogin, "digital360postsave", JsonConvert.SerializeObject(digital360Model), multiparam.request, multiparam.configuration, "POST");
                 }
             }
 
@@ -444,10 +446,10 @@ namespace Utilities.Infrastructure.Global360
                 case "CLAIM":
                     string lineofbuscode = string.Empty;
                     
-                    if (inputObject.ContainsKey("lineOfBusCode") &&
-                        ((IDictionary<string, object>)((IDictionary<string, object>)inputObject)["lineOfBusCode"]).ContainsKey("id"))
+                    if (inputObject.TryGetValue("lineOfBusCode",out object LineOfBusCode) &&
+                        ((IDictionary<string, object>)((IDictionary<string, object>)inputObject)["lineOfBusCode"]).TryGetValue("id",out object SId))
                     {
-                        lineofbuscode = multiparam.localCache.GetShortCode(Conversion.ConvertObjToInt(((IDictionary<string, object>)((IDictionary<string, object>)inputObject)["lineOfBusCode"])["id"], multiparam.userLogin.ClientId));
+                        lineofbuscode = multiparam.localCache.GetShortCode(Conversion.ConvertObjToInt((LineOfBusCode, SId), multiparam.userLogin.ClientId));
                     }
                     formName = "claim" + lineofbuscode.ToLower();
                     if (string.IsNullOrEmpty(lineofbuscode))
@@ -456,11 +458,11 @@ namespace Utilities.Infrastructure.Global360
                         this.UpdateRecordinMeeting(multiparam.userLogin, multiparam.configuration, multiparam.connectionStrings, errormeetingid, multiparam.meetinghref);
                         if (mappingrowid > 0 && !multiparam.importedrecorted)
                         {
-                            this.MaprmA360Record(multiparam.userLogin, multiparam.meetinghref, errormeetingid, multiparam.localCache.GetTableId("CLAIM"), false, mappingrowid);
+                            MaprmA360Record(multiparam.userLogin, multiparam.meetinghref, errormeetingid, multiparam.localCache.GetTableId("CLAIM"), false, mappingrowid);
                         }
                         else
                         {
-                            this.MaprmA360Record(multiparam.userLogin, multiparam.meetinghref, errormeetingid, multiparam.localCache.GetTableId("CLAIM"), false);
+                            MaprmA360Record(multiparam.userLogin, multiparam.meetinghref, errormeetingid, multiparam.localCache.GetTableId("CLAIM"), false);
                         }
                         claimsRecord = new ClaimsRecord();
 
@@ -611,7 +613,7 @@ namespace Utilities.Infrastructure.Global360
             }
         }
 
-        private void  UpdateStepEmbeddedValuePairs(Global360Steps x, ref Dictionary<string, Tuple<string, string>> global360value)
+        private static void  UpdateStepEmbeddedValuePairs(Global360Steps x, ref Dictionary<string, Tuple<string, string>> global360value)
         {
             Dictionary<string, string> valuePairs = new Dictionary<string, string>();
             Tuple<string, string> stepinfo = null;
@@ -642,7 +644,7 @@ namespace Utilities.Infrastructure.Global360
         /// <returns>List of Brands in Global 360.</returns>
         public BrandResponse Get360Brands(UserLogin userLogin, IConfiguration configuration, ConnectionStrings connectionStrings)
         {
-            BrandResponse brandResponse = JsonConvert.DeserializeObject<BrandResponse>(this.Call360API(userLogin, APIsuffix, string.Empty, "OPTIONS", configuration, connectionStrings));
+            BrandResponse brandResponse = JsonConvert.DeserializeObject<BrandResponse>(Global360Helper.Call360API(userLogin, APIsuffix, string.Empty, "OPTIONS", configuration, connectionStrings));
             return brandResponse;
 
         }
@@ -666,14 +668,14 @@ namespace Utilities.Infrastructure.Global360
                 throw new RMAppException(Globalization.GetString("Digital360.NoMeeting", userLogin.ClientId, userLogin.objUser.NlsCode.ToString()));
             }
 
-            MeetingResponse meetingResponse = JsonConvert.DeserializeObject<MeetingResponse>(this.Call360API(userLogin, APIsuffix + meetingref, string.Empty, "GET", configuration, connectionStrings));
+            MeetingResponse meetingResponse = JsonConvert.DeserializeObject<MeetingResponse>(Global360Helper.Call360API(userLogin, APIsuffix + meetingref, string.Empty, "GET", configuration, connectionStrings));
             MeetingData existingreqofevidence = meetingResponse.Data;
 
             TemplateStepsRequestCon(meetingref, existingreqofevidence, ref templateStepsRequest);
             TemplateStepsRequestAddres(meetingref, existingreqofevidence, ref templateStepsRequest);
 
             string srequestobject = JsonConvert.SerializeObject(templateStepsRequest.Inputobject);
-            return JsonConvert.DeserializeObject<dynamic>(this.Call360API(userLogin, templateStepsRequest.Href, srequestobject, "POST", configuration, connectionStrings));
+            return JsonConvert.DeserializeObject<dynamic>(Global360Helper.Call360API(userLogin, templateStepsRequest.Href, srequestobject, "POST", configuration, connectionStrings));
         }
 
         /// <summary>
@@ -709,7 +711,7 @@ namespace Utilities.Infrastructure.Global360
         /// <param name="id"></param>
         /// <param name="contact"></param>
         /// <param name="x"></param>
-        private void ContactDetails(string id, Global360ContactResponse contact, ref Global360Contact x)
+        private static void ContactDetails(string id, Global360ContactResponse contact, ref Global360Contact x)
         {
             if (!string.IsNullOrEmpty(id))
             {
@@ -770,7 +772,7 @@ namespace Utilities.Infrastructure.Global360
         /// <param name="address"></param>
         /// <param name="x"></param>
 
-        private void AddressDetails(string id, Global360AddressResponse address, ref Global360Address x)
+        private static void AddressDetails(string id, Global360AddressResponse address, ref Global360Address x)
         {
             if (!string.IsNullOrEmpty(id))
             {
@@ -823,8 +825,8 @@ namespace Utilities.Infrastructure.Global360
                 throw new RMAppException(Globalization.GetString("Digital360.NoMeeting", userLogin.ClientId, userLogin.objUser.NlsCode.ToString()));
             }
 
-            MeetingResponse meetingResponse = JsonConvert.DeserializeObject<MeetingResponse>(this.Call360API(userLogin, APIsuffix + meetingref, string.Empty, "GET", configuration, connectionStrings));
-            return JsonConvert.DeserializeObject<Digital360Templates>(this.Call360API(userLogin, meetingResponse.Links.RequestForEvidence.Href, string.Empty, "OPTIONS", configuration, connectionStrings));
+            MeetingResponse meetingResponse = JsonConvert.DeserializeObject<MeetingResponse>(Global360Helper.Call360API(userLogin, APIsuffix + meetingref, string.Empty, "GET", configuration, connectionStrings));
+            return JsonConvert.DeserializeObject<Digital360Templates>(Global360Helper.Call360API(userLogin, meetingResponse.Links.RequestForEvidence.Href, string.Empty, "OPTIONS", configuration, connectionStrings));
 
         }
 
@@ -908,7 +910,7 @@ namespace Utilities.Infrastructure.Global360
                     template.Title = dbReader.GetString("TEMPLATE_NAME");
                     template.ExternalId = dbReader.GetString("EXTERNAL_ID");
                     List<Link> optionlinks = new List<Link>();
-                    olink = this.GetTemplateLink(Url, template.TemplateId, configuration, https);
+                    olink = GetTemplateLink(Url, template.TemplateId, configuration, https);
                     optionlinks.Add(olink);
                     Options option = new Options()
                     {
@@ -1065,7 +1067,7 @@ namespace Utilities.Infrastructure.Global360
                     assureClaimFields.ChildObject = false;
                     assureClaimFields.DisplayName = objrdr.GetString("USER_PROMPT");
                     assureClaimFields.FieldId = objrdr.GetInt("FIELD_ID");
-                    assureClaimFields.ControlType = this.GetFieldTypeForSupp(objrdr.GetInt("FIELD_TYPE"));
+                    assureClaimFields.ControlType = GetFieldTypeForSupp(objrdr.GetInt("FIELD_TYPE"));
                     assureClaimFields.Required = objrdr.GetBoolean("REQUIRED_FLAG");
                     lstfiellist.Add(assureClaimFields);
                 }
@@ -1108,7 +1110,7 @@ namespace Utilities.Infrastructure.Global360
         }
 
 
-        private string GetFieldTypeForSupp(int fieldtype)
+        private static string GetFieldTypeForSupp(int fieldtype)
         {
             switch (fieldtype)
             {
@@ -1131,7 +1133,7 @@ namespace Utilities.Infrastructure.Global360
             dynamic digital360Meeting = new ExpandoObject();
             digital360Meeting.externalId = rmaidentifier;
             string jsonstring = JsonConvert.SerializeObject(digital360Meeting);
-            this.Call360API(userLogin, APIsuffix + meetingid, jsonstring, "PATCH", configuration, connectionStrings);
+            Global360Helper.Call360API(userLogin, APIsuffix + meetingid, jsonstring, "PATCH", configuration, connectionStrings);
         }
         private void SaveClaimant(Global360MultiParamStruct multiparam, Global360Contact global360Contact, int recordid, int entityid, int eventid, string parentname)
         {
@@ -1297,7 +1299,7 @@ namespace Utilities.Infrastructure.Global360
             CallrmAAPI(multiparam.userLogin, parentname + "/" + recordid + "/piother", JsonConvert.SerializeObject(objpi), multiparam.request, multiparam.configuration, "POST");
         }
 
-        private int SetPiRowId(string parentname, Global360MultiParamStruct multiparam, int recordid, int entityid)
+        private static int SetPiRowId(string parentname, Global360MultiParamStruct multiparam, int recordid, int entityid)
         {
             int pirowid = 0;
             if (parentname.Contains("CLAIM", StringComparison.InvariantCultureIgnoreCase))
@@ -1352,10 +1354,10 @@ namespace Utilities.Infrastructure.Global360
                     string stempPropertyName = sparentPropertyName.Substring(sparentPropertyName.IndexOf('.') + 1);
                     dynamic tempexpando = new ExpandoObject();
                     bool bproperExists = false;
-                    if (expandoDict.ContainsKey(sparentPropertyName.Split('.')[0]))
+                    if (expandoDict.TryGetValue(sparentPropertyName.Split('.')[0], out object SParentPropertyNameSplit))
                     {
                         bproperExists = true;
-                        tempexpando = expandoDict[sparentPropertyName.Split('.')[0]];
+                        tempexpando = SParentPropertyNameSplit;
                     }
                     AddChildProperty(tempexpando, propertyName, stempPropertyName, propertyValue, isupplemental);
                     if (!bproperExists)
@@ -1374,9 +1376,9 @@ namespace Utilities.Infrastructure.Global360
             if (!string.IsNullOrEmpty(sparentPropertyName))
             {
 
-                if (expandoDict.ContainsKey(sparentPropertyName))
+                if (expandoDict.TryGetValue(sparentPropertyName, out object Sparentpropertyname))
                 {
-                    dynamic objtempexpando = expandoDict[sparentPropertyName];
+                    dynamic objtempexpando = Sparentpropertyname;
 
                     AddChildProperty(objtempexpando as ExpandoObject, propertyName, string.Empty, propertyValue, isupplemental);
                 }
@@ -1449,7 +1451,7 @@ namespace Utilities.Infrastructure.Global360
                 {
                     if (dbreader.Read())
                     {
-                        ctltype = this.GetFieldTypeForSupp(dbreader.GetInt("FIELD_TYPE"));
+                        ctltype = GetFieldTypeForSupp(dbreader.GetInt("FIELD_TYPE"));
                         jsonref = dbreader.GetString("SYS_FIELD_NAME");
                         codetable = dbreader.GetInt("CODE_FILE_ID");
                     }
@@ -1468,7 +1470,7 @@ namespace Utilities.Infrastructure.Global360
                     }
 
                 }
-                if (jsonref.Contains("."))
+                if (jsonref.Contains('.'))
                 {
                     parentname = jsonref.Substring(0, jsonref.LastIndexOf('.') + 1);
                     jsonref = jsonref.Replace(parentname, string.Empty);
@@ -1490,9 +1492,9 @@ namespace Utilities.Infrastructure.Global360
                             case "form":
                                 Dictionary<string, string> valuePairs = JsonConvert.DeserializeObject<Dictionary<string, string>>(objtemplatesteps[templatestep].Item2);
 
-                                if (valuePairs.ContainsKey(label))
+                                if (valuePairs.TryGetValue(label,out string Labels))
                                 {
-                                    propertyvalue = this.GetPropertyValue(multiparam, valuePairs[label], ctltype, false, codetable);
+                                    propertyvalue = this.GetPropertyValue(multiparam, Labels, ctltype, false, codetable);
                                 }
                                 else
                                 {
@@ -1594,7 +1596,7 @@ namespace Utilities.Infrastructure.Global360
             return null;
         }
 
-        private string GetTime(string spropertyvalue)
+        private static string GetTime(string spropertyvalue)
         {
             if (spropertyvalue.Split(" ").Length == 2)
             {
@@ -1610,8 +1612,8 @@ namespace Utilities.Infrastructure.Global360
         {
             foreach (Tuple<string, string, string> attachment in attachmentlinks)
             {
-                byte[] attachedcontent = this.Call360API(multiparam.userLogin, attachment.Item2, string.Empty, "GET", multiparam.configuration, multiparam.connectionStrings, true);
-                GlobalNetAttachment globalNetAttachment = JsonConvert.DeserializeObject<GlobalNetAttachment>(this.Call360API(multiparam.userLogin, attachment.Item2, string.Empty, "GET", multiparam.configuration, multiparam.connectionStrings, false));
+                byte[] attachedcontent = Global360Helper.Call360API(multiparam.userLogin, attachment.Item2, string.Empty, "GET", multiparam.configuration, multiparam.connectionStrings, true);
+                GlobalNetAttachment globalNetAttachment = JsonConvert.DeserializeObject<GlobalNetAttachment>(Global360Helper.Call360API(multiparam.userLogin, attachment.Item2, string.Empty, "GET", multiparam.configuration, multiparam.connectionStrings, false));
                 DocumentForm documentForm = new DocumentForm();
                 documentForm.Title = globalNetAttachment.OriginalFilename;
                 documentForm.AttachRecordId = recorid;
@@ -1626,7 +1628,7 @@ namespace Utilities.Infrastructure.Global360
                 UploadAttachmentAsync(attachedcontent, multiparam.configuration, multiparam.request, multiparam.userLogin, multiparam.connectionStrings, documentForm, globalNetAttachment.MimeType);
             }
         }
-        private int GetParentSecurityId(string formname)
+        private static int GetParentSecurityId(string formname)
         {
             switch (formname.ToUpper())
             {
@@ -1651,7 +1653,7 @@ namespace Utilities.Infrastructure.Global360
             }
         }
 
-        private string GetAttachmenttable(string formname)
+        private static string GetAttachmenttable(string formname)
         {
             switch (formname.ToUpper())
             {
@@ -1670,7 +1672,7 @@ namespace Utilities.Infrastructure.Global360
             }
         }
 
-        private string RmAAttachmentAPI(byte[] data, UserLogin userLogin, HttpRequest request, IConfiguration configuration, string contentType, string strReportName, string strCurrentDateTime)
+        private static string RmAAttachmentAPI(byte[] data, UserLogin userLogin, HttpRequest request, IConfiguration configuration, string contentType, string strReportName, string strCurrentDateTime)
         {
             var webClient = new WebClient();
             string address = string.Empty;
@@ -1718,7 +1720,7 @@ namespace Utilities.Infrastructure.Global360
             }
         }
 
-        private dynamic Call360API(UserLogin userLogin, string apiurl, string sJsonString, string httpVerb, IConfiguration configuration, ConnectionStrings connectionStrings, bool attachment = false)
+        private static dynamic Call360API(UserLogin userLogin, string apiurl, string sJsonString, string httpVerb, IConfiguration configuration, ConnectionStrings connectionStrings, bool attachment = false)
         {
             using (HttpClient client = new HttpClient())
             {
@@ -1790,7 +1792,7 @@ namespace Utilities.Infrastructure.Global360
             }
         }
 
-        private string CallrmAAPI(UserLogin userLogin, string value, string sJsonString, HttpRequest request, IConfiguration configuration, string httpverb)
+        private static string CallrmAAPI(UserLogin userLogin, string value, string sJsonString, HttpRequest request, IConfiguration configuration, string httpverb)
         {
             using (HttpClient client = new HttpClient())
             {
@@ -1836,7 +1838,7 @@ namespace Utilities.Infrastructure.Global360
                 }
             }
         }
-        private void MaprmA360Record(UserLogin userLogin, string meetingid, string rmaref, int tableid, bool importedsuccessfully, int RowId = 0, bool bDummyMeeting = false)
+        private static void MaprmA360Record(UserLogin userLogin, string meetingid, string rmaref, int tableid, bool importedsuccessfully, int RowId = 0, bool bDummyMeeting = false)
         {
             DbWriter dbWriter = DbFactory.GetDbWriter(userLogin.objRiskmasterDatabase.ConnectionString);
             dbWriter.Tables.Add("CLAIMS_360_MAPPING");
@@ -1861,7 +1863,7 @@ namespace Utilities.Infrastructure.Global360
             if (supplemenal)
             {
                 int fieldtype = Conversion.ConvertObjToInt(DbFactory.ExecuteScalar(userLogin.objRiskmasterDatabase.ConnectionString, "SELECT FIELD_TYPE FROM SUPP_DICTIONARY WHERE FIELD_ID=" + fieldid), userLogin.ClientId);
-                sfieldtype = this.GetFieldTypeForSupp(fieldtype);
+                sfieldtype = GetFieldTypeForSupp(fieldtype);
             }
             else
             {
@@ -1887,7 +1889,7 @@ namespace Utilities.Infrastructure.Global360
             if (supplemenal)
             {
                 int fieldtype = Conversion.ConvertObjToInt(DbFactory.ExecuteScalar(userLogin.objRiskmasterDatabase.ConnectionString, "SELECT FIELD_TYPE FROM SUPP_DICTIONARY WHERE FIELD_ID=" + fieldid), userLogin.ClientId);
-                sfieldtype = this.GetFieldTypeForSupp(fieldtype);
+                sfieldtype = GetFieldTypeForSupp(fieldtype);
             }
             else
             {
@@ -1951,7 +1953,7 @@ namespace Utilities.Infrastructure.Global360
                 dbWriter.Reset(true);
             }
         }
-        private int GetCodeIdfromDesc(string codedesc, int tableid, UserLogin userLogin)
+        private static int GetCodeIdfromDesc(string codedesc, int tableid, UserLogin userLogin)
         {
             int CodeId = 0;
             string SQL = String.Format(@"SELECT CODES.CODE_ID  FROM CODES_TEXT INNER JOIN CODES ON CODES.CODE_ID=CODES_TEXT.CODE_ID WHERE CODES.TABLE_ID={0} AND UPPER(CODES_TEXT.CODE_DESC) = '{1}'", tableid, codedesc.ToUpper().TrimEnd().TrimStart());
@@ -1961,7 +1963,7 @@ namespace Utilities.Infrastructure.Global360
             
         
 
-        private Link GetTemplateLink(IUrlHelper Url, int templateid, IConfiguration configuration, bool https)
+        private static Link GetTemplateLink(IUrlHelper Url, int templateid, IConfiguration configuration, bool https)
         {
             Link olink = new Link();
             olink.Method = HttpMethod.Get.Method;
@@ -2008,7 +2010,7 @@ namespace Utilities.Infrastructure.Global360
             return 0;
         }
 
-        private void SetWhereClause(Global360Contact contact, ref StringBuilder whereclause)
+        private static void SetWhereClause(Global360Contact contact, ref StringBuilder whereclause)
         {
             if (contact.Name.Split(' ').Length > 1)
             {
@@ -2021,7 +2023,7 @@ namespace Utilities.Infrastructure.Global360
                     whereclause.Append(" ENTITY.LAST_NAME ='" + contact.Name.Split(' ')[contact.Name.Split(' ').Length - 1] + "'");
                 }
 
-                whereclause.Append(" AND ENTITY.FIRST_NAME ='" + contact.Name.Substring(0, contact.Name.LastIndexOf(' ') + 1) + "'");
+                whereclause.Append(string.Concat(" AND ENTITY.FIRST_NAME ='", contact.Name.AsSpan(0, contact.Name.LastIndexOf(' ') + 1), "'"));
             }
             else
             {

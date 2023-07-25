@@ -21,9 +21,9 @@ namespace ImportTools.Models
             foreach (Match match in Regex.Matches(Globals.Metadata.sURL, pattern))
             {
 
-                if ((((IDictionary<string, object>)inputobject).ContainsKey(match.ToString())))
+                if (((IDictionary<string, object>)inputobject).TryGetValue(match.ToString(), out object matchValue))
                 {
-                    Globals.Metadata.sURL = Globals.Metadata.sURL.Replace("{" + match.ToString() + "}", (Convert.ToString(((IDictionary<string, object>)inputobject)[match.ToString()])));
+                    Globals.Metadata.sURL = Globals.Metadata.sURL.Replace("{" + match.ToString() + "}", (Convert.ToString(matchValue)));
                 }
             }
 
@@ -37,16 +37,16 @@ namespace ImportTools.Models
             string pattern = @"[^{}]+(?=})";
             foreach (Match match in Regex.Matches(Globals.Metadata.HTTPMethods, pattern))
             {
-                if ((((IDictionary<string, object>)inputobject).ContainsKey(match.ToString())))
+                if (((IDictionary<string, object>)inputobject).TryGetValue(match.ToString(), out object matchValue))
                 {
-                    Globals.Metadata.HTTPMethods = Globals.Metadata.HTTPMethods.Replace("{" + match.ToString() + "}", (Convert.ToString(((IDictionary<string, object>)inputobject)[match.ToString()])));
+                    Globals.Metadata.HTTPMethods = Globals.Metadata.HTTPMethods.Replace("{" + match.ToString() + "}", (Convert.ToString(matchValue)));
                 }
             }
             return Globals.Metadata.HTTPMethods;
 
         }
         //sbose34 added for PPY
-        public object GetMatchingValue(dynamic obj, string name)
+        public static object GetMatchingValue(dynamic obj, string name)
         {
 
             foreach (var item in obj)
@@ -98,13 +98,13 @@ namespace ImportTools.Models
         }
 
         //sbose34 added a parameter of Globals class object
-        public string GetSourceErrorField(Globals Globals)
+        public static string GetSourceErrorField(Globals Globals)
         {
             return Globals.Metadata.SourceErrorField;
         }
 
         //sbose34 added a parameter of Globals class object
-        public dynamic CreateOptionSet(Globals Globals)
+        public static dynamic CreateOptionSet(Globals Globals)
         {
             dynamic optionset;
             optionset = Globals.ImportToolsOptionset;

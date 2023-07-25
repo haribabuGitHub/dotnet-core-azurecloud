@@ -26,7 +26,7 @@ namespace Claims.ExtractTool.Services
                 Stylesheet stylesheet = new Stylesheet();
                 workbookStylesPart.Stylesheet = stylesheet;                
                 Stylesheet styleSheet = workbookPart.WorkbookStylesPart.Stylesheet;
-                currencyStyleId = this.CreateCellFormat(styleSheet, null, null, UInt32Value.FromUInt32(7));
+                currencyStyleId = CreateCellFormat(styleSheet, null, null, UInt32Value.FromUInt32(7));
                 this.InsertValuesInSheets("SearchResultReport", workbookPart, dt, currencyStyleId, dataTypes);
                 workbookPart.Workbook.Save();
             }
@@ -76,11 +76,11 @@ namespace Claims.ExtractTool.Services
                 styleSheet.Fills = new Fills();
                 styleSheet.Fills.AppendChild(fill);
 
-                headerStyleId = this.CreateCellFormat(styleSheet, resultFonts, UInt32Value.FromUInt32(7), UInt32Value.FromUInt32(7));
+                headerStyleId = CreateCellFormat(styleSheet, resultFonts, UInt32Value.FromUInt32(7), UInt32Value.FromUInt32(7));
 
                 foreach (DataColumn column in dt.Columns)
                 {
-                    Cell headerCell = this.CreateHeaderTextCell(column.ColumnName, headerStyleId);
+                    Cell headerCell = CreateHeaderTextCell(column.ColumnName, headerStyleId);
                     header.AppendChild(headerCell);
                 }
 
@@ -117,23 +117,23 @@ namespace Claims.ExtractTool.Services
                 Cell c;
                 if (dataTypes == null)
                 {
-                    c = this.CreateTextCell(dr[i].ToString());
+                    c = CreateTextCell(dr[i].ToString());
                 }
                 else
                 {
                     switch (dataTypes[i].ToString())
                     {
                         case "string":
-                            c = this.CreateTextCell(string.Empty);
+                            c = CreateTextCell(string.Empty);
                             break;
                         case "Number":
-                            c = this.CreateNumberCell(string.Empty);
+                            c = CreateNumberCell(string.Empty);
                             break;
                         case "Currency":
-                            c = this.CreateValueCell(dr[i], currencyFormatId);
+                            c = CreateValueCell(dr[i], currencyFormatId);
                             break;
                         default:
-                            c = this.CreateTextCell(string.Empty);
+                            c = CreateTextCell(string.Empty);
                             break;
                     }
                 }
@@ -151,7 +151,7 @@ namespace Claims.ExtractTool.Services
         /// <param name="text">The text.</param>
         /// <param name="index">The index.</param>
         /// <returns>Number Cell</returns>
-        private Cell CreateNumberCell(string text)
+        private static Cell CreateNumberCell(string text)
         {
             Cell c = new Cell();
             c.DataType = CellValues.Number;
@@ -165,7 +165,7 @@ namespace Claims.ExtractTool.Services
         /// <param name="cellValue">The cell value.</param>
         /// <param name="styleIndex">Index of the style.</param>
         /// <returns>Value Cell</returns>
-        private Cell CreateValueCell(object cellValue, Nullable<uint> styleIndex)
+        private static Cell CreateValueCell(object cellValue, Nullable<uint> styleIndex)
         {
             Cell cell = new Cell();
             CellValue value = new CellValue();
@@ -188,7 +188,7 @@ namespace Claims.ExtractTool.Services
         /// <param name="fillIndex">Index of the fill.</param>
         /// <param name="numberFormatId">The number format identifier.</param>
         /// <returns>Cell Format</returns>
-        private UInt32Value CreateCellFormat(Stylesheet styleSheet, UInt32Value fontIndex, UInt32Value fillIndex, UInt32Value numberFormatId)
+        private static UInt32Value CreateCellFormat(Stylesheet styleSheet, UInt32Value fontIndex, UInt32Value fillIndex, UInt32Value numberFormatId)
         {
             CellFormat cellFormat = new CellFormat();
             if (fontIndex != null)
@@ -234,7 +234,7 @@ namespace Claims.ExtractTool.Services
         /// <param name="text">The text.</param>
         /// <param name="index">The index.</param>
         /// <returns>Text Cell</returns>
-        private Cell CreateTextCell(string text)
+        private static Cell CreateTextCell(string text)
         {
             Cell c = new Cell();
             c.DataType = CellValues.InlineString;
@@ -255,7 +255,7 @@ namespace Claims.ExtractTool.Services
         /// <param name="index">The index.</param>
         /// <param name="styleIndex">Index of the style.</param>
         /// <returns>Header Text Cell</returns>
-        private Cell CreateHeaderTextCell(string text, Nullable<uint> styleIndex)
+        private static Cell CreateHeaderTextCell(string text, Nullable<uint> styleIndex)
         {
             Cell c = new Cell();
             c.DataType = CellValues.InlineString;

@@ -326,7 +326,6 @@ namespace Search.Infrastructure.Helpers
             };
             List<Link> linkoptions = new List<Link>();
             var schema = JsonSchema.FromType<SearchRun>(setting);
-            PageLinkBuilder paging = new PageLinkBuilder();
             int start = NavigationLinkHelper.GetQueryString(httpRequest, "_start") != string.Empty ? Convert.ToInt32(NavigationLinkHelper.GetQueryString(httpRequest, "_start")) : 0;
             int pageSize = outResultList.GetRecordsPerPage();
             if (!string.IsNullOrEmpty(NavigationLinkHelper.GetQueryString(httpRequest, "_num")))
@@ -335,7 +334,7 @@ namespace Search.Infrastructure.Helpers
             }
 
             start = start == 0 ? 0 : start / pageSize;
-            string qs = paging.PagingFromQueryStringNoCount(requestParams, start, pageSize);
+            string qs = PageLinkBuilder.PagingFromQueryStringNoCount(requestParams, start, pageSize);
             linkoptions.Add(this.GenerateLink("GET", "FETCH", "searchformviews", new { formname = searchformname }, null, "get search views", string.Empty));
             if (this.userLogin.IsAllowedEx(FLEXIBLESEARCHCLAIM) && catID == ConstGlobals.CLAIMSEARCH)
             {

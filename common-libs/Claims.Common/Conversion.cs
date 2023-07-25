@@ -15,8 +15,6 @@ namespace Claims.Common
 {
     public class Conversion
     {
-        private static readonly Regex m_IsNumericRegEx = new Regex("[^0-9\\-]");
-
         private static CacheLanguageTable m_Cache = null;
 
         public class CacheLanguageTable
@@ -272,7 +270,7 @@ namespace Claims.Common
 
             DateTime date;
 
-            if (dateString.Contains("T"))
+            if (dateString.Contains('T'))
             {
                 string tempDateString = dateString.Split('T').FirstOrDefault();
                 DateTime.TryParseExact(tempDateString, "yyyy-MM-dd", null, DateTimeStyles.None, out date);
@@ -419,8 +417,7 @@ namespace Claims.Common
                 {
                     return sUIDate;
                 }
-                Regex rgx = new Regex("[^a-z0-9]");
-                if (rgx.IsMatch(sValue))
+                if (RegexCollection.SmallAlphaNumeric().IsMatch(sValue))
                 {
                     dtvalue = DateTime.Parse(sValue);
                 }
@@ -569,7 +566,7 @@ namespace Claims.Common
                 return false;
 
             //Contains non-numeric characters?
-            return m_IsNumericRegEx.Matches(s).Count <= 0;
+            return RegexCollection.m_IsNumericRegEx().Matches(s).Count <= 0;
         }
 
         /// <summary>

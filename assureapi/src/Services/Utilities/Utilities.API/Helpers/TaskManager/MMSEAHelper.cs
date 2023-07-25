@@ -567,6 +567,8 @@ namespace Utilities.API.Helpers.TaskManager
             };
 
             optionSet.DiarySettings.SendDiaryCurrentAdj = mmsea.DiaryNotificationToAdj;
+            optionSet.DiarySettings.DiaryNotificationToUser = mmsea.DiaryNotificationToUser;
+            optionSet.DiarySettings.DiaryUser = mmsea.DiaryUser;
             extractRecord.ExtractIdentifier = "ClaimantDetail";
             extractRecord = this.SetExtractRecordOptionSetValuesForClaimant(mmsea, objUser, filterCriteria, dictInputParams, objHelper);
             optionSet.optionSetExtractRecordsDetails.Add(extractRecord);

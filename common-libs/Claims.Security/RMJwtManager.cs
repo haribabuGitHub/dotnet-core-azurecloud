@@ -112,7 +112,7 @@ namespace Claims.JwtAuthenticator
         ///// Create Microsoft.Owin.Security.AuthenticationTicket
         ///// <param name="objJwtRequirement"></param>
         ///// <returns></returns>
-        private Microsoft.AspNetCore.Authentication.AuthenticationTicket GetAuthenticationTicket(JwtRequirement objJwtRequirement)
+        private static Microsoft.AspNetCore.Authentication.AuthenticationTicket GetAuthenticationTicket(JwtRequirement objJwtRequirement)
         {
             var identity = new ClaimsIdentity(AUTH_TYPE);
             identity.AddClaim(new Claim(ClaimTypes.Name, objJwtRequirement.UserName));

@@ -11,7 +11,7 @@ using System.Text.RegularExpressions;
 
 namespace Claims.Common
 {
-    public class TempDBStoragecs : ITempFileInterface
+    public partial class TempDBStoragecs : ITempFileInterface
     {
 
         public bool Remove(Dictionary<string, string> parms)
@@ -57,15 +57,16 @@ namespace Claims.Common
         }
 
         
-        private void AddDocumentType(string sDocumentType, DbWriter objWriter)
+        private static void AddDocumentType(string sDocumentType, DbWriter objWriter)
         {
             if (!string.IsNullOrEmpty(sDocumentType) && sDocumentType != "None")
                 objWriter.Fields.Add("DOCUMENT_TYPE", sDocumentType);
         }
 
-        private void AddModuleName(string sModuleName, DbWriter objWriter)
+        private static void AddModuleName(string sModuleName, DbWriter objWriter)
         {
-            if (Regex.IsMatch(sModuleName, @"^-?\d+$"))
+            Regex regex = MyRegex();
+            if (regex.IsMatch(sModuleName))
             {
                 objWriter.Fields.Add("MODULE_ID", sModuleName);
             }
@@ -78,7 +79,7 @@ namespace Claims.Common
             }
         }
 
-        private string GetTableName(string sStorageType)
+        private static string GetTableName(string sStorageType)
         {
             string sTableName = "TEMP_DOCUMENT_STORAGE";
             if (!string.IsNullOrEmpty(sStorageType))
@@ -172,7 +173,7 @@ namespace Claims.Common
             parms.TryGetValue("filename", out string sFileName);
             parms.TryGetValue("ConnString", out string sConnString);
             parms.TryGetValue("StorageType", out string sStorageType);
-            string sTableName = this.GetTableName(sStorageType);
+            string sTableName = GetTableName(sStorageType);
             parms.TryGetValue("ModuleName", out string sModuleName);
             parms.TryGetValue("DocumentType", out string sDocumentType);
             parms.TryGetValue("RelatedId", out string sRelatedId);
@@ -242,7 +243,7 @@ namespace Claims.Common
             return objOutput;
         }
         
-        public int CheckDataExistance(string filename, string moduleid, string constr)
+        public static int CheckDataExistance(string filename, string moduleid, string constr)
         {
             int result = 0;
             int records = Convert.ToInt32(DbFactory.ExecuteScalar(constr, "SELECT ROW_ID FROM FILE_TYPE,PMT_DOCUMENT_STORAGE WHERE FILE_TYPE.FILETYPE_ID=PMT_DOCUMENT_STORAGE.MODULE_ID AND PMT_DOCUMENT_STORAGE.FILENAME = '" + filename + "' AND PMT_DOCUMENT_STORAGE.MODULE_ID = " + moduleid + ""));
@@ -252,7 +253,7 @@ namespace Claims.Common
             }
             return result;
         }
-        public void DBStorageforSQL(int iRowId, FileStream fs, string sConnenctionString, string sTableName)
+        public static void DBStorageforSQL(int iRowId, FileStream fs, string sConnenctionString, string sTableName)
         {
             BinaryReader br = null;
             SqlConnection sqlCon = null;
@@ -316,7 +317,7 @@ namespace Claims.Common
             }
             return sSource;
         }
-        public string TranslateConnectionStringToNative(string sConnectionString)
+        public static string TranslateConnectionStringToNative(string sConnectionString)
         {
             string strParsedConnectionString = RemoveNameValuePair(sConnectionString, "driver");
             string ORCL_REGEX = "(Server=(?<TNS_NAME>[^;]+);Dbq=(?<TNS_NAME>[^;]+);UID=(?<UID>[^;]+);PWD=(?<PWD>[^;]+);)|(DBQ=(?<TNS_NAME>[^;]+);UID=(?<UID>[^;]+);PWD=(?<PWD>[^;]+);)";
@@ -443,7 +444,7 @@ namespace Claims.Common
         /// </summary>
         /// <param name="parms">Parms which need to be passed based on which the Files will be retrieved.</param>
         /// <returns>Query that needs to be executed to fetch the files from DB</returns>
-        private string RetrieveFiles(Dictionary<string, string> parms)
+        private static string RetrieveFiles(Dictionary<string, string> parms)
         {
             parms.TryGetValue("sqlFilter", out string ssqlFilter);
             parms.TryGetValue("StorageType", out string sStorageType);
@@ -534,7 +535,7 @@ namespace Claims.Common
                 ms.Close();
             }
         }
-        public void DBStorageforSQLWithMemStrm(int iRowId, MemoryStream ms, string sConnenctionString, string sTableName)
+        public static void DBStorageforSQLWithMemStrm(int iRowId, MemoryStream ms, string sConnenctionString, string sTableName)
         {
             BinaryReader br = null;
             SqlConnection sqlCon = null;
@@ -589,5 +590,7 @@ namespace Claims.Common
 
             }
         }
+        [GeneratedRegex(@"^-?\d+$")] 
+        public static partial Regex MyRegex();
     }
 }

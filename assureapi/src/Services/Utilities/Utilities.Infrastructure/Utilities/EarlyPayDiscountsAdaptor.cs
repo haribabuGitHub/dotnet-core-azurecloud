@@ -1,9 +1,6 @@
 namespace Utilities.Infrastructure
 {
     using System;
-    using System.IO;
-    using System.Security;
-    using System.Text;
     using System.Xml;
     using Utilities.Infrastructure.Common;
     using Utilities.Infrastructure.UtilitiesAdaptor;
@@ -47,10 +44,6 @@ namespace Utilities.Infrastructure
                 p_objErrOut.Add(p_objException, Globalization.GetString("EarlyPayDiscountsAdaptor.Get.Error", base.ClientId), BusinessAdaptorErrorType.Error);
 				return false;
 			}
-			finally
-			{
-				objDiscounts=null;
-			}
 		}
 		/// <summary>
 		/// Deletes the Claim type options information
@@ -80,10 +73,6 @@ namespace Utilities.Infrastructure
 			{
                 p_objErrOut.Add(p_objException, Globalization.GetString("EarlyPayDiscountsAdaptor.Delete.Error", base.ClientId), BusinessAdaptorErrorType.Error);
 				return false;
-			}
-			finally
-			{
-				objDiscounts=null;
 			}
 		}
 		/// <summary>
@@ -122,10 +111,6 @@ namespace Utilities.Infrastructure
 			{
                 p_objErrOut.Add(p_objException, Globalization.GetString("EarlyPayDiscountsAdaptor.Save.Error", base.ClientId), BusinessAdaptorErrorType.Error);
 				return false;
-			}
-			finally
-			{
-				objDiscounts=null;
 			}
 		}
 	}

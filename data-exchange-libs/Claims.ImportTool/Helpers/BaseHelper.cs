@@ -6,10 +6,12 @@ using Claims.Common;
 using ImportTools.Interfaces;
 using ImportTools.Models;
 using Microsoft.Extensions.Configuration;
+using Newtonsoft.Json;
 using Renci.SshNet;
 using Renci.SshNet.Sftp;
 using System;
 using System.Collections.Generic;
+using System.Data;
 using System.Dynamic;
 using System.IO;
 using System.Linq;
@@ -80,7 +82,7 @@ namespace ImportTools.Helpers
         }
 
         //sbose34 added a paramter Globals class 
-        public void DisposeItems(Globals Globals)
+        public static void DisposeItems(Globals Globals)
         {
             Globals.RawConfig = null;
             Globals.Metadata = null;
@@ -88,7 +90,7 @@ namespace ImportTools.Helpers
 
         //sbose34 added for standalone application
         //sbose34 added a paramter Globals class 
-        public void ReadMetaData(Globals Globals)
+        public static void ReadMetaData(Globals Globals)
         {
 
             try
@@ -121,26 +123,26 @@ namespace ImportTools.Helpers
         //sbose34 added a paramter Globals class 
         private void DownloadFileFromSharedPath(string filepath, Globals Globals)
         {
-            string fileextention = Globals.FileFormat.ToLower();
-            if ((string.Equals(Globals.FileFormat, "MDB")) || (string.Equals(Globals.FileFormat, "MDBCORVEL")))
+            string fileextention;
+
+            switch (Globals.FileFormat)
             {
-                fileextention = "ACCDB"; //sbose34 changes for mdb
-            }
-            if ((string.Equals(Globals.FileFormat, "PIPEMULTIPLESPLITS")) || (string.Equals(Globals.FileFormat, "PIPECORVEL")))
-            {
-                fileextention = "txt"; //sbose34 changes for pipe
-            }
-            if (string.Equals(Globals.FileFormat, "ACCOUNT_NUMBER_LENGTH_10") || string.Equals(Globals.FileFormat, "ACCOUNT_NUMBER_LENGTH_13"))
-            {
-                fileextention = "txt"; //sbose34 for ppy changes
-            }
-            if (string.Equals(Globals.FileFormat, "XML"))
-            {
-                fileextention = "xml"; //sbose34 added for BEAKON
-            }
-            if (string.Equals(Globals.FileFormat, "QUERY") || string.Equals(Globals.FileFormat.ToUpper(), "CLAIM"))
-            {
-                fileextention = "txt"; //sbose34 added for MMSEA
+                case "MDB":
+                case "MDBCORVEL":
+                    fileextention = "ACCDB";
+                    break;
+
+                case "XML":
+                    fileextention = "xml";
+                    break;
+
+                case "CSV":
+                    fileextention = "csv";
+                    break;
+
+                default:
+                    fileextention = "txt";
+                    break;
             }
 
             string[] files = Directory.GetFiles(filepath, "*." + fileextention);
@@ -165,7 +167,7 @@ namespace ImportTools.Helpers
 
         }
         //sbose34 added a paramter Globals class 
-        private void CreateFile(byte[] file, string filename, Globals Globals)
+        private static void CreateFile(byte[] file, string filename, Globals Globals)
         {
             File.WriteAllBytes(Globals.appsettingsConfig.filedownloadpath + Path.DirectorySeparatorChar + filename, file);
 
@@ -195,28 +197,27 @@ namespace ImportTools.Helpers
             }
         }
         //sbose34 added a paramter Globals class 
-        private bool DownloadFile(SftpClient client, SftpFile file, string directory, Globals Globals)
+        private static bool DownloadFile(SftpClient client, SftpFile file, string directory, Globals Globals)
         {
-            string fileextention = Globals.FileFormat;
-            if ((string.Equals(Globals.FileFormat, "MDB")) || (string.Equals(Globals.FileFormat, "MDBCORVEL")))
+            string fileextention;
+            switch (Globals.FileFormat)
             {
-                fileextention = "ACCDB"; //sbose34 changes for mdb
-            }
-            if ((string.Equals(Globals.FileFormat, "PIPEMULTIPLESPLITS")) || (string.Equals(Globals.FileFormat, "PIPECORVEL")))
-            {
-                fileextention = "txt"; //sbose34 changes for pipe
-            }
-            if (string.Equals(Globals.FileFormat, "ACCOUNT_NUMBER_LENGTH_10") || string.Equals(Globals.FileFormat, "ACCOUNT_NUMBER_LENGTH_13"))
-            {
-                fileextention = "txt"; //sbose34 for ppy changes
-            }
-            if (string.Equals(Globals.FileFormat, "XML"))
-            {
-                fileextention = "xml"; //sbose34 added for BEAKON
-            }
-            if (string.Equals(Globals.FileFormat, "QUERY") || string.Equals(Globals.FileFormat.ToUpper(), "CLAIM"))
-            {
-                fileextention = "txt"; //sbose34 added for MMSEA
+                case "MDB":
+                case "MDBCORVEL":
+                    fileextention = "ACCDB";
+                    break;
+
+                case "XML":
+                    fileextention = "xml";
+                    break;
+
+                case "CSV":
+                    fileextention = "csv";
+                    break;
+
+                default:
+                    fileextention = "txt";
+                    break;
             }
             string filename;
            
@@ -238,7 +239,7 @@ namespace ImportTools.Helpers
         }
 
         //sbose34 added a paramter Globals class 
-        private void DownloadDirectory(SftpClient client, string source, string destination, Globals Globals)
+        private static void DownloadDirectory(SftpClient client, string source, string destination, Globals Globals)
         {
             var files = client.ListDirectory(source);
             foreach (var file in files)
@@ -251,12 +252,12 @@ namespace ImportTools.Helpers
             }
         }
         //sbose34 added a paramter Globals class 
-        private void DownloadfileFromAWSS3(string directory, Globals Globals)//psable for S3 bucket support changes
+        private static void DownloadfileFromAWSS3(string directory, Globals Globals)//psable for S3 bucket support changes
         {
             IAmazonS3 s3Client = null;
             try
             {
-                string fileextention = Globals.FileFormat;
+                string fileextention;
 
                 switch (Globals.FileFormat)
                 {
@@ -265,21 +266,17 @@ namespace ImportTools.Helpers
                         fileextention = "ACCDB";
                         break;
 
-                    case "PIPEMULTIPLESPLITS":
-                    case "PIPECORVEL":
-                    case "ACCOUNT_NUMBER_LENGTH_10":
-                    case "ACCOUNT_NUMBER_LENGTH_13":
-                        fileextention = "txt";
-                        break;
-
                     case "XML":
                         fileextention = "xml";
                         break;
-                    case "QUERY":
-                    case "CLAIM":
-                        fileextention = "txt"; //sbose34 added for MMSEA
+
+                    case "CSV":
+                        fileextention = "csv";
                         break;
 
+                    default:
+                        fileextention = "txt";
+                        break;
                 }
                 string filename;
                 
@@ -376,7 +373,7 @@ namespace ImportTools.Helpers
         /// </summary>
         /// //sbose34 added a paramter Globals class 
 
-        private void ReadConfig(Globals Globals)
+        public void ReadConfig(Globals Globals)
         {
             ConfigurationBuilder oConfigurationBuilder;
             IConfiguration m_oConfig;
@@ -502,7 +499,7 @@ namespace ImportTools.Helpers
                 }
             });
         }
-        private void GetParentProperty(MappingConfigField record, FieldMapping mappingobject)
+        private static void GetParentProperty(MappingConfigField record, FieldMapping mappingobject)
         {
             if (string.IsNullOrEmpty(record.ParentProperty))
             {
@@ -536,7 +533,7 @@ namespace ImportTools.Helpers
 
             if ((aPIMessage.Message != null) && (aPIMessage.Type != null))
             {
-                _Logger.WriteLoginStaging(aPIMessage.Message, Globals.ProcessLog, importToolDataModel.InputObject, Globals, rmAApi.GetSourceErrorField(Globals), Convert.ToString(rmAApi.GetPropertyValue(importToolDataModel.Sourceobject, Globals.Metadata.SourceErrorValue)));
+                _Logger.WriteLoginStaging(aPIMessage.Message, Globals.ProcessLog, importToolDataModel.InputObject, Globals, RmAApi.GetSourceErrorField(Globals), Convert.ToString(rmAApi.GetPropertyValue(importToolDataModel.Sourceobject, Globals.Metadata.SourceErrorValue)));
             }
             else
             {
@@ -551,10 +548,6 @@ namespace ImportTools.Helpers
         public void InsertfileDataintoStaging(ExpandoObject rowObj, List<string> requiredfieldvalidation, Globals Globals, List<MappingConfigField> SourceObject)
         {
             //sbose34 created common and RmAApi class object
-            CommonService Common = null;
-            Common = new CommonService();
-            RmAApi RmAApi = null;
-            RmAApi = new RmAApi();
             
             try
             {
@@ -562,9 +555,9 @@ namespace ImportTools.Helpers
                 ImportToolDataModel details = new ImportToolDataModel
                 {
                     FileFormat = Globals.FileFormat,
-                    ValidatingMachineId = Common.GetLocalIPAddress(),
-                    InsertingMachineId = Common.GetLocalIPAddress(),
-                    ImportingMachineId = Common.GetLocalIPAddress(),
+                    ValidatingMachineId = CommonService.GetLocalIPAddress(),
+                    InsertingMachineId = CommonService.GetLocalIPAddress(),
+                    ImportingMachineId = CommonService.GetLocalIPAddress(),
                     InputObject = rowObj,
                     OptionsetName = Globals.OptionsetName,
                     DataVerification = Globals.PerformDataVerification,
@@ -579,12 +572,12 @@ namespace ImportTools.Helpers
                 details.Optionset = new Optionset
                 {
                     OptionsetId = Globals.OptionSetId,
-                    SelectedOptionset=  RmAApi.CreateOptionSet(Globals)
+                    SelectedOptionset= Models.RmAApi.CreateOptionSet(Globals)
                 };
 
                 foreach (string serror in requiredfieldvalidation)
                 {
-                    Common.AddErrorsToDictionary(details, Globals.ValidationErrors, serror);
+                    CommonService.AddErrorsToDictionary(details, Globals.ValidationErrors, serror);
                 }
 
                 details.ClientId = Globals.ClientId;
@@ -619,14 +612,12 @@ namespace ImportTools.Helpers
         public void UpdateDataVerificationRecord(ExpandoObject rowObj, List<string> requiredfieldvalidation, ImportToolDataModel details, Globals Globals)
         {
             //sbose34 created common class object
-            CommonService Common = null;
-            Common = new CommonService();
             try
             {
                 details.InputObject = rowObj;
                 foreach (string serror in requiredfieldvalidation)
                 {
-                    Common.AddErrorsToDictionary(details, Globals.ValidationErrors, serror);
+                    CommonService.AddErrorsToDictionary(details, Globals.ValidationErrors, serror);
                 }
                 details.JobId = Globals.JobId;
                 details.ClientId = Globals.ClientId;
@@ -657,7 +648,7 @@ namespace ImportTools.Helpers
 
                 if ((aPIMessage.Message != null) && (aPIMessage.Type != null))
                 {
-                    _Logger.WriteLoginStaging(aPIMessage.Message, Globals.ProcessLog, importToolDataModel.InputObject, Globals, rmAApi.GetSourceErrorField(Globals), Convert.ToString(rmAApi.GetPropertyValue(importToolDataModel.Sourceobject, Globals.Metadata.SourceErrorValue)));
+                    _Logger.WriteLoginStaging(aPIMessage.Message, Globals.ProcessLog, importToolDataModel.InputObject, Globals, RmAApi.GetSourceErrorField(Globals), Convert.ToString(rmAApi.GetPropertyValue(importToolDataModel.Sourceobject, Globals.Metadata.SourceErrorValue)));
                     return null;
                 }
                 else
@@ -689,7 +680,7 @@ namespace ImportTools.Helpers
 
                 if ((aPIMessage.Message != null) && (aPIMessage.Type != null))
                 {
-                    _Logger.WriteLoginStaging(aPIMessage.Message, Globals.ProcessLog, importToolDataModel.InputObject, Globals, rmAApi.GetSourceErrorField(Globals), Convert.ToString(rmAApi.GetPropertyValue(importToolDataModel.Sourceobject, Globals.Metadata.SourceErrorValue)));
+                    _Logger.WriteLoginStaging(aPIMessage.Message, Globals.ProcessLog, importToolDataModel.InputObject, Globals, RmAApi.GetSourceErrorField(Globals), Convert.ToString(rmAApi.GetPropertyValue(importToolDataModel.Sourceobject, Globals.Metadata.SourceErrorValue)));
                     return null;
                 }
                 else
@@ -757,6 +748,62 @@ namespace ImportTools.Helpers
             catch (Exception ex)
             {
                 LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.ImportTool.Exception", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()) + ex.Message, (int)LoggingProcess.LogType.Error, Globals);
+                throw;
+            }
+        }
+
+        //DataTable column creation
+        public static void ColumnCreation(List<MappingConfigField> RawConfig, DataTable DataTable)
+        {
+            RawConfig.ForEach(config =>
+            {
+                DataTable.Columns.Add(config.SourceFieldName);
+            });
+        }
+
+        //Creation of InputObject for API calling
+        public static IDictionary<string, dynamic> CreateInputObject(List<MappingConfigField> RawConfig, DataRow row, Globals Globals)
+        {
+            CommonService Common = null;
+            Common = new CommonService();
+            object propertyvalue = null;
+            IDictionary<string, dynamic> RowObj = new ExpandoObject();
+            List<string> requiredfieldvalidation = new List<string>();
+
+            try
+            {
+                RawConfig.ForEach(
+                  config =>
+                  {
+
+                      if (!string.IsNullOrEmpty(config.PropertyName))
+                      {
+                          propertyvalue = Common.GetPropertyValue(Convert.ToString(row[config.SourceFieldName]), config, requiredfieldvalidation);
+                          config.Value = Convert.ToString(row[config.SourceFieldName]);
+
+
+                          if (string.IsNullOrEmpty(config.ParentProperty))
+                          {
+
+                              (RowObj).Add(config.PropertyName, propertyvalue);
+
+                          }
+                          else
+                          {
+
+                              Common.AddChildProperty(RowObj as ExpandoObject, config.PropertyName, config.ParentProperty, propertyvalue, Convert.ToBoolean(config.IsList), config, Globals);
+
+                          }
+                      }
+                  });
+                var SourceObject = JsonConvert.DeserializeObject<List<MappingConfigField>>(JsonConvert.SerializeObject(RawConfig));
+                RowObj.Add("Sourceobject", SourceObject);
+                RowObj.Add("RequiredFields", requiredfieldvalidation);
+                return RowObj;
+            }
+            catch (Exception e)
+            {
+                Common.AddProcessLog(Globals, "", RowObj, message: "Error occured while reading input file: " + e.Message, errorreported: "true");
                 throw;
             }
         }

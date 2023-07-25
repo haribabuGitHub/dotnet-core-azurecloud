@@ -1,4 +1,7 @@
-﻿namespace ImportTools.Models
+﻿using Claims.Models;
+using System.Collections.Generic;
+
+namespace ImportTools.Models
 {
     public class ImportToolsOptionset
     {
@@ -15,6 +18,9 @@
         public bool BypassActivityLogs { get; set; }
         public bool PerformDataVerification { get; set; }
         public bool DiaryNotificationToAdj { get; set; }
+        public bool DiaryNotificationToUser { get; set; }
+        public List<UserGroup> DiaryUser { get; set; }
+        public int ExcludedProcessorCount { get; set; }
     }
     public class Codes
     {

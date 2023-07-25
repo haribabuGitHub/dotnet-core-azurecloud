@@ -4,7 +4,6 @@ using Utilities.Infrastructure.Common;
 using Utilities.Infrastructure.UtilitiesAdaptor;
 using Claims.Common;
 using Claims.ExceptionTypes;
-using Utilities.Infrastructure;
 using Claims.Security;
 using Microsoft.Extensions.Configuration;
 using Claims.Models;
@@ -53,10 +52,6 @@ namespace Utilities.Infrastructure
 
                 objElement = (XmlElement)objXmlIn.SelectSingleNode("//control[@name='TableType']");
                 tableType = objElement.InnerText;
-                //gagnihotri MITS 11995 Changes made for Audit table
-                //objTblMgr = new TableManager(connectionString);
-
-                //start: added by nitin goel
                 objElement = (XmlElement)objXmlIn.SelectSingleNode("//control[@name='AllowSoftDelete']");
                 if (objElement != null)
                     allowSoftDelete = Convert.ToBoolean(objElement.InnerText);
@@ -80,11 +75,6 @@ namespace Utilities.Infrastructure
             {
                 objErrOut.Add(objException, Globalization.GetString("TableManagerAdaptor.CreateTable.Error", clientId), BusinessAdaptorErrorType.Error);//psharma206 jira 57
                 return false;
-            }
-            finally
-            {
-                objTblMgr = null;
-                objElement = null;
             }
         }
 
@@ -129,11 +119,6 @@ namespace Utilities.Infrastructure
                 objErrOut.Add(objException, Globalization.GetString("TableManagerAdaptor.DeleteTable.Error", clientId), BusinessAdaptorErrorType.Error);//psharma206 jira 57
                 return false;
             }
-            finally
-            {
-                objTblMgr = null;
-                objElement = null;
-            }
         }
 
         /// <summary>
@@ -169,11 +154,6 @@ namespace Utilities.Infrastructure
                 objErrOut.Add(objException, Globalization.GetString("TableManagerAdaptor.GetFieldList.Error", clientId), BusinessAdaptorErrorType.Error);//psharma206 jira 57
                 return false;
             }
-            finally
-            {
-                objFieldList = null;
-                objIndexList = null;
-            }
         }
 
         /// <summary>
@@ -191,11 +171,8 @@ namespace Utilities.Infrastructure
             TableField objTableField = null;
             try
             {
-                //Mgaba2:R7:Need Login name in case Hist Tracking is ON
-                //objTableField = new TableField(connectionString);
                 objTableField = new TableField(userLogin.objRiskmasterDatabase.ConnectionString, userLogin.LoginName, clientId, configJson, ConnectionStringKeys);
                 objXmlOut = objTableField.Get(objXmlIn, userLogin);
-                //objXmlOut=objTableField.Get(objXmlIn);
                 return true;
             }
             catch (RMAppException objException)
@@ -207,10 +184,6 @@ namespace Utilities.Infrastructure
             {
                 objErrOut.Add(objException, Globalization.GetString("TableManagerAdaptor.GetField.Error", clientId), BusinessAdaptorErrorType.Error);//psharma206 jira 57
                 return false;
-            }
-            finally
-            {
-                objTableField = null;
             }
         }
 
@@ -244,10 +217,6 @@ namespace Utilities.Infrastructure
             {
                 objErrOut.Add(objException, Globalization.GetString("TableManagerAdaptor.SaveField.Error", clientId), BusinessAdaptorErrorType.Error);//psharma206 jira 57
                 return false;
-            }
-            finally
-            {
-                objTableField = null;
             }
         }
 
@@ -284,8 +253,6 @@ namespace Utilities.Infrastructure
                         if (objPowerviewableNode != null && !string.IsNullOrWhiteSpace(objPowerviewableNode.InnerText))
                             isPowerviewable = Conversion.CastToType<bool>(objPowerviewableNode.InnerText, out isSuccess);
                         objTableField.UpgradeXmlToAspx(xmlFormName[i], isPowerviewable, authToken);
-                        //objTableField.UpgradeXmlToAspx(xmlFormName[i]);
-                        //RMA-4691 - end
                     }
                 }
 
@@ -312,11 +279,6 @@ namespace Utilities.Infrastructure
             {
                 objErrOut.Add(objException, "TableManagerAdaptor.SaveField_PVUpgrade.Error", BusinessAdaptorErrorType.Error);
                 return false;
-            }
-            finally
-            {
-                objTableField = null;
-                objPowerviewableNode = null;
             }
         }
 
@@ -350,10 +312,6 @@ namespace Utilities.Infrastructure
                 objErrOut.Add(objException, Globalization.GetString("TableManagerAdaptor.GetAddIndex.Error", clientId), BusinessAdaptorErrorType.Error);//psharma206 jira 57
                 return false;
             }
-            finally
-            {
-                objIndexList = null;
-            }
         }
 
         /// <summary>
@@ -385,10 +343,6 @@ namespace Utilities.Infrastructure
                 objErrOut.Add(objException, Globalization.GetString("TableManagerAdaptor.CreateIndex.Error", clientId), BusinessAdaptorErrorType.Error);//psharma206 jira 57
                 return false;
             }
-            finally
-            {
-                objIndexList = null;
-            }
         }
 
 
@@ -407,8 +361,6 @@ namespace Utilities.Infrastructure
             FieldList objTableField = null;
             try
             {
-                //gagnihotri MITS 11995 Changes made for Audit table
-                //objTableField = new FieldList(connectionString);
                 objTableField = new FieldList(userLogin.objRiskmasterDatabase.ConnectionString, userLogin.LoginName, clientId, userLogin, configJson, ConnectionStringKeys);
                 objXmlOut = objTableField.SwapField(objXmlIn);
                 return true;
@@ -422,10 +374,6 @@ namespace Utilities.Infrastructure
             {
                 objErrOut.Add(objException, Globalization.GetString("TableManagerAdaptor.SwapField.Error", clientId), BusinessAdaptorErrorType.Error);//psharma206 jira 57
                 return false;
-            }
-            finally
-            {
-                objTableField = null;
             }
         }
         /// <summary>
@@ -454,10 +402,6 @@ namespace Utilities.Infrastructure
             {
                 objErrOut.Add(objException, Globalization.GetString("TableManagerAdaptor.SaveField.Error", clientId), BusinessAdaptorErrorType.Error);//psharma206 jira 57
                 return false;
-            }
-            finally
-            {
-                objTableField = null;
             }
         }
         //Asharma326 MITS 32386 Starts
@@ -492,10 +436,6 @@ namespace Utilities.Infrastructure
             {
                 objErrOut.Add(objException, Globalization.GetString("UpdateAllFASFields.SaveField.Error", clientId), BusinessAdaptorErrorType.Error);//psharma206 jira 57
                 return false;
-            }
-            finally
-            {
-                objTableField = null;
             }
         }
         //Asharma326 MITS 32386 Ends

@@ -23,7 +23,7 @@ namespace Claims.Core.Helpers
         /// </summary>
         /// <param name="formName">formName.</param>
         /// <returns>security prefix.</returns>
-        internal string GetSecurityPrefix(string formName)
+        internal static string GetSecurityPrefix(string formName)
         {
             string securityPrefix;
             switch (formName)
@@ -67,7 +67,7 @@ namespace Claims.Core.Helpers
                 case "piemployee":
                 case "piother":
                     string formName = routeData.Values["formName"].ToString();
-                    securityPrifix = this.GetSecurityPrefix(formName);
+                    securityPrifix = GetSecurityPrefix(formName);
                     securityPrifix += "_personsinvolved";
                     break;
                 case "eventdatedtext":
@@ -84,11 +84,11 @@ namespace Claims.Core.Helpers
                     int formId = Convert.ToInt32(routeData.Values["parentId"]);
                     if (form.ToUpper() == "CLAIMANT")
                     {
-                        securityPrifix = this.ClaimantCode(formId, userLogin) + "_claimant";
+                        securityPrifix = ClaimantCode(formId, userLogin) + "_claimant";
                     }
                     else
                     {
-                        securityPrifix = this.GetSecurityPrefix(form);
+                        securityPrifix = GetSecurityPrefix(form);
                     }
 
                     securityPrifix += "_reserve";
@@ -101,7 +101,7 @@ namespace Claims.Core.Helpers
             return securityPrifix;
         }
 
-        private string ClaimantCode(int formId, UserLogin userLogin)
+        private static string ClaimantCode(int formId, UserLogin userLogin)
         {
             string sql;
             Dictionary<string, int> objParms = new Dictionary<string, int>();
@@ -144,7 +144,7 @@ namespace Claims.Core.Helpers
         /// <param name="controllerName">controllerName.</param>
         /// <param name="settings">settings.</param>
         /// <returns>Security Settings.</returns>
-        internal bool GetSecuritySettings(string controllerName, SysSettings settings)
+        internal static bool GetSecuritySettings(string controllerName, SysSettings settings)
         {
             bool validFlag = false;
             if (!string.IsNullOrEmpty(controllerName))
@@ -211,12 +211,12 @@ namespace Claims.Core.Helpers
         /// <param name="accessLevel">AccessLevel.</param>
         /// <param name="objUserLogin">objUserLogin.</param>
         /// <returns>SecuritySettings.</returns>
-        internal bool GetSecuritySettings(int moduleName, int accessLevel, UserLogin objUserLogin)
+        internal static bool GetSecuritySettings(int moduleName, int accessLevel, UserLogin objUserLogin)
         {
             return objUserLogin.IsAllowedEx(moduleName, accessLevel);
         }
 
-        internal string SearchFormName(string formname)
+        internal static string SearchFormName(string formname)
         {
             switch (formname.ToLower())
             {

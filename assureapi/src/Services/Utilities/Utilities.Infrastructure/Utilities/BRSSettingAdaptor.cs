@@ -4,7 +4,6 @@
     using System.Collections;
     using System.Collections.Generic;
     using System.Linq;
-    using System.Text;
     using System.Xml;
     using System.Xml.Linq;
     using System.Xml.XPath;
@@ -47,9 +46,6 @@
                 p_objErrOut.Add(p_objException, Globalization.GetString("BRSSettingrAdaptor.Get.Error", base.ClientId), BusinessAdaptorErrorType.Error);
                 return false;
             }
-            finally
-            {
-            }
         }
 
         /// <summary>
@@ -59,7 +55,7 @@
         /// <param name="oFields"></param>
         /// <param name="oKeepOnNextFields"></param>
         /// <param name="oCandidateFields"></param>
-        private void GetSettingsforField(string sKeepOnNextFields, IEnumerable<XElement> oFields, ref XElement oKeepOnNextFields, ref XElement oCandidateFields)
+        private static void GetSettingsforField(string sKeepOnNextFields, IEnumerable<XElement> oFields, ref XElement oKeepOnNextFields, ref XElement oCandidateFields)
         {
             foreach (XElement oField in oFields)
             {
@@ -125,7 +121,6 @@
                 oXmlOut.Add(XElement.Parse(string.Format("<{0}>{1}</{0}>", "DupSplitsFlag", sDupSplitsFlag)));
 
                 string sDupSplitsCriteria = p_objBrsSetting.DupSplitsCriteria.ToString();
-                //oXmlOut.Add(XElement.Parse(string.Format("<{0}>{1}</{0}>", "DupSplitsCriteria", sDupSplitsCriteria)));
 
                 XElement xDupSplitsCriteria = new XElement("DupSplitsCriteria");
 
@@ -146,8 +141,7 @@
             }
             p_objXmlOut.LoadXml(oXmlOut.ToString());
         }
-
-        private XElement GetSettingsDupCriteria(string sDupSplitsCriteria, XElement xDupSplitsCriteria)
+        private static XElement GetSettingsDupCriteria(string sDupSplitsCriteria, XElement xDupSplitsCriteria)
         {
 
             xDupSplitsCriteria.SetAttributeValue("value", sDupSplitsCriteria);
@@ -246,9 +240,6 @@
             {
                 p_objErrOut.Add(p_objException, Globalization.GetString("BRSSettingrAdaptor.Save.Error", base.ClientId), BusinessAdaptorErrorType.Error);
                 return false;
-            }
-            finally
-            {
             }
         }
     }

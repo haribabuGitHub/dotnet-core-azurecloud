@@ -1,8 +1,6 @@
 namespace Utilities.Infrastructure
 {
     using System;
-    using System.IO;
-    using System.Text;
     using System.Xml;
     using Utilities.Infrastructure.Common;
     using Utilities.Infrastructure.UtilitiesAdaptor;
@@ -50,10 +48,6 @@ namespace Utilities.Infrastructure
                 p_objErrOut.Add(p_objException, Globalization.GetString("DCIMappingAdaptor.Get.Error",base.ClientId), BusinessAdaptorErrorType.Error);
 				return false;
 			}
-			finally
-			{
-				objTransMapping=null;
-			}
 		}
 		/// <summary>
 		/// This function Saves acord and claim type setup data
@@ -80,10 +74,6 @@ namespace Utilities.Infrastructure
 			{
                 p_objErrOut.Add(p_objException, Globalization.GetString("DCIMappingAdaptor.DeleteBenefitsMapping.Error", base.ClientId), BusinessAdaptorErrorType.Error);
 				return false;
-			}
-			finally
-			{
-				objTransMapping=null;
 			}
 		}
 		/// <summary>
@@ -112,10 +102,6 @@ namespace Utilities.Infrastructure
                 p_objErrOut.Add(p_objException, Globalization.GetString("DCIMappingAdaptor.Save.Error", base.ClientId), BusinessAdaptorErrorType.Error);
 				return false;
 			}
-			finally
-			{
-				objTransMapping=null;
-			}
 		}
 
         /// <summary>
@@ -143,10 +129,6 @@ namespace Utilities.Infrastructure
 			{
                 p_objErrOut.Add(p_objException, Globalization.GetString("DCIMappingAdaptor.Get.Error", base.ClientId), BusinessAdaptorErrorType.Error);
 				return false;
-			}
-			finally
-			{
-				objTransMapping=null;
 			}
 		}
 
@@ -178,10 +160,6 @@ namespace Utilities.Infrastructure
             {
                 p_objErrOut.Add(p_objException, Globalization.GetString("DCIMappingAdaptor.GetDCIFieldsTransMapping.Error", base.ClientId), BusinessAdaptorErrorType.Error);
                 return false;
-            }
-            finally
-            {
-                objFieldsMapping = null;
             }
         }
 
@@ -217,10 +195,6 @@ namespace Utilities.Infrastructure
                 p_objErrOut.Add(p_objException, Globalization.GetString("DCIMappingAdaptor.DeleteDCIFieldsTransMapping.Error", base.ClientId), BusinessAdaptorErrorType.Error);
                 return false;
             }
-            finally
-            {
-                objFieldsMapping = null;
-            }
         }
 
 
@@ -254,10 +228,6 @@ namespace Utilities.Infrastructure
             {
                 p_objErrOut.Add(p_objException, Globalization.GetString("DCIMappingAdaptor.SaveDCIFieldsTransMapping.Error", base.ClientId), BusinessAdaptorErrorType.Error);
                 return false;
-            }
-            finally
-            {
-                objFieldsMapping = null;
             }
         }
 

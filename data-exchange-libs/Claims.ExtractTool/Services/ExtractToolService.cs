@@ -307,9 +307,10 @@ namespace Claims.ExtractTool.Services
             List<SearchField> searchFields = new List<SearchField>();
             if (!string.IsNullOrEmpty(_mapping.ApiLink))
             {
-                if (_apiLink.APIDetails.ContainsKey(_mapping.ApiLink))
+                if (_apiLink.APIDetails.TryGetValue(_mapping.ApiLink,out ApiDetails mappingApiLink))
+
                 {
-                    searchFields = _apiLink.APIDetails[_mapping.ApiLink].SearchFields;
+                    searchFields = mappingApiLink.SearchFields;
                     _mapping.SearchFields = searchFields;
                 }
                 else
@@ -339,9 +340,9 @@ namespace Claims.ExtractTool.Services
                     search.DisplayFields.Add(field);
                 }
             });
-            if (!string.IsNullOrEmpty(_mapping.ApiLink) && _apiLink.APIDetails.ContainsKey(_mapping.ApiLink))
+            if (!string.IsNullOrEmpty(_mapping.ApiLink) && _apiLink.APIDetails.TryGetValue(_mapping.ApiLink, out ApiDetails mappingApiLink))
             {
-                List<DisplayField> DisplayFields = _apiLink.APIDetails[_mapping.ApiLink].DisplayFields;
+                List<DisplayField> DisplayFields = mappingApiLink.DisplayFields;
                 DisplayFields.ForEach(f =>
                 {
                     Field field = new Field();
@@ -351,7 +352,7 @@ namespace Claims.ExtractTool.Services
                 });
             }
         }
-        private DisplayField GetOptionSetDisplayField(FilterCriteria criteria, DisplayField mappingDisplayField)
+        private static DisplayField GetOptionSetDisplayField(FilterCriteria criteria, DisplayField mappingDisplayField)
         {
             DisplayField opDisplayField = null;
             if (criteria.DisplayFields != null)
@@ -365,14 +366,14 @@ namespace Claims.ExtractTool.Services
             }
             
         }
-        private void SetProfileForDisplayFielld(DisplayField opDisplayField, DisplayField mappingDisplayField)
+        private static void SetProfileForDisplayFielld(DisplayField opDisplayField, DisplayField mappingDisplayField)
         {
             if (opDisplayField != null && !opDisplayField.Visible)
             {
                 mappingDisplayField.Profile = Globals.IgnoreFieldInExtract;
             }
         }
-        private bool ShouldSendToSearchAPI(DisplayField opDisplayField, DisplayField mappingDisplayField)
+        private static bool ShouldSendToSearchAPI(DisplayField opDisplayField, DisplayField mappingDisplayField)
         {
             bool SendToSearchApi = mappingDisplayField.SendToSearchApi;
             if (opDisplayField != null)
@@ -443,7 +444,7 @@ namespace Claims.ExtractTool.Services
                 
             }
         }
-        private bool ShouldAddDisplayField(string FieldLink, bool SendToSearchApi)
+        private static bool ShouldAddDisplayField(string FieldLink, bool SendToSearchApi)
         {
             if (string.IsNullOrEmpty(FieldLink))
             {
@@ -455,7 +456,7 @@ namespace Claims.ExtractTool.Services
             }
             return false;
         }
-        private List<string> GetScriptErrors(Dictionary<string, List<string>> errors)
+        private static List<string> GetScriptErrors(Dictionary<string, List<string>> errors)
         {
             List<string> ValidationError = new List<string>();
             if (errors != null && errors.ContainsKey("validationerrors"))
@@ -648,7 +649,7 @@ namespace Claims.ExtractTool.Services
 
             }
         }
-        private void ProcessHeaderRecord(JArray List, dynamic ChildList, Mapping _mapping, Dictionary<string, IFormatterService> ExportFormmaters, bool IsGroupHeader = true)
+        private static void ProcessHeaderRecord(JArray List, dynamic ChildList, Mapping _mapping, Dictionary<string, IFormatterService> ExportFormmaters, bool IsGroupHeader = true)
         {            
             _mapping.ExportDetails.ForEach(x =>
             {                
@@ -656,14 +657,14 @@ namespace Claims.ExtractTool.Services
             });
            
         }
-        private void ProcessTrailerRecord(JArray List, dynamic ChildList, Mapping _mapping, Dictionary<string, IFormatterService> ExportFormmaters, bool IsGroupTrailor = true)
+        private static void ProcessTrailerRecord(JArray List, dynamic ChildList, Mapping _mapping, Dictionary<string, IFormatterService> ExportFormmaters, bool IsGroupTrailor = true)
         {
             _mapping.ExportDetails.ForEach(x =>
             {                
                 ExportFormmaters[x.ExportFormat].FormatTrailer(List, ChildList, IsGroupTrailor);
             });            
         }
-        private void MergeAllData(Mapping _mapping, Dictionary<string, IFormatterService> ExportFormmaters)
+        private static void MergeAllData(Mapping _mapping, Dictionary<string, IFormatterService> ExportFormmaters)
         {
             _mapping.ExportDetails.ForEach(x =>
             {                

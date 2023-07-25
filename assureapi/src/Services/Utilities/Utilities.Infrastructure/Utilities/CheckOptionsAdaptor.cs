@@ -20,7 +20,7 @@ namespace Utilities.Infrastructure
         public bool GetDummyData(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
         {
             CheckOptions objOptions = null;
-            XmlDocument objDOC = null;
+            XmlDocument objDOC ;
             try
             {
                 objDOC = new XmlDocument();
@@ -40,11 +40,6 @@ namespace Utilities.Infrastructure
                 p_objErrOut.Add(p_objException, Globalization.GetString("CheckOptionsAdaptor.Get.Error", base.ClientId), BusinessAdaptorErrorType.Error);
                 return false;
             }
-            finally
-            {
-                objOptions = null;
-                objDOC = null;
-            }
         }
 
  		///MITS 32087  
@@ -60,8 +55,8 @@ namespace Utilities.Infrastructure
         /// <returns>Success -True or Failure -false in execution of the function</returns>
         public bool GetDuplicateCriteria(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
         {
-            CheckOptions objOptions = null;
-            XmlDocument objDOC = null;
+            CheckOptions objOptions ;
+            XmlDocument objDOC;
             try
             {
                 objDOC = new XmlDocument();
@@ -81,11 +76,6 @@ namespace Utilities.Infrastructure
                 p_objErrOut.Add(p_objException, Globalization.GetString("CheckOptionsAdaptor.GetDuplicateCriteria.Error", base.ClientId), BusinessAdaptorErrorType.Error);
                 return false;
             }
-            finally
-            {
-                objOptions = null;
-                objDOC = null;
-            }
         }
 
 
@@ -102,7 +92,7 @@ namespace Utilities.Infrastructure
 		public bool Get(XmlDocument p_objXmlIn,ref XmlDocument p_objXmlOut,ref BusinessAdaptorErrors p_objErrOut)
 		{
 			CheckOptions objOptions=null;	
-			XmlDocument objDOC=null;
+			XmlDocument objDOC;
 			try
 			{
 				objDOC=new XmlDocument();
@@ -123,11 +113,6 @@ namespace Utilities.Infrastructure
 				p_objErrOut.Add(p_objException,Globalization.GetString("CheckOptionsAdaptor.Get.Error", base.ClientId),BusinessAdaptorErrorType.Error);
 				return false;
 			}
-			finally
-			{
-				objOptions=null;
-				objDOC=null;
-			}
 		}
 		/// <summary>
 		/// This function xml containing data to be shown on screen
@@ -142,7 +127,7 @@ namespace Utilities.Infrastructure
 		public bool GetAddNotifyValues(XmlDocument p_objXmlIn,ref XmlDocument p_objXmlOut,ref BusinessAdaptorErrors p_objErrOut)
 		{
 			CheckOptions objOptions=null;	
-			XmlDocument objDOC=null;
+			XmlDocument objDOC;
 			try
 			{
 				objDOC=new XmlDocument();
@@ -161,11 +146,6 @@ namespace Utilities.Infrastructure
 			{			
 				p_objErrOut.Add(p_objException,Globalization.GetString("CheckOptionsAdaptor.Get.Error", base.ClientId),BusinessAdaptorErrorType.Error);
 				return false;
-			}
-			finally
-			{
-				objOptions=null;
-				objDOC=null;
 			}
 		}
 		/// <summary>
@@ -197,10 +177,6 @@ namespace Utilities.Infrastructure
 				p_objErrOut.Add(p_objException,Globalization.GetString("CheckOptionsAdaptor.DeletePaymentNotification.Error", base.ClientId),BusinessAdaptorErrorType.Error);
 				return false;
 			}
-			finally
-			{
-				objOptions=null;
-			}
 		}
 		/// <summary>
 		/// Adds the Payment Notification information
@@ -230,10 +206,6 @@ namespace Utilities.Infrastructure
 			{			
 				p_objErrOut.Add(p_objException,Globalization.GetString("CheckOptionsAdaptor.AddPaymentNotification.Error", base.ClientId),BusinessAdaptorErrorType.Error);
 				return false;
-			}
-			finally
-			{
-				objOptions=null;
 			}
 		}
 		/// <summary>
@@ -266,10 +238,6 @@ namespace Utilities.Infrastructure
 				p_objErrOut.Add(p_objException,Globalization.GetString("CheckOptionsAdaptor.SetDuplicateCriteria.Error", base.ClientId),BusinessAdaptorErrorType.Error);
 				return false;
 			}
-			finally
-			{
-				objOptions=null;
-			}
 		}
 		/// <summary>
 		/// Saves the check options information
@@ -299,10 +267,6 @@ namespace Utilities.Infrastructure
 			{			
 				p_objErrOut.Add(p_objException,Globalization.GetString("CheckOptionsAdaptor.Save.Error", base.ClientId),BusinessAdaptorErrorType.Error);
 				return false;
-			}
-			finally
-			{
-				objOptions=null;
 			}
 		}
         
@@ -338,10 +302,6 @@ namespace Utilities.Infrastructure
                 p_objErrOut.Add(p_objException, Globalization.GetString("CheckOptionsAdaptor.SaveSchedule.Error", base.ClientId), BusinessAdaptorErrorType.Error);
                 return false;
             }
-            finally
-            {
-                objOptions = null;
-            }
         }
     
         //Start Added by Ashutosh R8 Enhancement 
@@ -374,10 +334,6 @@ namespace Utilities.Infrastructure
             {
                 p_objErrOut.Add(p_objException, Globalization.GetString("CheckOptionsAdaptor.DeleteSchedule.Error", base.ClientId), BusinessAdaptorErrorType.Error);
                 return false;
-            }
-            finally
-            {
-                objOptions = null;
             }
         }
 

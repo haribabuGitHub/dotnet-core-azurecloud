@@ -52,10 +52,6 @@ namespace Utilities.Infrastructure
                 p_objErrOut.Add(p_objException, Globalization.GetString("PolicySearchDataSetupAdaptor.New.Error", base.ClientId), BusinessAdaptorErrorType.Error);
                 return false;
             }
-            finally
-            {
-                objPSDS = null;
-            }
         }
 
         /// <summary>
@@ -85,11 +81,6 @@ namespace Utilities.Infrastructure
             {
                 p_objErrOut.Add(p_objException, Globalization.GetString("PolicySearchDataSetupAdaptor.Get.Error", base.ClientId), BusinessAdaptorErrorType.Error);
                 return false;
-            }
-            finally
-            {
-                objPSDS = null;
-
             }
         }
 
@@ -121,10 +112,6 @@ namespace Utilities.Infrastructure
                 p_objErrOut.Add(p_objException, Globalization.GetString("PolicySearchDataSetupAdaptor.Save.Error", base.ClientId), BusinessAdaptorErrorType.Error);
                 return false;
             }
-            finally
-            {
-                objPSDS = null;
-            }
         }
 
         /// <summary>
@@ -154,10 +141,6 @@ namespace Utilities.Infrastructure
             {
                 p_objErrOut.Add(p_objException, Globalization.GetString("PolicySearchDataSetupAdaptor.Delete.Error", base.ClientId), BusinessAdaptorErrorType.Error);
                 return false;
-            }
-            finally
-            {
-                objPSDS = null;
             }
         }
 

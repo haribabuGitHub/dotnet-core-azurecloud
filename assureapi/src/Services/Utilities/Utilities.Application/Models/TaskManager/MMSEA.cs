@@ -111,11 +111,26 @@ namespace Utilities.Application.Models.TaskManager
         public bool DiaryNotificationToAdj { get; set; } = false;
 
         /// <summary>
+        /// Gets or set DiaryNotificationToUser.
+        /// </summary>
+        [OptionsetPropertyAttribute]
+        [ImportOptionsetPropertyAttribute]//psable changes for RMA 105193
+        public bool DiaryNotificationToUser { get; set; } = false;
+
+
+        /// <summary>
+        /// Gets or set DiaryUser.
+        /// </summary>
+        [OptionsetPropertyAttribute]
+        [ImportOptionsetPropertyAttribute]//psable changes for RMA 105193
+        public List<UserGroup> DiaryUser { get; set; }
+
+        /// <summary>
         /// Gets or set AllowParallelProcessing.
         /// </summary>
         [OptionsetPropertyAttribute]
         [ImportOptionsetPropertyAttribute]//sbose34 changes for RMA 100727
-        public bool AllowParallelProcessing { get; set; } = false;
+        public bool AllowParallelProcessing { get; set; }
 
         /// <summary>
         /// Gets or Sets Test Export.
@@ -140,5 +155,12 @@ namespace Utilities.Application.Models.TaskManager
         /// </summary>
         [OptionsetPropertyAttribute]
         public List<Codes> ClaimType { get; set; } = new List<Codes>();
+
+        /// <summary>
+        /// Gets or set ExcludedProcessorCount.
+        /// </summary>
+        [OptionsetPropertyAttribute]
+        [ImportOptionsetPropertyAttribute]
+        public int ExcludedProcessorCount { get; set;}
     }
 }

@@ -15,7 +15,7 @@ namespace ImportTools.Helpers
         /// </summary>
         /// <returns>ServiceProvider</returns>
         /// //sbose34 added a paramter Globals class
-        public ServiceProvider ConfigureServices(Globals Globals)
+        public  ServiceProvider ConfigureServices(Globals Globals)
         {
             try
             {
@@ -23,7 +23,7 @@ namespace ImportTools.Helpers
                 serviceCollection.AddSingleton(Globals); //sbose34 added a singleton method of Globals class
                 serviceCollection.AddTransient<ProcessMdb>();
 
-                serviceCollection.AddTransient<ProcessCsv>();
+                
                 serviceCollection.AddTransient<ProcessPipeHL>();//sbose34 changes for pipe
                 serviceCollection.AddTransient<ProcessText>();//sbose34 added for PPY
                 serviceCollection.AddTransient<ProcessMdbCorvel>(); //sbose34 added for corvel changes
@@ -52,26 +52,21 @@ namespace ImportTools.Helpers
                     {
                         case "MDB":
                             return serviceProvider.GetService<ProcessMdb>();
-                        case "CSV":
-                            return serviceProvider.GetService<ProcessCsv>();
-                        case "PIPE":
-                            return serviceProvider.GetService<ProcessCsv>();
-                        case "PIPEMULTIPLESPLITS":
-                            return serviceProvider.GetService<ProcessPipeHL>(); //sbose34 changes for pipe
-                        case "ACCOUNT_NUMBER_LENGTH_10":
-                            return serviceProvider.GetService<ProcessText>(); //sbose34 added for PPY
                         case "MDBCORVEL":
-                            return serviceProvider.GetService<ProcessMdbCorvel>();//sbose34 added for corvel changes
+                            return serviceProvider.GetService<ProcessMdbCorvel>(); 
+                        case "PIPEMULTIPLESPLITS":
+                        case "PIPE":
+                        case "CSV":
+                            return serviceProvider.GetService<ProcessPipeHL>();
                         case "PIPECORVEL":
-                            return serviceProvider.GetService<ProcessPipeCorvel>();//sbose34 added for PIPE corvel changes
+                            return serviceProvider.GetService<ProcessPipeCorvel>(); 
+                        case "ACCOUNT_NUMBER_LENGTH_10":
                         case "ACCOUNT_NUMBER_LENGTH_13":
-                            return serviceProvider.GetService<ProcessText>(); //sbose34 added for PPY
-                        case "XML":
-                            return serviceProvider.GetService<ProcessXml>(); //sbose34 added for BEAKON
                         case "QUERY":
-                            return serviceProvider.GetService<ProcessText>(); //sbose34 added for PPY
                         case "CLAIM":
-                            return serviceProvider.GetService<ProcessText>();
+                            return serviceProvider.GetService<ProcessText>(); 
+                        case "XML":
+                            return serviceProvider.GetService<ProcessXml>();
                         default:
                             Exception ex = new Exception(Globalization.GetString("Claims.Scheduler.ImportTool.FileFormatError", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()));
                             LoggingProcess.ProcessLogger(ex.Message, (int)LoggingProcess.LogType.Error, Globals);

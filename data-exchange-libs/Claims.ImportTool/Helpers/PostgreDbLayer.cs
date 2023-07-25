@@ -154,7 +154,6 @@ namespace ImportTools.Helpers
         public List<ImportToolDataModel> GetValidRecordsforDataImport(Globals Globals)
         {
             //sbose34 created common class object
-            CommonService Common = new CommonService();
             StringBuilder cmdst = new StringBuilder("Select Data from " + Globals.ImportType + " Where");
 
             Dictionary<string, dynamic> dicParam = new Dictionary<string, dynamic>
@@ -183,7 +182,7 @@ namespace ImportTools.Helpers
             else if (Globals.IsSilentmode)
             {
                 dicParam.Add("@JobId", Globals.JobId.ToString());
-                dicParam.Add("@ValidatingMachineId", Common.GetLocalIPAddress());
+                dicParam.Add("@ValidatingMachineId", CommonService.GetLocalIPAddress());
                 cmdst.Append(" and jobid = @JobId and validatingmachineid = @ValidatingMachineId  ");
             }
             cmdst.Append(" Limit 100");
@@ -210,9 +209,8 @@ namespace ImportTools.Helpers
         public bool ValidateParallelRecord(ImportToolDataModel importToolDataModel, Globals Globals)
         {
             //sbose34 created common class object
-            CommonService Common = new CommonService();
             importToolDataModel.IsValidating = true;
-            importToolDataModel.ValidatingMachineId = Common.GetLocalIPAddress();
+            importToolDataModel.ValidatingMachineId = CommonService.GetLocalIPAddress();
 
             string sreturnvalue = Newtonsoft.Json.JsonConvert.SerializeObject(importToolDataModel);
             string Cmdtext;
@@ -227,9 +225,8 @@ namespace ImportTools.Helpers
         public bool ImportParallelRecord(ImportToolDataModel importToolDataModel, Globals Globals)
         {
             //sbose34 created common class object
-            CommonService Common = new CommonService();
             importToolDataModel.IsImporting = true;
-            importToolDataModel.ImportingMachineId = Common.GetLocalIPAddress();
+            importToolDataModel.ImportingMachineId = CommonService.GetLocalIPAddress();
 
             string sreturnvalue = Newtonsoft.Json.JsonConvert.SerializeObject(importToolDataModel);
             string Cmdtext;
@@ -255,7 +252,6 @@ namespace ImportTools.Helpers
         public ImportToolDataModel GetRecordFromIdValue(string idvalue, string machineidentifier, Globals Globals)
         {
             //sbose34 created common class object
-            CommonService Common = new CommonService();
             List<ImportToolDataModel> validrecords;
             validrecords = new List<ImportToolDataModel>();
 
@@ -268,14 +264,14 @@ namespace ImportTools.Helpers
             switch (machineidentifier.ToUpper())
             {
                 case "VALIDATINGMACHINEID":
-                    dicParam.Add("@ValidatingMachineId", Common.GetLocalIPAddress());
+                    dicParam.Add("@ValidatingMachineId", CommonService.GetLocalIPAddress());
                     cmdst.Append("Id = @Id  and validatingmachineid = @ValidatingMachineId");
                     validrecords = this.ImportToolDataModelPostgreDbHelper.GetRecords(cmdst.ToString(), dicParam);
 
 
                     break;
                 case "IMPORTINGMACHINEID":
-                    dicParam.Add("@ImportingMachineId", Common.GetLocalIPAddress());
+                    dicParam.Add("@ImportingMachineId", CommonService.GetLocalIPAddress());
                     cmdst.Append("Id = @Id  and importingmachineid = @ImportingMachineId");
                     validrecords = this.ImportToolDataModelPostgreDbHelper.GetRecords(cmdst.ToString(), dicParam);
 

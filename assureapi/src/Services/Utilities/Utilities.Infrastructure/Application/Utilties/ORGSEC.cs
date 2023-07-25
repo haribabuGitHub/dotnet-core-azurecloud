@@ -2638,7 +2638,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
                     objPrintWrapper.SetFont("Arial", 10);
                     objPrintWrapper.SetFontBold(true);
-                    objPrintWrapper.DrawRectangle(dMarginWidth, dMarginWidth, dPageWidth, dPageHeight);
+                    PrintWrapper.DrawRectangle(dMarginWidth, dMarginWidth, dPageWidth, dPageHeight);
 
                     //print header
                     objPrintWrapper.PrintLine(dMarginWidth, dMarginWidth + 25, dPageWidth + dMarginWidth, dMarginWidth + 25);
@@ -2725,7 +2725,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                         objPrintWrapper.NewPage();
                         objPrintWrapper.SetFont("Arial", 10);
                         objPrintWrapper.SetFontBold(true);
-                        objPrintWrapper.DrawRectangle(dMarginWidth, dMarginWidth, dPageWidth, dPageHeight);
+                        PrintWrapper.DrawRectangle(dMarginWidth, dMarginWidth, dPageWidth, dPageHeight);
 
                                 //print header
                                 objPrintWrapper.PrintLine(dMarginWidth, dMarginWidth + 25, dPageWidth + dMarginWidth, dMarginWidth + 25);
@@ -2781,7 +2781,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 }
             }
 
-            objPrintWrapper.EndDoc();
+            PrintWrapper.EndDoc();
             objPrintWrapper.Save(objFileStream);
         }
         private PrintWrapper PrintOrgSec3(PrintWrapper objPrintWrapper, string sGroupName, double dPageWidth)

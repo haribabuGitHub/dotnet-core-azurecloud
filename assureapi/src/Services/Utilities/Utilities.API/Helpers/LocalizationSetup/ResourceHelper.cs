@@ -511,7 +511,9 @@ namespace Utilities.API.Helpers.LocalizationSetup
             }
             else
             {
-                sql = "SELECT COUNT(LOCAL_RESOURCE_ID) FROM LOCAL_RESOURCE WHERE LOCAL_RESOURCE_ID=~Resource_Id~ AND RESOURCE_KEY=~Resource_Key~ AND LANGUAGE_ID=~Language_Code~ AND PAGE_ID=~Page_Id~";
+                // RMA-105460, If we already have resource id, then we need not to add resource key in the where clause. Resource Key is null when FDM page's controls are rendered on localization screen
+                // specially for controls like tooltips.
+                sql = "SELECT COUNT(LOCAL_RESOURCE_ID) FROM LOCAL_RESOURCE WHERE LOCAL_RESOURCE_ID=~Resource_Id~ AND LANGUAGE_ID=~Language_Code~ AND PAGE_ID=~Page_Id~";
                 sqlParameters.Add("Resource_Id", objResourceItem.ResourceId);
                 sqlParameters.Add("Resource_Key", objResourceItem.ResourceKey);
                 sqlParameters.Add("Language_Code", objResourceItem.LanguageId);
@@ -551,7 +553,6 @@ namespace Utilities.API.Helpers.LocalizationSetup
                     dbWriter.Tables.Add("LOCAL_RESOURCE");
                     dbWriter.Where.Add(string.Format("LOCAL_RESOURCE_ID={0}", objResourceItem.ResourceId));
                     dbWriter.Where.Add(string.Format("AND PAGE_ID={0}", objResourceItem.PageId));
-                    dbWriter.Where.Add(string.Format("AND RESOURCE_KEY='{0}'", objResourceItem.ResourceKey));
                     dbWriter.Where.Add(string.Format("AND LANGUAGE_ID={0}", objResourceItem.LanguageId));
                     dbWriter.Fields.Add("RESOURCE_VALUE", objResourceItem.ResourceValue);
                     dbWriter.Fields.Add("DTTM_RCD_LAST_UPD", Conversion.ToDbDateTime(DateTime.Now));
@@ -732,7 +733,9 @@ namespace Utilities.API.Helpers.LocalizationSetup
         private void GetResourceTypeValue(List<IDictionary<string, object>> lstMessage, string pageId, string langCode, string viewConStr, XmlElement sourceElement, int resourceType)
         {
             IDictionary<string, object> objMessage;
-            string sbSql = string.Format("SELECT LOCAL_RESOURCE_ID,RESOURCE_VALUE,RESOURCE_TYPE FROM LOCAL_RESOURCE WHERE  PAGE_ID={0} AND LANGUAGE_ID={1} AND RESOURCE_KEY='{2}' ORDER BY RESOURCE_TYPE", pageId, langCode, sourceElement.GetAttribute("name"));
+            // RMA-105460. For controls like tooltip, we dont have Name attribute available, so the select query was failing as resource key was set to null or empty.
+            string resourceKey = string.IsNullOrEmpty(sourceElement.GetAttribute("name")) ? this.GetFieldTitle(sourceElement) : sourceElement.GetAttribute("name");
+            string sbSql = string.Format("SELECT LOCAL_RESOURCE_ID,RESOURCE_VALUE,RESOURCE_TYPE FROM LOCAL_RESOURCE WHERE  PAGE_ID={0} AND LANGUAGE_ID={1} AND RESOURCE_KEY='{2}' ORDER BY RESOURCE_TYPE", pageId, langCode, resourceKey);
             using (DbReader objReader = DbFactory.GetDbReader(viewConStr, sbSql))
             {
                 if (objReader.Read())
@@ -747,13 +750,13 @@ namespace Utilities.API.Helpers.LocalizationSetup
                 {
                     objMessage = new Dictionary<string, object>();
                     objMessage.Add("resourceValue", this.GetFieldTitle(sourceElement));
-                    objMessage.Add("resourceId", 1);
+                    objMessage.Add("resourceId", -1);
                     objMessage.Add("resourceType", resourceType);
                     objMessage.Add("pageId", pageId);
                 }
             }
 
-            objMessage.Add("resourceKey", sourceElement.GetAttribute("name"));
+            objMessage.Add("resourceKey", resourceKey);
             lstMessage.Add(objMessage);
         }
 

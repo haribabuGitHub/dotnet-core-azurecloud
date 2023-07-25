@@ -31,28 +31,52 @@ namespace ImportTools.Helpers
         public bool ProcessData(char separator, Globals Globals)
         {
             BaseHelper objBasehelp = new BaseHelper(true, _DbLayer, _Logger, Globals);
-            DataTable DataTable = null;
             DataSet HL = new DataSet();
             try
             {
                 LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.ImportTool.ReadFile", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()), (int)LoggingProcess.LogType.Information, Globals);
 
                 PipeFileReader reader1 = new PipeFileReader(Globals.FileName);
-                HL = reader1.PipeReadFile(separator, Globals);
-                PipeFileValidation(HL, Globals);
-                if (Globals.AllowParallelProcessing)
+                HL = reader1.ReadFile(separator, Globals, objBasehelp);
+                if (Globals.Metadata.JoinTables != null)
                 {
-                    DataTable.AsEnumerable().AsParallel().ForAll(row =>
+                    PipeFileValidation(HL, Globals);
+                    if (Globals.AllowParallelProcessing)
                     {
-                        CreateJson(row, HL.Tables[1], objBasehelp, Globals);
-                    });
+                        HL.Tables[0].AsEnumerable().AsParallel().ForAll(row =>
+                        {
+                            CreateJson(row, HL.Tables[1], objBasehelp, Globals);
+                        });
+                    }
+                    else
+                    {
+                        foreach (DataRow objrow in HL.Tables[0].Rows)
+                        {
+                            CreateJson(objrow, HL.Tables[1], objBasehelp, Globals);
+                        }
+                    }
                 }
                 else
                 {
-                    foreach (DataRow objrow in HL.Tables[0].Rows)
+                    if (Globals.AllowParallelProcessing)
                     {
-                        CreateJson(objrow, HL.Tables[1], objBasehelp, Globals);
+                        HL.Tables[0].AsEnumerable().AsParallel().ForAll(row =>
+                        {
+                            IDictionary<string, dynamic> RowObj;
+                            RowObj = BaseHelper.CreateInputObject(Globals.RawConfig, row, Globals);
+                            objBasehelp.InsertfileDataintoStaging(RowObj as ExpandoObject, RowObj["RequiredFields"], Globals, RowObj["Sourceobject"]);
+                        });
                     }
+                    else
+                    {
+                        foreach (DataRow objrow in HL.Tables[0].Rows)
+                        {
+                            IDictionary<string, dynamic> RowObj;
+                            RowObj = BaseHelper.CreateInputObject(Globals.RawConfig, objrow, Globals);
+                            objBasehelp.InsertfileDataintoStaging(RowObj as ExpandoObject, RowObj["RequiredFields"], Globals, RowObj["Sourceobject"]);
+                        }
+                    }
+
                 }
             }
             catch (Exception)
@@ -125,7 +149,7 @@ namespace ImportTools.Helpers
             }
         }
         //sbose34 added a parameter of Globals class object
-        public bool AddChildProperty(ExpandoObject RowObj, string PrimaryKeyValue, object propertyvalue, DataTable L, List<string> requiredfieldvalidation, Globals Globals)
+        public static bool AddChildProperty(ExpandoObject RowObj, string PrimaryKeyValue, object propertyvalue, DataTable L, List<string> requiredfieldvalidation, Globals Globals)
         {
             CommonService Common = null;
             Common = new CommonService();
@@ -201,7 +225,7 @@ namespace ImportTools.Helpers
             {
                 foreach (DataRow objrowL in InvalidLineitemrows)
                 {
-                    Common.AddProcessLog(Globals, "", objrowL, message: "Invalid Line item.Bill document number is a required field", errorreported: "true");
+                    Common.AddProcessLog(Globals, "", objrowL, message: "Invalid " + Globals.Metadata.JoinColumn + "  is a required field", errorreported: "true");
                 }
             }
 
@@ -216,12 +240,12 @@ namespace ImportTools.Helpers
             {
                 foreach (DataRow objrowL in InvalidHeaderitemrows)
                 {
-                    Common.AddProcessLog(Globals, "", objrowL, message: "Invalid Header item.Bill document number is a required field", errorreported: "true");
+                    Common.AddProcessLog(Globals, "", objrowL, message: "Invalid " + Globals.Metadata.TableName + "." + Globals.Metadata.Primarykey + " is a required field", errorreported: "true");
                 }
             }
             HeaderLineItemsNotMapped(HL, Globals);
         }
-        public void HeaderLineItemsNotMapped(DataSet HL, Globals Globals)
+        public static void HeaderLineItemsNotMapped(DataSet HL, Globals Globals)
         {
             CommonService Common = null;
             Common = new CommonService();
@@ -243,7 +267,7 @@ namespace ImportTools.Helpers
 
                     if (!InvalidHeaderitemrows1.Any())
                     {
-                        Common.AddProcessLog(Globals, "", objrowH, message: "Invalid Header item.Bill document number is not mapped to any Line Items", errorreported: "true");
+                        Common.AddProcessLog(Globals, "", objrowH, message: "Invalid" + Globals.Metadata.TableName + "." + Globals.Metadata.Primarykey + " is not mapped to any Line Items", errorreported: "true");
                     }
                 }
             }
@@ -257,7 +281,7 @@ namespace ImportTools.Helpers
 
                     if (!InvalidLineitemrows1.Any())
                     {
-                        Common.AddProcessLog(Globals, "", objrowL, message: "Invalid Line item.Bill document number is not mapped to any Header", errorreported: "true");
+                        Common.AddProcessLog(Globals, "", objrowL, message: "Invalid " + Globals.Metadata.JoinColumn + " is not mapped to any Header", errorreported: "true");
                     }
                 }
             }

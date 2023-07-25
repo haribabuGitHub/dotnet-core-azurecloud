@@ -168,7 +168,7 @@ namespace Claims.Settings
                         writer.Fields.Add("WEEK_END_DAY", oFY.WeekEndDay);
                         writer.Fields.Add("COUNTRY_CODE", oFY.CountryCode);
                         writer.Execute(objTrans);
-                        this.UpdatePeriod(writer, oFY, objTrans);
+                        UpdatePeriod(writer, oFY, objTrans);
                         objTrans.Commit();
                         oFY.DataChanged = false;
                     }
@@ -181,7 +181,7 @@ namespace Claims.Settings
 			return true;
 		}
 
-        private void UpdatePeriod(DbWriter writer, FYSettings oFY, DbTransaction objTrans)
+        private static void UpdatePeriod(DbWriter writer, FYSettings oFY, DbTransaction objTrans)
         {
             foreach (FYSettings.CPeriod oPeriod in oFY.Periods)
             {

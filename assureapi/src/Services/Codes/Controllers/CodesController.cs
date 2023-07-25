@@ -283,7 +283,6 @@ namespace Claims.CodesAPI.Controllers
             var schema = NJsonSchema.JsonSchema.FromType<CodeTypeRequest>();
             object routeValues = new { codetablename = tableName };
             int start = FilterHelper.GetQueryString(this.Request, "_start") != string.Empty ? Convert.ToInt32(FilterHelper.GetQueryString(this.Request, "_start")) : 0;
-            PageLinkBuilder paging = new PageLinkBuilder();
             int pageSize = Conversion.ConvertObjToInt(sysSettings.CodeUserLimit, this.ClientId);
             if (!string.IsNullOrEmpty(FilterHelper.GetQueryString(this.Request, "_num")))
             {
@@ -291,7 +290,7 @@ namespace Claims.CodesAPI.Controllers
             }
 
             start = start == 0 ? 0 : start / pageSize;
-            string qs = paging.PagingFromQueryStringNoCount(requestParams, start, pageSize);
+            string qs = PageLinkBuilder.PagingFromQueryStringNoCount(requestParams, start, pageSize);
             link.Href = CommonFunctions.FormatHref(this.Url.Link("ClaimsCodes", routeValues), this.configKeys, this.isHttps) + qs;
 
             link.Schema = schema;

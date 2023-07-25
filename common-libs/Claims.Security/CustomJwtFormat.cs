@@ -71,10 +71,9 @@ namespace Claims.JwtAuthenticator
         {
             if (data == null)
             {
-                throw new ArgumentNullException("data");
+                throw new ArgumentNullException(nameof(data));
             }
-
-            string audienceId = data.Properties.Items.ContainsKey(AudiencePropertyKey) ? data.Properties.Items[AudiencePropertyKey] : null;
+            string audienceId = data.Properties.Items.TryGetValue(AudiencePropertyKey, out string audiencePropertyKey) ? audiencePropertyKey : null;
 
             if (string.IsNullOrWhiteSpace(audienceId))
             {
@@ -98,7 +97,7 @@ namespace Claims.JwtAuthenticator
                 var token = new JwtSecurityToken(_issuer, audienceId, data.Principal.Claims, issued.Value.UtcDateTime, expires, signingCredentials);
                 var handler = new JwtSecurityTokenHandler();
                 var jwt = handler.WriteToken(token);
-                JwtModel objJWTModel = objJwtAuthHelper.GetJWTModelInstance(data.Principal.Identity.Name, jwt, audienceId, audience.LifeTime);
+                JwtModel objJWTModel = JwtAuthHelper.GetJWTModelInstance(data.Principal.Identity.Name, jwt, audienceId, audience.LifeTime);
                 var saveJWTInDB = objJwtAuthHelper.SaveJWT(objJWTModel);
                 return saveJWTInDB.Result ? jwt : string.Empty;
             }
@@ -114,7 +113,7 @@ namespace Claims.JwtAuthenticator
         /// <summary>Reads the private key.</summary>
         /// <returns>The RSACryptoServiceProvider instance for private key.</returns>
         /// <exception cref="Exception">Could not read RSA private key</exception>
-        private RSACryptoServiceProvider ReadPrivateKey()
+        private static RSACryptoServiceProvider ReadPrivateKey()
         {
             RSAParameters rsaParams;
             using (var tr = new StringReader(RsaKeys.Instance.PrivateKey))
@@ -136,7 +135,7 @@ namespace Claims.JwtAuthenticator
         /// <summary>Reads the public key.</summary>
         /// <returns>The RSACryptoServiceProvider instance for public key.</returns>
         /// <exception cref="Exception">Could not read RSA public key</exception>
-        private RSACryptoServiceProvider ReadPublicKey()
+        private static RSACryptoServiceProvider ReadPublicKey()
         {
             RSAParameters rsaParams;
             using (var tr = new StringReader(RsaKeys.Instance.PublicKey))

@@ -124,7 +124,6 @@ namespace Search.Infrastructure.Helpers
 
         private void AddFundsClaimantInPaymentSearch(List<string> arrLstDisplayTables, List<string> arrLstQueryTables, SearchResults objSearchResults)
         {
-            SearchResultsHelper objSearchResultsHelper = new SearchResultsHelper(this.configuration, this.connectionStrings, this.userLogin);
             if (SearchResultsHelper.ExistsInArray(arrLstQueryTables, "PAYEE_ENT_ID_TYPE") || SearchResultsHelper.ExistsInArray(arrLstDisplayTables, "PAYEE_ENT_ID_TYPE"))
             {
                 objSearchResults.Tablelist.Add("PAYEE_ENT_ID_TYPE");
@@ -163,7 +162,6 @@ namespace Search.Infrastructure.Helpers
 
         private void AddFundsAccountInPaymentSearch(List<string> arrLstDisplayTables, List<string> arrLstQueryTables, SearchResults objSearchResults)
         {
-            SearchResultsHelper objSearchResultsHelper = new SearchResultsHelper(this.configuration, this.connectionStrings, this.userLogin);
             objSearchResults.Tablelist.Add("FUNDS_ACCOUNT");
             bool bAccountAdded = objSearchResults.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "FUNDS.ACCOUNT_ID", "FUNDS_ACCOUNT.ACCOUNT_ID", " ACCOUNT FUNDS_ACCOUNT");
             if (!bAccountAdded && (SearchResultsHelper.ExistsInArray(arrLstDisplayTables, "FUNDS_ACCOUNT_ENTITY") || SearchResultsHelper.ExistsInArray(arrLstQueryTables, "FUNDS_ACCOUNT_ENTITY")))
@@ -190,7 +188,6 @@ namespace Search.Infrastructure.Helpers
 
         private void AddFundsSuppInPaymentSearch(List<string> arrLstDisplayTables, List<string> arrLstQueryTables, SearchResults objSearchResults)
         {
-            SearchResultsHelper objSearchResultsHelper = new SearchResultsHelper(this.configuration, this.connectionStrings, this.userLogin);
             objSearchResults.Tablelist.Add("FUNDS_SUPP");
             objSearchResults.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "FUNDS.TRANS_ID", "FUNDS_SUPP.TRANS_ID", "FUNDS_SUPP");
             if (SearchResultsHelper.ExistsInArray(arrLstQueryTables, "FUNDS_TRANS_SPLIT_SUPP") || SearchResultsHelper.ExistsInArray(arrLstDisplayTables, "FUNDS_TRANS_SPLIT_SUPP"))
@@ -215,8 +212,6 @@ namespace Search.Infrastructure.Helpers
 
         private void AddFundsTransSplitInPaymentSearch(List<string> arrLstDisplayTables, List<string> arrLstQueryTables, SearchResults objSearchResults)
         {
-            SearchResultsHelper objSearchResultsHelper = new SearchResultsHelper(this.configuration, this.connectionStrings, this.userLogin);
-
             objSearchResults.Tablelist.Add("FUNDS_TRANS_SPLIT");
 
             bool bfundsSplitAdded = objSearchResults.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "FUNDS.TRANS_ID", "FUNDS_TRANS_SPLIT.TRANS_ID", "FUNDS_TRANS_SPLIT");
@@ -248,7 +243,6 @@ namespace Search.Infrastructure.Helpers
 
         private void AddFundsHoldReasonInPaymentSearch(List<string> arrLstDisplayTables, List<string> arrLstQueryTables, ref string queryFields, SearchResults objSearchResults)
         {
-            SearchResultsHelper objSearchResultsHelper = new SearchResultsHelper(this.configuration, this.connectionStrings, this.userLogin);
             if (SearchResultsHelper.ExistsInArray(arrLstQueryTables, "HOLD_REASON") || SearchResultsHelper.ExistsInArray(arrLstDisplayTables, "HOLD_REASON"))
             {
                 objSearchResults.Tablelist.Add("HOLD_REASON");

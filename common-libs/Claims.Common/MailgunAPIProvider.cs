@@ -4,7 +4,6 @@
     using System.Collections.Generic;
     using System.Dynamic;
     using System.IO;
-    using System.Linq;
     using System.Net.Http;
     using System.Net.Http.Headers;
     using System.Net.Mail;
@@ -25,7 +24,7 @@
         {
             try
             {
-                dynamic objExpandoMailgunAPI = GetMailgunAPIObject(objMailMessage);
+                dynamic objExpandoMailgunAPI = MailgunApiProvider.GetMailgunAPIObject(objMailMessage);
                 var dictionaryEmail = JsonConvert.DeserializeObject<Dictionary<string, string>>(JsonConvert.SerializeObject(objExpandoMailgunAPI));
                 HttpClient MailgunClient = new HttpClient();
                 MailgunClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Basic", Convert.ToBase64String(UTF8Encoding.UTF8.GetBytes("api" + ":" + sApiKey)));
@@ -40,7 +39,7 @@
                 // Create Multipart - content for attachement -  
                 if (objMailMessage.Attachments.Count > 0)
                 {
-                    for (int iIndex = 0; iIndex < objMailMessage.Attachments.Count(); iIndex++)
+                    for (int iIndex = 0; iIndex < objMailMessage.Attachments.Count; iIndex++)
                     {
                         string sTempPath = ((System.IO.FileStream)objMailMessage.Attachments[iIndex].ContentStream).Name;
                         string sFilename = objMailMessage.Attachments[iIndex].Name;
@@ -66,7 +65,7 @@
         /// </summary>
         /// <param name="objMailMessage"></param>
         /// <returns></returns>
-        private dynamic GetMailgunAPIObject(MailMessage objMailMessage)
+        private static dynamic GetMailgunAPIObject(MailMessage objMailMessage)
         {
             MailGunApi objMailgunAPI = new MailGunApi();
 

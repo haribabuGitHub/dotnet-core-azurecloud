@@ -53,10 +53,6 @@ namespace Utilities.Infrastructure
                 objErrOut.Add(p_objException, Globalization.GetString("SupplementalDataAdaptor.Get.Error", base.ClientId), BusinessAdaptorErrorType.Error);
                 return false;
             }
-            finally
-            {
-                objSupp = null;
-            }
         }
         #endregion
     }

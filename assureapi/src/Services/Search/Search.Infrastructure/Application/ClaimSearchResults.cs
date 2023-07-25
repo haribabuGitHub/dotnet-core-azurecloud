@@ -1086,7 +1086,6 @@ namespace Search.Infrastructure.Helpers
             AddMedStaffPIinSearch(arrLstDisplayTables, arrLstQueryTables, objSearchResults);
 
             bool personInvIncluded = false;
-            SearchResultsHelper objSearchResultsHelper = new SearchResultsHelper(this.configuration, this.connectionStrings, this.userLogin);
 
             if ((SearchResultsHelper.ExistsInArray(arrLstDisplayTables, "PI_SUPP") && !SearchResultsHelper.ExistsInArray(arrLstQueryTables, "PI_SUPP")) ||
                      SearchResultsHelper.ExistsInArray(arrLstDisplayTables, "PI_ENTITY") || SearchResultsHelper.ExistsInArray(arrLstDisplayTables, "PERSON_INVOLVED"))

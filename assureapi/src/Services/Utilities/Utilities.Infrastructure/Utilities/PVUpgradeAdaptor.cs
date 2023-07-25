@@ -1,8 +1,6 @@
 ﻿namespace Claims.BusinessAdaptor
 {
     using System;
-    using System.Collections.Generic;
-    using System.IO;
     using System.Text;
     using System.Xml;
     using Utilities.Infrastructure.Common;
@@ -45,10 +43,6 @@
 			{
                 p_objErrOut.Add(p_objException, Globalization.GetString("AssignLayoutsAdaptor.Get.Error", base.ClientId), BusinessAdaptorErrorType.Error);
 				return false;
-			}
-			finally
-			{
-                objPowerViewUpgrade = null;
 			}
 		}
 

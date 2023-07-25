@@ -229,15 +229,15 @@ namespace Claims.Security.Encryption
 		};
 
 
-		//////////////////////////////////////////////////////////////////////////
+        //////////////////////////////////////////////////////////////////////////
 
-		//  Permute
-		//      Helper function for performing Initial/Final Permutation
-		//      (IN/OUT) unsigned long &left    Left half of block
-		//      (IN/OUT) unsigned long &right   Right half of block
-		//      (IN) WORD bits                  Number of bits to shift
-		//      (IN) unsigned long mask         Bit mask
-		void Permute (ref uint left, ref uint right, ushort bits, uint mask)
+        //  Permute
+        //      Helper function for performing Initial/Final Permutation
+        //      (IN/OUT) unsigned long &left    Left half of block
+        //      (IN/OUT) unsigned long &right   Right half of block
+        //      (IN) WORD bits                  Number of bits to shift
+        //      (IN) unsigned long mask         Bit mask
+        static void Permute (ref uint left, ref uint right, ushort bits, uint mask)
 		{
 			uint temp = ((left >> bits) ^ right) & mask;
 			right ^= temp;
@@ -345,13 +345,13 @@ namespace Claims.Security.Encryption
 		{
 			uint leftShift = data[0] + (uint)(data[1] << 8) + (uint)(data[2] << 16) + (uint)(data[3] << 24);
 			uint rightShift = data[4] + (uint)(data[5] << 8) + (uint)(data[6] << 16) + (uint)(data[7] << 24);
-		    
-			// Initial Permutation
-			Permute(ref rightShift, ref leftShift,  4, 0x0f0f0f0f);
-			Permute(ref leftShift, ref rightShift, 16, 0x0000ffff);
-			Permute(ref rightShift, ref leftShift,  2, 0x33333333);
-			Permute(ref leftShift, ref rightShift,  8, 0x00ff00ff);
-			Permute(ref rightShift, ref leftShift,  1, 0x55555555);
+
+            // Initial Permutation
+            Permute(ref rightShift, ref leftShift,  4, 0x0f0f0f0f);
+            Permute(ref leftShift, ref rightShift, 16, 0x0000ffff);
+            Permute(ref rightShift, ref leftShift,  2, 0x33333333);
+            Permute(ref leftShift, ref rightShift,  8, 0x00ff00ff);
+            Permute(ref rightShift, ref leftShift,  1, 0x55555555);
 
 			// At this point, right and left are reversed. Fix
 			// this below:
@@ -381,12 +381,12 @@ namespace Claims.Security.Encryption
 			leftShift = ((leftShift >> 1)|(leftShift << 31)) & 0xffffffff;
 			rightShift = ((rightShift >> 1)|(rightShift << 31)) & 0xffffffff;
 
-			// Final Permutation
-			Permute(ref rightShift, ref leftShift,  1, 0x55555555);
-			Permute(ref leftShift, ref rightShift,  8, 0x00ff00ff);
-			Permute(ref rightShift, ref leftShift,  2, 0x33333333);
-			Permute(ref leftShift, ref rightShift, 16, 0x0000ffff);
-			Permute(ref rightShift, ref leftShift,  4, 0x0f0f0f0f);
+            // Final Permutation
+            Permute(ref rightShift, ref leftShift,  1, 0x55555555);
+            Permute(ref leftShift, ref rightShift,  8, 0x00ff00ff);
+            Permute(ref rightShift, ref leftShift,  2, 0x33333333);
+            Permute(ref leftShift, ref rightShift, 16, 0x0000ffff);
+            Permute(ref rightShift, ref leftShift,  4, 0x0f0f0f0f);
 
 			// left and right have been switched again. Fix this
 			// when reassigning to output block:
@@ -595,7 +595,7 @@ namespace Claims.Security.Encryption
 		{
 		}
 
-		private byte[] GetCopy(string str, int bias)
+		private static byte[] GetCopy(string str, int bias)
 			/* 
 			 * Returns a byte array representing the string padded to specified bias.
 			 * 
@@ -647,7 +647,7 @@ namespace Claims.Security.Encryption
 				iHI = (byte)((Src >> 8) & 0x00FF);
 			}
 		}
-		private string PutWithTransparencyChars(byte[] buf, int len)  
+		private static string PutWithTransparencyChars(byte[] buf, int len)  
 			/* 
 			 * Turns 'buf' containing 'real' data into a hexadecimal string suitable for database
 			 * storage. Implemented because storing NUL characters (and possibly other binary data)
@@ -662,7 +662,7 @@ namespace Claims.Security.Encryption
 			return sWork.ToString();
 		}
 
-		private byte[] RemoveTransparencyChars(string szStr)
+		private static byte[] RemoveTransparencyChars(string szStr)
 			/* 
 			 * Assumes 'str' is a string of two-character hex values; converts each pair int one
 			 * ASCII character. Result comes back in 'dest'.
@@ -782,7 +782,7 @@ namespace Claims.Security.Encryption
 			return DecryptStringA(sEncString);
 		}
 
-		internal uint[] ComputeHash(byte[] byteArray, string sAuthPwd)
+		internal static uint[] ComputeHash(byte[] byteArray, string sAuthPwd)
 		{
 			CscMD5 oHash = new CscMD5();
 

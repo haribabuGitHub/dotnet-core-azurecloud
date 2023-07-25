@@ -1,4 +1,6 @@
-﻿using System.Collections.Generic;
+﻿using Claims.Models;
+using System.Collections.Concurrent;
+using System.Collections.Generic;
 
 namespace ImportTools.Models
 {
@@ -16,7 +18,8 @@ namespace ImportTools.Models
     {
         public string StagingDatabaseName { get; set; }
 
-        public Dictionary<string, ProcessLogObject> ProcessLogList { get; set; }
+        public ConcurrentDictionary<string, ProcessLogObject> ProcessLogList { get; set; }
+        
         public string OptionSetFile { get; set; }
 
         public string StagingConnectionString { get; set; }
@@ -49,6 +52,9 @@ namespace ImportTools.Models
         public dynamic PerformDataVerification { get; set; }
 
         public bool AllowParallelProcessing { get; set; }
+
+        public int ExcludedProcessorCount { get;set; }
+
         public bool IndexCreated { get; set; }
 
         public MappingConfigMetadataContent Metadata { get; set; }
@@ -95,7 +101,10 @@ namespace ImportTools.Models
         public string S3SecretKey { get; set; }
         public string LanguageCode { get; set; }
         public bool DiaryNotificationToAdj { get; set; }
+        public bool DiaryNotificationToUser { get; set; }
+        public List<UserGroup> DiaryUser { get; set; }
         public ImportToolDataModel ImportToolDataModel { get; set; }
+        public int Detailscount { get; set; } = -1;
         public List<IDictionary<string, dynamic>> DetailsJson { get; set; }
 
     }

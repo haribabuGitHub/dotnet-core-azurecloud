@@ -5,7 +5,7 @@ using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
 using System.IO;
-using System.Linq;
+using System.Threading.Tasks;
 
 namespace ImportTools.Helpers
 {
@@ -148,9 +148,13 @@ namespace ImportTools.Helpers
             }
             else
             {
-                lstimportrecord.AsParallel().ForAll(record =>
+                Parallel.ForEach(lstimportrecord.Values, new ParallelOptions
                 {
-                    ImportToolDataModel outputobject = objBasehelp.CallruleEngineforDataSave(record.Value, Globals);
+                    MaxDegreeOfParallelism = Environment.ProcessorCount - Globals.ExcludedProcessorCount
+                },
+                (ImportToolDataModel item) =>
+                {
+                    ImportToolDataModel outputobject = objBasehelp.CallruleEngineforDataSave(item, Globals);
                     CallAPIProcessLog(Globals, outputobject);
 
                 });
@@ -209,13 +213,13 @@ namespace ImportTools.Helpers
                     AddLog(finaloutputobject, sresponse, Globals);
                 }
 
-                if (finaloutputobject.Errors.ContainsKey(Globals.ImportErrors) && (finaloutputobject.Errors[Globals.ImportErrors].Count > 0))
+                if (finaloutputobject.Errors.TryGetValue(Globals.ImportErrors,out List<string> globalsImport) && (globalsImport.Count > 0))
                 {
-                    _Logger.LogErrorsinStaging(finaloutputobject.Errors[Globals.ImportErrors], Globals.ImportErrors, finaloutputobject.InputObject, Globals, RmAApi.GetSourceErrorField(Globals), Convert.ToString(RmAApi.GetPropertyValue(importToolDataModel.Sourceobject, Globals.Metadata.SourceErrorValue)));
+                    _Logger.LogErrorsinStaging(finaloutputobject.Errors[Globals.ImportErrors], Globals.ImportErrors, finaloutputobject.InputObject, Globals, Models.RmAApi.GetSourceErrorField(Globals), Convert.ToString(RmAApi.GetPropertyValue(importToolDataModel.Sourceobject, Globals.Metadata.SourceErrorValue)));
                 }
-                if (finaloutputobject.Errors.ContainsKey(Globals.ImportWarnings) && (finaloutputobject.Errors[Globals.ImportWarnings].Count > 0))
+                if (finaloutputobject.Errors.TryGetValue(Globals.ImportWarnings, out List<string> globalsimportwarnings) && (globalsimportwarnings.Count > 0))
                 {
-                    _Logger.LogErrorsinStaging(finaloutputobject.Errors[Globals.ImportWarnings], Globals.ImportWarnings, finaloutputobject.Sourceobject, Globals, RmAApi.GetSourceErrorField(Globals), Convert.ToString(RmAApi.GetPropertyValue(importToolDataModel.Sourceobject, Globals.Metadata.SourceErrorValue)));
+                    _Logger.LogErrorsinStaging(finaloutputobject.Errors[Globals.ImportWarnings], Globals.ImportWarnings, finaloutputobject.Sourceobject, Globals, Models.RmAApi.GetSourceErrorField(Globals), Convert.ToString(RmAApi.GetPropertyValue(importToolDataModel.Sourceobject, Globals.Metadata.SourceErrorValue)));
                 }
 
             }
@@ -334,7 +338,7 @@ namespace ImportTools.Helpers
                     {
 
                         importToolDataModel.ImportError = true;
-                        Common.AddErrorsToDictionary(importToolDataModel, Globals.ImportErrors, Convert.ToString(APIMessage));
+                        CommonService.AddErrorsToDictionary(importToolDataModel, Globals.ImportErrors, Convert.ToString(APIMessage));
                     }
 
 
@@ -397,10 +401,9 @@ namespace ImportTools.Helpers
 
         public static void AddDictionary(ImportToolDataModel importToolDataModel, string type, List<ApiMessage> errormessages)
         {
-            CommonService Common = new CommonService();
             foreach (ApiMessage list in errormessages)
             {
-                Common.AddErrorsToDictionary(importToolDataModel, type, list.Message);
+                CommonService.AddErrorsToDictionary(importToolDataModel, type, list.Message);
 
             }
         }

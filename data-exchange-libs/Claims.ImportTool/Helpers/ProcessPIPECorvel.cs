@@ -32,16 +32,15 @@ namespace ImportTools.Helpers
         {
 
             BaseHelper objBasehelp = new BaseHelper(true, _DbLayer, _Logger, Globals);
-            DataTable DataTable = null;
             DataSet HL;
             try
             {
                 LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.ImportTool.ReadFile", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()), (int)LoggingProcess.LogType.Information, Globals);
                 PipeFileReader reader = new PipeFileReader(Globals.FileName);
-                HL = reader.PipeReadFile(separator, Globals);
+                HL = reader.ReadFile(separator, Globals, objBasehelp);
                 if (Globals.AllowParallelProcessing)
                 {
-                    DataTable.AsEnumerable().AsParallel().ForAll(row =>
+                    HL.Tables[0].AsEnumerable().AsParallel().ForAll(row =>
                     {
                         CreateJson(row, objBasehelp, Globals);
                     });
@@ -126,7 +125,7 @@ namespace ImportTools.Helpers
             }
         }
         //sbose34 added a parameter of Globals class object
-        public void AddChildProperty(ExpandoObject RowObj, string PrimaryKeyValue, object propertyvalue, Globals Globals)
+        public static void AddChildProperty(ExpandoObject RowObj, string PrimaryKeyValue, object propertyvalue, Globals Globals)
         {
             CommonService Common = null;
             Common = new CommonService();
@@ -147,7 +146,7 @@ namespace ImportTools.Helpers
                             }
                             else
                             {
-                                propertyvalue = Common.GetPropertyValueCorvel(config);
+                                propertyvalue = CommonService.GetPropertyValueCorvel(config);
                                 childRecord.Add(config.PropertyName, propertyvalue);
                                 parentProperty = new Tuple<string, string>(config.ParentProperty, config.IsList.ToString());
                             }

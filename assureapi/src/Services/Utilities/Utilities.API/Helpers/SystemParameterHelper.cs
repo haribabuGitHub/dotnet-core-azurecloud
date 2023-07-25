@@ -245,7 +245,7 @@ namespace Utilities.API.Helpers
                     .Append(" VALUES (~ID~, ~NAME~, ~SECRET~, ~LIFETIME~, ~ALLOWED_ORIGIN~, ~ACTIVE~, ~DATACOLLECTION~, ~IS_TP_PARTNER~)");
                     dictParams.Add("ID", intRowID + 1);
                     dictParams.Add("NAME", audienceName);
-                    dictParams.Add("SECRET", jwtAuthHelper.GenerateSecret(audienceName));
+                    dictParams.Add("SECRET", JwtAuthHelper.GenerateSecret(audienceName));
                     dictParams.Add("LIFETIME", -1);
                     dictParams.Add("ALLOWED_ORIGIN", allowedOrigin);
                     dictParams.Add("ACTIVE", 1);

@@ -398,7 +398,7 @@ namespace Claims.Security
 			}
 		}
 
-		public User Manager
+		public static User Manager
 		{
 			get
 			{

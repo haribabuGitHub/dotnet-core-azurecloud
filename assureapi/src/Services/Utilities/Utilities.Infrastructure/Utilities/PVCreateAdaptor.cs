@@ -57,10 +57,6 @@ namespace Utilities.Infrastructure
 				p_objErrOut.Add(p_objException,Globalization.GetString("PVCreateAdaptor.Get.Error",base.ClientId),BusinessAdaptorErrorType.Error); 
 				return false;
 			}
-			finally
-			{
-				objPVCreate=null;
-			}
 		}
 
 		/// <summary>
@@ -88,10 +84,6 @@ namespace Utilities.Infrastructure
 			{
                 p_objErrOut.Add(p_objException, Globalization.GetString("PVCreateAdaptor.Save.Error", base.ClientId), BusinessAdaptorErrorType.Error); 
 				return false;
-			}
-			finally
-			{
-				objPVCreate=null;
 			}
 		}
 
@@ -132,10 +124,6 @@ namespace Utilities.Infrastructure
 			{
                 p_objErrOut.Add(p_objException, Globalization.GetString("PVCreateAdaptor.Delete.Error", base.ClientId), BusinessAdaptorErrorType.Error); 
 				return false;
-			}
-			finally
-			{
-				objPVCreate=null;
 			}
 		}
 		
@@ -178,10 +166,6 @@ namespace Utilities.Infrastructure
 			{
                 p_objErrOut.Add(p_objException, Globalization.GetString("PVCreateAdaptor.Clone.Error", base.ClientId), BusinessAdaptorErrorType.Error); 
 				return false;
-			}
-			finally
-			{
-				objPVCreate=null;
 			}
 		}
 		

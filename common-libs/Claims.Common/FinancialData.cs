@@ -837,7 +837,7 @@ namespace Claims.Common.Financials
             {
                 bPerRsvColInRsvBal = bPerRsvColInRsvBal && this.CheckPerRsvSettings(-1, ClaimId, ReserveTypeCode);
                 bPerRsvColInIncrBal = bPerRsvColInIncrBal && this.CheckPerRsvSettings(0, ClaimId, ReserveTypeCode);
-                dTmp = this.CalculateIncurred(BalanceAmount, CollectionTotal, printTotal, allocateTotal, bPerRsvColInRsvBal, bCollInResBal);
+                dTmp = CalculateIncurred(BalanceAmount, CollectionTotal, printTotal, allocateTotal, bPerRsvColInRsvBal, bCollInResBal);
 
                 if (bCollInIncurredBal || bPerRsvColInIncrBal)
                 {
@@ -851,7 +851,7 @@ namespace Claims.Common.Financials
             return dReturnValue;
         }
 
-        private double CalculateIncurred(int BalanceAmount, int CollectionTotal, int printTotal, int allocateTotal, bool bPerRsvColInRsvBal, bool bCollInResBal)
+        private static double CalculateIncurred(int BalanceAmount, int CollectionTotal, int printTotal, int allocateTotal, bool bPerRsvColInRsvBal, bool bCollInResBal)
         {
             double dTmp;
             if (bCollInResBal || bPerRsvColInRsvBal)
@@ -1045,7 +1045,7 @@ namespace Claims.Common.Financials
             }
         }
 
-        private string GetQueryForFundsPaidAndCollectionAmount(int p_iRCRowID, bool p_bPayment, int p_iTransId, CurrencyTypeSelected objCurrSelected)
+        private static string GetQueryForFundsPaidAndCollectionAmount(int p_iRCRowID, bool p_bPayment, int p_iTransId, CurrencyTypeSelected objCurrSelected)
         {
             StringBuilder sbSQL = new StringBuilder();
             switch (objCurrSelected)
@@ -1084,7 +1084,7 @@ namespace Claims.Common.Financials
             return sbSQL.ToString();
         }
 
-        private string GetQueryForFundsAutoAmount(int p_iRCRowID, CurrencyTypeSelected objCurrSelected, int p_iAutoBatchId = 0)
+        private static string GetQueryForFundsAutoAmount(int p_iRCRowID, CurrencyTypeSelected objCurrSelected, int p_iAutoBatchId = 0)
         {
             StringBuilder sbSQL = new StringBuilder();
             switch (objCurrSelected)

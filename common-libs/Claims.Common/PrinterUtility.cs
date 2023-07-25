@@ -123,7 +123,7 @@ namespace Claims.Common
                         CreateFooter(15, objPrintWrapper.GetBodyTextHeight(), footerNotes);
 
                     }
-                    objPrintWrapper.EndDoc();
+                    PrintWrapper.EndDoc();
                     objPrintWrapper.Save(objFileStream);
                 }
             }
@@ -194,7 +194,7 @@ namespace Claims.Common
 
                     objPrintWrapper.SetFont(this.font, 10);
                     objPrintWrapper.SetFontBold(true);
-                    objPrintWrapper.DrawRectangle(dMarginWidth, dMarginWidth, dPageWidth, dPageHeight);
+                    PrintWrapper.DrawRectangle(dMarginWidth, dMarginWidth, dPageWidth, dPageHeight);
 
                     objPrintWrapper.PrintLine(dMarginWidth, dMarginWidth + 25, dPageWidth + dMarginWidth, dMarginWidth + 25);
                     objPrintWrapper.FillRect(dMarginWidth + 0.5, dMarginWidth + 0.5, dPageWidth - 1, 25 - 1);

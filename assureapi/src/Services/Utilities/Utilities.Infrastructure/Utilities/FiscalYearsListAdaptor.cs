@@ -49,10 +49,6 @@ namespace Utilities.Infrastructure
 				p_objErrOut.Add(p_objException,Globalization.GetString("FiscalYearsListAdaptor.Get.Error",base.ClientId),BusinessAdaptorErrorType.Error);
 				return false;
 			}
-			finally
-			{
-				objFiscalList=null;
-			}
 		}
 		/// <summary>
 		/// This function returns report
@@ -93,11 +89,6 @@ namespace Utilities.Infrastructure
 			{			
 				p_objErrOut.Add(p_objException,Globalization.GetString("FiscalYearsListAdaptor.PrintFiscalYearList.Error",base.ClientId),BusinessAdaptorErrorType.Error);
 				return false;
-			}
-			finally
-			{
-				objFiscalList=null;
-				objMemory=null;
 			}
 		}
 		/// <summary>
@@ -178,10 +169,6 @@ namespace Utilities.Infrastructure
 				p_objErrOut.Add(p_objException,Globalization.GetString("FiscalYearsListAdaptor.GetLobOrg.Error",base.ClientId),BusinessAdaptorErrorType.Error);
 				return false;
 			}
-			finally
-			{
-				objFiscalList=null;
-			}
 		}
 
 		/// <summary>
@@ -214,10 +201,6 @@ namespace Utilities.Infrastructure
 				p_objErrOut.Add(p_objException,Globalization.GetString("FiscalYearsListAdaptor.DeleteFiscalYear.Error",base.ClientId),BusinessAdaptorErrorType.Error);
 				return false;
 			}
-			finally
-			{
-				objFiscalList=null;
-			}
 		}
         #region Sgc Rate
         /// <summary>
@@ -247,10 +230,6 @@ namespace Utilities.Infrastructure
                 p_objErrOut.Add(p_objException, Globalization.GetString("FiscalYearsListAdaptor.DeleteFiscalYear.Error", base.ClientId), BusinessAdaptorErrorType.Error);
                 return false;
             }
-            finally
-            {
-                objFiscalList = null;
-            }
 
         }
         /// <summary>
@@ -279,10 +258,6 @@ namespace Utilities.Infrastructure
             {
                 p_objErrOut.Add(p_objException, Globalization.GetString("FiscalYearsListAdaptor.Get.Error", base.ClientId), BusinessAdaptorErrorType.Error);
                 return false;
-            }
-            finally
-            {
-                objFiscalList = null;
             }
         }
         #endregion

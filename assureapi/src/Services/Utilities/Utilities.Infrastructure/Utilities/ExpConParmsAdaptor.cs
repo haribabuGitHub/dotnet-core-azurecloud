@@ -84,10 +84,6 @@ namespace Utilities.Infrastructure
                 p_objErrOut.Add(p_objException, Globalization.GetString("ExpConParmsAdaptor.Get.Error", base.ClientId), BusinessAdaptorErrorType.Error);
 				return false;
 			}
-			finally
-			{
-				objExpConParms=null;
-			}
 		}
 
 		/// <summary>
@@ -139,10 +135,6 @@ namespace Utilities.Infrastructure
 			{
                 p_objErrOut.Add(p_objException, Globalization.GetString("ExpConParmsAdaptor.Save.Error", base.ClientId), BusinessAdaptorErrorType.Error);
 				return false;
-			}
-			finally
-			{
-				objExpConParms=null;
 			}
 		}
 		#endregion

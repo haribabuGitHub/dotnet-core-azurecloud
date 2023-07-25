@@ -516,6 +516,7 @@
 
             "Metadata": {
               "sURL": "claim{parentformName}/{parentformId}/transaction",
+              "Seperator": "|",
               "HTTPMethods": "POST",
               "Keyname": "ctlNumber",
               "SourceErrorField": "BillDocumentNumber",
@@ -1536,6 +1537,7 @@
 
             "Metadata": {
               "sURL": "claim{parentformName}/{parentformId}/transaction",
+              "Seperator": "|",
               "HTTPMethods": "POST",
               "Keyname": "ctlNumber",
               "SourceErrorField": "BillDocumentNumber",

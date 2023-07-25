@@ -268,7 +268,7 @@ namespace Claims.TempFileStorage
             return response;
         }
 
-        private int SaveFileDetail(string connectionStr, DbWriter objWriter, MemoryStream mStream, Dictionary<string, dynamic> parm)
+        private static int SaveFileDetail(string connectionStr, DbWriter objWriter, MemoryStream mStream, Dictionary<string, dynamic> parm)
         {
             string sTableName = parm["TableName"];
             string FieldContentName = parm["FieldContentName"];

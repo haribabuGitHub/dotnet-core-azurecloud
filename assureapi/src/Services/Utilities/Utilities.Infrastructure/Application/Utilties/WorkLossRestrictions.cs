@@ -3,7 +3,6 @@ using Microsoft.Extensions.Configuration;
 using System.Xml;
 using Claims.Common;
 using Claims.ExceptionTypes;
-using Claims.Settings;
 using Claims.Models;
 using Claims.Security;
 
@@ -73,15 +72,13 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         public XmlDocument Get(XmlDocument p_objXmlDocument)
         {
             
-            XmlNodeList objNodLst = null;
+            XmlNodeList objNodLst ;
             XmlNodeList objNodList = null;
             XmlNode objNode = null;
-            SysSettings objSettings = null;
             XmlElement objLstRow = null;
             XmlElement objRowTxt = null;
             try
             {
-                objSettings = new SysSettings(ConnectString, m_iClientId, configKeys, connectionStrings);
           
                 XMLDoc = p_objXmlDocument;
                 base.Get();
@@ -106,10 +103,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             catch (Exception p_objEx)
             {
                 throw new RMAppException(Globalization.GetString("WorkLossRestrictions.Get.Err",m_iClientId), p_objEx);
-            }
-            finally
-            {
-                objNodLst = null;
             }
         }
     }

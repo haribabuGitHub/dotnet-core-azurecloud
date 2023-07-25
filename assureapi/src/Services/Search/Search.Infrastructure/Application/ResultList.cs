@@ -994,7 +994,6 @@ namespace Search.Infrastructure.Helpers
 
         private string CallSearches(List<Tuple<string, string>> orderbylist, SearchRun objSearchRun, List<string> arrlstTextSuppFields, List<string> arrlstQueryTables, List<string> arrlstDisplayTables, Dictionary<string, string> dTempTables)
         {
-            ResultListHelper objResultListHelper = new ResultListHelper(this.objUserLogin, this.configuration, this.connectionStrings);
             string completeData = string.Empty;
             using (DbConnection dbConnection = DbFactory.GetDbConnection(this.objUserLogin.objRiskmasterDatabase.ConnectionString))
             {
@@ -1179,7 +1178,6 @@ namespace Search.Infrastructure.Helpers
         {
             string searchValue;
             string searchOperator = string.Empty;
-            ResultListHelper objResultListHelper = new ResultListHelper(this.objUserLogin, this.configuration, this.connectionStrings);
 
             if (!string.Equals(objSearchRun.QuickLookupValue, null))
             {
@@ -1296,8 +1294,7 @@ namespace Search.Infrastructure.Helpers
         {
             string searchOperator;
             string searchValue = string.Empty;
-            string searchValueEnd = string.Empty;
-            ResultListHelper objResultListHelper = new ResultListHelper(this.objUserLogin, this.configuration, this.connectionStrings);
+            string searchValueEnd = string.Empty;            
 
             searchOperator = !string.IsNullOrEmpty(objField.Operation) ? objField.Operation.ToUpper() : objField.Operation;
             if (objField.StartDate != null)
@@ -1335,7 +1332,6 @@ namespace Search.Infrastructure.Helpers
             string searchName = objField.Name + this.Cntcriteria;
             string searchValue;
             string searchOperator;
-            ResultListHelper objResultListHelper = new ResultListHelper(this.objUserLogin, this.configuration, this.connectionStrings);
             SearchXml objSearch = new SearchXml(this.objUserLogin, this.configuration, this.connectionStrings);
             searchValue = string.IsNullOrEmpty(objField.CodeId) ? objSearch.GetCodeIdFromShortCode(objField.ShortCode, objField.CodeTable, objField.Text) : objField.CodeId;
 
@@ -1490,7 +1486,6 @@ namespace Search.Infrastructure.Helpers
         private string SetFieldName(Field objField, string searchOperator, ref bool includeSecondaryCritria, List<string> arrlstQueryTables, ref string secondaryField)
         {
             string secondaryValue = string.Empty;
-            ResultListHelper objResultListHelper = new ResultListHelper(this.objUserLogin, this.configuration, this.connectionStrings);
 
             switch (searchOperator.ToLower())
             {
@@ -1554,7 +1549,6 @@ namespace Search.Infrastructure.Helpers
             string searchOperator;
             string alias;
             string searchTmp;
-            ResultListHelper objResultListHelper = new ResultListHelper(this.objUserLogin, this.configuration, this.connectionStrings);
 
             if (objField.CodeList != null)
             {
@@ -1658,8 +1652,6 @@ namespace Search.Infrastructure.Helpers
             string searchName1 = "value1" + this.Cntcriteria;
             string searchName2 = "value2" + this.Cntcriteria;
             string searchOperator;
-            ResultListHelper objResultListHelper = new ResultListHelper(this.objUserLogin, this.configuration, this.connectionStrings);
-
             if (objField.SearchInputValue != null)
             {
                 searchValue = objField.SearchInputValue.Replace("|^|", Environment.NewLine);
@@ -1708,7 +1700,6 @@ namespace Search.Infrastructure.Helpers
             string searchName = objField.Name + this.Cntcriteria;
             string searchValue = string.Empty;
             searchOperator = objField.Operation.ToUpper();
-            ResultListHelper objResultListHelper = new ResultListHelper(this.objUserLogin, this.configuration, this.connectionStrings);
 
             if (objField.StartTime != null)
             {
@@ -1748,7 +1739,6 @@ namespace Search.Infrastructure.Helpers
             string searchOperator;
             string searchValue = string.Empty;
             long searchPolicyRestrict = 0;
-            ResultListHelper objResultListHelper = new ResultListHelper(this.objUserLogin, this.configuration, this.connectionStrings);
 
             if (objField.SearchInputValue != null && objField.SearchInputValue.ToLower() == "true")
             {
@@ -1875,7 +1865,6 @@ namespace Search.Infrastructure.Helpers
 
         private void GetcriteriaOrgLookUpType(ref string criteria, string searchValue, string searchOperator, Field objField, List<string> arrlstQueryTables, string orgChilren)
         {
-            ResultListHelper objResultListHelper = new ResultListHelper(this.objUserLogin, this.configuration, this.connectionStrings);
             searchOperator = searchOperator != "<>" ? "IN" : "NOT IN";
             if (Conversion.ConvertStrToDouble(searchValue) != 0 && searchValue != searchOperator)
             {
@@ -1909,8 +1898,6 @@ namespace Search.Infrastructure.Helpers
 
         private void SetCriteriaForCatAT_SEARCH(string searchValue, string searchOperator, ref string criteria, Field objField, List<string> arrlstQueryTables, ref int adminSearchCount)
         {
-            ResultListHelper objResultListHelper = new ResultListHelper(this.objUserLogin, this.configuration, this.connectionStrings);
-
             if (Conversion.ConvertStrToDouble(searchValue) != 0 && searchValue != searchOperator)
             {
                 adminSearchCount += 1;
@@ -1949,8 +1936,6 @@ namespace Search.Infrastructure.Helpers
 
         private void GetSearchValueOnTextType(ref string criteria, Field objField, string searchValue, string searchOperator, SearchRun objSearchRun, string searchTempValue, List<string> arrlstQueryTables)
         {
-            ResultListHelper objResultListHelper = new ResultListHelper(this.objUserLogin, this.configuration, this.connectionStrings);
-
             if (!objField.IsSupp && Convert.ToBoolean(objSearchRun.IsSoundexEnabled) && (objField.Name == "LAST_NAME" || objField.Name == "LAST_NAME_CI") && objField.Table != "FUNDS")
             {
                 ////Process last name soundex lookup
@@ -2141,7 +2126,6 @@ namespace Search.Infrastructure.Helpers
             string searchName1 = "value1" + this.Cntcriteria;
             string searchName2 = "value2" + this.Cntcriteria;
             string searchName3 = "value3" + this.Cntcriteria;
-            ResultListHelper objResultListHelper = new ResultListHelper(this.objUserLogin, this.configuration, this.connectionStrings);
 
             if (searchValue != string.Empty && searchValue != searchOperator)
             {
@@ -2212,7 +2196,7 @@ namespace Search.Infrastructure.Helpers
             string searchOperator = objField.Operation;
             if (objField.SearchInputArray != null && objField.SearchInputArray.Count > 0)
             {
-                this.GetSearchInputArray(objField, ref criteria, arrlstQueryTables, objResultListHelper, searchOperator);
+                this.GetSearchInputArray(objField, ref criteria, arrlstQueryTables, searchOperator);
             }
             else
             {
@@ -2247,7 +2231,6 @@ namespace Search.Infrastructure.Helpers
         {
             string searchValueEnd = string.Empty;
             string searchValue = string.Empty;
-            ResultListHelper objResultListHelper = new ResultListHelper(this.objUserLogin, this.configuration, this.connectionStrings);
             string searchOperator = (!string.IsNullOrEmpty(objField.Operation)) ? objField.Operation.ToUpper() : objField.Operation;
             if (objField.StartCurrency != null)
             {
@@ -2313,7 +2296,6 @@ namespace Search.Infrastructure.Helpers
             string searchValue = string.Empty;
             string searchName = objField.Name + this.Cntcriteria;
             string searchOperator;
-            ResultListHelper objResultListHelper = new ResultListHelper(this.objUserLogin, this.configuration, this.connectionStrings);
 
             if (objField.CodeId != null)
             {
@@ -2356,7 +2338,6 @@ namespace Search.Infrastructure.Helpers
         {
             string alias;
             string searchValue = string.Empty;
-            ResultListHelper objResultListHelper = new ResultListHelper(this.objUserLogin, this.configuration, this.connectionStrings);
 
             if (objField.CodeList != null)
             {
@@ -2447,7 +2428,7 @@ namespace Search.Infrastructure.Helpers
             return inClause.ToString();
         }
 
-        private void GetSearchInputArray(Field objField, ref string criteria, List<string> arrlstQueryTables, ResultListHelper objResultListHelper, string searchOperator)
+        private void GetSearchInputArray(Field objField, ref string criteria, List<string> arrlstQueryTables, string searchOperator)
         {
             var searchInputArray = objField.SearchInputArray.Select(x => x.Value).Distinct().ToList();
             if (criteria != string.Empty)

@@ -194,7 +194,7 @@ namespace Claims.JwtAuthenticator
             }
         }
 
-        private bool SessionExists(string strConnString, string strSessionID, int p_iClientId)
+        private static bool SessionExists(string strConnString, string strSessionID, int p_iClientId)
         {
             bool blnSessionExists = false;
 
@@ -267,7 +267,7 @@ namespace Claims.JwtAuthenticator
         /// <param name="sessionId"></param>
         /// <param name="token"></param>
         /// <returns></returns>
-        public JwtModel GetJWTModelInstance(string sessionId, string token, string audience, double lifeTime)
+        public static JwtModel GetJWTModelInstance(string sessionId, string token, string audience, double lifeTime)
         {
             JwtModel objJWTModel = new JwtModel();
             DateTime now = DateTime.UtcNow;
@@ -623,14 +623,14 @@ namespace Claims.JwtAuthenticator
         /// </summary>
         /// <param name="str"></param>
         /// <returns></returns>
-        public byte[] GetBytes(string str)
+        public static byte[] GetBytes(string str)
         {
             byte[] bytes = new byte[str.Length * sizeof(char)];
             System.Buffer.BlockCopy(str.ToCharArray(), 0, bytes, 0, bytes.Length);
             return bytes;
         }
 
-        public string GenerateSecret(string toEncrypt)
+        public static string GenerateSecret(string toEncrypt)
         {
             byte[] keyArray;
             if (string.IsNullOrEmpty(toEncrypt) || toEncrypt.Length < 8)

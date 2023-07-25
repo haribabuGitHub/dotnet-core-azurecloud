@@ -101,12 +101,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// <summary>
         /// User name
         /// </summary>
-        private readonly string m_sUserName = "";
-
-        /// <summary>
-        /// user's Language Code
-        /// </summary>
-        private int m_iLangCode = 0;
+        private readonly string m_sUserName;
         private readonly int m_iClientId = 0;
 
         /// <summary>
@@ -151,17 +146,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         #endregion
         #region Properties
 
-        public int LanguageCode
-        {
-            get
-            {
-                return m_iLangCode;
-            }
-            set
-            {
-                m_iLangCode = value;
-            }
-        }
+        public int LanguageCode { get; set; } = 0;
         #endregion
         #region Private Functions
         /// <summary>
@@ -212,16 +197,15 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         public void AddJurisPostalCodes(XmlDocument p_objXmlDocument)
         {
             DbReader objRead = null;
-            XmlNode objNode = null;
-            StringBuilder sbSql = null;
+            XmlNode objNode ;
             string sDate = "";
             string sTemp = "";
-            string sTransId = "";
             string sRowId = "";
             string sCodeAdd = "";
             int iFound = 0;
             ArrayList alSQL = null;
             LocalCache objCache = null;
+            StringBuilder sbSql;
             try
             {
                 sbSql = new StringBuilder();
@@ -231,10 +215,9 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 objNode = p_objXmlDocument.SelectSingleNode("//control[@name='Jurisdictions']");
                 objCache = new LocalCache(base.ConnectString, m_iClientId, configKeys, connectionStrings);
                 sTemp = GetValue(p_objXmlDocument, "Jurisdictions");
-                if (!sTemp.Equals(""))
+                if (!string.IsNullOrEmpty(sTemp))
                 {
                     objCache = new LocalCache(base.ConnectString, m_iClientId, configKeys, connectionStrings);
-                    sTransId = Conversion.ConvertObjToStr(objCache.GetTableId(sTemp.Split('^')[1] + "_AGENCY_FUNCTION"));
                     sRowId = sTemp.Split('^')[0];
                 }
 
@@ -281,8 +264,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             }
             finally
             {
-                objNode = null;
-                sbSql = null;
                 if (objCache != null)
                     objCache.Dispose();
             }
@@ -294,15 +275,15 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// <param name="p_objXmlDocument">Xml containing the Parameters for the function</param>
         public void DeleteJurisPostalCodes(XmlDocument p_objXmlDocument)
         {
-            XmlNode objNode = null;
-            StringBuilder sbSql = null;
+            XmlNode objNode ;
             string sDate = "";
             string sTemp = "";
             string sTransId = "";
             string sCodeDelete = "";
             string sRowId = "";
-            ArrayList alSQL = null;
             LocalCache objCache = null;
+            StringBuilder sbSql;
+            ArrayList alSQL;
             try
             {
                 sbSql = new StringBuilder();
@@ -310,7 +291,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 sCodeDelete = GetValue(p_objXmlDocument, "JurisCodDelete");
                 objNode = p_objXmlDocument.SelectSingleNode("//control[@name='Jurisdictions']");
                 sTemp = GetValue(p_objXmlDocument, "Jurisdictions");
-                if (!sTemp.Equals(""))
+                if (!string.IsNullOrEmpty(sTemp))
                 {
                     objCache = new LocalCache(base.ConnectString, m_iClientId, configKeys, connectionStrings);
                     sTransId = Conversion.ConvertObjToStr(objCache.GetTableId(sTemp.Split('^')[1] + "_AGENCY_FUNCTION"));
@@ -339,9 +320,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             }
             finally
             {
-                objNode = null;
-                sbSql = null;
-                alSQL = null;
                 if (objCache != null)
                     objCache.Dispose();
             }
@@ -359,7 +337,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             string sAgentsId = "";
             string sDate = "";
             string sTemp = "";
-            string sTransId = "";
+            string sTransId ;
             string sRowId = "";
             string sCodeAdd = "";
             ArrayList alSQL = null;
@@ -370,7 +348,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 sbSql = new StringBuilder();
                 objNode = p_objXmlDocument.SelectSingleNode("//control[@name='Jurisdictions']");
                 sTemp = GetValue(p_objXmlDocument, "Jurisdictions");
-                if (!sTemp.Equals(""))
+                if (!string.IsNullOrEmpty(sTemp))
                 {
                     objCache = new LocalCache(base.ConnectString, m_iClientId, configKeys, connectionStrings);
                     sTransId = Conversion.ConvertObjToStr(objCache.GetTableId(sTemp.Split('^')[1] + "_AGENCY_FUNCTION"));
@@ -414,8 +392,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             }
             finally
             {
-                objNode = null;
-                sbSql = null;
                 if (objCache != null)
                     objCache.Dispose();
             }
@@ -427,13 +403,13 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// <param name="p_objXmlDocument">Xml containing the Parameters for the function</param>
         public void DeleteAgency(XmlDocument p_objXmlDocument)
         {
-            XmlNode objNode = null;
+            XmlNode objNode;
             StringBuilder sbSql = null;
             string sOfficeId = "";
             string sAgentsId = "";
             string sDate = "";
             string sTemp = "";
-            string sTransId = "";
+            string sTransId;
             string sRowId = "";
             ArrayList alSQL = null;
             LocalCache objCache = null;
@@ -442,7 +418,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 sbSql = new StringBuilder();
                 objNode = p_objXmlDocument.SelectSingleNode("//control[@name='Jurisdictions']");
                 sTemp = GetValue(p_objXmlDocument, "Jurisdictions");
-                if (!sTemp.Equals(""))
+                if (!string.IsNullOrEmpty(sTemp))
                 {
                     objCache = new LocalCache(base.ConnectString, m_iClientId, configKeys, connectionStrings);
                     sTransId = Conversion.ConvertObjToStr(objCache.GetTableId(sTemp.Split('^')[1] + "_AGENCY_FUNCTION"));
@@ -474,12 +450,8 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             }
             finally
             {
-                objNode = null;
-                alSQL = null;
-                sbSql = null;
                 if (objCache != null)
                     objCache.Dispose();
-                objCache = null;
             }
         }
 
@@ -492,7 +464,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         public XmlDocument FindZip(XmlDocument p_objXmlDocument)
         {
             DbReader objRead = null;
-            XmlNode objNode = null;
+            XmlNode objNode;
             StringBuilder sbSql = null;
             XmlElement objElement = null;
             XmlDocument objDoc = null;
@@ -563,12 +535,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 {
                     objRead.Close();
                 }
-                objDoc = null;
-                objRead = null;
-                objElement = null;
-                objRead = null;
-                objNode = null;
-                sbSql = null;
 
             }
         }
@@ -726,15 +692,12 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
                 }
             }
+
+
             catch (Exception)
             {
                 throw;
 
-            }
-            finally
-            {
-                objLstRow = null;
-                slPostalCodes = null;
             }
 
         }
@@ -747,7 +710,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         public XmlDocument Get(XmlDocument p_objXmlDocument)
         {
 
-            XmlNode objNode = null;
+            XmlNode objNode;
             XmlNodeList objNodeList = null;
             XmlElement objElement = null;
 
@@ -767,7 +730,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 sTemp = GetValue(p_objXmlDocument, "Jurisdictions");
                 objCache = new LocalCache(base.ConnectString, m_iClientId, configKeys, connectionStrings);
                 objNode.InnerText = "";
-                if (!sTemp.Equals(""))
+                if (!string.IsNullOrEmpty(sTemp))
                 {
                     sTransId = Conversion.ConvertObjToStr(objCache.GetTableId(sTemp.Split('^')[1] + "_AGENCY_FUNCTION"));
                     sRowId = sTemp.Split('^')[0];
@@ -803,7 +766,8 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 objNodeList = objNode.SelectNodes("//option");
                 foreach (XmlNode objTmpNode in objNodeList)
                 {
-                    objTmpNode.Attributes["value"].Value = objTmpNode.Attributes["value"].Value + "^" + objTmpNode.InnerText.Split('-')[0] + "^" + objTmpNode.InnerText;
+                    objTmpNode.Attributes["value"].Value = Conversion.ConvertObjToStr(objTmpNode.Attributes["value"].Value) + "^" + objTmpNode.InnerText.Split('-')[0] + "^" + objTmpNode.InnerText;
+
                 }
                 objElement = p_objXmlDocument.CreateElement("option");
                 objElement.SetAttribute("value", "");
@@ -873,13 +837,8 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             }
             finally
             {
-                objNode = null;
-                objNodeList = null;
-                objElement = null;
-                sbSql = null;
                 if (objCache != null)
                     objCache.Dispose();
-                objCache = null;
             }
             return XMLDoc;
         }
@@ -897,8 +856,8 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         {
             XMLDoc = p_objXmlDocument;
             ArrayList objQuery = null;
-            XmlNode objNode = null;
-            string sDate = "";
+            XmlNode objNode;
+            string sDate;
             StringBuilder sbSql = null;
             string sLastName = "";
             string sAgentsId = "";
@@ -912,7 +871,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             string sContact = "";
             string sOfficeId = "";
             string sTemp = "";
-            string sTransId = "";
+            string sTransId;
             string sRowId = "";
             LocalCache objCache = null;
             int iNextId = 0;
@@ -925,7 +884,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 objQuery = new ArrayList();
                 objNode = p_objXmlDocument.SelectSingleNode("//control[@name='Jurisdictions']");
                 sTemp = GetValue(p_objXmlDocument, "Jurisdictions");
-                if (!sTemp.Equals(""))
+                if (!string.IsNullOrEmpty(sTemp))
                 {
                     objCache = new LocalCache(base.ConnectString, m_iClientId, configKeys, connectionStrings);
                     sTransId = Conversion.ConvertObjToStr(objCache.GetTableId(sTemp.Split('^')[1] + "_AGENCY_FUNCTION"));
@@ -1010,13 +969,8 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             }
             finally
             {
-                objQuery = null;
-                objNode = null;
-                sDate = "";
-                sbSql = null;
                 if (objCache != null)
                     objCache.Dispose();
-                objCache = null;
             }
             return bReturn;
         }

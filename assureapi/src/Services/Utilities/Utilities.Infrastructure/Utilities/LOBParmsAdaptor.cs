@@ -147,11 +147,11 @@ namespace Utilities.Infrastructure
                     }
 
                     objNode = p_objXmlIn.SelectSingleNode("//DedRecoveryIdentifierChar");
-                    ValidateSwitch(objNode, sLobCode, 1, ref p_objErrOut,ref bValidateFail);
+                    ValidateSwitch(objNode, sLobCode, 1, ref p_objErrOut, ref bValidateFail);
 
 
                     objNode = p_objXmlIn.SelectSingleNode("//ManualDedRecoveryIdentifierChar");
-                    ValidateSwitch(objNode, sLobCode, 2, ref p_objErrOut,ref bValidateFail);
+                    ValidateSwitch(objNode, sLobCode, 2, ref p_objErrOut, ref bValidateFail);
                 }
 
 
@@ -233,11 +233,12 @@ namespace Utilities.Infrastructure
         public bool SaveDupPolNoOfDays(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
         {
             LocParms objParms = null;
+            bool bReturnStatus;
             try
             {
                 objParms = new LocParms(connectionString, userLogin.LoginName, base.ClientId, configKeys, connectionStringKeys, userLogin);
-                bool bReturnStatus = objParms.SaveDupPolNoOfDays(p_objXmlIn);
-                return true;
+                 bReturnStatus = objParms.SaveDupPolNoOfDays(p_objXmlIn);
+                return bReturnStatus;
             }
             catch (RMAppException p_objException)
             {

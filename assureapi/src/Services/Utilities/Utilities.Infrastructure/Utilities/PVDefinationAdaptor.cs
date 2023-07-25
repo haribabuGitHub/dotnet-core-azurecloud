@@ -57,10 +57,6 @@ namespace Utilities.Infrastructure
 				p_objErrOut.Add(p_objException,Globalization.GetString("PVDefinationAdaptor.Get.Error", base.ClientId),BusinessAdaptorErrorType.Error); 
 				return false;
 			}
-			finally
-			{
-				objPVDefination=null;
-			}
 		}
 
 		/// <summary>
@@ -96,10 +92,6 @@ namespace Utilities.Infrastructure
 			{			
 				p_objErrOut.Add(p_objException,Globalization.GetString("PVDefinationAdaptor.Save.Error", base.ClientId),BusinessAdaptorErrorType.Error); 
 				return false;
-			}
-			finally
-			{
-				objPVDefination=null;
 			}
 		}
 		#endregion

@@ -52,10 +52,6 @@ namespace Utilities.Infrastructure
                 p_objErrOut.Add(p_objException, Globalization.GetString("BRSHospitalPerDiemValuesAdaptor.Get.Error",base.ClientId), BusinessAdaptorErrorType.Error);
                 return false;
             }
-            finally
-            {
-                objBRSHos = null;
-            }
         }
 
 
@@ -87,10 +83,6 @@ namespace Utilities.Infrastructure
             {
                 p_objErrOut.Add(p_objException, Globalization.GetString("BRSHospitalPerDiemValue.Save.Error",base.ClientId), BusinessAdaptorErrorType.Error);
                 return false;
-            }
-            finally
-            {
-                objBRSHos = null;
             }
         }
         #endregion

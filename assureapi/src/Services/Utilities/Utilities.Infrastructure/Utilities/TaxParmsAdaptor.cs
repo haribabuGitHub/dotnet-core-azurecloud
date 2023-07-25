@@ -84,10 +84,6 @@
                 p_objErrOut.Add(p_objException, Globalization.GetString("TaxParmsAdaptor.Get.Error", base.ClientId), BusinessAdaptorErrorType.Error);
                 return false;
             }
-            finally
-            {
-                objTaxParms = null;
-            }
         }
 
         /// <summary>
@@ -139,10 +135,6 @@
             {
                 p_objErrOut.Add(p_objException, Globalization.GetString("TaxParmsAdaptor.Save.Error", base.ClientId), BusinessAdaptorErrorType.Error);
                 return false;
-            }
-            finally
-            {
-                objTaxParms = null;
             }
         }
         #endregion

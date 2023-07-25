@@ -1,5 +1,4 @@
 ﻿using Claims.Db;
-using Claims.ExceptionTypes;
 using Claims.Models;
 using Oracle.ManagedDataAccess.Client;
 using Oracle.ManagedDataAccess.Types;
@@ -10,9 +9,6 @@ using System.Data.SqlClient;
 using System.IO;
 using System.Text;
 using System.Text.RegularExpressions;
-using static Claims.Models.Enums;
-using System.Threading.Tasks;
-using System.Threading;
 
 namespace Claims.Common
 {

@@ -356,7 +356,6 @@ namespace Claims.CodesAPI.Controllers
             Link link = new Link();
             List<Link> links = new List<Link>();
             var schema = NJsonSchema.JsonSchema.FromType<SystemUserRequestParams>();
-            PageLinkBuilder paging = new PageLinkBuilder();
             int start = FilterHelper.GetQueryString(this.Request, "_start") != string.Empty ? Convert.ToInt32(FilterHelper.GetQueryString(this.Request, "_start")) : 0;
             int pageSize = Conversion.ConvertObjToInt(sysSettings.CodeUserLimit, this.ClientId);
             if (!string.IsNullOrEmpty(FilterHelper.GetQueryString(this.Request, "_num")))
@@ -365,7 +364,7 @@ namespace Claims.CodesAPI.Controllers
             }
 
             start = start == 0 ? 0 : start / pageSize;
-            string qs = paging.PagingFromQueryStringNoCount(requestParams, start, pageSize);
+            string qs = PageLinkBuilder.PagingFromQueryStringNoCount(requestParams, start, pageSize);
             link.Href = CommonFunctions.FormatHref(this.Url.Link("SystemUsers", null), this.configKeys, this.isHttps) + qs;
 
             link.Schema = schema;
@@ -397,7 +396,6 @@ namespace Claims.CodesAPI.Controllers
             Link link = new Link();
             List<Link> links = new List<Link>();
             var schema = NJsonSchema.JsonSchema.FromType<SystemGroupsRequestParams>();
-            PageLinkBuilder paging = new PageLinkBuilder();
             int start = FilterHelper.GetQueryString(this.Request, "_start") != string.Empty ? Convert.ToInt32(FilterHelper.GetQueryString(this.Request, "_start")) : 0;
             int pageSize = Conversion.ConvertObjToInt(sysSettings.CodeUserLimit, this.ClientId);
             if (!string.IsNullOrEmpty(FilterHelper.GetQueryString(this.Request, "_num")))
@@ -406,7 +404,7 @@ namespace Claims.CodesAPI.Controllers
             }
 
             start = start == 0 ? 0 : start / pageSize;
-            string qs = paging.PagingFromQueryStringNoCount(requestParams, start, pageSize);
+            string qs = PageLinkBuilder.PagingFromQueryStringNoCount(requestParams, start, pageSize);
             link.Href = CommonFunctions.FormatHref(this.Url.Link("SystemGroups", null), this.configKeys, this.isHttps) + qs;
             link.Schema = schema;
             link.Method = HttpMethod.Get.Method;

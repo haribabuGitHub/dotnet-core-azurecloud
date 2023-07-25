@@ -1,8 +1,6 @@
 ﻿namespace Claims.BusinessAdaptor
 {
     using System;
-    using System.IO;
-    using System.Text;
     using System.Xml;
     using Utilities.Infrastructure.Common;
     using Utilities.Infrastructure.UtilitiesAdaptor;
@@ -39,10 +37,6 @@
             {
                 p_objErrOut.Add(p_objException, Globalization.GetString("VSSInterfaceLog.Get.Error", base.ClientId), BusinessAdaptorErrorType.Error);
                 return false;
-            }
-            finally
-            {
-                objVSSInterfaceLog = null;
             }
         }
     }

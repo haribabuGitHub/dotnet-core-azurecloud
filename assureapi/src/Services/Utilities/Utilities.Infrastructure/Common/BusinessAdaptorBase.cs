@@ -31,12 +31,11 @@ namespace Utilities.Infrastructure.Common
         protected string m_securityConnectionString = "";
         protected string m_loginName = "";
         protected int m_LangCode = 0;
-        private int m_ClientId = 0;
 
         /// <summary>
-		/// IConfiguration Service
-		/// </summary>
-		private IConfiguration m_ConfigKeys;
+        /// IConfiguration Service
+        /// </summary>
+        private IConfiguration m_ConfigKeys;
 
         /// <summary>
         /// Connection String List property
@@ -46,7 +45,7 @@ namespace Utilities.Infrastructure.Common
         /// <summary>
         /// Default class constructor
         /// </summary>
-        public BusinessAdaptorBase()
+        protected BusinessAdaptorBase()
         {
 
         }
@@ -122,11 +121,7 @@ namespace Utilities.Infrastructure.Common
         /// <summary>
         /// Returns the Client Id number for the logged in user.
         /// </summary>
-        public int ClientId
-        {
-            get { return m_ClientId; }
-            set { m_ClientId = value; }
-        }
+        public int ClientId { get; set; } = 0;
 
         public IConfiguration configKeys
         {
@@ -145,7 +140,7 @@ namespace Utilities.Infrastructure.Common
         public void SetSecurityInfo(UserLogin userLogin, int p_iClientId, IConfiguration configJson, ConnectionStrings ConnectionStringKeys)
         {
             m_userLogin = userLogin;
-            m_ClientId = p_iClientId;
+            ClientId = p_iClientId;
             if (m_userLogin != null)
             {
                 m_userID = userLogin.UserId;

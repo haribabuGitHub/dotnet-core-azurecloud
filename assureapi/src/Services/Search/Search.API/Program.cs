@@ -12,7 +12,7 @@ namespace Search.API
     /// <summary>
     /// Program Class.
     /// </summary>
-    public class Program
+    public static class Program
     {
         /// <summary>
         /// Main Method.

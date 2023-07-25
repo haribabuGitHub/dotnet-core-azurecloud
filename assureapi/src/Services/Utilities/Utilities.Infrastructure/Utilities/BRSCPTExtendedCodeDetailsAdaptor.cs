@@ -51,10 +51,6 @@ namespace Utilities.Infrastructure
 				p_objErrOut.Add(p_objException, Globalization.GetString("BRSCPTExtendedCodeDetailsAdaptor.Get.Error",base.ClientId),BusinessAdaptorErrorType.Error);
 				return false;
 			}
-			finally
-			{
-				objBRSCPT = null;
-			}
 		}
 
 		/// <summary>
@@ -84,10 +80,6 @@ namespace Utilities.Infrastructure
 				p_objErrOut.Add(p_objException, Globalization.GetString("BRSCPTExtendedCodeDetailsAdaptor.Save.Error",base.ClientId),BusinessAdaptorErrorType.Error);
 				return false;
 			}
-			finally
-			{
-				objBRSCPT = null;
-			}
 		}
 
 		/// <summary>
@@ -116,10 +108,6 @@ namespace Utilities.Infrastructure
 			{
 				p_objErrOut.Add(p_objException, Globalization.GetString("BRSCPTExtendedCodeDetailsAdaptor.New.Error",base.ClientId),BusinessAdaptorErrorType.Error);
 				return false;
-			}
-			finally
-			{
-				objBRSCPT = null;
 			}
 		}
         

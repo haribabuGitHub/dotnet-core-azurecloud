@@ -649,7 +649,7 @@ namespace Claims.DataModel
                     dTmpBalanceinbasecurrency = CommonFunctions.RemoveExponentialVal(dTmpBalanceinbasecurrency);
                     dTempBalanceinClaimCurrency = CommonFunctions.RemoveExponentialVal(dTempBalanceinClaimCurrency);
                     dTempBalanceinPolicyCurrency = CommonFunctions.RemoveExponentialVal(dTempBalanceinPolicyCurrency);
-                    if (objLob.SetToZero || objLob.NegBalToZero || objLob.BalToZero)
+                    if (LobSettings.SetToZero || objLob.NegBalToZero || objLob.BalToZero)
                     {
                         resChangeAmountinBaseCurrency = 0;
                         resChangeAmountinPolicyCurrency = 0;
@@ -685,7 +685,7 @@ namespace Claims.DataModel
         private double GetChangeAmounts(LobSettings objLob, ReserveCurrent objRes, ref double resChangeAmountinPolicyCurrency, ref double resChangeAmountinBaseCurrency, double dTmpBalanceinbasecurrency, double dTempBalanceinClaimCurrency, double dTempBalanceinPolicyCurrency)
         {
             double resChangeAmountinClaimCurrency = 0;
-            if (objLob.SetToZero)
+            if (LobSettings.SetToZero)
             {
                 resChangeAmountinBaseCurrency = -(objRes.ReserveAmount);
                 resChangeAmountinClaimCurrency = -(objRes.ClaimCurrReserveAmt);

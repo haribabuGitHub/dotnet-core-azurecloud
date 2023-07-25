@@ -51,10 +51,6 @@ namespace Utilities.Infrastructure
                 p_objErrOut.Add(p_objException, Globalization.GetString("BRSFeeTableDetail.Get.Error", base.ClientId), BusinessAdaptorErrorType.Error);
 				return false;
 			}
-			finally
-			{
-				objBRSFeeTbl = null;
-			}
 		}
 
 		/// <summary>
@@ -84,10 +80,6 @@ namespace Utilities.Infrastructure
                 p_objErrOut.Add(p_objException, Globalization.GetString("BRSFeeTableDetail.Save.Error", base.ClientId), BusinessAdaptorErrorType.Error);
 				return false;
 			}
-			finally
-			{
-				objBRSFeeTbl = null;
-			}
 		}
 
 		/// <summary>
@@ -115,10 +107,6 @@ namespace Utilities.Infrastructure
 			{
                 p_objErrOut.Add(p_objException, Globalization.GetString("BRSFeeTableDetail.FillODBCNames.Error", base.ClientId), BusinessAdaptorErrorType.Error);
 				return false;
-			}
-			finally
-			{
-				objBRSFeeTbl = null;
 			}
 		}
 

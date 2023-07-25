@@ -1,8 +1,6 @@
 ﻿namespace Claims.BusinessAdaptor
 {
     using System;
-    using System.Collections.Generic;
-    using System.IO;
     using System.Text;
     using System.Xml;
     using Utilities.Infrastructure.Common;
@@ -46,10 +44,6 @@
 				p_objErrOut.Add(p_objException,Globalization.GetString("AssignLayoutsAdaptor.Get.Error",base.ClientId),BusinessAdaptorErrorType.Error);
 				return false;
 			}
-			finally
-			{
-                objPowerViewUpgrade = null;
-			}
 		}
 
         public bool FetchJurisdictionalData(WCPowerViewUpgrade request, out WCPowerViewUpgrade objReturn, ref BusinessAdaptorErrors p_objErrOut)
@@ -73,10 +67,6 @@
             {
                 p_objErrOut.Add(p_objException, "Error while fetching jurisdictional data.", BusinessAdaptorErrorType.Error);
                 return false;
-            }
-            finally
-            {
-                
             }
         }
     }

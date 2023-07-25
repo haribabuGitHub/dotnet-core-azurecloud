@@ -5,8 +5,6 @@ namespace Utilities.Infrastructure.Common
 {
     using System;
     using System.Collections;
-    using System.Collections.Generic;
-    using System.Text;
     using Claims.Common;
     using Claims.ExceptionTypes;
     using Claims.Security;
@@ -177,9 +175,8 @@ namespace Utilities.Infrastructure.Common
         /// </summary>
         public int Add(Exception e, BusinessAdaptorErrorType ErrorType)
         {
-            if (e is PermissionViolationException)
+            if (e is PermissionViolationException ep)
             {
-                PermissionViolationException ep = (PermissionViolationException)e;
                 return AddPermissionError(ep.accessType, ep.module);
             }
             else

@@ -43,24 +43,13 @@ namespace Utilities.Infrastructure
                 oElement.InnerText = sDesc.Split('|')[1];
                 p_objXmlOut.AppendChild(oElement);
             }
-            catch (RMAppException p_objRMExp)
+            catch (RMAppException )
             {
-                throw p_objRMExp;
+                throw ;
             }
             catch(Exception ex)
             {
                 throw new RMAppException(Globalization.GetString("RMUtilitiesAdaptor.RMUtilitiesAdaptor.Error", base.ClientId), ex);
-            }
-            finally
-            {
-                if (objCache != null)
-                {
-                    objCache = null;
-                }
-                if (oElement != null)
-                {
-                    oElement = null;
-                }
             }
             return true;
         }
