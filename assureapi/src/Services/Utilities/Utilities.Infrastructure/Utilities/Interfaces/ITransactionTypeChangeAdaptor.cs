@@ -7,7 +7,6 @@ namespace Utilities.Infrastructure
     using Utilities.Infrastructure.Common;
     using System.Xml;
     using Claims.Security;
-    using Microsoft.Extensions.Configuration;
 
     /// <summary>
     /// The interface for TransactionTypeChange.
