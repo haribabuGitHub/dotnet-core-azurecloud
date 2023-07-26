@@ -251,6 +251,8 @@ namespace Utilities.API.Helpers.TaskManager
             tinOptionSet.Identifier = "TIN";
             tinOptionSet.DiarySettings = new DiarySettings();
             tinOptionSet.DiarySettings.SendDiaryCurrentAdj = mmsea.DiaryNotificationToAdj;
+            tinOptionSet.DiarySettings.DiaryNotificationToUser = mmsea.DiaryNotificationToUser;
+            tinOptionSet.DiarySettings.DiaryUser = mmsea.DiaryUser;
             if (entityId == -2)
             {
                 tinOptionSet.IgnoreSearchExecution = true;
