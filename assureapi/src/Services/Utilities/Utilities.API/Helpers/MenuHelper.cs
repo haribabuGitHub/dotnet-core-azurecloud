@@ -676,6 +676,10 @@ namespace Utilities.API.Helpers
                     {
                         lastMenuItem.SubMenu.Add(item);
                     }
+                    else if (item.SystemName.ToLower().Equals("claims", StringComparison.InvariantCultureIgnoreCase))
+                    {
+                        lastMenuItem.SubMenu.Add(item);
+                    }
                 }
 
                 menu.MenuList = menuItems.Where(x => x.SubMenu.Count > 0).ToList();
