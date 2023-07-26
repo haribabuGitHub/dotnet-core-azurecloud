@@ -442,7 +442,7 @@ namespace Claims.CodesAPI.Helpers
                 {
                     objCache.GetSystemInfo("QCKLKPUP_USER_LIMIT", ref sRecordsPerPage);
                     this.GetPaymentsSelectQuery(sSQL, sRecordsPerPage);
-                    this.GetPaymentsOracleSenstiveQuery(bOracleCaseInSensitive, sSQL, escapeSequence, p_sLookupString);
+                    GetPaymentsOracleSenstiveQuery(bOracleCaseInSensitive, sSQL, escapeSequence, p_sLookupString);
                 }
 
                 objCodeList = this.FormSpecificMethod(p_objRequest, sSQL, sConnectionString, bIsSecurityDB, objSysSetting, objCache, iCurrentPageNumber);
@@ -2634,6 +2634,18 @@ namespace Claims.CodesAPI.Helpers
             return objCodeList;
         }
 
+        private static void GetPaymentsOracleSenstiveQuery(bool bOracleCaseInSensitive, StringBuilder sSQL, string escapeSequence, string p_sLookupString)
+        {
+            if (bOracleCaseInSensitive)
+            {
+                sSQL.Append(" WHERE UPPER(FUNDS.CTL_NUMBER) LIKE '" + p_sLookupString + "'" + escapeSequence + " ");
+            }
+            else
+            {
+                sSQL.Append(" WHERE FUNDS.CTL_NUMBER LIKE '" + p_sLookupString + "'" + escapeSequence + " ");
+            }
+        }
+
         private static void GetLookUptext(ref string sText, DataRow dr, ref string sHoldValue, string sReaderValue, ref QuickCodeType code)
         {
             sHoldValue = Conversion.ConvertObjToStr(dr[sReaderValue]);
@@ -2693,7 +2705,7 @@ namespace Claims.CodesAPI.Helpers
             }
             else if (p_objRequest.FormName.ToLower() == "funds")
             {
-                objCodeList = this.GetPaymentControlQuickLookupData(sSQL.ToString(), sConnectionString, bIsSecurityDB, iCurrentPageNumber, objCache, objSysSetting);
+                objCodeList = this.GetPaymentControlQuickLookupData(sSQL.ToString(), sConnectionString, bIsSecurityDB, iCurrentPageNumber, objCache);
             }
             else
             {
@@ -2847,18 +2859,6 @@ namespace Claims.CodesAPI.Helpers
             if (objSysSetting.UseEntityRole && (sSystemTableName.ToUpper() == "ADJUSTERS" || sSystemTableName.ToUpper().Equals("CLAIM_ADMIN_TPA") || sSystemTableName.ToUpper().Equals("WC_DEF_CLAIM_ADMIN") || sSystemTableName.ToUpper().Equals("INSURERS") || sSystemTableName.ToUpper().Equals("DEFAULT_PARENT") || sSystemTableName.ToUpper().Equals("TAX_ENTITY")))
             {
                 this.GetFormSpecificErOnQuery(sSQL, sSystemTableName);
-            }
-        }
-
-        private void GetPaymentsOracleSenstiveQuery(bool bOracleCaseInSensitive, StringBuilder sSQL, string escapeSequence, string p_sLookupString)
-        {
-            if (bOracleCaseInSensitive)
-            {
-                sSQL.Append(" WHERE UPPER(FUNDS.CTL_NUMBER) LIKE '" + p_sLookupString + "'" + escapeSequence + " ");
-            }
-            else
-            {
-                sSQL.Append(" WHERE FUNDS.CTL_NUMBER LIKE '" + p_sLookupString + "'" + escapeSequence + " ");
             }
         }
 
@@ -3210,7 +3210,7 @@ namespace Claims.CodesAPI.Helpers
             }
         }
 
-        private CodeListType GetPaymentControlQuickLookupData(string p_sSQL, string sConnectionString, bool bIsSecurityDB, int p_iPageNumber, LocalCache objCache, SysSettings objSyssettings)
+        private CodeListType GetPaymentControlQuickLookupData(string p_sSQL, string sConnectionString, bool bIsSecurityDB, int p_iPageNumber, LocalCache objCache )
         {
             string sText;
             int iCodeID;

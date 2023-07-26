@@ -461,16 +461,13 @@ namespace Claims.CodesAPI.Controllers
             CodesListManager objCodeList = null;
             LookupCodeList objLookupCodeList;
             CodeListType codeListType;
-            string allCodes = string.Empty;
             string lookupSearchFilter = string.Empty;
             Dictionary<string, string> requestParams;
             try
             {
                 requestParams = FilterHelper.GetQueryStrings(this.Request);
                 CodeTypeRequestParam p_objRequest;
-
                 p_objRequest = FilterHelper.DictionaryToObject<CodeTypeRequestParam>(requestParams);
-
                 p_objRequest.TableName = (string)this.Request.RouteValues["codetablename"];
                 p_objRequest.FormName = (string)this.Request.RouteValues["formname"];
                 SysSettings sysSettings = new SysSettings(this.UserLogin.objRiskmasterDatabase.ConnectionString, this.ClientId, this.configKeys, this.connectionStringKeys);

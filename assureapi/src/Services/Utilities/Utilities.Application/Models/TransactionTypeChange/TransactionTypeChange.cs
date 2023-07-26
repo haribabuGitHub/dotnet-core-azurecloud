@@ -2,8 +2,6 @@
 // Copyright (c) PlaceholderCompany. All rights reserved.
 // </copyright>
 
-using Claims.Models;
-
 namespace Utilities.Application.Models.TransactionTypeChange
 {
     public class TransactionTypeChangeModel
