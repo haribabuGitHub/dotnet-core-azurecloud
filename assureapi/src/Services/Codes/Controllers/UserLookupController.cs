@@ -496,7 +496,7 @@ namespace Claims.CodesAPI.Controllers
                 if (codeListType != null)
                 {
                     start--;
-                    Helper.CreateResponse(objLookupCodeList, codeListType, allCodes, this.ClientId, start, pageSize, requestParams, this.httpContextAccessor, this.configKeys);
+                    Helper.CreateResponse(objLookupCodeList, codeListType, start, pageSize, requestParams, this.httpContextAccessor, this.configKeys);
                 }
                 else
                 {
@@ -509,6 +509,55 @@ namespace Claims.CodesAPI.Controllers
             {
                 objLookupCodeList = null;
             }
+        }
+
+        /// <summary>
+        /// Test route for platform.
+        /// </summary>
+        /// <returns>test roUte for platform.</returns>
+        [Route("{formname}/payments", Name = "QuickLookupPayments")]
+        [HttpGet]
+        public IActionResult GetPaymentsQuickLookup()
+        {
+            CodesListManager objCodeList;
+            LookupCodeList objLookupCodeList;
+            CodeListType codeListType;
+            string lookupSearchFilter;
+            Dictionary<string, string> requestParams;
+            requestParams = FilterHelper.GetQueryStrings(this.Request);
+            CodeTypeRequestParam p_objRequest;
+            p_objRequest = FilterHelper.DictionaryToObject<CodeTypeRequestParam>(requestParams);
+            p_objRequest.FormName = (string)this.Request.RouteValues["formname"];
+            SysSettings sysSettings = new SysSettings(this.UserLogin.objRiskmasterDatabase.ConnectionString, this.ClientId, this.configKeys, this.connectionStringKeys);
+            lookupSearchFilter = FilterHelper.GetLookupFilter(requestParams, sysSettings.SearchCodeDescription, this.UserLogin, sysSettings.OracleCaseIns, !string.IsNullOrEmpty(p_objRequest.TableName) && p_objRequest.TableName.Equals("states", StringComparison.InvariantCultureIgnoreCase));
+            int pageSize = Helper.GetPageSize(this.Request, sysSettings.CodeUserLimit, this.ClientId, p_objRequest, lookupSearchFilter, out int start);
+            objLookupCodeList = new LookupCodeList();
+            objCodeList = new CodesListManager(this.ClientId, this.UserLogin, this.configKeys, this.connectionStringKeys, pageSize)
+            {
+                userid = this.UserLogin.UserId,
+                OrgSec = this.UserLogin.objRiskmasterDatabase.OrgSecFlag,
+                bIsMobileAdjuster = p_objRequest.IsMobileAdjuster,
+                DBID = this.UserLogin.objRiskmasterDatabase.DataSourceId.ToString(),
+            };
+
+            if (!string.IsNullOrEmpty(p_objRequest.LookupString))
+            {
+                FilterHelper.OracleCaseInsensitiveString(p_objRequest, this.UserLogin, sysSettings.OracleCaseIns);
+            }
+
+            codeListType = objCodeList.QuickPaymentLookupData(p_objRequest, start);
+
+            if (codeListType != null)
+            {
+                start--;
+                Helper.CreateResponse(objLookupCodeList, codeListType, start, pageSize, requestParams, this.httpContextAccessor, this.configKeys);
+            }
+            else
+            {
+                Helper.NoRecord(objLookupCodeList, start, pageSize);
+            }
+
+            return this.Ok(objLookupCodeList);
         }
     }
 }

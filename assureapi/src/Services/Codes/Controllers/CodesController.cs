@@ -236,7 +236,7 @@ namespace Claims.CodesAPI.Controllers
                 if (codeListType != null)
                 {
                     start--;
-                    Helper.CreateResponse(objLookupCodeList, codeListType, allCodes, this.ClientId, start, pageSize, requestParams, this.httpContextAccessor, this.configKeys);
+                    Helper.CreateResponse(objLookupCodeList, codeListType, start, pageSize, requestParams, this.httpContextAccessor, this.configKeys);
                 }
                 else
                 {

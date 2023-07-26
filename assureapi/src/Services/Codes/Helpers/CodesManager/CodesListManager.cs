@@ -399,6 +399,67 @@ namespace Claims.CodesAPI.Helpers
         }
 
         /// <summary>
+        /// Gets the Quick Payment Control No.
+        /// </summary>
+        /// <param name="p_objRequest"> CodeTypeRequestParam code.</param>
+        /// <param name="p_lPageNumber">Current Page Number.</param>
+        /// <returns>Document containing the codes list.</returns>
+        public CodeListType QuickPaymentLookupData(CodeTypeRequestParam p_objRequest, long p_lPageNumber)
+        {
+            bool bOracleCaseInSensitive; // Whether case sensitive search is required for Oracle
+            StringBuilder sSQL = new StringBuilder(); // SQL for searching for the code
+            string sConnectionString;
+            bool bIsSecurityDB;
+            DbConnection objConn;
+            string sLookupDesc;
+            CodeListType objCodeList;
+            SysSettings objSysSetting;
+            LocalCache objCache;
+            string sLookupTemp;
+            string sRecordsPerPage = string.Empty;
+            string escapeSequence;
+            string p_sLookupString;
+            int iCurrentPageNumber = 0;
+            try
+            {
+                objSysSetting = new SysSettings(this.m_sConnectionString, this.m_iClientId, this.configuration, this.connectionStrings);
+                objCache = new LocalCache(this.m_sConnectionString, this.m_iClientId, this.configuration, this.connectionStrings);
+                objConn = DbFactory.GetDbConnection(this.m_sConnectionString);
+                objConn.Open();
+                sConnectionString = this.m_sConnectionString;
+                bIsSecurityDB = false;
+                bool p_bDescriptionSearch = false;
+                this.AddLookupParameters(ref p_objRequest, objSysSetting, out sLookupTemp, out escapeSequence, out sLookupDesc, out p_bDescriptionSearch);
+                this.SetPageNumber(p_lPageNumber);
+                bOracleCaseInSensitive = this.m_bIsOracle && (objSysSetting.OracleCaseIns == 1 || objSysSetting.OracleCaseIns == -1);
+                p_sLookupString = p_objRequest.LookupString;
+                if (bOracleCaseInSensitive)
+                {
+                    p_sLookupString = p_objRequest.LookupString.ToUpper();
+                }
+
+                if (p_objRequest.FormName.ToUpper().Equals("FUNDS"))
+                {
+                    objCache.GetSystemInfo("QCKLKPUP_USER_LIMIT", ref sRecordsPerPage);
+                    this.GetPaymentsSelectQuery(sSQL, sRecordsPerPage);
+                    this.GetPaymentsOracleSenstiveQuery(bOracleCaseInSensitive, sSQL, escapeSequence, p_sLookupString);
+                }
+
+                objCodeList = this.FormSpecificMethod(p_objRequest, sSQL, sConnectionString, bIsSecurityDB, objSysSetting, objCache, iCurrentPageNumber);
+            }
+            catch (RMAppException)
+            {
+                throw;
+            }
+            catch (Exception p_objExp)
+            {
+                throw new RMAppException(Globalization.GetString("CodesListManager.QuickLookup.Error", this.m_iClientId), p_objExp);
+            }
+
+            return objCodeList;
+        }
+
+        /// <summary>
         /// Get Details From DB.
         /// </summary>
         /// <param name="p_objRequest">CodeType Request Param.</param>
@@ -2630,6 +2691,10 @@ namespace Claims.CodesAPI.Helpers
             {
                 objCodeList = this.GetQuickLookupData(sSQL.ToString(), sConnectionString, bIsSecurityDB, iCurrentPageNumber, objCache, objSysSetting, true);
             }
+            else if (p_objRequest.FormName.ToLower() == "funds")
+            {
+                objCodeList = this.GetPaymentControlQuickLookupData(sSQL.ToString(), sConnectionString, bIsSecurityDB, iCurrentPageNumber, objCache, objSysSetting);
+            }
             else
             {
                 objCodeList = this.GetQuickLookupData(sSQL.ToString(), sConnectionString, bIsSecurityDB, iCurrentPageNumber, objCache, objSysSetting);
@@ -2785,6 +2850,18 @@ namespace Claims.CodesAPI.Helpers
             }
         }
 
+        private void GetPaymentsOracleSenstiveQuery(bool bOracleCaseInSensitive, StringBuilder sSQL, string escapeSequence, string p_sLookupString)
+        {
+            if (bOracleCaseInSensitive)
+            {
+                sSQL.Append(" WHERE UPPER(FUNDS.CTL_NUMBER) LIKE '" + p_sLookupString + "'" + escapeSequence + " ");
+            }
+            else
+            {
+                sSQL.Append(" WHERE FUNDS.CTL_NUMBER LIKE '" + p_sLookupString + "'" + escapeSequence + " ");
+            }
+        }
+
         private void GetFormSpecificErOnQuery(StringBuilder sSQL, string sSystemTableName)
         {
             string codeIds = this.GetCategoryCodeId(sSystemTableName);
@@ -2844,6 +2921,26 @@ namespace Claims.CodesAPI.Helpers
             }
 
             sSQL.Append(" FROM ENTITY E ");
+        }
+
+        private void GetPaymentsSelectQuery(StringBuilder sSQL, string sRecordsPerPage)
+        {
+            if (this.m_bIsOracle)
+            {
+                sSQL.Append("SELECT * FROM ( SELECT");
+            }
+            else
+            {
+                sSQL.Append("SELECT DISTINCT TOP " + sRecordsPerPage);
+            }
+
+            sSQL.Append(" FUNDS.TRANS_ID,FUNDS.CTL_NUMBER ");
+            if (this.m_bIsOracle)
+            {
+                sSQL.Append(",ROW_NUMBER() OVER (PARTITION BY FUNDS.TRANS_ID ORDER BY FUNDS.TRANS_ID) ROWNUMBER");
+            }
+
+            sSQL.Append(" FROM FUNDS ");
         }
 
         private bool IsMultiLingual()
@@ -3111,6 +3208,74 @@ namespace Claims.CodesAPI.Helpers
 
                     break;
             }
+        }
+
+        private CodeListType GetPaymentControlQuickLookupData(string p_sSQL, string sConnectionString, bool bIsSecurityDB, int p_iPageNumber, LocalCache objCache, SysSettings objSyssettings)
+        {
+            string sText;
+            int iCodeID;
+            CodeListType retCodes = null;
+            int iRecordCount = 0;
+            bool bInSuccess;
+            int iRecordsPerPage;
+            string sRecordsPerPage = string.Empty;
+            int iStartIndex;
+            int iEndIndex;
+            int iTotalNumberOfPages = 0;
+            int iLoopCounter = 0;
+            DataSet objDS;
+            DataTable dt = null;
+            try
+            {
+                retCodes = new CodeListType();
+                if (!string.IsNullOrEmpty(p_sSQL))
+                {
+                    retCodes.Codes = new System.Collections.Generic.List<CodeType>();
+                    objDS = this.GetRecordCount(p_sSQL, sConnectionString, bIsSecurityDB, objCache, ref iRecordCount, ref sRecordsPerPage);
+                    iRecordsPerPage = Conversion.CastToType<int>(sRecordsPerPage, out bInSuccess);
+                    QuickCodeType code = null;
+                    this.GetPagingSpecificData(ref p_iPageNumber, iRecordCount, iRecordsPerPage, out iStartIndex, out iEndIndex, ref iTotalNumberOfPages);
+                    retCodes.PageCount = iTotalNumberOfPages.ToString();
+                    retCodes.ThisPage = p_iPageNumber.ToString();
+
+                    // foreach (DataRow dr in dt.Rows)
+                    foreach (DataRow dr in objDS.Tables[0].Rows)
+                    {
+                        if (iLoopCounter >= iStartIndex && iLoopCounter <= iEndIndex)
+                        {
+                            code = new QuickCodeType();
+                            iCodeID = Conversion.ConvertObjToInt(dr[0], this.m_iClientId);
+                            code.Id = iCodeID;
+                            sText = Conversion.ConvertObjToStr(dr[1]);
+                            code.Desc = sText;
+                            retCodes.Codes.Add(code);
+                        }
+                        else
+                        {
+                            if (iLoopCounter > iEndIndex)
+                            {
+                                break;
+                            }
+                        }
+
+                        iLoopCounter++;
+                    }
+                }
+            }
+            catch (Exception p_objExp)
+            {
+                throw new RMAppException(Globalization.GetString("CodesListManager.QuickLookup.Error", this.m_iClientId), p_objExp);
+            }
+            finally
+            {
+                if (dt != null)
+                {
+                    dt.Clear();
+                    dt.Dispose();
+                }
+            }
+
+            return retCodes;
         }
     }
 }

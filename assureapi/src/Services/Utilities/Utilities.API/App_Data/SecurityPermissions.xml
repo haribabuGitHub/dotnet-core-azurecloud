@@ -2359,4 +2359,8 @@
 		<item id="view" funcid="1203801" />
 		<item id="update" funcid="1203802" />
 	</froioptions>
+  <transactiontypechange funcid="777000">
+    <item id="view" funcid="777001" />
+    <item id="update" funcid="777002" />
+  </transactiontypechange>
 </rm>

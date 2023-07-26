@@ -5,18 +5,19 @@ namespace Utilities.Infrastructure
     using Utilities.Infrastructure.Common;
     using Utilities.Infrastructure.UtilitiesAdaptor;
     using Claims.Common;
+    using Claims.Security;
     using Claims.ExceptionTypes;
 
     /// <summary>
     /// This class is used to call the application layer component for RM Utilities which implements the functionality of Trans Type Change form.
     /// </summary>
-    public class TransTypeChangeAdaptor : BusinessAdaptorBase
+    public class TransactionTypeChangeAdaptor : BusinessAdaptorBase, ITransactionTypeChangeAdaptor
     {
         #region Constructor
         /// <summary>
         /// Default Constructor
         /// </summary>
-        public TransTypeChangeAdaptor() { }
+        public TransactionTypeChangeAdaptor() { }
 
         #endregion
 
@@ -31,13 +32,15 @@ namespace Utilities.Infrastructure
         ///		The structure of the output XML document would be as in  in Riskmaster.Application.RMUtilities.TransTypeChange.xml
         /// <param name="p_objErrOut">Collection of Errors/Messages</param>		
         /// <returns>True/False for success or failure of the function</returns>
-        public bool Get(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
+        public bool Get(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut, UserLogin objUserLogin)
         {
-            TransTypeChange objTrans = null;
+            TransTypeChange objTrans;
             try
             {
-                objTrans = new TransTypeChange(userLogin, connectionString, base.ClientId, configKeys, connectionStringKeys);
-                objTrans.LanguageCode = base.userLogin.objUser.NlsCode;
+                objTrans = new TransTypeChange(objUserLogin.objRiskmasterDatabase.ConnectionString, objUserLogin.ClientId, objUserLogin.Configuration, objUserLogin.ConnectionStrings)
+                {
+                    LanguageCode = objUserLogin.objUser.NlsCode
+                };
                 p_objXmlOut = objTrans.Get(p_objXmlIn);
                 return true;
             }
@@ -62,12 +65,12 @@ namespace Utilities.Infrastructure
         ///		The structure of the output XML document would be as in  in Riskmaster.Application.RMUtilities.TransTypeChange.xml
         /// <param name="p_objErrOut">Collection of Errors/Messages</param>		
         /// <returns>True/False for success or failure of the function</returns>
-        public bool Save(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
+        public bool Save(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut, UserLogin objUserLogin)
         {
-            TransTypeChange objTrans = null;
+            TransTypeChange objTrans;
             try
             {
-                objTrans = new TransTypeChange(userLogin, connectionString, base.ClientId, configKeys, connectionStringKeys);
+                objTrans = new TransTypeChange(objUserLogin.objRiskmasterDatabase.ConnectionString, objUserLogin.ClientId, objUserLogin.Configuration, objUserLogin.ConnectionStrings);
                 p_objXmlOut = objTrans.Save(p_objXmlIn);
                 return true;
             }
