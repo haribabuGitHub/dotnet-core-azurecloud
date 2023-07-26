@@ -26,14 +26,12 @@ namespace Claims.CodesAPI.Models
         /// </summary>
         /// <param name="objLookupCodeList">The object lookup code list.</param>
         /// <param name="objdynamic">The objdynamic.</param>
-        /// <param name="allCodes">All codes.</param>
-        /// <param name="clientId">The client identifier.</param>
         /// <param name="start">The start.</param>
         /// <param name="pageSize">Size of the page.</param>
         /// <param name="requestParams">The request parameters.</param>
         /// <param name="httpcontextaccessor">The httpcontextaccessor.</param>
         /// <param name="configuration">The configuration.</param>
-        internal static void CreateResponse(LookupCodeList objLookupCodeList, CodeListType objdynamic, string allCodes, int clientId, int start, int pageSize, Dictionary<string, string> requestParams, IHttpContextAccessor httpcontextaccessor, IConfiguration configuration)
+        internal static void CreateResponse(LookupCodeList objLookupCodeList, CodeListType objdynamic, int start, int pageSize, Dictionary<string, string> requestParams, IHttpContextAccessor httpcontextaccessor, IConfiguration configuration)
         {
             var total = Convert.ToInt32(objdynamic.RecordCount);
             objLookupCodeList.Links = new NavigationLinks();

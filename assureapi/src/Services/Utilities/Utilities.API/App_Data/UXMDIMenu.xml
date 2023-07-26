@@ -75,7 +75,7 @@
 			<item title='Import Fee Schedule' visible='True' active='True' sysName='RISKMASTERUX' sysModuleName='BRSImportSchedule1' recordId='0' href='UI/Utilities/Manager/BRS Setup/BRSImportSchedule1'/>
 			<item title='Control Request' visible='True' active='True' sysName='RISKMASTERUX' sysModuleName='ControlRequest' recordId='0' href='UI/Funds/ControlRequest'/>
 			<item title='Fiscal Year Setup' visible='True' active='True' sysName='RISKMASTERUX' sysModuleName='FiscalYearSetup' recordId='0' href='UI/Utilities/Manager/FiscalYearSetup'/>
-			<item title='Transaction Type Change' visible='True' active='True' sysName='RISKMASTERUX' sysModuleName='TransactionTypeChange' recordId='0' href='UI/Utilities/ToolsDesigners/TransactionTypeChange'/>
+      <item title='Transaction Type Change' visible='True' active='True' sysName='UTILITIES' sysModuleName='transactiontypechange' href='/utilities/transactiontypechange'/>
 			<item title='Reserve Worksheet' visible='True' active='True' sysName='RISKMASTERUX' sysModuleName='RSWCustomization' recordId='0' href='UI/Utilities/RSWSheetCustomization/RSWCustomization' params='?sClaimId=0'/>
 			<item title='Tax and Offset Mapping' visible="True" active="True" sysName='UTILITIES' sysModuleName="taxoffset" params="" href="/utilities/taxoffset"/>
 		</item>

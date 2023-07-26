@@ -5,7 +5,6 @@ using Claims.Common;
 using Claims.ExceptionTypes;
 using Claims.Db;
 using System.Text;
-using Claims.Security;
 using Claims.Models;
 using Claims.Cache;
 using Conversion = Claims.Common.Conversion;
@@ -20,15 +19,12 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// <summary>
         /// Connection String variable
         /// </summary>
-      readonly  private string m_sConnStr = "";
+        readonly  private string m_sConnStr;
         /// <summary>
         /// Language Code of the user
         /// </summary>
-        private int m_iLangCode = 0;
-
-        readonly private int m_iClientId = 0;
-
-        readonly UserLogin m_oUserLogin = null;
+        private int m_iLangCode;
+        readonly private int m_iClientId;
 
         /// <summary>
         /// IConfiguration Service
@@ -40,22 +36,8 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// </summary>
         private readonly ConnectionStrings connectionStrings;
 
-
-        /// <summary>
-        /// Default Constructor
-        /// </summary>
-        /// <param name="p_sConnStr">Connection String</param>
         public TransTypeChange(string p_sConnStr, int p_iClientId, IConfiguration configJson, ConnectionStrings ConnectionStringKeys)
         {
-            m_sConnStr = p_sConnStr;
-            m_iClientId = p_iClientId;
-            configKeys = configJson;
-            connectionStrings = ConnectionStringKeys;
-        }
-
-        public TransTypeChange(UserLogin p_oUserLogin, string p_sConnStr, int p_iClientId, IConfiguration configJson, ConnectionStrings ConnectionStringKeys)
-        {
-            m_oUserLogin = p_oUserLogin;
             m_sConnStr = p_sConnStr;
             m_iClientId = p_iClientId;
             configKeys = configJson;
@@ -76,22 +58,28 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         }
         #endregion
 
-
-
+        /// <summary>
+        /// Gets Transaction data.
+        /// </summary>
+        /// <param name="sbSQL">SQL Query.</param>
+        /// <param name="isBaseLangCode">Base Language Code.</param>
+        /// <param name="iTransId">Transaction id.</param>
+        /// <param name="iUserLangCode">User language Code</param>
+        /// <param name="objElm">Node Element</param>
+        /// <param name="p_objXmlDoc">XML Doc</param>
         private void GetSQLData(StringBuilder sbSQL,bool isBaseLangCode,int iTransId,int iUserLangCode,XmlElement objElm, ref XmlDocument p_objXmlDoc)
         {
-            int iResType = 0;
-            XmlElement objNewTransDtl = null;
-            XmlElement objNewCod = null;
-            LocalCache objCache = null;
+            int iResType;
+            XmlElement objNewTransDtl;
+            XmlElement objNewCod;
+            LocalCache objCache;
             objCache = new LocalCache(m_sConnStr, m_iClientId, configKeys, connectionStrings);
             try
             {
                 using (DbReader objRdr = DbFactory.GetDbReader(m_sConnStr, sbSQL.ToString()))
                 {
                     while (objRdr.Read())
-                    {
-                        
+                    {       
                         sbSQL = new StringBuilder();
                         iResType = objCache.GetRelatedCodeId(Conversion.ConvertObjToInt(objRdr.GetValue("TRANS_TYPE_CODE"), m_iClientId));
                         objNewTransDtl = p_objXmlDoc.CreateElement("TransDetail");
@@ -112,8 +100,8 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                                  Conversion.ConvertObjToStr(string.Format(currencyValue)));
                         }
 
-                        objNewTransDtl.SetAttribute("fromdt", Conversion.GetUIDate(Conversion.ConvertObjToStr(objRdr.GetValue("FROM_DATE")), m_oUserLogin.objUser.NlsCode.ToString(), m_iClientId, configKeys, connectionStrings));
-                        objNewTransDtl.SetAttribute("todt", Conversion.GetUIDate(Conversion.ConvertObjToStr(objRdr.GetValue("TO_DATE")), m_oUserLogin.objUser.NlsCode.ToString(), m_iClientId, configKeys, connectionStrings));
+                        objNewTransDtl.SetAttribute("fromdt", Conversion.ConvertObjToStr(objRdr.GetValue("FROM_DATE")));
+                        objNewTransDtl.SetAttribute("todt", Conversion.ConvertObjToStr(objRdr.GetValue("TO_DATE")));
                         if (string.IsNullOrEmpty(Convert.ToString((objRdr.GetValue("USER1_CODE_DESC")))))
                         {
                             objNewTransDtl.SetAttribute("title", objRdr.GetString(5) + " - " + objRdr.GetString(7));
@@ -124,7 +112,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                         }
 
                         objElm.AppendChild(objNewTransDtl);
-
                         sbSQL.Append("SELECT CODES.CODE_ID,CODES.SHORT_CODE,CODES_TEXT.CODE_DESC FROM CODES,CODES_TEXT WHERE ");
                         sbSQL.Append("CODES.CODE_ID = CODES_TEXT.CODE_ID AND CODES.TABLE_ID = 1075 AND ");
                         sbSQL.Append("CODES_TEXT.LANGUAGE_CODE = 1033 AND ");
@@ -144,19 +131,16 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                             }
                         }
                     }
-                }
-               
+                }              
             }
-            catch (Exception)
+            catch (RMAppException)
             {
                 throw;
             }
-            finally
-            {              
-                objNewTransDtl = null;
-                objNewCod = null;
+            catch (Exception p_objEx)
+            {
+                throw new RMAppException(Globalization.GetString("TransTypeChange.Get.GetErr", m_iClientId), p_objEx);
             }
-           
         }
 
         /// <summary>
@@ -168,16 +152,13 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         public XmlDocument Get(XmlDocument p_objXmlDoc)
         {
             string sControlNo = "";
-            string sSQL = "";
+            string sSQL;
             string sPayee = "";
-            int iTransId = 0;
-         
-            XmlElement objElm = null;
-           
-            StringBuilder sbSQL = null;
-
-            int iUserLangCode = 0;
-            int iBaseLangCode = 0;
+            int iTransId = 0;        
+            XmlElement objElm;          
+            StringBuilder sbSQL;
+            int iUserLangCode;
+            int iBaseLangCode;
             bool isBaseLangCode = false;
            
             try
@@ -189,16 +170,15 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 if (int.Equals(iUserLangCode, 0) || int.Equals(iBaseLangCode, iUserLangCode))
                     isBaseLangCode = true;
 
-               
                 objElm = (XmlElement)p_objXmlDoc.SelectSingleNode("//PaymentCtlNum");
                 if (objElm != null)
                     sControlNo = objElm.InnerText.Trim();
                 if (string.IsNullOrEmpty(sControlNo))
                     return p_objXmlDoc;
+
                 sSQL = "SELECT * FROM FUNDS WHERE CTL_NUMBER='" + sControlNo.Replace("'", "''") + "'";
                 using (DbReader objRdr = DbFactory.GetDbReader(m_sConnStr, sSQL))
                 {
-
                     if (objRdr.Read())
                     {
                         sPayee = objRdr.GetString("FIRST_NAME") + " " + objRdr.GetString("LAST_NAME");
@@ -210,12 +190,9 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     }
                 }
 
-
                 objElm = (XmlElement)p_objXmlDoc.SelectSingleNode("//FundsTransSplit");
                 objElm.SetAttribute("payee", sPayee);
-
                 sbSQL = new StringBuilder();
-
                 sbSQL.Append("SELECT FTS.SPLIT_ROW_ID,FTS.TRANS_TYPE_CODE,FTS.AMOUNT,FTS.FROM_DATE,FTS.TO_DATE, ");
                 sbSQL.Append("C1.SHORT_CODE, C1.RELATED_CODE_ID, CT1.CODE_DESC, ");
 
@@ -224,14 +201,13 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 else
                     sbSQL.Append(" '' USER1_CODE_DESC  ");
 
-
                 sbSQL.Append("FROM FUNDS_TRANS_SPLIT FTS ");
                 sbSQL.Append("INNER JOIN CODES C1 ON  C1.CODE_ID = FTS.TRANS_TYPE_CODE ");
                 sbSQL.Append("INNER JOIN CODES_TEXT CT1 ON CT1.CODE_ID = C1.CODE_ID AND CT1.LANGUAGE_CODE = " + iBaseLangCode);
                 if (!isBaseLangCode)
                     sbSQL.Append(" LEFT OUTER JOIN CODES_TEXT U_CT1 ON U_CT1.CODE_ID = C1.CODE_ID AND U_CT1.LANGUAGE_CODE = " + iUserLangCode);
                 sbSQL.Append(" WHERE TRANS_ID = " + iTransId + " ");
-                 GetSQLData(sbSQL, isBaseLangCode, iTransId, iUserLangCode, objElm, ref p_objXmlDoc);
+                GetSQLData(sbSQL, isBaseLangCode, iTransId, iUserLangCode, objElm, ref p_objXmlDoc);
                 return p_objXmlDoc;
             }
             catch (RMAppException)
@@ -241,10 +217,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             catch (Exception p_objEx)
             {
                 throw new RMAppException(Globalization.GetString("TransTypeChange.Get.GetErr", m_iClientId), p_objEx);
-            }
-            finally
-            {
-                objElm = null;               
             }
         }
 
@@ -256,13 +228,13 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// <returns>Saved xml document</returns>
         public XmlDocument Save(XmlDocument p_objXmlDoc)
         {
-            int iSplitRowId = 0;
-            int iTransTypeCode = 0;
-            string sFromDt = "";
-            string sToDt = "";
-            string sSQL = "";
+            int iSplitRowId;
+            int iTransTypeCode;
+            string sFromDt;
+            string sToDt;
+            string sSQL;
             DbConnection objConn = null;
-            XmlNodeList objNodLst = null;
+            XmlNodeList objNodLst;
             try
             {
                 objConn = DbFactory.GetDbConnection(m_sConnStr);
@@ -284,6 +256,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                         {
                             sToDt = Conversion.GetDate(sToDt);
                         }
+
                         sSQL = "UPDATE FUNDS_TRANS_SPLIT SET TRANS_TYPE_CODE = " + iTransTypeCode.ToString()
                             + ", FROM_DATE='" + sFromDt + "', TO_DATE='" + sToDt + "'  WHERE SPLIT_ROW_ID = " + iSplitRowId;
                         objConn.ExecuteNonQuery(sSQL);
@@ -293,7 +266,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             }
             catch (RMAppException )
             {
-                throw ;
+                throw;
             }
             catch (Exception p_objEx)
             {
@@ -304,9 +277,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 if (objConn != null)
                 {
                     objConn.Dispose();
-                    objConn = null;
                 }
-                objNodLst = null;
             }
         }
     }

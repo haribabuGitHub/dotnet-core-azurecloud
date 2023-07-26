@@ -951,6 +951,7 @@ namespace Search.Infrastructure.Helpers
                     searchCatId = 21;
                     break;
                 case "payment":
+                case "funds":
                     searchCatId = 7;
                     break;
                 case "pipatient":
