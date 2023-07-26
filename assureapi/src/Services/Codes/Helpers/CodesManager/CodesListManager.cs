@@ -3210,7 +3210,7 @@ namespace Claims.CodesAPI.Helpers
             }
         }
 
-        private CodeListType GetPaymentControlQuickLookupData(string p_sSQL, string sConnectionString, bool bIsSecurityDB, int p_iPageNumber, LocalCache objCache )
+        private CodeListType GetPaymentControlQuickLookupData(string p_sSQL, string sConnectionString, bool bIsSecurityDB, int p_iPageNumber, LocalCache objCache)
         {
             string sText;
             int iCodeID;
