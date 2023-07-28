@@ -25,6 +25,11 @@ namespace Utilities.API.Controllers
     public class UtilitiesController : NonFdmBaseController
     {
         /// <summary>
+        /// The search.
+        /// </summary>
+        private readonly IUtilitySearch search;
+
+        /// <summary>
         /// The mDIMenu.
         /// </summary>
         private XDocument mDIMenu = null;
@@ -34,9 +39,11 @@ namespace Utilities.API.Controllers
         /// </summary>
         /// <param name="sharedServices">The shared services.</param>
         /// <param name="commonService">The commonService.</param>
-        public UtilitiesController(ISharedServices sharedServices, ICommonService commonService)
+        /// <param name="search">The search.</param>
+        public UtilitiesController(ISharedServices sharedServices, ICommonService commonService, IUtilitySearch search)
             : base(sharedServices, commonService)
         {
+            this.search = search;
         }
 
         /// <summary>
@@ -75,6 +82,20 @@ namespace Utilities.API.Controllers
         {
             string success = "Connected With Utilities Services master";
             return new OkObjectResult(success);
+        }
+
+        /// <summary>
+        /// Sections the search.
+        /// </summary>
+        /// <param name="pageid">The pageid.</param>
+        /// <param name="key">The key.</param>
+        /// <returns>search route.</returns>
+        [HttpGet]
+        [Route("pages/{pageid:int}/resources/{key}/search", Name = "sectionsearch_view")]
+        public IActionResult SectionSearch(int pageid, string key)
+        {
+            SectionList list = this.search.GetSectionList(this.HostEnvironment, this.ConnectionStrings.ViewDataSource, key, pageid, this.UserLogin);
+            return this.Ok(list);
         }
 
         /// <summary>
