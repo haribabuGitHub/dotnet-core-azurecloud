@@ -1251,6 +1251,33 @@ namespace Claims.DataModel
             return IsAssociatedCode(parent, "");
         }
 
+        internal bool IsAssociatedCode(DataObject parent, string LOB)
+        {
+            string sClaimLOB = "";
+            //Raman 08/26/2009 : MITS 17702
+            //Adding null check
+            if (this.AssocField.Split('.').Length < 2)
+                return false;
+            string sFieldName = this.AssocField.Split('.')[1];
+            if (sFieldName.IndexOf("DEPT_EID(") >= 0)
+                sFieldName = "ENTITY_ID";
+
+            if (parent == null)
+                return false;
+
+            if (LOB != "" && LOB != null && !(parent is Claim)) //LOB filtering desired but no Claim available.
+                return false;
+
+            if (LOB != null && LOB != "")//Get Current Claim LOB for filtering.
+                sClaimLOB = Context.LocalCache.GetShortCode(((parent as Claim).LineOfBusCode));
+
+            if (LOB?.IndexOf(sClaimLOB) < 0) //LOB Filtering says the current claim is not of a proper LOB.
+                return false;
+
+            //Perform the Association Check (LOB Filter Passed or N/A)
+            return this.IsAssocCode(parent.GetFieldInt(sFieldName));
+        }
+
         private string m_sSysAdminTrackTableName;
         private string m_sSysAdminTrackDisplayFld;
         private int m_iSysAdminTableId;
@@ -1316,33 +1343,6 @@ namespace Claims.DataModel
                 else
                     throw new ReadOnlyException(Globalization.GetString("SupplementalFieldExceptionReadOnly")); //This property is currently read-only (Error 40076)
             }
-        }
-
-        internal bool IsAssociatedCode(DataObject parent, string LOB)
-        {
-            string sClaimLOB = "";
-            //Raman 08/26/2009 : MITS 17702
-            //Adding null check
-            if (this.AssocField.Split('.').Length < 2)
-                return false;
-            string sFieldName = this.AssocField.Split('.')[1];
-            if (sFieldName.IndexOf("DEPT_EID(") >= 0)
-                sFieldName = "ENTITY_ID";
-
-            if (parent == null)
-                return false;
-
-            if (LOB != "" && LOB != null && !(parent is Claim)) //LOB filtering desired but no Claim available.
-                return false;
-
-            if (LOB != null && LOB != "")//Get Current Claim LOB for filtering.
-                sClaimLOB = Context.LocalCache.GetShortCode(((parent as Claim).LineOfBusCode));
-
-            if (LOB?.IndexOf(sClaimLOB) < 0) //LOB Filtering says the current claim is not of a proper LOB.
-                return false;
-
-            //Perform the Association Check (LOB Filter Passed or N/A)
-            return this.IsAssocCode(parent.GetFieldInt(sFieldName));
         }
 
         public bool NetVisibleFlag
