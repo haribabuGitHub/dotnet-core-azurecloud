@@ -11,7 +11,9 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\common-libs\Claims.BusinessRule.DataModel\Claims.BusinessRule.DataModel.csproj" />
     <ProjectReference Include="..\common-libs\Claims.Cache\Claims.Cache.csproj" />
+    <ProjectReference Include="..\common-libs\Claims.DataModel\Claims.DataModel.csproj" />
     <ProjectReference Include="..\common-libs\Claims.Security\Claims.Security.csproj" />
   </ItemGroup>
 

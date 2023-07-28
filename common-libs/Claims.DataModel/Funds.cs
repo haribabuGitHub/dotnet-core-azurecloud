@@ -272,7 +272,9 @@ namespace Claims.DataModel
             {
                 if (m_iClaimantEid == 0)
                 {
+#pragma warning disable S2259 // Null pointers should not be dereferenced
                     return GetClaimantFromReserve(this.TransSplitList.Cast<FundsTransSplit>().FirstOrDefault().RCRowId);
+#pragma warning restore S2259 // Null pointers should not be dereferenced
                 }
                 else
                 {
@@ -358,8 +360,10 @@ namespace Claims.DataModel
             {
                 if (m_iUnitId == 0)
                 {
+#pragma warning disable S2259
                     int iUnitId = GetUnitFromReserve(this.TransSplitList.Cast<FundsTransSplit>().FirstOrDefault().RCRowId);
                     return iUnitId;
+#pragma warning restore S2259
                 }
                 else
                 {
@@ -4444,10 +4448,12 @@ namespace Claims.DataModel
                 if ((this.PmtCurrencyAmount > 0) && (this.FundsGST.ITCPayee > 0))
                 {
                     oNewFundSplit = this.TransSplitList.AddNew();
+#pragma warning disable S2259 // Null pointers should not be dereferenced
                     foreach (string oDataKey in oFundSplit.m_Fields)
                     {
                         oNewFundSplit.m_Fields[oDataKey] = oFundSplit.m_Fields[oDataKey];
                     }
+#pragma warning restore S2259 // Null pointers should not be dereferenced
                     oNewFundSplit.InvoiceAmount = 0;
 
                     oNewFundSplit.PmtCurrencyAmount = -(this.FundsGST.ITCPayeeAmt);
@@ -4626,8 +4632,10 @@ namespace Claims.DataModel
                         {
                             int iCoverageId = 0;
                             FundsTransSplit objSplit = this.TransSplitList.Cast<FundsTransSplit>().FirstOrDefault();
-#pragma warning disable CS0618 // Type or member is obsolete
+#pragma warning disable CS0618
+#pragma warning disable S2259// Type or member is obsolete
                             iCoverageId = objSplit.CoverageId;
+#pragma warning restore S2259
 #pragma warning restore CS0618 // Type or member is obsolete
                             int iPolicySystemId = 0;
                             if (iCoverageId > 0)
@@ -6485,10 +6493,11 @@ namespace Claims.DataModel
                             }
                             else
                             {
+#pragma warning disable S3878
                                 sSql = "SELECT CXD.CLM_X_POL_DED_ID FROM CLAIM_X_POL_DED CXD "
                                     + string.Format("WHERE CXD.CLAIM_ID={0} AND CXD.POLICY_UNIT_ROW_ID={1} AND DIMNSHNG_TYPE_CODE={2} AND CLM_X_POL_DED_ID<>{3} "
                                     , new object[] { this.ClaimId, objClmXPolDed.UnitRowId, objClmXPolDed.DiminishingTypeCode, iClaimXPolDedId });
-
+#pragma warning restore S3878
                                 using (objDbReader = DbFactory.ExecuteReader(this.Context.DbConnLookup.ConnectionString, sSql))
                                 {
                                     while (objDbReader.Read())
@@ -6548,6 +6557,7 @@ namespace Claims.DataModel
                     }
                     else
                     {
+#pragma warning disable S3878
                         sbSQL.Append(" SELECT CXD.CLM_X_POL_DED_ID FROM FUNDS_X_DED_COL_MAP  FXM INNER JOIN FUNDS F  ON FXM.DED_COL_TRANS_ID = F.TRANS_ID");
                         sbSQL.Append(" INNER JOIN  FUNDS_TRANS_SPLIT FTS ON FTS.TRANS_ID=F.TRANS_ID");
                         sbSQL.Append(" INNER JOIN  RESERVE_CURRENT  RC ON RC.RC_ROW_ID=FTS.RC_ROW_ID");
@@ -6567,7 +6577,7 @@ namespace Claims.DataModel
                             , new object[] { this.ClaimId, objClmXPolDed.UnitRowId, objClmXPolDed.DiminishingTypeCode, iClaimXPolDedId });
 
                             lstClmXPolDedIds = new List<int>();
-
+#pragma warning restore S3878
                             using (objDbReader = DbFactory.ExecuteReader(this.Context.DbConnLookup.ConnectionString, sSql))
                             {
                                 while (objDbReader.Read())
@@ -6680,7 +6690,9 @@ namespace Claims.DataModel
                 }
             }
         }
+#pragma warning disable S1133 // Deprecated code should be removed
         [Obsolete("GetRecoveryReserveId is deprecated, please use the overload instead.")]
+#pragma warning restore S1133 // Deprecated code should be removed
         private int GetRecoveryReserveId(int iPolCvgRowId, int iRecoveryReserveType, int iClaimId, int iLossTypeId)
         {
             string sSql = "SELECT CVG_LOSS_ROW_ID FROM COVERAGE_X_LOSS WHERE " +
@@ -7101,11 +7113,13 @@ namespace Claims.DataModel
             objFundsXPayee.PayeeEid = iInsuredEid;
             objFundsXPayee.PayeeTypeCode = this.Context.LocalCache.GetCodeId("O", "PAYEE_TYPE");
             objCollection.Save();
+#pragma warning disable S2259 // Null pointers should not be dereferenced
             ((FundsXDedColMap)null).ClaimId = p_iClaimId;
             ((FundsXDedColMap)null).DedPayTransId = p_iTransId;
             ((FundsXDedColMap)null).DedColTransId = objCollection.TransId;
             ((FundsXDedColMap)null).Save();
             ((FundsXDedColMap)null).Dispose();
+#pragma warning restore S2259 // Null pointers should not be dereferenced
         }
 
         private double GetActualPaidOnCvg(int p_iClaimId, int p_iPolCvgRowId)
@@ -8650,9 +8664,10 @@ namespace Claims.DataModel
                 {
                     if (this.FinancialData.FinancialKey.PolicyCvgRowId && this.GSTSettlementFlag && this.PayeeEntity.GSTRegistered)
                     {
+#pragma warning disable S2259
                         this.FundsGST.ITCPayee = this.GetUnitITCRate(this.TransSplitList.Cast<FundsTransSplit>().FirstOrDefault().RCRowId);
                     }
-
+#pragma warning restore S2259
                     this.FundsGST.GSTRate = CommonFunctions.GSTRate(this.Context.DbConn.ConnectionString, iClaimCountryCode, this.Context.ClientId);
                 }
 

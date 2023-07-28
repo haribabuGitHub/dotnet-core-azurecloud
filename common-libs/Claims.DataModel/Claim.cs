@@ -587,7 +587,6 @@ namespace Claims.DataModel
                                                         {"AdjusterList","ClaimAdjusterList"},
                                                         {"CurrentAdjuster","ClaimAdjuster"},
                                                         {"ClaimantList","ClaimantList"},
-										  // BSB This is a logical pointer into the  ClaimantList Only.  {"PrimaryClaimant","Claimant"},
 														{"LitigationList","ClaimXLitigationList"},
                                                         {"SubrogationList","ClaimXSubrogationList"},
                                                         {"ArbitrationList","ClaimXArbitrationList"},
@@ -598,24 +597,19 @@ namespace Claims.DataModel
                                                         {"ClaimTypeHistList","ClaimTypeHistList"},//RMA-48881
 														{"ClaimReviewHistList","ClaimReviewHistList"},//asrivasta238 RMA-48876
 														{"TimeAndExpenseList","AcctRecList"},
-														//rmA-54185 : Raman: Performance issue on WC Claim
-                                                        //FundsList loading is causing performance issues. this child is not used anyways
-                                                        //{"FundsList","FundsList"},
 														{"PrimaryPolicy","Policy"},
                                                         {"PrimaryPolicyEnh","PolicyEnh"},
                                                         {"CaseManagement","CaseManagement"},
-                                                          {"ClaimAWW","ClaimAWW"},
+                                                          {"ClaimAWW","ClaimAww"},
                                                         {"DisabilityPlan","DisabilityPlan"},
                                                         {"Acord","Acord"},
                                                         {"ProgressNoteList","ClaimProgressNoteList"},
                                                         {"Jurisdictionals","Jurisdictionals"},
                                                         {"LeavePlanList","LeaveList"}, //02/01/2007 Geeta Added for FMLA Enhancement
                                                         {"Comment","Comment"},
-                                                        //Sumit - MITS#18230 11/02/2009 Property Info tab
                                                         {"PropertyClaim","ClaimXProperty"},
-                                                        //Sumit-End
                                                         {"UnitStat","UnitStat"},
-                                                        {"ClaimLC","ClaimXLC" },
+                                                        {"ClaimLC","ClaimXLc" },
                                                         {"ClaimPolicyList","ClaimXPolicyList"},
                                                         {"PropertyLossList","ClaimXPropertyLossList"},//Added by Amitosh for R8 enhancement of PropertyLoss
 									                    {"LiabilityLossList","ClaimXLiabilityLossList"},//Added by Amitosh for R8 enhancement of LiabilityLoss
@@ -1143,6 +1137,7 @@ namespace Claims.DataModel
                 return objList;
             }
         }
+
         public ClaimAdjusterList AdjusterList
         {
             get
@@ -1664,6 +1659,7 @@ namespace Claims.DataModel
                             //Still No Employee found, Pick up first Employee from PiList.
                             Event o = (this.Parent as Event);
                             PersonInvolvedList objList = o.PiList;
+#pragma warning disable S3267 // Loops should be simplified with "LINQ" expressions
                             foreach (PersonInvolved objPi in objList)
                                 if (objPi is PiEmployee)
                                 {
@@ -1677,9 +1673,10 @@ namespace Claims.DataModel
                                     }
                                     break;
                                 }
+#pragma warning restore S3267 // Loops should be simplified with "LINQ" expressions
 
-                            // No Primary Employee Claimant to create from nor Existing PiEmployee to return.
-                            // Just make add a blank one to the Event and return it.
+                                // No Primary Employee Claimant to create from nor Existing PiEmployee to return.
+                                // Just make add a blank one to the Event and return it.
                             if (m_objPrimaryPiEmployee == null)
                                 m_objPrimaryPiEmployee = (this.Parent as Event).PiList.AddNewPiByType(PiType.PiEmployee) as PiEmployee;
                         }
@@ -1704,7 +1701,7 @@ namespace Claims.DataModel
             {
                 BodyInjuryIllnessList objList = base.m_Children["BodyInjuryIllnessList"] as BodyInjuryIllnessList;
                 if (!base.IsNew && (objList as IDataModel).IsStale)
-                    objList.SQLFilter = String.Format("{0}={1} AND {2}={3}", "PARENT_TABLE_ID", this.PrimaryPiEmployee.PiRowId, "PARENT_TABLE_NAME", "'PERSON_INVOLVED'");
+                    objList.SQLFilter = String.Format("{0}={1} AND {2}={3}", "PARENT_TABLE_ID", this.PrimaryPiEmployee is not null ? this.PrimaryPiEmployee.PiRowId : default(int), "PARENT_TABLE_NAME", "'PERSON_INVOLVED'");
                 return objList;
             }
         }
@@ -1768,20 +1765,16 @@ namespace Claims.DataModel
             }
         }
         #endregion
-#pragma warning disable S3776 // Cognitive Complexity of methods should not be too high
         private string GetClaimNumber()
-#pragma warning restore S3776 // Cognitive Complexity of methods should not be too high
         {
             string sTmp = "";
             string s = "";
-            int l = 0;
             LobSettings objLob = null;
             int lId = 0;
             int lCount = 0;
             bool boolExit = false;
             string sId = "";
             string sClaimDate = ""; //' JP 7/3/2003
-            Random objRand = new Random((int)DateTime.Now.Ticks);
 
 #if NO_SCRIPT
 #else
@@ -1792,32 +1785,21 @@ namespace Claims.DataModel
 
             objLob = Context.InternalSettings.ColLobSettings[this.LineOfBusCode];
 
-            if (objLob.IncLobCodeFlag)
-                sTmp += Context.LocalCache.GetShortCode(this.LineOfBusCode);
-
-            if (objLob.IncClmTypeFlag)
-                sTmp += Context.LocalCache.GetShortCode(this.ClaimTypeCode);
-
-            if (objLob.IncOrgFlag)
-            {
-                Context.InternalSettings.CacheFunctions.GetOrgParent((Parent as Event).DeptEid, objLob.OrgTableId, 0, ref l);
-                if (l == 0)
-                    l = (this.Parent as Event).DeptEid;
-                sTmp += Context.InternalSettings.CacheFunctions.GetOrgAbbreviation(l);
-            }
-
+            sTmp += this.AppendCodes(objLob.IncLobCodeFlag, this.LineOfBusCode);
+            sTmp += this.AppendCodes(objLob.IncClmTypeFlag, this.ClaimTypeCode);
+            sTmp += AddOrgAbbr(objLob);
 
             if (objLob.IncYearFlag)
             {
                 if (objLob.EventTrigger)
                 {
                     s = Conversion.ToDate((Parent as Event).DateOfEvent).Year.ToString();
-                    sClaimDate = (Parent as Event).DateOfEvent;     // JP 7/3/2003
+                    sClaimDate = (Parent as Event).DateOfEvent;
                 }
                 else
                 {
                     s = Conversion.ToDate(this.DateOfClaim).Year.ToString();
-                    sClaimDate = this.DateOfClaim;          // JP 7/3/2003
+                    sClaimDate = this.DateOfClaim;
                 }
 
                 if (objLob.UseFiscalYear)
@@ -1835,6 +1817,40 @@ namespace Claims.DataModel
                 sTmp += s;
             }
 
+            sId = FormatClaimNumber(sTmp, ref lId, ref lCount, ref boolExit);
+            return sId;
+        }
+
+        private string AddOrgAbbr(LobSettings objLob)
+        {
+            int deptEid = 0;
+            string orgAbbr = string.Empty;
+            if (objLob.IncOrgFlag)
+            {
+                Context.InternalSettings.CacheFunctions.GetOrgParent((Parent as Event).DeptEid, objLob.OrgTableId, 0, ref deptEid);
+                if (deptEid == 0)
+                    deptEid = (this.Parent as Event).DeptEid;
+                orgAbbr = Context.InternalSettings.CacheFunctions.GetOrgAbbreviation(deptEid);
+            }
+
+            return orgAbbr;
+        }
+
+        private string AppendCodes(bool flag, int codeId)
+        {
+            string shortCode = string.Empty;
+            if (flag)
+            {
+                shortCode = Context.LocalCache.GetShortCode(codeId);
+            }
+
+            return shortCode;
+        }
+
+        private string FormatClaimNumber(string sTmp, ref int lId, ref int lCount, ref bool boolExit)
+        {
+            string sId;
+            Random objRand = new Random((int)DateTime.Now.Ticks);
             do
             {
                 sId = sTmp;
@@ -1846,7 +1862,7 @@ namespace Claims.DataModel
                 sId = $"{sId}{this.ClaimId:000000}";
 
                 //Check Already In Use
-                if (null == Context.DbConnLookup.ExecuteScalar("SELECT CLAIM_ID FROM CLAIM WHERE CLAIM_NUMBER='" + sId + "'"))
+                if (null == Context.DbConnLookup.ExecuteScalar($"SELECT CLAIM_ID FROM CLAIM WHERE CLAIM_NUMBER='{sId}'"))
                     boolExit = true;
                 else
                 {
@@ -1854,10 +1870,9 @@ namespace Claims.DataModel
                     lId += objRand.Next(1, 9);
                 }
             } while (!boolExit && lCount < 1000);
-
+            
             return sId;
         }
-
 
         protected override bool OnForceParentSave()
         {
@@ -2685,8 +2700,10 @@ namespace Claims.DataModel
                 if (Context.InternalSettings.SysSettings.UseDigital360 && !CheckMappingExists(this.Context.RMDatabase.DataSourceId, p_sClaimNumber, sIntegrationConnString))
                 {
                     string sDigital360Url = Context.InternalSettings.SysSettings.Digital360Url;
+#pragma warning disable S6610 // "StartsWith" and "EndsWith" overloads that take a "char" should be used instead of the ones that take a "string"
                     if (!sDigital360Url.EndsWith("/"))
                         sDigital360Url += "/";
+#pragma warning restore S6610 // "StartsWith" and "EndsWith" overloads that take a "char" should be used instead of the ones that take a "string"
                     string sUri = string.Format("{0}meeting/?u={1}&p={2}&organisationId={3}&attributeName=externalId&attributeValue={4}", sDigital360Url, sDigital360UserId, sDigital360Password, sOrganizationId, p_sClaimNumber);
                     string sMeetingId = CallDigitalAPI(sUri, "id");
 
@@ -2752,10 +2769,12 @@ namespace Claims.DataModel
                 if (Context.InternalSettings.SysSettings.UseDigital360 && CheckMappingExists(this.Context.RMDatabase.DataSourceId, p_sClaimNumber, sIntegrationConnString))
                 {
                     string sDigital360Url = Context.InternalSettings.SysSettings.Digital360Url;
+#pragma warning disable S6610 // "StartsWith" and "EndsWith" overloads that take a "char" should be used instead of the ones that take a "string"
                     if (!sDigital360Url.EndsWith("/"))
                     {
                         sDigital360Url += "/";
                     }
+#pragma warning restore S6610 // "StartsWith" and "EndsWith" overloads that take a "char" should be used instead of the ones that take a "string"
 
                     string sUri = string.Format("{0}meeting/{5}?u={1}&p={2}&organisationId={3}&attributeName=externalId&attributeValue={4}", sDigital360Url, sDigital360UserId, sDigital360Password, sOrganizationId, p_sClaimNumber, Claim_Ref_360SS);
                     CallDigitalAPI(sUri, "id", "PUT");
@@ -2770,7 +2789,9 @@ namespace Claims.DataModel
         {
             string sRetValue = string.Empty;
             // Create Meeting
+#pragma warning disable SYSLIB0014 // Type or member is obsolete
             HttpWebRequest request = (HttpWebRequest)WebRequest.Create(sUri);
+#pragma warning restore SYSLIB0014 // Type or member is obsolete
             request.Method = method;
             request.ContentType = "text/plain";
             WebResponse webResponse = request.GetResponse();

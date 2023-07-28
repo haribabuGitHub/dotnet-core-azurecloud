@@ -110,6 +110,7 @@ namespace Claims.DataModel
         , ClientProgIDLookup = 16 //umahajan2  RMA-79989
         , BankAccIDLookup = 17 //umahajan2 RMA-84525
         , IDLookup = 18 //umahajan2 RMA-86659
+        , SuppTypeSysAdminTrackingLookup = 19 //Pranav
     }
 
     public enum DataObjectState
@@ -1340,7 +1341,7 @@ namespace Claims.DataModel
         private const int PARTIALMASK = 1220400602;
         private const int ISMASKON = 1220400600;
         internal static int NestedDumpLevel { get; private set; } = 0;
-        protected readonly Hashtable m_PropertyInfoMap = new Hashtable(StringComparer.OrdinalIgnoreCase);  // JP 10.10.2005   Static hash table of PROPERTYINFO classes.
+        private static readonly Hashtable m_PropertyInfoMap = new Hashtable(StringComparer.OrdinalIgnoreCase);  // JP 10.10.2005   Static hash table of PROPERTYINFO classes.
         private static readonly ReaderWriterLock m_PropertyInfoMapLock = new ReaderWriterLock();  // JP 10.06.2005   Lock to protect writes of static PropertyInfo hash table.
         private static readonly Hashtable m_ClassMetaInfoMap = new Hashtable(StringComparer.OrdinalIgnoreCase);  // BSB 01.08.2006   Static hash table of ClassMetaInfo objects.
         private static readonly ReaderWriterLock m_ClassMetaInfoMapLock = new ReaderWriterLock();  // BSB 01.10.06 Lock to protect writes of static MetaInfo.
@@ -1542,6 +1543,7 @@ namespace Claims.DataModel
             ClassMetaInfo baseClassMetaInfo;
             if (b.Name != "DataObject")
             {
+#pragma warning disable S2222 // Locks should be released on all paths
                 //Fetch SerializationSequence of Immediate Base object.
                 bool bAlreadyLocked = (m_ClassMetaInfoMapLock.IsReaderLockHeld || m_ClassMetaInfoMapLock.IsWriterLockHeld);
                 if (!bAlreadyLocked)
@@ -1551,7 +1553,7 @@ namespace Claims.DataModel
                     baseClassMetaInfo = DataObject.m_ClassMetaInfoMap[this.Context.ClientId + "." + this.Context.RMDatabase.DataSourceName + "." + b.Name] as ClassMetaInfo;
                 }
                 finally { if (!bAlreadyLocked) m_ClassMetaInfoMapLock.ReleaseReaderLock(); }
-
+#pragma warning restore S2222 // Locks should be released on all paths
                 if (baseClassMetaInfo != null) //Apply BaseSerializationSequence (to be extended by our own InitXXX routines.)
                 {
                     baseClassMetaInfo.PropertyLock.AcquireReaderLock(-1);
@@ -1574,6 +1576,7 @@ namespace Claims.DataModel
             ClassMetaInfo baseClassMetaInfo;
             if (b.Name != "DataObject")
             {
+#pragma warning disable S2222 // Locks should be released on all paths
                 //Fetch SerializationSequence of Immediate Base object.
                 bool bAlreadyLocked = (m_ClassMetaInfoMapLock.IsReaderLockHeld || m_ClassMetaInfoMapLock.IsWriterLockHeld);
                 if (!bAlreadyLocked)
@@ -1583,7 +1586,7 @@ namespace Claims.DataModel
                     baseClassMetaInfo = DataObject.m_ClassMetaInfoMap[this.Context.ClientId + "." + this.Context.RMDatabase.DataSourceName + "." + b.Name] as ClassMetaInfo;
                 }
                 finally { if (!bAlreadyLocked) m_ClassMetaInfoMapLock.ReleaseReaderLock(); }
-
+#pragma warning restore S2222 // Locks should be released on all paths
                 //Apply Base PropertyMetaInfoMap (to be extended by our own InitXXX routines.)
                 if (baseClassMetaInfo != null) //Apply PropertyMetaInfoMap (to be extended by our own InitXXX routines.)
                 {
@@ -4086,14 +4089,9 @@ namespace Claims.DataModel
             {
                 if (this.m_Fields.ContainsField(fieldName))
                 {
-                    if (string.IsNullOrEmpty(this.m_Fields[fieldName].ToString()))
-                    {
-                        bChangedValue = !Conversion.ConvertObjToDouble(targetValue, this.Context.ClientId).Equals(default);
-                    }
-                    else
-                    {
-                        bChangedValue = (targetValue.ToString() != this.m_Fields[fieldName].ToString());
-                    }
+                    bChangedValue = string.IsNullOrEmpty(this.m_Fields[fieldName].ToString())
+                        ? !Conversion.ConvertObjToDouble(targetValue, this.Context.ClientId).Equals(default)
+                        : targetValue.ToString() != this.m_Fields[fieldName].ToString();
                 }
             }
             else if (targetValue is bool)
@@ -4101,10 +4099,7 @@ namespace Claims.DataModel
                 bChangedValue = (targetValue.ToString() != Conversion.ConvertObjToBool(this.m_Fields[fieldName], this.Context.ClientId).ToString());
             }
 
-            //rkulavil: RMA-44425 starts
-            //if(bChangedValue||IsNew)
             if (bChangedValue)
-            //rkulavil: RMA-44425 ends
             {
                 this.m_Fields[fieldName] = targetValue;
                 this.DataChanged = true;
@@ -4416,9 +4411,12 @@ namespace Claims.DataModel
             this.m_Supplementals.ValidateData += new ValidateEventHandler(ValidateDefaultHandler);
             this.m_Supplementals.BeforeSave += new BeforeSaveEventHandler(BeforeSaveDefaultHandler);
             this.m_Supplementals.AfterSave += new AfterSaveEventHandler(AfterSaveDefaultHandler);
-            this.m_Supplementals.BeforeDelete += new BeforeDeleteEventHandler(BeforeDeleteDefaultHandler);
+
+#pragma warning disable S125 // Sections of code should not be commented out
+                            //this.m_Supplementals.BeforeDelete += new BeforeDeleteEventHandler(BeforeDeleteDefaultHandler);
 
             if (InitObj == null) InitObj += new InitObjEventHandler(InitObjDefaultHandler);
+#pragma warning restore S125 // Sections of code should not be commented out
             if (InitData == null) InitData += new InitDataEventHandler(InitDataDefaultHandler);
             if (CalculateData == null) CalculateData += new CalculateDataEventHandler(CalculateDataDefaultHandler);
             if (ValidateData == null) ValidateData += new ValidateEventHandler(ValidateDefaultHandler);
@@ -5557,7 +5555,7 @@ namespace Claims.DataModel
         {
             try
             {
-                EnforceLock((Assembly.GetCallingAssembly().FullName == Assembly.GetExecutingAssembly().FullName) || CacheCommonFunctions.CheckCallingStack("Claims.Common"));
+                EnforceLock((Assembly.GetCallingAssembly().FullName == Assembly.GetExecutingAssembly().FullName) || CacheCommonFunctions.CheckCallingStack("Claims.Infrastructure"));
                 if (keyValue.Length == 0)
                     throw new DataModelException(String.Format(Globalization.GetString("DataObject.MoveTo.Exception.MissingKeyValue", this.Context.ClientId), this.FieldNameToProperty(this.KeyFieldName)));
 
@@ -5663,7 +5661,9 @@ namespace Claims.DataModel
                     bDownGradeOnly = true;
                 }
                 else
+#pragma warning disable S2222 // Locks should be released on all paths
                     m_PropertyInfoMapLock.AcquireWriterLock(-1);
+#pragma warning restore S2222 // Locks should be released on all paths
 
                 for (int i = 0; i < props.Length; i++)
                 {

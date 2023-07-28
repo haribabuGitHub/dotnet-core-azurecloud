@@ -4,6 +4,7 @@ using Claims.Db;
 using Claims.ExceptionTypes;
 using Claims.Models;
 using Claims.Security.Encryption;
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.Configuration;
 using System;
 using System.Collections;
@@ -24,6 +25,7 @@ namespace Claims.Security
     public class UserLogin
     {
         readonly IConfiguration configuration;
+        private readonly IWebHostEnvironment hostEnvironment;
         readonly ConnectionStrings connectionStrings;
         private string m_LoginName = string.Empty;
         private readonly string m_sUserName = string.Empty;
@@ -74,6 +76,21 @@ namespace Claims.Security
         public ConnectionStrings ConnectionStrings => this.connectionStrings;
 
         /// <summary>
+        /// Gets the host environment.
+        /// </summary>
+        /// <value>
+        /// The host environment.
+        /// </value>
+        public IWebHostEnvironment HostEnvironment => this.GetHostEnvironment();
+
+        private IWebHostEnvironment GetHostEnvironment()
+        {
+            if (this.hostEnvironment is null)
+                throw new RMAppException("Hosting Environment is null");
+            return this.hostEnvironment;
+        }
+
+        /// <summary>
         /// Default class constructor
         /// </summary>
         public UserLogin(int p_iClientId, IConfiguration configuration, ConnectionStrings connectionStrings)
@@ -91,6 +108,12 @@ namespace Claims.Security
             this.authToken = authToken;
         }
 
+        public UserLogin(string strUserName, string strDatabaseName, int p_iClientId, IConfiguration configuration, ConnectionStrings connectionStrings, string authToken, IWebHostEnvironment hostEnvironment)
+           : this(strUserName, strDatabaseName, p_iClientId, configuration, connectionStrings, hostEnvironment)
+        {
+            this.authToken = authToken;
+        }
+
         /// <summary>
         /// OVERLOADED: Class constructor
         /// </summary>
@@ -99,8 +122,9 @@ namespace Claims.Security
         /// <remarks>Allows instantiation of a User Login object without 
         /// password information.  This is particularly required when needed to retrieve 
         /// Views etc.</remarks>
-        public UserLogin(string strUserName, string strDatabaseName, int p_iClientId, IConfiguration configuration, ConnectionStrings connectionStrings)
+        public UserLogin(string strUserName, string strDatabaseName, int p_iClientId, IConfiguration configuration, ConnectionStrings connectionStrings, IWebHostEnvironment hostEnvironment = null)
         {
+            this.hostEnvironment = hostEnvironment;
             this.connectionStrings = connectionStrings;
             this.configuration = configuration;
             securityConnectionString = this.connectionStrings.RMXSecurity;
@@ -391,7 +415,9 @@ namespace Claims.Security
         /// <summary>
         /// Riskmaster.Security.Save gets a DbWriter object using DbFactory instance and invokes SaveData().
         /// </summary>
+#pragma warning disable SYSLIB0003 // Type or member is obsolete
         [StrongNameIdentityPermission(System.Security.Permissions.SecurityAction.LinkDemand, PublicKey = UtilityFunctions.CODE_ACCESS_PUBLICKEY)]
+#pragma warning restore SYSLIB0003 // Type or member is obsolete
         public void Save()
         {
             using DbWriter writer = DbFactory.GetDbWriter(securityConnectionString);

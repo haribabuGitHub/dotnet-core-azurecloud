@@ -41,7 +41,9 @@ namespace Claims.DataModel
         /// </summary>
         public Context Context
         {
+#pragma warning disable SYSLIB0003 // Type or member is obsolete
             [System.Security.Permissions.StrongNameIdentityPermission(System.Security.Permissions.SecurityAction.LinkDemand, PublicKey = CodeAccessPublicKey)]
+#pragma warning restore SYSLIB0003 // Type or member is obsolete
             get { return m_context; }
         }
         #endregion
@@ -280,25 +282,26 @@ namespace Claims.DataModel
             { throw new RMAppException(Globalization.GetString("DataModelFactory.GetDataModel.Exception", this.Context.ClientId), e); }
 
         }
-        public object GetModelObject(Assembly assemblyNmae, string sNamespace, string objectType)
+        public object GetModelObject(Assembly assemblyName, string sNamespace, string objectType)
         {
             try
             {
-                Type t = assemblyNmae.GetType(sNamespace + "." + objectType, true, true);
+                Type t = assemblyName.GetType(sNamespace + "." + objectType, true, true);
                 return Activator.CreateInstance(t);
             }
             catch (Exception e)
             { throw new RMAppException(Globalization.GetString("DataModelFactory.GetDataModel.Exception", this.Context.ClientId), e); }
-
         }
-        public IList GetModelObject(Assembly assemblyNmae, string st)
+
+        public IList GetModelObject(Assembly assemblyName, string st)
         {
-            Type t = assemblyNmae.GetType(st, true, true);
+            Type t = assemblyName.GetType(st, true, true);
             var listType = typeof(List<>);
             var constructedListType = listType.MakeGenericType(t);
             var instance = Activator.CreateInstance(constructedListType);
             return (IList)instance;
         }
+
         /// <summary>
         /// IsInitialized.</summary>
         /// <returns>Not specified.</returns>

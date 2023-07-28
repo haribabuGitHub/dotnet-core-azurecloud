@@ -6,10 +6,12 @@
 	using System;
 	using System.Text;
     using System.Xml;
+    using Claims.Models;
+    using Microsoft.Extensions.Configuration;
 
     public static class Utilities
     {
-		public static string EncryptDocPathCredentials(string p_sDocPath, int p_iDocPathType)
+        public static string EncryptDocPathCredentials(string p_sDocPath, int p_iDocPathType)
 		{
 			//If it's not a Document Database Connection String - Just Leave.
 			if (p_iDocPathType != 1)
@@ -378,7 +380,25 @@
 			}
 			return rows;
 		}
-		public static XmlDocument XmlElement2XmlDoc(XmlElement elt)
+
+        public static string CalculateAgeInYears(string birthDate, string sEventDate, int clientId, IConfiguration configuration, ConnectionStrings connectionStringKeys)
+        {
+            DateTime dateTime = Conversion.GetOverRideDate(clientId, configuration, connectionStringKeys);
+            DateTime dateTime2 = Conversion.ToDate(birthDate);
+            if (!string.IsNullOrEmpty(sEventDate))
+            {
+                dateTime = Conversion.ToDate(sEventDate);
+            }
+
+            if (dateTime.Month < dateTime2.Month || (dateTime.Month == dateTime2.Month && dateTime.Day < dateTime2.Day))
+            {
+                return Convert.ToString(dateTime.Year - dateTime2.Year - 1);
+            }
+
+            return Convert.ToString(dateTime.Year - dateTime2.Year);
+        }
+
+        public static XmlDocument XmlElement2XmlDoc(XmlElement elt)
 		{
 			XmlDocument ret = null;
 			if (elt != null)

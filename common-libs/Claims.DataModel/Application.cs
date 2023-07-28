@@ -64,24 +64,19 @@ namespace Claims.DataModel
         SuppTypeCheckBox = 31,//MITS # 29793 - 20120926 - bsharma33 - BR Id # 5.1.22 
 		SuppTypeGrid = 17, // Shivendu for Supplemental Grid
         SuppTypeAttachedRecord =21,//skhare7 attached recordNumber for Diary search
-		//Start:Added by Nitin Goel for Policy Lookup for Admin Tracking,03/22/2010,MITS 20373
-		//Rename the name of Policy Number Lookup to Policy Tracking Lookup,05/05/2010,MITS 20618
-		//SuppTypePolicyLookup = 18,
 		SuppTypePolicyTrackingLookup = 18,
 		SuppTypePolicyManagementLookup = 19,
         SuppTypeHTML = 25,//asharma326 JIRA 6422
         SuppTypeHyperlink = 23, //WWIG GAP20A - agupta298 - MITS 36804 - JIRA-4691
         SuppHistoryGrid = 26, //RMA-29109
-                              //End:Nitin Goel for Policy Lookup for Admin Tracking,03/22/2010,MITS 20373
         SuppTypeMultiTextCode = 34,
-
         SuppTypeAttachmentIC = 35,
         SuppTypeMultiEntityIC = 36,
         SuppTypeProgressNoteIC = 40,
 		SuppTypeAdminTrackingLookup=41,
-        SuppTypeEmail = 42
-
-    }
+        SuppTypeEmail = 42,
+		SuppTypeSysAdminTrackingLookup = 43
+	}
 
 	public enum PiType
 	{
@@ -99,13 +94,8 @@ namespace Claims.DataModel
 		None = 0,
 		Connect = 1,
 		Disconnect = 2,
-		//Additional = 4,
-		//Additional = 8,
-		//Additional = 16,
-		//Additional = 32,
 		UnInitializerStack = 64,
 		InitializerStack = 128
-
 	} 
 	#endregion
 
@@ -536,8 +526,10 @@ namespace Claims.DataModel
 
         public ScriptEngine ScriptEngine
 		{
-			[System.Security.Permissions.StrongNameIdentityPermission(System.Security.Permissions.SecurityAction.LinkDemand, PublicKey = CodeAccessPublicKey)]
-			get
+#pragma warning disable SYSLIB0003 // Type or member is obsolete
+            [System.Security.Permissions.StrongNameIdentityPermission(System.Security.Permissions.SecurityAction.LinkDemand, PublicKey = CodeAccessPublicKey)]
+#pragma warning restore SYSLIB0003 // Type or member is obsolete
+            get
 			{
 				if (m_objScriptEngine != null)
 					return m_objScriptEngine;
@@ -642,8 +634,8 @@ namespace Claims.DataModel
 		public RiskmasterDatabase RMDatabase { get { return m_objRMDB; } }
 
 		public DbConnection DbConn { get { return m_objConn; } }
-		public DbConnection DbConnLookup { get { return m_objConnLookup; } }
-		internal void SQLBindToExistingTransContext(DbConnection objToShareFrom, DbConnection objToBeginSharing)
+        public DbConnection DbConnLookup { get { return m_objConnLookup; } }
+        internal void SQLBindToExistingTransContext(DbConnection objToShareFrom, DbConnection objToBeginSharing)
 		{
 			DbParameter p;
 			DbCommand cmd;
@@ -651,8 +643,6 @@ namespace Claims.DataModel
 
 			if (objToShareFrom.DatabaseType == eDatabaseType.DBMS_IS_SQLSRVR)
 			{
-
-
 				//Invoke sp_getbindtoken on the existing transactional connection.
 				cmd = objToShareFrom.CreateCommand();
 				cmd.Transaction = m_objTrans;
@@ -660,18 +650,16 @@ namespace Claims.DataModel
 
 				if (objToShareFrom.ConnectionType == eConnectionType.Odbc)
 				{
-					// ODBC Needs a bit of prodding to start the transaction
-					// Even though BeginTransaction has been called it doesn't 
-					// "really" start until after the first query
-					// has been run.
 					objToShareFrom.ExecuteNonQuery("SELECT SHORT_CODE FROM CODES WHERE CODE_ID=241", m_objTrans);
 					cmd.CommandText = "{? = CALL sp_getbindtoken (?)}";
 				}
 				else
-					cmd.CommandText = "sp_getbindtoken";
+                {
+                    cmd.CommandText = "sp_getbindtoken";
+                }
 
-				//Add return value slot
-				p = cmd.CreateParameter();
+                //Add return value slot
+                p = cmd.CreateParameter();
 				p.Size = 255;
 				p.Direction = System.Data.ParameterDirection.ReturnValue;
 				cmd.Parameters.Add(p);
@@ -692,12 +680,16 @@ namespace Claims.DataModel
 				cmd = objToBeginSharing.CreateCommand();
 				cmd.CommandType = System.Data.CommandType.StoredProcedure;
 				if (objToShareFrom.ConnectionType == eConnectionType.Odbc)
-					cmd.CommandText = "{? = CALL sp_bindsession (?)}";
-				else
-					cmd.CommandText = "sp_bindsession";
+                {
+                    cmd.CommandText = "{? = CALL sp_bindsession (?)}";
+                }
+                else
+                {
+                    cmd.CommandText = "sp_bindsession";
+                }
 
-				//Create slot for return value
-				p = cmd.CreateParameter();
+                //Create slot for return value
+                p = cmd.CreateParameter();
 				p.Direction = System.Data.ParameterDirection.ReturnValue;
 				p.Size = 4;
 				cmd.Parameters.Add(p);
@@ -791,8 +783,7 @@ namespace Claims.DataModel
                 if (m_objConnLookup != null)
                 {
                     m_objConnLookup.Close();
-                    m_objConn.Dispose();
-                } // if
+				} // if
 
                 if (m_LocalCache != null)
                 {

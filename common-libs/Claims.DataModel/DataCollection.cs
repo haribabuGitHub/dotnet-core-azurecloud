@@ -560,9 +560,13 @@ namespace Claims.DataModel
 
         #region IPersistence Members
 
+#pragma warning disable CS0067 // The event 'DataCollection.InitObj' is never used
         public event InitObjEventHandler InitObj;
+#pragma warning restore CS0067 // The event 'DataCollection.InitObj' is never used
 
+#pragma warning disable CS0067 // The event 'DataCollection.CalculateData' is never used
         public event CalculateDataEventHandler CalculateData;
+#pragma warning restore CS0067 // The event 'DataCollection.CalculateData' is never used
 
         public event ValidateEventHandler ValidateData;
 

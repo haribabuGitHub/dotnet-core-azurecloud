@@ -39,9 +39,15 @@ namespace Claims.DataModel
 		//Throw error - must use AddNewPiType()
         public override DataObject AddNew() { throw new DataModelException(Globalization.GetString("PersonInvolvedList.Exception.SpecificPiTypeRequired", this.Context.ClientId)); }
 		protected override string DerivedTypeNameFromKey(int keyValue)
-		{
-			int piTypeCode = Context.DbConnLookup.ExecuteInt("SELECT PI_TYPE_CODE FROM PERSON_INVOLVED WHERE PI_ROW_ID=" + keyValue);
-            return Context.LocalCache.GetShortCode(piTypeCode) switch
+        {
+            int piTypeCode = Context.DbConnLookup.ExecuteInt("SELECT PI_TYPE_CODE FROM PERSON_INVOLVED WHERE PI_ROW_ID=" + keyValue);
+            string shortCode = Context.LocalCache.GetShortCode(piTypeCode);
+            return GetPiType(shortCode);
+        }
+
+        public static string GetPiType(string shortCode)
+        {
+            return shortCode switch
             {
                 "E" => "PiEmployee",
                 "MED" => "PiMedicalStaff",
@@ -55,8 +61,8 @@ namespace Claims.DataModel
         }
 
 
-		//Specific Add by Pi Type
-		public  PiEmployee Add(PiEmployee obj){return base.Add(obj) as PiEmployee;}
+        //Specific Add by Pi Type
+        public  PiEmployee Add(PiEmployee obj){return base.Add(obj) as PiEmployee;}
 		public  PiMedicalStaff Add(PiMedicalStaff obj){return base.Add(obj) as PiMedicalStaff;}
 		public  PiOther Add(PiOther obj){return base.Add(obj) as PiOther;}
         public PiDriver Add(PiDriver obj) { return base.Add(obj) as PiDriver; }

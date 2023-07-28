@@ -1,0 +1,37 @@
+﻿namespace Claims.Application
+{
+    public enum SupplementalFieldTypesDto
+    {
+        SuppTypeText = 0,
+        SuppTypeNumber = 1,
+        SuppTypeCurrency = 2,
+        SuppTypeDate = 3,
+        SuppTypeTime = 4,
+        SuppTypeMemo = 5,
+        SuppTypeCode = 6,
+        SuppTypePrimaryKey = 7,
+        SuppTypeEntity = 8,
+        SuppTypeState = 9,
+        SuppTypeClaimLookup = 10,
+        SuppTypeFreeText = 11,
+        SuppTypeEventLookup = 12,
+        SuppTypeVehicleLookup = 13,
+        SuppTypeMultiCode = 14,
+        SuppTypeMultiState = 15,
+        SuppTypeMultiEntity = 16,
+        SuppTypeSecondaryKey = 20,
+        SuppTypeUserLookup = 22,
+        SuppTypeCheckBox = 31,
+        SuppTypeGrid = 17,
+        SuppTypeAttachedRecord = 21,
+        SuppTypePolicyTrackingLookup = 18,
+        SuppTypePolicyManagementLookup = 19,
+        SuppTypeHTML = 25,
+        SuppTypeAttachmentIC = 35,
+        SuppTypeMultiEntityIC = 36,
+        SuppTypeProgressNoteIC = 40,
+        SuppTypeAdminTrackingLookup = 41,
+        SuppTypeSysAdminTrackingLookup = 43,
+        SuppTypeEmail = 42,
+    }
+}
