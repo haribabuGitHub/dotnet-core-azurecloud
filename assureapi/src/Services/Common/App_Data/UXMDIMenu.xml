@@ -1,22 +1,22 @@
 <MDIMenu>
 	<item zone="utilities"  title='Utilities' visible='True' active='True' sysName='utilitiesRoot' searchPlaceholder='Find a setting by name or feature..'>
 		<item title='System Parameters Setup' iconName='verified_user' visible='True' active='True' sysName='UTILITIES' href="">
-			<item title='Claims Activity Log Setup' visible='True' active='True' sysName='UTILITIES' sysModuleName='claimsactivitylog' href='/utilities/claimsactivitylog'/>
-			<item title='Client Information Setup' visible='True' active='True'  sysName='UTILITIES' sysModuleName='clientinformationsetup' href='/utilities/clientinformationsetup'/>
-			<item title='Code Relationship' visible='True' active='True'  sysName='UTILITIES' sysModuleName='coderelationships' href='/utilities/coderelationship'/>
-			<item title='Fraud Score Setup' visible='True' active='True' sysName='RISKMASTERUX' sysModuleName='FraudScoreSetup' recordId='0' href='/RiskmasterUX/utilities/#/fraudscoresetup'/>
-			<item title="General Claim Parameters" visible="True" active="True" sysName='UTILITIES' sysModuleName="claimgc" params="" href="/utilities/lineofbusiness/gc"/>
-			<item title ="General System Parameters" visible="True" active = "True" sysName='UTILITIES' sysModuleName="generalsystemparametersetup" href="/utilities/systemparameter"></item>
-			<item title='Medical Management Setup' visible='True' active='True' sysName='RISKMASTERUX' sysModuleName='MedicalMgmtSetup' recordId='0' href='/RiskmasterUX/utilities/#/medicalmgmtsetup'/>
+			<item title='Claims Activity Log Setup' visible='True' active='True' sysName='UTILITIES' sysModuleName='claimsactivitylog' href='/utilities/claimsactivitylog' pageid="649"/>
+			<item title='Client Information Setup' visible='True' active='True'  sysName='UTILITIES' sysModuleName='clientinformationsetup' href='/utilities/clientinformationsetup' pageid="555"/>
+			<item title='Code Relationship' visible='True' active='True'  sysName='UTILITIES' sysModuleName='coderelationships' href='/utilities/coderelationship' pageid="287"/>
+			<item title='Fraud Score Setup' visible='True' active='True' sysName='RISKMASTERUX' sysModuleName='FraudScoreSetup' recordId='0' href='/RiskmasterUX/utilities/#/fraudscoresetup' pageid="3000"/>
+			<item title="General Claim Parameters" visible="True" active="True" sysName='UTILITIES' sysModuleName="claimgc" params="" href="/utilities/lineofbusiness/gc" pageid="575" groupname="lineofbusiness"/>
+			<item title ="General System Parameters" visible="True" active = "True" sysName='UTILITIES' sysModuleName="generalsystemparametersetup" href="/utilities/systemparameter" pageid="574"></item>
+			<item title='Medical Management Setup' visible='True' active='True' sysName='RISKMASTERUX' sysModuleName='MedicalMgmtSetup' recordId='0' href='/RiskmasterUX/utilities/#/medicalmgmtsetup' pageid="8200"/>
 			<item title="Health Claim Parameters" visible="True" active="True" sysName='UTILITIES' sysModuleName="claimhc" params="" href="/utilities/lineofbusiness/hc"/>
 			<item title="Life Claim Parameters" visible="True" active="True" sysName='UTILITIES'  sysModuleName="claimlc" params="" href="/utilities/lineofbusiness/lc"/>
-			<item title="Non-Occupational Claim Parameters" visible="True" active="True" sysName='UTILITIES'  sysModuleName="claimdi" params="" href="/utilities/lineofbusiness/di" />
-			<item title='Occurrence Parameters' visible='True' active='True' sysName='UTILITIES' sysModuleName='occurenceparameter' href='/utilities/occurenceparameter'></item>
-			<item title='Policy Interface Setting' visible='True' active='True' sysName='UTILITIES' sysModuleName='policyconfiguration' href='/utilities/policyinterface'/>
-			<item title='Policy Management Setup' visible='True' active='True' sysName='RISKMASTERUX' sysModuleName='PolicyOptions' href='UI/Utilities/Manager/PolicyOptions'/>
-			<item title="Property Claim Parameters" visible="True" active="True" sysName='UTILITIES'  sysModuleName="claimpc" params="" href="/utilities/lineofbusiness/pc"/>
-			<item title="Vehicle Accident Claim Parameters" visible="True" active="True" sysName='UTILITIES'  sysModuleName="claimva" params="" href="/utilities/lineofbusiness/va"/>
-			<item title="Workers' Compensation Claim Parameters" visible="True" active="True" sysName='UTILITIES' sysModuleName="claimwc" params="" href="/utilities/lineofbusiness/wc"/>
+			<item title="Non-Occupational Claim Parameters" visible="True" active="True" sysName='UTILITIES'  sysModuleName="claimdi" params="" href="/utilities/lineofbusiness/di" pageid="575" groupname="lineofbusiness"/>
+			<item title='Occurrence Parameters' visible='True' active='True' sysName='UTILITIES' sysModuleName='occurenceparameter' href='/utilities/occurenceparameter' pageid="589"></item>
+			<item title='Policy Interface Setting' visible='True' active='True' sysName='UTILITIES' sysModuleName='policyconfiguration' href='/utilities/policyinterface' pageid="680"/>
+			<item title='Policy Management Setup' visible='True' active='True' sysName='RISKMASTERUX' sysModuleName='PolicyOptions' href='UI/Utilities/Manager/PolicyOptions' />
+			<item title="Property Claim Parameters" visible="True" active="True" sysName='UTILITIES'  sysModuleName="claimpc" params="" href="/utilities/lineofbusiness/pc" pageid="575" groupname="lineofbusiness"/>
+			<item title="Vehicle Accident Claim Parameters" visible="True" active="True" sysName='UTILITIES'  sysModuleName="claimva" params="" href="/utilities/lineofbusiness/va" pageid="575" groupname="lineofbusiness"/>
+			<item title="Workers' Compensation Claim Parameters" visible="True" active="True" sysName='UTILITIES' sysModuleName="claimwc" params="" href="/utilities/lineofbusiness/wc" pageid="575" groupname="lineofbusiness"/>
 			<item title='Policy Search Data Mapping' visible='True' active='True' sysName='RISKMASTERUX' sysModuleName='PolicySearchDataMapping' recordId='0' href='UI/Utilities/Manager/PolicySearchDataMapping'/>
 			<item title='Import Loss Codes' visible='True' active='True' sysName='RISKMASTERUX'  sysModuleName='LossCodeMapping'  recordId='0' href='UI/Utilities/Manager/LossCodeMapping' params="?IsFromConfig=true&amp;amp;IsFromUX=true"></item>
 		</item>
@@ -26,13 +26,13 @@
 			<item title='Error Tracer' visible='True' active='True' sysName='RISKMASTERUX' sysModuleName="errortracer" recordId='0' href='/RiskmasterUX/ux2/#/logs'/>
 			<item title="Gmail Sync Setup" visible='True' active='True' sysName='RISKMASTERUX' sysModuleName='GmailSyncSetup' href='/RiskmasterUX/GmailSyncSetup/#/?setupgmailsync'/>
 			<item title="Log Files" visible="True" active="True" sysName='RISKMASTERUX' sysModuleName="logfiles" recordId="0" href="/RiskmasterUX/logfiles/#/logfiles"/>
-			<item title='LSS Interface Log' visible='True' active='True' sysName='UTILITIES' sysModuleName='lssinterfacelog' href='/utilities/lssinterfacelog'/>
-			<item title="Maintenance Mode" visible="True" active="True" sysName='UTILITIES' sysModuleName="maintenancemode" params="" href="/utilities/maintenancemode"/>
+			<item title='LSS Interface Log' visible='True' active='True' sysName='UTILITIES' sysModuleName='lssinterfacelog' href='/utilities/lssinterfacelog' pageid="445"/>
+			<item title="Maintenance Mode" visible="True" active="True" sysName='UTILITIES' sysModuleName="maintenancemode" params="" href="/utilities/maintenancemode" pageid="666"/>
 			<item title='Riskmaster Business Rule Engine' visible='True' active='True' sysName='RISKMASTERUX' sysModuleName='RuleEngineScriptEditor' recordId='0' href='/RiskmasterUX/utilities/#/scripteditor'/>
 			<item title='Rule Engine Configuration' visible='True' active='True' sysName='RISKMASTERUX' sysModuleName='RuleEngineConfig' recordId='0' href='/RiskmasterUX/utilities/#/ruleengineconfig'/>
 			<item title='Rule Engine Mapping' visible='True' active='True' sysName='RISKMASTERUX' sysModuleName='ruleenginemapping' recordId='0' href='/RiskmasterUX/utilities/#/rulenenginesetup'/>
-			<item title='Script Editor' visible='True' active='True'  sysName='UTILITIES' sysModuleName='scripteditor' href='/utilities/scripteditorEngine' params='?smpage=adminreportqueue' cssClass="d-none d-md-none d-lg-block d-sm-block"></item>
-			<item title='Third Party Setup' visible='True' active='True'  sysName='UTILITIES' sysModuleName='thirdpartysetup' href='/utilities/thirdpartysetup'></item>
+			<item title='Script Editor' visible='True' active='True'  sysName='UTILITIES' sysModuleName='scripteditor' href='/utilities/scripteditorEngine' params='?smpage=adminreportqueue' cssClass="d-none d-md-none d-lg-block d-sm-block" pageid="289"></item>
+			<item title='Third Party Setup' visible='True' active='True'  sysName='UTILITIES' sysModuleName='thirdpartysetup' href='/utilities/thirdpartysetup' pageid="302"></item>
 			<item title="Tokens" visible='True' active='True' sysName='RISKMASTERUX' sysModuleName='Tokens' href='/RiskmasterUX/tokenApp/#/userdata'/>
 			<item title="Upload Config Setting" visible="True" active="True" sysName='RISKMASTERUX' sysModuleName="UploadConfigSetting" recordId="0" href="/RiskmasterUX/uploadConfig/#/uploadConfig"/>
 			<item title='VSS Interface Log' visible='True' active='True' sysName='RISKMASTERUX' sysModuleName='VSSInterfaceLog' recordId='0' href='UI/Utilities/Manager/VSSInterfaceLog'/>
@@ -42,83 +42,83 @@
 			<item title='Userdata - FUP' visible='True' active='True' sysName='RISKMASTERUX' sysModuleName='UserDataMappingFUP' recordId='0' href='UI/Utilities/Manager/ImageRight/FUP/UserDataMapping' params='?type=FUP'/>
 			<item title='File Mark Mapping' visible='True' active='True' sysName='RISKMASTERUX' sysModuleName='FileMarkMappings' recordId='0' href='UI/Utilities/Manager/ImageRight/FUP/FileMarkMappings'/>
 			<item title='Rebuild SOUNDEX Values' visible='True' active='True' sysName='RISKMASTERUX' sysModuleName='FixSoundexValues' recordId='0' href='UI/Utilities/Technician/FixSoundexValues'/>
-		    <item title ="360 Globalnet Configuration" visible="True" active = "True" sysName='UTILITIES' sysModuleName="digital360setup" href="/utilities/global360"></item>
+			<item title ="360 Globalnet Configuration" visible="True" active = "True" sysName='UTILITIES' sysModuleName="digital360setup" href="/utilities/global360" pageid="1470000"></item>
 		</item>
 		<item title='UI Designer' iconName='view_quilt' visible='True' active='True' sysName='UTILITIES' href="">
-			<item title="Auto Assign Adjuster Customization" visible="True" active="True" sysName='UTILITIES' sysModuleName="autoassignadjustercustomization" params="" href="/utilities/autoassignadjustercustomization"/>
+			<item title="Auto Assign Adjuster Customization" visible="True" active="True" sysName='UTILITIES' sysModuleName="autoassignadjustercustomization" params="" href="/utilities/autoassignadjustercustomization" pageid="297"/>
 			<item title='Canvas Images' visible='True' active='True' sysName='RISKMASTERUX' sysModuleName='CanvasImages' href='/RiskmasterUX/utilities/#/canvasimages'/>
 			<item title="Color Code Configuration" visible='True' active='True' sysName='RISKMASTERUX' sysModuleName='ColorConfig' href='/RiskmasterUX/utilities/#/ndcConfig'/>
 			<item title="Dashboard Chart Configuration" visible='True' active='True' sysName='RISKMASTERUX' sysModuleName='chartconfiglist' href='/RiskmasterUX/utilities/#/chartconfiglist'/>
 			<item title='Data Collection Configuration' visible='True' active='True' sysName='RISKMASTERUX' sysModuleName='incidentConfig' recordId='0' href='/RiskmasterUX/utilities/#/incidentconfig'/>
 			<item title="Grid Configuration" visible='True' active='True' sysName='RISKMASTERUX' sysModuleName='gridconfig' href='/RiskmasterUX/utilities/#/globalgridconfig'/>
 			<item title="Grid States" visible='True' active='True' sysName='RISKMASTERUX' sysModuleName='gridstates' href='/RiskmasterUX/utilities/#/globalgrid'/>
-			<item title="Localization Setup" visible="True" active="True" sysName='UTILITIES' sysModuleName="localization" params="" href="/utilities/localization"/>
+			<item title="Localization Setup" visible="True" active="True" sysName='UTILITIES' sysModuleName="localization" params="" href="/utilities/localization" pageid="258"/>
 			<item title="Powerview Editor" visible='True' active='True' sysName='RISKMASTERUX' sysModuleName='PVList' href='/RiskmasterUX/powerview/#/powerview'/>
 			<item title='Portal Settings' visible='True' active='True' sysName='RISKMASTERUX' sysModuleName='CustomizeRMXPortal' recordId='0' href='UI/Utilities/UI Admin/Customization/CustomizeRMXPortal'/>
-			<item title='Web Links Setup' visible='True' active='True' sysName='RISKMASTERUX' sysModuleName='WebLinksSetup' recordId='0' href='UI/Utilities/UI Admin/Customization/WebLinksSetup'/>				
+			<item title='Web Links Setup' visible='True' active='True' sysName='RISKMASTERUX' sysModuleName='WebLinksSetup' recordId='0' href='UI/Utilities/UI Admin/Customization/WebLinksSetup'/>
 		</item>
 		<item title='Financials' iconName='payments' visible='True' active='True' sysName='UTILITIES' href="">
-			<item title='Auto Discount Transaction-Reserve Mapping' visible='True' active='True' sysName='UTILITIES' sysModuleName='transreservemapping' href='/utilities/transreservemappings'/>
+			<item title='Auto Discount Transaction-Reserve Mapping' visible='True' active='True' sysName='UTILITIES' sysModuleName='transreservemapping' href='/utilities/transreservemappings' pageid="604" />
 			<item title='Billing System Setup' visible='True' active='True' sysName='RISKMASTERUX' sysModuleName='BillingOptions' href='UI/Utilities/Manager/BillingOptions'/>
 			<item title='BRS Settings' visible='True' active='True'  sysName='RISKMASTERUX' sysModuleName='BRSSettings' recordId='0' href='UI/Utilities/Manager/BRS Setup/BRSSettings'/>
-			<item title='Check Stub Text Setup' visible='True' active='True' sysName='UTILITIES' sysModuleName='checkstubtext' href='/utilities/checkstubtext'/>
-			<item title='Claim Type Change Option Setup' visible='True' active='True'  sysName='UTILITIES' sysModuleName='claimtypechangeoption' href='/utilities/claimtypechangeoptions'/>
-			<item title='Exchange Rate Setup' visible='True' active='True' sysName='UTILITIES' sysModuleName='exchangeratesetup' href='/utilities/exchangeratesetup'/>
-			<item title='FL Max Rate Setup' visible='True' active='True'  sysName='UTILITIES' sysModuleName='flmaxrate' href='/utilities/flmaxrate'/>
-			<item title='IAIABC Funds Mapping' visible='True' active='True' sysName='UTILITIES' sysModuleName='iaiabcfunds' href='/utilities/iaiabcfunds'/>
+			<item title='Check Stub Text Setup' visible='True' active='True' sysName='UTILITIES' sysModuleName='checkstubtext' href='/utilities/checkstubtext' pageid="640" />
+			<item title='Claim Type Change Option Setup' visible='True' active='True'  sysName='UTILITIES' sysModuleName='claimtypechangeoption' href='/utilities/claimtypechangeoptions' pageid="605"/>
+			<item title='Exchange Rate Setup' visible='True' active='True' sysName='UTILITIES' sysModuleName='exchangeratesetup' href='/utilities/exchangeratesetup' pageid="207" />
+			<item title='FL Max Rate Setup' visible='True' active='True'  sysName='UTILITIES' sysModuleName='flmaxrate' href='/utilities/flmaxrate' pageid="641"/>
+			<item title='IAIABC Funds Mapping' visible='True' active='True' sysName='UTILITIES' sysModuleName='iaiabcfunds' href='/utilities/iaiabcfunds' pageid="387"/>
 			<item title='Move Transaction Configuration Settings' visible='True' active='True' sysName='RISKMASTERUX' sysModuleName='mpconfigsetting' href='/RiskmasterUX/utilities/#/movepaymentconfig'/>
-			<item title='Payment Parameters' visible='True' active='True'  sysName='UTILITIES'  sysModuleName='paymentparametersetup' href='/utilities/paymentparameter' params='?smpage=adminreportqueue'></item>
-			<item title='Proceed Calculation Options' visible='True' active='True' sysName='RISKMASTERUX' sysModuleName='proceedcalcoptions' recordId='0' href='/RiskmasterUX/lifeClaim/#/proceedcalcoption'/>
-			<item title="WC Transaction Mappings" visible="True" active="True" sysName='UTILITIES' sysModuleName="wctransactionmappings" params="" href="/utilities/workerscomptransmapping"/>
-			<item title='Work Loss/Restrictions Mapping' visible='True' active='True'  sysName='UTILITIES' sysModuleName='worklossrestrictions' href='/utilities/worklossrestrictions'/>
+			<item title='Payment Parameters' visible='True' active='True'  sysName='UTILITIES'  sysModuleName='paymentparametersetup' href='/utilities/paymentparameter' params='?smpage=adminreportqueue' pageid="576" ></item>
+			<item title='Proceed Calculation Options' visible='True' active='True' sysName='RISKMASTERUX' sysModuleName='proceedcalcoptions' recordId='0' href='/RiskmasterUX/lifeClaim/#/proceedcalcoption' pageid="9224"/>
+			<item title="WC Transaction Mappings" visible="True" active="True" sysName='UTILITIES' sysModuleName="wctransactionmappings" params="" href="/utilities/workerscomptransmapping" pageid="996"/>
+			<item title='Work Loss/Restrictions Mapping' visible='True' active='True'  sysName='UTILITIES' sysModuleName='worklossrestrictions' href='/utilities/worklossrestrictions' pageid="295"/>
 			<item title='Fee Schedule' visible='True' active='True' sysName='RISKMASTERUX' sysModuleName='BRSFeeTable' recordId='0' href='UI/Utilities/Manager/BRS Setup/BRSFeeTable'/>
 			<item title='Import Fee Schedule' visible='True' active='True' sysName='RISKMASTERUX' sysModuleName='BRSImportSchedule1' recordId='0' href='UI/Utilities/Manager/BRS Setup/BRSImportSchedule1'/>
 			<item title='Control Request' visible='True' active='True' sysName='RISKMASTERUX' sysModuleName='ControlRequest' recordId='0' href='UI/Funds/ControlRequest'/>
 			<item title='Fiscal Year Setup' visible='True' active='True' sysName='RISKMASTERUX' sysModuleName='FiscalYearSetup' recordId='0' href='UI/Utilities/Manager/FiscalYearSetup'/>
-      <item title='Transaction Type Change' visible='True' active='True' sysName='UTILITIES' sysModuleName='transactiontypechange' href='/utilities/transactiontypechange'/>
+			<item title='Transaction Type Change' visible='True' active='True' sysName='UTILITIES' sysModuleName='transactiontypechange' recordId='0' href='/utilities/transactiontypechange'/>
 			<item title='Reserve Worksheet' visible='True' active='True' sysName='RISKMASTERUX' sysModuleName='RSWCustomization' recordId='0' href='UI/Utilities/RSWSheetCustomization/RSWCustomization' params='?sClaimId=0'/>
-            <item title='Tax and Offset Mapping' visible="True" active="True" sysName='UTILITIES' sysModuleName="taxoffset" params="" href="/utilities/taxoffset"/>
+			<item title='Tax and Offset Mapping' visible="True" active="True" sysName='UTILITIES' sysModuleName="taxoffset" params="" href="/utilities/taxoffset" pageid="615"/>
 		</item>
 		<item title='Managers' iconName='supervised_user_circle' visible='True' active='True' sysName='UTILITIES' href="">
 			<item title="Adjuster Transfer" visible='True' active='True' sysName='RISKMASTERUX' sysModuleName='adjusterTransfer' href='/RiskmasterUX/claimtools/#/adjustertransfer'/>
-			<item title='Admin Exec Summary Config' visible='True' active='True' sysName='RISKMASTERUX' sysModuleName='ExecSummConfig' recordId='0' href='/RiskmasterUX/executiveSummaryConfig/#/executiveSummaryConfig?IsAdmin=True' params='?IsAdmin=True'/>
-			<item title='Auto Assign Adjuster' visible="True" active="True" sysName='UTILITIES' sysModuleName="autoassignadjuster" params="" href="/utilities/autoassignadjuster"/>
-			<item title='Data Collection List' visible='True' active='True' sysName='RISKMASTERUX' sysModuleName='incidentReport' recordId='0' href='/RiskmasterUX/ux2/#/incidentcollection/report'/>
-			<item title='Diary Utilities' visible='True' active='True' sysName='UTILITIES' sysModuleName='diaryutilities' href='/utilities/diaryutilities' cssClass="d-none d-md-none d-lg-block d-sm-block"></item>
-			<item title="HIPAA Activity Log" visible="True" active="True" sysName='UTILITIES' sysModuleName="hippaactivitylog" params="" href="/utilities/hippaactivitylogs"/>
-			<item title="Leave History and Record Update" visible="True" active="True" sysName='UTILITIES' sysModuleName="leaveplan" params="" href="/utilities/leaveplan"/>
+			<item title='Admin Exec Summary Config' visible='True' active='True' sysName='RISKMASTERUX' sysModuleName='ExecSummConfig' recordId='0' href='/RiskmasterUX/executiveSummaryConfig/#/executiveSummaryConfig?IsAdmin=True' params='?IsAdmin=True' pageid="949"/>
+			<item title='Auto Assign Adjuster' visible="True" active="True" sysName='UTILITIES' sysModuleName="autoassignadjuster" params="" href="/utilities/autoassignadjuster" pageid="681"/>
+			<item title='Data Collection List' visible='True' active='True' sysName='RISKMASTERUX' sysModuleName='incidentReport' recordId='0' href='/RiskmasterUX/ux2/#/incidentcollection/report' pageid="9111"/>
+			<item title='Diary Utilities' visible='True' active='True' sysName='UTILITIES' sysModuleName='diaryutilities' href='/utilities/diaryutilities' cssClass="d-none d-md-none d-lg-block d-sm-block" pageid="444"></item>
+			<item title="HIPAA Activity Log" visible="True" active="True" sysName='UTILITIES' sysModuleName="hippaactivitylog" params="" href="/utilities/hippaactivitylogs" pageid="670"/>
+			<item title="Leave History and Record Update" visible="True" active="True" sysName='UTILITIES' sysModuleName="leaveplan" params="" href="/utilities/leaveplan" pageid="667"/>
 			<item title="Supervisor Transfer" visible='True' active='True' sysName='RISKMASTERUX' sysModuleName='supervisorTransfer' href='/RiskmasterUX/claimtools/#/supervisortransfer'/>
-			<item title='Temporary Access Links List' visible='True' active='True' sysName='RISKMASTERUX' sysModuleName='temporaryaccesslinks' href='/RiskmasterUX/claims/#/temporaryaccess'/>
-			<item title="View Logged In Users" visible="True" active="True" sysName='UTILITIES' sysModuleName="loggedinuserlist" params="" href="/utilities/viewloggedinusers"/>
+			<item title='Temporary Access Links List' visible='True' active='True' sysName='RISKMASTERUX' sysModuleName='temporaryaccesslinks' href='/RiskmasterUX/claims/#/temporaryaccess' pageid="340"/>
+			<item title="View Logged In Users" visible="True" active="True" sysName='UTILITIES' sysModuleName="loggedinuserlist" params="" href="/utilities/viewloggedinusers" pageid="699"/>
 		</item>
 		<item title='Tools' iconName='settings_applications' visible='True' active='True' sysName='UTILITIES' href="" cssClass="">
-			<item title="Administrative Tracking" visible="True" active="True" sysName='UTILITIES' sysModuleName="AdministrativeTracking" params="" href="/utilities/admintables"/>
-			<item title='Auto Diary Setup' visible='True' active='True' sysName='UTILITIES' sysModuleName='autodiary' href='/utilities/autodiary' cssClass="d-none d-md-none d-lg-block d-sm-block"></item>
-			<item title='Claim Scheduler' visible='True' active='True' sysName='UTILITIES' sysModuleName='taskmanager' href='/utilities/taskmanager' cssClass="d-none d-sm-block"></item>
+			<item title="Administrative Tracking" visible="True" active="True" sysName='UTILITIES' sysModuleName="AdministrativeTracking" params="" href="/utilities/admintables" pageid="192"/>
+			<item title='Auto Diary Setup' visible='True' active='True' sysName='UTILITIES' sysModuleName='autodiary' href='/utilities/autodiary' cssClass="d-none d-md-none d-lg-block d-sm-block" pageid="122"></item>
+			<item title='Claim Scheduler' visible='True' active='True' sysName='UTILITIES' sysModuleName='taskmanager' href='/utilities/taskmanager' cssClass="d-none d-sm-block" pageid="650"></item>
 			<item title="Entity Clean Up Tool" visible="True" active="True" sysName='RISKMASTERUX' sysModuleName="EntityCleanUp" href="/riskmasterux/entitycleanup/#/entitycleanup" />
-			<item title='History Tracking' visible='True' active='True' sysName='UTILITIES' sysModuleName='historytracking' href='/utilities/historytracking'></item>
-			<item title='Holiday Setup' visible="True" active="True" sysName='UTILITIES' sysModuleName="holidaysetup" params="" href="/utilities/holidaysetup"/>
-			<item title='Manage Custom Tasks' visible='True' active='True' sysName='UTILITIES' sysModuleName='customtasks' href='/utilities/customtasks' cssClass="d-none d-sm-block"></item>
-			<item title='Query Designer' visible='True' active='True' sysName='UTILITIES' sysModuleName='querydesigner' href='/utilities/querydesigner' cssClass="d-none d-md-none d-lg-block d-sm-block"></item>
-			<item title="Supplemental Field Data" visible="True" active="True" sysName='UTILITIES' sysModuleName="SupplementalData" params="" href="/utilities/supplementaldata"/>
-			<item title="System Administrative Tracking" visible="True" active="True" sysName='UTILITIES' sysModuleName="SysAdministrativeTracking" params="" href="/utilities/systemadmintables"/>
-			<item title="TM Jobs View" visible='True' active='True' sysName='RISKMASTERUX' sysModuleName='TMView' href='UI/Utilities/ToolsDesigners/TaskManager/TMView'/>
+			<item title='History Tracking' visible='True' active='True' sysName='UTILITIES' sysModuleName='historytracking' href='/utilities/historytracking' pageid="690"></item>
+			<item title='Holiday Setup' visible="True" active="True" sysName='UTILITIES' sysModuleName="holidaysetup" params="" href="/utilities/holidaysetup" pageid="606"/>
+			<item title='Manage Custom Tasks' visible='True' active='True' sysName='UTILITIES' sysModuleName='customtasks' href='/utilities/customtasks' cssClass="d-none d-sm-block" pageid="651"></item>
+			<item title='Query Designer' visible='True' active='True' sysName='UTILITIES' sysModuleName='querydesigner' href='/utilities/querydesigner' cssClass="d-none d-md-none d-lg-block d-sm-block" pageid="257"></item>
+			<item title="Supplemental Field Data" visible="True" active="True" sysName='UTILITIES' sysModuleName="SupplementalData" params="" href="/utilities/supplementaldata" pageid="126"/>
+			<item title="System Administrative Tracking" visible="True" active="True" sysName='UTILITIES' sysModuleName="SysAdministrativeTracking" params="" href="/utilities/systemadmintables" pageid="201"/>
+			<item title="TM Jobs View" visible='True' active='True' sysName='RISKMASTERUX' sysModuleName='TMView' href='UI/Utilities/ToolsDesigners/TaskManager/TMView' pageid="171"/>
 			<item title="View Scheduled Tasks" visible='True' active='True' sysName='RISKMASTERUX' sysModuleName='TMScheduledView' href='UI/Utilities/ToolsDesigners/TaskManager/TMScheduledView'/>
-			<item title='Auto Mail Merge Setup' visible="True" active="True" sysName='UTILITIES' sysModuleName="automailmerge" params="" href="/utilities/automailmerge"/>
+			<item title='Auto Mail Merge Setup' visible="True" active="True" sysName='UTILITIES' sysModuleName="automailmerge" params="" href="/utilities/automailmerge" pageid="662"/>
 		</item>
 		<item title='Regulatory Compliance' iconName='gavel' visible='True' active='True' sysName='UTILITIES' href="">
-			<item title="Auto Froi Acord Setup" visible="True" active="True" sysName='UTILITIES' sysModuleName="autofroiaccordsetup" params="" href="/utilities/autofroiaccordsetup"/>
-			<item title='Claim Type Versus ACORD Form Mapping' visible='True' active='True' sysName='UTILITIES' sysModuleName='claimtypevsacordform' href='/utilities/claimtypevsacordform'/>
-			<item title='FROI Preparer Info' visible='True' active='True'  sysName='UTILITIES' sysModuleName='froipreparerinfo' href='/utilities/preparerinfo/froi'/>
-			<item title='Juris Preparer Info' visible='True' active='True'  sysName='UTILITIES' sysModuleName='jurispreparerinfo' href='/utilities/preparerinfo/juris'/>
-			<item title="Jurisdictional Tables" visible="True" active="True" sysName='UTILITIES' sysModuleName="JurisdictionalData" params="" href="/utilities/juristables"/>
-			<item title='NCCI Class Code and State Relationship' visible='True' active='True' sysName='UTILITIES' sysModuleName='nccistatemappings' href='/utilities/nccistatemappings'/>
-			<item title="OSHA Report Access Rights" visible="True" active="True" sysName='UTILITIES' sysModuleName="reportaccessrights" params="" href="/utilities/reportaccessrights"/>
+			<item title="Auto Froi Acord Setup" visible="True" active="True" sysName='UTILITIES' sysModuleName="autofroiaccordsetup" params="" href="/utilities/autofroiaccordsetup" pageid="294"/>
+			<item title='Claim Type Versus ACORD Form Mapping' visible='True' active='True' sysName='UTILITIES' sysModuleName='claimtypevsacordform' href='/utilities/claimtypevsacordform' pageid="642"/>
+			<item title='FROI Preparer Info' visible='True' active='True'  sysName='UTILITIES' sysModuleName='froipreparerinfo' href='/utilities/preparerinfo/froi' pageid="991"/>
+			<item title='Juris Preparer Info' visible='True' active='True'  sysName='UTILITIES' sysModuleName='jurispreparerinfo' href='/utilities/preparerinfo/juris' pageid="992"/>
+			<item title="Jurisdictional Tables" visible="True" active="True" sysName='UTILITIES' sysModuleName="JurisdictionalData" params="" href="/utilities/juristables" pageid="202"/>
+			<item title='NCCI Class Code and State Relationship' visible='True' active='True' sysName='UTILITIES' sysModuleName='nccistatemappings' href='/utilities/nccistatemappings'  pageid="645"/>
+			<item title="OSHA Report Access Rights" visible="True" active="True" sysName='UTILITIES' sysModuleName="reportaccessrights" params="" href="/utilities/reportaccessrights"  pageid="1007"/>
 			<item title='Upload OSHA Signature' visible='True' active='True' sysName='RISKMASTERUX' sysModuleName='signatureupload' href='/RiskmasterUX/oshareports/#/oshasignature'/>
-			<item title='View all OSHA Reports in Queue' visible='True' active='True' sysName='UTILITIES' sysModuleName='oshareportqueue' href='/utilities/oshareportqueue'/>
+			<item title='View all OSHA Reports in Queue' visible='True' active='True' sysName='UTILITIES' sysModuleName='oshareportqueue' href='/utilities/oshareportqueue' pageid="1006"/>
 			<item title='View all Scheduled OSHA Reports' visible='True' active='True' sysName='RISKMASTERUX' sysModuleName='adminschedulelist' recordId='0' href='UI/SortMaster/ReportAdminScheduleList.aspx' params='?smpage=adminschedulelist'/>
 			<item title='View the XML of an Available OSHA Report' visible='True' active='True' sysName='UTILITIES' sysModuleName='oshaavailablereport' href='/utilities/oshaavailablereport'/>
-			<item title='FROI &amp; Jurisdictional Forms' visible='True' active='True' sysName='UTILITIES' sysModuleName='FROIOptions' recordId='0' href='/utilities/froioptions'/>
+			<item title='FROI &amp; Jurisdictional Forms' visible='True' active='True' sysName='UTILITIES' sysModuleName='FROIOptions' recordId='0' href='/utilities/froioptions' pageid="730"/>
 		</item>
 	</item>
 	<item zone="document" title="Document" visible="True" active="True" sysName="DocumentRoot" root="true">
@@ -322,9 +322,9 @@
 		<item title="Set Password Policy Parms" visible="True" active="True" sysName="PasswordPolicyParameters" href="/RiskmasterUX/security/#/passwordpolicy" />
 		<item title="User Privileges Setup" visible="True" active="True" sysName="UserPrivileges" href="/RiskmasterUX/security/#/userprivilegessetup"/>
 	</item>
- <item zone="claims" title="Document" visible="True" active="True" sysName="CLAIMS" sysModuleName="DocumentRoot" root="true"  searchPlaceholder='Find a setting by name or feature..'>
-    <item title='New' iconName='assignment_add' visible='True' active='True' sysName='DOCUMENT'  href="" >
-      <item title="Event" visible="True" active="True" sysName="CLAIMS" sysModuleName="events" recordId="-1" localPath="" params=""  href="fdm/events/-1"/>
-    </item>
-  </item>
+	<item zone="claims" title="Document" visible="True" active="True" sysName="CLAIMS" sysModuleName="DocumentRoot" root="true"  searchPlaceholder='Find a setting by name or feature..'>
+		<item title='New' iconName='assignment_add' visible='True' active='True' sysName='DOCUMENT'  href="" >
+			<item title="Event" visible="True" active="True" sysName="CLAIMS" sysModuleName="events" recordId="-1" localPath="" params=""  href="fdm/events/-1"/>
+		</item>
+	</item>
 </MDIMenu>
