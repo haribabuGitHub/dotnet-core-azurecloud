@@ -293,7 +293,7 @@ namespace Claims.DataModel
             { throw new RMAppException(Globalization.GetString("DataModelFactory.GetDataModel.Exception", this.Context.ClientId), e); }
         }
 
-        public static IList GetModelObject(Assembly assemblyName, string st)
+        public IList GetModelObject(Assembly assemblyName, string st)
         {
             Type t = assemblyName.GetType(st, true, true);
             var listType = typeof(List<>);
