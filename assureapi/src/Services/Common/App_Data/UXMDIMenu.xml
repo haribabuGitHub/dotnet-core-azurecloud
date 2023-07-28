@@ -325,6 +325,9 @@
 	<item zone="claims" title="Document" visible="True" active="True" sysName="CLAIMS" sysModuleName="DocumentRoot" root="true"  searchPlaceholder='Find a setting by name or feature..'>
 		<item title='New' iconName='assignment_add' visible='True' active='True' sysName='DOCUMENT'  href="" >
 			<item title="Event" visible="True" active="True" sysName="CLAIMS" sysModuleName="events" recordId="-1" localPath="" params=""  href="fdm/events/-1"/>
-		</item>
-	</item>
+	  </item>
+    <item title='Search' iconName='assignment_add' visible='True' active='True' sysName='DOCUMENT'  href="" >
+       <item title="Event Search" visible="True" active="True" sysName="RISKMASTERUX" recordId="0" localPath="UI/Search/SearchMain.aspx" params="?formname=event&amp;amp;IsFromUX=true" href="/RiskmasterUX/search/#/searchcriteria?isFromUX=true&amp;formname=event&amp;ViewID=&amp;isfromlookup=true&amp;quickSearch=&amp;clmLastName="/>
+    </item>
+   </item>
 </MDIMenu>
