@@ -1250,6 +1250,74 @@ namespace Claims.DataModel
         {
             return IsAssociatedCode(parent, "");
         }
+
+        private string m_sSysAdminTrackTableName;
+        private string m_sSysAdminTrackDisplayFld;
+        private int m_iSysAdminTableId;
+
+        public string SysAdminTrackTableName
+        {
+            get
+            {
+                return m_sSysAdminTrackTableName;
+            }
+            set
+            {
+                if (DesignMode)
+                {
+                    if (value != m_sSysAdminTrackTableName)
+                    {
+                        m_sSysAdminTrackTableName = value;
+                        base.DataChanged = true;
+                    }
+                }
+                else
+                    throw new ReadOnlyException(Globalization.GetString("SupplementalFieldExceptionReadOnly")); //This property is currently read-only (Error 40076)
+            }
+        }
+
+        public int SysAdminTableId
+        {
+            get
+            {
+                return m_iSysAdminTableId;
+            }
+            set
+            {
+                if (DesignMode)
+                {
+                    if (value != m_iSysAdminTableId)
+                    {
+                        m_iSysAdminTableId = value;
+                        base.DataChanged = true;
+                    }
+                }
+                else
+                    throw new ReadOnlyException(Globalization.GetString("SupplementalFieldExceptionReadOnly")); //This property is currently read-only (Error 40076)
+            }
+        }
+
+        public string SysAdminTrackDisplayFld
+        {
+            get
+            {
+                return m_sSysAdminTrackDisplayFld;
+            }
+            set
+            {
+                if (DesignMode)
+                {
+                    if (value != m_sSysAdminTrackDisplayFld)
+                    {
+                        m_sSysAdminTrackDisplayFld = value;
+                        base.DataChanged = true;
+                    }
+                }
+                else
+                    throw new ReadOnlyException(Globalization.GetString("SupplementalFieldExceptionReadOnly")); //This property is currently read-only (Error 40076)
+            }
+        }
+
         internal bool IsAssociatedCode(DataObject parent, string LOB)
         {
             string sClaimLOB = "";

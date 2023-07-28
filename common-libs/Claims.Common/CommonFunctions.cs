@@ -39,6 +39,78 @@
             return usegst;
         }
 
+        public static int GetEventIdByClaimId(int p_iClaimId, string p_sConnectionString)
+        {
+            int iEventId = 0;
+            try
+            {
+                if (p_iClaimId > 0)
+                {
+                    string sSQL = "SELECT EVENT_ID FROM CLAIM WHERE CLAIM_ID = " + p_iClaimId;
+                    iEventId = Convert.ToInt32(DbFactory.ExecuteScalar(p_sConnectionString, sSQL));
+                }
+            }
+            catch (Exception e)
+            {
+                throw new RMAppException(e.Message, e);
+            }
+            return iEventId;
+        }
+
+        public static int GetEventIdByLitigationRowId(int p_iLitigationRowId, string p_sConnectionString)
+        {
+            int iEventId = 0;
+            try
+            {
+                if (p_iLitigationRowId > 0)
+                {
+                    string sSQL = "SELECT EVENT_ID FROM CLAIM C INNER JOIN CLAIM_X_LITIGATION CL ON CL.CLAIM_ID = C.CLAIM_ID WHERE LITIGATION_ROW_ID = " + p_iLitigationRowId;
+                    iEventId = Convert.ToInt32(DbFactory.ExecuteScalar(p_sConnectionString, sSQL));
+                }
+            }
+            catch (Exception e)
+            {
+                throw new RMAppException(e.Message, e);
+            }
+            return iEventId;
+        }
+
+        public static int GetClaimIdByLitigationRowId(int p_iLitigationRowId, string p_sConnectionString)
+        {
+            int iClaimId = 0;
+            try
+            {
+                if (p_iLitigationRowId > 0)
+                {
+                    string sSQL = "SELECT CLAIM_ID FROM CLAIM_X_LITIGATION WHERE LITIGATION_ROW_ID = " + p_iLitigationRowId;
+                    iClaimId = Convert.ToInt32(DbFactory.ExecuteScalar(p_sConnectionString, sSQL));
+                }
+            }
+            catch (Exception e)
+            {
+                throw new RMAppException(e.Message, e);
+            }
+            return iClaimId;
+        }
+
+        public static int GetEventIdByPolicyId(int p_iPolicyId, string p_sConnectionString)
+        {
+            int iEventId = 0;
+            try
+            {
+                if (p_iPolicyId > 0)
+                {
+                    string sSQL = "SELECT EVENT_ID FROM CLAIM C INNER JOIN CLAIM_X_POLICY CP ON CP.CLAIM_ID = C.CLAIM_ID WHERE POLICY_ID = " + p_iPolicyId;
+                    iEventId = Convert.ToInt32(DbFactory.ExecuteScalar(p_sConnectionString, sSQL));
+                }
+            }
+            catch (Exception e)
+            {
+                throw new RMAppException(e.Message, e);
+            }
+            return iEventId;
+        }
+
 #pragma warning disable S3776 // Cognitive Complexity of methods should not be too high
 #pragma warning disable S107 // Methods should not have too many parameters
         public static double CalculateClaimIncurredLimits(int p_iClaimId, double p_dAmount, string recoverycode, bool b_AddRecoveryReservetoTotalIncurredAmount, string p_sConnString, int p_iClientId, int RcRowID, string iCurrentReserveTypeCode)
@@ -159,11 +231,11 @@
             StackTrace stackTrace = new StackTrace();
             StackFrame[] frames = stackTrace.GetFrames();
             string sServiceAssembly = "RiskmasterService";
-
+#pragma warning disable S6602
             var script = frames.FirstOrDefault(s => s.GetMethod().DeclaringType.Assembly.ToString().Contains(Key) || s.GetMethod().DeclaringType.Assembly.ToString().Contains(sServiceAssembly));
             return script is not null && script.GetMethod().DeclaringType.Assembly.ToString().Contains(Key);
         }
-
+#pragma warning restore S6602
 #pragma warning disable S107 // Methods should not have too many parameters
         public static bool CheckClaimIncurredLimits(int p_iClaimId, double p_dAmount, string recoverycode, int p_iUserId, int p_iGroupId, int p_iLOB, bool b_AddRecoveryReservetoTotalIncurredAmount, string p_sConnString, int RcRowID, string iCurrentReserveTypeCode)
 #pragma warning restore S107 // Methods should not have too many parameters
@@ -1300,6 +1372,7 @@
                     return p_sKeyValue;
                 }
                 string sLangCode = p_sLangCode;
+#pragma warning disable S6602
                 sReturnMsg = ArrErrMsg.FirstOrDefault(x => x.Contains(sLangCode));
 
                 if (string.IsNullOrEmpty(sReturnMsg))
@@ -1307,7 +1380,7 @@
                     sLangCode = configJson.GetValue<string>("RMABaseLangCodeWithCulture").Split('|')[0].ToString();
                     sReturnMsg = ArrErrMsg.FirstOrDefault(x => x.Contains(sLangCode));
                 }
-
+#pragma warning restore S6602
                 string[] sLangSeparator = { sLangCode };
                 string[] sArr = sReturnMsg?.Split(sLangSeparator, StringSplitOptions.None);
                 if (sArr?.Length > 1)
@@ -2816,20 +2889,23 @@
         public static bool PropertyExists(dynamic obj, string name)
         {
             if (obj == null) return false;
-            if (obj.GetType() == typeof(IDictionary<String, object>))
+            if (obj.GetType() == typeof(IDictionary<string, object>))
             {
                 return obj.ContainsKey(name);
             }
+
             if (obj.GetType() == typeof(System.Dynamic.ExpandoObject))
             {
-                return ((IDictionary<String, object>)obj).ContainsKey(name);
+#pragma warning disable S2259
+                return ((IDictionary<string, object>)obj).ContainsKey(name);
+#pragma warning restore S2259
             }
             return obj.GetType().GetProperty(name) != null;
         }
 
         public static void RemoveDuplicateAdjAssign(string strConnString, int p_iAdjAssignRowID)
         {
-            DbFactory.ExecuteNonQuery(strConnString, String.Format("DELETE FROM CLAIM_ADJ_ASSIGNMENT WHERE CL_ADJ_ASSIGN_ROW_ID ='{0}'", p_iAdjAssignRowID));
+            DbFactory.ExecuteNonQuery(strConnString, string.Format("DELETE FROM CLAIM_ADJ_ASSIGNMENT WHERE CL_ADJ_ASSIGN_ROW_ID ='{0}'", p_iAdjAssignRowID));
         }
 
         /// <summary>

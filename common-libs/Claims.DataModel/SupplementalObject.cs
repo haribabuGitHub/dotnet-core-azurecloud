@@ -1459,10 +1459,6 @@ namespace Claims.DataModel
 
         public event AfterSaveEventHandler AfterSave;
 
-#pragma warning disable S3264 // Events should be invoked
-        public event BeforeDeleteEventHandler BeforeDelete;
-#pragma warning restore S3264 // Events should be invoked
-
         public bool IsNew
         {
             get { return (m_isNew || this.KeyValue == 0); }

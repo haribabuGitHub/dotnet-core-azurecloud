@@ -1049,5 +1049,23 @@ namespace Claims.Common
                 _ => 1005,
             };
         }
+
+        public static DateTime ConvertGMTToOrgHierarchyTime(string p_sTimeZoneCode, DateTime p_sTime)
+        {
+            DateTime target;
+            TimeZoneInfo timezone = p_sTimeZoneCode.ToUpper() switch
+            {
+                "AT" => TimeZoneInfo.FindSystemTimeZoneById("Atlantic Standard Time"),
+                "EST" => TimeZoneInfo.FindSystemTimeZoneById("Eastern Standard Time"),
+                "CST" => TimeZoneInfo.FindSystemTimeZoneById("Central Standard Time"),
+                "MST" => TimeZoneInfo.FindSystemTimeZoneById("Mountain Standard Time"),
+                "PST" => TimeZoneInfo.FindSystemTimeZoneById("Pacific Standard Time"),
+                "AL" => TimeZoneInfo.FindSystemTimeZoneById("Alaskan Standard Time"),
+                "HW" => TimeZoneInfo.FindSystemTimeZoneById("Hawaiian Standard Time"),
+                _ => TimeZoneInfo.Local,
+            };
+            target = TimeZoneInfo.ConvertTime(p_sTime, timezone);
+            return target;
+        }
     }
 }

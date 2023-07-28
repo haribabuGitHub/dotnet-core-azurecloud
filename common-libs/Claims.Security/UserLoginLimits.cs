@@ -91,15 +91,15 @@ namespace Claims.Security.RMApp
 		private readonly Hashtable m_colEventLimits = new Hashtable();
 		#endregion
 		#region Limit Loading Logic
-		public UserLoginLimits(UserLogin objUserLogin, int p_iClientId)
+		public UserLoginLimits(UserLogin objUserLogin)
 		{
 			DbConnection dbConn = null;
 			try
 			{
-				m_iClientId = p_iClientId;
+				m_iClientId = objUserLogin.ClientId;
 				dbConn = DbFactory.GetDbConnection(objUserLogin.objRiskmasterDatabase.ConnectionString);
 				dbConn.Open();
-				LoadLimits(objUserLogin.UserId, objUserLogin.GroupId, dbConn, p_iClientId);
+				LoadLimits(objUserLogin.UserId, objUserLogin.GroupId, dbConn, objUserLogin.ClientId);
 			}
 			catch (Exception e)
 			{
