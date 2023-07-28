@@ -81,7 +81,7 @@ def addStageBuildDockerCodes() {
 			def dockerPushCmd = "${url}/${repo}/${path}/search:${tag}".toLowerCase()
 			def dockerBuildCmd = "${repo}/${path}/search:${tag}".toLowerCase()
 			sh """
-				docker build -t ${dockerBuildCmd} --build-arg NPM_USER=${env.NPM_USER} --build-arg NPM_PASSWORD=\"${env.NPM_PASSWORD}\" --build-arg NPM_TOKEN=tokentmp --build-arg NPM_AUTH=authtmp --build-arg application=search --build-arg version=${tag} -f ./assureapi/src/Services/Search/Dockerfile ./
+				docker build -t ${dockerBuildCmd} --build-arg NPM_USER=${env.NPM_USER} --build-arg NPM_PASSWORD=\"${env.NPM_PASSWORD}\" --build-arg NPM_TOKEN=tokentmp --build-arg NPM_AUTH=authtmp --build-arg application=search --build-arg version=${tag} -f ./assureapi/src/Services/Search/Search.API/Dockerfile ./
 				docker tag ${dockerBuildCmd} ${dockerPushCmd}
 			"""
 		}
