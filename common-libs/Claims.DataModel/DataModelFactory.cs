@@ -293,7 +293,9 @@ namespace Claims.DataModel
             { throw new RMAppException(Globalization.GetString("DataModelFactory.GetDataModel.Exception", this.Context.ClientId), e); }
         }
 
+#pragma warning disable CA1822 // Mark members as static
         public IList GetModelObject(Assembly assemblyName, string st)
+#pragma warning restore CA1822 // Mark members as static
         {
             Type t = assemblyName.GetType(st, true, true);
             var listType = typeof(List<>);

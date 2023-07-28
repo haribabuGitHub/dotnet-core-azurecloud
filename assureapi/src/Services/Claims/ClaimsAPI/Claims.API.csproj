@@ -10,10 +10,8 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="NJsonSchema" Version="10.8.0" />
+    <PackageReference Include="NJsonSchema" Version="$(NJsonSchema)" />
     <PackageReference Include="Serilog" Version="$(Serilog)" />
-    <PackageReference Include="Serilog.Sinks.PostgreSQL" Version="2.3.0" />
-    <PackageReference Include="Serilog.Sinks.PostgreSQL.Configuration" Version="1.0.1" />
   </ItemGroup>
 
   <ItemGroup>
@@ -22,5 +20,13 @@
     <ProjectReference Include="..\Claims.Infrastructure\Claims.Infrastructure\Claims.Infrastructure.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+  	<Content Include="App_Data\**">
+  		<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+  	</Content>
+  </ItemGroup>
 
+   <ItemGroup>
+   	 <None Remove="App_Data\jsonTransform.xslt" />
+   </ItemGroup>
 </Project>

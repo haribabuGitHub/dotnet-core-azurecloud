@@ -61,6 +61,7 @@
     <PackageReference Include="Steeltoe.Management.TracingCore" Version="$(SteeltoeManagementTracingCore)" />
   </ItemGroup>
   <ItemGroup>
+    <ProjectReference Include="..\Claims\ClaimsAPI\Claims.API.csproj" />
     <ProjectReference Include="..\Codes\Codes.API.csproj" />
     <ProjectReference Include="..\DataAnalytics\DataAnalytics.API\DataAnalytics.API.csproj" />
     <ProjectReference Include="..\FileUpload\FileUpload.API\FileUpload.API.csproj" />
