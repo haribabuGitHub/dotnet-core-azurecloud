@@ -12,8 +12,6 @@
   <ItemGroup>
     <PackageReference Include="NJsonSchema" Version="$(NJsonSchema)" />
     <PackageReference Include="Serilog" Version="$(Serilog)" />
-    <PackageReference Include="Serilog.Sinks.PostgreSQL" Version="$(SerilogSinksPostgreSQL)" />
-    <PackageReference Include="Serilog.Sinks.PostgreSQL.Configuration" Version="$(SerilogSinksPostgreSQLConfiguration)" />
   </ItemGroup>
 
   <ItemGroup>

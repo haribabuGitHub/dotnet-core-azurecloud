@@ -81,8 +81,6 @@
     <SerilogSinksMSSqlServer>5.8.0</SerilogSinksMSSqlServer>
     <SerilogSinksOracle>1.1.1</SerilogSinksOracle>
     <MicrosoftAspNetCoreHttpFeatures>5.0.17</MicrosoftAspNetCoreHttpFeatures>
-	<SerilogSinksPostgreSQL>2.3.0</SerilogSinksPostgreSQL>
-	<SerilogSinksPostgreSQLConfiguration>1.0.1</SerilogSinksPostgreSQLConfiguration>
   </PropertyGroup>
   <PropertyGroup Label="Claims Package Versions">
     <ClaimsDbContext>6.0.0</ClaimsDbContext>
