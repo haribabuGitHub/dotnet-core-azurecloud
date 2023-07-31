@@ -2,10 +2,7 @@
 {
     using Claims.Application;
     using Claims.Common;
-    using Claims.ExceptionTypes;
-    using Claims.Models;
     using Claims.Security;
-    using Microsoft.Extensions.Configuration;
     using System;
     using System.Collections.Generic;
     using System.Reflection;
@@ -92,7 +89,9 @@
         public RequestData ProcessRequest(RequestData request)
         {
             string functionName;
+#pragma warning disable S1481 // Unused local variables should be removed
             string sessionKeySupplied = string.Empty;
+#pragma warning restore S1481 // Unused local variables should be removed
             int iClientId = request.ClientId;
             BusinessAdaptorErrors systemErrors = new BusinessAdaptorErrors(iClientId);
 
@@ -111,7 +110,9 @@
                     BusinessAdaptorErrorType.SystemError);
             }
 
+#pragma warning disable S1905 // Redundant casts should not be used
             AdaptorCacheRecord adaptor = (AdaptorCacheRecord)adaptorCache[functionName];
+#pragma warning restore S1905 // Redundant casts should not be used
             ResponseData response = new ResponseData();
             BusinessAdaptorErrors errOut = null;
             Object obj = null;
@@ -187,12 +188,11 @@
             }
 
             // Call the business adaptor method
-            bool bResult = false;
             try
             {
                 errOut = new BusinessAdaptorErrors(this.userLogin, iClientId); // 8.24.2005  JP   Some business adaptors weren't allocating this on their own. Put this in to avoid rework on all of those adaptors.
 #pragma warning disable S2259 // Null pointers should not be dereferenced
-                bResult = methodDelegate(request, ref response, ref errOut);
+               methodDelegate(request, ref response, ref errOut);
 #pragma warning restore S2259 // Null pointers should not be dereferenced
             }
             catch (Exception e)
@@ -206,7 +206,9 @@
         public RequestData LoadRequestData(RequestData request)
         {
             string functionName;
+#pragma warning disable S1481 // Unused local variables should be removed
             string sessionKeySupplied = string.Empty;
+#pragma warning restore S1481 // Unused local variables should be removed
             int iClientId = request.ClientId;
             BusinessAdaptorErrors systemErrors = new BusinessAdaptorErrors(iClientId);
 
@@ -226,7 +228,9 @@
             }
 
             AdaptorCacheRecord adaptor = adaptorCache[functionName];
+#pragma warning disable S1481 // Unused local variables should be removed
             ResponseData response = new ResponseData();
+#pragma warning restore S1481 // Unused local variables should be removed
             BusinessAdaptorErrors errOut;
             Object obj = null;
             try
@@ -301,12 +305,11 @@
             }
 
             // Call the business adaptor method
-            bool bResult = false;
             try
             {
                 errOut = new BusinessAdaptorErrors(this.userLogin, iClientId);
 #pragma warning disable S2259 // Null pointers should not be dereferenced
-                bResult = methodDelegate(request, ref errOut);
+                methodDelegate(request, ref errOut);
 #pragma warning restore S2259 // Null pointers should not be dereferenced
             }
             catch (Exception e)

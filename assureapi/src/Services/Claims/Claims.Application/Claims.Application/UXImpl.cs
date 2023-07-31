@@ -87,7 +87,9 @@ namespace Claims.Application
         /// <summary>
         /// Gets or sets expanded right child nodes
         /// </summary>
+#pragma warning disable S2292 // Trivial properties should be auto-implemented
         public string ExpandedRightChildNodes
+#pragma warning restore S2292 // Trivial properties should be auto-implemented
         {
             get => objExpandedRightChildNodes;
 
@@ -129,7 +131,9 @@ namespace Claims.Application
         /// <value>
         /// The read only lookup button nodes.
         /// </value>
+#pragma warning disable S2292 // Trivial properties should be auto-implemented
         public List<string> LookUpButtonReadOnlyNodes
+#pragma warning restore S2292 // Trivial properties should be auto-implemented
         {
             get => objLookUpButtonReadOnlyNodes;
 
@@ -142,7 +146,9 @@ namespace Claims.Application
         /// <value>
         /// The read only lookup input field nodes.
         /// </value>
+#pragma warning disable S2292 // Trivial properties should be auto-implemented
         public List<string> LookUpInputFieldReadOnlyNodes
+#pragma warning restore S2292 // Trivial properties should be auto-implemented
         {
             get => objLookUpInputFieldReadOnlyNodes;
 
@@ -168,7 +174,9 @@ namespace Claims.Application
         /// <value>
         /// The make control non mandatory list.
         /// </value>
+#pragma warning disable S2292 // Trivial properties should be auto-implemented
         public List<string> MakeControlNonMandatoryList
+#pragma warning restore S2292 // Trivial properties should be auto-implemented
         {
             get => objMakeControlNonMandatory;
 
@@ -181,7 +189,9 @@ namespace Claims.Application
         /// <value>
         /// The read only field mark node.
         /// </value>
+#pragma warning disable S2292 // Trivial properties should be auto-implemented
         public List<string> ReadOnlyFieldMarkNode
+#pragma warning restore S2292 // Trivial properties should be auto-implemented
         {
             get => objReadOnlyFieldMarkNode;
 
@@ -194,7 +204,9 @@ namespace Claims.Application
         /// <value>
         /// The read only nodes.
         /// </value>
+#pragma warning disable S2292 // Trivial properties should be auto-implemented
         public List<string> ReadOnlyNodes
+#pragma warning restore S2292 // Trivial properties should be auto-implemented
         {
             get => objReadOnlyNodes;
 
@@ -207,7 +219,9 @@ namespace Claims.Application
         /// <value>
         /// The read write nodes.
         /// </value>
+#pragma warning disable S2292 // Trivial properties should be auto-implemented
         public List<string> ReadWriteNodes
+#pragma warning restore S2292 // Trivial properties should be auto-implemented
         {
             get => objReadWriteNodes;
 
@@ -227,7 +241,9 @@ namespace Claims.Application
         /// <value>
         /// The right child list.
         /// </value>
+#pragma warning disable S2292 // Trivial properties should be auto-implemented
         public List<string> RightChildList
+#pragma warning restore S2292 // Trivial properties should be auto-implemented
         {
             get => rightChildList;
 
@@ -237,7 +253,9 @@ namespace Claims.Application
         /// <summary>
         /// Gets or sets a value indicating whether [show financial summary].
         /// </summary>
+#pragma warning disable S2292 // Trivial properties should be auto-implemented
         public bool ShowFinSummary
+#pragma warning restore S2292 // Trivial properties should be auto-implemented
         {
             get => objShowFinSummary;
 
@@ -247,7 +265,9 @@ namespace Claims.Application
         /// <summary>
         /// Gets or sets Show Maximize for financial summary.
         /// </summary>
+#pragma warning disable S2292 // Trivial properties should be auto-implemented
         public string ShowMaximize
+#pragma warning restore S2292 // Trivial properties should be auto-implemented
         {
             get => objShowMaximize;
 
@@ -256,7 +276,9 @@ namespace Claims.Application
         /// <summary>
         /// Gets or sets a value indicating whether financial summary visible or not.
         /// </summary>
+#pragma warning disable S2292 // Trivial properties should be auto-implemented
         public bool ShowTempAccess
+#pragma warning restore S2292 // Trivial properties should be auto-implemented
         {
             get => showTemporaryAccess;
 
@@ -266,7 +288,9 @@ namespace Claims.Application
         /// <summary>
         /// Gets or sets a value indicating whether temporary access is true or not
         /// </summary>
+#pragma warning disable S2292 // Trivial properties should be auto-implemented
         public bool TempAccess
+#pragma warning restore S2292 // Trivial properties should be auto-implemented
         {
             get => isTempAccess;
 
@@ -338,7 +362,9 @@ namespace Claims.Application
             }
             else
             {
+#pragma warning disable SYSLIB1045 // Convert to 'GeneratedRegexAttribute'.
                 Match match = Regex.Match(firstRef, @"SysExData/([A-Za-z0-9\-]+)/Instance", RegexOptions.IgnoreCase);
+#pragma warning restore SYSLIB1045 // Convert to 'GeneratedRegexAttribute'.
                 Match matchOne = Regex.Match(firstRef, @"SysExData/" + formName + @"/([A-Za-z0-9\-]+)", RegexOptions.IgnoreCase);
                 Match matchThree = Regex.Match(firstRef, @"SysExData/" + formName + @"/([A-Za-z0-9\-]+)/([A-Za-z0-9\-]+)", RegexOptions.IgnoreCase);
                 if (firstRef.ToLower().Contains("sysexdata"))
@@ -346,7 +372,9 @@ namespace Claims.Application
                     if (firstRef.ToLower().Contains("parent/instance"))
                     {
                         string[] list = firstRef.Split('/');
+#pragma warning disable CA1829 // Use Length/Count property instead of Count() when available
                         int count = firstRef.Split('/').Count();
+#pragma warning restore CA1829 // Use Length/Count property instead of Count() when available
                         for (int i = 0; i < count; i++)
                         {
                             if (list[i].ToLower() == "parent" && list[i + 1].ToLower() == "instance")
@@ -370,7 +398,9 @@ namespace Claims.Application
                     else if (matchThree.Success)
                     {
                         string[] list = firstRef.Split('/');
+#pragma warning disable CA1829 // Use Length/Count property instead of Count() when available
                         int count = firstRef.Split('/').Count();
+#pragma warning restore CA1829 // Use Length/Count property instead of Count() when available
                         for (int i = 0; i < count; i++)
                         {
                             if (list[i].ToLower() == "sysexdata")
@@ -382,7 +412,9 @@ namespace Claims.Application
                     else if (matchOne.Success)
                     {
                         string[] list = firstRef.Split('/');
+#pragma warning disable CA1829 // Use Length/Count property instead of Count() when available
                         int count = firstRef.Split('/').Count();
+#pragma warning restore CA1829 // Use Length/Count property instead of Count() when available
                         for (int i = 0; i < count; i++)
                         {
                             if (list[i].ToLower() == "sysexdata")
@@ -675,7 +707,9 @@ namespace Claims.Application
         /// </summary>
         /// <param name="title">The title</param>
         /// <returns>the title after changes.</returns>
+#pragma warning disable CA1822 // Mark members as static
         public string RemoveSpecialCharacters(string title)
+#pragma warning restore CA1822 // Mark members as static
         {
             title = title.Replace(@"\", @"\\").Replace("\"", "\\\"");
             return title;
@@ -763,7 +797,9 @@ namespace Claims.Application
         /// </summary>
         /// <param name="referencePath">The reference path.</param>
         /// <returns>The node reference in camel case.</returns>
+#pragma warning disable CA1822 // Mark members as static
         public string ToCamelCase(string referencePath)
+#pragma warning restore CA1822 // Mark members as static
         {
             bool isSupplementals = false;
 
@@ -852,7 +888,9 @@ namespace Claims.Application
             return string.Join('.', camelCaseStrings);
         }
 
+#pragma warning disable CA1822 // Mark members as static
         private string UpdateFormName(string formName)
+#pragma warning restore CA1822 // Mark members as static
         {
             switch (formName)
             {

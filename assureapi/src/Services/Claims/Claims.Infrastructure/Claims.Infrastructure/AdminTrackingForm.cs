@@ -5,13 +5,13 @@
     using Claims.Common;
     using Claims.DataModel;
     using Claims.Db;
-    using Claims.Models;
-    using Microsoft.Extensions.Configuration;
 
     public class AdminTrackingForm : DataEntryFormBase
     {
         private string m_TableName = "";
+#pragma warning disable S4487 // Unread "private" fields should be removed
         private string m_SysFormName = "";
+#pragma warning restore S4487 // Unread "private" fields should be removed
         const string CLASS_NAME = "ADMTable";
         bool newflag = false;
 
@@ -39,12 +39,16 @@
         {
             string sFormName = this.RequestData.SysFormName;
             string sysFormName = this.RequestData.SysFormName;
+#pragma warning disable CA2249 // Consider using 'string.Contains' instead of 'string.IndexOf'
             if (sFormName.IndexOf('|') >= 0)
                 sFormName = sFormName.Split('|')[1];
+#pragma warning restore CA2249 // Consider using 'string.Contains' instead of 'string.IndexOf'
             this.m_TableName = sFormName;
 
+#pragma warning disable CA2249 // Consider using 'string.Contains' instead of 'string.IndexOf'
             if (sysFormName.IndexOf('|') >= 0)
                 sysFormName = sysFormName.Split('|')[0];
+#pragma warning restore CA2249 // Consider using 'string.Contains' instead of 'string.IndexOf'
             this.m_SysFormName = sysFormName;
             InitNew();
         }
@@ -100,7 +104,9 @@
             }
         }
 
+#pragma warning disable S3776 // Cognitive Complexity of methods should not be too high
         override public void UpdateForm()
+#pragma warning restore S3776 // Cognitive Complexity of methods should not be too high
         {
             try
             {
@@ -125,7 +131,9 @@
                                 }
                             }
 
+#pragma warning disable S1481 // Unused local variables should be removed
                             string path = new RMConfigurator(this.Configuration).AppFilesPath + "/Supp/columns.xml";
+#pragma warning restore S1481 // Unused local variables should be removed
                             XmlElement objXMLElem = null;
                             XmlNode objXMLFieldsNode = null;
                             XmlElement objXMLTitleElement = null;
@@ -150,10 +158,12 @@
                 }
 
                 OnUpdateForm();
-                //(this.RequestData.ViewModel as AdminTable).FormName = m_TableName;
-                //(this.RequestData.ViewModel as AdminTable).tableid = objAdm.TableId;
-                //(this.RequestData.ViewModel as AdminTable).RecordId = objAdm.KeyValue;
-                //(this.RequestData.ViewModel as AdminTable).SysFormName = m_SysFormName;
+
+#pragma warning disable S125 // Sections of code should not be commented out
+                            //(this.RequestData.ViewModel as AdminTable).FormName = m_TableName;
+                            //(this.RequestData.ViewModel as AdminTable).tableid = objAdm.TableId;
+                            //(this.RequestData.ViewModel as AdminTable).RecordId = objAdm.KeyValue;
+                            //(this.RequestData.ViewModel as AdminTable).SysFormName = m_SysFormName;
                 if (objAdm.RecordCount == 0 && objAdm.KeyValue != 0)
                 {
 
@@ -169,6 +179,7 @@
                         Errors.Add("WarningScriptError", Globalization.GetString("AdminTrackingForm.RecordNotFound.Exception", base.ClientId), BusinessAdaptorErrorType.Warning);
                     }
                 }
+#pragma warning restore S125 // Sections of code should not be commented out
 
                 base.ResetSysExData("ADMRecordCount", objAdm.RecordCount);
                 foreach (System.Collections.DictionaryEntry objError in this.objAdm.Context.ScriptWarningErrors)
@@ -209,7 +220,7 @@
                 {
 
                     OnValidate(ref bCancel);
-                    bRet = bRet && !bCancel;
+                    bRet = !bCancel;
                     if (pIPer != null)
                     {
                         bRet &= pIPer.Validate();

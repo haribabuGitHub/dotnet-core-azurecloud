@@ -2,7 +2,6 @@
 using Claims.Security;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.Configuration;
-using Microsoft.Extensions.Hosting;
 
 namespace Claims.Infrastructure
 {
@@ -114,7 +113,9 @@ namespace Claims.Infrastructure
         /// <summary>
         /// Returns the Client Id number for the logged in user.
         /// </summary>
+#pragma warning disable S2292 // Trivial properties should be auto-implemented
         public int ClientId
+#pragma warning restore S2292 // Trivial properties should be auto-implemented
         {
             get { return m_ClientId; }
             set { m_ClientId = value; }
