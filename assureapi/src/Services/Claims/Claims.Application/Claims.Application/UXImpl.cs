@@ -386,7 +386,9 @@ namespace Claims.Application
                     else if (match.Success)
                     {
                         string[] list = firstRef.Split('/');
+#pragma warning disable CA1829 // Use Length/Count property instead of Count() when available
                         int count = firstRef.Split('/').Count();
+#pragma warning restore CA1829 // Use Length/Count property instead of Count() when available
                         for (int i = 0; i < count; i++)
                         {
                             if (list[i].ToLower() == "sysexdata" && list[i + 2].ToLower() == "instance")

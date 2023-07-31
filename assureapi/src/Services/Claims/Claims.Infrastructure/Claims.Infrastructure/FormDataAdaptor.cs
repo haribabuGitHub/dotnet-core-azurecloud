@@ -240,7 +240,7 @@ namespace Claims.Infrastructure
 
                 if ((this.requestData.SysCmd == Convert.ToInt32(EnumSystemCmd.Save)) && (this.requestData.SysFormId <= 0))
                 {
-                    if (objAdmForm == null)
+                    if (objAdmForm == null && objDEForm != null)
                     {
                         this.requestData.SysFormId = objDEForm.objData.KeyFieldValue;
                     }
@@ -279,7 +279,7 @@ namespace Claims.Infrastructure
                 {
                     if (sbKillFieldMarkNodes.Length > 0)
                     {
-                        sbKillFieldMarkNodes.Append("|");
+                        sbKillFieldMarkNodes.Append('|');
                     }
 
                     sbKillFieldMarkNodes.Append(sNode);
@@ -512,7 +512,6 @@ namespace Claims.Infrastructure
 
         private void UpdateRequestData(DataEntryFormBase objForm)
         {
-            ViewModel viewModel = this.requestData.ViewModel;
             objForm.UpdateRequestData();
             this.requestData.Function = "FormDataAdaptor.Navigate";
         }

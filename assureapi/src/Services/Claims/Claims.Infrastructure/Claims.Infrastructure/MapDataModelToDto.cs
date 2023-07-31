@@ -400,7 +400,11 @@
             {
                 lookupdesc = Conversion.ConvertObjToStr(DbFactory.ExecuteScalar((source as DataModel.SupplementalField).Context.DbConn.ConnectionString, "SELECT " + (source as DataModel.SupplementalField).SysAdminTrackDisplayFld + " FROM " + (source as DataModel.SupplementalField).SysAdminTrackTableName + " WHERE " + (source as DataModel.SupplementalField).SysAdminTrackTableName + "_ID = '" + Conversion.ConvertObjToStr(propertyValue) + "'"));
                 string sSysAdminTrackDisplayName = (source as DataModel.SupplementalField).SysAdminTrackDisplayFld;
-                int pos = sSysAdminTrackDisplayName.LastIndexOf("_") + 1;
+
+#pragma warning disable S125 // Sections of code should not be commented out
+                            //int pos = sSysAdminTrackDisplayName.LastIndexOf("_") + 1;
+                int pos = 0;
+#pragma warning restore S125 // Sections of code should not be commented out
                 sSysAdminTrackDisplayName = sSysAdminTrackDisplayName[pos..];
                 if (!string.IsNullOrEmpty(lookupdesc))
                 {
