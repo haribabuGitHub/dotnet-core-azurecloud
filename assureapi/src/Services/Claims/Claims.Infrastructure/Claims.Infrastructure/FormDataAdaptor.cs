@@ -244,7 +244,7 @@ namespace Claims.Infrastructure
                     {
                         this.requestData.SysFormId = objDEForm.objData.KeyFieldValue;
                     }
-                    else
+                    else if (objAdmForm != null)
                     {
                         this.requestData.SysFormId = objAdmForm.objAdm.KeyValue;
                     }
