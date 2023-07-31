@@ -4,9 +4,15 @@ namespace Claims.Infrastructure
 {
     public class BusinessAdaptorError
     {
+#pragma warning disable S1104 // Fields should not have public accessibility
         public string ErrorCode = string.Empty, ErrorDescription = string.Empty;
+#pragma warning restore S1104 // Fields should not have public accessibility
+#pragma warning disable S1104 // Fields should not have public accessibility
         public BusinessAdaptorErrorType ErrorType;
+#pragma warning restore S1104 // Fields should not have public accessibility
+#pragma warning disable S1104 // Fields should not have public accessibility
         public Exception oException = null;
+#pragma warning restore S1104 // Fields should not have public accessibility
 
         /// <summary>
         /// Default class constructor

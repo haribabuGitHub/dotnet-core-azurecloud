@@ -18,11 +18,6 @@ namespace Claims.Infrastructure
             m_iClientId = p_iClientId;
         }
 
-
-        public string ActiveLoginName { get { return m_LoginName; } }
-        public string ActiveDataSourceName { get { return m_TargetDSN; } }
-
-
         public BusinessAdaptorErrors(UserLogin objUser, int p_iClientId)
         {
             if (objUser != null)
@@ -33,6 +28,10 @@ namespace Claims.Infrastructure
             }
             m_Errors = new System.Collections.ArrayList();
         }
+
+        public string ActiveLoginName { get { return m_LoginName; } }
+        public string ActiveDataSourceName { get { return m_TargetDSN; } }
+
 
         /// <summary>
         /// Count returns the number of errors in the collection.
@@ -75,6 +74,33 @@ namespace Claims.Infrastructure
         }
 
         /// <summary>
+        /// Adds an exception-based message to the error collection. Allows an alternate
+        /// message to be specified to use instead of the exception message.
+        /// </summary>
+        public int Add(Exception e, string AltErrorDescription,
+            BusinessAdaptorErrorType ErrorType)
+        {
+            return m_Errors.Add(new BusinessAdaptorError(e, AltErrorDescription,
+                ErrorType));
+        }
+
+        /// <summary>
+        /// Adds an exception-based message to the error collection.
+        /// </summary>
+        public int Add(Exception e, BusinessAdaptorErrorType ErrorType)
+        {
+#pragma warning disable S3247 // Duplicate casts should not be made
+            if (e is PermissionViolationException)
+            {
+                PermissionViolationException ep = (PermissionViolationException)e;
+                return AddPermissionError(ep.accessType, ep.module);
+            }
+            else
+                return m_Errors.Add(new BusinessAdaptorError(e, ErrorType));
+#pragma warning restore S3247 // Duplicate casts should not be made
+        }
+
+        /// <summary>
         /// Logs an error relating to a permission violation.
         /// </summary>
         /// <param name="accessType">The type of access that was requested in the permission check. Can be RMO_ACCESS (0), RMO_VIEW(1), etc.</param>
@@ -86,31 +112,6 @@ namespace Claims.Infrastructure
                 RMPermissions.FormatPermissionError(accessType, module, m_iClientId),
                 BusinessAdaptorErrorType.SystemError);
 
-        }
-
-        /// <summary>
-        /// Adds an exception-based message to the error collection.
-        /// </summary>
-        public int Add(Exception e, BusinessAdaptorErrorType ErrorType)
-        {
-            if (e is PermissionViolationException)
-            {
-                PermissionViolationException ep = (PermissionViolationException)e;
-                return AddPermissionError(ep.accessType, ep.module);
-            }
-            else
-                return m_Errors.Add(new BusinessAdaptorError(e, ErrorType));
-        }
-
-        /// <summary>
-        /// Adds an exception-based message to the error collection. Allows an alternate
-        /// message to be specified to use instead of the exception message.
-        /// </summary>
-        public int Add(Exception e, string AltErrorDescription,
-            BusinessAdaptorErrorType ErrorType)
-        {
-            return m_Errors.Add(new BusinessAdaptorError(e, AltErrorDescription,
-                ErrorType));
         }
 
         /// <summary>

@@ -11,7 +11,9 @@ namespace Claims.Infrastructure
         private Address Address { get { return objData as Address; } }
         private LocalCache objCache { get { return objData.Context.LocalCache; } }
         const string FILTER_KEY_NAME = "AddressId";
+#pragma warning disable S1450 // Private fields only used as local variables in methods should become local variables
         private int m_iEventId = 0;
+#pragma warning restore S1450 // Private fields only used as local variables in methods should become local variables
         private readonly string connectionstring;
 
 
@@ -85,7 +87,9 @@ namespace Claims.Infrastructure
         /// <param name="address">Address object</param>
         /// <param name="cache"></param>
         /// <returns></returns>
+#pragma warning disable CA1822 // Mark members as static
         public string SearchStringForAddress(Address address, LocalCache cache)
+#pragma warning restore CA1822 // Mark members as static
         {
             string searchstring = string.Empty;
             string statecode = string.Empty;

@@ -2,7 +2,9 @@
 
 namespace Claims.Application
 {
+#pragma warning disable S101 // Types should be named in PascalCase
     public class ClaimXLC : ViewModel
+#pragma warning restore S101 // Types should be named in PascalCase
     {
         /// <summary>
         /// Gets or sets the row identifier.

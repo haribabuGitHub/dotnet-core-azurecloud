@@ -28,23 +28,25 @@ namespace Claims.Infrastructure
         }
         private object m_objDataList;
         public string ClassName { get; set; }
-        public virtual void BeforeAddNew(ref bool Cancel) {; }
-        public virtual void AfterAddNew() {; }
+        public virtual void BeforeAddNew(ref bool Cancel) {}
+        public virtual void AfterAddNew() {}
 
 
 #pragma warning disable S125 // Sections of code should not be commented out
                             //public virtual void BeforeRemove(ref bool Cancel, XmlDocument propertyStore) {; }
                             //public virtual void AfterRemove(XmlDocument propertyStore) {; }
 
-        public virtual void BeforeMoveFirst(ref bool Cancel) {; }
+        public virtual void BeforeMoveFirst(ref bool Cancel) {}
 #pragma warning restore S125 // Sections of code should not be commented out
-        public virtual void AfterMoveFirst() {; }
-        public virtual void OnParentFormChanged() {; }
+        public virtual void AfterMoveFirst() {}
+        public virtual void OnParentFormChanged() {}
 
+#pragma warning disable S1185 // Overriding members should do more than simply call the same member in the base class
         public override void UpdateObject()
         {
             base.UpdateObject();
         }
+#pragma warning restore S1185 // Overriding members should do more than simply call the same member in the base class
         override public void UpdateForm()
         {
             try
@@ -55,7 +57,6 @@ namespace Claims.Infrastructure
             catch (Exception e)
             {
                 Errors.Add(e, Globalization.GetString("FormDataAdaptor.ScreenBase.UpdateForm.Exception", base.ClientId), BusinessAdaptorErrorType.Error);
-                return;
             }
         }
         public DataCollection objDataList

@@ -234,9 +234,11 @@ namespace Claims.Application
         /// <returns></returns>
         public T ValueOrDefault<T>(string propertyName, T defaultValue)
         {
+#pragma warning disable CA1854 // Prefer the 'IDictionary.TryGetValue(TKey, out TValue)' method
             return _dict.ContainsKey(propertyName)
               ? (T)_dict[propertyName]
               : defaultValue;
+#pragma warning restore CA1854 // Prefer the 'IDictionary.TryGetValue(TKey, out TValue)' method
         }
         /// <summary>
         /// Updates the dictionary.

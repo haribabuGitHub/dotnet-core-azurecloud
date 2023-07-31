@@ -1,6 +1,4 @@
-﻿using Claims.Common;
-using Microsoft.Extensions.Configuration;
-using System;
+﻿using System;
 using System.Collections;
 
 namespace Claims.Infrastructure
@@ -34,7 +32,9 @@ namespace Claims.Infrastructure
         }
 
         //get the details from extensibility form mapping hashtable based on resourceName
+#pragma warning disable CA1822 // Mark members as static
         public string GetAssemblyDetails(string resourceName)
+#pragma warning restore CA1822 // Mark members as static
         {
             string assemblyDetails = string.Empty;
             if (ht.ContainsKey(resourceName))

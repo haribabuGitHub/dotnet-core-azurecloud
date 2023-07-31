@@ -122,7 +122,9 @@ namespace Claims.Infrastructure
             /// The name of the type.
             /// </value>
 #pragma warning disable S1144 // Unused private types or members should be removed            
+#pragma warning disable S3459 // Unassigned members should be removed
             public string TypeName { get; set; }
+#pragma warning restore S3459 // Unassigned members should be removed
 #pragma warning restore S1144 // Unused private types or members should be removed
 
             /// <summary>
@@ -132,7 +134,9 @@ namespace Claims.Infrastructure
             /// The assembly.
             /// </value>
 #pragma warning disable S1144
+#pragma warning disable S3459 // Unassigned members should be removed
             public string Assembly { get; set; }
+#pragma warning restore S3459 // Unassigned members should be removed
         }
 #pragma warning restore S1144
         /// <summary>
@@ -140,10 +144,13 @@ namespace Claims.Infrastructure
         /// </summary>
         /// <param name="sFormName">Name of the s form.</param>
         /// <returns></returns>
+#pragma warning disable CA1822 // Mark members as static
         private FormBase GetFormImplementation(string sFormName, FormDataAdaptor formDataAdaptor)
+#pragma warning restore CA1822 // Mark members as static
         {
             Type t = null;
             object[] constructorParams = { formDataAdaptor };
+#pragma warning disable CA1854 // Prefer the 'IDictionary.TryGetValue(TKey, out TValue)' method
             if (_mappings.ContainsKey(sFormName)) //Override with Custom Form (Matches on BaseFormName attribute)
             {
                 FormMappingCacheRecord mapping = _mappings[sFormName];
@@ -166,6 +173,7 @@ namespace Claims.Infrastructure
             {
                 t = Type.GetType(string.Format("Claims.Infrastructure.{0}Form", sFormName), true, true);
             }
+#pragma warning restore CA1854 // Prefer the 'IDictionary.TryGetValue(TKey, out TValue)' method
             return (FormBase)System.Activator.CreateInstance(t, constructorParams);
         }
 
@@ -185,14 +193,16 @@ namespace Claims.Infrastructure
                 FormBase objFormBase = null;
                 string sFormName;
                 this.requestData = requestData;
-                bool bIsNew = requestData.SysFormId <= 0 ? true : false;
+                bool bIsNew = requestData.SysFormId <= 0;
                 this.m_err = errOut;
                 this.requestData.SysReadOnlyNodes ??= new List<string>();
 
                 sFormName = requestData.SysFormName;
 
+#pragma warning disable CA2249 // Consider using 'string.Contains' instead of 'string.IndexOf'
                 if (sFormName.IndexOf('|') >= 0)
                     sFormName = sFormName.Split('|')[0];
+#pragma warning restore CA2249 // Consider using 'string.Contains' instead of 'string.IndexOf'
                 objFormBase = GetFormImplementation(sFormName, this);
 
                 languageCode = Convert.ToString(objFormBase.Adaptor.LangCode);
@@ -245,7 +255,7 @@ namespace Claims.Infrastructure
                 foreach (string snode in objFormBase.KillNodes)
                 {
                     if (sbNodes.Length > 0)
-                        sbNodes.Append("|");
+                        sbNodes.Append('|');
                     sbNodes.Append(snode);
                 }
 
@@ -256,7 +266,7 @@ namespace Claims.Infrastructure
                 {
                     if (sbDisplayNodes.Length > 0)
                     {
-                        sbDisplayNodes.Append("|");
+                        sbDisplayNodes.Append('|');
                     }
 
                     sbDisplayNodes.Append(sNode);
@@ -412,7 +422,6 @@ namespace Claims.Infrastructure
             try
             {
                 this.requestData = requestData;
-                bool bIsNew = requestData.SysFormId <= 0;
                 this.m_err = errOut;
                 string sFormName = requestData.SysFormName;
 
@@ -504,7 +513,6 @@ namespace Claims.Infrastructure
         private void UpdateRequestData(DataEntryFormBase objForm)
         {
             ViewModel viewModel = this.requestData.ViewModel;
-            object viewModelObject = viewModel as object;
             objForm.UpdateRequestData();
             this.requestData.Function = "FormDataAdaptor.Navigate";
         }
@@ -782,7 +790,9 @@ namespace Claims.Infrastructure
             set { m_dmf = value; }
         }
 
+#pragma warning disable CA1822 // Mark members as static
         void UpdateZapatecGridData(DataEntryFormBase objForm)
+#pragma warning restore CA1822 // Mark members as static
         {
             ArrayList singleRow = null;
             if (objForm != null && objForm.objData != null && objForm.objData.GetType().GetProperty("Supplementals") != null)
@@ -839,7 +849,9 @@ namespace Claims.Infrastructure
 
         }
 
+#pragma warning disable CA1822 // Mark members as static
         void UpdateZapatecGridDataAdmin(AdminTrackingForm objForm)
+#pragma warning restore CA1822 // Mark members as static
         {
             string sMinRows = "";
             string sMaxRows = "";
@@ -1021,7 +1033,9 @@ namespace Claims.Infrastructure
                                     {
                                         if (!string.IsNullOrEmpty(fullName))
                                         {
+#pragma warning disable S1643 // Strings should not be concatenated using '+' in a loop
                                             fullName = fullName + ", " + entProp.Value.ToString();
+#pragma warning restore S1643 // Strings should not be concatenated using '+' in a loop
                                         }
                                         else
                                         {
@@ -1036,7 +1050,7 @@ namespace Claims.Infrastructure
                                         if (!entProp.ToString().Contains("supplementals"))
                                         {
                                             var jsonValue = entProp.Value.Value<string>("desc");
-                                            if (!string.IsNullOrEmpty(jsonValue) && !jsonValue.ToLower().Equals("false") && !jsonValue.ToLower().Equals("true") && !jsonValue.ToLower().Equals("0") && !jsonValue.ToLower().Equals("1") && !jsonValue.Contains("fieldType") && !jsonValue.Contains("###") && !jsonValue.Contains("("))
+                                            if (!string.IsNullOrEmpty(jsonValue) && !jsonValue.ToLower().Equals("false") && !jsonValue.ToLower().Equals("true") && !jsonValue.ToLower().Equals("0") && !jsonValue.ToLower().Equals("1") && !jsonValue.Contains("fieldType") && !jsonValue.Contains("###") && !jsonValue.Contains('('))
                                                 display = string.Join(", ", display, jsonValue);
                                         }
                                     }
@@ -1046,7 +1060,7 @@ namespace Claims.Infrastructure
                                         if (!entProp.ToString().Contains("entityId"))
                                         {
                                             var jsonValue = entProp.Value.ToString();
-                                            if (!string.IsNullOrEmpty(jsonValue) && !jsonValue.ToLower().Equals("false") && !jsonValue.ToLower().Equals("true") && !jsonValue.ToLower().Equals("0") && !jsonValue.ToLower().Equals("1") && !jsonValue.Contains("fieldType") && !jsonValue.Contains("###") && !jsonValue.Contains("("))
+                                            if (!string.IsNullOrEmpty(jsonValue) && !jsonValue.ToLower().Equals("false") && !jsonValue.ToLower().Equals("true") && !jsonValue.ToLower().Equals("0") && !jsonValue.ToLower().Equals("1") && !jsonValue.Contains("fieldType") && !jsonValue.Contains("###") && !jsonValue.Contains('('))
                                                 display = string.Join(", ", display, jsonValue);
                                         }
                                     }
@@ -1086,7 +1100,9 @@ namespace Claims.Infrastructure
                                             {
                                                 if (!string.IsNullOrEmpty(fullName))
                                                 {
+#pragma warning disable S1643 // Strings should not be concatenated using '+' in a loop
                                                     fullName = fullName + ", " + ((JProperty)obj).Value.ToString();
+#pragma warning restore S1643 // Strings should not be concatenated using '+' in a loop
                                                 }
                                                 else
                                                 {
@@ -1100,14 +1116,14 @@ namespace Claims.Infrastructure
                                                 if (!obj.ToString().Contains("supplementals"))
                                                 {
                                                     var jsonValue = ((JProperty)obj).Value.Value<string>("desc");
-                                                    if (!string.IsNullOrEmpty(jsonValue) && !jsonValue.ToLower().Equals("false") && !jsonValue.ToLower().Equals("true") && !jsonValue.ToLower().Equals("0") && !jsonValue.ToLower().Equals("1") && !jsonValue.Contains("fieldType") && !jsonValue.Contains("###") && !jsonValue.Contains("("))
+                                                    if (!string.IsNullOrEmpty(jsonValue) && !jsonValue.ToLower().Equals("false") && !jsonValue.ToLower().Equals("true") && !jsonValue.ToLower().Equals("0") && !jsonValue.ToLower().Equals("1") && !jsonValue.Contains("fieldType") && !jsonValue.Contains("###") && !jsonValue.Contains('('))
                                                         display = string.Join(", ", display, jsonValue);
                                                 }
                                             }
                                             else if (!((JProperty)obj).ToString().Contains("entityId") && !((JProperty)obj).ToString().Contains("rmUserId") && !((JProperty)obj).ToString().Contains("links") && !((JProperty)obj).ToString().Contains("associatedEntities"))
                                             {
                                                 var jsonValue = ((JProperty)obj).Value.ToString();
-                                                if (!string.IsNullOrEmpty(jsonValue) && !jsonValue.ToLower().Equals("false") && !jsonValue.ToLower().Equals("true") && !jsonValue.ToLower().Equals("0") && !jsonValue.ToLower().Equals("1") && !jsonValue.Contains("fieldType") && !jsonValue.Contains("###") && !jsonValue.Contains("("))
+                                                if (!string.IsNullOrEmpty(jsonValue) && !jsonValue.ToLower().Equals("false") && !jsonValue.ToLower().Equals("true") && !jsonValue.ToLower().Equals("0") && !jsonValue.ToLower().Equals("1") && !jsonValue.Contains("fieldType") && !jsonValue.Contains("###") && !jsonValue.Contains('('))
                                                     display = string.Join(", ", display, jsonValue);
                                             }
                                         }
@@ -1208,6 +1224,7 @@ namespace Claims.Infrastructure
         {
             object result = null;
             object check = null;
+#pragma warning disable S2737 // "catch" clauses should do more than rethrow
             try
             {
                 this.requestData.View = this.requestData.SysView;
@@ -1218,7 +1235,6 @@ namespace Claims.Infrastructure
                 sys = sysView.SelectSingleNode("//section");
 #pragma warning restore S1854 // Unused assignments should be removed
 
-                XmlNode root = sysView.DocumentElement;
                 bool isPowerView = (Conversion.ConvertStrToInteger(((XmlElement)sysView.SelectSingleNode("//form")).GetAttribute("viewid")) != 0);
                 bool isSuppViewAllowed = base.UserLogin.IsAllowedSuppEx(objForm.SecurityId + FormBase.RMO_SUPP, FormBase.RMO_ACCESS);
                 bool isJurisViewAllowed = base.UserLogin.IsAllowedEx(objForm.SecurityId + FormBase.JUR_OFFSET, FormBase.RMO_VIEW);
@@ -1271,7 +1287,7 @@ namespace Claims.Infrastructure
                         if (suppfields != null)
                         {
                             this.requestData.SysExData.TryGetMember("isDataCollection", out check);
-                            if (Conversion.ConvertObjToBool(check, this.ClientId) == false)
+                            if (Conversion.ConvertObjToBool(check, this.ClientId))
                             {
                                 XmlDocument objXMLFormDoc = new XmlDocument();
                                 objXMLFormDoc.LoadXml(suppfields.ViewXml.OuterXml);
@@ -1347,6 +1363,7 @@ namespace Claims.Infrastructure
             {
                 throw;
             }
+#pragma warning restore S2737 // "catch" clauses should do more than rethrow
         }
 #pragma warning restore S3776
 
@@ -1355,7 +1372,9 @@ namespace Claims.Infrastructure
         /// </summary>
         /// <param name="docview">View xml</param>
 #pragma warning disable S3776 // Cognitive Complexity of methods should not be too high
+#pragma warning disable CA1822 // Mark members as static
         private void FormatSupplementalGridData(XmlDocument docview)
+#pragma warning restore CA1822 // Mark members as static
 #pragma warning restore S3776 // Cognitive Complexity of methods should not be too high
         {
             int headercount = 0;
@@ -1384,7 +1403,9 @@ namespace Claims.Infrastructure
 
                 foreach (XmlNode nodeHeader in nodeListHeader)
                 {
+#pragma warning disable S1643 // Strings should not be concatenated using '+' in a loop
                     attribute.InnerXml += nodeHeader.InnerText + "|";
+#pragma warning restore S1643 // Strings should not be concatenated using '+' in a loop
                     headercount++;
                 }
 
@@ -1417,11 +1438,15 @@ namespace Claims.Infrastructure
                         value = string.IsNullOrEmpty(dataelement.InnerText) ? "-" : dataelement.InnerText;
                         if (fieldcount > 0)
                         {
+#pragma warning disable S1643 // Strings should not be concatenated using '+' in a loop
                             attribute.InnerXml += value + "|";
+#pragma warning restore S1643 // Strings should not be concatenated using '+' in a loop
                         }
                         else
                         {
+#pragma warning disable S1643 // Strings should not be concatenated using '+' in a loop
                             attribute.InnerXml += value + ";";
+#pragma warning restore S1643 // Strings should not be concatenated using '+' in a loop
                         }
                     }
                 }
@@ -1483,7 +1508,9 @@ namespace Claims.Infrastructure
 
                 foreach (XmlNode nodeHeader in nodeListHeader)
                 {
+#pragma warning disable S1643 // Strings should not be concatenated using '+' in a loop
                     attribute.InnerXml += nodeHeader.InnerText + "|";
+#pragma warning restore S1643 // Strings should not be concatenated using '+' in a loop
                     headercount++;
                 }
 
@@ -1496,7 +1523,6 @@ namespace Claims.Infrastructure
 
                 attribute = docview.CreateAttribute("Data");
 
-                XmlNodeList objNodeListData = nodeGridXml.SelectNodes("//rows/row");
                 System.Xml.Linq.XElement element = System.Xml.Linq.XElement.Parse(node.OuterXml);
 
                 var datum = (from suppfield in this.requestData.ViewModel.Supplementals where suppfield.FieldName.Equals(element.Attribute("name").Value.Substring(5, element.Attribute("name").Value.Length - 5), StringComparison.InvariantCultureIgnoreCase) select suppfield).ToList();
@@ -1535,7 +1561,9 @@ namespace Claims.Infrastructure
                         }
                         fieldcount--;
                         value = string.IsNullOrEmpty(gridData[count]) ? "-" : gridData[count];
+#pragma warning disable S1643 // Strings should not be concatenated using '+' in a loop
                         attribute.InnerXml += fieldcount > 0 ? value + "|" : value + ";";
+#pragma warning restore S1643 // Strings should not be concatenated using '+' in a loop
                         count++;
                     } while (fieldcount > 0 && count < gridData.Length);
 

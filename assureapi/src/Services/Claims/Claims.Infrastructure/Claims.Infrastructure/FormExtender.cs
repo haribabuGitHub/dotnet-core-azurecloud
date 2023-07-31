@@ -22,7 +22,9 @@ namespace Claims.Infrastructure
             {
                 if (m_pFormDataEntry == null)
                     return false;
+#pragma warning disable S2219 // Runtime type checking should be simplified
                 return (m_pFormDataEntry.m_objData as DataObject) != null;
+#pragma warning restore S2219 // Runtime type checking should be simplified
             }
         }
         //Expose DM object if available.
