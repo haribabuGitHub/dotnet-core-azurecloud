@@ -87,9 +87,9 @@
         /// <param name="data">Delimited string</param>
         /// <param name="delim">Delimiter used</param>
         /// <returns>Part of string</returns>
-        public string GetSubString(string data, string delim)
+        public static string GetSubString(string data, string delim)
         {
-            string value = data.Contains("|") ? data.Substring(0, data.IndexOf('|')) : data;
+            string value = data.Contains('|') ? data.Substring(0, data.IndexOf('|')) : data;
             return value;
         }
 
@@ -99,7 +99,7 @@
         /// <param name="s1">string 1</param>
         /// <param name="s2">string 2</param>
         /// <returns>return string value.</returns>
-        public string Concat(string s1, string s2)
+        public static string Concat(string s1, string s2)
         {
             return string.Concat(s1, s2);
         }
@@ -228,7 +228,7 @@
         /// </summary>
         /// <param name="p_sDataValue">Date as string.</param>
         /// <returns>Returns formatted date time.</returns>
-        public string FormatDateTime(string p_sDataValue)
+        public static string FormatDateTime(string p_sDataValue)
         {
             string returnstring = Conversion.GetDBDTTMFormat(p_sDataValue, "d", "t");
             if (string.IsNullOrEmpty(returnstring))

@@ -129,7 +129,7 @@ namespace Claims.Infrastructure
                 objUxImp.RequiredForNavigation = viewData.RequestData.RequiredForNavigation;
                 objUxImp.LookUpButtonReadOnlyNodes = viewData.RequestData.SysLookUpButtonReadOnlyNodes;
                 objUxImp.LookUpInputFieldReadOnlyNodes = viewData.RequestData.SysLookUpInputFieldReadOnlyNodes;
-                this.SetRightChildExpendAttribute(ref objUxImp, viewData, userLogin);
+                SetRightChildExpendAttribute(ref objUxImp, viewData, userLogin);
                 xsltArgs.AddExtensionObject("urn:UXImpl", objUxImp);
                 xsltArgs.AddParam("controloverlimitsetting", string.Empty, 50);
                 xsltArgs.AddParam("controllimitsetting", string.Empty, 16);
@@ -140,7 +140,7 @@ namespace Claims.Infrastructure
             }
         }
         
-        private void UpdateViewBreakMethod1(ref ViewData viewData, XDocument document, XElement formElement, UXViewModel uxViewModel)
+        private static void UpdateViewBreakMethod1(ref ViewData viewData, XDocument document, XElement formElement, UXViewModel uxViewModel)
         {
             if (!viewData.IsViewPermissionEnabled)
             {
@@ -171,14 +171,14 @@ namespace Claims.Infrastructure
             }
         }
 
-        private void UpdateViewBreakMethod2ref (ref ViewData viewData, ref List<string> killNodes, ref List<string> nodesToBeKilled)
+        private static void UpdateViewBreakMethod2ref (ref ViewData viewData, ref List<string> killNodes, ref List<string> nodesToBeKilled)
         {
             killNodes = !string.IsNullOrEmpty(viewData.ResponseData.SysKilledNodes) ? viewData.ResponseData.SysKilledNodes.Split('|').ToList() : new List<string>();
             List<string> displayNodes = !string.IsNullOrEmpty(viewData.ResponseData.SysDisplayNodes) ? viewData.ResponseData.SysDisplayNodes.Split('|').ToList() : new List<string>();
             nodesToBeKilled = killNodes.FindAll(x => !displayNodes.Contains(x));
         }
 
-        private void UpdateViewBreakMethod3(ref ViewData viewData, XDocument document, List<string> nodesToBeKilled)
+        private static void UpdateViewBreakMethod3(ref ViewData viewData, XDocument document, List<string> nodesToBeKilled)
         {
             foreach (string nodeName in nodesToBeKilled)
             {
@@ -202,7 +202,7 @@ namespace Claims.Infrastructure
             }
         }
 
-        private void UpdateViewBreakMethod4(ref ViewData viewData, XDocument document, UserLogin userLogin)
+        private static void UpdateViewBreakMethod4(ref ViewData viewData, XDocument document, UserLogin userLogin)
         {
             if (viewData.RequestData.ModifyControlProperties != null)
             {
@@ -224,7 +224,7 @@ namespace Claims.Infrastructure
             }
         }
 
-        private void UpdateViewBreakMethod4Sub(string key, XDocument document, dynamic objProperties)
+        private static void UpdateViewBreakMethod4Sub(string key, XDocument document, dynamic objProperties)
         {
             XElement element = key.Equals("formsubtitle")
                             ? document.Descendants("subtitle").FirstOrDefault()
@@ -243,7 +243,7 @@ namespace Claims.Infrastructure
                 }
             }
         }
-        private void UpdateViewBreakMethod5(ref ViewData viewData, ref UXImpl objUxImp, UserLogin userLogin, XDocument document)
+        private static void UpdateViewBreakMethod5(ref ViewData viewData, ref UXImpl objUxImp, UserLogin userLogin, XDocument document)
         {
             if (!userLogin.IsAllowedEx(viewData.RequestData.SysSid, FormBase.RMO_DELETE))
             {
@@ -284,7 +284,7 @@ namespace Claims.Infrastructure
             }
 
         }
-        private void UpdateViewBreakMethod6(ref ViewData viewData, ref UXImpl objUxImp)
+        private static void UpdateViewBreakMethod6(ref ViewData viewData, ref UXImpl objUxImp)
         {
             if (viewData.ResponseData.ViewModel.SysExData != null)
             {
@@ -353,7 +353,7 @@ namespace Claims.Infrastructure
             return view;
         }
 
-        private void SetRightChildExpendAttribute(ref UXImpl objUXImpl, ViewData viewData, UserLogin userLogin)
+        private static void SetRightChildExpendAttribute(ref UXImpl objUXImpl, ViewData viewData, UserLogin userLogin)
         {
             XDocument xmlUserPrefDocument = null;
             string hiddenChilds = string.Empty;
@@ -398,7 +398,7 @@ namespace Claims.Infrastructure
             return xml;
         }
 
-        private void UpdateGroupAssociation(XDocument document, UserLogin userLogin)
+        private static void UpdateGroupAssociation(XDocument document, UserLogin userLogin)
         {
             List<string> groupAssociations = new List<string>();
             List<string> controlsToBeremoved = new List<string>();
@@ -490,7 +490,7 @@ namespace Claims.Infrastructure
             }
         }
 
-        private void SupplementalHistoryGridNode(XDocument view, ViewData viewData)
+        private static void SupplementalHistoryGridNode(XDocument view, ViewData viewData)
         {
             XElement objSuppGridGrp = null;
             IEnumerable<XElement> grids = view.Descendants("control").Where(x => !object.ReferenceEquals(x.Attribute("type"), null) && x.Attribute("type").Value.Equals("ZapatecHistoryGrid", StringComparison.InvariantCultureIgnoreCase));
@@ -505,9 +505,9 @@ namespace Claims.Infrastructure
             {
                 string name = node.Attribute("name").Value;
                 Dictionary<string, string> control = viewData.ResponseData.ModifiedControlsList.Find(x => x.ContainsKey("id") && x["id"] == name + "_zapatecgridxml");
-                if (control != null && control.ContainsKey("Text"))
+                if (control != null && control.TryGetValue("Text", out string value))
                 {
-                    string columnNames = string.Join("~", XDocument.Parse(control["Text"]).Descendants("title").Select(x => x.Value).ToList());
+                    string columnNames = string.Join("~", XDocument.Parse(value).Descendants("title").Select(x => x.Value).ToList());
                     node.Add(new XAttribute("columnDef", columnNames));
                 }
 

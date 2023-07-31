@@ -1,4 +1,6 @@
-﻿namespace Claims.API.Controllers
+﻿using System;
+
+namespace Claims.API.Controllers
 {
     using Claims.API.Helper;
     using Claims.Application;
@@ -647,7 +649,7 @@
                 route = route.ToLower();
                 if (route.Contains("riskmasterapi/entities/") && (formname.Equals("employee", StringComparison.InvariantCultureIgnoreCase) || formname.Equals("staff", StringComparison.InvariantCultureIgnoreCase) || formname.Equals("driver", StringComparison.InvariantCultureIgnoreCase) || formname.Equals("physician", StringComparison.InvariantCultureIgnoreCase) || formname.Equals("patient", StringComparison.InvariantCultureIgnoreCase)))
                 {
-                    route = "/riskmasterapi/" + route.Substring(route.IndexOf(formname, StringComparison.InvariantCultureIgnoreCase), route.Length - route.IndexOf(formname, StringComparison.InvariantCultureIgnoreCase));
+                    route = string.Concat("/riskmasterapi/", route.AsSpan(route.IndexOf(formname, StringComparison.InvariantCultureIgnoreCase), route.Length - route.IndexOf(formname, StringComparison.InvariantCultureIgnoreCase)));
                 }
             }
 

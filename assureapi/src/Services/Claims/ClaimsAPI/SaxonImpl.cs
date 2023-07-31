@@ -1,4 +1,5 @@
-﻿//namespace Claims.API
+﻿#pragma warning disable S125//To be done later
+//namespace Claims.API
 //{
 //    using Claims.Common;
 //    using Claims.Security;
@@ -251,3 +252,4 @@
 //        }
 //    }
 //}
+#pragma warning restore S125
