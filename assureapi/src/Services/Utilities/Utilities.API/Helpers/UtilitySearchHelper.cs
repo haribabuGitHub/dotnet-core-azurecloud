@@ -82,10 +82,12 @@ namespace Utilities.API
                             string groupName = ((XElement)new List<XNode>(element)[0]).Attribute("groupname") != null ? ((XElement)new List<XNode>(element)[0]).Attribute("groupname").Value : string.Empty;
                             if (pageId <= 0 && !string.IsNullOrEmpty(groupName))
                             {
-                                objSectionList = GroupNameExists(pageidentifier, element, oDBReader);
+                                objSectionList = GroupNameExists(pageidentifier, element, oDBReader, viewDataSource);
                             }
                             else
                             {
+                                string listsection = string.Empty;
+                                string tabsection = string.Empty;
                                 SectionDetails objSectionDetails = new SectionDetails();
                                 objSectionDetails.Href = ((XElement)new List<XNode>(element)[0]).Attribute("href").Value;
                                 objSectionDetails.Title = ((XElement)new List<XNode>(element)[0]).Attribute("title").Value;
@@ -94,6 +96,34 @@ namespace Utilities.API
                                 objSectionDetails.Value = oDBReader.GetString("RESOURCE_VALUE");
                                 objSectionDetails.Section = oDBReader.GetString("SECTION_NAME").ToLower();
                                 objSectionDetails.SubSection = oDBReader.GetString("SUBSECTION_NAME").ToLower();
+                                tabsection = "SELECT RESOURCE_VALUE FROM LOCAL_RESOURCE WHERE SECTION_NAME = '" + objSectionDetails.Section + "' AND KEYWORDS = '" + objSectionDetails.Section + "'";
+                                tabsection = Conversion.ConvertObjToStr(DbFactory.ExecuteScalar(viewDataSource, tabsection));
+                                listsection = "SELECT RESOURCE_VALUE FROM LOCAL_RESOURCE WHERE RESOURCE_KEY = '" + objSectionDetails.SubSection + "'";
+                                listsection = Conversion.ConvertObjToStr(DbFactory.ExecuteScalar(viewDataSource, listsection));
+                                if (tabsection != string.Empty && listsection != string.Empty) // screens having mat-tab and claims-list.
+                                {
+                                    if (oDBReader.GetString("RESOURCE_KEY") == objSectionDetails.SubSection)
+                                    {
+                                        objSectionDetails.Name = string.Format("{0}->{1}", tabsection, objSectionDetails.Name);
+                                    }
+                                    else
+                                    {
+                                        objSectionDetails.Name = string.Format("{0}->{1}->{2}", tabsection, listsection, objSectionDetails.Name);
+                                    }
+                                }
+                                else if (tabsection != string.Empty && listsection == string.Empty) // screens having only mat-tab
+                                {
+                                    objSectionDetails.Name = string.Format("{0}->{1}", tabsection, objSectionDetails.Name);
+                                }
+                                else if (tabsection == string.Empty && listsection != string.Empty) // screens having only claims-list
+                                {
+                                    objSectionDetails.Name = string.Format("{0}->{1}", listsection, objSectionDetails.Name);
+                                }
+                                else
+                                {
+                                    objSectionDetails.Name = objSectionDetails.Value;
+                                }
+
                                 objSectionList.List.Add(objSectionDetails);
                             }
                         }
@@ -108,7 +138,7 @@ namespace Utilities.API
             }
         }
 
-        private static SectionList GroupNameExists(int pageidentifier, List<XNode> element, DbReader oDBReader)
+        private static SectionList GroupNameExists(int pageidentifier, List<XNode> element, DbReader oDBReader, string viewDataSource)
         {
             SectionList objSectionList = new SectionList();
             foreach (XNode x in element)
@@ -123,6 +153,16 @@ namespace Utilities.API
                 objSectionDetails.Value = oDBReader.GetString("RESOURCE_VALUE");
                 objSectionDetails.Section = oDBReader.GetString("SECTION_NAME").ToLower();
                 objSectionDetails.SubSection = oDBReader.GetString("SUBSECTION_NAME").ToLower();
+                string tabsection = "SELECT RESOURCE_VALUE FROM LOCAL_RESOURCE WHERE SECTION_NAME = '" + objSectionDetails.Section + "' AND KEYWORDS = '" + objSectionDetails.Section + "'";
+                tabsection = Conversion.ConvertObjToStr(DbFactory.ExecuteScalar(viewDataSource, tabsection));
+                string listsection = "SELECT RESOURCE_VALUE FROM LOCAL_RESOURCE WHERE RESOURCE_KEY = '" + objSectionDetails.SubSection + "'";
+                listsection = Conversion.ConvertObjToStr(DbFactory.ExecuteScalar(viewDataSource, listsection));
+                objSectionDetails.Name = string.Format("{0}->{2}->{3} (LOB-{1})", tabsection, objSectionDetails.Title, listsection, objSectionDetails.Value);
+                if (oDBReader.GetString("RESOURCE_KEY") == objSectionDetails.SubSection)
+                {
+                    objSectionDetails.Name = string.Format("{0}->{1}", tabsection, listsection);
+                }
+
                 objSectionList.List.Add(objSectionDetails);
             }
 
