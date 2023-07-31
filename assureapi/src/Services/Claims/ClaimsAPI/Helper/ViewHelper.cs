@@ -132,8 +132,8 @@
             if (!string.IsNullOrEmpty(View?.UXView))
             {
                 XDocument document = XDocument.Parse(View.UXView);
-                XElement element = document.Descendants("internal").FirstOrDefault(x => !ReferenceEquals(x.Attribute("name"), null) && x.Attribute("name").Value.Equals("SysSerializationConfig"));
-                if (!ReferenceEquals(element, null))
+                XElement element = document.Descendants("internal").FirstOrDefault(x => x.Attribute("name") is not null && x.Attribute("name").Value.Equals("SysSerializationConfig"));
+                if (element is not null)
                 {
                     serializationConfig = new List<string>();
                     foreach (XElement node in element.Descendants())
@@ -154,7 +154,7 @@
             }
 
             XElement objSuppGridGrp = null;
-            IEnumerable<XElement> grids = view.Descendants("control").Where(x => !ReferenceEquals(x.Attribute("type"), null) && x.Attribute("type").Value.Equals("zapatecgrid", StringComparison.InvariantCultureIgnoreCase));
+            IEnumerable<XElement> grids = view.Descendants("control").Where(x => x.Attribute("type") is not null && x.Attribute("type").Value.Equals("zapatecgrid", StringComparison.InvariantCultureIgnoreCase));
             string maxRows = string.Empty;
             string minRows = string.Empty;
 
@@ -195,10 +195,11 @@
             if (objSuppGridGrp.Descendants("displaycolumn").Any())
             {
                 var toolbar = view.Descendants("toolbar")?.LastOrDefault();
-                if (toolbar != null)
+                if (toolbar == null)
                 {
-                    toolbar.AddBeforeSelf(objSuppGridGrp);
+                    return;
                 }
+                toolbar.AddBeforeSelf(objSuppGridGrp);
             }
         }
 
@@ -228,10 +229,7 @@
             if (objSuppGridGrp.Descendants("displaycolumn").Any())
             {
                 var viewToolbarDescendants = view.Descendants("toolbar").LastOrDefault();
-                if (viewToolbarDescendants != null)
-                {
-                    viewToolbarDescendants.AddBeforeSelf(objSuppGridGrp);
-                }
+                viewToolbarDescendants?.AddBeforeSelf(objSuppGridGrp);
             }
         }
 
@@ -249,10 +247,7 @@
 
                  XElement formElement = null;
                 formElement = document.Descendants("form").FirstOrDefault();
-                if (formElement is not null)
-                {
-                    formElement.SetAttributeValue("isTabView", View.IsTabView.Equals(-1) ? "true" : "false");
-                }
+                formElement?.SetAttributeValue("isTabView", View.IsTabView.Equals(-1) ? "true" : "false");
 
                 UXImpl objUxImp = new UXImpl(document)
                 {
@@ -291,7 +286,7 @@
             }
         }
 
-        private void UpdateViewBreak(bool isViewPermissionEnabled, ref XDocument document)
+        private static void UpdateViewBreak(bool isViewPermissionEnabled, ref XDocument document)
         {
             if (!isViewPermissionEnabled)
             {
@@ -316,7 +311,7 @@
             }
         }
 
-        private void UpdateViewBreak1(ref List<string> nodesToBeKilled, RequestData responseData, ref XDocument document)
+        private static void UpdateViewBreak1(ref List<string> nodesToBeKilled, RequestData responseData, ref XDocument document)
         {
             foreach (string nodeName in nodesToBeKilled)
             {
@@ -344,7 +339,7 @@
 
         }
 
-        private void UpdateViewBreak2(ref XDocument document, RequestData responseData)
+        private static void UpdateViewBreak2(ref XDocument document, RequestData responseData)
         {
             foreach (string key in responseData.ModifyControlProperties.Keys)
             {
@@ -375,7 +370,7 @@
             if (request.Method.Equals("GET", StringComparison.InvariantCultureIgnoreCase)
                     && responseData.SysFormId <= 0
                     && !userLogin.IsAllowedEx(responseData.SysSid, FormBase.RMO_CREATE)
-                || !ReferenceEquals(responseData.SysReadOnlyNodes, null) && (responseData.SysReadOnlyNodes.Contains("readOnlyPage") || responseData.SysReadOnlyNodes.Contains("readOnlyPageExceptSupp") && responseData.SysReadOnlyNodes.Contains("readOnlyPageForSupp")))
+                || responseData.SysReadOnlyNodes is not null && (responseData.SysReadOnlyNodes.Contains("readOnlyPage") || responseData.SysReadOnlyNodes.Contains("readOnlyPageExceptSupp") && responseData.SysReadOnlyNodes.Contains("readOnlyPageForSupp")))
             {
                 document.Descendants("button").Where(node => node.Attribute("type") != null && ((string)node.Attribute("type")).Equals("save")).Remove();
                 responseData.ViewModel.Links.RemoveAll(x => x.Method.Equals(HttpMethod.Post.Method));
@@ -407,7 +402,7 @@
             }
         }
 
-        private void UpdateViewBreak5(ref UXImpl objUxImp, RequestData responseData)
+        private static void UpdateViewBreak5(ref UXImpl objUxImp, RequestData responseData)
         {
             if (responseData.ViewModel.SysExData != null)
             {
@@ -543,12 +538,12 @@
             CheckSuppVisibilityBreak6(ref objAttr, ref count, ref document, ref node, childControlName);
         }
 
-        private string GetNodeAttributeValue(XElement objClientCtrlNode, string attribute)
+        private static string GetNodeAttributeValue(XElement objClientCtrlNode, string attribute)
         {
             return objClientCtrlNode.Attribute(attribute) != null ? objClientCtrlNode.Attribute(attribute).Value : string.Empty;
         }
 
-        private void CheckSuppVisibilityBreak1(string refValue, ref Object ctrlValue, string checkType, RequestData responseData, string refPropertyPath, string type)
+        private static void CheckSuppVisibilityBreak1(string refValue, ref Object ctrlValue, string checkType, RequestData responseData, string refPropertyPath, string type)
         {
             if (type == "supplementalfield")
             {
@@ -585,7 +580,7 @@
             }
         }
 
-        private void CheckSuppVisibiltyBreak1Sub(ref Object ctrlValue, string refValue, string checkType, RequestData responseData)
+        private static void CheckSuppVisibiltyBreak1Sub(ref Object ctrlValue, string refValue, string checkType, RequestData responseData)
         {
             if (!string.IsNullOrEmpty(checkType) && checkType.Equals("code"))
             {
@@ -605,7 +600,7 @@
             }
         }
 
-        private void CheckSuppVisibilityBreak2(ref string refValue, ref dynamic ctrlValue, RequestData responseData, string refPropertyPath, ref string[] refList)
+        private static void CheckSuppVisibilityBreak2(ref string refValue, ref dynamic ctrlValue, RequestData responseData, string refPropertyPath, ref string[] refList)
         {
             object getTypeName = default;
             dynamic tempViewModel = null;
@@ -641,7 +636,7 @@
 
         }
 
-        private void CheckSuppVisibiltyBreak2Sub(ref ViewModel viewModel, ref dynamic tempViewModel, ref string refValue, ref object getTypeName, ref dynamic ctrlValue)
+        private static void CheckSuppVisibiltyBreak2Sub(ref ViewModel viewModel, ref dynamic tempViewModel, ref string refValue, ref object getTypeName, ref dynamic ctrlValue)
         {
             if (viewModel != null)
             {
@@ -665,7 +660,7 @@
             }
         }
 
-        private void CheckSuppVisibiltyBreak3(ref string getTypeName, ref dynamic ctrlValue, RequestData responseData, dynamic refValue)
+        private static void CheckSuppVisibiltyBreak3(ref string getTypeName, ref dynamic ctrlValue, RequestData responseData, dynamic refValue)
         {
             switch (getTypeName.ToString())
             {
@@ -679,15 +674,16 @@
                     break;
 
                 default:
-                    var objTemp = (dynamic)responseData.ViewModel.GetType().GetProperty(refValue).GetValue(responseData.ViewModel, null);
+                    var objTemp = responseData.ViewModel.GetType().GetProperty(refValue).GetValue(responseData.ViewModel, null);
                     if (objTemp.GetType().IsGenericType && objTemp.GetType().GetGenericTypeDefinition() == typeof(List<>))
                     {
                         string value = string.Empty;
                         foreach (dynamic o in objTemp)
                         {
-                            if (o.GetType().GetProperty("Id") != null)
-                            {
-                                value += string.Format("|{0}|", o.Id);
+#pragma warning disable S1643//To be done later
+                        if (o.GetType().GetProperty("Id") != null)
+                        {
+                            value += string.Format("|{0}|", o.Id);
                             }
                         }
 
@@ -705,7 +701,7 @@
             }
         }
 
-        private void CheckSuppVisibiltyBreak4(ref dynamic tempViewModel, ref object getTypeName, ref dynamic ctrlValue)
+        private static void CheckSuppVisibiltyBreak4(ref dynamic tempViewModel, ref object getTypeName, ref dynamic ctrlValue)
         {
             switch (getTypeName.ToString())
             {
@@ -747,7 +743,7 @@
 
         }
 
-        private void CheckSuppVisibilityBreak5(ref dynamic ctrlValue, ref dynamic tempViewModel, dynamic refValue,ref  dynamic getTypeName, RequestData responseData)
+        private static void CheckSuppVisibilityBreak5(ref dynamic ctrlValue, ref dynamic tempViewModel, dynamic refValue,ref  dynamic getTypeName, RequestData responseData)
         {
             
                 switch (getTypeName.ToString())
@@ -762,7 +758,7 @@
 
                     default:
                         {
-                            var objTemp = (dynamic)responseData.ViewModel.GetType().GetProperty(refValue).GetValue(responseData.ViewModel, null);
+                            var objTemp = responseData.ViewModel.GetType().GetProperty(refValue).GetValue(responseData.ViewModel, null);
                             if (objTemp.GetType().IsGenericType && objTemp.GetType().GetGenericTypeDefinition() == typeof(List<>))
                             {
                                 string value = string.Empty;
@@ -773,8 +769,8 @@
                                         value += $"|{o.Id}|";
                                     }
                                 }
-
-                                ctrlValue = value;
+#pragma warning restore S1643
+                        ctrlValue = value;
                             }
                             else
                             {
@@ -789,14 +785,14 @@
                 }
         }
 
-        private void CheckSuppVisibilityBreak6(ref XAttribute objAttr, ref int count,ref XDocument document, ref XElement node, string childControlName)
+        private static void CheckSuppVisibilityBreak6(ref XAttribute objAttr, ref int count,ref XDocument document, ref XElement node, string childControlName)
         {
             objAttr = new XAttribute("hide", count.Equals(default));
             XElement objZaptecGridCtrl = document.Descendants("control").FirstOrDefault(x => x.Attribute("type") != null && x.Attribute("type").Value.Equals("zapatecgrid", StringComparison.OrdinalIgnoreCase) && x.Attribute("name") != null && x.Attribute("name").Value.Equals(childControlName, StringComparison.OrdinalIgnoreCase));
 
             if (objZaptecGridCtrl != null)
             {
-                if (ReferenceEquals(objZaptecGridCtrl.Attribute("hide"), null))
+                if (objZaptecGridCtrl.Attribute("hide") is null)
                 {
                     objZaptecGridCtrl.Add(objAttr);
                 }
@@ -806,7 +802,7 @@
                 }
             }
 
-            if (ReferenceEquals(node.Attribute("hide"), null))
+            if (node.Attribute("hide") is null)
             {
                 node.Add(objAttr);
             }
@@ -824,7 +820,7 @@
                 XElement fieldElement = formGA.Descendants("field").FirstOrDefault(node => node.Attribute("name") != null && node.Attribute("name").Value.Equals(childControlNode.SplitedGroupAssoc));
                 if (fieldElement is not null)
                 {
-                    controlId = !ReferenceEquals(fieldElement.Attribute("uxservercontrolname"), null)
+                    controlId = fieldElement.Attribute("uxservercontrolname") is not null
                         ? fieldElement.Attribute("uxservercontrolname").Value
                         : fieldElement.Attribute("servercontrolname").Value;
                 }
@@ -898,11 +894,12 @@
 
             GenerateRefSwitch(ref formName);
 
+#pragma warning disable SYSLIB1045
             Match match = Regex.Match(firstRef, @"SysExData/([A-Za-z0-9\-]+)/Instance", RegexOptions.IgnoreCase);
             Match matchOne = Regex.Match(firstRef, @"SysExData/" + formName + @"/([A-Za-z0-9\-]+)", RegexOptions.IgnoreCase);
             Match matchThree = Regex.Match(firstRef, @"SysExData/" + formName + @"/([A-Za-z0-9\-]+)/([A-Za-z0-9\-]+)", RegexOptions.IgnoreCase);
             returnValue = GenerateRefSysExData(firstRef, formName, match, matchOne, matchThree);
-
+#pragma warning restore SYSLIB1045
             return returnValue;
         }
 
@@ -1024,7 +1021,7 @@
 
         private static string GenerateRefSysExDataBreak1(string firstRef, string formName, Match match, Match matchOne, Match matchThree)
         {
-            string returnValue = string.Empty;
+            string returnValue;
             if (firstRef.ToLower().Contains("parent/instance"))
             {
                 string[] list = firstRef.Split('/');
@@ -1226,7 +1223,7 @@
                 ApplyGroupAssociation(document, groupAssociatedNodes, supplementalTableName, responseData, ref groupAssociations, ref controlsToBeremoved);
                 controlsToBeremoved.ForEach(suppNode =>
                 {
-                    document.Descendants("control").Where(node => !ReferenceEquals(node.Attribute("name"), null) && node.Attribute("name").Value.Equals(suppNode, StringComparison.InvariantCultureIgnoreCase)).Remove();
+                    document.Descendants("control").Where(node => node.Attribute("name") is not null && node.Attribute("name").Value.Equals(suppNode, StringComparison.InvariantCultureIgnoreCase)).Remove();
                 });
                 if (groupAssociations.Count > 0 && groupAssociationElemet != null)
                 {

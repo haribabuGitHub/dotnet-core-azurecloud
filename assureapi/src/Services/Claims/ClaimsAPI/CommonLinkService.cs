@@ -148,7 +148,7 @@ namespace Claims.API
                         continue;
                     }
                 }
-
+#pragma warning disable S125//To be done later
                 //if (string.Equals(parentScreenName.ToLower(), "claimantmmsea"))
                 //{
                 //    SysSettings sysSettingsObj = new SysSettings(this.userLogin.objRiskmasterDatabase.ConnectionString, this.clientId, this.userLogin.Configuration, userLogin.ConnectionStrings);
@@ -159,6 +159,7 @@ namespace Claims.API
 
                 //    absolutePath = absolutePath.Substring(0, absolutePath.IndexOf("?") > 0 ? absolutePath.IndexOf("?") : absolutePath.Length);
                 //}
+#pragma warning restore S125//To be done later
 
                 Link link = new Link
                 {
@@ -173,7 +174,7 @@ namespace Claims.API
             }
         }
 
-        private string GetUpdatedParentScreenName(string parentScreenName)
+        private static string GetUpdatedParentScreenName(string parentScreenName)
         {
             if (parentScreenName == "orghierarchymaint")
             {

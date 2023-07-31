@@ -1,7 +1,6 @@
 ﻿namespace Claims.API.Controllers
 {
     using Claims.Application;
-    using Claims.Core.Handlers.AccessHandler;
     using Claims.Infrastructure;
     using Claims.Models;
     using Microsoft.AspNetCore.Authorization;

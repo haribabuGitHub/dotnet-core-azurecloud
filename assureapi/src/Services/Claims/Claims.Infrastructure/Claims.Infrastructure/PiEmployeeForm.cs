@@ -1002,10 +1002,12 @@ namespace Claims.Infrastructure
                     }
                 }
             }
+#pragma warning disable S2737
             catch (Exception)
             {
                 throw;
             }
+#pragma warning restore S2737
             finally
             {
                 if (objDbConnection != null)
@@ -1051,10 +1053,12 @@ namespace Claims.Infrastructure
                 }
 #pragma warning restore S3966 // Objects should not be disposed more than once
             }
+#pragma warning disable S2737
             catch (Exception)
             {
                 throw;
             }
+#pragma warning restore S2737
             // MGaba2:MITS 15632:End
 
         }
