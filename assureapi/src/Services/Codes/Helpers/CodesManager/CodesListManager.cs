@@ -2937,10 +2937,12 @@ namespace Claims.CodesAPI.Helpers
             sSQL.Append(" FUNDS.TRANS_ID,FUNDS.CTL_NUMBER ");
             if (this.m_bIsOracle)
             {
-                sSQL.Append(",ROW_NUMBER() OVER (PARTITION BY FUNDS.TRANS_ID ORDER BY FUNDS.TRANS_ID) ROWNUMBER");
+                sSQL.Append(",ROW_NUMBER() OVER (PARTITION BY FUNDS.TRANS_ID ORDER BY FUNDS.TRANS_ID) ROWNUMBER FROM FUNDS )");
             }
-
-            sSQL.Append(" FROM FUNDS ");
+            else
+            {
+                sSQL.Append(" FROM FUNDS ");
+            }
         }
 
         private bool IsMultiLingual()
