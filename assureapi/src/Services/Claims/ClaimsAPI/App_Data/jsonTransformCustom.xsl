@@ -15,7 +15,6 @@
       </xsl:when>
       <xsl:otherwise>
         {
-        <!--<xsl:apply-templates select="@*"/>-->
         <xsl:call-template name="customtoolbarbtnattributes"/>,
         "icon": "<xsl:call-template name="customselectIcon"/>",
         "class": "<xsl:call-template name="customselectIconClass"/>"
