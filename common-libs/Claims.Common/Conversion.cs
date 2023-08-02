@@ -777,7 +777,7 @@ namespace Claims.Common
         /// <returns> the utc date time in 12hrs format. </returns>
         public static string GetUIDateWithTime(DateTime date, string sLangCode, int p_iClientId, IConfiguration configJson, ConnectionStrings ConnectionStringKeys)
         {
-            return $"{GetUIDate(date.ToShortDateString(), sLangCode, p_iClientId, configJson, ConnectionStringKeys)} {GetTimeWithSecondsAMPM(date.ToUniversalTime().ToString("HHmmss"))}";
+            return $"{GetUIDate(date.ToShortDateString(), sLangCode, p_iClientId, configJson, ConnectionStringKeys)} {GetTimeWithSecondsAMPM(date.ToUniversalTime().ToString("HHmmss"))} [{TimeZoneInfo.Utc.StandardName}]";
         }
 
 
