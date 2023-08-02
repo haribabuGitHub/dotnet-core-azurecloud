@@ -602,6 +602,7 @@ namespace Utilities.API.Helpers.TaskManager
         private string FormatCronDescription(string cronExpression, DateTime startDate, DateTime endDate, UserLogin userLogin)
         {
             string formatedCronDescription = ExpressionDescriptor.GetDescription(cronExpression);
+            formatedCronDescription += $" ({TimeZoneInfo.Local.StandardName})";
             if (startDate != DateTime.MinValue)
             {
                 formatedCronDescription += $" {CommonFunctions.FilterBusinessMessage(Globalization.GetLocalResourceString("lblStarting", 0, "650", userLogin.ClientId), userLogin.Configuration)} {Conversion.GetUIDate(startDate.ToShortDateString(), userLogin.objUser.NlsCode.ToString(), userLogin.ClientId, userLogin.Configuration, userLogin.ConnectionStrings)}";
