@@ -173,7 +173,7 @@ namespace Utilities.API.Controllers
                     zoneitem = new ZoneItem();
                     zoneitem.Title = "Assure Claims UX";
                     zoneitem.Ref = "claimsmenu";
-                    zoneitem.IconName = "content_copy";
+                    zoneitem.IconName = "description";
                     zoneitem.MenuUrl = "menu/claims";
                     zoneitem.Active = zoneitem.Title.ToLower() == zoneName.ToLower();
                     zoneList.Add(zoneitem);
