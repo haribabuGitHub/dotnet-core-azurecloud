@@ -599,6 +599,16 @@ namespace Utilities.API.Helpers
         private const int TRANSTYPECHANGEFUNCID = 777000;
 
         /// <summary>
+        /// Event.
+        /// </summary>
+        private const int EVENTFUNCID = 11000;
+
+        /// <summary>
+        /// Event search.
+        /// </summary>
+        private const int EVENTSEARCHFUNCID = 8000002;
+
+        /// <summary>
         /// Lock Object.
         /// </summary>
         private static readonly object LockObject = new object();
@@ -681,7 +691,7 @@ namespace Utilities.API.Helpers
                     {
                         lastMenuItem.SubMenu.Add(item);
                     }
-                    else if (item.SystemName.ToLower().Equals("claims", StringComparison.InvariantCultureIgnoreCase))
+                    else if (item.SystemName.ToLower().Equals("claims", StringComparison.InvariantCultureIgnoreCase) && this.IsAllowed(item.SystemModuleName, objSettings, userLogin))
                     {
                         lastMenuItem.SubMenu.Add(item);
                     }
@@ -773,6 +783,7 @@ namespace Utilities.API.Helpers
                 "taxoffset" => objHelper.GetSecuritySettings(TAXOFFSETMAPPINGFUNCID, 1, userLogin.ClientId, userLogin),
                 "autoassignadjuster" => objHelper.GetSecuritySettings(AUTOASSIGNADJUSTERFNCID, 1, userLogin.ClientId, userLogin),
                 "transactiontypechange" => objHelper.GetSecuritySettings(TRANSTYPECHANGEFUNCID, 1, userLogin.ClientId, userLogin),
+                "events" => objHelper.GetSecuritySettings(EVENTFUNCID, 0, userLogin.ClientId, userLogin),
                 _ => true,
             };
             return isAllowed;
@@ -840,6 +851,7 @@ namespace Utilities.API.Helpers
                 "WebLinksSetup" => objHelper.GetSecuritySettings(WEBLINKSETUPFUNCID, 0, userLogin.ClientId, userLogin),
                 "adminschedulelist" => objHelper.GetSecuritySettings(ADMINSCHEDULELISTFUNCID, 0, userLogin.ClientId, userLogin),
                 "LossCodeMapping" => objSettings.UsePolicyInterface && objHelper.GetSecuritySettings(POLICYINTERFACESETTINGFUNCID, 1, userLogin.ClientId, userLogin),
+                "eventsearch" => objHelper.GetSecuritySettings(EVENTSEARCHFUNCID, 0, userLogin.ClientId, userLogin),
                 _ => true,
             };
             return isAllowed;

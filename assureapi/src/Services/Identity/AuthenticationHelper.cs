@@ -482,6 +482,10 @@ namespace ClaimsAPI
                     zones.Add(zone);
                 }
 
+                zone = new Zone();
+                zone.Name = "Assure Claims UX";
+                zone.IsSelected = zone.Name.Equals(zoneName, StringComparison.InvariantCultureIgnoreCase);
+                zones.Add(zone);
                 return zones;
             }
             catch (Exception ex)
