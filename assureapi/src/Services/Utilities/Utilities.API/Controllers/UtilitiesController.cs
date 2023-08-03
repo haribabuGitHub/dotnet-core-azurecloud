@@ -168,13 +168,17 @@ namespace Utilities.API.Controllers
                     zoneList.Add(zoneitem);
                 }
 
-                zoneitem = new ZoneItem();
-                zoneitem.Title = "Assure Claims UX";
-                zoneitem.Ref = "claimsmenu";
-                zoneitem.IconName = "content_copy";
-                zoneitem.MenuUrl = "menu/claims";
-                zoneitem.Active = zoneitem.Title.ToLower() == zoneName.ToLower();
-                zoneList.Add(zoneitem);
+                if (this.UserLogin.IsAllowedEx(1500000))
+                {
+                    zoneitem = new ZoneItem();
+                    zoneitem.Title = "Assure Claims UX";
+                    zoneitem.Ref = "claimsmenu";
+                    zoneitem.IconName = "content_copy";
+                    zoneitem.MenuUrl = "menu/claims";
+                    zoneitem.Active = zoneitem.Title.ToLower() == zoneName.ToLower();
+                    zoneList.Add(zoneitem);
+                }
+
                 return this.Ok(zoneList);
             }
             catch (Exception ex)
