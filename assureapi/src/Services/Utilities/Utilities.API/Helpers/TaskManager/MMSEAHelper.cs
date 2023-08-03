@@ -342,6 +342,42 @@ namespace Utilities.API.Helpers.TaskManager
             return isGenerateTinFile;
         }
 
+        private static void SetValidDeptIdsAndLobs(int entityTableId, UserLogin objUser, List<Codes> validLobs, List<Codes> departmentsIds, KeyValuePair<int, List<Codes>> entityIdLobPair)
+        {
+            List<Codes> lobs;
+            StringBuilder sbSql = new StringBuilder();
+            bool isDeptFound = false;
+            isDeptFound = false;
+            int eId = entityIdLobPair.Key;
+            lobs = entityIdLobPair.Value;
+            List<int> intLobCodes = lobs.Select(x => x.Id).ToList();
+            string sLobCommaSeparated = string.Join(",", intLobCodes);
+            if (entityTableId >= 1005 && entityTableId <= 1012)
+            {
+                sbSql.Append("SELECT DEPARTMENT_EID FROM ORG_HIERARCHY WHERE DEPARTMENT_EID = " + eId);
+                sbSql.Append(" OR ( FACILITY_EID = " + eId + " AND NOT EXISTS (SELECT ENTITY_ID FROM ENTITY_X_MMSEA WHERE LINE_OF_BUS_CODE IN (" + sLobCommaSeparated + ") AND ENTITY_ID IN (DEPARTMENT_EID)))");
+                sbSql.Append(" OR (LOCATION_EID =  " + eId + " AND NOT EXISTS (SELECT ENTITY_ID FROM ENTITY_X_MMSEA WHERE LINE_OF_BUS_CODE IN (" + sLobCommaSeparated + ") AND ENTITY_ID IN (FACILITY_EID , DEPARTMENT_EID)))");
+                sbSql.Append(" OR (DIVISION_EID = " + eId + " AND NOT EXISTS (SELECT ENTITY_ID FROM ENTITY_X_MMSEA WHERE LINE_OF_BUS_CODE IN (" + sLobCommaSeparated + ") AND ENTITY_ID IN (LOCATION_EID,FACILITY_EID, DEPARTMENT_EID)))");
+                sbSql.Append(" OR (REGION_EID = " + eId + " AND NOT EXISTS (SELECT ENTITY_ID FROM ENTITY_X_MMSEA WHERE LINE_OF_BUS_CODE IN (" + sLobCommaSeparated + ") AND ENTITY_ID IN (DIVISION_EID , FACILITY_EID , LOCATION_EID , DEPARTMENT_EID)))");
+                sbSql.Append(" OR (OPERATION_EID = " + eId + " AND NOT EXISTS (SELECT ENTITY_ID FROM ENTITY_X_MMSEA WHERE LINE_OF_BUS_CODE IN (" + sLobCommaSeparated + ") AND ENTITY_ID IN (REGION_EID , DIVISION_EID , FACILITY_EID , LOCATION_EID , DEPARTMENT_EID)))");
+                sbSql.Append(" OR (COMPANY_EID = " + eId + " AND NOT EXISTS (SELECT ENTITY_ID FROM ENTITY_X_MMSEA WHERE LINE_OF_BUS_CODE IN (" + sLobCommaSeparated + ") AND ENTITY_ID IN (OPERATION_EID , REGION_EID , DIVISION_EID , FACILITY_EID , LOCATION_EID , DEPARTMENT_EID)))");
+                sbSql.Append(" OR (CLIENT_EID = " + eId + "  AND NOT EXISTS (SELECT ENTITY_ID FROM ENTITY_X_MMSEA WHERE LINE_OF_BUS_CODE IN (" + sLobCommaSeparated + ") AND ENTITY_ID IN(COMPANY_EID, OPERATION_EID , REGION_EID , DIVISION_EID , FACILITY_EID , LOCATION_EID , DEPARTMENT_EID)))");
+                using (DbReader reader = DbFactory.ExecuteReader(objUser.objRiskmasterDatabase.ConnectionString, sbSql.ToString()))
+                {
+                    while (reader.Read())
+                    {
+                        departmentsIds.Add(new Codes() { Id = Convert.ToInt32(reader.GetValue("DEPARTMENT_EID")) });
+                        isDeptFound = true;
+                    }
+                }
+
+                if (isDeptFound)
+                {
+                    validLobs.AddRange(lobs);
+                }
+            }
+        }
+
         private static void CheckAndAddAllLobs(int firstLOB, List<Codes> lobCodes)
         {
             if (firstLOB == -3 || firstLOB == 1)
@@ -500,7 +536,7 @@ namespace Utilities.API.Helpers.TaskManager
 
             string sql = "SELECT ENTITY_X_MMSEA.ENTITY_ID,ENTITY_X_MMSEA.LINE_OF_BUS_CODE, ENTITY_X_MMSEA.SECOND_LOB_CODE, MMSEA_OFE_STE_TEXT, MMSEA_TIN_EDT_FLAG, " +
                "RECOVERY_AGENT_NAME, RECOVERY_AGENT_ADDR1, RECOVERY_AGENT_ADDR2, RECOVERY_AGENT_CITY, RECOVERY_AGENT_STATE_ID, STATES.STATE_ID, RECOVERY_AGENT_ZIP_CODE" +
-               " FROM ENTITY_X_MMSEA INNER JOIN STATES ON ENTITY_X_MMSEA.RECOVERY_AGENT_STATE_ID = STATES.STATE_ROW_ID WHERE LINE_OF_BUS_CODE != 0 AND ENTITY_X_MMSEA.MMSEA_REPRTER_TEXT = " + "'" + mmsea.RREId + "'";
+               " FROM ENTITY_X_MMSEA LEFT JOIN STATES ON ENTITY_X_MMSEA.RECOVERY_AGENT_STATE_ID = STATES.STATE_ROW_ID WHERE LINE_OF_BUS_CODE != 0 AND ENTITY_X_MMSEA.MMSEA_REPRTER_TEXT = " + "'" + mmsea.RREId + "'";
 
             Dictionary<string, int> dicParams = new Dictionary<string, int>();
             Dictionary<string, string> dicTinParams = new Dictionary<string, string>();
@@ -576,6 +612,7 @@ namespace Utilities.API.Helpers.TaskManager
             optionSet.optionSetExtractRecordsDetails.Add(extractRecord);
             if (mmsea.FileFormat.ShortCode.ToUpper() == "CLAIM")
             {
+                filterCriteria = new FilterCriteria();
                 optionSet.Identifier = "ClaimInput";
                 extractRecord = this.SetExtractRecordOptionSetValuesForClaimant(mmsea, objUser, filterCriteria, dictInputParams, objHelper);
                 extractRecord.ExtractIdentifier = "ClaimantAuxDetail";
@@ -596,46 +633,21 @@ namespace Utilities.API.Helpers.TaskManager
 
         private List<Codes> GetDeptId(string insuredType, Dictionary<int, List<Codes>> rREEntityAndLobIds, int entityTableId, UserLogin objUser, out List<Codes> validLobs)
         {
-            StringBuilder sbSql = new StringBuilder();
             validLobs = new List<Codes>();
-            int eId;
-            List<Codes> lobs;
             List<Codes> departmentsIds = new List<Codes>();
             if (insuredType.ToUpper() == "SELF_INSURED")
             {
                 foreach (KeyValuePair<int, List<Codes>> entityIdLobPair in rREEntityAndLobIds)
                 {
-                    eId = entityIdLobPair.Key;
-                    lobs = entityIdLobPair.Value;
-                    List<int> intLobCodes = lobs.Select(x => x.Id).ToList();
-                    string sLobCommaSeparated = string.Join(",", intLobCodes);
-                    if (entityTableId >= 1005 && entityTableId <= 1012)
-                    {
-                        sbSql.Append("SELECT DEPARTMENT_EID FROM ORG_HIERARCHY WHERE DEPARTMENT_EID = " + eId);
-                        sbSql.Append(" OR ( FACILITY_EID = " + eId + " AND NOT EXISTS (SELECT ENTITY_ID FROM ENTITY_X_MMSEA WHERE LINE_OF_BUS_CODE IN (" + sLobCommaSeparated + ") AND ENTITY_ID IN (DEPARTMENT_EID)))");
-                        sbSql.Append(" OR (LOCATION_EID =  " + eId + " AND NOT EXISTS (SELECT ENTITY_ID FROM ENTITY_X_MMSEA WHERE LINE_OF_BUS_CODE IN (" + sLobCommaSeparated + ") AND ENTITY_ID IN (FACILITY_EID , DEPARTMENT_EID)))");
-                        sbSql.Append(" OR (DIVISION_EID = " + eId + " AND NOT EXISTS (SELECT ENTITY_ID FROM ENTITY_X_MMSEA WHERE LINE_OF_BUS_CODE IN (" + sLobCommaSeparated + ") AND ENTITY_ID IN (LOCATION_EID,FACILITY_EID, DEPARTMENT_EID)))");
-                        sbSql.Append(" OR (REGION_EID = " + eId + " AND NOT EXISTS (SELECT ENTITY_ID FROM ENTITY_X_MMSEA WHERE LINE_OF_BUS_CODE IN (" + sLobCommaSeparated + ") AND ENTITY_ID IN (DIVISION_EID , FACILITY_EID , LOCATION_EID , DEPARTMENT_EID)))");
-                        sbSql.Append(" OR (OPERATION_EID = " + eId + " AND NOT EXISTS (SELECT ENTITY_ID FROM ENTITY_X_MMSEA WHERE LINE_OF_BUS_CODE IN (" + sLobCommaSeparated + ") AND ENTITY_ID IN (REGION_EID , DIVISION_EID , FACILITY_EID , LOCATION_EID , DEPARTMENT_EID)))");
-                        sbSql.Append(" OR (COMPANY_EID = " + eId + " AND NOT EXISTS (SELECT ENTITY_ID FROM ENTITY_X_MMSEA WHERE LINE_OF_BUS_CODE IN (" + sLobCommaSeparated + ") AND ENTITY_ID IN (OPERATION_EID , REGION_EID , DIVISION_EID , FACILITY_EID , LOCATION_EID , DEPARTMENT_EID)))");
-                        sbSql.Append(" OR (CLIENT_EID = " + eId + "  AND NOT EXISTS (SELECT ENTITY_ID FROM ENTITY_X_MMSEA WHERE LINE_OF_BUS_CODE IN (" + sLobCommaSeparated + ") AND ENTITY_ID IN(COMPANY_EID, OPERATION_EID , REGION_EID , DIVISION_EID , FACILITY_EID , LOCATION_EID , DEPARTMENT_EID)))");
-                        using (DbReader reader = DbFactory.ExecuteReader(objUser.objRiskmasterDatabase.ConnectionString, sbSql.ToString()))
-                        {
-                            while (reader.Read())
-                            {
-                                departmentsIds.Add(new Codes() { Id = Convert.ToInt32(reader.GetValue("DEPARTMENT_EID")) });
-                                validLobs.AddRange(lobs);
-                            }
-                        }
-                    }
+                    SetValidDeptIdsAndLobs(entityTableId, objUser, validLobs, departmentsIds, entityIdLobPair);
                 }
-            }
 
-            if (departmentsIds.Count == 0)
-            {
-                departmentsIds.Add(new Codes() { Id = -2 });
-                validLobs.Clear();
-                validLobs.Add(new Codes() { Id = -2 });
+                if (departmentsIds.Count == 0)
+                {
+                    departmentsIds.Add(new Codes() { Id = -2 });
+                    validLobs.Clear();
+                    validLobs.Add(new Codes() { Id = -2 });
+                }
             }
 
             return departmentsIds;
