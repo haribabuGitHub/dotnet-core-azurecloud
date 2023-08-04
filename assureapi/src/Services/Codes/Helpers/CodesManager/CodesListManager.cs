@@ -443,6 +443,7 @@ namespace Claims.CodesAPI.Helpers
                     objCache.GetSystemInfo("QCKLKPUP_USER_LIMIT", ref sRecordsPerPage);
                     this.GetPaymentsSelectQuery(sSQL, sRecordsPerPage);
                     GetPaymentsOracleSenstiveQuery(bOracleCaseInSensitive, sSQL, escapeSequence, p_sLookupString);
+                    this.GetPaymentsOracleSPecificQuery(sSQL, sRecordsPerPage);
                 }
 
                 objCodeList = this.FormSpecificMethod(p_objRequest, sSQL, sConnectionString, bIsSecurityDB, objSysSetting, objCache, iCurrentPageNumber);
@@ -2921,6 +2922,14 @@ namespace Claims.CodesAPI.Helpers
             }
 
             sSQL.Append(" FROM ENTITY E ");
+        }
+
+        private void GetPaymentsOracleSPecificQuery(StringBuilder sSQL, string sRecordsPerPage)
+        {
+            if (this.m_bIsOracle)
+            {
+                sSQL.Append(" ) WHERE ROWNUM <= " + sRecordsPerPage);
+            }
         }
 
         private void GetPaymentsSelectQuery(StringBuilder sSQL, string sRecordsPerPage)
