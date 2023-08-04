@@ -675,20 +675,24 @@ namespace Utilities.API.Helpers.LocalizationSetup
                             this.GetResourceTypeValue(lstMessage, p_PageId, p_LangCode, viewConStr, sourceElement, 2);
                             break;
                         default:
+                            this.GetResourceTypeValue(lstMessage, p_PageId, p_LangCode, viewConStr, sourceElement, 0);
                             if (sourceElement.GetAttribute("type").Equals("combobox", StringComparison.InvariantCultureIgnoreCase))
                             {
                                 StringBuilder sbSqlCb = new StringBuilder();
                                 IDictionary<string, object> objMessage;
                                 string sKeyNameCb = sourceElement.GetAttribute("name");
+                                // rkotak : if we dont put : in resource key for combobox values, the label of the drop down and the dropdown values, both are displayed
+                                // in the resource messages. so is dropdown label has localization for label as well as dropdown values, two same resources are displayed
                                 sbSqlCb.Append("SELECT CASE WHEN LR2.LOCAL_RESOURCE_ID IS NOT NULL THEN LR2.LOCAL_RESOURCE_ID ELSE LR1.LOCAL_RESOURCE_ID END AS LOCAL_RESOURCE_ID,CASE WHEN LR2.RESOURCE_KEY IS NOT NULL THEN LR2.RESOURCE_KEY ELSE LR1.RESOURCE_KEY END AS RESOURCE_KEY, CASE WHEN LR2.RESOURCE_VALUE IS NOT NULL THEN LR2.RESOURCE_VALUE ELSE LR1.RESOURCE_VALUE END AS RESOURCE_VALUE");
                                 sbSqlCb.Append(" FROM LOCAL_RESOURCE LR1 LEFT OUTER JOIN LOCAL_RESOURCE LR2 ON LR1.PAGE_ID = LR2.PAGE_ID AND LR1.RESOURCE_KEY = LR2.RESOURCE_KEY");
-                                sbSqlCb.AppendFormat(" AND LR2.LANGUAGE_ID={0} WHERE LR1.PAGE_ID = {1} AND LR1.LANGUAGE_ID={2} AND LR1.RESOURCE_KEY like '%{3}%'", p_LangCode, p_PageId, baseLangCode, sKeyNameCb);
+                                sbSqlCb.AppendFormat(" AND LR2.LANGUAGE_ID={0} WHERE LR1.PAGE_ID = {1} AND LR1.LANGUAGE_ID={2} AND LR1.RESOURCE_KEY like '%{3}:%'", p_LangCode, p_PageId, baseLangCode, sKeyNameCb);
                                 using (DbReader objReader = DbFactory.GetDbReader(viewConStr, sbSqlCb.ToString()))
                                 {
                                     while (objReader.Read())
                                     {
                                         objMessage = new Dictionary<string, object>();
                                         objMessage.Add("resourceValue", objReader.GetString("RESOURCE_VALUE"));
+
                                         // RMA-105461. Resource Key should come from databse in case of combobox as it is generally in format controlname: combobox option
                                         objMessage.Add("resourceKey", objReader.GetString("RESOURCE_KEY"));
                                         objMessage.Add("resourceId", objReader.GetInt32("LOCAL_RESOURCE_ID"));
@@ -697,10 +701,6 @@ namespace Utilities.API.Helpers.LocalizationSetup
                                         lstMessage.Add(objMessage);
                                     }
                                 }
-                            }
-                            else
-                            {
-                                this.GetResourceTypeValue(lstMessage, p_PageId, p_LangCode, viewConStr, sourceElement, 0);
                             }
 
                             break;
