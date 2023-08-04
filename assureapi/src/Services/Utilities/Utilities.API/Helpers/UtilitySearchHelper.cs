@@ -53,22 +53,22 @@ namespace Utilities.API
             Dictionary<string, object> dictParams = new Dictionary<string, object>();
             try
             {
-                if (pageId > 0)
+                if (userLogin.objRiskmasterDatabase.DbType == Claims.Db.eDatabaseType.DBMS_IS_ORACLE)
                 {
                     query.Append("SELECT PAGE_ID, DATA_SOURCE_ID, LANGUAGE_ID , RESOURCE_KEY, RESOURCE_TYPE , RESOURCE_VALUE, SECTION_NAME, KEYWORDS, SUBSECTION_NAME  FROM LOCAL_RESOURCE")
                         .Append(" WHERE LANGUAGE_ID = 1033 AND DATA_SOURCE_ID = 0  AND RESOURCE_TYPE = 0 AND SECTION_NAME <> 'NULL' AND SUBSECTION_NAME != 'NULL'")
                         .Append(" AND PAGE_ID = ~pageid~")
-                        .Append(" AND (RESOURCE_VALUE LIKE ~key~ OR KEYWORDS LIKE ~key~)");
-                    dictParams.Add("pageid", pageId);
+                        .Append(" AND (UPPER(RESOURCE_VALUE) LIKE ~key~ OR UPPER(KEYWORDS) LIKE ~key~)");
+                    dictParams.Add("key", $"%{key.ToUpper()}%");
                 }
                 else
                 {
                     query.Append("SELECT PAGE_ID, DATA_SOURCE_ID, LANGUAGE_ID , RESOURCE_KEY, RESOURCE_TYPE , RESOURCE_VALUE, SECTION_NAME, KEYWORDS, SUBSECTION_NAME FROM LOCAL_RESOURCE")
                         .Append(" WHERE LANGUAGE_ID = 1033 AND DATA_SOURCE_ID = 0 AND RESOURCE_TYPE = 0 AND SECTION_NAME <> 'NULL' AND SUBSECTION_NAME != 'NULL'")
                         .Append(" AND (RESOURCE_VALUE LIKE ~key~ OR KEYWORDS LIKE ~key~)");
+                    dictParams.Add("key", $"%{key}%");
                 }
 
-                dictParams.Add("key", $"%{key}%");
                 using (DbReader oDBReader = DbFactory.ExecuteReader(viewDataSource, query.ToString(), dictParams))
                 {
                     this.hostingEnv = hosting;
@@ -86,8 +86,6 @@ namespace Utilities.API
                             }
                             else
                             {
-                                string listsection = string.Empty;
-                                string tabsection = string.Empty;
                                 SectionDetails objSectionDetails = new SectionDetails();
                                 objSectionDetails.Href = ((XElement)new List<XNode>(element)[0]).Attribute("href").Value;
                                 objSectionDetails.Title = ((XElement)new List<XNode>(element)[0]).Attribute("title").Value;
@@ -96,34 +94,7 @@ namespace Utilities.API
                                 objSectionDetails.Value = oDBReader.GetString("RESOURCE_VALUE");
                                 objSectionDetails.Section = oDBReader.GetString("SECTION_NAME").ToLower();
                                 objSectionDetails.SubSection = oDBReader.GetString("SUBSECTION_NAME").ToLower();
-                                tabsection = "SELECT RESOURCE_VALUE FROM LOCAL_RESOURCE WHERE SECTION_NAME = '" + objSectionDetails.Section + "' AND KEYWORDS = '" + objSectionDetails.Section + "'";
-                                tabsection = Conversion.ConvertObjToStr(DbFactory.ExecuteScalar(viewDataSource, tabsection));
-                                listsection = "SELECT RESOURCE_VALUE FROM LOCAL_RESOURCE WHERE RESOURCE_KEY = '" + objSectionDetails.SubSection + "'";
-                                listsection = Conversion.ConvertObjToStr(DbFactory.ExecuteScalar(viewDataSource, listsection));
-                                if (tabsection != string.Empty && listsection != string.Empty) // screens having mat-tab and claims-list.
-                                {
-                                    if (oDBReader.GetString("RESOURCE_KEY") == objSectionDetails.SubSection)
-                                    {
-                                        objSectionDetails.Name = string.Format("{0}->{1}", tabsection, objSectionDetails.Name);
-                                    }
-                                    else
-                                    {
-                                        objSectionDetails.Name = string.Format("{0}->{1}->{2}", tabsection, listsection, objSectionDetails.Name);
-                                    }
-                                }
-                                else if (tabsection != string.Empty && listsection == string.Empty) // screens having only mat-tab
-                                {
-                                    objSectionDetails.Name = string.Format("{0}->{1}", tabsection, objSectionDetails.Name);
-                                }
-                                else if (tabsection == string.Empty && listsection != string.Empty) // screens having only claims-list
-                                {
-                                    objSectionDetails.Name = string.Format("{0}->{1}", listsection, objSectionDetails.Name);
-                                }
-                                else
-                                {
-                                    objSectionDetails.Name = objSectionDetails.Value;
-                                }
-
+                                SearchSectionResult(ref objSectionDetails, viewDataSource, oDBReader);
                                 objSectionList.List.Add(objSectionDetails);
                             }
                         }
@@ -135,6 +106,39 @@ namespace Utilities.API
             catch (RMAppException)
             {
                 throw new RMAppException(Globalization.GetString("GlobalSearch.Get.Error", userLogin.ClientId));
+            }
+        }
+
+        private static void SearchSectionResult(ref SectionDetails objSectionDetails, string viewDataSource, DbReader oDBReader)
+        {
+            string listsection = string.Empty;
+            string tabsection = string.Empty;
+            tabsection = "SELECT RESOURCE_VALUE FROM LOCAL_RESOURCE WHERE SECTION_NAME = '" + objSectionDetails.Section + "' AND KEYWORDS LIKE 'IsTab'";
+            tabsection = Conversion.ConvertObjToStr(DbFactory.ExecuteScalar(viewDataSource, tabsection));
+            listsection = "SELECT RESOURCE_VALUE FROM LOCAL_RESOURCE WHERE RESOURCE_KEY = '" + objSectionDetails.SubSection + "'";
+            listsection = Conversion.ConvertObjToStr(DbFactory.ExecuteScalar(viewDataSource, listsection));
+            if (tabsection != string.Empty && listsection != string.Empty) // screens having mat-tab and claims-list.
+            {
+                if (oDBReader.GetString("RESOURCE_KEY") == objSectionDetails.SubSection)
+                {
+                    objSectionDetails.Name = string.Format("{0}->{1}", tabsection, objSectionDetails.Name);
+                }
+                else
+                {
+                    objSectionDetails.Name = string.Format("{0}->{1}->{2}", tabsection, listsection, objSectionDetails.Name);
+                }
+            }
+            else if (tabsection != string.Empty && listsection == string.Empty) // screens having only mat-tab
+            {
+                objSectionDetails.Name = string.Format("{0}->{1}", tabsection, objSectionDetails.Name);
+            }
+            else if (tabsection == string.Empty && listsection != string.Empty) // screens having only claims-list
+            {
+                objSectionDetails.Name = string.Format("{0}->{1}", listsection, objSectionDetails.Name);
+            }
+            else
+            {
+                objSectionDetails.Name = objSectionDetails.Value;
             }
         }
 
