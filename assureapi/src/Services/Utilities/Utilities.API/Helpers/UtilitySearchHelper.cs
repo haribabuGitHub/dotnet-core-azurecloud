@@ -113,7 +113,7 @@ namespace Utilities.API
         {
             string listsection = string.Empty;
             string tabsection = string.Empty;
-            tabsection = "SELECT RESOURCE_VALUE FROM LOCAL_RESOURCE WHERE SECTION_NAME = '" + objSectionDetails.Section + "' AND KEYWORDS LIKE '" + objSectionDetails.Section + "'";
+            tabsection = "SELECT RESOURCE_VALUE FROM LOCAL_RESOURCE WHERE SECTION_NAME = '" + objSectionDetails.Section + "' AND KEYWORDS LIKE 'IsTab'";
             tabsection = Conversion.ConvertObjToStr(DbFactory.ExecuteScalar(viewDataSource, tabsection));
             listsection = "SELECT RESOURCE_VALUE FROM LOCAL_RESOURCE WHERE RESOURCE_KEY = '" + objSectionDetails.SubSection + "'";
             listsection = Conversion.ConvertObjToStr(DbFactory.ExecuteScalar(viewDataSource, listsection));
