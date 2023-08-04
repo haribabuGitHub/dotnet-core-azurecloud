@@ -53,33 +53,25 @@ namespace Utilities.API
             Dictionary<string, object> dictParams = new Dictionary<string, object>();
             try
             {
-                if (pageId > 0)
+                if (userLogin.objRiskmasterDatabase.DbType == Claims.Db.eDatabaseType.DBMS_IS_ORACLE)
                 {
                     query.Append("SELECT PAGE_ID, DATA_SOURCE_ID, LANGUAGE_ID , RESOURCE_KEY, RESOURCE_TYPE , RESOURCE_VALUE, SECTION_NAME, KEYWORDS, SUBSECTION_NAME  FROM LOCAL_RESOURCE")
                         .Append(" WHERE LANGUAGE_ID = 1033 AND DATA_SOURCE_ID = 0  AND RESOURCE_TYPE = 0 AND SECTION_NAME <> 'NULL' AND SUBSECTION_NAME != 'NULL'")
                         .Append(" AND PAGE_ID = ~pageid~")
-                        .Append(" AND (RESOURCE_VALUE LIKE ~key~ OR KEYWORDS LIKE ~key~)");
-                    dictParams.Add("pageid", pageId);
+                        .Append(" AND (UPPER(RESOURCE_VALUE) LIKE ~key~ OR UPPER(KEYWORDS) LIKE ~key~)");
+                    dictParams.Add("key", $"%{key.ToUpper()}%");
                 }
                 else
                 {
                     query.Append("SELECT PAGE_ID, DATA_SOURCE_ID, LANGUAGE_ID , RESOURCE_KEY, RESOURCE_TYPE , RESOURCE_VALUE, SECTION_NAME, KEYWORDS, SUBSECTION_NAME FROM LOCAL_RESOURCE")
                         .Append(" WHERE LANGUAGE_ID = 1033 AND DATA_SOURCE_ID = 0 AND RESOURCE_TYPE = 0 AND SECTION_NAME <> 'NULL' AND SUBSECTION_NAME != 'NULL'")
                         .Append(" AND (RESOURCE_VALUE LIKE ~key~ OR KEYWORDS LIKE ~key~)");
+                    dictParams.Add("key", $"%{key}%");
                 }
 
-                dictParams.Add("key", $"%{key}%");
                 using (DbReader oDBReader = DbFactory.ExecuteReader(viewDataSource, query.ToString(), dictParams))
                 {
                     this.hostingEnv = hosting;
-                    if (userLogin.objRiskmasterDatabase.DbType == Claims.Db.eDatabaseType.DBMS_IS_ORACLE)
-                    {
-                        string str = "ALTER SESSION SET NLS_COMP=LINGUISTIC";
-                        DbFactory.ExecuteScalar(viewDataSource, str);
-                        str = "ALTER SESSION SET NLS_SORT=BINARY_CI";
-                        DbFactory.ExecuteScalar(viewDataSource, str);
-                    }
-
                     while (oDBReader.Read())
                     {
                         pageidentifier = oDBReader.GetInt32("PAGE_ID");
