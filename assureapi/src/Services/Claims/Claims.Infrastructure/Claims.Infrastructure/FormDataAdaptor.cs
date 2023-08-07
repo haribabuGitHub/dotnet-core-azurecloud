@@ -544,56 +544,8 @@ namespace Claims.Infrastructure
                     {
                         objForm.objData.MoveTo(this.requestData.SysFormId);
                     }
-                    MapDtoToDataModel.PopulateDataModelObject(viewModelObject, objForm.objData, this.Factory, this.HostEnvironment, optimisticLockFields: this.requestData.SysOptimisticLockfields);
-                    HelperObject helperObject = new HelperObject(this.Factory, null, this.requestData.SysOptimisticLockfields, this.UserLogin.HostEnvironment);
-                    List<Dictionary<string, object>> children = MapDtoToDataModel.PopulateChildren(viewModelObject, objForm.objData, helperObject, objForm.objData.GetType(), "Children", viewModelObject.GetType().GetProperty("Children"));
-                    children?.ForEach(
-                        childrenCollection =>
-                        {
-                            foreach (var childList in childrenCollection)
-                            {
-                                PropertyInfo targetProperty = objForm.objData.GetType().GetProperty(childList.Key);
-                                DataCollection targetValue = (targetProperty.GetValue(objForm.objData, null)) as DataCollection;
 
-                                foreach (var child in childList.Value as IList)
-                                {
-                                    string formName = child.GetType().Name;
-                                    if (formName == "Claim")
-                                    {
-                                        formName += (child as Application.Claim).LineOfBusCode.ShortCode;
-                                    }
-
-                                    FormDataAdaptor formDataAdaptor = new FormDataAdaptor();
-                                    formDataAdaptor.SetSecurityInfo(this.UserLogin);
-                                    formDataAdaptor.Factory = objForm.Adaptor.Factory;    
-                                    RequestData request = new RequestData(false, ClientId);
-                                    request.ViewModel = child as ViewModel;
-                                    request.SysFormPForm = objForm.objData.GetType().Name;
-                                    formDataAdaptor.requestData = request;
-                                    DataEntryFormBase dataEntryFormBase = GetFormImplementation(formName, formDataAdaptor) as DataEntryFormBase;
-                                    dataEntryFormBase.Init();
-                                    if (request.SysFormId > 0)
-                                    {
-                                        dataEntryFormBase.objData.MoveTo(request.SysFormId);
-                                    }
-                                    
-                                    MapDtoToDataModel.PopulateDataModelObject(child, dataEntryFormBase.objData, dataEntryFormBase.Adaptor.Factory, this.HostEnvironment, optimisticLockFields: this.requestData.SysOptimisticLockfields);
-                                    dataEntryFormBase.IsChildren = true;
-                                    dataEntryFormBase.objData.Parent = objForm.objData;
-                                    dataEntryFormBase.UpdateObject();
-                                    bool cancel = false;
-                                    dataEntryFormBase.BeforeSave(ref cancel);
-                                    dataEntryFormBase.Validate();
-                                    dataEntryFormBase.AfterValidate();
-                                    if (dataEntryFormBase.Errors.Count > 0)
-                                    {
-                                        throw new RMAppException(dataEntryFormBase.Errors[0].ErrorDescription);
-                                    }
-
-                                    targetValue.Add(dataEntryFormBase.objData);
-                                }
-                            }
-                        });
+                    ProcessChildrenRecursive(objForm, viewModelObject);
 
                     // We want to set ismigration import to true when isimportTool is true. If isimport is false, then the value of ismigrationimport should be retained and not changed.
 
@@ -618,21 +570,6 @@ namespace Claims.Infrastructure
             }
 
             (viewModelObject as ViewModel).Supplementals?.Clear();
-#pragma warning disable S3776
-#pragma warning disable S125
-            //VM.Claim claimViewModel = viewModelObject as VM.Claim;
-            //if (!object.ReferenceEquals(claimViewModel, null))
-            //{
-            //    if (!object.ReferenceEquals(claimViewModel.Jurisdictionals, null))
-            //    {
-            //        claimViewModel.Jurisdictionals.Clear();
-            //    }
-
-            //    if (!object.ReferenceEquals(claimViewModel.Acord, null))
-            //    {
-            //        claimViewModel.Acord.Clear();
-            //    }
-            //}
 
             MapDataModelToDto.PopulateModelObject(objForm.objData, ref viewModelObject, objForm.Adaptor.Factory, objForm.m_ClassName, serializationConfig: this.requestData.SysSerializationConfig, optimisticLockFields: this.requestData.SysOptimisticLockfields, hostEnvironment: HostEnvironment);
             objForm.Adaptor.requestData.SysExData.TrySetMember("SysFormIdName", objForm.objData.SysUXFormIdName);
@@ -644,8 +581,88 @@ namespace Claims.Infrastructure
                 this.requestData.SysView = SerializeObject(objForm);
             }
         }
-#pragma warning restore S125
-#pragma warning restore S3776
+
+        // Recursive method to process children in a tree-like data structure
+        private void ProcessChildrenRecursive(DataEntryFormBase objForm, object viewModelObject)
+        {
+            MapDtoToDataModel.PopulateDataModelObject(viewModelObject, objForm.objData, this.Factory, this.HostEnvironment, optimisticLockFields: this.requestData.SysOptimisticLockfields);
+            HelperObject helperObject = new HelperObject(this.Factory, null, this.requestData.SysOptimisticLockfields, this.UserLogin.HostEnvironment);
+            if (viewModelObject.GetType().GetProperty("Children") is not null)
+            {
+                List<Dictionary<string, object>> children = MapDtoToDataModel.PopulateChildren(viewModelObject, objForm.objData, helperObject, objForm.objData.GetType(), "Children", viewModelObject.GetType().GetProperty("Children"));
+                ProcessChildrenCollection(objForm, children);
+            }
+        }
+
+        private void ProcessChildrenCollection(DataEntryFormBase objForm, List<Dictionary<string, object>> children)
+        {
+            if (children == null)
+                return;
+
+            foreach (var childrenCollection in children)
+            {
+                ProcessChildCollection(objForm, childrenCollection);
+            }
+        }
+
+        private void ProcessChildCollection(DataEntryFormBase objForm, Dictionary<string, object> childCollection)
+        {
+            foreach (var childList in childCollection)
+            {
+                PropertyInfo targetProperty = objForm.objData.GetType().GetProperty(childList.Key);
+                DataCollection targetValue = (DataCollection)targetProperty.GetValue(objForm.objData, null);
+
+                foreach (var child in (IList)childList.Value)
+                {
+                    ProcessSingleChild(objForm, targetValue, child);
+                }
+            }
+        }
+
+        private void ProcessSingleChild(DataEntryFormBase objForm, DataCollection targetValue, object child)
+        {
+            string formName = child.GetType().Name;
+            if (formName == "Claim")
+            {
+                formName += ((Application.Claim)child).LineOfBusCode.ShortCode;
+            }
+
+            FormDataAdaptor formDataAdaptor = new FormDataAdaptor();
+            formDataAdaptor.SetSecurityInfo(this.UserLogin);
+            formDataAdaptor.Factory = objForm.Adaptor.Factory;
+            RequestData request = new RequestData(false, ClientId);
+            request.ViewModel = child as ViewModel;
+            request.SysFormPForm = objForm.objData.GetType().Name;
+            formDataAdaptor.requestData = request;
+            DataEntryFormBase dataEntryFormBase = GetFormImplementation(formName, formDataAdaptor) as DataEntryFormBase;
+            dataEntryFormBase.Init();
+            if (request.SysFormId > 0)
+            {
+                dataEntryFormBase.objData.MoveTo(request.SysFormId);
+            }
+
+            MapDtoToDataModel.PopulateDataModelObject(child, dataEntryFormBase.objData, dataEntryFormBase.Adaptor.Factory, this.HostEnvironment, optimisticLockFields: this.requestData.SysOptimisticLockfields);
+            dataEntryFormBase.IsChildren = true;
+            dataEntryFormBase.objData.Parent = objForm.objData;
+            dataEntryFormBase.UpdateObject();
+            bool cancel = false;
+            dataEntryFormBase.BeforeSave(ref cancel);
+            dataEntryFormBase.Validate();
+            dataEntryFormBase.AfterValidate();
+            if (dataEntryFormBase.Errors.Count > 0)
+            {
+                throw new RMAppException(dataEntryFormBase.Errors[0].ErrorDescription);
+            }
+
+            // Recursively process children of the current child
+            if (child.GetType().GetProperty("Children") is not null)
+            {
+                List<Dictionary<string, object>> childChildren = MapDtoToDataModel.PopulateChildren(child, dataEntryFormBase.objData, new HelperObject(this.Factory, null, this.requestData.SysOptimisticLockfields, this.UserLogin.HostEnvironment), dataEntryFormBase.objData.GetType(), "Children", child.GetType().GetProperty("Children"));
+                ProcessChildrenCollection(dataEntryFormBase, childChildren);
+            }
+
+            targetValue.Add(dataEntryFormBase.objData);
+        }
         private void ImportToolMigration(DataEntryFormBase objForm)
         {
             if (objForm.IsImportTool)
@@ -735,10 +752,7 @@ namespace Claims.Infrastructure
                     break;
             }
 
-            if (!object.ReferenceEquals((viewModelObject as ViewModel).Supplementals, null))
-            {
-                (viewModelObject as ViewModel).Supplementals.Clear();
-            }
+            (viewModelObject as ViewModel).Supplementals?.Clear();
 
             MapDataModelToDto.PopulateModelObject(objForm.objAdm, ref viewModelObject, objForm.Adaptor.Factory, objForm.m_ClassName, hostEnvironment: HostEnvironment);
             objForm.Adaptor.requestData.SysExData.TrySetMember("SysFormIdName", objForm.objAdm.SysUXFormIdName);

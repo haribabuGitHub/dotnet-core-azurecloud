@@ -3,6 +3,7 @@
     using Claims.Application;
     using Claims.Common;
     using Claims.DataModel;
+using Claims.ExceptionTypes;
     using Claims.Models;
     using Microsoft.AspNetCore.Hosting;
     using Microsoft.Extensions.Configuration;
@@ -721,14 +722,15 @@
             PropertyInfo targetProperty;
             List<Dictionary<string, object>> serializedChildren = new List<Dictionary<string, object>>();
             List<Dictionary<string, object>> children = srcProp.GetValue(source, null) as List<Dictionary<string, object>>;
-            List<string> allowedDataCollection = helperObject.DataCollectionMapping.TryGetValue(source.GetType().Name, out List<string> value) ? value : new();
+        List<Dictionary<string,int>> allowedDataCollection = helperObject.DataCollectionMapping.TryGetValue(source.GetType().Name, out List<Dictionary<string,int>> value) ? value : new();
             children?.ForEach(child =>
             {
                 Dictionary<string, object> serializedChild = null;
                 foreach (var item in child)
 #pragma warning disable S125 // Sections of code should not be commented out
                 {
-                    if (!allowedDataCollection.Contains(item.Key))
+                Dictionary<string,int> pairs = allowedDataCollection.First(x => x.ContainsKey(item.Key));
+                if (pairs is null)
                     {
                         continue;
                     }
@@ -749,8 +751,15 @@
                         itemValue = JsonConvert.DeserializeObject(item.Value.ToString(), listType) as IList;
                     }
 
-                    serializedChild = new Dictionary<string, object>();
-                    serializedChild.Add(item.Key, itemValue);
+                if (itemValue.Count > pairs[item.Key])
+                {
+                    throw new RMAppException($"Number of children in {typeName} is more than configured."); 
+                }
+
+                serializedChild = new Dictionary<string, object>
+                {
+                    { item.Key, itemValue }
+                };
 
                     //foreach (var element in itemValue)
                     //{
