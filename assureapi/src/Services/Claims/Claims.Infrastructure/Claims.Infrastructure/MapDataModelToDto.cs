@@ -490,7 +490,7 @@
 
         private static void PopulateModelObject(this object source, object destination, HelperObject helperObject, string sourceName)
         {
-            List<string> allowedDataCollection = helperObject.DataCollectionMapping.TryGetValue(source.GetType().Name, out List<string> value) ? value : new();
+        List<Dictionary<string,int>> allowedDataCollection = helperObject.DataCollectionMapping.TryGetValue(source.GetType().Name, out List<Dictionary<string,int>> value) ? value : new();
             try
             {
                 Type typeDest = destination.GetType();
@@ -508,7 +508,7 @@
                         dataCollection = srcProp.GetValue(source, null) as DataCollection;
                     }
 
-                    if ((dataCollection is not null && allowedDataCollection.Contains(srcProp.Name) || targetProperty != null && targetProperties.Contains(targetProperty)) && (!srcProp.Name.Equals("DttmRcdLastUpd", StringComparison.InvariantCultureIgnoreCase) || helperObject.OptimisticLockFields.Contains(sourceName)))
+                if ((dataCollection is not null && allowedDataCollection.FirstOrDefault(x => x.ContainsKey(srcProp.Name)) != null || targetProperty != null && targetProperties.Contains(targetProperty)) && (!srcProp.Name.Equals("DttmRcdLastUpd", StringComparison.InvariantCultureIgnoreCase) || helperObject.OptimisticLockFields.Contains(sourceName)))
                     {
                         SetModelObject(source, destination, helperObject, extendedTypeAttribute, srcProp, targetProperty, dataCollection);
                     }

@@ -439,7 +439,7 @@ namespace Claims.DataModel
                 {"ClientLimitsList","ClientLimitsList"},
                 {"JurisLicenseOrCodeList","JurisLicenseOrCodeList"},
                 {"Instructions","EntInstructions"},
-                {"CMMSEAXDataList","CMMSEAXDataList"},
+                {"CmmseaXDataList","CmmseaXDataList"},
                 {"EntityXAddressesList","EntityXAddressesList"}, //Added Rakhi for R7:Add Employee Data Elements
                 {"AddressXPhoneInfoList","AddressXPhoneInfoList"}, //Added Rakhi for R7:Add Employee Data Elements
                 {"EntityXWithholding","EntityXWithholding"}, //smishra54: R8 Withholding Enhancement, MITS 26019
@@ -580,7 +580,7 @@ namespace Claims.DataModel
                     itemValue.Parent = this;
                     (itemValue as JurisLicenseOrCode).EntityId = this.EntityId;
                     break;
-                case "CMMSEAXDataList":
+                case "CmmseaXDataList":
                     itemValue.Parent = this;
                     (itemValue as CmmseaXData).EntityEID = this.EntityId;
                     break;
@@ -635,7 +635,7 @@ namespace Claims.DataModel
                 case "Instructions":
                     (childValue as EntInstructions).EntityId = this.EntityId;
                     break;
-                case "CMMSEAXDataList":
+                case "CmmseaXDataList":
                     PostSaveCMMSEAXDataList(childValue);
                     break;
                 case "EntityXAddressesList"://Added Rakhi for R7:Add Employee Data Elements
@@ -853,7 +853,7 @@ namespace Claims.DataModel
         {
             get
             {
-                CmmseaXDataList objList = base.m_Children["CMMSEAXDataList"] as CmmseaXDataList;
+                CmmseaXDataList objList = base.m_Children["CmmseaXDataList"] as CmmseaXDataList;
                 if (!base.IsNew && (objList as IDataModel).IsStale)
                     objList.SQLFilter = this.KeyFieldName + "=" + this.KeyFieldValue;
                 return objList;

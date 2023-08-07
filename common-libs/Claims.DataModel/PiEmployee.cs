@@ -382,7 +382,7 @@ namespace Claims.DataModel
 //																{"PiXDiagHist","PiXDiagHist"}, //BSB Not worth hacking this in yet.
 //																{"PiXMMIHist","PiXMMIHist"}, //BSB Not worth hacking this in yet.
 																{"PiXDiagHistList","PiXDiagHistList"},
-                                                                {"PiXMMIHistList","PiXMMIHistList"},
+                                                                {"PiXmmiHistList","PiXmmiHistList"},
                                                                 {"DiagnosisListICD10","DataSimpleList"},//skhare7 MITS 37122
                                                                 {"CaseManagementList","CaseManagementList"},
                                                                 {"BodyInjuryIllnessList","BodyInjuryIllnessList"},
@@ -523,7 +523,7 @@ namespace Claims.DataModel
                 case "PiXDiagHistList":
                     (itemValue as PiXDiagHist).PiRowId = this.PiRowId;
                     break;
-                case "PiXMMIHistList":
+                case "PiXmmiHistList":
                     (itemValue as PiXmmiHist).PiRowId = this.PiRowId;
                     break;
             }
@@ -568,7 +568,7 @@ namespace Claims.DataModel
                 case "PiXDiagHistList":
                     SavePiXDiagHistList(childValue, isNew);
                     break;
-                case "PiXMMIHistList":
+                case "PiXmmiHistList":
                     SavePiXMMIHistList(childValue, isNew);
                     break;
                 case "CaseManagementList":
@@ -702,7 +702,7 @@ namespace Claims.DataModel
             {
                 if (m_PiXMMIHist is null)
                 {
-                    this.m_PiXMMIHist = this.Context.Factory.GetDataModelObject("PiXMMIHist", false) as PiXmmiHist;
+                    this.m_PiXMMIHist = this.Context.Factory.GetDataModelObject("PiXmmiHist", false) as PiXmmiHist;
                     this.m_PiXMMIHist.Parent = this;
                     this.m_PiXMMIHist.PiRowId = this.PiRowId;
                     if (this.PiRowId != 0)
@@ -712,10 +712,10 @@ namespace Claims.DataModel
                         pINav.MoveFirst();
                         if (PiXMMIHistList.Count > 0)
                         {
-                            int piXMmirowId = this.PiXMMIHistList.Cast<PiXmmiHist>().FirstOrDefault().PiXMmirowId;
-                            if (piXMmirowId != default)
+                            int? piXMmirowId = this.PiXMMIHistList.Cast<PiXmmiHist>().FirstOrDefault()?.PiXMmirowId;
+                            if (piXMmirowId.HasValue)
                             {
-                                pINav.MoveTo(piXMmirowId);
+                                pINav.MoveTo(piXMmirowId.Value);
                             }
                         }
                     }
@@ -771,7 +771,7 @@ namespace Claims.DataModel
         {
             get
             {
-                PiXmmiHistList objList = base.m_Children["PiXMMIHistList"] as PiXmmiHistList;
+                PiXmmiHistList objList = base.m_Children["PiXmmiHistList"] as PiXmmiHistList;
                 if (!base.IsNew && (objList as IDataModel).IsStale)
                     objList.SQLFilter = "PI_ROW_ID =" + this.PiRowId;
                 return objList;

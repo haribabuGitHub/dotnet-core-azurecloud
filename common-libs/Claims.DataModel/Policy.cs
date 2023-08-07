@@ -191,7 +191,8 @@ namespace Claims.DataModel
                                                                 //Gagan Safeway Retrofit Policy Jursidiction : END
                                                                 {"PolicyXUnitList","PolicyXUnitList"},
                                                                   {"PolicyXEntityList","PolicyXEntityList"},
-                                                              {"PiList","PersonInvolvedList"}             ,                                                                        { "PsDownloadXMLDataList", "PsDownloadXMLDataList" }
+                                                              {"PiList","PersonInvolvedList"}             ,
+                                                              { "PsDownloadXmlDataList", "PsDownloadXmlDataList" }
 ,                                                             {"PolCovLimitList","PolCovLimitList"}
 
                                       };
@@ -267,7 +268,7 @@ namespace Claims.DataModel
                     (itemValue as PolCovLimit).PolicyKey = this.ExternalPolicyKey;
                     (itemValue as PolCovLimit).CoverageKey = string.Empty;
                     break;
-                case "PsDownloadXMLDataList":
+                case "PsDownloadXmlDataList":
                     (itemValue as PsDownloadXmlData).TableRowID = this.PolicyId;
                     (itemValue as PsDownloadXmlData).TableID = this.Context.LocalCache.GetTableId(this.Table);
                     break;
@@ -334,7 +335,7 @@ namespace Claims.DataModel
                         }
                     (childValue as IPersistence).Save();
                     break;
-                case "PsDownloadXMLDataList":
+                case "PsDownloadXmlDataList":
                     if (isNew)
                         foreach (PsDownloadXmlData item in (childValue as PsDownloadXmlDataList))
                         {
@@ -428,7 +429,7 @@ namespace Claims.DataModel
         {
             get
             {
-                PsDownloadXmlDataList objList = base.m_Children["PsDownloadXMLDataList"] as PsDownloadXmlDataList;
+                PsDownloadXmlDataList objList = base.m_Children["PsDownloadXmlDataList"] as PsDownloadXmlDataList;
                 if (!base.IsNew && (objList as IDataModel).IsStale)
                     objList.SQLFilter = PsDownloadXmlData.ParentKeyFieldName + "=" + this.KeyFieldValue + " AND " + PsDownloadXmlData.ParentNameFieldName + "=" + this.Context.LocalCache.GetTableId(this.Table);
                 return objList;

@@ -3,6 +3,7 @@
   <PropertyGroup>
     <TargetFramework>$(NetCoreTargetVersion)</TargetFramework>
     <CodeAnalysisRuleSet>..\..\..\.sonarlint\cfmanagercsharp.ruleset</CodeAnalysisRuleSet>
+    <EnableDefaultContentItems>false</EnableDefaultContentItems>
   </PropertyGroup>
 
   <ItemGroup>

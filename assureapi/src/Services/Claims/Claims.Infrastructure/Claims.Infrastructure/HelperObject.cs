@@ -1,6 +1,5 @@
 ﻿namespace Claims.Infrastructure
 {
-
     using Claims.DataModel;
     using Microsoft.AspNetCore.Hosting;
     using Newtonsoft.Json;
@@ -20,7 +19,7 @@
         /// <summary>
         /// The data collection mapping
         /// </summary>
-        private static Dictionary<string, List<string>> dataCollectionMapping;
+        private static Dictionary<string, List<Dictionary<string, int>>> dataCollectionMapping;
 
         /// <summary>
         /// The data model factory
@@ -63,7 +62,7 @@
         /// <value>
         /// The data collection mapping.
         /// </value>
-        public Dictionary<string, List<string>> DataCollectionMapping
+        public Dictionary<string, List<Dictionary<string, int>>> DataCollectionMapping
         {
             get
             {
@@ -116,7 +115,7 @@
                 {
                     using StreamReader r = new(Path.Combine(hostEnvironment.ContentRootPath, Path.Combine("App_Data", "childMappings.json")));
                     string json = r.ReadToEnd();
-                    dataCollectionMapping = JsonConvert.DeserializeObject<Dictionary<string, List<string>>>(json);
+                    dataCollectionMapping = JsonConvert.DeserializeObject<Dictionary<string, List<Dictionary<string, int>>>>(json);
                 }
             }
         }

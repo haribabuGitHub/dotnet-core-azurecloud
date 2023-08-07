@@ -1,0 +1,21 @@
+{
+  "Event": [
+    {
+      "PiList": 3
+    },
+    {
+      "EventXDatedTextList": 1
+    },
+    {
+      "ClaimList": 2
+    }
+  ],
+  "Claim": [
+    {
+      "ClaimantList": 1
+    },
+    {
+      "PiList": 3
+    }
+  ]
+}
