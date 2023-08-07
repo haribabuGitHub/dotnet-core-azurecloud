@@ -733,7 +733,7 @@ namespace Utilities.API.Helpers.LocalizationSetup
 
         private void GetResourceTypeValue(List<IDictionary<string, object>> lstMessage, string pageId, string langCode, string viewConStr, XmlElement sourceElement, int resourceType)
         {
-            IDictionary<string, object> objMessage;
+            IDictionary<string, object> objMessage = null;
             // RMA-105460. For controls like tooltip, we dont have Name attribute available, so the select query was failing as resource key was set to null or empty.
             string resourceKey = string.IsNullOrEmpty(sourceElement.GetAttribute("name")) ? this.GetFieldTitle(sourceElement) : sourceElement.GetAttribute("name");
             string sbSql = string.Format("SELECT LOCAL_RESOURCE_ID,RESOURCE_VALUE,RESOURCE_TYPE FROM LOCAL_RESOURCE WHERE  PAGE_ID={0} AND LANGUAGE_ID={1} AND RESOURCE_KEY='{2}' ORDER BY RESOURCE_TYPE", pageId, langCode, resourceKey);
@@ -749,16 +749,23 @@ namespace Utilities.API.Helpers.LocalizationSetup
                 }
                 else
                 {
+                    string resourceVal = this.GetFieldTitle(sourceElement);
+                    if (!string.IsNullOrEmpty(resourceVal))
+                    {
                     objMessage = new Dictionary<string, object>();
-                    objMessage.Add("resourceValue", this.GetFieldTitle(sourceElement));
+                        objMessage.Add("resourceValue", resourceVal);
                     objMessage.Add("resourceId", -1);
                     objMessage.Add("resourceType", resourceType);
                     objMessage.Add("pageId", pageId);
+                    }
                 }
             }
 
+            if (objMessage != null)
+            {
             objMessage.Add("resourceKey", resourceKey);
             lstMessage.Add(objMessage);
+            }
         }
 
         /// <summary>
