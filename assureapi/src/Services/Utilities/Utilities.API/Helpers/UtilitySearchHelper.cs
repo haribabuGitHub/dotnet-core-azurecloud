@@ -57,15 +57,14 @@ namespace Utilities.API
                 {
                     query.Append("SELECT PAGE_ID, DATA_SOURCE_ID, LANGUAGE_ID , RESOURCE_KEY, RESOURCE_TYPE , RESOURCE_VALUE, SECTION_NAME, KEYWORDS, SUBSECTION_NAME  FROM LOCAL_RESOURCE")
                         .Append(" WHERE LANGUAGE_ID = 1033 AND DATA_SOURCE_ID = 0  AND RESOURCE_TYPE = 0 AND SECTION_NAME <> 'NULL' AND SUBSECTION_NAME != 'NULL'")
-                        .Append(" AND PAGE_ID = ~pageid~")
-                        .Append(" AND (UPPER(RESOURCE_VALUE) LIKE ~key~ OR UPPER(KEYWORDS) LIKE ~key~)");
+                        .Append(" AND UPPER(RESOURCE_VALUE) LIKE ~key~");
                     dictParams.Add("key", $"%{key.ToUpper()}%");
                 }
                 else
                 {
                     query.Append("SELECT PAGE_ID, DATA_SOURCE_ID, LANGUAGE_ID , RESOURCE_KEY, RESOURCE_TYPE , RESOURCE_VALUE, SECTION_NAME, KEYWORDS, SUBSECTION_NAME FROM LOCAL_RESOURCE")
                         .Append(" WHERE LANGUAGE_ID = 1033 AND DATA_SOURCE_ID = 0 AND RESOURCE_TYPE = 0 AND SECTION_NAME <> 'NULL' AND SUBSECTION_NAME != 'NULL'")
-                        .Append(" AND (RESOURCE_VALUE LIKE ~key~ OR KEYWORDS LIKE ~key~)");
+                        .Append(" AND RESOURCE_VALUE LIKE ~key~");
                     dictParams.Add("key", $"%{key}%");
                 }
 
