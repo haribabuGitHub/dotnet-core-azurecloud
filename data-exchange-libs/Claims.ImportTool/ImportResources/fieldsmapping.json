@@ -519,6 +519,9 @@
               "Seperator": "|",
               "HTTPMethods": "POST",
               "Keyname": "ctlNumber",
+              "HeaderandLineItems": true,
+              "HeaderIdentifier": "H",
+              "LineItemIdentifier": "L",
               "SourceErrorField": "BillDocumentNumber",
               "SourceErrorValue": "BILL_DOC_NO_TEXT",
               "TableName": "HEADER",
@@ -1540,6 +1543,8 @@
               "Seperator": "|",
               "HTTPMethods": "POST",
               "Keyname": "ctlNumber",
+              "HeaderandLineItems": true,
+              "HeaderIdentifier": "H",
               "SourceErrorField": "BillDocumentNumber",
               "SourceErrorValue": "BILL_DOC_NO_TEXT",
               "TableName": "HEADER",
@@ -5960,6 +5965,172 @@
               }
             ]
             ////sbose34 added for RMA-RMA-102503-end
+          }
+        }
+      },
+      "PUS": {
+        "CSV": {
+          "Payment": {
+            "Metadata": {
+              "sURL": "transaction",
+              "Seperator": ",",
+              "HTTPMethods": "PUT",
+              "Keyname": "transId",
+              "PreImportApiCall": "true",
+              "PreImportApiCallUrl": "transaction/{transId}",
+              "PreImportApiCallHTTPMethod": "GET",
+              "SourceErrorField": "TRANS_ID",
+              "SourceErrorValue": "transId"
+            },
+            "Fields": [
+              {
+                "SourceFieldName": "TRANS_ID",
+                "Fieldlink": "transId",
+                "Type": "int",
+                "Required": "true"
+              },
+              {
+                "SourceFieldName": "CTL_NUMBER",
+                "Fieldlink": "ctlNumber",
+                "Type": "string",
+                "Required": "true"
+              },
+              {
+                "SourceFieldName": "DATE_OF_CHECK",
+                "Fieldlink": "dateOfCheck",
+                "Type": "Date",
+                "Format": "yyyyMMdd",
+                "Required": "false"
+              },
+              {
+                "SourceFieldName": "TRANS_NUMBER",
+                "Fieldlink": "transNumber",
+                "Type": "int",
+                "Required": "true"
+              },
+              {
+                "SourceFieldName": "CHECK_MEMO",
+                "Fieldlink": "checkMemo",
+                "Type": "string"
+              },
+              {
+                "SourceFieldName": "STATUS_CODE",
+                "Fieldlink": "statusCode",
+                "Type": "codes",
+                "CodesTable": "CHECK_STATUS"
+              },
+              {
+                "SourceFieldName": "VOID_FLAG",
+                "Fieldlink": "voidFlag",
+                "Type": "bool"
+              },
+              {
+                "SourceFieldName": "CLEARED_FLAG",
+                "Fieldlink": "clearedFlag",
+                "Type": "bool"
+              },
+              {
+                "SourceFieldName": "ADDR1",
+                "Fieldlink": "addr1",
+                "Type": "string"
+              },
+              {
+                "SourceFieldName": "ADDR2",
+                "Fieldlink": "addr2",
+                "Type": "string"
+              },
+              {
+                "SourceFieldName": "CITY",
+                "Fieldlink": "city",
+                "Type": "string"
+              },
+              {
+                "SourceFieldName": "STATE_ID",
+                "Fieldlink": "stateId",
+                "Type": "codes",
+                "CodesTable": "STATES"
+              },
+              {
+                "SourceFieldName": "ZIP_CODE",
+                "Fieldlink": "zipCode",
+                "Type": "string"
+              }
+            ]
+          },
+
+          "PaymentDetails": {
+            "Metadata": {
+              "sURL": "transaction",
+              "Seperator": ",",
+              "HTTPMethods": "PUT",
+              "Keyname": "splitRowId",
+              "PreImportApiCall": "true",
+              "PreImportApiCallUrl": "transaction/{transId}",
+              "PreImportApiCallHTTPMethod": "GET",
+              "SourceErrorField": "SPLIT_ROW_ID",
+              "SourceErrorValue": "splitRowId"
+            },
+            "Fields": [
+              {
+                "SourceFieldName": "TRANS_ID",
+                "Fieldlink": "transId",
+                "Type": "int",
+                //"IsList": "true",
+                "Required": "true"
+              },
+              {
+                "SourceFieldName": "SPLIT_ROW_ID",
+                "Fieldlink": "splitRowId",
+                "Type": "int",
+                //"IsList": "true",
+                "Required": "true"
+              },
+              {
+                "SourceFieldName": "GL_ACCOUNT_CODE",
+                "Fieldlink": "glAccountCode",
+                "Type": "codes",
+                //IsList": "true",
+                "CodesTable": "GL_ACCOUNTS"
+              },
+              {
+                "SourceFieldName": "FROM_DATE",
+                "Fieldlink": "fromDate",
+                "Type": "Date",
+                //"IsList": "true",
+                "Format": "yyyyMMdd"
+              },
+              {
+                "SourceFieldName": "TO_DATE",
+                "Fieldlink": "toDate",
+                "Type": "Date",
+                //"IsList": "true",
+                "Format": "yyyyMMdd"
+              },
+              {
+                "SourceFieldName": "INVOICED_BY",
+                "Fieldlink": "invoicedBy",
+                //"IsList": "true",
+                "Type": "string"
+              },
+              {
+                "SourceFieldName": "INVOICE_AMOUNT",
+                "Fieldlink": "invoiceAmount",
+                //"IsList": "true",
+                "Type": "double"
+              },
+              {
+                "SourceFieldName": "INVOICE_NUMBER",
+                "Fieldlink": "invoiceNumber",
+                //"IsList": "true",
+                "Type": "string"
+              },
+              {
+                "SourceFieldName": "PO_NUMBER",
+                "Fieldlink": "poNumber",
+                //"IsList": "true",
+                "Type": "string"
+              }
+            ]
           }
         }
       }
@@ -10523,6 +10694,102 @@
           }
           // sbose34 added for RMA-102503-end
           
+        ]
+      },
+      "Payment": {
+        "Fields": [
+          {
+            "FieldName": "transId",
+            "propertyname": "transId"
+          },
+          {
+            "FieldName": "ctlNumber",
+            "propertyname": "ctlNumber"
+          },
+          {
+            "FieldName": "dateOfCheck",
+            "propertyname": "dateOfCheck"
+          },
+          {
+            "FieldName": "transNumber",
+            "propertyname": "transNumber"
+          },
+          {
+            "FieldName": "checkMemo",
+            "propertyname": "checkMemo"
+          },
+          {
+            "FieldName": "statusCode",
+            "propertyname": "statusCode"
+          },
+          {
+            "FieldName": "voidFlag",
+            "propertyname": "voidFlag"
+          },
+          {
+            "FieldName": "clearedFlag",
+            "propertyname": "clearedFlag"
+          },
+          {
+            "FieldName": "addr1",
+            "propertyname": "addr1"
+          },
+          {
+            "FieldName": "addr2",
+            "propertyname": "addr2"
+          },
+          {
+            "FieldName": "city",
+            "propertyname": "city"
+          },
+          {
+            "FieldName": "stateId",
+            "propertyname": "stateId"
+          },
+          {
+            "FieldName": "zipCode",
+            "propertyname": "zipCode"
+          }
+        ]
+      },
+      "PaymentDetails": {
+        "Fields": [
+          {
+            "FieldName": "transId",
+            "propertyname": "transId"
+          },
+          {
+            "FieldName": "splitRowId",
+            "propertyname": "splitRowId"
+          },
+          {
+            "FieldName": "glAccountCode",
+            "propertyname": "glAccountCode"
+          },
+          {
+            "FieldName": "fromDate",
+            "propertyname": "fromDate"
+          },
+          {
+            "FieldName": "toDate",
+            "propertyname": "toDate"
+          },
+          {
+            "FieldName": "invoicedBy",
+            "propertyname": "invoicedBy"
+          },
+          {
+            "FieldName": "invoiceAmount",
+            "propertyname": "invoiceAmount"
+          },
+          {
+            "FieldName": "invoiceNumber",
+            "propertyname": "invoiceNumber"
+          },
+          {
+            "FieldName": "poNumber",
+            "propertyname": "poNumber"
+          }
         ]
       }
       

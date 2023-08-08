@@ -4,6 +4,7 @@ using ImportTools.Models;
 using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
+using System.Dynamic;
 using System.IO;
 using System.Threading.Tasks;
 
@@ -103,6 +104,10 @@ namespace ImportTools.Helpers
                 }
                 if (_DbLayer.ImportParallelRecord(lstvalidrecords[irandom - 1], Globals) && _DbLayer.VerifyImportMachineId(lstvalidrecords[irandom - 1].Id, Globals))
                 {
+                    if (!string.IsNullOrEmpty(Globals.Metadata.PreImportApiCall) && (Globals.Metadata.PreImportApiCall == "true"))
+                    {
+                        PreImportApiCall(lstvalidrecords[irandom - 1], Globals);
+                    }
                     ImportToolDataModel outputobject = objBasehelp.CallruleEngineforDataSave(lstvalidrecords[irandom - 1], Globals);
 
 
@@ -140,6 +145,10 @@ namespace ImportTools.Helpers
             {
                 foreach (string key in lstimportrecord.Keys)
                 {
+                    if (!string.IsNullOrEmpty(Globals.Metadata.PreImportApiCall) && (Globals.Metadata.PreImportApiCall == "true"))
+                    {
+                        PreImportApiCall(lstimportrecord[key], Globals);
+                    }
                     ImportToolDataModel outputobject = objBasehelp.CallruleEngineforDataSave(lstimportrecord[key], Globals);
 
                     CallAPIProcessLog(Globals, outputobject);
@@ -154,6 +163,10 @@ namespace ImportTools.Helpers
                 },
                 (ImportToolDataModel item) =>
                 {
+                    if (!string.IsNullOrEmpty(Globals.Metadata.PreImportApiCall) && (Globals.Metadata.PreImportApiCall == "true"))
+                    {
+                        PreImportApiCall(item, Globals);
+                    }
                     ImportToolDataModel outputobject = objBasehelp.CallruleEngineforDataSave(item, Globals);
                     CallAPIProcessLog(Globals, outputobject);
 
@@ -424,6 +437,15 @@ namespace ImportTools.Helpers
             }
         }
 
+        private static void PreImportApiCall(ImportToolDataModel importToolDataModel, Globals Globals)
+        {
+            CommonService Common = new();
 
+            string sURL = Globals.appsettingsConfig.rmAApiUrl + Path.AltDirectorySeparatorChar +
+                RmAApi.PreImportApiCall(importToolDataModel.InputObject, Globals);
+            string sresponse = Common.CallAPI(sURL, Globals.Metadata.PreImportApiCallHTTPMethod, null, Globals).Result;
+            importToolDataModel.PreImportApiObject = JsonConvert.DeserializeObject<ExpandoObject>(sresponse);
+
+        }
     }
 }

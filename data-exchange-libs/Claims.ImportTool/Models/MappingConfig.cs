@@ -123,6 +123,12 @@ namespace ImportTools.Models
         //sbose34 added for RMA-97360
         public string PostRuleEngineMethod { get; set; }
 
+        public string PreImportApiCall { get; set; }
+        public string PreImportApiCallHTTPMethod { get; set; }
+        public string PreImportApiCallUrl { get; set; }
+        public bool HeaderandLineItems { get; set; }
+        public string HeaderIdentifier { get; set; }
+        public string LineItemIdentifier { get; set; }
         //psable added for RMA-102437
         public string AttachTableToDiary { get; set; }
 

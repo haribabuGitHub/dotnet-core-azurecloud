@@ -30,6 +30,21 @@ namespace ImportTools.Models
             return Globals.Metadata.sURL;
         }
 
+        public static string PreImportApiCall(dynamic inputobject, Globals Globals)//Pranav
+        {
+            string pattern = @"[^{}]+(?=})";
+
+            foreach (Match match in Regex.Matches(Globals.Metadata.PreImportApiCallUrl, pattern))
+            {
+
+                if (((IDictionary<string, object>)inputobject).TryGetValue(match.ToString(), out object matchValue))
+                {
+                    Globals.Metadata.PreImportApiCallUrl = Globals.Metadata.PreImportApiCallUrl.Replace("{" + match.ToString() + "}", (Convert.ToString(matchValue)));
+                }
+            }
+
+            return Globals.Metadata.PreImportApiCallUrl;
+        }
 
         //sbose34 added for HTTP Method Identification
         public static string HTTPMethods(dynamic inputobject, Globals Globals)

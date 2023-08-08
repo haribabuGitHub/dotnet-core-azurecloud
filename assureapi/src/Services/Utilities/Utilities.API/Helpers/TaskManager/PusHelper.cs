@@ -1,0 +1,135 @@
+﻿// <copyright file="PusHelper.cs" company="PlaceholderCompany">
+// Copyright (c) PlaceholderCompany. All rights reserved.
+// </copyright>
+
+namespace Utilities.API.Helpers.TaskManager
+{
+    using System;
+    using System.Collections.Generic;
+    using Claims.Cache;
+    using Claims.Common;
+    using Claims.ExceptionTypes;
+    using Claims.Security;
+    using Microsoft.Extensions.Configuration;
+    using Newtonsoft.Json;
+    using Utilities.Application.Interfaces;
+    using Utilities.Application.Models.TaskManager;
+
+    /// <summary>
+    /// PositivePayHelper.
+    /// </summary>
+    public class PusHelper : IPus
+    {
+        /// <summary>
+        /// Get PUS Data.
+        /// </summary>
+        /// <param name="optionsetId">optionsetId.</param>
+        /// <param name="userLogin">userLogin.</param>
+        /// <param name="subTaskType">subTaskType.</param>
+        /// <param name="configName">configName.</param>
+        /// <returns>oject of PUS class.</returns>
+        public Pus GetPUSData(int optionsetId, UserLogin userLogin, string subTaskType, string configName)
+        {
+            Pus pus = new Pus();
+            ImportExtractHelper helper = new ImportExtractHelper(userLogin);
+            ImportExtractOptions optionSet = helper.GetOptionsetConfigJson(optionsetId, TMConstants.PUSConst, TMConstants.SubTaskImport, userLogin.DatabaseId, configName);
+            if (optionSet != null && !string.IsNullOrEmpty(optionSet.ConfigJson))
+            {
+                try
+                {
+                    pus = JsonConvert.DeserializeObject<Pus>(optionSet.ConfigJson);
+                    pus.OptionSetName = optionSet.OptionSetName;
+                    pus.TaskManager.SubTaskType = TMConstants.SubTaskImport;
+                }
+                catch (Exception)
+                {
+                    if (optionsetId >= 0)
+                    {
+                        throw;
+                    }
+                    else
+                    {
+                        pus = new Pus();
+                    }
+
+                    // else do nothing as we are just trying to populate the object from saved config. if it fails deserialization, means the saved config is not valid as of now
+                }
+            }
+
+            BindImportData(pus, userLogin);
+
+            return pus;
+        }
+
+        /// <summary>
+        /// Saves PUS Job.
+        /// </summary>
+        /// <param name="scheduleId">ScheduleId.</param>
+        /// <param name="pus">PUS model.</param>
+        /// <param name="userLogin">user login.</param>
+        /// <param name="configKeys">config keys.</param>
+        /// <returns>return true or false.</returns>
+        public bool SavePUS(int scheduleId, Pus pus, UserLogin userLogin, IConfiguration configKeys)
+        {
+            if (scheduleId != pus.TaskManager.ScheduleId)
+            {
+                throw new RMAppException(Globalization.GetString("TaskUpdate.InvalidScheduleId.Error", userLogin.ClientId));
+            }
+
+            pus.TaskManager.SystemModuleName = TMConstants.PUSConst;
+            ImportExtractHelper importExtract = new (userLogin);
+            pus.TaskManager.SubTaskId = importExtract.GetSubTaskId(pus.TaskManager.TaskType, TMConstants.SubTaskImport, out string subTaskName);
+            pus.TaskManager.SubTaskType = TMConstants.SubTaskImport;
+            ImportExtractOptions objTMModel = new ImportExtractOptions
+            {
+                TaskManagerXml = new MessageTemplateHelper().MessageTemplateForTaskManager(pus.TaskManager, userLogin),
+                OptionSetJson = importExtract.PrepareOptionSetConfigJson(pus),
+                OptionSetName = pus.OptionSetName,
+                OptionSetId = pus.TaskManager.OptionSetId,
+                TaskTypeId = pus.TaskManager.TaskType,
+                SubTaskTypeId = pus.TaskManager.SubTaskId,
+                SubTaskNameId = pus.TaskManager.SubTaskType,
+                ModuleName = TMConstants.PUSConst,
+                SubModule = pus.ImportType.ToUpper(),
+                ConfigName = TMConstants.PUSTaskNameConst,
+                ImportToolsOptionset = PUSImportOptionSet(pus, userLogin),
+            };
+
+            importExtract.ProcessRequest(objTMModel, pus.TaskManager.CronExpression, pus.TaskManager.CronType, configKeys);
+            return false;
+        }
+
+        private static string PUSImportOptionSet(Pus pus, UserLogin userLogin)
+        {
+            pus.FileFormat.ShortCode = "CSV";
+            ImportExtractHelper helper = new ImportExtractHelper(userLogin);
+            string optionSet = helper.PrepareImportOptionSetConfigJson(pus);
+            return optionSet;
+        }
+
+        private static void BindImportData(Pus objRequest, UserLogin userLogin)
+        {
+            List<string> importTypeSCodes = new List<string>();
+            List<string> tasktypeSCodes = new List<string>();
+            tasktypeSCodes.Add("PUS");
+            importTypeSCodes.Add("Payment");
+            importTypeSCodes.Add("PaymentDetails");
+
+            ImportExtractHelper objHelper = new (userLogin);
+            LocalCache objCache = new (userLogin.objRiskmasterDatabase.ConnectionString, userLogin.ClientId, userLogin.Configuration, userLogin.ConnectionStrings);
+            objRequest.ImportTaskTypeList = objHelper.GetCodeListData("IMPORT_TASK_TYPE", userLogin.objRiskmasterDatabase.ConnectionString, tasktypeSCodes);
+            objRequest.ImportTypeList = objHelper.GetCodeListData("IMPORT_TYPE", userLogin.objRiskmasterDatabase.ConnectionString, importTypeSCodes);
+            objRequest.ImportTaskType = "PUS";
+
+            if (objRequest.ModeTypeA.Id == 0)
+            {
+                string shortCode = string.Empty;
+                string codeDesc = string.Empty;
+                objRequest.ModeTypeA.Id = objCache.GetShortCodeId("BOTH", "MODE_TYPE");
+                objCache.GetCodeInfo(objRequest.ModeTypeA.Id, ref shortCode, ref codeDesc);
+                objRequest.ModeTypeA.ShortCode = shortCode;
+                objRequest.ModeTypeA.Desc = codeDesc;
+            }
+        }
+    }
+}

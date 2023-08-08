@@ -92,5 +92,15 @@ namespace Utilities.API.Helpers.TaskManager
         /// Ivans Constant.
         /// </summary>
         public const string IvansConst = "Ivans";
+		
+		/// <summary>
+        /// PUS Constant.
+        /// </summary>
+        public const string PUSConst = "PUS";
+
+        /// <summary>
+        /// PUS Constant.
+        /// </summary>
+        public const string PUSTaskNameConst = "Payment Update System";
     }
 }

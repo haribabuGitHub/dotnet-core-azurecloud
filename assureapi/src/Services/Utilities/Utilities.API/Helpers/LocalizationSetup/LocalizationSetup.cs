@@ -768,6 +768,10 @@ namespace Utilities.API.Helpers.LocalizationSetup
                     taskPrefix.Add("Claims.Scheduler.ExtractTool");
                     taskPrefix.Add("Claims.Scheduler.MMSEAExtract");
                     break;
+                case "PUS":
+                    taskPrefix.Add("Claims.Scheduler.ImportTool");
+                    taskPrefix.Add("Claims.Scheduler.PUS");
+                    break;
             }
 
             return taskPrefix;
