@@ -486,7 +486,7 @@
         "params": {
         "tableName": "orgh",
         "key": "orgh",
-        "orghlevel": "<xsl:value-of select="../@orglevel"/>"
+        "level": "<xsl:call-template name="OrgHierLevel"/>"
         }
       </xsl:when>
        <xsl:when test=".= 'customhierarchy'">
@@ -842,7 +842,39 @@
       </xsl:otherwise>
     </xsl:choose>
   </xsl:template>
-
+  <xsl:template name="OrgHierLevel">
+		<xsl:param name="orgLvl"/>
+		<xsl:choose>
+			<xsl:when test="../@orglevel='Client'">
+				<xsl:text>C</xsl:text>
+			</xsl:when>
+			<xsl:when test="../@orglevel='Company'">
+				<xsl:text>CO</xsl:text>
+			</xsl:when>
+			<xsl:when test="../@orglevel='Operation'">
+				<xsl:text>O</xsl:text>
+			</xsl:when>
+			<xsl:when test="../@orglevel='Region'">
+				<xsl:text>R</xsl:text>
+			</xsl:when>
+			<xsl:when test="../@orglevel='Division'">
+				<xsl:text>D</xsl:text>
+			</xsl:when>
+			<xsl:when test="../@orglevel='Location'">
+				<xsl:text>L</xsl:text>
+			</xsl:when>
+			<xsl:when test="../@orglevel='Facility'">
+				<xsl:text>F</xsl:text>
+			</xsl:when>
+			<xsl:when test="../@orglevel='Department'">
+				<xsl:text>DT</xsl:text>
+			</xsl:when>
+			<xsl:otherwise>
+				<xsl:text>All</xsl:text>
+			</xsl:otherwise>
+			<!--Toolbar Buttons Start-->
+		</xsl:choose>
+	</xsl:template>
   <xsl:template name="selectIconTabClass">
     <xsl:param name="imagename"/>
     <!--<xsl:param name="name" select=""/>-->
