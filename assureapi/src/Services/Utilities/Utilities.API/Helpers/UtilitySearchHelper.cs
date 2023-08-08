@@ -156,7 +156,7 @@ namespace Utilities.API
                 objSectionDetails.Value = oDBReader.GetString("RESOURCE_VALUE");
                 objSectionDetails.Section = oDBReader.GetString("SECTION_NAME").ToLower();
                 objSectionDetails.SubSection = oDBReader.GetString("SUBSECTION_NAME").ToLower();
-                string tabsection = "SELECT RESOURCE_VALUE FROM LOCAL_RESOURCE WHERE SECTION_NAME = '" + objSectionDetails.Section + "' AND KEYWORDS = '" + objSectionDetails.Section + "'";
+                string tabsection = "SELECT RESOURCE_VALUE FROM LOCAL_RESOURCE WHERE SECTION_NAME = '" + objSectionDetails.Section + "' AND KEYWORDS LIKE '" + objSectionDetails.Section + "'";
                 tabsection = Conversion.ConvertObjToStr(DbFactory.ExecuteScalar(viewDataSource, tabsection));
                 string listsection = "SELECT RESOURCE_VALUE FROM LOCAL_RESOURCE WHERE RESOURCE_KEY = '" + objSectionDetails.SubSection + "'";
                 listsection = Conversion.ConvertObjToStr(DbFactory.ExecuteScalar(viewDataSource, listsection));
