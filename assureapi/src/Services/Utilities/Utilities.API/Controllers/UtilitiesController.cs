@@ -168,7 +168,7 @@ namespace Utilities.API.Controllers
                     zoneList.Add(zoneitem);
                 }
 
-                if (this.UserLogin.IsAllowedEx(1500000))
+                if (this.UserLogin.IsAllowedEx(1) && Conversion.ConvertObjToBool(RMConfigurationManager.GetAppSetting(this.Configuration, "ShowAssureClaimsZone", this.ClientId, this.UserLogin.objUser.NlsCode, this.UserLogin.AuthToken), this.ClientId))
                 {
                     zoneitem = new ZoneItem();
                     zoneitem.Title = "Assure Claims UX";
