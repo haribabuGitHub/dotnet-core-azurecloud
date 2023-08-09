@@ -38,7 +38,6 @@ namespace ImportTools.Helpers
             int rows = 0;
             int H = 0;
             int L = 0;
-            bool inc = false;
             DataRow drH = DataTableH.NewRow();
             DataRow drL = DataTableL.NewRow();
             while (pos < row.LineText.Length)
@@ -48,28 +47,25 @@ namespace ImportTools.Helpers
                 while (pos < row.LineText.Length && row.LineText[pos] != separator)
                     pos++;
                 value = row.LineText.Substring(start, pos - start);
-                if (Globals.Metadata.HeaderandLineItems && !inc)
+
+                if (pos == row.LineText.IndexOf(separator))
                 {
-                    if (Globals.Metadata.HeaderIdentifier == value)
+                    switch (value)
                     {
-                        H++;
-                        pos++;
-                        inc = true;
-                        continue;
-                    }
-                    else if (Globals.Metadata.LineItemIdentifier == value)
-                    {
-                        L++;
-                        pos++;
-                        inc = true;
-                        continue;
+                        case "H":
+                            H++;
+                            pos++;
+                            continue;
+                        case "L":
+                            L++;
+                            pos++;
+                            continue;
+                        default:
+                            H++;
+                            break;
                     }
                 }
-                else if(!inc)
-                {
-                    H++;
-                    inc = true;
-                }
+
                 AddValue(rows, value, H, L, drH, drL, row);
 
                 rows++;

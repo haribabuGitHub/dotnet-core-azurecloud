@@ -13,37 +13,25 @@ namespace ImportTools.Models
 
         }
         //sbose34 added a parameter of Globals class object
-        public static string GetAPIUrl(dynamic inputobject, Globals Globals)
+        public static string GetAPIUrl(dynamic inputobject, string sURL)
         {
-
+            string url = sURL;
             string pattern = @"[^{}]+(?=})";
 
-            foreach (Match match in Regex.Matches(Globals.Metadata.sURL, pattern))
+            foreach (Match match in Regex.Matches(url, pattern))
             {
 
                 if (((IDictionary<string, object>)inputobject).TryGetValue(match.ToString(), out object matchValue))
                 {
-                    Globals.Metadata.sURL = Globals.Metadata.sURL.Replace("{" + match.ToString() + "}", (Convert.ToString(matchValue)));
+                    url = url.Replace("{" + match.ToString() + "}", (Convert.ToString(matchValue)));
                 }
             }
 
-            return Globals.Metadata.sURL;
-        }
+            return url;
 
-        public static string PreImportApiCall(dynamic inputobject, Globals Globals)//Pranav
-        {
-            string pattern = @"[^{}]+(?=})";
 
-            foreach (Match match in Regex.Matches(Globals.Metadata.PreImportApiCallUrl, pattern))
-            {
 
-                if (((IDictionary<string, object>)inputobject).TryGetValue(match.ToString(), out object matchValue))
-                {
-                    Globals.Metadata.PreImportApiCallUrl = Globals.Metadata.PreImportApiCallUrl.Replace("{" + match.ToString() + "}", (Convert.ToString(matchValue)));
-                }
-            }
 
-            return Globals.Metadata.PreImportApiCallUrl;
         }
 
         //sbose34 added for HTTP Method Identification

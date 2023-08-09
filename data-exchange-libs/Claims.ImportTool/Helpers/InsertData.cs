@@ -200,7 +200,7 @@ namespace ImportTools.Helpers
                     if (apibody.Count > 0)
                     {
 
-                        sURL = CommonService.GetBaseAddress(Globals) + Path.AltDirectorySeparatorChar + RmAApi.GetAPIUrl(importToolDataModel.InputObject, Globals);
+                        sURL = CommonService.GetBaseAddress(Globals) + Path.AltDirectorySeparatorChar + RmAApi.GetAPIUrl(importToolDataModel.InputObject,Globals.Metadata.sURL);
                         sresponse = Common.CallAPI(sURL, Globals.Metadata.HTTPMethods, apibody, Globals).Result;
                     }
                     else
@@ -212,7 +212,7 @@ namespace ImportTools.Helpers
                 {
                     //sbose34 added for RMA - 103026-start
 
-                    sURL = CommonService.GetBaseAddress(Globals) + Path.AltDirectorySeparatorChar + RmAApi.GetAPIUrl(importToolDataModel.InputObject, Globals);
+                    sURL = CommonService.GetBaseAddress(Globals) + Path.AltDirectorySeparatorChar + RmAApi.GetAPIUrl(importToolDataModel.InputObject,Globals.Metadata.sURL);
                     sresponse = Common.CallAPI(sURL, (RmAApi.HTTPMethods(importToolDataModel.InputObject, Globals)), importToolDataModel.InputObject, Globals).Result;
 
                 }
@@ -441,8 +441,8 @@ namespace ImportTools.Helpers
         {
             CommonService Common = new();
 
-            string sURL = Globals.appsettingsConfig.rmAApiUrl + Path.AltDirectorySeparatorChar +
-                RmAApi.PreImportApiCall(importToolDataModel.InputObject, Globals);
+            string sURL = CommonService.GetBaseAddress(Globals) + Path.AltDirectorySeparatorChar +
+                RmAApi.GetAPIUrl(importToolDataModel.InputObject, Globals.Metadata.PreImportApiCallUrl);
             string sresponse = Common.CallAPI(sURL, Globals.Metadata.PreImportApiCallHTTPMethod, null, Globals).Result;
             importToolDataModel.PreImportApiObject = JsonConvert.DeserializeObject<ExpandoObject>(sresponse);
 
