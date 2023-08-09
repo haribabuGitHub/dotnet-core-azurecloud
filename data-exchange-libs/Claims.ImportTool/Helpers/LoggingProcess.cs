@@ -96,6 +96,8 @@ namespace ImportTools.Helpers
         public void CreateerrorcsvFile(string errortype, Globals Globals)
         {
             string filePath = Globals.appsettingsConfig.filedownloadpath + @"\\" + errortype + "_" + Globals.JobId + ".csv";
+            LoggingProcess.ProcessLogger("Filedownloadpath in CreateerrorcsvFile -" + filePath, (int)LoggingProcess.LogType.Information, Globals);
+
             List<StagingErrorJson> errorlog;
             FileStream fs = null;
             try
@@ -157,6 +159,8 @@ namespace ImportTools.Helpers
         public void CreateProcessLogcsvFile(Globals Globals)
         {
             string filePath = Globals.appsettingsConfig.filedownloadpath + @"\\" + Globals.ProcessLog + "_" + Globals.JobId + ".csv";
+            LoggingProcess.ProcessLogger("Filedownloadpath in CreateProcessLogcsvFile -" + filePath, (int)LoggingProcess.LogType.Information, Globals);
+
             List<ProcessLogObject> errorlog;
             FileStream fs = null;
             try
