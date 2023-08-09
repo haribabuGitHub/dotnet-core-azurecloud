@@ -383,10 +383,14 @@ namespace Claims.ExtractTool.Services
             return SendToSearchApi;
         }
         private void TransformExtract(AssureClaimsResponse<SearchResult> result, Mapping _mapping, Dictionary<string, IFormatterService> ExportFormmaters, Dictionary<string, AssureClaimsResponse<SearchResult>> dChildSearchResultList)
-        {            
-            _logService.AddProcessLog(Globalization.GetString("Claims.Scheduler.ExtractTool.ExtractResponse", Convert.ToInt32(_Globals.ClientId), _Globals.LanguageCode), (int)LogType.Information);
+        {   
             if ((result.Response != null && result.Response.List != null) || _Globals.OptionSet.IgnoreSearchExecution)
             {
+                if (!_Globals.OptionSet.IgnoreSearchExecution)
+                {
+                    _logService.AddProcessLog(Globalization.GetString("Claims.Scheduler.ExtractTool.ExtractResponse", Convert.ToInt32(_Globals.ClientId), _Globals.LanguageCode), (int)LogType.Information);
+                }
+
                 var list = (JArray)result.Response.List;
                 dynamic ChildList = null;
                 var preResponse = ProcessPreExtractEvents(result, _mapping, dChildSearchResultList);
