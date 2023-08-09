@@ -324,6 +324,12 @@ namespace Claims.ExtractTool
                 oGlobals.AppSettings.DataAnalyticsUrl = GetValueFromDictionary(DicParms, "DataAnalyticsAPI");
                 oGlobals.AppSettings.HttpClientTimeOut = Convert.ToDouble(string.IsNullOrEmpty(GetValueFromDictionary(DicParms, "HTTPClientTimeOut")) ? "15" : DicParms["HTTPClientTimeOut"]);
             }
+            WriteInJobLogger("MappingFile in ReadMappingOptionSetParams" + oGlobals.MappingFile);
+
+            if (File.Exists(oGlobals.MappingFile))
+            {
+                WriteInJobLogger("MappingFile in Exists ");
+            }
             ValidateURLs();
         }
 
@@ -380,11 +386,13 @@ namespace Claims.ExtractTool
         private void SetJobFilesDirectory()
         {
             oGlobals.TimeStamp = System.DateTime.Now.ToString("yyyyMMddHHmmss");
-            string TempDirPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "ExtractResources");            
+            string TempDirPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "ExtractResources");
+            WriteInJobLogger("TempDirPath in SetJobFilesDirectory" + TempDirPath);
             string SubDirJob = oGlobals.Module.ToUpper() + "-" + oGlobals.JobId + "-" + oGlobals.TimeStamp;
             TempDirPath = Path.Combine(TempDirPath, SubDirJob);         
             oGlobals.AppSettings.OutputLogDirectory = TempDirPath;
-            oGlobals.JobDirectory = SubDirJob;     
+            oGlobals.JobDirectory = SubDirJob;
+            WriteInJobLogger("TempDirPath in SetJobFilesDirectory" + TempDirPath);
         }
 
         private void SetOutPutFileName() 
