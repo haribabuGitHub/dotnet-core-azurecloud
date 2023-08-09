@@ -52,11 +52,11 @@ namespace ImportTools.Helpers
                 {
                     switch (value)
                     {
-                        case "H":
+                        case string HeaderIdentifier when HeaderIdentifier == Globals.Metadata.HeaderIdentifier:
                             H++;
                             pos++;
                             continue;
-                        case "L":
+                        case string LineItemIdentifier when LineItemIdentifier == Globals.Metadata.LineItemIdentifier:
                             L++;
                             pos++;
                             continue;

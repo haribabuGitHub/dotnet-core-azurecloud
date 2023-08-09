@@ -127,6 +127,9 @@ namespace ImportTools.Models
         public string PreImportApiCallHTTPMethod { get; set; }
         public string PreImportApiCallUrl { get; set; }
 
+        public string HeaderIdentifier { get; set; }
+        public string LineItemIdentifier { get; set; }
+
         //psable added for RMA-102437
         public string AttachTableToDiary { get; set; }
 
