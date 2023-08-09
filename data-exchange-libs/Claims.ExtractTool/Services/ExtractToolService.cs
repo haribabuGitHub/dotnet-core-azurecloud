@@ -386,11 +386,7 @@ namespace Claims.ExtractTool.Services
         {   
             if ((result.Response != null && result.Response.List != null) || _Globals.OptionSet.IgnoreSearchExecution)
             {
-                if (!_Globals.OptionSet.IgnoreSearchExecution)
-                {
-                    _logService.AddProcessLog(Globalization.GetString("Claims.Scheduler.ExtractTool.ExtractResponse", Convert.ToInt32(_Globals.ClientId), _Globals.LanguageCode), (int)LogType.Information);
-                }
-
+                UpdateExtractProcessLog();
                 var list = (JArray)result.Response.List;
                 dynamic ChildList = null;
                 var preResponse = ProcessPreExtractEvents(result, _mapping, dChildSearchResultList);
@@ -421,6 +417,15 @@ namespace Claims.ExtractTool.Services
                 WriteBlankFilesWhenNoData(_mapping, ExportFormmaters);
             }          
         }
+
+        private void UpdateExtractProcessLog()
+        {
+            if (!_Globals.OptionSet.IgnoreSearchExecution)
+            {
+                _logService.AddProcessLog(Globalization.GetString("Claims.Scheduler.ExtractTool.ExtractResponse", Convert.ToInt32(_Globals.ClientId), _Globals.LanguageCode), (int)LogType.Information);
+            }
+        }
+
         private void UpdatePreResponseErrors(RuleEngine preResponse)
         {
             if (preResponse != null && preResponse.Errors != null && preResponse.Errors.Count > 0)
