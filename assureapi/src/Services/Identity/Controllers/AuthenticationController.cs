@@ -9,14 +9,11 @@ namespace ClaimsAPI.Controllers
     using Microsoft.AspNetCore.Mvc;
     using ClaimsAPI.Models;
     using Microsoft.Extensions.Configuration;
-    using Claims.Common;
-    using System.Text;
     using Microsoft.Extensions.Primitives;
     using Claims.Security.Encryption;
     using Claims.Models;
     using Microsoft.AspNetCore.Authorization;
     using Claims.Core;
-    using Microsoft.AspNetCore.Hosting;
 
     /// <summary>
     /// AuthenticationController class.
@@ -31,7 +28,7 @@ namespace ClaimsAPI.Controllers
         private readonly ISharedServices sharedServices;
         private int? clientId;
         private string dsnName = string.Empty;
-        private AuthenticationHelper Helper { get => new AuthenticationHelper(this.ClientId, this.configuration, this.connectionStrings); }
+        private AuthenticationHelper Helper { get => new AuthenticationHelper( this.configuration, this.connectionStrings); }
 
         /// <summary>
         /// Gets clientId.
@@ -80,73 +77,6 @@ namespace ClaimsAPI.Controllers
             this.configuration = configuration;
             this.connectionStrings = connectionStringProvider.GetConnectionStrings();
             this.sharedServices = sharedServices;
-        }
-
-        /// <summary>
-        /// Gets Authentication.
-        /// </summary>
-        /// <returns>Authentication object.</returns>
-        [HttpGet]
-        [Route("", Name = "GetAuthentication")]
-        [AllowAnonymous]
-        public IActionResult Get()
-        {
-            //Not tested.
-            Authentication authentication = new Authentication();
-            Helper.IsSSOEnabled(authentication);
-
-            if (this.configuration.GetValue<bool>("UseCaptcha"))
-            {
-                authentication.CaptchaText = "true";
-                authentication.CaptchaInformation = AuthenticationHelper.GetCaptchaInformation();
-            }
-
-            authentication.Links = new Dictionary<string, LinkObject>();
-
-            return new OkObjectResult(authentication);
-        }
-
-        /// <summary>
-        /// Gets captcha information.
-        /// </summary>
-        /// <returns>Captcha object.</returns>
-        [Route("captcha", Name = "GetCaptcha")]
-        [HttpGet]
-        public IActionResult GetCaptcha()
-        {
-            //Not tested.
-            Captcha captchaObj = default(Captcha);
-            if (this.configuration.GetValue<bool>("UseCaptcha"))
-            {
-                captchaObj = AuthenticationHelper.GetCaptchaInformation();
-            }
-
-            return new OkObjectResult(captchaObj);
-        }
-
-        /// <summary>
-        /// Gets the authentication.
-        /// </summary>
-        /// <returns>The authentication</returns>
-        [Route("", Name = "Authenticate")]
-        [HttpPost]
-        public IActionResult Authenticate(Authentication authentication)
-        {
-            //Not tested.
-            authentication.ClientId = this.ClientId;
-            Helper.GetUserId(authentication);
-            Helper.GetUserFullName(authentication);
-            authentication.Links = new Dictionary<string, LinkObject>
-            {
-                { "self", new LinkObject(Url.Link("GetAuthentication", null)) },
-                { "datasources", new LinkObject(Url.Link("GetDataSourceList", new { authenticationId = authentication.AuthenticationId, IsSSOEnable = authentication.IsSAMLSSOEnabled })) }
-            };
-            AuthenticationHelper.EncryptAuthentication(authentication);
-            this.Response.Headers.Add("Authorization", "basic " + Convert.ToBase64String(ASCIIEncoding.ASCII.GetBytes(string.Format("{0}:{1}", authentication.UserName, authentication.Password))));
-            this.Response.Headers.Add("Access-Control-Expose-Headers", "Authorization");
-            authentication.Password = string.Empty;
-            authentication.UserName = string.Empty;
-            return new OkObjectResult(authentication);
         }
 
         /// <summary>
@@ -273,40 +203,6 @@ namespace ClaimsAPI.Controllers
             zones.Links.Add("self", new LinkObject(Url.Link("GetUserZones", new { authenticationId, dataSourceId, viewId, IsSSOEnable = authentication.IsSAMLSSOEnabled })));
             return Ok(zones);
 
-        }
-
-        /// <summary>
-        /// Creates token for the user.
-        /// </summary>
-        /// <param name="authenticationId">authenticationId.</param>
-        /// <param name="authentication">authentication object.</param>
-        /// <returns></returns>
-        [Route("{authenticationId}/Token", Name = "CreateToken")]
-        [HttpPost]
-        [AllowAnonymous]
-        public IActionResult CreateToken(int authenticationId, Authentication authentication)
-        {
-            //Not working due to BinaryFormatter.Serealize not supported in .NET5.
-            AuthenticationHelper.GetPasswordAndGUID(authentication, this.Request);
-            authentication.ClientId = this.ClientId;
-            authentication.AuthenticationId = authenticationId;
-            AuthenticationHelper.GetHeaderValue(this.Request, "ViewId", out string viewId);
-            authentication.ViewId = Conversion.CastToType<int>(viewId, out bool _);
-            return new OkObjectResult(Helper.CreateUserToken(authentication));
-        }
-
-        /// <summary>
-        /// Loads user from Token.
-        /// </summary>
-        /// <returns></returns>
-        [Route("{authenticationId}/Token", Name = "LoadToken")]
-        [HttpGet]
-        public IActionResult LoadToken()
-        {
-            //Not tested.
-            AuthenticationHelper.GetHeaderValue(this.Request, "Authorization", out string token);
-            Helper.LoadUserFromToken(token);
-            return new OkObjectResult("User Loaded");
         }
 
         /// <summary>
