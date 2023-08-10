@@ -1,78 +1,55 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
-using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Mvc;
-using ClaimsAPI.Models;
-using Microsoft.Extensions.Configuration;
-using Claims.Common;
-using System.Text;
-using Microsoft.Extensions.Primitives;
-using Claims.Security.Encryption;
-using System.Net.Http;
-using System.Net;
-using Claims.Models;
-using Claims.Db;
-using Microsoft.AspNetCore.Authorization;
+﻿// <copyright file="AuthenticationController.cs" company="DXC Technology">
+// Copyright (c) PlaceholderCompany. All rights reserved.
+// </copyright>
 
 namespace ClaimsAPI.Controllers
 {
+    using System;
+    using System.Collections.Generic;
+    using Microsoft.AspNetCore.Mvc;
+    using ClaimsAPI.Models;
+    using Microsoft.Extensions.Configuration;
+    using Claims.Common;
+    using System.Text;
+    using Microsoft.Extensions.Primitives;
+    using Claims.Security.Encryption;
+    using Claims.Models;
+    using Microsoft.AspNetCore.Authorization;
+    using Claims.Core;
+    using Microsoft.AspNetCore.Hosting;
+
+    /// <summary>
+    /// AuthenticationController class.
+    /// </summary>
     [Route("[controller]")]
     [ApiController]
     [Authorize]
     public class AuthenticationController : ControllerBase
     {
-        private IConfiguration configuration;
+        private readonly IConfiguration configuration;
         private readonly ConnectionStrings connectionStrings;
+        private readonly ISharedServices sharedServices;
         private int? clientId;
-        private string userName = string.Empty;
         private string dsnName = string.Empty;
-        private AuthenticationHelper helper { get => new AuthenticationHelper(this.ClientId, this.configuration, this.connectionStrings); }
-        private string SecurityConnectionString
-        {
-            get => this.connectionStrings.RMXSecurity;
-        }
+        private AuthenticationHelper Helper { get => new AuthenticationHelper(this.ClientId, this.configuration, this.connectionStrings); }
 
-        private string ViewConnectionString
-        {
-            get => this.connectionStrings.ViewDataSource;
-        }
-
-        private string SessionConnectionString
-        {
-            get
-            {
-                return this.connectionStrings.SessionDataSource;
-            }
-        }
-
+        /// <summary>
+        /// Gets clientId.
+        /// </summary>
         private int ClientId
         {
             get
             {
                 if (!this.clientId.HasValue)
                 {
-                    this.clientId = this.configuration.GetValue<bool>("CloudDeployed") ? (this.Request.Headers.TryGetValue("clientId", out StringValues value) ? Convert.ToInt32(RMCryptography.DecryptString(value)) : default(int)) : default(int);
+                    this.clientId = default(int);
+                    bool clientPresent = this.Request.Headers.TryGetValue("clientId", out StringValues value);
+                    if(clientPresent) {
+                        this.clientId = this.configuration.GetValue<bool>("CloudDeployed") ? Convert.ToInt32(RMCryptography.DecryptString(value)) : Convert.ToInt32(value);
+                    }
                 }
 
                 return this.clientId.Value;
-            }
-        }
-        /// <summary>
-        /// Gets username.
-        /// </summary>
-        private string UserName
-        {
-            get
-            {
-                if (string.IsNullOrEmpty(this.userName))
-                {
-                    this.Request.Headers.TryGetValue("userName", out StringValues value);
-                    this.userName = string.IsNullOrEmpty(value) ? string.Empty : value.ToString();
-                }
-
-                return this.userName;
             }
         }
 
@@ -92,19 +69,31 @@ namespace ClaimsAPI.Controllers
                 return this.dsnName;
             }
         }
-        public AuthenticationController(IConfiguration configuration, IConnectionStringProvider connectionStringProvider)
+
+        /// <summary>
+        /// AuthenticationController class constructor.
+        /// </summary>
+        /// <param name="configuration">configuration.</param>
+        /// <param name="connectionStringProvider">connectionStringProvider.</param>
+        public AuthenticationController(IConfiguration configuration, IConnectionStringProvider connectionStringProvider, ISharedServices sharedServices)
         {
             this.configuration = configuration;
             this.connectionStrings = connectionStringProvider.GetConnectionStrings();
+            this.sharedServices = sharedServices;
         }
 
+        /// <summary>
+        /// Gets Authentication.
+        /// </summary>
+        /// <returns>Authentication object.</returns>
         [HttpGet]
         [Route("", Name = "GetAuthentication")]
         [AllowAnonymous]
         public IActionResult Get()
         {
+            //Not tested.
             Authentication authentication = new Authentication();
-            helper.IsSSOEnabled(authentication);
+            Helper.IsSSOEnabled(authentication);
 
             if (this.configuration.GetValue<bool>("UseCaptcha"))
             {
@@ -117,10 +106,15 @@ namespace ClaimsAPI.Controllers
             return new OkObjectResult(authentication);
         }
 
+        /// <summary>
+        /// Gets captcha information.
+        /// </summary>
+        /// <returns>Captcha object.</returns>
         [Route("captcha", Name = "GetCaptcha")]
         [HttpGet]
         public IActionResult GetCaptcha()
         {
+            //Not tested.
             Captcha captchaObj = default(Captcha);
             if (this.configuration.GetValue<bool>("UseCaptcha"))
             {
@@ -138,59 +132,21 @@ namespace ClaimsAPI.Controllers
         [HttpPost]
         public IActionResult Authenticate(Authentication authentication)
         {
-
+            //Not tested.
             authentication.ClientId = this.ClientId;
-            //if (!object.ReferenceEquals(authentication.CaptchaInformation, null))
-            //{
-            //    authentication.CaptchaInformation.CaptchaImg = null;
-            //}
-
-            //if (string.IsNullOrEmpty(authentication.Password))
-            //{
-            //    helper.GetPasswordAndGUID(authentication, this.Request);
-            //}
-
-            //helper.Authenticate(authentication, this.configuration.GetValue<bool>("UseCaptcha"));
-
-            //if (authentication.IsAuthenticated)
+            Helper.GetUserId(authentication);
+            Helper.GetUserFullName(authentication);
+            authentication.Links = new Dictionary<string, LinkObject>
             {
-                helper.GetUserId(authentication);
-                helper.GetUserFullName(authentication);
-                //helper.CheckIsPasswordReset(authentication);
-                authentication.Links = new Dictionary<string, LinkObject>();
-                authentication.Links.Add("self", new LinkObject(Url.Link("GetAuthentication", null)));
-                authentication.Links.Add("datasources", new LinkObject(Url.Link("GetDataSourceList", new { authenticationId = authentication.AuthenticationId, IsSSOEnable = authentication.IsSAMLSSOEnabled })));
-
-
-                //List<Link> links = new List<Link>();
-                //Link link = new Link();
-                //link.Method = HttpMethod.Post.Method;
-                //link.Href = Url.Link("CreateToken", new { authenticationId = authentication.AuthenticationId, IsSSOEnable = authentication.IsSAMLSSOEnabled }).Replace(this.Request.RequestUri.AbsoluteUri.Replace(this.Request.RequestUri.AbsolutePath, string.Empty), string.Empty);
-                //link.Rel = "Create Token";
-                //links.Add(link);
-
-                //authentication._options = new HalOptions(links);
-                helper.EncryptAuthentication(authentication);
-                this.Response.Headers.Add("Authorization", "basic " + Convert.ToBase64String(ASCIIEncoding.ASCII.GetBytes(string.Format("{0}:{1}", authentication.UserName, authentication.Password))));
-                this.Response.Headers.Add("Access-Control-Expose-Headers", "Authorization");
-                authentication.Password = string.Empty;
-                authentication.UserName = string.Empty;
-                return new OkObjectResult(authentication);
-            }
-            //else
-            //{
-            //    string message = string.Empty;
-            //    if ((!string.IsNullOrEmpty(authentication.AuthenticationError.Message)) && (Convert.ToInt64(authentication.AuthenticationError.Message.Split('|')[0]) == (int)Constants.ACCOUNT_STATUS.Locked))
-            //    {
-            //        message = authentication.AuthenticationError.Message.Split('|')[1];
-            //    }
-            //    else
-            //    {
-            //        message = "Incorrect Username and Password.";
-            //    }
-
-            //    return new UnauthorizedObjectResult(message);
-            //}
+                { "self", new LinkObject(Url.Link("GetAuthentication", null)) },
+                { "datasources", new LinkObject(Url.Link("GetDataSourceList", new { authenticationId = authentication.AuthenticationId, IsSSOEnable = authentication.IsSAMLSSOEnabled })) }
+            };
+            AuthenticationHelper.EncryptAuthentication(authentication);
+            this.Response.Headers.Add("Authorization", "basic " + Convert.ToBase64String(ASCIIEncoding.ASCII.GetBytes(string.Format("{0}:{1}", authentication.UserName, authentication.Password))));
+            this.Response.Headers.Add("Access-Control-Expose-Headers", "Authorization");
+            authentication.Password = string.Empty;
+            authentication.UserName = string.Empty;
+            return new OkObjectResult(authentication);
         }
 
         /// <summary>
@@ -199,34 +155,43 @@ namespace ClaimsAPI.Controllers
         /// <returns>The authentication</returns>
         [Route("{authenticationId}/DataSources", Name = "GetDataSourceList")]
         [HttpGet]
+        [AllowAnonymous]
         public IActionResult GetDataSources(int authenticationId)
         {
             Authentication authentication = default;
-            string userName = string.Empty;
-            string password = string.Empty;
-            authentication = new Authentication();
-            authentication.IsSAMLSSOEnabled = this.Request.Query.TryGetValue("IsSSOEnable", out StringValues IsSSOEnable) ? Convert.ToBoolean(IsSSOEnable.ToString()) : false;
-            //helper.GetPasswordAndGUID(authentication, this.Request);//deb
+            authentication = new Authentication
+            {
+                IsSAMLSSOEnabled = this.Request.Query.TryGetValue("IsSSOEnable", out StringValues IsSSOEnable) && Convert.ToBoolean(IsSSOEnable.ToString())
+            };
+            AuthenticationHelper.GetPasswordAndGUID(authentication, this.Request);
             authentication.ClientId = this.ClientId;
             authentication.AuthenticationId = authenticationId;
-            authentication.UserName = this.UserName;
-            DataSourcesList dataSources = new DataSourcesList();
-            dataSources.DataSources = helper.GetDataSourceList(authentication);
+            DataSourcesList dataSources = new DataSourcesList
+            {
+                DataSources = Helper.GetDataSourceList(authentication)
+            };
             dataSources.DataSources.ForEach(
                 dataSource =>
                 {
-                    dataSource.Links = new Dictionary<string, LinkObject>();
-                    dataSource.Links.Add("views", new LinkObject(Url.Link("GetUserViewList",
+                    dataSource.Links = new Dictionary<string, LinkObject>
+                    {
+                        {
+                            "views",
+                            new LinkObject(Url.Link("GetUserViewList",
                         new
                         {
                             authenticationId,
                             dataSourceId = dataSource.DataSourceId,
-                            IsSSOEnable = authentication.IsSAMLSSOEnabled
-                        })));
+                            IsSSOEnable = authentication.IsSAMLSSOEnabled,
+                        }))
+                        }
+                    };
                 });
 
-            dataSources.Links = new Dictionary<string, LinkObject>();
-            dataSources.Links.Add("self", new LinkObject(Url.Link("GetDataSourceList", new { authenticationId, IsSSOEnable = authentication.IsSAMLSSOEnabled })));
+            dataSources.Links = new Dictionary<string, LinkObject>
+            {
+                { "self", new LinkObject(Url.Link("GetDataSourceList", new { authenticationId, IsSSOEnable = authentication.IsSAMLSSOEnabled })) }
+            };
             return new OkObjectResult(dataSources);
         }
 
@@ -236,21 +201,22 @@ namespace ClaimsAPI.Controllers
         /// <returns>View list</returns>
         [Route("{authenticationId}/DataSources/{dataSourceId}/Views", Name = "GetUserViewList")]
         [HttpGet]
+        [AllowAnonymous]
+
         public IActionResult GetViewList(int authenticationId, int dataSourceId)
         {
-            string userName = string.Empty;
-            string password = string.Empty;
-            Authentication authentication = new Authentication();
-            authentication.IsSAMLSSOEnabled = this.Request.Query.TryGetValue("IsSSOEnable", out StringValues IsSSOEnable) ? Convert.ToBoolean(IsSSOEnable.ToString()) : false;
-            //helper.GetPasswordAndGUID(authentication, this.Request);//deb
+            Authentication authentication = new Authentication
+            {
+                IsSAMLSSOEnabled = this.Request.Query.TryGetValue("IsSSOEnable", out StringValues IsSSOEnable) && Convert.ToBoolean(IsSSOEnable.ToString())
+            };
+            AuthenticationHelper.GetPasswordAndGUID(authentication, this.Request);
             authentication.ClientId = this.ClientId;
             authentication.AuthenticationId = authenticationId;
             authentication.DsnId = dataSourceId;
             authentication.DsnName = this.DsnName;
-            authentication.UserName = this.UserName;
             ViewList views = new ViewList
             {
-                Views = helper.GetUserViews(authentication)
+                Views = Helper.GetUserViews(authentication)
             };
 
             if (views.Views.Count.Equals(default))
@@ -261,58 +227,85 @@ namespace ClaimsAPI.Controllers
             views.Views.ForEach(
                 view =>
                 {
-                    view.Links = new Dictionary<string, LinkObject>();
-                    view.Links.Add("zones", new LinkObject(Url.Link("GetUserZones", new { authenticationId, dataSourceId, view.ViewId, IsSSOEnable = authentication.IsSAMLSSOEnabled })));
+                    view.Links = new Dictionary<string, LinkObject>
+                    {
+                        { "zones", new LinkObject(Url.Link("GetUserZones", new { authenticationId, dataSourceId, view.ViewId, IsSSOEnable = authentication.IsSAMLSSOEnabled })) }
+                    };
                 }
                 );
 
-            views.Links = new Dictionary<string, LinkObject>();
-            views.Links.Add("self", new LinkObject(Url.Link("GetUserViewList", new { authenticationId, dataSourceId, IsSSOEnable = authentication.IsSAMLSSOEnabled })));
+            views.Links = new Dictionary<string, LinkObject>
+            {
+                { "self", new LinkObject(Url.Link("GetUserViewList", new { authenticationId, dataSourceId, IsSSOEnable = authentication.IsSAMLSSOEnabled })) }
+            };
             return new OkObjectResult(views);
         }
+
+        /// <summary>
+        /// Gets the zones list.
+        /// </summary>
+        /// <param name="authenticationId">authenticationId.</param>
+        /// <param name="dataSourceId">dataSourceId.</param>
+        /// <param name="viewId">viewId.</param>
+        /// <returns>Zones list.</returns>
         [Route("{authenticationId}/DataSources/{dataSourceId}/Views/{viewId}/Zones", Name = "GetUserZones")]
         [HttpGet]
+        [AllowAnonymous]
+
         public IActionResult GetZones(int authenticationId, int dataSourceId, int viewId)
         {
-            string userName = string.Empty;
-            string password = string.Empty;
-            Authentication authentication = new Authentication();
-            authentication.IsSAMLSSOEnabled = this.Request.Query.TryGetValue("IsSSOEnable", out StringValues IsSSOEnable) ? Convert.ToBoolean(IsSSOEnable.ToString()) : false;
-            //helper.GetPasswordAndGUID(authentication,this.Request);//deb
+            Authentication authentication = new Authentication
+            {
+                IsSAMLSSOEnabled = this.Request.Query.TryGetValue("IsSSOEnable", out StringValues IsSSOEnable) && Convert.ToBoolean(IsSSOEnable.ToString())
+            };
+            AuthenticationHelper.GetPasswordAndGUID(authentication, this.Request);
             authentication.ClientId = this.ClientId;
             authentication.AuthenticationId = authenticationId;
             authentication.DsnId = dataSourceId;
             authentication.ViewId = viewId;
             authentication.DsnName = this.DsnName;
-            authentication.UserName = this.UserName;
             authentication.IsAuthenticated = true;
-            ZoneList zones = new ZoneList();
-            zones.Zones = helper.GetZones(authentication);
-            zones.Links = new Dictionary<string, LinkObject>();
-            zones.Links.Add("self", new LinkObject(Url.Link("GetUserZones", new { authenticationId = authenticationId, dataSourceId = dataSourceId, viewId = viewId, IsSSOEnable = authentication.IsSAMLSSOEnabled })));
+            ZoneList zones = new ZoneList
+            {
+                Zones = Helper.GetZones(authentication, sharedServices),
+                Links = new Dictionary<string, LinkObject>()
+            };
+            zones.Links.Add("self", new LinkObject(Url.Link("GetUserZones", new { authenticationId, dataSourceId, viewId, IsSSOEnable = authentication.IsSAMLSSOEnabled })));
             return Ok(zones);
 
         }
+
+        /// <summary>
+        /// Creates token for the user.
+        /// </summary>
+        /// <param name="authenticationId">authenticationId.</param>
+        /// <param name="authentication">authentication object.</param>
+        /// <returns></returns>
         [Route("{authenticationId}/Token", Name = "CreateToken")]
         [HttpPost]
+        [AllowAnonymous]
         public IActionResult CreateToken(int authenticationId, Authentication authentication)
         {
-            string rsaKeyConnection = this.configuration.GetValue<bool>("CloudDeployed") ? this.configuration.GetValue<string>("rmATenantSecurity") : this.SecurityConnectionString;
-            helper.GetPasswordAndGUID(authentication, this.Request);
-            authentication.ClientId = 0;
+            //Not working due to BinaryFormatter.Serealize not supported in .NET5.
+            AuthenticationHelper.GetPasswordAndGUID(authentication, this.Request);
+            authentication.ClientId = this.ClientId;
             authentication.AuthenticationId = authenticationId;
             AuthenticationHelper.GetHeaderValue(this.Request, "ViewId", out string viewId);
-            authentication.ViewId = Conversion.CastToType<int>(viewId, out bool isSuccess);
-            return new OkObjectResult(helper.CreateUserToken(authentication));
+            authentication.ViewId = Conversion.CastToType<int>(viewId, out bool _);
+            return new OkObjectResult(Helper.CreateUserToken(authentication));
         }
 
+        /// <summary>
+        /// Loads user from Token.
+        /// </summary>
+        /// <returns></returns>
         [Route("{authenticationId}/Token", Name = "LoadToken")]
         [HttpGet]
         public IActionResult LoadToken()
         {
-            string rsaKeyConnection = this.configuration.GetValue<bool>("CloudDeployed") ? this.configuration.GetValue<string>("rmATenantSecurity") : this.SecurityConnectionString;
+            //Not tested.
             AuthenticationHelper.GetHeaderValue(this.Request, "Authorization", out string token);
-            helper.LoadUserFromToken(token);
+            Helper.LoadUserFromToken(token);
             return new OkObjectResult("User Loaded");
         }
 
@@ -325,7 +318,7 @@ namespace ClaimsAPI.Controllers
         [AllowAnonymous]
         public IActionResult IdentityTest()
         {
-            string success = "Connected With Identity Services master";
+            string success = "Connected With Identity Services master Edited";
             return new OkObjectResult(success);
         }
     }

@@ -1,40 +1,56 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Data;
-using System.Drawing;
-using System.Globalization;
-using System.IO;
-using System.Linq;
-using System.Net;
-using System.Text;
-using System.Xml;
-using System.Xml.Linq;
-using Claims.Common;
-using Claims.Db;
-using Claims.ExceptionTypes;
-using Claims.JwtAuthenticator;
-using Claims.Models;
-using Claims.Security;
-using Claims.Security.Authentication;
-using Claims.Security.Encryption;
-using Claims.Security.RMApp;
-using ClaimsAPI.Models;
-using Microsoft.AspNetCore.Http;
-using Microsoft.Extensions.Configuration;
-using Microsoft.Extensions.Primitives;
+﻿// <copyright file="AuthenticationHelper.cs" company="PlaceholderCompany">
+// Copyright (c) PlaceholderCompany. All rights reserved.
+// </copyright>
 
 namespace ClaimsAPI
 {
+    using System;
+    using System.Collections.Generic;
+    using System.Data;
+    using System.Drawing;
+    using System.Globalization;
+    using System.IO;
+    using System.Linq;
+    using System.Net;
+    using System.Text;
+    using System.Xml;
+    using System.Xml.Linq;
+    using Claims.Cache;
+    using Claims.Common;
+    using Claims.Core;
+    using Claims.Db;
+    using Claims.ExceptionTypes;
+    using Claims.JwtAuthenticator;
+    using Claims.Models;
+    using Claims.Security;
+    using Claims.Security.Authentication;
+    using Claims.Security.Encryption;
+    using Claims.Security.RMApp;
+    using ClaimsAPI.Models;
+    using Microsoft.AspNetCore.Hosting;
+    using Microsoft.AspNetCore.Http;
+    using Microsoft.Extensions.Configuration;
+    using Microsoft.Extensions.Primitives;
+
+    /// <summary>
+    /// AuthenticationHelper Helper.
+    /// </summary>
     internal class AuthenticationHelper
     {
-        private string securityConnectionString { get => this.connectionStrings.RMXSecurity; }
-        private string viewConnectionString { get => this.connectionStrings.ViewDataSource; }
-        private int clientId = default(int);
-        private string sessionConnectionString { get => this.connectionStrings.SessionDataSource; }
-        private string rsaKeyConnection = string.Empty;
+        private string SecurityConnectionString { get => this.connectionStrings.RMXSecurity; }
+        private string ViewConnectionString { get => this.connectionStrings.ViewDataSource; }
+        private readonly int clientId = default(int);
+        private string SessionConnectionString { get => this.connectionStrings.SessionDataSource; }
         private readonly  ConnectionStrings connectionStrings;
         private readonly IConfiguration configuration;
         private const string DefaultZoneName = "Dashboard";
+
+        /// <summary>
+        /// AuthenticationHelper class constructor.
+        /// </summary>
+        /// <param name="clientId">clientId.</param>
+        /// <param name="configuration">configuration.</param>
+        /// <param name="connectionStrings">connectionStrings.</param>
         public AuthenticationHelper(int clientId, IConfiguration configuration, ConnectionStrings connectionStrings)
         {
             this.clientId = clientId;
@@ -42,12 +58,16 @@ namespace ClaimsAPI
             this.configuration = configuration;
         }
 
+        /// <summary>
+        /// Checks whether SSO is enabled.
+        /// </summary>
+        /// <param name="authentication">authentication.</param>
         internal void IsSSOEnabled(Authentication authentication)
         {
             try
             {
                 string query = "SELECT ENABLED FROM AUTH_PROVIDER WHERE ENABLED=1 AND AUTH_PROVIDER_TYPE_ID=3";
-                authentication.IsSAMLSSOEnabled = Conversion.ConvertObjToBool(DbFactory.ExecuteScalar(securityConnectionString, query), this.clientId);
+                authentication.IsSAMLSSOEnabled = Conversion.ConvertObjToBool(DbFactory.ExecuteScalar(SecurityConnectionString, query), this.clientId);
 
                 if (authentication.IsSAMLSSOEnabled)
                 {
@@ -57,43 +77,26 @@ namespace ClaimsAPI
             }
             catch (Exception ex)
             {
-                throw ex;
+                throw new RMAppException(ex.Message);
             }
         }
 
-        internal static Captcha GetCaptchaInformation()
-        {
-            Captcha captchaObj = new Captcha();
-            Bitmap bmap = new Bitmap(95, 50);
-            Graphics grfs = Graphics.FromImage(bmap);
-            grfs.Clear(Color.White);
-            Random rnd = new Random();
-            grfs.DrawLine(Pens.Black, rnd.Next(0, 30), rnd.Next(10, 30), rnd.Next(0, 100), rnd.Next(0, 40));
-            grfs.DrawRectangle(Pens.Blue, rnd.Next(0, 15), rnd.Next(0, 15), rnd.Next(25, 90), rnd.Next(20, 45));
-            grfs.DrawLine(Pens.Red, rnd.Next(0, 30), rnd.Next(10, 30), rnd.Next(0, 100), rnd.Next(0, 25));
-            string str = string.Format("{0:X}", rnd.Next(100000, 999999));
-
-            captchaObj.Info = RMCryptography.EncryptString(str);
-            captchaObj.ShowCaptcha = true;
-            Font fnt = new Font("Arial", 15, FontStyle.Bold);
-            grfs.DrawString(str, fnt, Brushes.Black, rnd.Next(0, 20), rnd.Next(0, 20));
-            using (MemoryStream msimage = new MemoryStream())
-            {
-                bmap.Save(msimage, System.Drawing.Imaging.ImageFormat.Gif);
-                Byte[] bytes = msimage.ToArray();
-                captchaObj.CaptchaImg = "data:image/jpeg;base64," + Convert.ToBase64String(bytes);
-            }
-
-            return captchaObj;
-        }
-
+        /// <summary>
+        /// Gets external SSO.
+        /// </summary>
+        /// <param name="authentication">authentication.</param>
+        /// <param name="AuthProviderId">AuthProviderId.</param>
+        /// <param name="IDPIssuer"IDPIssuer.></param>
+        /// <exception cref="RMAppException">RMAppException exception.</exception>
         private void GetExternalSSO(Authentication authentication, int AuthProviderId = -5, string IDPIssuer = "")
         {
             try
             {
-                SSOConfig objSSOConfig = new SSOConfig();
-                objSSOConfig.SSOConfigFields = new SSOConfigFields();
-                objSSOConfig.list = new List<SSOConfigFields>();
+                SSOConfig objSSOConfig = new SSOConfig
+                {
+                    SSOConfigFields = new SSOConfigFields(),
+                    list = new List<SSOConfigFields>()
+                };
                 StringBuilder sbSQL = new StringBuilder();
                 sbSQL.Append("SELECT AUTH_PROVIDER_ID ProviderID,");
                 sbSQL.Append("NAME DisplayName,");
@@ -130,12 +133,14 @@ namespace ClaimsAPI
                 {
                     sbSQL.Append(" and ISSUER = ~ISSUER~");
                 }
-                Dictionary<string, object> dictParams = new Dictionary<string, object>();
-                dictParams.Add("AUTH_PROVIDER_TYPE", "SSO");
-                dictParams.Add("AUTH_PROVIDER_ID", AuthProviderId);
-                dictParams.Add("ISSUER", IDPIssuer);
+                Dictionary<string, object> dictParams = new Dictionary<string, object>
+                {
+                    { "AUTH_PROVIDER_TYPE", "SSO" },
+                    { "AUTH_PROVIDER_ID", AuthProviderId },
+                    { "ISSUER", IDPIssuer }
+                };
 
-                using (DbReader reader = DbFactory.ExecuteReader(securityConnectionString, sbSQL.ToString(), dictParams))
+                using (DbReader reader = DbFactory.ExecuteReader(SecurityConnectionString, sbSQL.ToString(), dictParams))
                 {
                     while (reader.Read())
                     {
@@ -152,7 +157,7 @@ namespace ClaimsAPI
                         objSSOConfig.SSOConfigFields.SSOProtocolName = reader.GetString("SSOProtocolType");
                         objSSOConfig.SSOConfigFields.SSOBindingName = reader.GetString("SSOBindingType");
 
-                        // TODO: Type need to be changed to in in Modle Class.
+                        //Type need to be changed to in in Modle Class.
                         objSSOConfig.SSOConfigFields.SSOProtocolId = reader.GetInt("SSO_PROTOCOL_TYPE_ID").ToString();
                         objSSOConfig.SSOConfigFields.SSOBindingId = reader.GetInt("SSO_BINDING_TYPE_ID").ToString();
                         objSSOConfig.SSOConfigFields.Issuer = reader.GetString("ISSUER");
@@ -172,88 +177,21 @@ namespace ClaimsAPI
                 throw new RMAppException(ex.Message);
             }
         }
-        private static bool CheckZone(XDocument mdiMenu, string zoneName, string attributeValue)
+
+        /// <summary>
+        /// Gets User Prefered Zone.
+        /// </summary>
+        /// <param name="userLogin">userLogin.</param>
+        /// <returns></returns>
+        internal static string GetUserPreferenceZone(UserLogin userLogin)
         {
-            try
-            {
-                string appendQuery = string.Empty;
-                XElement XEObjParent, XEObjChild;
-
-                IEnumerable<XElement> query = from c in mdiMenu.Descendants()
-                                              where c.Attribute("zone") != null && c.Attribute("zone").Value.ToLower() == zoneName
-                                              select c;
-                XEObjParent = query.FirstOrDefault();
-
-                if (XEObjParent != null)
-                {
-                    query = from d in XEObjParent.Descendants()
-                            where d.Attribute("zone") != null && d.Attribute("visible").Value.ToLower() != attributeValue
-                            select d;
-                    XEObjChild = query.FirstOrDefault();
-                    return XEObjChild != null;
-                }
-                else
-                {
-                    return true;
-                }
-            }
-            catch (Exception ex)
-            {
-                throw new RMAppException(ex.Message);
-            }
-        }
-
-        private static bool PolicyReportPermission(UserLogin userLogin)
-        {
-            //try
-            //{
-            //    Helper.Persmission.IsEnhPolEnabled(userLogin);
-            //    bool isPCEnhPolEnabled = Helper.Persmission.isPCPolEnhEnabled;
-            //    bool isWCEnhPolEnabled = Helper.Persmission.isWCPolEnhEnabled;
-            //    bool isGLEnhPolEnabled = Helper.Persmission.isGLPolEnhEnabled;
-            //    bool isALEnhPolEnabled = Helper.Persmission.isALPolEnhEnabled;
-            //    bool isGLEnhPolAllowed = userLogin.IsAllowedEx(23000);
-            //    bool isALEnhPolAllowed = userLogin.IsAllowedEx(26000);
-            //    bool isPCEnhPolAllowed = userLogin.IsAllowedEx(42000);
-            //    bool isWCEnhPolAllowed = userLogin.IsAllowedEx(25000);
-            //    bool isSortMasterEnabled = userLogin.IsAllowedEx(25000);
-            //    bool isStandardReportEnabled = userLogin.IsAllowedEx(300000);
-
-            //    if ((isPCEnhPolEnabled && isPCEnhPolAllowed)
-            //        || (isWCEnhPolEnabled && isWCEnhPolAllowed)
-            //        || (isALEnhPolAllowed && isALEnhPolEnabled)
-            //        || (isGLEnhPolAllowed && isGLEnhPolEnabled)
-            //        || isSortMasterEnabled || isStandardReportEnabled)
-            //    {
-            //        return true;
-            //    }
-            //}
-            //catch (Exception ex)
-            //{
-            //    throw new RMAppException(ex.Message);
-            //}
-
-            return false;
-        }
-        internal string GetUserPreferenceZone(UserLogin userLogin)
-        {
-            XmlDocument userPrefXML = null;
             string zoneName = DefaultZoneName;
-            string sql = string.Empty;
-            string xml = string.Empty;
-            XmlElement xmlElem = null;
-            XmlDocument prefXml = null;
-            XmlElement xmlNewElem = null;
-            DbConnection dbConn = null;
-            DbCommand dbCommand = null;
-            int tempUserId = 0;
             try
             {
-                prefXml = new XmlDocument();
-                dbConn = DbFactory.GetDbConnection(userLogin.objRiskmasterDatabase.ConnectionString);
+                XmlDocument prefXml = new XmlDocument();
+                DbConnection dbConn = DbFactory.GetDbConnection(userLogin.objRiskmasterDatabase.ConnectionString);
                 dbConn.Open();
-                dbCommand = dbConn.CreateCommand();
-                xml = GetUserPrefXml(userLogin.objRiskmasterDatabase.ConnectionString, userLogin.UserId, out tempUserId);
+                string xml = GetUserPrefXml(userLogin.objRiskmasterDatabase.ConnectionString, userLogin.UserId, out int tempUserId);
                 if (string.Compare(xml, string.Empty, true) != 0)
                 {
                     try
@@ -266,9 +204,10 @@ namespace ClaimsAPI
                     }
                 }
 
+                XmlDocument userPrefXML;
                 if (xml != string.Empty)
                 {
-                    xmlElem = (XmlElement)prefXml.SelectSingleNode("//UserPrefZone");
+                    XmlElement xmlElem = (XmlElement)prefXml.SelectSingleNode("//UserPrefZone");
                     if (xmlElem != null)
                     {
                         zoneName = xmlElem.GetAttribute("value");
@@ -277,7 +216,7 @@ namespace ClaimsAPI
                     else
                     {
                         xmlElem = (XmlElement)prefXml.SelectSingleNode("setting");
-                        xmlNewElem = (XmlElement)prefXml.ImportNode(GetNewElement("UserPrefZone"), true);
+                        XmlElement xmlNewElem = (XmlElement)prefXml.ImportNode(GetNewElement("UserPrefZone"), true);
                         xmlNewElem.SetAttribute("value", zoneName);
                         xmlElem.AppendChild(xmlNewElem);
                     }
@@ -303,19 +242,22 @@ namespace ClaimsAPI
             }
             catch (Exception ex)
             {
-                throw ex;
+                throw new RMAppException(ex.Message);
             }
 
             return zoneName;
         }
-        private void CreateUserPreferXML(XmlDocument userPrefXML)
+
+        /// <summary>
+        /// Creates user preference xml.
+        /// </summary>
+        /// <param name="userPrefXML">userPrefXML.</param>
+        private static void CreateUserPreferXML(XmlDocument userPrefXML)
         {
-            XmlElement tempNode = null;
-            XmlElement parentNode = null;
             try
             {
                 // Create setting node if Not present.
-                tempNode = (XmlElement)userPrefXML.SelectSingleNode("/setting");
+                XmlElement tempNode = (XmlElement)userPrefXML.SelectSingleNode("/setting");
                 if (tempNode == null)
                 {
                     tempNode = userPrefXML.CreateElement("setting");
@@ -325,161 +267,169 @@ namespace ClaimsAPI
                 tempNode = (XmlElement)userPrefXML.SelectSingleNode("//UserPrefZone");
                 if (tempNode == null)
                 {
-                    parentNode = (XmlElement)userPrefXML.SelectSingleNode("/setting");
+                    XmlElement parentNode = (XmlElement)userPrefXML.SelectSingleNode("/setting");
                     tempNode = userPrefXML.CreateElement("UserPrefZone");
                     tempNode.SetAttribute("value", DefaultZoneName);
                     parentNode.AppendChild(tempNode);
                 }
             }
-            catch
+            catch( Exception ex)
             {
-                throw;
-            }
-            finally
-            {
-                tempNode = null;
-                parentNode = null;
+                throw new RMAppException(ex.Message);
             }
         }
-        private XmlElement GetNewElement(string nodeName)
+
+        /// <summary>
+        /// Gets new element.
+        /// </summary>
+        /// <param name="nodeName">nodeName.</param>
+        /// <returns></returns>
+        private static XmlElement GetNewElement(string nodeName)
         {
             XmlDocument xmlDoc = new XmlDocument();
             return xmlDoc.CreateElement(nodeName);
         }
-        private void UpdateUserPrefXML(string connstring, long userID, string xml)
+
+        /// <summary>
+        /// Updates user preference xml.
+        /// </summary>
+        /// <param name="connstring">connstring.</param>
+        /// <param name="userID">userID.</param>
+        /// <param name="xml">xml.</param>
+        private static void UpdateUserPrefXML(string connstring, long userID, string xml)
         {
-            try
+            using (DbConnection objConn = DbFactory.GetDbConnection(connstring))
             {
-                using (DbConnection objConn = DbFactory.GetDbConnection(connstring))
+                objConn.Open();
+                using (DbCommand objCommand = objConn.CreateCommand())
                 {
-                    objConn.Open();
-                    using (DbCommand objCommand = objConn.CreateCommand())
-                    {
-                        string sQL = "UPDATE USER_PREF_XML SET PREF_XML=~PXML~ WHERE USER_ID=" + userID;
-                        objCommand.Parameters.Clear();
-                        DbParameter objParam = objCommand.CreateParameter();
-                        objParam.Direction = ParameterDirection.Input;
-                        objParam.Value = xml;
-                        objParam.ParameterName = "PXML";
-                        objParam.SourceColumn = "PREF_XML";
-                        objCommand.Parameters.Add(objParam);
-                        objCommand.CommandText = sQL;
-                        objCommand.ExecuteNonQuery();
-                    }
+                    string sQL = "UPDATE USER_PREF_XML SET PREF_XML=~PXML~ WHERE USER_ID=" + userID;
+                    objCommand.Parameters.Clear();
+                    DbParameter objParam = objCommand.CreateParameter();
+                    objParam.Direction = ParameterDirection.Input;
+                    objParam.Value = xml;
+                    objParam.ParameterName = "PXML";
+                    objParam.SourceColumn = "PREF_XML";
+                    objCommand.Parameters.Add(objParam);
+                    objCommand.CommandText = sQL;
+                    objCommand.ExecuteNonQuery();
                 }
             }
-            catch
-            {
-                throw;
-            }
         }
-        private void InsertUserPrefXML(string connstring, string xml, long userID)
+
+        /// <summary>
+        /// Inserts into user preference xml.
+        /// </summary>
+        /// <param name="connstring">connstring.</param>
+        /// <param name="xml">xml.</param>
+        /// <param name="userID">userID.</param>
+        private static void InsertUserPrefXML(string connstring, string xml, long userID)
         {
-            try
+            using (DbConnection objConn = DbFactory.GetDbConnection(connstring))
             {
-                using (DbConnection objConn = DbFactory.GetDbConnection(connstring))
+                objConn.Open();
+                using (DbCommand objCommand = objConn.CreateCommand())
                 {
-                    objConn.Open();
-                    using (DbCommand objCommand = objConn.CreateCommand())
-                    {
-                        string sQL = "INSERT INTO USER_PREF_XML(USER_ID,PREF_XML) VALUES(" + userID + ", ~PXML~)";
-                        objCommand.Parameters.Clear();
-                        DbParameter objParam = objCommand.CreateParameter();
-                        objParam.Direction = ParameterDirection.Input;
-                        objParam.Value = xml;
-                        objParam.ParameterName = "PXML";
-                        objParam.SourceColumn = "PREF_XML";
-                        objCommand.Parameters.Add(objParam);
-                        objCommand.CommandText = sQL;
-                        objCommand.ExecuteNonQuery();
-                    }
+                    string sQL = "INSERT INTO USER_PREF_XML(USER_ID,PREF_XML) VALUES(" + userID + ", ~PXML~)";
+                    objCommand.Parameters.Clear();
+                    DbParameter objParam = objCommand.CreateParameter();
+                    objParam.Direction = ParameterDirection.Input;
+                    objParam.Value = xml;
+                    objParam.ParameterName = "PXML";
+                    objParam.SourceColumn = "PREF_XML";
+                    objCommand.Parameters.Add(objParam);
+                    objCommand.CommandText = sQL;
+                    objCommand.ExecuteNonQuery();
                 }
             }
-            catch
-            {
-                throw;
-            }
         }
-        private string GetUserPrefXml(string connectionstring, long userID, out int tempUserId)
+
+        /// <summary>
+        /// Gets User Pref Xml.
+        /// </summary>
+        /// <param name="connectionstring">connectionstring.</param>
+        /// <param name="userID">userID.</param>
+        /// <param name="tempUserId">tempUserId.</param>
+        /// <returns></returns>
+        private static string GetUserPrefXml(string connectionstring, long userID, out int tempUserId)
         {
             string xml = string.Empty;
             int userId = 0;
-            try
+            string sql = "SELECT USER_ID, PREF_XML FROM USER_PREF_XML WHERE USER_ID=" + userID;
+            using (DbReader reader = DbFactory.ExecuteReader(connectionstring, sql))
             {
-                string sql = "SELECT USER_ID, PREF_XML FROM USER_PREF_XML WHERE USER_ID=" + userID;
-                using (DbReader reader = DbFactory.ExecuteReader(connectionstring, sql))
+                while (reader.Read())
                 {
-                    while (reader.Read())
-                    {
-                        userId = reader.GetInt32("USER_ID");
-                        xml = reader.GetString("PREF_XML");
-                    }
+                    userId = reader.GetInt32("USER_ID");
+                    xml = reader.GetString("PREF_XML");
                 }
-                tempUserId = userId;
-                return xml;
             }
-            catch
-            {
-                throw;
-            }
+            tempUserId = userId;
+            return xml;
         }
-        internal  List<Zone> GetZones(Authentication authentication)
+
+        /// <summary>
+        /// Gets zones.
+        /// </summary>
+        /// <param name="authentication">authentication.</param>
+        /// <returns></returns>
+        /// <exception cref="RMAppException">RMAppException.</exception>
+        internal List<Zone> GetZones(Authentication authentication, ISharedServices sharedServices)
         {
             try
             {
-                StringBuilder strSQL = new StringBuilder();
                 List<Zone> zones = new List<Zone>();
-                Zone zone = new Zone();
-                List<DataSource> dataSources = this.GetDataSourceList(authentication);
-                authentication.DsnName = dataSources.First(x => x.DataSourceId.Equals(authentication.DsnId)).Name;
-                UserLogin userLogin = new UserLogin(authentication.UserName, authentication.DsnName, authentication.ClientId, this.configuration, this.connectionStrings);
-                string zoneName = GetUserPreferenceZone(userLogin);
-                //if (true)
+                this.Authenticate(authentication, false);
+                if(authentication.IsAuthenticated)
                 {
-                    zone = new Zone();
-                    zone.Name = "Dashboard";
-                    zone.IsSelected = zone.Name.Equals(zoneName, StringComparison.InvariantCultureIgnoreCase);
-                    zones.Add(zone);
-                }
+                    Zone zone;
+                    List<DataSource> dataSources = this.GetDataSourceList(authentication);
+                    authentication.DsnName = dataSources.First(x => x.DataSourceId.Equals(authentication.DsnId)).Name;
+                    UserLogin userLogin = new UserLogin(authentication.UserName, authentication.DsnName, authentication.ClientId, this.configuration, this.connectionStrings);
+                    string zoneName = GetUserPreferenceZone(userLogin);
+                    LocalCache localCache = new LocalCache(userLogin.objRiskmasterDatabase.ConnectionString, authentication.ClientId, configuration, connectionStrings);
+                    XDocument menu = GetSetCachingData(userLogin.objUser.NlsCode.ToString(), authentication.ClientId, localCache, sharedServices.WebHostEnvironment);
+                    if (true)
+                    {
+                        zone = new Zone
+                        {
+                            Name = "Dashboard"
+                        };
+                        zone.IsSelected = zone.Name.Equals(zoneName, StringComparison.InvariantCultureIgnoreCase);
+                        zones.Add(zone);
+                    }
 
-                //if (!CheckZone(menu, "document", "false"))
-                {
-                    zone = new Zone();
-                    zone.Name = "Claims";
-                    zone.IsSelected = zone.Name.Equals(zoneName, StringComparison.InvariantCultureIgnoreCase);
-                    zones.Add(zone);
-                }
+                    if (!CheckZone(menu, "document", "false"))
+                    {
+                        zone = new Zone
+                        {
+                            Name = "Claims"
+                        };
+                        zone.IsSelected = zone.Name.Equals(zoneName, StringComparison.InvariantCultureIgnoreCase);
+                        zones.Add(zone);
+                    }
 
-                //if (!CheckZone(menu, "maintenance", "false"))
-                {
-                    zone = new Zone();
-                    zone.Name = "Maintenance";
-                    zone.IsSelected = zone.Name.Equals(zoneName, StringComparison.InvariantCultureIgnoreCase);
-                    zones.Add(zone);
-                }
+                    if (!CheckZone(menu, "maintenance", "false"))
+                    {
+                        zone = new Zone { Name = "Maintenance" };
+                        zone.IsSelected = zone.Name.Equals(zoneName, StringComparison.InvariantCultureIgnoreCase);
+                        zones.Add(zone);
+                    }
 
-                //if (userLogin.IsAllowedEx(100000) || PolicyReportPermission(userLogin))
-                {
-                    zone = new Zone();
-                    zone.Name = "Utilities";
-                    zone.IsSelected = zone.Name.Equals(zoneName, StringComparison.InvariantCultureIgnoreCase);
-                    zones.Add(zone);
-                }
+                    if (userLogin.IsAllowedEx(400000))
+                    {
+                        zone = new Zone { Name = "Configuration Manager" };
+                        zone.IsSelected = zone.Name.Equals(zoneName, StringComparison.InvariantCultureIgnoreCase);
+                        zones.Add(zone);
+                    }
 
-                //if (userLogin.IsAllowedEx(400000))
-                {
-                    zone = new Zone();
-                    zone.Name = "Configuration Manager";
-                    zone.IsSelected = zone.Name.Equals(zoneName, StringComparison.InvariantCultureIgnoreCase);
-                    zones.Add(zone);
-                }
+                    if (!CheckZone(menu, "security", "false"))
+                    {
+                        zone = new Zone { Name = "Security" };
+                        zone.IsSelected = zone.Name.Equals(zoneName, StringComparison.InvariantCultureIgnoreCase);
+                        zones.Add(zone);
+                    }
 
-                //if (!CheckZone(menu, "security", "false"))
-                {
-                    zone = new Zone();
-                    zone.Name = "Security";
-                    zone.IsSelected = zone.Name.Equals(zoneName, StringComparison.InvariantCultureIgnoreCase);
-                    zones.Add(zone);
                 }
 
                 zone = new Zone();
@@ -493,57 +443,96 @@ namespace ClaimsAPI
                 throw new RMAppException(ex.Message);
             }
         }
+
+        /// <summary>
+        /// Method will be used to check particular zone is present in MDIMenu xml or not.
+        /// </summary>
+        /// <param name="zoneName">The zone name.</param>
+        /// <param name="attributeValue">The Attribute Value.</param>
+        /// <returns>true or false.</returns>
+        private static bool CheckZone(XDocument menu, string zoneName, string attributeValue)
+        {
+            try
+            {
+                XElement parent, child;
+
+                IEnumerable<XElement> query = from c in menu.Descendants()
+                                              where c.Attribute("zone") != null && c.Attribute("zone").Value.ToLower() == zoneName
+                                              select c;
+                parent = query.FirstOrDefault();
+                if (parent != null)
+                {
+                    query = from d in parent.Descendants()
+                            where d.Attribute("zone") != null && d.Attribute("visible").Value.ToLower() != attributeValue
+                            select d;
+                    child = query.FirstOrDefault();
+                    return child != null;
+                }
+                else
+                {
+                    return true;
+                }
+            }
+            catch (Exception ex)
+            {
+                throw new RMAppException(ex.Message);
+            }
+        }
+
         internal List<View> GetUserViews(Authentication authentication)
         {
             try
             {
-                StringBuilder strSQL = new StringBuilder();
-                int userId = 0;
-                int groupId = 0;
-
-                UserLogin objUserLogin = new UserLogin(authentication.UserName, authentication.DsnName, authentication.ClientId, this.configuration, this.connectionStrings);
-                List<DataSource> dataSources = this.GetDataSourceList(authentication);
-                authentication.DsnName = dataSources.First(x => x.DataSourceId.Equals(authentication.DsnId)).Name; // if can pass DB name in param, as we have on UX side, why extra call. 
-                userId = objUserLogin.GetUserIdAndGroupId(authentication.UserName, authentication.DsnName, out groupId);
-
-                strSQL.Append("SELECT NET_VIEWS.VIEW_NAME,NET_VIEWS.VIEW_ID ");
-                strSQL.Append("FROM NET_VIEWS_MEMBERS,NET_VIEWS ");
-                strSQL.AppendFormat("WHERE ((MEMBER_ID={0} ", "~USERID~");
-                strSQL.AppendFormat("AND ISGROUP=0) OR (MEMBER_ID={0} ", "~GROUPID~");
-                strSQL.Append("AND ISGROUP<>0)) ");
-                strSQL.Append("AND NET_VIEWS_MEMBERS.VIEW_ID=NET_VIEWS.VIEW_ID ");
-                strSQL.AppendFormat("AND NET_VIEWS_MEMBERS.DATA_SOURCE_ID={0} ", "~DSNID~");
-                strSQL.AppendFormat("AND NET_VIEWS.DATA_SOURCE_ID={0} ", "~DSNID~");
-                strSQL.Append("ORDER BY ISGROUP");
-
-                Dictionary<string, int> userViews = new Dictionary<string, int>();
-                Dictionary<string, object> paramenters = new Dictionary<string, object>();
-                paramenters.Add("USERID", userId);
-                paramenters.Add("GROUPID", groupId);
-                paramenters.Add("DSNID", authentication.DsnId);
                 List<View> views = new List<View>();
-                View view = new View();
-                using (DbReader reader = DbFactory.ExecuteReader(this.viewConnectionString, strSQL.ToString(), paramenters))
+                this.Authenticate(authentication, false);
+                if (authentication.IsAuthenticated)
                 {
-                    while (reader.Read())
+                    StringBuilder strSQL = new StringBuilder();
+                    int userId = 0;
+                    int groupId = 0;
+
+                    UserLogin objUserLogin = new UserLogin(authentication.UserName, authentication.DsnName, authentication.ClientId, this.configuration, this.connectionStrings);
+                    userId = objUserLogin.GetUserIdAndGroupId(authentication.UserName, authentication.DsnName, out groupId);
+
+                    strSQL.Append("SELECT NET_VIEWS.VIEW_NAME,NET_VIEWS.VIEW_ID ");
+                    strSQL.Append("FROM NET_VIEWS_MEMBERS,NET_VIEWS ");
+                    strSQL.AppendFormat("WHERE ((MEMBER_ID={0} ", "~USERID~");
+                    strSQL.AppendFormat("AND ISGROUP=0) OR (MEMBER_ID={0} ", "~GROUPID~");
+                    strSQL.Append("AND ISGROUP<>0)) ");
+                    strSQL.Append("AND NET_VIEWS_MEMBERS.VIEW_ID=NET_VIEWS.VIEW_ID ");
+                    strSQL.AppendFormat("AND NET_VIEWS_MEMBERS.DATA_SOURCE_ID={0} ", "~DSNID~");
+                    strSQL.AppendFormat("AND NET_VIEWS.DATA_SOURCE_ID={0} ", "~DSNID~");
+                    strSQL.Append("ORDER BY ISGROUP");
+
+                    Dictionary<string, object> paramenters = new Dictionary<string, object>
+                {
+                    { "USERID", userId },
+                    { "GROUPID", groupId },
+                    { "DSNID", authentication.DsnId }
+                };
+                    View view;
+                    using (DbReader reader = DbFactory.ExecuteReader(this.ViewConnectionString, strSQL.ToString(), paramenters))
                     {
-                        view = new View();
-                        view.Name = reader.GetString("VIEW_NAME");
-                        view.ViewId = reader.GetInt("VIEW_ID");
-                        views.Add(view);
+                        while (reader.Read())
+                        {
+                            view = new View
+                            {
+                                Name = reader.GetString("VIEW_NAME"),
+                                ViewId = reader.GetInt("VIEW_ID")
+                            };
+                            views.Add(view);
+                        }
+                    }
+
+                    if (!views.Count.Equals(default(int)))
+                    {
+                        view = views.Find(x => x.ViewId.Equals(GetSelectedView(authentication.AuthenticationId, authentication.DsnId)));
+                        if (view is not null)
+                        {
+                            view.IsSelected = true;
+                        }
                     }
                 }
-
-                if (!views.Count.Equals(default(int)))
-                {
-                    view = views.FirstOrDefault(x => x.ViewId.Equals(GetSelectedView(authentication.AuthenticationId, authentication.DsnId, authentication.ClientId)));
-                    if (!object.ReferenceEquals(view, null))
-                    {
-                        view.IsSelected = true;
-                    }
-                }
-
-                objUserLogin = null;
                 return views;
             }
             catch (Exception ex)
@@ -552,10 +541,9 @@ namespace ClaimsAPI
             }
         }
         
-        private int? GetSelectedView(int userId, int dsnId, int clientId)
+        private int? GetSelectedView(int userId, int dsnId)
         {
             int? selectedViewId = default(int?);
-            bool isSuccess = default(bool);
             StringBuilder query = new StringBuilder();
             Dictionary<string, object> queryParamenters = new Dictionary<string, object>();
             query.Append("SELECT CONFIG_VALUE FROM USER_PREFERENCES JOIN CONFIGURATION ON CONFIGURATION.CONFIG_ID = USER_PREFERENCES.CONFIG_ID")
@@ -563,11 +551,11 @@ namespace ClaimsAPI
             queryParamenters.Add("USERID", userId);
             queryParamenters.Add("DSNID", dsnId);
 
-            using (DbReader reader = DbFactory.ExecuteReader(this.securityConnectionString , query.ToString(), queryParamenters))
+            using (DbReader reader = DbFactory.ExecuteReader(this.SecurityConnectionString , query.ToString(), queryParamenters))
             {
                 if (reader.Read())
                 {
-                    selectedViewId = Conversion.CastToType<int>(reader.GetString("CONFIG_VALUE"), out isSuccess);
+                    selectedViewId = Conversion.CastToType<int>(reader.GetString("CONFIG_VALUE"), out bool isSuccess);
                 }
             }
 
@@ -585,13 +573,15 @@ namespace ClaimsAPI
                 strConnTypeBldr.Append("SELECT PROTOCOL_TYPE_ID,");
                 strConnTypeBldr.Append("PROTOCOL_TYPE_DESC ");
                 strConnTypeBldr.Append("FROM SSO_PROTOCOL_TYPE");
-                using (DbReader objReader = DbFactory.ExecuteReader(securityConnectionString, strConnTypeBldr.ToString(), dictParams))
+                using (DbReader objReader = DbFactory.ExecuteReader(SecurityConnectionString, strConnTypeBldr.ToString(), dictParams))
                 {
                     while (objReader.Read())
                     {
-                        objSSOProtocolType = new SSOProtocolType();
-                        objSSOProtocolType.Id = objReader.GetValue("PROTOCOL_TYPE_ID").ToString();
-                        objSSOProtocolType.Value = objReader.GetValue("PROTOCOL_TYPE_DESC").ToString();
+                        objSSOProtocolType = new SSOProtocolType
+                        {
+                            Id = objReader.GetValue("PROTOCOL_TYPE_ID").ToString(),
+                            Value = objReader.GetValue("PROTOCOL_TYPE_DESC").ToString()
+                        };
                         lstSSOProtocolType.Add(objSSOProtocolType);
                     }
                 }
@@ -625,9 +615,9 @@ namespace ClaimsAPI
 
                 if (authentication.IsSAMLSSOEnabled)
                 {
-                    if (VerifySsoGuid(authentication.UserName, authentication.Guid, authentication.ClientId))
+                    if (VerifySsoGuid(authentication.UserName, authentication.Guid))
                     {
-                        authentication.IsAuthenticated = MembershipProviderFactory.SingleSignOnUser(this.securityConnectionString, authentication.UserName, authentication.ClientId);
+                        authentication.IsAuthenticated = MembershipProviderFactory.SingleSignOnUser(this.SecurityConnectionString, authentication.UserName, authentication.ClientId);
                     }
                     else
                     {
@@ -637,7 +627,7 @@ namespace ClaimsAPI
                 }
                 else
                 {
-                    authentication.IsAuthenticated = MembershipProviderFactory.AuthenticateUser(this.securityConnectionString, authentication.UserName, authentication.Password, out strMessage, authentication.ClientId);
+                    authentication.IsAuthenticated = MembershipProviderFactory.AuthenticateUser(this.SecurityConnectionString, authentication.UserName, authentication.Password, out strMessage, authentication.ClientId);
                 }
 
 
@@ -666,13 +656,15 @@ namespace ClaimsAPI
                 strConnTypeBldr.Append("SELECT BINDING_TYPE_ID,");
                 strConnTypeBldr.Append("BINDING_TYPE_DESC ");
                 strConnTypeBldr.Append("FROM SSO_BINDING_TYPE");
-                using (DbReader objReader = DbFactory.ExecuteReader(securityConnectionString, strConnTypeBldr.ToString(), dictParams))
+                using (DbReader objReader = DbFactory.ExecuteReader(SecurityConnectionString, strConnTypeBldr.ToString(), dictParams))
                 {
                     while (objReader.Read())
                     {
-                        objSSOBindingType = new SSOBindingType();
-                        objSSOBindingType.Id = objReader.GetValue("BINDING_TYPE_ID").ToString();
-                        objSSOBindingType.Value = objReader.GetValue("BINDING_TYPE_DESC").ToString();
+                        objSSOBindingType = new SSOBindingType
+                        {
+                            Id = objReader.GetValue("BINDING_TYPE_ID").ToString(),
+                            Value = objReader.GetValue("BINDING_TYPE_DESC").ToString()
+                        };
                         lstSSOBindingType.Add(objSSOBindingType);
                     }
                 }
@@ -699,7 +691,7 @@ namespace ClaimsAPI
                 StringBuilder sbSQL = new StringBuilder();
                 sbSQL.Append("SELECT FIRST_NAME, LAST_NAME FROM USER_TABLE ")
                     .Append("WHERE USER_ID = ~USERID~");
-                using (DbReader reader = DbFactory.ExecuteReader(this.securityConnectionString, sbSQL.ToString(), parms))
+                using (DbReader reader = DbFactory.ExecuteReader(this.SecurityConnectionString, sbSQL.ToString(), parms))
                 {
                     if (reader.Read())
                     {
@@ -717,11 +709,13 @@ namespace ClaimsAPI
         {
             try
             {
-                Dictionary<string, string> parms = new Dictionary<string, string>();
-                parms.Add("LOGINNAME", authentication.UserName);
+                Dictionary<string, string> parms = new Dictionary<string, string>
+                {
+                    { "LOGINNAME", authentication.UserName }
+                };
                 StringBuilder sbSQL = new StringBuilder();
                 sbSQL.Append("SELECT DISTINCT USER_ID FROM USER_DETAILS_TABLE WHERE LOGIN_NAME=~LOGINNAME~");
-                using (DbReader reader = DbFactory.ExecuteReader(this.securityConnectionString, sbSQL.ToString(), parms))
+                using (DbReader reader = DbFactory.ExecuteReader(this.SecurityConnectionString, sbSQL.ToString(), parms))
                 {
                     if (reader.Read())
                     {
@@ -740,11 +734,13 @@ namespace ClaimsAPI
             try
             {
                 authentication.IsPasswordReset = false;
-                Dictionary<string, string> parms = new Dictionary<string, string>();
-                parms.Add("LOGINNAME", authentication.UserName);
+                Dictionary<string, string> parms = new Dictionary<string, string>
+                {
+                    { "LOGINNAME", authentication.UserName }
+                };
                 StringBuilder sbSQL = new StringBuilder();
                 sbSQL.Append("SELECT DISTINCT IS_PWD_RESET FROM USER_DETAILS_TABLE WHERE LOGIN_NAME=~LOGINNAME~");
-                using (DbReader reader = DbFactory.ExecuteReader(this.securityConnectionString, sbSQL.ToString(), parms))
+                using (DbReader reader = DbFactory.ExecuteReader(this.SecurityConnectionString, sbSQL.ToString(), parms))
                 {
                     if (reader.Read())
                     {
@@ -770,10 +766,10 @@ namespace ClaimsAPI
                 authentication.SkipCaptch = true;
                 List<DataSource> dataSources = new List<DataSource>();
 
-                //this.Authenticate(authentication, false); //deb
-                //if (authentication.IsAuthenticated)//deb
+                this.Authenticate(authentication, false);
+                if (authentication.IsAuthenticated)
                 {
-                    DataSource dataSource = new DataSource();
+                    DataSource dataSource;
                     Dictionary<string, object> dictParams = new Dictionary<string, object>();
                     StringBuilder strSQL = new StringBuilder();
 
@@ -785,21 +781,23 @@ namespace ClaimsAPI
 
                     dictParams.Add("USERNAME", authentication.UserName);
 
-                    using (DbReader reader = DbFactory.ExecuteReader(this.securityConnectionString, strSQL.ToString(), dictParams))
+                    using (DbReader reader = DbFactory.ExecuteReader(this.SecurityConnectionString, strSQL.ToString(), dictParams))
                     {
                         while (reader.Read())
                         {
-                            dataSource = new DataSource();
-                            dataSource.Name = reader["DSN"].ToString();
-                            dataSource.DataSourceId = reader.GetInt32("DSNID");
+                            dataSource = new DataSource
+                            {
+                                Name = reader["DSN"].ToString(),
+                                DataSourceId = reader.GetInt32("DSNID")
+                            };
                             dataSources.Add(dataSource);
                         }
                     }
 
                     if (!dataSources.Count.Equals(default(int)))
                     {
-                        dataSource = dataSources.FirstOrDefault(x => x.DataSourceId.Equals(GetSelectedDsn(authentication.AuthenticationId)));
-                        if (!object.ReferenceEquals(dataSource, null))
+                        dataSource = dataSources.Find(x => x.DataSourceId.Equals(GetSelectedDsn(authentication.AuthenticationId)));
+                        if (dataSource is not null)
                         {
                             dataSource.IsSelected = true;
                         }
@@ -817,25 +815,24 @@ namespace ClaimsAPI
         private int GetSelectedDsn(int userId)
         {
             int selectedDSNId = default(int);
-            bool isSuccess = default(bool);
             StringBuilder query = new StringBuilder();
             Dictionary<string, object> queryParamenters = new Dictionary<string, object>();
             query.Append("SELECT CONFIG_VALUE FROM USER_PREFERENCES JOIN CONFIGURATION ON CONFIGURATION.CONFIG_ID = USER_PREFERENCES.CONFIG_ID")
                 .Append(" WHERE USER_ID = ~USERID~ AND CONFIG_KEY = 'DSNID' AND (DSN_ID <> 0 AND DSN_ID IS NOT NULL)");
             queryParamenters.Add("USERID", userId);
 
-            using (DbReader reader = DbFactory.ExecuteReader(this.securityConnectionString, query.ToString(), queryParamenters))
+            using (DbReader reader = DbFactory.ExecuteReader(this.SecurityConnectionString, query.ToString(), queryParamenters))
             {
                 if (reader.Read())
                 {
-                    selectedDSNId = Conversion.CastToType<int>(reader.GetString("CONFIG_VALUE"), out isSuccess);
+                    selectedDSNId = Conversion.CastToType<int>(reader.GetString("CONFIG_VALUE"), out bool isSuccess);
                 }
             }
 
             return selectedDSNId;
         }
 
-        internal void EncryptAuthentication(Authentication authentication)
+        internal static void EncryptAuthentication(Authentication authentication)
         {
             try
             {
@@ -854,7 +851,7 @@ namespace ClaimsAPI
             {
                 string strDecodedUserName = string.Empty;
                 strDecodedUserName = WebUtility.HtmlDecode(authentication.UserName);
-                authentication.IsAuthenticated = MembershipProviderFactory.SingleSignOnUser(this.securityConnectionString, strDecodedUserName, authentication.ClientId);
+                authentication.IsAuthenticated = MembershipProviderFactory.SingleSignOnUser(this.SecurityConnectionString, strDecodedUserName, authentication.ClientId);
             }
             catch (Exception ex)
             {
@@ -862,13 +859,11 @@ namespace ClaimsAPI
             }
         }
 
-        internal void GetPasswordAndGUID(Authentication authentication, HttpRequest Request)
+        internal static void GetPasswordAndGUID(Authentication authentication, HttpRequest Request)
         {
             if (string.IsNullOrEmpty(authentication.Password))
             {
-                string userName = string.Empty;
-                string password = string.Empty;
-                GetDecryptedCredentialsFromHeader(Request, out userName, out password);
+                GetDecryptedCredentialsFromHeader(Request, out string userName, out string password);
                 authentication.UserName = userName;
                 if (authentication.IsSAMLSSOEnabled)
                 {
@@ -883,14 +878,16 @@ namespace ClaimsAPI
             }
         }
 
-        private void GetDecryptedCredentialsFromHeader(HttpRequest request, out string userName, out string password)
+        private static void GetDecryptedCredentialsFromHeader(HttpRequest request, out string userName, out string password)
         {
-            string authorization = string.Empty;
-            string decryptedAuthorization = string.Empty;
+            string decryptedAuthorization;
+            string authorization;
             GetHeaderValue(request, "Authorization", out authorization);
             authorization = authorization.Replace("basic ", "");
-            decryptedAuthorization = ASCIIEncoding.ASCII.GetString(Convert.FromBase64String(authorization));
-            userName = RMCryptography.DecryptString(decryptedAuthorization.Split(':')[0]);
+            var test1 = Convert.FromBase64String(authorization);
+            var test2 = ASCIIEncoding.ASCII.GetString(test1);
+            decryptedAuthorization = test2;
+            userName = System.Text.Encoding.UTF8.GetString(Convert.FromBase64String(decryptedAuthorization.Split(':')[0]));
             password = RMCryptography.DecryptString(decryptedAuthorization.Split(':')[1]);
         }
 
@@ -901,7 +898,7 @@ namespace ClaimsAPI
             return keyfound;
         }
 
-        private bool VerifySsoGuid(string UserName, string Guid, int ClientId)
+        private bool VerifySsoGuid(string UserName, string Guid)
         {
             try
             {
@@ -909,7 +906,7 @@ namespace ClaimsAPI
                 string strSQL = "SELECT USER_NAME FROM SSO_GUID WHERE USER_NAME=~USERNAME~ AND GUID = ~GUID~";
                 dictParams.Add("USERNAME", UserName);
                 dictParams.Add("GUID", Guid);
-                using (DbReader reader = DbFactory.ExecuteReader(this.securityConnectionString, strSQL.ToString(), dictParams))
+                using (DbReader reader = DbFactory.ExecuteReader(this.SecurityConnectionString, strSQL.ToString(), dictParams))
                 {
                     return reader.Read();
                 }
@@ -924,10 +921,12 @@ namespace ClaimsAPI
         {
             List<string> activeSessions = new List<string>();
             string query = "SELECT SID FROM SESSIONS JOIN JWT ON JWT.CLIENT_ID = SESSIONS.SID WHERE AUDIENCE = 'rmAUX' AND LOGIN_NAME = ~LOGIN_NAME~ AND DSNID = ~DSNID~";
-            Dictionary<string, object> parameters = new Dictionary<string, object>();
-            parameters.Add("LOGIN_NAME", authentication.UserName);
-            parameters.Add("DSNID", authentication.DsnId);
-            using (DbReader reader = DbFactory.ExecuteReader(this.sessionConnectionString, query, parameters))
+            Dictionary<string, object> parameters = new Dictionary<string, object>
+            {
+                { "LOGIN_NAME", authentication.UserName },
+                { "DSNID", authentication.DsnId }
+            };
+            using (DbReader reader = DbFactory.ExecuteReader(this.SessionConnectionString, query, parameters))
             {
                 while (reader.Read())
                 {
@@ -946,7 +945,7 @@ namespace ClaimsAPI
             {
                 List<string> currentUserSessions = this.GetCurrentUserSessions(authentication);
                 int concurrentUserCount = this.GetConcurrentUserCount(authentication.DsnId, authentication.ClientId, ref isSingleSessionAllowedPerUser);
-                int namedUserCount = concurrentUserCount.Equals(-1) ? 0 : this.GetNamedUserCount(authentication.DsnId, authentication.ClientId);
+                int namedUserCount = concurrentUserCount.Equals(-1) ? 0 : this.GetNamedUserCount(authentication.DsnId);
                 bool isNameduser = default(bool);
 
                 if(!ValidateNamedUser(namedUserCount, concurrentUserCount, authentication, isSingleSessionAllowedPerUser, currentUserSessions, out isNameduser))
@@ -956,14 +955,16 @@ namespace ClaimsAPI
 
                 if (!concurrentUserCount.Equals(-1) && !isNameduser && !authentication.CanRemoveExistingSession)
                 {
-                    List<string> namedUsers = GetNamedUsers(authentication.DsnId, authentication.ClientId);
+                    List<string> namedUsers = GetNamedUsers(authentication.DsnId);
                     List<string> activeUsers = this.GetActiveUsers(authentication);
-                    int activeConcurrentUserCount = activeUsers.Where(x => !namedUsers.Contains(x)).Count();
+                    int activeConcurrentUserCount = activeUsers.Count(x => !namedUsers.Contains(x));
                     if (activeConcurrentUserCount >= concurrentUserCount)
                     {
-                        authentication.AuthenticationError = new ApiMessage();
-                        authentication.AuthenticationError.Type = MessageType.INFO;
-                        authentication.AuthenticationError.Message = "AuthenticationError.CountExceeds.Error";
+                        authentication.AuthenticationError = new ApiMessage
+                        {
+                            Type = MessageType.INFO,
+                            Message = "AuthenticationError.CountExceeds.Error"
+                        };
                         return isLicenceLimitPassed;
                     }
                 }
@@ -989,28 +990,27 @@ namespace ClaimsAPI
             isNameduserb = isNameduser;
             if (!namedUserCount.Equals(0))
             {
-                isNameduser = IsNamedUser(authentication.UserName, authentication.DsnId, authentication.ClientId);
+                isNameduser = IsNamedUser(authentication.UserName, authentication.DsnId);
                 isNameduserb = isNameduser;
             }
 
-            if (isNameduser || (isSingleSessionAllowedPerUser && concurrentUserCount != 0))
+            if ((isNameduser || (isSingleSessionAllowedPerUser && concurrentUserCount != 0)) && currentUserSessions.Count > 0)
             {
-                if (currentUserSessions.Count > 0)
+                if (authentication.CanRemoveExistingSession)
                 {
-                    if (authentication.CanRemoveExistingSession)
+                    currentUserSessions.ForEach(session =>
                     {
-                        currentUserSessions.ForEach(session =>
-                        {
-                            this.RemoveSession(this.sessionConnectionString, session, string.Empty);
-                        });
-                    }
-                    else
+                        this.RemoveSession(this.SessionConnectionString, session, string.Empty);
+                    });
+                }
+                else
+                {
+                    authentication.AuthenticationError = new ApiMessage
                     {
-                        authentication.AuthenticationError = new ApiMessage();
-                        authentication.AuthenticationError.Type = MessageType.IGNORERROR;
-                        authentication.AuthenticationError.Message = "AuthenticationError.SessionAlreadyExists";
-                        return false;
-                    }
+                        Type = MessageType.IGNORERROR,
+                        Message = "AuthenticationError.SessionAlreadyExists"
+                    };
+                    return false;
                 }
             }
 
@@ -1021,9 +1021,11 @@ namespace ClaimsAPI
         {
             List<string> activeUsers = new List<string>();
             string query = "SELECT LOGIN_NAME FROM SESSIONS JOIN JWT ON JWT.CLIENT_ID = SESSIONS.SID WHERE AUDIENCE = 'rmAUX' AND DSNID = ~DSNID~";
-            Dictionary<string, object> parameters = new Dictionary<string, object>();
-            parameters.Add("DSNID", authentication.DsnId);
-            using (DbReader reader = DbFactory.ExecuteReader(this.sessionConnectionString, query, parameters))
+            Dictionary<string, object> parameters = new Dictionary<string, object>
+            {
+                { "DSNID", authentication.DsnId },
+            };
+            using (DbReader reader = DbFactory.ExecuteReader(this.SessionConnectionString, query, parameters))
             {
                 while (reader.Read())
                 {
@@ -1034,13 +1036,13 @@ namespace ClaimsAPI
             return activeUsers;
         }
 
-        private List<string> GetNamedUsers(int dsnId, int clientId)
+        private List<string> GetNamedUsers(int dsnId)
         {
             Dictionary<string, object> dictparams = new Dictionary<string, object>();
             string query = "SELECT LOGIN_NAME FROM USER_DETAILS_TABLE WHERE DSNID = ~dsnId~ AND IS_NAMED_USER = -1";
             dictparams.Add("dsnId", dsnId);
             List<string> namedUsers = new List<string>();
-            using (DbReader objReader = DbFactory.ExecuteReader(this.securityConnectionString , query, dictparams))
+            using (DbReader objReader = DbFactory.ExecuteReader(this.SecurityConnectionString , query, dictparams))
             {
                 while (objReader.Read())
                 {
@@ -1053,28 +1055,17 @@ namespace ClaimsAPI
 
         private void RemoveSession(string sessionConnectionString, string session, string empty)
         {
-            //Dictionary<string, object> dictparams = new Dictionary<string, object>();
-            //string query = "SELECT IS_NAMED_USER FROM USER_DETAILS_TABLE where LOGIN_NAME = ~loginName~ AND DSNID = ~dsnId~";
-            //dictparams.Add("loginName", loginName);
-            //dictparams.Add("dsnId", dsnId);
-            //bool isNamedUser = default(bool);
-            //using (DbReader objReader = DbFactory.ExecuteReader(this.securityConnectionString, query, dictparams))
-            //{
-            //    if (objReader.Read())
-            //    {
-            //        isNamedUser = objReader.GetBoolean("IS_NAMED_USER");
-            //    }
-            //}
+            throw new NotImplementedException();
         }
 
-        private bool IsNamedUser(string loginName, int dsnId, int clientId)
+        private bool IsNamedUser(string loginName, int dsnId)
         {
             Dictionary<string, object> dictparams = new Dictionary<string, object>();
             string query = "SELECT IS_NAMED_USER FROM USER_DETAILS_TABLE where LOGIN_NAME = ~loginName~ AND DSNID = ~dsnId~";
             dictparams.Add("loginName", loginName);
             dictparams.Add("dsnId", dsnId);
             bool isNamedUser = default(bool);
-            using (DbReader objReader = DbFactory.ExecuteReader(this.securityConnectionString, query, dictparams))
+            using (DbReader objReader = DbFactory.ExecuteReader(this.SecurityConnectionString, query, dictparams))
             {
                 if (objReader.Read())
                 {
@@ -1085,13 +1076,13 @@ namespace ClaimsAPI
             return isNamedUser;
         }
 
-        private int GetNamedUserCount(int dsnId, int clientId)
+        private int GetNamedUserCount(int dsnId)
         {
             Dictionary<string, object> dictparams = new Dictionary<string, object>();
             string query = "SELECT NAME_LICENSES FROM DATA_SOURCE_TABLE where DSNID = ~dsnId~";
             dictparams.Add("dsnId", dsnId);
             int allowedNamedUserCount = default(int);
-            using (DbReader objReader = DbFactory.ExecuteReader(this.securityConnectionString, query, dictparams))
+            using (DbReader objReader = DbFactory.ExecuteReader(this.SecurityConnectionString, query, dictparams))
             {
                 if (objReader.Read())
                 {
@@ -1108,7 +1099,7 @@ namespace ClaimsAPI
             string query = "SELECT NUM_LICENSES, SINGLE_SESSION_PER_USER FROM DATA_SOURCE_TABLE where DSNID = ~dsnId~";
             dictparams.Add("dsnId", dsnId);
             int allowedConcurrentUserCount = default(int);
-            using (DbReader objReader = DbFactory.ExecuteReader(this.securityConnectionString, query, dictparams))
+            using (DbReader objReader = DbFactory.ExecuteReader(this.SecurityConnectionString, query, dictparams))
             {
                 if (objReader.Read())
                 {
@@ -1122,7 +1113,7 @@ namespace ClaimsAPI
 
         private bool IsInExtensionPeriod(Authentication authentication)
         {
-            string extensionDate = this.GetExtensionDate(authentication.ClientId, authentication.DsnId);
+            string extensionDate = this.GetExtensionDate(authentication.DsnId);
             DateTime extendedDate = DateTime.MinValue;
             if (!string.IsNullOrEmpty(extensionDate))
             {
@@ -1132,13 +1123,15 @@ namespace ClaimsAPI
             return extendedDate > DateTime.Now.AddDays(-1);
         }
 
-        private string GetExtensionDate(int clientId, int dsnId)
+        private string GetExtensionDate(int dsnId)
         {
             string query = "SELECT EXPIRATION_DATE FROM DATA_SOURCE_TABLE WHERE DSNID = ~DSNID~";
-            Dictionary<string, int> queryParameters = new Dictionary<string, int>();
-            queryParameters.Add("DSNID", dsnId);
+            Dictionary<string, int> queryParameters = new Dictionary<string, int>
+            {
+                { "DSNID", dsnId }
+            };
             string extendedDate = string.Empty;
-            using (DbReader reader = DbFactory.ExecuteReader(this.securityConnectionString, query, queryParameters))
+            using (DbReader reader = DbFactory.ExecuteReader(this.SecurityConnectionString, query, queryParameters))
             {
                 if (reader.Read())
                 {
@@ -1149,53 +1142,21 @@ namespace ClaimsAPI
             return extendedDate;
         }
 
-        // TODO: Need to be done once settings lib is converted.
-        //internal bool ValidateAccessMaintMode(Authentication authentication, string unAuthUserMsg)
-        //{
-        //    int iUserId = 0;
-        //    int iGroupId = 0;
-        //    SysSettings objSettings = null;
-        //    UserLogin objUserLogin = null;
-        //    try
-        //    {
-        //        objUserLogin = new UserLogin(authentication.UserName, authentication.DsnName, authentication.ClientId, );
-        //        objSettings = new SysSettings(objUserLogin.objRiskmasterDatabase.ConnectionString, authentication.ClientId, true);
-        //        if (objUserLogin.objRiskmasterDatabase.Status)
-        //        {
-        //            if (objUserLogin.GroupId == 0 || !objUserLogin.IsAllowedEx(1))
-        //            {
-        //                throw new RMAppException(Globalization.GetString("LoginAdaptor.NoPermission", authentication.ClientId));
-        //            }
-        //        }
-        //        if (objSettings.MaintainanceMode)
-        //        {
-        //            iUserId = objUserLogin.GetUserIdAndGroupId(authentication.UserName, authentication.DsnName, out iGroupId);
-        //            bool isValidUser = objSettings.ValidateAccessOnMaintMode(iUserId, iGroupId);
-        //            unAuthUserMsg = !isValidUser ? objSettings.UnAuthUserMsg : string.Empty;
-        //            return isValidUser;
-        //        }
-
-        //        return true;
-        //    }
-        //    catch (Exception ex)
-        //    {
-        //        throw new RMAppException(ex.Message);
-        //    }
-        //}
-
         internal string CreateUserToken(Authentication authentication)
         {
             try
             {
                 bool blnIsAuthenticated = false;
                 string strMessage = string.Empty;
+                string email = string.Empty;
+                string srmaconnstr = string.Empty;
                 try
                 {
                     if (authentication.IsSAMLSSOEnabled)//rupal:code starts for sso
                     {
-                        if (VerifySsoGuid(authentication.UserName, authentication.Guid, authentication.ClientId))
+                        if (VerifySsoGuid(authentication.UserName, authentication.Guid))
                         {
-                            blnIsAuthenticated = MembershipProviderFactory.SingleSignOnUser(securityConnectionString, authentication.UserName, authentication.ClientId);
+                            blnIsAuthenticated = MembershipProviderFactory.SingleSignOnUser(SecurityConnectionString, authentication.UserName, authentication.ClientId);
                         }
                         else
                         {
@@ -1204,7 +1165,7 @@ namespace ClaimsAPI
                     }
                     else
                     {
-                        blnIsAuthenticated = MembershipProviderFactory.AuthenticateUser(securityConnectionString, authentication.UserName, authentication.Password, out strMessage, authentication.ClientId);
+                        blnIsAuthenticated = MembershipProviderFactory.AuthenticateUser(SecurityConnectionString, authentication.UserName, authentication.Password, out strMessage, authentication.ClientId);
                     }
                 }
                 catch
@@ -1218,22 +1179,22 @@ namespace ClaimsAPI
                 }
 
                 string strSessionID = string.Empty;
-                //strSessionID = GetSessionDBID(authentication.UserName, authentication.DsnName, authentication.ClientId);
+                strSessionID = GetSessionDBID(authentication.UserName, authentication.DsnName, authentication.ClientId, ref email, ref srmaconnstr);
                 string token = string.Empty;
 
-                if (blnIsAuthenticated)
+                JwtRequirement oJwtRequirement = new JwtRequirement
                 {
-                    JwtRequirement oJwtRequirement = new JwtRequirement();
-                    oJwtRequirement.Session_Id = strSessionID;
-                    oJwtRequirement.Client_Id = authentication.ClientId.ToString();
-                    oJwtRequirement.UserName = authentication.UserName;
-                    oJwtRequirement.DSN = authentication.DsnName;
-                    oJwtRequirement.Audience = string.IsNullOrEmpty(authentication.Audience) ? "rmAUX" : authentication.Audience;
-                    token = CreateJwt(oJwtRequirement);
-                    if (oJwtRequirement.Audience.Equals("rmAUX") && !string.IsNullOrEmpty(token))
-                    {
-                        //this.SaveUserPreference();
-                    }
+                    Session_Id = strSessionID,
+                    Client_Id = authentication.ClientId.ToString(),
+                    UserName = authentication.UserName,
+                    DSN = authentication.DsnName,
+                    Audience = string.IsNullOrEmpty(authentication.Audience) ? "rmAUX" : authentication.Audience
+                };
+
+                token = CreateJwt(oJwtRequirement);
+                if (oJwtRequirement.Audience.Equals("rmAUX") && !string.IsNullOrEmpty(token))
+                {
+                    this.SaveUserPreference();
                 }
 
                 return token;
@@ -1263,76 +1224,184 @@ namespace ClaimsAPI
             }
         }
 
-        //private string GetSessionDBID(string sUserName, string sDSN, int iClientId)
-        //{
-        //    try
-        //    {
-        //        UserLogin objUserLogin = null;
-        //        if (string.IsNullOrEmpty(sDSN))
-        //        {
-        //            throw new Exception("An existing DSN was not found for the specified user");
-        //        }
-
-        //        objUserLogin = new UserLogin(sUserName, sDSN, iClientId, this.securityConnectionString);
-        //        if (objUserLogin == null || objUserLogin.LoginName == string.Empty || objUserLogin.DatabaseId == 0)
-        //        {
-        //            throw new Exception("A user session was not able to be established.");
-        //        }
-
-        //        if (objUserLogin.objRiskmasterDatabase.Status)
-        //        {
-        //            if (objUserLogin.GroupId == 0 || !objUserLogin.IsAllowedEx(1))
-        //            {
-        //                throw new RMAppException(Globalization.GetString("LoginAdaptor.NoPermission", iClientId));
-        //            }
-        //        }
-
-        //        if (objUserLogin.PrivilegesExpire != DateTime.MinValue && objUserLogin.PrivilegesExpire < DateTime.Now)
-        //        {
-        //            //RMException theFault = new RMException();
-        //            //theFault.Errors = formatOutputXML(null, false, systemErrors, iClientId);
-        //            //throw new FaultException<RMException>(theFault, new FaultReason(Globalization.GetString("Login.AuthUser.ForcedPwdExpired", iClientId)), new FaultCode("Sender"));
-        //        }
-
-        //        bool blnIsExpiredLogin = ValidateLoginPermission(objUserLogin);
-
-        //        if (blnIsExpiredLogin)
-        //        {
-        //            throw new RMAppException(Globalization.GetString("Login.AuthUser.DateTimeExpired", iClientId));
-        //        }
-
-        //        List<byte[]> arrSessionBinary = new List<byte[]>();
-
-        //        arrSessionBinary.Add(Utilities.BinarySerialize(objUserLogin));
-
-        //        UserLoginLimits objLimits = new UserLoginLimits(objUserLogin, iClientId);
-
-        //        arrSessionBinary.Add(Utilities.BinarySerialize(objLimits));
-
-        //        return RMSessionManager.CreateSession(this.sessionConnectionString, sUserName, arrSessionBinary, iClientId);
-        //    }
-        //    catch (Exception ex)
-        //    {
-        //        throw new RMAppException(ex.Message);
-        //    }
-        //}
-
-        private bool ValidateLoginPermission(UserLogin objUserLogin)
+        /// <summary>
+        /// Gets the session dbid.
+        /// </summary>
+        /// <param name="strConnString">The string connection string.</param>
+        /// <param name="sUserName">Name of the s user.</param>
+        /// <param name="sDSN">The s DSN.</param>
+        /// <param name="iClientId">The i client identifier.</param>
+        /// <returns></returns>
+        private string GetSessionDBID( string sUserName, string sDSN, int iClientId, ref string email, ref string srmaconnstr)
         {
-            return true;
+            try
+            {
+                UserLogin objUserLogin = null;
+                if (string.IsNullOrEmpty(sDSN))
+                {
+                    throw new RMAppException(Globalization.GetString("AuthenticationError.DSNNotFound"));
+                }
+                objUserLogin = new UserLogin(sUserName, sDSN, iClientId, configuration, connectionStrings);
+                if ( objUserLogin?.LoginName == string.Empty || objUserLogin?.DatabaseId == 0)
+                {
+                    throw new RMAppException(Globalization.GetString("AuthenticationError.SessionEstablishedError"));
+                }
+                if (objUserLogin.objRiskmasterDatabase.Status && (objUserLogin.GroupId == 0 || !objUserLogin.IsAllowedEx(1)))
+                {
+                    throw new RMAppException(Globalization.GetString("LoginAdaptor.NoPermission", iClientId));
+                }
+                if (objUserLogin.PrivilegesExpire != DateTime.MinValue && objUserLogin.PrivilegesExpire < DateTime.Now)
+                {
+                    throw new RMAppException(Globalization.GetString("Login.AuthUser.ForcedPwdExpired", iClientId));
+                }
+
+                bool blnIsExpiredLogin = ValidateLoginPermission(objUserLogin);
+
+                if (blnIsExpiredLogin)
+                {
+                    throw new RMAppException(Globalization.GetString("Login.AuthUser.DateTimeExpired", iClientId));
+                }
+
+                email = objUserLogin.objUser.Email;
+                srmaconnstr = objUserLogin.objRiskmasterDatabase.ConnectionString;
+                List<byte[]> arrSessionBinary = new List<byte[]>();
+                //Removed BinaryFormatter serialize.
+#pragma warning disable S1481
+                UserLoginLimits objLimits = new UserLoginLimits(objUserLogin, iClientId);
+#pragma warning restore S1481
+
+                return RMSessionManager.CreateSession(connectionStrings.SessionDataSource, sUserName, arrSessionBinary, iClientId);
+            }
+            catch (RMAppException)
+            {
+                throw;
+            }
+            catch (Exception ex)
+            {
+                throw new RMAppException(ex.Message);
+            }
+        }
+
+        /// <summary>
+        /// Validates the login permission.
+        /// </summary>
+        /// <param name="objUserLogin">The object user login.</param>
+        /// <returns></returns>
+        private static bool ValidateLoginPermission(UserLogin objUserLogin)
+        {
+            try
+            {
+                string strCurrentTime = DateTime.Now.ToString("HHmmss");
+                string strBeginTime = string.Empty, strEndTime = string.Empty;
+                bool bSuccess = false;
+                bool bDateTimeExpired = false;
+                const string PERMITTED_TIME = "000000";
+
+                switch (DateTime.Now.DayOfWeek)
+                {
+                case DayOfWeek.Sunday:
+                    strBeginTime = objUserLogin.SunStart;
+                    strEndTime = objUserLogin.SunEnd;
+                    break;
+                case DayOfWeek.Monday:
+                    strBeginTime = objUserLogin.MonStart;
+                    strEndTime = objUserLogin.MonEnd;
+                    break;
+                case DayOfWeek.Tuesday:
+                    strBeginTime = objUserLogin.TueStart;
+                    strEndTime = objUserLogin.TueEnd;
+                    break;
+                case DayOfWeek.Wednesday:
+                    strBeginTime = objUserLogin.WedStart;
+                    strEndTime = objUserLogin.WedEnd;
+                    break;
+                case DayOfWeek.Thursday:
+                    strBeginTime = objUserLogin.ThuStart;
+                    strEndTime = objUserLogin.ThuEnd;
+                    break;
+                case DayOfWeek.Friday:
+                    strBeginTime = objUserLogin.FriStart;
+                    strEndTime = objUserLogin.FriEnd;
+                    break;
+                case DayOfWeek.Saturday:
+                    strBeginTime = objUserLogin.SatStart;
+                    strEndTime = objUserLogin.SatEnd;
+                    break;
+                }
+
+                if (!strBeginTime.Equals(PERMITTED_TIME) || !strEndTime.Equals(PERMITTED_TIME))
+                {
+                    if (strEndTime.Equals(PERMITTED_TIME))
+                    {
+                        if (Conversion.CastToType<long>(strCurrentTime, out bSuccess) < Conversion.CastToType<long>(strBeginTime, out bSuccess))
+                        {
+                            bDateTimeExpired = true;
+                        }//if
+                    }//if
+                    else if ((Conversion.CastToType<long>(strCurrentTime, out bSuccess) < Conversion.CastToType<long>(strBeginTime, out bSuccess)) || (Conversion.CastToType<long>(strCurrentTime, out bSuccess) > Conversion.CastToType<long>(strEndTime, out bSuccess)))
+                    {
+                        bDateTimeExpired = true;
+                    }//else if
+                }//if
+
+                return bDateTimeExpired;
+            }
+            catch (Exception ex)
+            {
+                throw new RMAppException(ex.Message);
+            }
+        }
+
+        /// <summary>
+        /// Gets the lob list.
+        /// </summary>
+        /// <param name="sLangCode">Language Code.</param>
+        /// <param name="clientId">Client Id.</param>
+        /// <param name="hostEnvironment">host Environment.</param>
+        private static XDocument GetSetCachingData(string sLangCode, int clientId, LocalCache localCache, IWebHostEnvironment hostEnvironment)
+        {
+            if (string.IsNullOrEmpty(sLangCode))
+            {
+                sLangCode = "1033";
+            }
+
+            string cacheKey = "MDIMenu_" + sLangCode + "_" + clientId;
+
+            XDocument mdiMenu = localCache.GetMDIMenu(cacheKey, hostEnvironment.ContentRootPath);
+            return mdiMenu;
         }
 
         internal bool LoadUserFromToken(string token)
         {
-            Claims.JwtAuthenticator.RMJwtManager objRMJwtManager = new Claims.JwtAuthenticator.RMJwtManager(this.connectionStrings, configuration);
-            if (objRMJwtManager.TryGetUserDataFromJwt(token, this.clientId, out string userName, out string dsnName))
-            {
-                UserLogin userLogin = new UserLogin(userName, dsnName, this.clientId, this.configuration, this.connectionStrings);
-                return true;
-            }
-
-            return false;
+             throw new NotImplementedException();
         }
 
+#pragma warning disable CA1416
+        internal static Captcha GetCaptchaInformation()
+        {
+            Captcha captchaObj = new Captcha();
+            Bitmap bmap = new Bitmap(95, 50);
+            Graphics grfs = Graphics.FromImage(bmap);
+            grfs.Clear(Color.White);
+            Random rnd = new Random();
+            grfs.DrawLine(Pens.Black, rnd.Next(0, 30), rnd.Next(10, 30), rnd.Next(0, 100), rnd.Next(0, 40));
+            grfs.DrawRectangle(Pens.Blue, rnd.Next(0, 15), rnd.Next(0, 15), rnd.Next(25, 90), rnd.Next(20, 45));
+            grfs.DrawLine(Pens.Red, rnd.Next(0, 30), rnd.Next(10, 30), rnd.Next(0, 100), rnd.Next(0, 25));
+            string str = string.Format("{0:X}", rnd.Next(100000, 999999));
+
+            captchaObj.Info = RMCryptography.EncryptString(str);
+            captchaObj.ShowCaptcha = true;
+            Font fnt = new Font("Arial", 15, FontStyle.Bold);
+            grfs.DrawString(str, fnt, Brushes.Black, rnd.Next(0, 20), rnd.Next(0, 20));
+            using (MemoryStream msimage = new MemoryStream())
+            {
+                bmap.Save(msimage, System.Drawing.Imaging.ImageFormat.Gif);
+                Byte[] bytes = msimage.ToArray();
+                captchaObj.CaptchaImg = "data:image/jpeg;base64," + Convert.ToBase64String(bytes);
+            }
+
+            return captchaObj;
+        }
+#pragma warning restore CA1416
     }
 }
