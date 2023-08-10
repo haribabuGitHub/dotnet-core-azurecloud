@@ -25,6 +25,7 @@ namespace Claims.ExtractTool.Models
         public const string Audience = "rmAUXTools";
         public string DSN { get; set; }
         public string UserName { get; set; }
+        public string UserId { get; set; }
         public string LanguageCode { get; set; }
         public string Password { get; set; }
         public int JobId { get; set; }
