@@ -207,6 +207,7 @@ namespace Claims.ExtractTool
             {
                 oGlobals.DSN = GetValueFromDictionary(DicParms, "dsn");
                 oGlobals.UserName = GetValueFromDictionary(DicParms, "username");
+                oGlobals.UserId = GetValueFromDictionary(DicParms, "userid");
                 oGlobals.Password = GetValueFromDictionary(DicParms, "password");
                 oGlobals.JobId = !DicParms.ContainsKey("jobid") ? 0 : Convert.ToInt32(GetValueFromDictionary(DicParms, "jobid"));
                 oGlobals.FileLocationDetails = GetValueFromDictionary(DicParms, "fc");

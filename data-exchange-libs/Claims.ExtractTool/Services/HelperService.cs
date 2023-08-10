@@ -827,7 +827,7 @@ namespace Claims.ExtractTool.Services
 
         public void CreateDiary(Dictionary<string, object> CurrentInputObject)
         {
-            List<LookupAssignedUser> users = null;
+            List<LookupAssignedUser> users = new List<LookupAssignedUser>();
             bool isValidRecord = Convert.ToBoolean(GetPropertryValueByName(CurrentInputObject, "IsValidRecord"));
             if (!isValidRecord && _globals.OptionSet.DiarySettings != null)
             {
@@ -840,26 +840,39 @@ namespace Claims.ExtractTool.Services
                 string diaryAssignedToProperty = _globals.CurrentMappingObject.ExportToolDiaryDetails.DiaryAssignToProperty;
                 AttachRecordId = string.IsNullOrEmpty(AttachRecordId) ? "0" : AttachRecordId;
                 string rmUserId;
-                rmUserId = GetUserIdForDiary(diaryAssignedToProperty, CurrentInputObject, out string userName);
+                rmUserId = GetUserIdForDiary(diaryAssignedToProperty, CurrentInputObject);
                 rmUserId = string.IsNullOrEmpty(rmUserId) ? "0" : rmUserId;
-                if (_globals.OptionSet.DiarySettings.SendDiaryCurrentAdj && (rmUserId != "0" || !string.IsNullOrEmpty(userName)))
+                SetDiaryUsers(users, rmUserId);
+                if (users.Count > 0)
                 {
-                    users = GetAdjusterUserList(rmUserId, userName);
-                    SendDairy(DiaryNotes, AttatchTable, int.Parse(AttachRecordId), DiaryName, WorkActDesc, users, userName);
-                }
-
-                if( _globals.OptionSet.DiarySettings.DiaryNotificationToUser && _globals.OptionSet.DiarySettings.DiaryUser != null && _globals.OptionSet.DiarySettings.DiaryUser.Count>0)
-                {
-                    users = GetUserList();
                     SendDairy(DiaryNotes, AttatchTable, int.Parse(AttachRecordId), DiaryName, WorkActDesc, users);
                 }
-
             }
         }
-        private string GetUserIdForDiary(string property, Dictionary<string, object> currentExtractRow, out string userName)
+
+        private void SetDiaryUsers(List<LookupAssignedUser> users, string rmUserId)
+        {
+            if (_globals.OptionSet.DiarySettings.SendDiaryCurrentAdj && (rmUserId != "0"))
+            {
+                List<LookupAssignedUser> adjusers = GetAdjusterUserList(rmUserId);
+                if (adjusers != null && adjusers.Count > 0)
+                {
+                    users.AddRange(adjusers);
+                }
+            }
+            if (_globals.OptionSet.DiarySettings.DiaryNotificationToUser && _globals.OptionSet.DiarySettings.DiaryUser != null && _globals.OptionSet.DiarySettings.DiaryUser.Count > 0)
+            {
+                List<LookupAssignedUser> additionalusers = GetUserList();
+                if (additionalusers != null && additionalusers.Count > 0)
+                {
+                    users.AddRange(additionalusers);
+                }
+            }
+        }
+
+        private string GetUserIdForDiary(string property, Dictionary<string, object> currentExtractRow)
         {
             string userId = string.Empty;
-            userName = string.Empty;
             string ValueSource = property.Substring(0, property.LastIndexOf("."));            
             string Key = property.Substring(property.LastIndexOf(".") + 1);            
             switch (ValueSource.ToLower())
@@ -871,13 +884,12 @@ namespace Claims.ExtractTool.Services
                     userId = GetPropertryValueByName(currentExtractRow, Key);
                     break;
                 case "globals":
-                    userId = "0";
-                    userName = _globals.UserName;
+                    userId = _globals.UserId;
                     break;
             }
             return userId;
         }
-        private void SendDairy(string sdiarynotes, string table, int recordId, string entryName, string WorkActDesc, List<LookupAssignedUser> users, string rmUserName = null)
+        private void SendDairy(string sdiarynotes, string table, int recordId, string entryName, string WorkActDesc, List<LookupAssignedUser> users)
         {
             SysExData sysExData = new SysExData
             {
@@ -918,8 +930,7 @@ namespace Claims.ExtractTool.Services
                 AutoId = 0,
                 RouteFlag = false,
                 NotifyFlag = false,
-                sysExData = sysExData,
-                AssignedUser = rmUserName
+                sysExData = sysExData
 
             };
             string sURL = "DiaryEntry/diaryrecord";
@@ -994,18 +1005,13 @@ namespace Claims.ExtractTool.Services
             return AssignedUserList;
         }
 
-        private static List<LookupAssignedUser> GetAdjusterUserList(string AssignedUserId, string rmUserName)
+        private static List<LookupAssignedUser> GetAdjusterUserList(string AssignedUserId)
         {
-            List<LookupAssignedUser> AssignedUserList = null;
-
-            if (string.IsNullOrEmpty(rmUserName))
-            {
-                AssignedUserList = new List<LookupAssignedUser>();
-                LookupAssignedUser objuser = new LookupAssignedUser();
-                objuser.UserID = AssignedUserId;
-                objuser.Type = "U";
-                AssignedUserList.Add(objuser);
-            }
+            List<LookupAssignedUser> AssignedUserList = new List<LookupAssignedUser>();
+            LookupAssignedUser objuser = new LookupAssignedUser();
+            objuser.UserID = AssignedUserId;
+            objuser.Type = "U";
+            AssignedUserList.Add(objuser);
 
             return AssignedUserList;
         }

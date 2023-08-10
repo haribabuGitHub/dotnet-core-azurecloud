@@ -39,6 +39,8 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             this.configKeys = configJson;
             this.connectionStrings = connectionStringKeys;
             this.authToken = userLogin.AuthToken;
+            this.userId = userLogin.UserId;
+            
         }
 
         /// <summary>
@@ -60,6 +62,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         readonly string dataBaseConnstring = string.Empty;
         readonly string connectionStrSecurity = string.Empty;
         readonly string loginName = string.Empty;
+        readonly int userId = 0;
         string password = string.Empty;
         readonly string dataSourceName = string.Empty;
         private string authToken;

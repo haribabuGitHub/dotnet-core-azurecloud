@@ -1065,6 +1065,12 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             objNestedArgElement.InnerText = inXML.SelectSingleNode("//SubTaskId").InnerText;
             ArgsElement.AppendChild(objNestedArgElement);
 
+            //userid
+            objNestedArgElement = xmlConfig.CreateElement("arg");
+            objNestedArgElement.SetAttribute("key", "userid");
+            objNestedArgElement.InnerText = this.userId.ToString();
+            ArgsElement.AppendChild(objNestedArgElement);
+
         }
         /// <summary>
         /// ScheduleIvansToolTask
