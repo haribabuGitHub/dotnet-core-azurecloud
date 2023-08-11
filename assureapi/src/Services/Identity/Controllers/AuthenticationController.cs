@@ -28,7 +28,7 @@ namespace ClaimsAPI.Controllers
         private readonly ISharedServices sharedServices;
         private int? clientId;
         private string dsnName = string.Empty;
-        private AuthenticationHelper Helper { get => new AuthenticationHelper( this.configuration, this.connectionStrings); }
+        private AuthenticationHelper Helper  => new AuthenticationHelper( this.configuration, this.connectionStrings); 
 
         /// <summary>
         /// Gets clientId.
