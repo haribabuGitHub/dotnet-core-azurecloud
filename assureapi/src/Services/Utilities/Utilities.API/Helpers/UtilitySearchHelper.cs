@@ -81,7 +81,7 @@ namespace Utilities.API
                             string groupName = ((XElement)new List<XNode>(element)[0]).Attribute("groupname") != null ? ((XElement)new List<XNode>(element)[0]).Attribute("groupname").Value : string.Empty;
                             if (pageId <= 0 && !string.IsNullOrEmpty(groupName))
                             {
-                                objSectionList = GroupNameExists(pageidentifier, element, oDBReader, viewDataSource);
+                                objSectionList = GroupNameExists(pageidentifier, objSectionList, element, oDBReader, viewDataSource);
                             }
                             else
                             {
@@ -141,9 +141,8 @@ namespace Utilities.API
             }
         }
 
-        private static SectionList GroupNameExists(int pageidentifier, List<XNode> element, DbReader oDBReader, string viewDataSource)
+        private static SectionList GroupNameExists(int pageidentifier, SectionList objSectionList, List<XNode> element, DbReader oDBReader, string viewDataSource)
         {
-            SectionList objSectionList = new SectionList();
             foreach (XNode x in element)
             {
                 SectionDetails objSectionDetails = new SectionDetails();
