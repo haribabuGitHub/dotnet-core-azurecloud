@@ -247,17 +247,18 @@ namespace ClaimsAPI
         /// <exception cref="RMAppException">RMAppException.</exception>
         internal List<Zone> GetZones(Authentication authentication, ISharedServices sharedServices)
         {
+            string zoneName=string.Empty;
             try
             {
                 List<Zone> zones = new List<Zone>();
+                Zone zone;
                 this.Authenticate(authentication, false);
                 if(authentication.IsAuthenticated)
-                {
-                    Zone zone;
+                {                   
                     List<DataSource> dataSources = this.GetDataSourceList(authentication);
                     authentication.DsnName = dataSources.First(x => x.DataSourceId.Equals(authentication.DsnId)).Name;
                     UserLogin userLogin = new UserLogin(authentication.UserName, authentication.DsnName, authentication.ClientId, this.configuration, this.connectionStrings);
-                    string zoneName = GetUserPreferenceZone(userLogin);
+                    zoneName = GetUserPreferenceZone(userLogin);
                     LocalCache localCache = new LocalCache(userLogin.objRiskmasterDatabase.ConnectionString, authentication.ClientId, configuration, connectionStrings);
                     XDocument menu = GetSetCachingData(userLogin.objUser.NlsCode.ToString(), authentication.ClientId, localCache, sharedServices.WebHostEnvironment);
                     if (true)
