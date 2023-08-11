@@ -1191,7 +1191,6 @@ namespace Search.Infrastructure.Helpers
                     IsSupp = false,
                     Text = objRdr.GetString("FIELD_DESC").ToString(),
                     CodeTable = objRdr.GetString("FIELD_NAME").ToString() == "STATE_ID" ? "STATES" : objRdr.GetString("CODE_TABLE").ToString(),
-                    Operation = "=",
                     FieldLink = RMCryptography.EncryptString(formname.ToUpper() + "|" + objRdr.GetString("FIELD_TABLE").ToString().ToUpper() + "|" + objRdr.GetString("FIELD_NAME").ToString().ToUpper()),
                     FieldDescription = p_Description,
                     CodeValues = new List<CodeValue>(),
@@ -1201,6 +1200,7 @@ namespace Search.Infrastructure.Helpers
                     MultiSelect = (objRdr.GetInt32("QUERY_FIELD_TYPE") == 14 || objRdr.GetInt32("QUERY_FIELD_TYPE") == 15).ToString(),
                 };
                 field.Type = GetFiedTypeString(field);
+                field.Operation = field.Type.ToLower() == "currency" || field.Type.ToLower() == "date" || field.Type.ToLower() == "time" ? "Between" : "=";
                 searchFields.Add(field);
             }
             else
