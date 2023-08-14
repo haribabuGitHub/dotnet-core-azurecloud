@@ -104,10 +104,8 @@ namespace ImportTools.Helpers
                 }
                 if (_DbLayer.ImportParallelRecord(lstvalidrecords[irandom - 1], Globals) && _DbLayer.VerifyImportMachineId(lstvalidrecords[irandom - 1].Id, Globals))
                 {
-                    if (!string.IsNullOrEmpty(Globals.Metadata.PreImportApiCall) && (Globals.Metadata.PreImportApiCall == "true"))
-                    {
-                        PreImportApiCall(lstvalidrecords[irandom - 1], Globals);
-                    }
+                    if (!string.IsNullOrEmpty(Globals.Metadata.PreImportApiCall) && (Globals.Metadata.PreImportApiCall == "true") && !PreImportApiCall(lstvalidrecords[irandom - 1], Globals))//Pranav
+                        continue;
                     ImportToolDataModel outputobject = objBasehelp.CallruleEngineforDataSave(lstvalidrecords[irandom - 1], Globals);
 
 
@@ -145,10 +143,8 @@ namespace ImportTools.Helpers
             {
                 foreach (string key in lstimportrecord.Keys)
                 {
-                    if (!string.IsNullOrEmpty(Globals.Metadata.PreImportApiCall) && (Globals.Metadata.PreImportApiCall == "true"))
-                    {
-                        PreImportApiCall(lstimportrecord[key], Globals);
-                    }
+                    if (!string.IsNullOrEmpty(Globals.Metadata.PreImportApiCall) && (Globals.Metadata.PreImportApiCall == "true") && !PreImportApiCall(lstimportrecord[key], Globals))//Pranav
+                        continue;
                     ImportToolDataModel outputobject = objBasehelp.CallruleEngineforDataSave(lstimportrecord[key], Globals);
 
                     CallAPIProcessLog(Globals, outputobject);
@@ -163,13 +159,11 @@ namespace ImportTools.Helpers
                 },
                 (ImportToolDataModel item) =>
                 {
-                    if (!string.IsNullOrEmpty(Globals.Metadata.PreImportApiCall) && (Globals.Metadata.PreImportApiCall == "true"))
+                    if (string.IsNullOrEmpty(Globals.Metadata.PreImportApiCall) || (!string.IsNullOrEmpty(Globals.Metadata.PreImportApiCall) && (Globals.Metadata.PreImportApiCall == "true") && PreImportApiCall(item, Globals)))
                     {
-                        PreImportApiCall(item, Globals);
-                    }
                     ImportToolDataModel outputobject = objBasehelp.CallruleEngineforDataSave(item, Globals);
                     CallAPIProcessLog(Globals, outputobject);
-
+                    }
                 });
             }
         }
@@ -226,14 +220,8 @@ namespace ImportTools.Helpers
                     AddLog(finaloutputobject, sresponse, Globals);
                 }
 
-                if (finaloutputobject.Errors.TryGetValue(Globals.ImportErrors,out List<string> globalsImport) && (globalsImport.Count > 0))
-                {
-                    _Logger.LogErrorsinStaging(finaloutputobject.Errors[Globals.ImportErrors], Globals.ImportErrors, finaloutputobject.InputObject, Globals, Models.RmAApi.GetSourceErrorField(Globals), Convert.ToString(RmAApi.GetPropertyValue(importToolDataModel.Sourceobject, Globals.Metadata.SourceErrorValue)));
-                }
-                if (finaloutputobject.Errors.TryGetValue(Globals.ImportWarnings, out List<string> globalsimportwarnings) && (globalsimportwarnings.Count > 0))
-                {
-                    _Logger.LogErrorsinStaging(finaloutputobject.Errors[Globals.ImportWarnings], Globals.ImportWarnings, finaloutputobject.Sourceobject, Globals, Models.RmAApi.GetSourceErrorField(Globals), Convert.ToString(RmAApi.GetPropertyValue(importToolDataModel.Sourceobject, Globals.Metadata.SourceErrorValue)));
-                }
+                //sbose34 changes for RMA-101956
+                ImportErrorWarningLogging(Globals, finaloutputobject);
 
             }
 
@@ -437,15 +425,53 @@ namespace ImportTools.Helpers
             }
         }
 
-        private static void PreImportApiCall(ImportToolDataModel importToolDataModel, Globals Globals)
+        private bool PreImportApiCall(ImportToolDataModel importToolDataModel, Globals Globals)
         {
-            CommonService Common = new();
+            CommonService Common = new CommonService();
+            dynamic objDynamic;
 
             string sURL = CommonService.GetBaseAddress(Globals) + Path.AltDirectorySeparatorChar +
                 RmAApi.GetAPIUrl(importToolDataModel.InputObject, Globals.Metadata.PreImportApiCallUrl);
             string sresponse = Common.CallAPI(sURL, Globals.Metadata.PreImportApiCallHTTPMethod, null, Globals).Result;
-            importToolDataModel.PreImportApiObject = JsonConvert.DeserializeObject<ExpandoObject>(sresponse);
+            bool response = false;
+            if (!string.IsNullOrEmpty(sresponse))
+            {
+                objDynamic = JsonConvert.DeserializeObject<dynamic>(sresponse);
+                if (objDynamic.ContainsKey("errors"))
+                { 
+                    List<ApiMessage> errormessages = objDynamic.errors.ToObject<List<ApiMessage>>();
+                    if (errormessages.Count > 0)
+                    {
+                        importToolDataModel.ImportError = true;
+                        LogErrorMessage(errormessages, importToolDataModel);
+                        Common.AddProcessLog(Globals, importToolDataModel, importToolDataModel.Sourceobject, message: "Error occured while " + Globals.ImportType + " importing. Please refer API log file.", recordimported: "false", recordvalid: "false", errorreported: "true");
+                     ImportErrorWarningLogging(Globals,importToolDataModel);
+                    }
+                }
+                else
+                {
+                    importToolDataModel.PreImportApiObject = JsonConvert.DeserializeObject<ExpandoObject>(sresponse);
+                    response = true;
+                }
+                return response;
+            }
+            else
+            {
+                return false;
+            }
 
+        }
+        public void ImportErrorWarningLogging(Globals Globals,ImportToolDataModel importToolDataModel)
+        {
+            RmAApi RmAApi = new RmAApi();
+            if (importToolDataModel.Errors.TryGetValue(Globals.ImportErrors, out List<string> globalsImport) && (globalsImport.Count > 0))
+            {
+                _Logger.LogErrorsinStaging(importToolDataModel.Errors[Globals.ImportErrors], Globals.ImportErrors, importToolDataModel.InputObject, Globals, Models.RmAApi.GetSourceErrorField(Globals), Convert.ToString(RmAApi.GetPropertyValue(importToolDataModel.Sourceobject, Globals.Metadata.SourceErrorValue)));
+            }
+            if (importToolDataModel.Errors.TryGetValue(Globals.ImportWarnings, out List<string> globalsimportwarnings) && (globalsimportwarnings.Count > 0))
+            {
+                _Logger.LogErrorsinStaging(importToolDataModel.Errors[Globals.ImportWarnings], Globals.ImportWarnings, importToolDataModel.Sourceobject, Globals, Models.RmAApi.GetSourceErrorField(Globals), Convert.ToString(RmAApi.GetPropertyValue(importToolDataModel.Sourceobject, Globals.Metadata.SourceErrorValue)));
+            }
         }
     }
 }
