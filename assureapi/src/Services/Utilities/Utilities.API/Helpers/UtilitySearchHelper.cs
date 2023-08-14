@@ -158,10 +158,10 @@ namespace Utilities.API
                 tabsection = Conversion.ConvertObjToStr(DbFactory.ExecuteScalar(viewDataSource, tabsection));
                 string listsection = "SELECT RESOURCE_VALUE FROM LOCAL_RESOURCE WHERE RESOURCE_KEY = '" + objSectionDetails.SubSection + "'";
                 listsection = Conversion.ConvertObjToStr(DbFactory.ExecuteScalar(viewDataSource, listsection));
-                objSectionDetails.Name = string.Format("{0}->{2}->{3} (LOB-{1})", tabsection, objSectionDetails.Title, listsection, objSectionDetails.Value);
+                objSectionDetails.Name = string.Format($"{tabsection}->{listsection}->{objSectionDetails.Value} (LOB-{objSectionDetails.Title})");
                 if (oDBReader.GetString("RESOURCE_KEY").ToLower() == objSectionDetails.SubSection.ToLower())
                 {
-                    objSectionDetails.Name = string.Format("{0}->{1} (LOB-{2})", tabsection, listsection, objSectionDetails.Title);
+                    objSectionDetails.Name = string.Format($"{tabsection}->{listsection} (LOB-{objSectionDetails.Title})");
                 }
 
                 objSectionList.List.Add(objSectionDetails);
