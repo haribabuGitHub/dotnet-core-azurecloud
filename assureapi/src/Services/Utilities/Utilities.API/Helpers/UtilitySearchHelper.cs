@@ -151,18 +151,17 @@ namespace Utilities.API
                 objSectionDetails.Title = xItem.Attribute("title").Value;
                 objSectionDetails.GroupName = xItem.Attribute("groupname").Value;
                 objSectionDetails.PageId = pageidentifier;
-                objSectionDetails.Name = string.Format("{0}->{1}", oDBReader.GetString("RESOURCE_VALUE"), objSectionDetails.Title);
                 objSectionDetails.Value = oDBReader.GetString("RESOURCE_VALUE");
                 objSectionDetails.Section = oDBReader.GetString("SECTION_NAME").ToLower();
                 objSectionDetails.SubSection = oDBReader.GetString("SUBSECTION_NAME").ToLower();
-                string tabsection = "SELECT RESOURCE_VALUE FROM LOCAL_RESOURCE WHERE SECTION_NAME = '" + objSectionDetails.Section + "' AND KEYWORDS LIKE '" + objSectionDetails.Section + "'";
+                string tabsection = "SELECT RESOURCE_VALUE FROM LOCAL_RESOURCE WHERE SECTION_NAME = '" + objSectionDetails.Section + "' AND KEYWORDS LIKE 'IsTab'";
                 tabsection = Conversion.ConvertObjToStr(DbFactory.ExecuteScalar(viewDataSource, tabsection));
                 string listsection = "SELECT RESOURCE_VALUE FROM LOCAL_RESOURCE WHERE RESOURCE_KEY = '" + objSectionDetails.SubSection + "'";
                 listsection = Conversion.ConvertObjToStr(DbFactory.ExecuteScalar(viewDataSource, listsection));
                 objSectionDetails.Name = string.Format("{0}->{2}->{3} (LOB-{1})", tabsection, objSectionDetails.Title, listsection, objSectionDetails.Value);
-                if (oDBReader.GetString("RESOURCE_KEY") == objSectionDetails.SubSection)
+                if (oDBReader.GetString("RESOURCE_KEY").ToLower() == objSectionDetails.SubSection.ToLower())
                 {
-                    objSectionDetails.Name = string.Format("{0}->{1}", tabsection, listsection);
+                    objSectionDetails.Name = string.Format("{0}->{1} (LOB-{2})", tabsection, listsection, objSectionDetails.Title);
                 }
 
                 objSectionList.List.Add(objSectionDetails);
