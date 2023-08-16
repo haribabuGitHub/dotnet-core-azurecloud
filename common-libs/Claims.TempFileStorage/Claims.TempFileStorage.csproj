@@ -19,7 +19,6 @@
     <PackageReference Include="Microsoft.Extensions.Configuration.Binder" Version="$(MicrosoftExtensionsConfigurationBinder)" />
     <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="$(MicrosoftExtensionsDependencyInjection)" />
     <PackageReference Include="Microsoft.Extensions.Logging" Version="$(MicrosoftExtensionsLogging)" />
-    <PackageReference Include="StackExchange.Redis.Extensions.Binary" Version="$(StackExchangeRedisExtensionsBinary)" />
     <PackageReference Include="StackExchange.Redis.Extensions.Core" Version="$(StackExchangeRedisExtensionsCore)" />
     <PackageReference Include="StackExchange.Redis.Extensions.Jil" Version="$(StackExchangeRedisExtensionsJil)" />
   </ItemGroup>
