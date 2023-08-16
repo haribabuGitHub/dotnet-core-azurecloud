@@ -47,7 +47,6 @@
     <PackageReference Include="Serilog.Settings.Configuration" Version="$(SerilogSettingsConfiguration)" />
     <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="$(MicrosoftAspNetCoreAuthenticationJwtBearer)" />
     <PackageReference Include="Newtonsoft.Json" Version="$(NewtonsoftJson)" />
-    <PackageReference Include="StackExchange.Redis.Extensions.Binary" Version="$(StackExchangeRedisExtensionsBinary)" />
     <PackageReference Include="StackExchange.Redis.Extensions.Core" Version="$(StackExchangeRedisExtensionsCore)" />
     <PackageReference Include="StackExchange.Redis.Extensions.Jil" Version="$(StackExchangeRedisExtensionsJil)" />
     <PackageReference Include="Steeltoe.Extensions.Logging.DynamicLogger" Version="$(SteeltoeExtensionsLoggingDynamicLogger)" />

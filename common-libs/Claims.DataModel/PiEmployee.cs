@@ -684,7 +684,7 @@ namespace Claims.DataModel
                         pINav.MoveFirst();
                         if (PiXWorkLossList.Count > 0)
                         {
-                            int PiWlRowId = PiXWorkLossList.Cast<PiXWorkLoss>().FirstOrDefault().PiWlRowId;
+                            int PiWlRowId = PiXWorkLossList.Cast<PiXWorkLoss>().First().PiWlRowId;
                             if (PiWlRowId != default)
                             {
                                 pINav.MoveTo(PiWlRowId);
