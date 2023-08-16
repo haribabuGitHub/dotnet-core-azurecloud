@@ -63,7 +63,8 @@ namespace Claims.DataModel
                                                         {"AddedByUser", "ADDED_BY_USER"},
                                                         {"UpdatedByUser", "UPDATED_BY_USER"},
                                                         ////JIRA RMA-33387 nshah28 : end
-														{"DrivlicState", "DRIVLIC_STATE"} //pmadan2, RMA-74952
+														{"DrivlicState", "DRIVLIC_STATE"},
+                                                        {"PiErRowID", "PI_ER_ROW_ID"}
                                     };
 
         #region Child List

@@ -156,7 +156,7 @@ namespace Utilities.API.Helpers
 
             if (AdaptorCache.Contains(functionName))
             {
-                adaptor = AdaptorCache.Cast<ClaimsAdaptor>().FirstOrDefault(x => x.Name.Equals(functionName));
+                adaptor = AdaptorCache.Cast<ClaimsAdaptor>().First(x => x.Name.Equals(functionName));
             }
             else
             {

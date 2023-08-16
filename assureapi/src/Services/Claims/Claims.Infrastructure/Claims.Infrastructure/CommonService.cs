@@ -3,23 +3,23 @@
     using Claims.Application;
     using Claims.Common;
     using Claims.Security;
+    using Microsoft.Extensions.Logging;
     using System;
     using System.Collections.Generic;
     using System.Reflection;
+    using System.Runtime.Loader;
 
     public class CommonService
     {
         /// <summary>
         /// The m_ adaptor cache
         /// </summary>
-        private static Dictionary<string, AdaptorCacheRecord> adaptorCache = new Dictionary<string, AdaptorCacheRecord>();
+        private static readonly Dictionary<string, AdaptorCacheRecord> adaptorCache = new();
 
         /// <summary>
         /// The adaptor cache record
         /// </summary>
-#pragma warning disable S3260 // Non-derived "private" classes and records should be "sealed"
-        private class AdaptorCacheRecord
-#pragma warning restore S3260 // Non-derived "private" classes and records should be "sealed"
+        private sealed class AdaptorCacheRecord
         {
             /// <summary>
             /// The name the common envelope uses to reference the function.
@@ -49,7 +49,7 @@
 
         static CommonService()
         {
-            AdaptorCacheRecord adaptorCacheRecord = new AdaptorCacheRecord
+            AdaptorCacheRecord adaptorCacheRecord = new ()
             {
                 Name = "FormDataAdaptor.Navigate",
                 Method = "Navigate",
@@ -73,7 +73,7 @@
         }
 
         private readonly UserLogin userLogin;
-       
+
         /// <summary>
         /// Initializes a new instance of the <see cref="CommonService"/> class.
         /// </summary>
@@ -86,14 +86,11 @@
         /// Processes the request.
         /// </summary>
         /// <param name="request">The request.</param>
-        public RequestData ProcessRequest(RequestData request)
+        public RequestData ProcessRequest(RequestData request, ILogger logger)
         {
             string functionName;
-#pragma warning disable S1481 // Unused local variables should be removed
-            string sessionKeySupplied = string.Empty;
-#pragma warning restore S1481 // Unused local variables should be removed
             int iClientId = request.ClientId;
-            BusinessAdaptorErrors systemErrors = new BusinessAdaptorErrors(iClientId);
+            BusinessAdaptorErrors systemErrors = new (iClientId);
 
             if (string.IsNullOrEmpty(request.Function))
             {
@@ -110,32 +107,24 @@
                     BusinessAdaptorErrorType.SystemError);
             }
 
-#pragma warning disable S1905 // Redundant casts should not be used
-            AdaptorCacheRecord adaptor = (AdaptorCacheRecord)adaptorCache[functionName];
-#pragma warning restore S1905 // Redundant casts should not be used
-            ResponseData response = new ResponseData();
-            BusinessAdaptorErrors errOut = null;
-            Object obj = null;
+            AdaptorCacheRecord adaptor = adaptorCache[functionName];
+            object obj = null;
             try
             {
-#pragma warning disable S3885 // "Assembly.Load" should be used
-                Assembly a = Assembly.LoadFrom(AppDomain.CurrentDomain.BaseDirectory + adaptor.Assembly);   // TO DO: Hardwired to go to bin subdirectory right now. Probably needs to change.
-#pragma warning restore S3885 // "Assembly.Load" should be used
+                Assembly a = AssemblyLoadContext.Default.LoadFromAssemblyPath(AppDomain.CurrentDomain.BaseDirectory + adaptor.Assembly);
                 if (a == null)
                 {
                     systemErrors.Add("Riskmaster.WebService.Common.ErrorLoadingAssembly",
                         Globalization.GetString("Riskmaster.WebService.Common.ErrorLoadingAssembly", iClientId),
-                        BusinessAdaptorErrorType.SystemError);                    
+                        BusinessAdaptorErrorType.SystemError);
                 }
 
-#pragma warning disable S2259 // Null pointers should not be dereferenced
                 Type t = a.GetType(adaptor.Class);
-#pragma warning restore S2259 // Null pointers should not be dereferenced
                 if (t == null)
                 {
                     systemErrors.Add("Riskmaster.WebService.Common.ClassNotFound",
                         Globalization.GetString("Riskmaster.WebService.Common.ClassNotFound", iClientId),
-                        BusinessAdaptorErrorType.SystemError);                    
+                        BusinessAdaptorErrorType.SystemError);
                 }
 
                 obj = Activator.CreateInstance(t);
@@ -143,7 +132,7 @@
                 {
                     systemErrors.Add("Riskmaster.WebService.Common.CreateInstanceFailed",
                         Globalization.GetString("Riskmaster.WebService.Common.CreateInstanceFailed", iClientId),
-                        BusinessAdaptorErrorType.SystemError);                    
+                        BusinessAdaptorErrorType.SystemError);
                 }
             }
             catch (Exception e)
@@ -171,12 +160,12 @@
             BusinessAdaptorMethod methodDelegate = null;
             try
             {
-                methodDelegate = (BusinessAdaptorMethod)BusinessAdaptorMethod.CreateDelegate(typeof(BusinessAdaptorMethod), obj, adaptor.Method, true);
+                methodDelegate = (BusinessAdaptorMethod)Delegate.CreateDelegate(typeof(BusinessAdaptorMethod), obj, adaptor.Method, true);
                 if (methodDelegate == null)
                 {
                     systemErrors.Add("Riskmaster.WebService.Common.CannotCreateDelegate",
                         Globalization.GetString("Riskmaster.WebService.Common.CannotCreateDelegate", iClientId),
-                        BusinessAdaptorErrorType.SystemError);                    
+                        BusinessAdaptorErrorType.SystemError);
                 }
             }
             catch (Exception e)
@@ -190,10 +179,8 @@
             // Call the business adaptor method
             try
             {
-                errOut = new BusinessAdaptorErrors(this.userLogin, iClientId); // 8.24.2005  JP   Some business adaptors weren't allocating this on their own. Put this in to avoid rework on all of those adaptors.
-#pragma warning disable S2259 // Null pointers should not be dereferenced
-               methodDelegate(request, ref response, ref errOut);
-#pragma warning restore S2259 // Null pointers should not be dereferenced
+                BusinessAdaptorErrors errOut = new(this.userLogin, iClientId); // 8.24.2005  JP   Some business adaptors weren't allocating this on their own. Put this in to avoid rework on all of those adaptors.
+                methodDelegate(request, ref errOut, logger);
             }
             catch (Exception e)
             {
@@ -203,14 +190,11 @@
             return request;
         }
 
-        public RequestData LoadRequestData(RequestData request)
+        public RequestData LoadRequestData(RequestData request, ILogger logger)
         {
             string functionName;
-#pragma warning disable S1481 // Unused local variables should be removed
-            string sessionKeySupplied = string.Empty;
-#pragma warning restore S1481 // Unused local variables should be removed
             int iClientId = request.ClientId;
-            BusinessAdaptorErrors systemErrors = new BusinessAdaptorErrors(iClientId);
+            BusinessAdaptorErrors systemErrors = new (iClientId);
 
             if (string.IsNullOrEmpty(request.Function))
             {
@@ -228,16 +212,11 @@
             }
 
             AdaptorCacheRecord adaptor = adaptorCache[functionName];
-#pragma warning disable S1481 // Unused local variables should be removed
-            ResponseData response = new ResponseData();
-#pragma warning restore S1481 // Unused local variables should be removed
             BusinessAdaptorErrors errOut;
-            Object obj = null;
+            object obj = null;
             try
             {
-#pragma warning disable S3885 // "Assembly.Load" should be used
-                Assembly a = Assembly.LoadFrom(AppDomain.CurrentDomain.BaseDirectory + adaptor.Assembly);   // TO DO: Hardwired to go to bin subdirectory right now. Probably needs to change.
-#pragma warning restore S3885 // "Assembly.Load" should be used
+                Assembly a = AssemblyLoadContext.Default.LoadFromAssemblyPath(AppDomain.CurrentDomain.BaseDirectory + adaptor.Assembly);
                 if (a == null)
                 {
                     systemErrors.Add("Riskmaster.WebService.Common.ErrorLoadingAssembly",
@@ -245,9 +224,7 @@
                         BusinessAdaptorErrorType.SystemError);
                 }
 
-#pragma warning disable S2259 // Null pointers should not be dereferenced
                 Type t = a.GetType(adaptor.Class);
-#pragma warning restore S2259 // Null pointers should not be dereferenced
                 if (t == null)
                 {
                     systemErrors.Add("Riskmaster.WebService.Common.ClassNotFound",
@@ -284,7 +261,7 @@
                     pBusAdaptor.SetSecurityInfo(null);
                 }
             }
-                
+
             LoadRequestDataMethod methodDelegate = null;
             try
             {
@@ -308,9 +285,7 @@
             try
             {
                 errOut = new BusinessAdaptorErrors(this.userLogin, iClientId);
-#pragma warning disable S2259 // Null pointers should not be dereferenced
-                methodDelegate(request, ref errOut);
-#pragma warning restore S2259 // Null pointers should not be dereferenced
+                methodDelegate(request, ref errOut, logger);
             }
             catch (Exception e)
             {
@@ -318,6 +293,6 @@
             }
 
             return request;
-        }        
+        }
     }
 }

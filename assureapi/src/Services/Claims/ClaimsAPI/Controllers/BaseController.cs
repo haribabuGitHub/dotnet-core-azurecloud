@@ -13,6 +13,7 @@ namespace Claims.API.Controllers
     using Microsoft.AspNetCore.Hosting;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Configuration;
+    using Microsoft.Extensions.Logging;
     using Microsoft.Extensions.Primitives;
     using System;
     using System.Collections.Generic;
@@ -50,6 +51,11 @@ namespace Claims.API.Controllers
         private readonly bool hasSibling = default;
 
         private readonly IWebHostEnvironment webHostEnvironment;
+        
+        /// <summary>
+        /// The logger
+        /// </summary>
+        private readonly ILogger logger;
 
         /// <summary>
         /// The m_i client identifier
@@ -92,11 +98,12 @@ namespace Claims.API.Controllers
 
         private string authToken;
 
-        protected BaseController(IConfiguration configuration, IConnectionStringProvider connectionStringProvider, IWebHostEnvironment webHostEnvironment)
+        protected BaseController(IConfiguration configuration, IConnectionStringProvider connectionStringProvider, IWebHostEnvironment webHostEnvironment, ILogger logger)
         {
             this.configuration = configuration;
             connectionStrings = connectionStringProvider.GetConnectionStrings();
             this.webHostEnvironment = webHostEnvironment;
+            this.logger = logger;
         }
 
         protected string AuthenticationToken
@@ -492,14 +499,10 @@ namespace Claims.API.Controllers
                 {
                     ApiMessage recordNotFoundError = this.ResponseData.Errors.Find(x => x.Type.Equals(MessageType.RECORDNOTFOUND));
                     ApiMessage permissionError = this.ResponseData.Errors.Find(x => x.ErrorCode.Equals(ErrorSubType.PermissionError));
-#pragma warning disable S1481 // Unused local variables should be removed
                     ApiMessage warningMessage = this.ResponseData.Errors.Find(x => x.Type.Equals(MessageType.WARNING)); //// If warning message is thrown from the script editor
-#pragma warning restore S1481 // Unused local variables should be removed
                     if (permissionError is not null)
                     {
-#pragma warning disable S1481 // Unused local variables should be removed
                         MessageType type = permissionError.Type;
-#pragma warning restore S1481 // Unused local variables should be removed
                         this.IsPermissionEnabled = false;
                     }
                     else if (!object.ReferenceEquals(recordNotFoundError, null))
@@ -536,13 +539,13 @@ namespace Claims.API.Controllers
         protected RequestData GetResponse()
         {
             CommonService cs = new CommonService(UserLogin);
-            return cs.ProcessRequest(RequestData);
+            return cs.ProcessRequest(RequestData, logger);
         }
 
         protected RequestData GetRequestData()
         {
             CommonService cs = new CommonService(UserLogin);
-            return cs.LoadRequestData(RequestData);
+            return cs.LoadRequestData(RequestData, logger);
         }
 
         /// <summary>

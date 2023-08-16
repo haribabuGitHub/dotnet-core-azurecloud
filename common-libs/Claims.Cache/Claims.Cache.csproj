@@ -7,13 +7,14 @@
     <CodeAnalysisRuleSet>Claims.Cache.ruleset</CodeAnalysisRuleSet>
     <AutoGenerateBindingRedirects>false</AutoGenerateBindingRedirects>
   </PropertyGroup>
+
+  <ItemGroup>
+    <AdditionalFiles Include="..\..\assureapi\src\.sonarlint\cfmanager\CSharp\SonarLint.xml" Link="SonarLint.xml" />
+  </ItemGroup>
   <!--<PropertyGroup Condition="'$(TargetFrameworkIdentifier)' == ''">
     <TargetFrameworkIdentifier>.NETCOREAPP</TargetFrameworkIdentifier>
     <TargetFrameworkVersion>3.1</TargetFrameworkVersion>
   </PropertyGroup>-->
-  <ItemGroup>
-    <AdditionalFiles Include="..\..\assureapi\src\.sonarlint\cfmanager\CSharp\SonarLint.xml" Link="SonarLint.xml" />
-  </ItemGroup>
 
   <ItemGroup>
     <PackageReference Include="Claims.DbContext" Version="$(ClaimsDbContext)" />
@@ -21,7 +22,6 @@
     <PackageReference Include="Microsoft.Extensions.Configuration.Binder" Version="$(MicrosoftExtensionsConfigurationBinder)" />
     <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="$(MicrosoftExtensionsDependencyInjection)" />
     <PackageReference Include="Microsoft.Extensions.Logging" Version="$(MicrosoftExtensionsLogging)" />
-    <PackageReference Include="StackExchange.Redis.Extensions.Binary" Version="$(StackExchangeRedisExtensionsBinary)" />
     <PackageReference Include="StackExchange.Redis.Extensions.Core" Version="$(StackExchangeRedisExtensionsCore)" />
     <PackageReference Include="StackExchange.Redis.Extensions.Jil" Version="$(StackExchangeRedisExtensionsJil)" />
   </ItemGroup>

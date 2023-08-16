@@ -24,6 +24,7 @@ namespace Claims.Application
         {
             IsFromUX = isFromUX;
             ClientId = clientId;
+            this.Errors = new List<ApiMessage>();
         }
 
         /// <summary>

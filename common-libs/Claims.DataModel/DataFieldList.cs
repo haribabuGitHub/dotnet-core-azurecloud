@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using System.Text;
 
 namespace Claims.DataModel
@@ -9,11 +10,11 @@ namespace Claims.DataModel
 	/// </summary>
 	internal class DataFieldList : IEnumerable 
 	{
-		protected System.Collections.Hashtable m_Fields=null;
+		protected Dictionary<string, object> m_Fields=null;
 
 		public DataFieldList()
 		{
-			m_Fields = new System.Collections.Hashtable(StringComparer.OrdinalIgnoreCase);
+			m_Fields = new (StringComparer.OrdinalIgnoreCase);
 		}
 		public object this[string PropertyName]
 		{
@@ -31,7 +32,7 @@ namespace Claims.DataModel
 		public void Clear()
 		{ 
 			//Ugly hack because it is difficult to iterate over the keys collection making changes...
-			object[] arr = new object[m_Fields.Keys.Count];
+			string[] arr = new string[m_Fields.Keys.Count];
 			m_Fields.Keys.CopyTo(arr,0);
 			
 			for(int i=0; i< arr.Length;i++)
@@ -40,7 +41,7 @@ namespace Claims.DataModel
 		
 		public void Empty()
 		{
-            m_Fields = new System.Collections.Hashtable(StringComparer.OrdinalIgnoreCase);
+            m_Fields = new ();
 		}		
 		public int Count()
 		{
@@ -51,7 +52,7 @@ namespace Claims.DataModel
 		internal object[] GetKeyArray()
 		{
 			//Ugly hack because it is difficult to iterate over the keys collection making changes...
-			object[] arr = new object[m_Fields.Keys.Count];
+			string[] arr = new string[m_Fields.Keys.Count];
 			m_Fields.Keys.CopyTo(arr,0);
 			return arr;
 		}

@@ -29,7 +29,6 @@
     <MicrosoftExtensionsConfigurationBinder>7.0.4</MicrosoftExtensionsConfigurationBinder>
     <MicrosoftExtensionsDependencyInjection>7.0.0</MicrosoftExtensionsDependencyInjection>
     <MicrosoftExtensionsLogging>7.0.0</MicrosoftExtensionsLogging>
-    <StackExchangeRedisExtensionsBinary>6.3.6</StackExchangeRedisExtensionsBinary>
     <StackExchangeRedisExtensionsCore>9.1.0</StackExchangeRedisExtensionsCore>
     <StackExchangeRedisExtensionsJil>9.1.0</StackExchangeRedisExtensionsJil>
     <AWSSDKCore>3.7.106.6</AWSSDKCore>

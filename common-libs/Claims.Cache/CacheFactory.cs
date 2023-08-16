@@ -1,11 +1,9 @@
 ﻿using System;
-using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
 using Claims.Common;
 using Claims.ExceptionTypes;
 using Microsoft.Extensions.Configuration;
-using StackExchange.Redis.Extensions.Binary;
 using StackExchange.Redis.Extensions.Core;
 using StackExchange.Redis.Extensions.Core.Configuration;
 using StackExchange.Redis.Extensions.Jil;
@@ -71,11 +69,7 @@ namespace Claims.Cache
                     objCache = new CloudCacheTable(configuration);
                     break;
                 case CacheTypeEnumeration.ECacheType.Redis:
-                    if (serializer == null)
-                    {
-                        serializer = new JilSerializer();
-                    }
-
+                    serializer ??= new JilSerializer();
                     objCache = new RedisCache(serializer, Initialize(configuration));
                     break;
                 default:
@@ -133,11 +127,11 @@ namespace Claims.Cache
         /// <summary>
         public static bool CheckCallingStack(string Key)
         {
-            StackTrace stackTrace = new StackTrace();
+            StackTrace stackTrace = new ();
             StackFrame[] frames = stackTrace.GetFrames();
             string sServiceAssembly = "RiskmasterService";
 
-            var script = frames.FirstOrDefault(s => s.GetMethod().DeclaringType is object && (s.GetMethod().DeclaringType.Assembly.ToString().Contains(Key) || s.GetMethod().DeclaringType.Assembly.ToString().Contains(sServiceAssembly)));
+            var script = frames.FirstOrDefault(s => s.GetMethod().DeclaringType is not null && (s.GetMethod().DeclaringType.Assembly.ToString().Contains(Key) || s.GetMethod().DeclaringType.Assembly.ToString().Contains(sServiceAssembly)));
             if (script != null)
                 return script.GetMethod().DeclaringType.Assembly.ToString().Contains(Key);
             return false;
@@ -154,7 +148,7 @@ namespace Claims.Cache
         {
             try
             {
-                ISerializer objSerializer = GetSerialization<T>();
+                ISerializer objSerializer = GetSerialization();
                 ICache objCache = CacheFactory.CreateCacheFactory(CacheType(localConfig), localConfig, objSerializer);
                 return objCache.Get<T>(Key, p_iClientId);
             }
@@ -181,7 +175,7 @@ namespace Claims.Cache
         {
             try
             {
-                ISerializer objSerializer = CacheCommonFunctions.GetSerialization<T>();
+                ISerializer objSerializer = CacheCommonFunctions.GetSerialization();
                 ICache objCache = CacheFactory.CreateCacheFactory(CacheType(localConfig), localConfig, objSerializer);
                 return objCache.Add(Key, p_iClientId, Value);
             }
@@ -205,7 +199,7 @@ namespace Claims.Cache
         {
             try
             {
-                ISerializer objSerializer = GetSerialization<T>();
+                ISerializer objSerializer = GetSerialization();
                 ICache objCache = CacheFactory.CreateCacheFactory(CacheType(localConfig), localConfig, objSerializer);
                 if (CheckIfKeyExists(Key, p_iClientId))
                 {
@@ -232,7 +226,7 @@ namespace Claims.Cache
         public bool RemoveValueFromCache(string Key, int p_iClientId)
         {
             try
-            {     
+            {
                 ICache objCache = CacheFactory.CreateCacheFactory(CacheType(localConfig), localConfig);
                 return objCache.Remove(Key, p_iClientId);
             }
@@ -252,7 +246,7 @@ namespace Claims.Cache
         public bool CheckIfKeyExists(string Key)
         {
             if (CheckCallingStack("Riskmaster.Scripting"))
-            {     
+            {
                 return CheckIfKeyExists(Key, 0);
             }
             else
@@ -267,7 +261,7 @@ namespace Claims.Cache
         /// It will be concated with the Key to create a unique Key</param>
         /// <returns>If the Key exists in the cache</returns>
         public bool CheckIfKeyExists(string Key, int p_iClientId)
-        {          
+        {
             try
             {
                 ICache objCache = CacheFactory.CreateCacheFactory(CacheType(localConfig), localConfig);
@@ -306,14 +300,9 @@ namespace Claims.Cache
         /// </summary>
         /// <typeparam name="T"></typeparam>
         /// <returns>Jil serialization for simple type and binary serialization for complex type</returns>
-        private static ISerializer GetSerialization<T>()
+        private static ISerializer GetSerialization()
         {
-            List<System.Type> primitiveDataTypes = new List<System.Type>() { typeof(string), typeof(int), typeof(bool), typeof(char), typeof(float) };
-
-            if (primitiveDataTypes.Contains(typeof(T)))
-                 return new JilSerializer();
-            else
-                return new BinarySerializer();
-        }        
+            return new JilSerializer();
+        }
     }
 }
