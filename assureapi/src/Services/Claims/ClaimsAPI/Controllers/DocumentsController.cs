@@ -7,6 +7,7 @@
     using Microsoft.AspNetCore.Hosting;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Configuration;
+    using Microsoft.Extensions.Logging;
     using Newtonsoft.Json;
     using System;
     using System.Collections.Generic;
@@ -18,8 +19,8 @@
     [ApiController]
     public class DocumentsController : BaseController
     {
-        public DocumentsController(IConfiguration configuration, IConnectionStringProvider connectionStringProvider, IWebHostEnvironment webHostEnvironment)
-        : base(configuration, connectionStringProvider, webHostEnvironment)
+        public DocumentsController(IConfiguration configuration, IConnectionStringProvider connectionStringProvider, IWebHostEnvironment webHostEnvironment, ILogger logger)
+        : base(configuration, connectionStringProvider, webHostEnvironment, logger)
         {
         }
 
@@ -151,8 +152,8 @@
 
         protected override List<Link> GetResourceSpecificLinks(object routeDataValues, int resourceId)
         {
-            List<Link> links = new List<Link>();
-            Link link = default(Link);
+            List<Link> links = new();
+            Link link;
             if (resourceId > 0)
             {
                 if (UserLogin.IsAllowedEx(11000, FormBase.RMO_UPDATE))
@@ -198,7 +199,7 @@
         {
             Document response = ResponseData.ViewModel as Document;
             List<Link> links = response.Links ??= new List<Link>();
-            Link link = new Link
+            Link link = new()
             {
                 Method = response.DocumentId > 0 ? HttpMethod.Put.Method : HttpMethod.Post.Method,
                 Rel = "save document",
