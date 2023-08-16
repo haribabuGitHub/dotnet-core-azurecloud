@@ -102,13 +102,9 @@ namespace ImportTools.Helpers
                 {
                     irandom = random.Next(1, lstvalidrecords.Count);
                 }
-                if (_DbLayer.ImportParallelRecord(lstvalidrecords[irandom - 1], Globals) && _DbLayer.VerifyImportMachineId(lstvalidrecords[irandom - 1].Id, Globals))
+                if (_DbLayer.ImportParallelRecord(lstvalidrecords[irandom - 1], Globals) && _DbLayer.VerifyImportMachineId(lstvalidrecords[irandom - 1].Id, Globals) && (Globals.Metadata.PreImportApiCall != "true" || PreImportApiCall(lstvalidrecords[irandom - 1], Globals)))
                 {
-                    if (!string.IsNullOrEmpty(Globals.Metadata.PreImportApiCall) && (Globals.Metadata.PreImportApiCall == "true") && !PreImportApiCall(lstvalidrecords[irandom - 1], Globals))//Pranav
-                        continue;
-                    ImportToolDataModel outputobject = objBasehelp.CallruleEngineforDataSave(lstvalidrecords[irandom - 1], Globals);
-
-
+                        ImportToolDataModel outputobject = objBasehelp.CallruleEngineforDataSave(lstvalidrecords[irandom - 1], Globals);
                     CallAPIProcessLog(Globals, outputobject);
                 }
 
@@ -143,11 +139,11 @@ namespace ImportTools.Helpers
             {
                 foreach (string key in lstimportrecord.Keys)
                 {
-                    if (!string.IsNullOrEmpty(Globals.Metadata.PreImportApiCall) && (Globals.Metadata.PreImportApiCall == "true") && !PreImportApiCall(lstimportrecord[key], Globals))//Pranav
-                        continue;
+                    if (Globals.Metadata.PreImportApiCall != "true" || PreImportApiCall(lstimportrecord[key], Globals))
+                    {
                     ImportToolDataModel outputobject = objBasehelp.CallruleEngineforDataSave(lstimportrecord[key], Globals);
-
                     CallAPIProcessLog(Globals, outputobject);
+                    }
                 }
 
             }
@@ -159,7 +155,7 @@ namespace ImportTools.Helpers
                 },
                 (ImportToolDataModel item) =>
                 {
-                    if (string.IsNullOrEmpty(Globals.Metadata.PreImportApiCall) || (!string.IsNullOrEmpty(Globals.Metadata.PreImportApiCall) && (Globals.Metadata.PreImportApiCall == "true") && PreImportApiCall(item, Globals)))
+                    if (Globals.Metadata.PreImportApiCall != "true" || PreImportApiCall(item, Globals))
                     {
                     ImportToolDataModel outputobject = objBasehelp.CallruleEngineforDataSave(item, Globals);
                     CallAPIProcessLog(Globals, outputobject);
