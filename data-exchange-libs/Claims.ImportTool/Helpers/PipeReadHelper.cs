@@ -47,24 +47,25 @@ namespace ImportTools.Helpers
                 while (pos < row.LineText.Length && row.LineText[pos] != separator)
                     pos++;
                 value = row.LineText.Substring(start, pos - start);
-                if (pos == 1)
+
+                if (pos == row.LineText.IndexOf(separator))
                 {
                     switch (value)
                     {
-                        case "H":
+                        case string HeaderIdentifier when HeaderIdentifier == Globals.Metadata.HeaderIdentifier:
                             H++;
                             pos++;
                             continue;
-                        case "L":
+                        case string LineItemIdentifier when LineItemIdentifier == Globals.Metadata.LineItemIdentifier:
                             L++;
                             pos++;
                             continue;
                         default:
                             H++;
-                            break;  
-                           
+                            break;
                     }
                 }
+
                 AddValue(rows, value, H, L, drH, drL, row);
 
                 rows++;

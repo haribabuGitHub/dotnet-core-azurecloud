@@ -23,6 +23,7 @@ namespace ImportTools.Models
         {
             Errors = new  Dictionary<string, List<string>>();
 
+            PreImportApiObject = new ExpandoObject();
         }
 
         [BsonId]
@@ -34,6 +35,11 @@ namespace ImportTools.Models
         /// Gets or sets InputObject.
         /// </summary>
         public ExpandoObject InputObject { get; set; }
+
+        /// <summary>
+        /// Gets or sets PreImportApiObject.
+        /// </summary>
+        public ExpandoObject PreImportApiObject { get; set; }
 
         /// <summary>
         /// Gets or sets Optionset.

@@ -1196,6 +1196,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor{
                 case "mbr":
                 case "mmsea":
                 case "positivepay":
+                case "pus":
                     if (SubTaskValue.ToUpper() == "EXTRACT")
                     {
                         oNode.SetAttribute("Name", "ExtractTool");

@@ -13,23 +13,26 @@ namespace ImportTools.Models
 
         }
         //sbose34 added a parameter of Globals class object
-        public static string GetAPIUrl(dynamic inputobject, Globals Globals)
+        public static string GetAPIUrl(dynamic inputobject, string sURL)
         {
-
+            string url = sURL;
             string pattern = @"[^{}]+(?=})";
 
-            foreach (Match match in Regex.Matches(Globals.Metadata.sURL, pattern))
+            foreach (Match match in Regex.Matches(url, pattern))
             {
 
                 if (((IDictionary<string, object>)inputobject).TryGetValue(match.ToString(), out object matchValue))
                 {
-                    Globals.Metadata.sURL = Globals.Metadata.sURL.Replace("{" + match.ToString() + "}", (Convert.ToString(matchValue)));
+                    url = url.Replace("{" + match.ToString() + "}", (Convert.ToString(matchValue)));
                 }
             }
 
-            return Globals.Metadata.sURL;
-        }
+            return url;
 
+
+
+
+        }
 
         //sbose34 added for HTTP Method Identification
         public static string HTTPMethods(dynamic inputobject, Globals Globals)

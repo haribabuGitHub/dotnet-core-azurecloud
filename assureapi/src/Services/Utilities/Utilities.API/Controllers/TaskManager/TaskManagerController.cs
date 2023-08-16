@@ -396,6 +396,22 @@ namespace Utilities.API.Controllers.Taskmanager
                                         return this.Ok(scheduler);
                                     }
 
+                                case "pus":
+                                    {
+                                        int optionSetId = 0;
+                                        taskTypeText = taskManagerHelper.GetTaskNameForSchedulerXML(taskTypeText, subTaskType);
+                                        viewXmlDoc.LoadXml(taskManagerHelper.GetXmlSchedulerTask(taskTypeText, this.UserLogin));
+                                        XDocument document = XDocument.Parse(viewXmlDoc.InnerXml);
+                                        JobsImplementation obj2 = new JobsImplementation(document);
+                                        xsltArgs.AddExtensionObject("urn:UXImpl", obj2);
+                                        PusHelper pusHelper = new PusHelper();
+                                        Pus pus = pusHelper.GetPUSData(optionSetId, this.UserLogin, subTaskType, configName);
+                                        DataIntegratorScheduler<Pus> scheduler = new DataIntegratorScheduler<Pus>(pus);
+                                        scheduler.Models.Options.Links = this.UpdateLinks("pus");
+                                        this.XslJsonTransform.Transform(document.CreateReader(), xsltArgs, sw);
+                                        scheduler.View = Newtonsoft.Json.JsonConvert.DeserializeObject(Convert.ToString(sw).Replace("$$^^$$,", string.Empty));
+                                        return this.Ok(scheduler);
+                                    }
                                 default:
                                     {
                                         return this.Ok(true);
