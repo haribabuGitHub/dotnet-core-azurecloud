@@ -129,10 +129,10 @@ namespace Claims.ExtractTool.Services
         /// <param name="MessageCode"></param>
         public void AddProcessLog(string content, int MessageCode=0)
         {
-            ProcessLogCollection.Add(System.DateTime.Now.ToString() + " " + content);
+            ProcessLogCollection.Add(System.DateTime.Now.ToString("dd/MM/yyyy hh:mm:ss.fff tt") + " " + content);
             if (Logger != null)
             {
-                string Date = System.DateTime.Now.ToString();
+                string Date = System.DateTime.Now.ToString("dd/MM/yyyy hh:mm:ss.fff tt");
                 switch (MessageCode)
                 {
                     case 1:
