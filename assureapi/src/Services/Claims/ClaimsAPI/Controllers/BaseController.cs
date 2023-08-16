@@ -499,10 +499,8 @@ namespace Claims.API.Controllers
                 {
                     ApiMessage recordNotFoundError = this.ResponseData.Errors.Find(x => x.Type.Equals(MessageType.RECORDNOTFOUND));
                     ApiMessage permissionError = this.ResponseData.Errors.Find(x => x.ErrorCode.Equals(ErrorSubType.PermissionError));
-                    ApiMessage warningMessage = this.ResponseData.Errors.Find(x => x.Type.Equals(MessageType.WARNING)); //// If warning message is thrown from the script editor
                     if (permissionError is not null)
                     {
-                        MessageType type = permissionError.Type;
                         this.IsPermissionEnabled = false;
                     }
                     else if (!object.ReferenceEquals(recordNotFoundError, null))
