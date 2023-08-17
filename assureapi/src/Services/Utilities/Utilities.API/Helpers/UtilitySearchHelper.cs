@@ -112,9 +112,9 @@ namespace Utilities.API
         {
             string listsection = string.Empty;
             string tabsection = string.Empty;
-            tabsection = "SELECT RESOURCE_VALUE FROM LOCAL_RESOURCE WHERE SECTION_NAME = '" + objSectionDetails.Section + "' AND KEYWORDS LIKE 'IsTab'";
+            tabsection = "SELECT RESOURCE_VALUE FROM LOCAL_RESOURCE WHERE LOWER(SECTION_NAME) = '" + objSectionDetails.Section.ToLower() + "' AND KEYWORDS LIKE 'IsTab'";
             tabsection = Conversion.ConvertObjToStr(DbFactory.ExecuteScalar(viewDataSource, tabsection));
-            listsection = "SELECT RESOURCE_VALUE FROM LOCAL_RESOURCE WHERE RESOURCE_KEY = '" + objSectionDetails.SubSection + "'";
+            listsection = "SELECT RESOURCE_VALUE FROM LOCAL_RESOURCE WHERE LOWER(RESOURCE_KEY) = '" + objSectionDetails.SubSection.ToLower() + "'";
             listsection = Conversion.ConvertObjToStr(DbFactory.ExecuteScalar(viewDataSource, listsection));
             if (tabsection != string.Empty && listsection != string.Empty) // screens having mat-tab and claims-list.
             {
@@ -154,9 +154,9 @@ namespace Utilities.API
                 objSectionDetails.Value = oDBReader.GetString("RESOURCE_VALUE");
                 objSectionDetails.Section = oDBReader.GetString("SECTION_NAME").ToLower();
                 objSectionDetails.SubSection = oDBReader.GetString("SUBSECTION_NAME").ToLower();
-                string tabsection = "SELECT RESOURCE_VALUE FROM LOCAL_RESOURCE WHERE SECTION_NAME = '" + objSectionDetails.Section + "' AND KEYWORDS LIKE 'IsTab'";
+                string tabsection = "SELECT RESOURCE_VALUE FROM LOCAL_RESOURCE WHERE LOWER(SECTION_NAME) = '" + objSectionDetails.Section.ToLower() + "' AND KEYWORDS LIKE 'IsTab'";
                 tabsection = Conversion.ConvertObjToStr(DbFactory.ExecuteScalar(viewDataSource, tabsection));
-                string listsection = "SELECT RESOURCE_VALUE FROM LOCAL_RESOURCE WHERE RESOURCE_KEY = '" + objSectionDetails.SubSection + "'";
+                string listsection = "SELECT RESOURCE_VALUE FROM LOCAL_RESOURCE WHERE LOWER(RESOURCE_KEY) = '" + objSectionDetails.SubSection.ToLower() + "'";
                 listsection = Conversion.ConvertObjToStr(DbFactory.ExecuteScalar(viewDataSource, listsection));
                 objSectionDetails.Name = $"{tabsection}->{listsection}->{objSectionDetails.Value} (LOB-{objSectionDetails.Title})";
                 if (oDBReader.GetString("RESOURCE_KEY").ToLower() == objSectionDetails.SubSection.ToLower())
