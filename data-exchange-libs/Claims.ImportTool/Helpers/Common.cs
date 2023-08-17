@@ -560,7 +560,7 @@ namespace ImportTools.Helpers
             switch (config.Type.ToUpper())
             {
                 case "BOOL":
-                    if (string.Equals(spropertyvalue, "Y", StringComparison.InvariantCultureIgnoreCase) || string.Equals(spropertyvalue, "-1", StringComparison.InvariantCultureIgnoreCase))//Pranav
+                    if (RegexCollection.Bool().IsMatch(spropertyvalue))
                     {
                         propertyvalue = true;
                     }
