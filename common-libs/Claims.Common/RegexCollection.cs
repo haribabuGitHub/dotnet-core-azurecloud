@@ -18,6 +18,9 @@ namespace Claims.Common
         public static partial Regex SmallAlphaNumeric();
         [GeneratedRegex(" @\"SysExData/([A-Za-z0-9\\-]+)/Instance\", RegexOptions.IgnoreCase")]
         public static partial Regex SysEXData();
+
+        [GeneratedRegex("(?i)^(?:-1|y)$")]
+        public static partial Regex Bool();
     }
 
 }

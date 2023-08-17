@@ -10,7 +10,6 @@ using System.Dynamic;
 using System.IO;
 using System.Net;
 using System.Net.Http;
-using System.Net.Http.Headers;
 using System.Net.Sockets;
 using System.Text;
 using System.Text.Json;
@@ -560,7 +559,7 @@ namespace ImportTools.Helpers
             switch (config.Type.ToUpper())
             {
                 case "BOOL":
-                    if (string.Equals(spropertyvalue, "Y", StringComparison.InvariantCultureIgnoreCase) || string.Equals(spropertyvalue, "-1", StringComparison.InvariantCultureIgnoreCase))//Pranav
+                    if (RegexCollection.Bool().IsMatch(spropertyvalue))
                     {
                         propertyvalue = true;
                     }
