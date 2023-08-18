@@ -41,3 +41,9 @@ services:
       context: .
       dockerfile: Services/Utilities/Dockerfile
 
+  claims.api:
+    image: ${DOCKER_REGISTRY-}claimsapi
+    build:
+      context: .
+      dockerfile: Services/Claims/Dockerfile
+

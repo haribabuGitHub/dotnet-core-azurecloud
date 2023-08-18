@@ -4,6 +4,10 @@
     <TargetFramework>$(NetCoreTargetVersion)</TargetFramework>
     <CodeAnalysisRuleSet>..\..\..\.sonarlint\cfmanagercsharp.ruleset</CodeAnalysisRuleSet>
     <EnableDefaultContentItems>false</EnableDefaultContentItems>
+	<DockerfileContext>..\..\..</DockerfileContext>
+	<DockerComposeProjectPath>..\..\docker-compose.dcproj</DockerComposeProjectPath>
+	<DockerDefaultTargetOS>Linux</DockerDefaultTargetOS>
+	<UserSecretsId>b97914e5-7b77-4b98-b2b8-982942ecc985</UserSecretsId>
   </PropertyGroup>
 
   <ItemGroup>
@@ -13,6 +17,7 @@
   <ItemGroup>
     <PackageReference Include="NJsonSchema" Version="$(NJsonSchema)" />
     <PackageReference Include="Serilog" Version="$(Serilog)" />
+	<PackageReference Include="Microsoft.VisualStudio.Azure.Containers.Tools.Targets" Version="$(MicrosoftVisualStudioAzureContainersToolsTargets)" />
   </ItemGroup>
 
   <ItemGroup>
