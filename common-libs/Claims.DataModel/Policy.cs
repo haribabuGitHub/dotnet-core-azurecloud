@@ -50,18 +50,6 @@ namespace Claims.DataModel
                                                         {"LocationCompany","LOCATION_COMPANY"},
                                                         {"Region","REGION" },
                                                         {"BranchCode","BRANCH_CODE"},
-                                                        {"ReptProductType","REPT_PRODUCT_TYPE"},
-                                                        {"ProductType","PRODUCT_TYPE"},
-                                                        {"ProductSubType","PRODUCT_SUB_TYPE"},
-                                                        {"IssueState","ISSUE_STATE"},
-                                                        {"MajorLob","MAJOR_LOB"},
-                                                        {"FaceAmount","FACE_AMOUNT"},
-                                                        {"Contestable","CONTESTABLE"},
-                                                        {"InsuredIndicator","INSURED_INDICATOR"},
-                                                        {"AnnuityQualType","ANNUITY_QUAL_TYPE"},
-                                                        {"ParType","PAR_TYPE"},
-                                                        {"AdminPaidDate","ADMIN_PAID_DATE"},
-                                                        {"PlanCode","PLAN_CODE"},
                                                         {"LegacyUniqueIdentifier","LEGACY_UNIQUE_IDENTIFIER"},
                                                         {"IssueSystem","ISSUE_SYSTEM"},
                                                         {"InvalidInd","INVALID_IND"},
@@ -129,37 +117,9 @@ namespace Claims.DataModel
         // new fields from Policy API       psharma Jira 12759 start
         public bool InvalidInd { get { return GetFieldBool("INVALID_IND"); } set { SetField("INVALID_IND", value); } }
         public string PaidToDate { get { return GetFieldString("PAID_TO_DATE"); } set { SetField("PAID_TO_DATE", Conversion.GetDate(value)); } }
+
         [ExtendedTypeAttribute(RMExtType.Code, "REINSURANCE_CODE")]
-        public int ReinsuranceCode { get { return GetFieldInt("REINSURANCE_CODE"); } set { SetField("REINSURANCE_CODE", value); } }
-        [ExtendedTypeAttribute(RMExtType.Code, "REPT_PRODUCT_TYPE")]
-        public int ReptProductType { get { return GetFieldInt("REPT_PRODUCT_TYPE"); } set { SetField("REPT_PRODUCT_TYPE", value); } }
-
-        [ExtendedTypeAttribute(RMExtType.Code, "PRODUCT_TYPE")]
-        public int ProductType { get { return GetFieldInt("PRODUCT_TYPE"); } set { SetField("PRODUCT_TYPE", value); } }
-
-        [ExtendedTypeAttribute(RMExtType.Code, "PRODUCT_SUB_TYPE")]
-        public int ProductSubType { get { return GetFieldInt("PRODUCT_SUB_TYPE"); } set { SetField("PRODUCT_SUB_TYPE", value); } }
-
-        [ExtendedTypeAttribute(RMExtType.Code, "ISSUE_STATE")]
-        public int IssueState { get { return GetFieldInt("ISSUE_STATE"); } set { SetField("ISSUE_STATE", value); } }
-
-        [ExtendedTypeAttribute(RMExtType.Code, "MAJOR_LOB")]
-        public int MajorLob { get { return GetFieldInt("MAJOR_LOB"); } set { SetField("MAJOR_LOB", value); } }
-        public double FaceAmount { get { return GetFieldDouble("FACE_AMOUNT"); } set { SetField("FACE_AMOUNT", value); } }
-
-        [ExtendedTypeAttribute(RMExtType.Code, "CONTESTABLE")]
-        public int Contestable { get { return GetFieldInt("CONTESTABLE"); } set { SetField("CONTESTABLE", value); } }
-
-        [ExtendedTypeAttribute(RMExtType.Code, "INSURED_INDICATOR")]
-        public int InsuredIndicator { get { return GetFieldInt("INSURED_INDICATOR"); } set { SetField("INSURED_INDICATOR", value); } }
-        public string PlanCode { get { return GetFieldString("PLAN_CODE"); } set { SetField("PLAN_CODE", value); } }
-
-        [ExtendedTypeAttribute(RMExtType.Code, "ANNUITY_QUAL_TYPE")]
-        public int AnnuityQualType { get { return GetFieldInt("ANNUITY_QUAL_TYPE"); } set { SetField("ANNUITY_QUAL_TYPE", value); } }
-
-        [ExtendedTypeAttribute(RMExtType.Code, "PAR_TYPE")]
-        public int ParType { get { return GetFieldInt("PAR_TYPE"); } set { SetField("PAR_TYPE", value); } }
-        public string AdminPaidDate { get { return GetFieldString("ADMIN_PAID_DATE"); } set { SetField("ADMIN_PAID_DATE", Conversion.GetDate(value)); } }
+        public int ReinsuranceCode { get { return GetFieldInt("REINSURANCE_CODE"); } set { SetField("REINSURANCE_CODE", value); } }       
         public string IssueSystem { get { return GetFieldString("ISSUE_SYSTEM"); } set { SetField("ISSUE_SYSTEM", value); } }
         public bool ReinsuranceFlag { get { return GetFieldBool("RESINSURANCE_FLAG"); } set { SetField("RESINSURANCE_FLAG", value); } }
         public string RetroDate { get { return GetFieldString("RETRO_DATE"); } set { SetField("RETRO_DATE", Conversion.GetDate(value)); } }

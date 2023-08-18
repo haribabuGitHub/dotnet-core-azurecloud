@@ -63,8 +63,7 @@ namespace Claims.DataModel
                                                         {"AddedByUser", "ADDED_BY_USER"},
                                                         {"UpdatedByUser", "UPDATED_BY_USER"},
                                                         ////JIRA RMA-33387 nshah28 : end
-														{"DrivlicState", "DRIVLIC_STATE"},
-                                                        {"PiErRowID", "PI_ER_ROW_ID"}
+														{"DrivlicState", "DRIVLIC_STATE"}
                                     };
 
         #region Child List
@@ -82,7 +81,7 @@ namespace Claims.DataModel
                 SetFieldAndNavTo("PI_EID", value, "PiEntity");
             }
         }
-        public int PiErRowID { get { return GetFieldInt("PI_ER_ROW_ID"); } set { SetField("PI_ER_ROW_ID", value); } }       //avipinsrivas Start : Worked for Jira-340
+       
         [ExtendedTypeAttribute(RMExtType.Code, "PERSON_INV_TYPE")]
         public int PiTypeCode { get { return GetFieldInt("PI_TYPE_CODE"); } set { SetField("PI_TYPE_CODE", value); } }
         public string HTMLComments { get { return GetFieldString("HTMLCOMMENTS"); } set { SetField("HTMLCOMMENTS", value); } }

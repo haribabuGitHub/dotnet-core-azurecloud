@@ -168,7 +168,8 @@ using Claims.ExceptionTypes;
 
                 if (objChild != null)
                 {
-                    PopulateChildDataModelObject(source, destination, helperObject, targetProperty, srcProp, objChild);
+                    // PopulateChildDataModelObject(source, destination, helperObject, targetProperty, srcProp, objChild);
+                    continue;
                 }
                 else
                 {

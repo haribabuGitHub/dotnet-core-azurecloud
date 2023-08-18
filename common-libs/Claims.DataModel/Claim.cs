@@ -783,7 +783,8 @@ namespace Claims.DataModel
                     break;
                 //End:troy9 -17/04/2015 - JIRA:RMA 7803
                 case "BodyInjuryIllnessList":
-                    (itemValue as BodyInjuryIllness).ParentTableId = this.PrimaryPiEmployee.PiErRowID;
+                    // Modified as per RMA-11730
+                    (itemValue as BodyInjuryIllness).ParentTableId = this.PrimaryPiEmployee.RoleTableId;
                     (itemValue as BodyInjuryIllness).ParentTableName = "PERSON_INVOVLED";
                     break;
 
