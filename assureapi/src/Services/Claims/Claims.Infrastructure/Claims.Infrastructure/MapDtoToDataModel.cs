@@ -166,7 +166,11 @@ using Claims.ExceptionTypes;
                 PopulateDmListTypes(source, destination, helperObject, targetProperty, srcProp);
                 DataObject objChild = GetObjChild(destination, srcProp);
 
-                if (objChild == null)
+                if (objChild != null)
+                {
+                    PopulateChildDataModelObject(source, destination, helperObject, targetProperty, srcProp, objChild);
+                }
+                else
                 {
                     extendedTypeAttribute = GetExtendedTypeAttribute(destination, extendedTypeAttribute, targetProperty);
                     DataModel.SupplementalField supplementalField = destination as DataModel.SupplementalField;
@@ -697,6 +701,29 @@ using Claims.ExceptionTypes;
         /// Loads the data collection mapping.
         /// </summary>
         /// <param name="webHostEnvironment">The web host environment.</param>
+
+        private static void PopulateChildDataModelObject(object source, object destination, HelperObject helperObject, PropertyInfo targetProperty, PropertyInfo srcProp, DataObject objChild)
+        {
+            string keyfieldname = objChild.FieldNameToProperty(objChild.KeyFieldName);
+
+            Type typeSrcchild = srcProp.GetValue(source, null).GetType();
+            PropertyInfo srcpropertychild = typeSrcchild.GetProperty(keyfieldname);
+            int fieldvalue = Conversion.ConvertObjToInt(srcpropertychild.GetValue(srcProp.GetValue(source, null), null), helperObject.DataModelFactory.Context.ClientId);
+
+            try
+            {
+                if (fieldvalue > 0)
+                {
+                    (targetProperty.GetValue(destination, null) as DataObject).MoveTo(fieldvalue);
+                }
+
+                PopulateDataModelObject(srcProp.GetValue(source, null), targetProperty.GetValue(destination, null), helperObject, srcProp.Name);
+            }
+            catch
+            { 
+              // When data not present in the child table, bypass the population.
+            }
+        }
 
         public static List<Dictionary<string, object>> PopulateChildren(object source, object destination, HelperObject helperObject, Type typeDest, string srcPropName, PropertyInfo srcProp)
         {
