@@ -17,13 +17,13 @@
   <ItemGroup>
     <PackageReference Include="NJsonSchema" Version="$(NJsonSchema)" />
     <PackageReference Include="Serilog" Version="$(Serilog)" />
+	<PackageReference Include="Microsoft.VisualStudio.Azure.Containers.Tools.Targets" Version="$(MicrosoftVisualStudioAzureContainersToolsTargets)" />
   </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\..\..\..\..\common-libs\Claims.Core\Claims.Core.csproj" />
     <ProjectReference Include="..\Claims.Application\Claims.Application\Claims.Application.csproj" />
     <ProjectReference Include="..\Claims.Infrastructure\Claims.Infrastructure\Claims.Infrastructure.csproj" />
-	<PackageReference Include="Microsoft.VisualStudio.Azure.Containers.Tools.Targets" Version="$(MicrosoftVisualStudioAzureContainersToolsTargets)" />
   </ItemGroup>
 
   <ItemGroup>
