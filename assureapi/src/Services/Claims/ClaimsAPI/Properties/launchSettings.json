@@ -1,30 +1,61 @@
-﻿{
-  "$schema": "http://json.schemastore.org/launchsettings.json",
-  "iisSettings": {
-    "windowsAuthentication": false,
-    "anonymousAuthentication": true,
-    "iisExpress": {
-      "applicationUrl": "http://localhost:22555",
-      "sslPort": 44333
-    }
-  },
+{
   "profiles": {
-    "IIS Express": {
-      "commandName": "IISExpress",
-      "launchBrowser": true,
-      "launchUrl": "weatherforecast",
-      "environmentVariables": {
-        "ASPNETCORE_ENVIRONMENT": "Development"
-      }
-    },
-    "ClaimsAPI": {
+    "Claims.CommonAPI": {
       "commandName": "Project",
       "launchBrowser": true,
-      "launchUrl": "weatherforecast",
-      "applicationUrl": "https://localhost:5001;http://localhost:5000",
+      "launchUrl": "events/-1",
       "environmentVariables": {
-        "ASPNETCORE_ENVIRONMENT": "Development"
-      }
+        "ASPNETCORE_ENVIRONMENT": "Development",
+        "AllowedHosts": "*",
+        "BaseUrl": "http://localhost/",
+        "CacheHost": "127.0.0.1",
+        "CacheMode": "Local",
+        "CachePort": "6379",
+        "ClientId": "0",
+        "CloudDeployed": "false",
+        "ConnectionStrings__RMXSecurity": "Driver={SQL Server};Server=host.docker.internal, 1433;Database=SecurityDed;UID=sa;PWD=Sql_9191;",
+        "ConnectionStrings__SessionDataSource": "Driver={SQL Server};Server=host.docker.internal, 1433;Database=SessionDed;UID=sa;PWD=Sql_9191;",
+        "ConnectionStrings__ViewDataSource": "Driver={SQL Server};Server=host.docker.internal, 1433;Database=RMAUX_VIEW;UID=sa;PWD=Sql_9191;",
+        "ConnectionStrings__TaskManagerDataSource": "Driver={SQL Server};Server=host.docker.internal, 1433;Database=TaskManagerDed;UID=sa;PWD=Sql_9191;",
+        "FileDirectory_SupplementalXml": "App_Data",
+        "MaximumNumberItem": "3500",
+        "PublicKey": "",
+        "ResourceAPIBaseUrl": "http://host.docker.internal:4001/",
+        "RMABaseLangCodeWithCulture": "1033|en-US",
+        "rmATenantSecurity": "Driver='{SQL Server};Server=INPF0PZZF4;Database=MTSecurity;UID=sa;PWD=csc_1234;\",",
+        "SettingsAPIBaseUrl": "http://host.docker.internal:4003/",
+        "ShowErrorCode": "false",
+        "UseCognitoAuthentication": "false"
+      },
+      "applicationUrl": "http://localhost:62164"
+    },
+    "Docker": {
+      "commandName": "Docker",
+      "launchBrowser": true,
+      "launchUrl": "{Scheme}://{ServiceHost}:{ServicePort}/events/-1",
+      "environmentVariables": {
+        "AllowedHosts": "*",
+        "BaseUrl": "http://localhost/",
+        "CacheHost": "127.0.0.1",
+        "CacheMode": "Local",
+        "CachePort": "6379",
+        "ClientId": "0",
+        "CloudDeployed": "false",
+        "ConnectionStrings__RMXSecurity": "Driver={SQL Server};Server=host.docker.internal, 1433;Database=SecurityDed;UID=sa;PWD=Sql_9191;",
+        "ConnectionStrings__SessionDataSource": "Driver={SQL Server};Server=host.docker.internal, 1433;Database=SessionDed;UID=sa;PWD=Sql_9191;",
+        "ConnectionStrings__ViewDataSource": "Driver={SQL Server};Server=host.docker.internal, 1433;Database=RMAUX_VIEW;UID=sa;PWD=Sql_9191;",
+        "ConnectionStrings__TaskManagerDataSource": "Driver={SQL Server};Server=host.docker.internal, 1433;Database=TaskManagerDed;UID=sa;PWD=Sql_9191;",
+        "FileDirectory_SupplementalXml": "App_Data",
+        "MaximumNumberItem": "3500",
+        "PublicKey": "",
+        "ResourceAPIBaseUrl": "http://host.docker.internal:4001/",
+        "RMABaseLangCodeWithCulture": "1033|en-US",
+        "rmATenantSecurity": "Driver='{SQL Server};Server=INPF0PZZF4;Database=MTSecurity;UID=sa;PWD=csc_1234;\",",
+        "SettingsAPIBaseUrl": "http://host.docker.internal:4003/",
+        "ShowErrorCode": "false",
+        "UseCognitoAuthentication": "false"
+      },
+      "publishAllPorts": true
     }
   }
 }

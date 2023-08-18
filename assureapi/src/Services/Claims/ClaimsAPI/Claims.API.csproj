@@ -4,6 +4,10 @@
     <TargetFramework>$(NetCoreTargetVersion)</TargetFramework>
     <CodeAnalysisRuleSet>..\..\..\.sonarlint\cfmanagercsharp.ruleset</CodeAnalysisRuleSet>
     <EnableDefaultContentItems>false</EnableDefaultContentItems>
+	<DockerfileContext>..\..\..</DockerfileContext>
+	<DockerComposeProjectPath>..\..\docker-compose.dcproj</DockerComposeProjectPath>
+	<DockerDefaultTargetOS>Linux</DockerDefaultTargetOS>
+	<UserSecretsId>b97914e5-7b77-4b98-b2b8-982942ecc985</UserSecretsId>
   </PropertyGroup>
 
   <ItemGroup>
@@ -19,6 +23,7 @@
     <ProjectReference Include="..\..\..\..\..\common-libs\Claims.Core\Claims.Core.csproj" />
     <ProjectReference Include="..\Claims.Application\Claims.Application\Claims.Application.csproj" />
     <ProjectReference Include="..\Claims.Infrastructure\Claims.Infrastructure\Claims.Infrastructure.csproj" />
+	<PackageReference Include="Microsoft.VisualStudio.Azure.Containers.Tools.Targets" Version="$(MicrosoftVisualStudioAzureContainersToolsTargets)" />
   </ItemGroup>
 
   <ItemGroup>
