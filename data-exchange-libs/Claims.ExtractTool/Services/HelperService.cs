@@ -835,9 +835,7 @@ namespace Claims.ExtractTool.Services
                 string DiaryName = _globals.CurrentMappingObject.ExportToolDiaryDetails.DiaryName;
                 ReplacePropertyWithDynamicValue(ref DiaryName, CurrentInputObject);
                 string AttachRecordId = GetPropertryValueByName(CurrentInputObject, _globals.CurrentMappingObject.ExportToolDiaryDetails.AttatchRecordProperty);
-                LogService.AddProcessLog("Diary notes fetching start", (int)LogType.Information);
                 string DiaryNotes = string.Join(", ", LogService.GetValidationLogs(GetUniqueIdentifierValueForValidationLog(CurrentInputObject)));
-                LogService.AddProcessLog("Diary notes fetched", (int)LogType.Information);
                 string WorkActDesc = _globals.CurrentMappingObject.ExportToolDiaryDetails.WorkActivity;
                 string diaryAssignedToProperty = _globals.CurrentMappingObject.ExportToolDiaryDetails.DiaryAssignToProperty;
                 AttachRecordId = string.IsNullOrEmpty(AttachRecordId) ? "0" : AttachRecordId;
@@ -847,9 +845,7 @@ namespace Claims.ExtractTool.Services
                 SetDiaryUsers(users, rmUserId);
                 if (users.Count > 0)
                 {
-                    LogService.AddProcessLog("UsersCount before dairy send:-"+ users.Count, (int)LogType.Information);
                     SendDairy(DiaryNotes, AttatchTable, int.Parse(AttachRecordId), DiaryName, WorkActDesc, users);
-                    LogService.AddProcessLog("Diary Send", (int)LogType.Information);
                 }
             }
         }
