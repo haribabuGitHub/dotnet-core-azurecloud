@@ -7,6 +7,7 @@ namespace Utilities.API.Controllers
     using System;
     using System.Collections.Generic;
     using System.Linq;
+    using System.Net;
     using System.Threading.Tasks;
     using System.Xml.Linq;
     using Claims.Common;
@@ -94,6 +95,7 @@ namespace Utilities.API.Controllers
         [Route("pages/{pageid:int}/resources/{key}/search", Name = "sectionsearch_view")]
         public IActionResult SectionSearch(int pageid, string key)
         {
+            key = WebUtility.UrlDecode(key);
             SectionList list = this.search.GetSectionList(this.HostEnvironment, this.ConnectionStrings.ViewDataSource, key, pageid, this.UserLogin);
             return this.Ok(list);
         }
