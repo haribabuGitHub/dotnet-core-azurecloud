@@ -100,21 +100,20 @@ namespace Utilities.API.Helpers
 
         private static void FormatSectionResult(UserLogin userLogin, SectionList secList)
         {
+            LocalCache localCache = new (userLogin.ConnectionStrings.ViewDataSource, userLogin.ClientId, userLogin.Configuration, userLogin.ConnectionStrings);
             secList.List.ForEach(sec =>
             {
-                SearchSectionResult(sec, userLogin);
+                SearchSectionResult(sec, userLogin, localCache);
             });
         }
 
-        private static string GetSection(SectionDetails objSectionDetails, UserLogin userLogin)
+        private static string GetSection(SectionDetails objSectionDetails, UserLogin userLogin, LocalCache localCache)
         {
-            LocalCache localCache = new (userLogin.ConnectionStrings.ViewDataSource, userLogin.ClientId, userLogin.Configuration, userLogin.ConnectionStrings);
             return localCache.GetSectionValue(objSectionDetails.Section.ToLower(), userLogin.objUser.NlsCode, objSectionDetails.PageId);
         }
 
-        private static string GetSubSection(SectionDetails objSectionDetails, UserLogin userLogin)
+        private static string GetSubSection(SectionDetails objSectionDetails, UserLogin userLogin, LocalCache localCache)
         {
-            LocalCache localCache = new (userLogin.ConnectionStrings.ViewDataSource, userLogin.ClientId, userLogin.Configuration, userLogin.ConnectionStrings);
             return localCache.GetLocalResourceValue(objSectionDetails.SubSection.ToLower(), userLogin.objUser.NlsCode, objSectionDetails.PageId);
         }
 
@@ -148,10 +147,10 @@ namespace Utilities.API.Helpers
             return objSectionList;
         }
 
-        private static void SearchSectionResult(SectionDetails objSectionDetails, UserLogin userLogin)
+        private static void SearchSectionResult(SectionDetails objSectionDetails, UserLogin userLogin, LocalCache localCache)
         {
-            string tabsection = GetSection(objSectionDetails, userLogin);
-            string listsection = GetSubSection(objSectionDetails, userLogin);
+            string tabsection = GetSection(objSectionDetails, userLogin, localCache);
+            string listsection = GetSubSection(objSectionDetails, userLogin, localCache);
             if (objSectionDetails.IsGroup)
             {
                 objSectionDetails.Name = objSectionDetails.ResourceKey.ToLower() == objSectionDetails.SubSection.ToLower()
