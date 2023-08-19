@@ -1,4 +1,6 @@
-﻿namespace Utilities.Application.Models
+﻿using Newtonsoft.Json;
+
+namespace Utilities.Application.Models
 {
 
     /// <summary>
@@ -82,5 +84,32 @@
         /// The group name.
         /// </value>
         public string GroupName { get; set; }
+
+        /// <summary>
+        /// Gets or sets the resource key.
+        /// </summary>
+        /// <value>
+        /// The resource key.
+        /// </value>
+        [JsonIgnore]
+        public string ResourceKey { get; set; }
+
+        /// <summary>
+        /// Gets or sets the language identifier.
+        /// </summary>
+        /// <value>
+        /// The language identifier.
+        /// </value>
+        [JsonIgnore]
+        public int LanguageId { get; set; }
+
+        /// <summary>
+        /// Gets or sets a value indicating whether this instance is group.
+        /// </summary>
+        /// <value>
+        ///   <c>true</c> if this instance is group; otherwise, <c>false</c>.
+        /// </value>
+        [JsonIgnore]
+        public bool IsGroup { get; set; }
     }
 }
