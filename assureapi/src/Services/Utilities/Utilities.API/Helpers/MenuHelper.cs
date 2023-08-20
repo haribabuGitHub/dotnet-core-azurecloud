@@ -563,6 +563,11 @@ namespace Utilities.API.Helpers
         private const int WORKLOSSID = 79540;
 
         /// <summary>
+        /// Transaction Type Change.
+        /// </summary>
+        private const int SCREENDESIGNERFUNCID = 120450;
+
+        /// <summary>
         /// Lock Object.
         /// </summary>
         private static readonly object LockObject = new ();
@@ -793,6 +798,7 @@ namespace Utilities.API.Helpers
                 "adminschedulelist" => objHelper.GetSecuritySettings(ADMINSCHEDULELISTFUNCID, 0, userLogin.ClientId, userLogin),
                 "LossCodeMapping" => objSettings.UsePolicyInterface && objHelper.GetSecuritySettings(POLICYINTERFACESETTINGFUNCID, 1, userLogin.ClientId, userLogin),
                 "eventsearch" => objHelper.GetSecuritySettings(EVENTSEARCHFUNCID, 0, userLogin.ClientId, userLogin),
+                "powerview" => objHelper.GetSecuritySettings(SCREENDESIGNERFUNCID, 1, userLogin.ClientId, userLogin),
                 _ => true,
             };
             return isAllowed;

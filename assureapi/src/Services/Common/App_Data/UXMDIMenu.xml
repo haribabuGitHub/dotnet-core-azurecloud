@@ -56,6 +56,7 @@
 			<item title="Powerview Editor" visible='True' active='True' sysName='RISKMASTERUX' sysModuleName='PVList' href='/RiskmasterUX/powerview/#/powerview'/>
 			<item title='Portal Settings' visible='True' active='True' sysName='RISKMASTERUX' sysModuleName='CustomizeRMXPortal' recordId='0' href='UI/Utilities/UI Admin/Customization/CustomizeRMXPortal'/>
 			<item title='Web Links Setup' visible='True' active='True' sysName='RISKMASTERUX' sysModuleName='WebLinksSetup' recordId='0' href='UI/Utilities/UI Admin/Customization/WebLinksSetup'/>
+			<item title='Screen Designer' visible='True' active='True'  sysName='UTILITIES' sysModuleName='powerview' href='/power-view'/>
 		</item>
 		<item title='Financials' iconName='payments' visible='True' active='True' sysName='UTILITIES' href="">
 			<item title='Auto Discount Transaction-Reserve Mapping' visible='True' active='True' sysName='UTILITIES' sysModuleName='transreservemapping' href='/utilities/transreservemappings' pageid="604" />
