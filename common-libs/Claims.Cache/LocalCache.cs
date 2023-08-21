@@ -3141,8 +3141,8 @@ namespace Claims.Cache
         public string GetLocalResourceValue(string resourceKey, int userLanguageCode, int pageId)
         {
             string baseLangCode = localConfig.GetValue<string>("RMABaseLangCodeWithCulture").Split('|')[0];
-            string key = $"{pageId}{resourceKey}{userLanguageCode}";
-            string baseKey = $"{pageId}{resourceKey}{baseLangCode}";
+            string key = $"{pageId}{resourceKey}_sub{userLanguageCode}";
+            string baseKey = $"{pageId}{resourceKey}_sub{baseLangCode}";
             if (m_Cache.ContainsKey(key))
             {
                 return m_Cache.RetriveValue<string>(key);
@@ -3154,31 +3154,28 @@ namespace Claims.Cache
 
             string query = $"SELECT RESOURCE_VALUE, LANGUAGE_ID FROM LOCAL_RESOURCE WHERE PAGE_ID = {pageId} AND LOWER(RESOURCE_KEY) = '{resourceKey}'  AND (LANGUAGE_ID = {baseLangCode} OR LANGUAGE_ID = {userLanguageCode})";
             using DbReader reader = DbFactory.GetDbReader(this.DbConnectionString, query);
-            int count = 0;
             while (reader.Read())
             {
-                m_Cache.Add<string>($"{pageId}{resourceKey}{reader.GetInt("LANGUAGE_ID")}", reader.GetString("RESOURCE_VALUE"));
-                count++;
+                m_Cache.Add<string>($"{pageId}{resourceKey}_sub{reader.GetInt("LANGUAGE_ID")}", reader.GetString("RESOURCE_VALUE"));
             }
-
-            if (count == 0)
-            {
-                return string.Empty;
-            }
-
+           
             if (m_Cache.ContainsKey(key))
             {
                 return m_Cache.RetriveValue<string>(key);
             }
+            else if (m_Cache.ContainsKey(baseLangCode))
+            {
+                return m_Cache.RetriveValue<string>(baseKey);
+            }
 
-            return m_Cache.RetriveValue<string>(baseKey);
+            return string.Empty;
         }
 
         public string GetSectionValue(string sectionName, int userLanguageCode, int pageId)
         {
             string baseLangCode = localConfig.GetValue<string>("RMABaseLangCodeWithCulture").Split('|')[0];
-            string key = $"{pageId}{sectionName}{userLanguageCode}";
-            string baseKey = $"{pageId}{sectionName}{baseLangCode}";
+            string key = $"{pageId}{sectionName}_sec{userLanguageCode}";
+            string baseKey = $"{pageId}{sectionName}_sec{baseLangCode}";
             if (m_Cache.ContainsKey(key))
             {
                 return m_Cache.RetriveValue<string>(key);
@@ -3190,24 +3187,21 @@ namespace Claims.Cache
 
             string query = $"SELECT RESOURCE_VALUE, LANGUAGE_ID FROM LOCAL_RESOURCE WHERE PAGE_ID = {pageId} AND LOWER(SECTION_NAME) = '{sectionName}' AND KEYWORDS LIKE 'IsTab' AND (LANGUAGE_ID = {baseLangCode} OR LANGUAGE_ID = {userLanguageCode})";
             using DbReader reader = DbFactory.GetDbReader(this.DbConnectionString, query);
-            int count = 0;
             while (reader.Read())
             {
-                m_Cache.Add<string>($"{pageId}{sectionName}{reader.GetInt("LANGUAGE_ID")}", reader.GetString("RESOURCE_VALUE"));
-                count++;
-            }
-
-            if (count == 0)
-            {
-                return string.Empty;
+                m_Cache.Add<string>($"{pageId}{sectionName}_sec{reader.GetInt("LANGUAGE_ID")}", reader.GetString("RESOURCE_VALUE"));
             }
 
             if (m_Cache.ContainsKey(key))
             {
                 return m_Cache.RetriveValue<string>(key);
             }
+            else if (m_Cache.ContainsKey(baseLangCode))
+            {
+                return m_Cache.RetriveValue<string>(baseKey);
+            }
 
-            return m_Cache.RetriveValue<string>(baseKey);
+            return string.Empty;
         }
 
         #endregion
