@@ -235,7 +235,7 @@ namespace Claims.API.Controllers
                     isFromUX = !string.IsNullOrEmpty(value.ToString()) ? Conversion.ConvertStrToBool(value.ToString()) : default;
                 }
 
-                return true;
+                return isFromUX.Value;
             }
         }
 
