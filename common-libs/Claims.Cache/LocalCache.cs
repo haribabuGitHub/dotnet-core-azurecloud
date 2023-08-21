@@ -254,7 +254,7 @@ namespace Claims.Cache
             else
             {
                 Dictionary<string, object> sqlParameters = new Dictionary<string, object>();
-                string sBaseLangCode = localConfig.GetValue<string>("RMABaseLangCodeWithCulture").Split('|').First();
+                string sBaseLangCode = localConfig.GetValue<string>("RMABaseLangCodeWithCulture").Split('|')[0];
                 string sSQL;
                 if (pageId > 0)
                 {
@@ -2902,7 +2902,7 @@ namespace Claims.Cache
         private Dictionary<string, object> GetGlobalResourcesByLanguage(int languageCode)
         {
             Dictionary<string, object> globalResource = new Dictionary<string, object>();
-            string baseLanguageCode = localConfig.GetValue<string>("RMABaseLangCodeWithCulture").Split('|').First();
+            string baseLanguageCode = localConfig.GetValue<string>("RMABaseLangCodeWithCulture").Split('|')[0];
             bool showErrorCode = localConfig.GetValue<bool>("ShowErrorCode");
             GetMultiLingualGlobalResourceByLanguage(languageCode, globalResource, showErrorCode);
             string sSQL;
@@ -3140,7 +3140,7 @@ namespace Claims.Cache
 
         public string GetLocalResourceValue(string resourceKey, int userLanguageCode, int pageId)
         {
-            string baseLangCode = localConfig.GetValue<string>("RMABaseLangCodeWithCulture").Split('|').First();
+            string baseLangCode = localConfig.GetValue<string>("RMABaseLangCodeWithCulture").Split('|')[0];
             string key = $"{pageId}{resourceKey}{userLanguageCode}";
             string baseKey = $"{pageId}{resourceKey}{baseLangCode}";
             if (m_Cache.ContainsKey(key))
@@ -3154,9 +3154,16 @@ namespace Claims.Cache
 
             string query = $"SELECT RESOURCE_VALUE, LANGUAGE_ID FROM LOCAL_RESOURCE WHERE PAGE_ID = {pageId} AND LOWER(RESOURCE_KEY) = '{resourceKey}'  AND (LANGUAGE_ID = {baseLangCode} OR LANGUAGE_ID = {userLanguageCode})";
             using DbReader reader = DbFactory.GetDbReader(this.DbConnectionString, query);
+            int count = 0;
             while (reader.Read())
             {
                 m_Cache.Add<string>($"{pageId}{resourceKey}{reader.GetInt("LANGUAGE_ID")}", reader.GetString("RESOURCE_VALUE"));
+                count++;
+            }
+
+            if (count == 0)
+            {
+                return string.Empty;
             }
 
             if (m_Cache.ContainsKey(key))
@@ -3169,7 +3176,7 @@ namespace Claims.Cache
 
         public string GetSectionValue(string sectionName, int userLanguageCode, int pageId)
         {
-            string baseLangCode = localConfig.GetValue<string>("RMABaseLangCodeWithCulture").Split('|').First();
+            string baseLangCode = localConfig.GetValue<string>("RMABaseLangCodeWithCulture").Split('|')[0];
             string key = $"{pageId}{sectionName}{userLanguageCode}";
             string baseKey = $"{pageId}{sectionName}{baseLangCode}";
             if (m_Cache.ContainsKey(key))
@@ -3181,11 +3188,18 @@ namespace Claims.Cache
                 return m_Cache.RetriveValue<string>(baseKey);
             }
 
-            string query = $"SELECT RESOURCE_VALUE, LANGUAGE_ID FROM LOCAL_RESOURCE WHERE LOWER(SECTION_NAME) = '{sectionName}' AND KEYWORDS LIKE 'IsTab' AND (LANGUAGE_ID = {baseLangCode} OR LANGUAGE_ID = {userLanguageCode})";
+            string query = $"SELECT RESOURCE_VALUE, LANGUAGE_ID FROM LOCAL_RESOURCE WHERE PAGE_ID = {pageId} AND LOWER(SECTION_NAME) = '{sectionName}' AND KEYWORDS LIKE 'IsTab' AND (LANGUAGE_ID = {baseLangCode} OR LANGUAGE_ID = {userLanguageCode})";
             using DbReader reader = DbFactory.GetDbReader(this.DbConnectionString, query);
+            int count = 0;
             while (reader.Read())
             {
                 m_Cache.Add<string>($"{pageId}{sectionName}{reader.GetInt("LANGUAGE_ID")}", reader.GetString("RESOURCE_VALUE"));
+                count++;
+            }
+
+            if (count == 0)
+            {
+                return string.Empty;
             }
 
             if (m_Cache.ContainsKey(key))
