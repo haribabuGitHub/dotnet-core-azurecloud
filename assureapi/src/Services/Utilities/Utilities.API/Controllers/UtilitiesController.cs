@@ -88,15 +88,14 @@ namespace Utilities.API.Controllers
         /// <summary>
         /// Sections the search.
         /// </summary>
-        /// <param name="pageid">The pageid.</param>
         /// <param name="key">The key.</param>
         /// <returns>search route.</returns>
         [HttpGet]
-        [Route("pages/{pageid:int}/resources/{key}/search", Name = "sectionsearch_view")]
-        public IActionResult SectionSearch(int pageid, string key)
+        [Route("pages/0/resources/{key}/search", Name = "sectionsearch_view")]
+        public IActionResult SectionSearch(string key)
         {
             key = WebUtility.UrlDecode(key);
-            SectionList list = this.search.GetSectionList(this.HostEnvironment, this.ConnectionStrings.ViewDataSource, key, pageid, this.UserLogin);
+            SectionList list = this.search.GetSectionList(key, this.UserLogin);
             return this.Ok(list);
         }
 

@@ -128,11 +128,7 @@ namespace Utilities.API.Controllers
         {
             get
             {
-                if (this.userLogin is null)
-                {
-                    this.userLogin = new UserLogin(this.UserName, this.DSNName, this.ClientId, this.Configuration, this.ConnectionStrings, this.AuthenticationToken);
-                }
-
+                this.userLogin ??= new UserLogin(this.UserName, this.DSNName, this.ClientId, this.Configuration, this.ConnectionStrings, this.AuthenticationToken, this.HostEnvironment);
                 return this.userLogin;
             }
         }

@@ -2,17 +2,19 @@
 // Copyright (c) PlaceholderCompany. All rights reserved.
 // </copyright>
 
-namespace Utilities.API
+namespace Utilities.API.Helpers
 {
     using System;
     using System.Collections.Generic;
     using System.Linq;
     using System.Text;
     using System.Xml.Linq;
+    using Claims.Cache;
     using Claims.Common;
     using Claims.Db;
     using Claims.ExceptionTypes;
     using Claims.Security;
+    using Claims.Settings;
     using Microsoft.AspNetCore.Hosting;
     using Utilities.Application.Models;
 
@@ -24,7 +26,7 @@ namespace Utilities.API
         /// <summary>
         /// Lock Object.
         /// </summary>
-        private static readonly object LockObject = new object();
+        private static readonly object LockObject = new ();
 
         /// <summary>
         /// Hosting Env.
@@ -39,68 +41,32 @@ namespace Utilities.API
         /// <summary>
         /// Method will be used to get section list.
         /// </summary>
-        /// <param name="hosting">hosting.</param>
-        /// <param name="viewDataSource">viewDataSource.</param>
         /// <param name="key">key.</param>
-        /// <param name="pageId">pageId.</param>
         /// <param name="userLogin">userLogin.</param>
         /// <returns>section.</returns>
-        public SectionList GetSectionList(IWebHostEnvironment hosting, string viewDataSource, string key, int pageId, UserLogin userLogin)
+        public SectionList GetSectionList(string key, UserLogin userLogin)
         {
-            int pageidentifier = 0;
-            SectionList objSectionList = new SectionList();
-            StringBuilder query = new StringBuilder();
-            Dictionary<string, object> dictParams = new Dictionary<string, object>();
+            StringBuilder query = new ();
+            Dictionary<string, object> dictParams = new ();
             try
             {
                 if (userLogin.objRiskmasterDatabase.DbType == Claims.Db.eDatabaseType.DBMS_IS_ORACLE)
                 {
-                    query.Append("SELECT PAGE_ID, DATA_SOURCE_ID, LANGUAGE_ID , RESOURCE_KEY, RESOURCE_TYPE , RESOURCE_VALUE, SECTION_NAME, KEYWORDS, SUBSECTION_NAME  FROM LOCAL_RESOURCE")
-                        .Append(" WHERE LANGUAGE_ID = 1033 AND DATA_SOURCE_ID = 0  AND RESOURCE_TYPE = 0 AND SECTION_NAME <> 'NULL' AND SUBSECTION_NAME != 'NULL'")
-                        .Append(" AND UPPER(RESOURCE_VALUE) LIKE ~key~");
-                    dictParams.Add("key", $"%{key.ToUpper()}%");
+                        query.Append("SELECT PAGE_ID, DATA_SOURCE_ID, LANGUAGE_ID , RESOURCE_KEY, RESOURCE_TYPE , RESOURCE_VALUE, SECTION_NAME, KEYWORDS, SUBSECTION_NAME  FROM LOCAL_RESOURCE")
+                            .Append($" WHERE (LANGUAGE_ID = {userLogin.objUser.NlsCode} OR LANGUAGE_ID = 1033) AND DATA_SOURCE_ID = 0  AND RESOURCE_TYPE = 0 AND SECTION_NAME IS NOT NULL AND SUBSECTION_NAME IS NOT NULL")
+                            .Append(" AND UPPER(RESOURCE_VALUE) LIKE ~key~");
+                        dictParams.Add("key", $"%{key.ToUpper()}%");
                 }
                 else
                 {
-                    query.Append("SELECT PAGE_ID, DATA_SOURCE_ID, LANGUAGE_ID , RESOURCE_KEY, RESOURCE_TYPE , RESOURCE_VALUE, SECTION_NAME, KEYWORDS, SUBSECTION_NAME FROM LOCAL_RESOURCE")
-                        .Append(" WHERE LANGUAGE_ID = 1033 AND DATA_SOURCE_ID = 0 AND RESOURCE_TYPE = 0 AND SECTION_NAME <> 'NULL' AND SUBSECTION_NAME != 'NULL'")
+                        query.Append("SELECT PAGE_ID, DATA_SOURCE_ID, LANGUAGE_ID , RESOURCE_KEY, RESOURCE_TYPE , RESOURCE_VALUE, SECTION_NAME, KEYWORDS, SUBSECTION_NAME FROM LOCAL_RESOURCE")
+                        .Append($" WHERE (LANGUAGE_ID = {userLogin.objUser.NlsCode} OR LANGUAGE_ID = 1033) AND DATA_SOURCE_ID = 0 AND RESOURCE_TYPE = 0 AND SECTION_NAME IS NOT NULL AND SUBSECTION_NAME IS NOT NULL")
                         .Append(" AND RESOURCE_VALUE LIKE ~key~");
-                    dictParams.Add("key", $"%{key}%");
+                        dictParams.Add("key", $"%{key}%");
                 }
 
-                using (DbReader oDBReader = DbFactory.ExecuteReader(viewDataSource, query.ToString(), dictParams))
-                {
-                    this.hostingEnv = hosting;
-                    while (oDBReader.Read())
-                    {
-                        pageidentifier = oDBReader.GetInt32("PAGE_ID");
-                        List<XNode> element = this.GetUtilitiesMenuDoc().Descendants("item").Where(e => e.Attribute("pageid") != null &&
-                                                string.Equals(e.Attribute("pageid").Value, Convert.ToString(pageidentifier), StringComparison.InvariantCultureIgnoreCase)).DescendantNodesAndSelf().Distinct().ToList();
-                        if (element != null)
-                        {
-                            string groupName = ((XElement)new List<XNode>(element)[0]).Attribute("groupname") != null ? ((XElement)new List<XNode>(element)[0]).Attribute("groupname").Value : string.Empty;
-                            if (pageId <= 0 && !string.IsNullOrEmpty(groupName))
-                            {
-                                objSectionList = GroupNameExists(pageidentifier, objSectionList, element, oDBReader, viewDataSource);
-                            }
-                            else
-                            {
-                                SectionDetails objSectionDetails = new SectionDetails();
-                                objSectionDetails.Href = ((XElement)new List<XNode>(element)[0]).Attribute("href").Value;
-                                objSectionDetails.Title = ((XElement)new List<XNode>(element)[0]).Attribute("title").Value;
-                                objSectionDetails.PageId = pageidentifier;
-                                objSectionDetails.Name = oDBReader.GetString("RESOURCE_VALUE");
-                                objSectionDetails.Value = oDBReader.GetString("RESOURCE_VALUE");
-                                objSectionDetails.Section = oDBReader.GetString("SECTION_NAME").ToLower();
-                                objSectionDetails.SubSection = oDBReader.GetString("SUBSECTION_NAME").ToLower();
-                                SearchSectionResult(ref objSectionDetails, viewDataSource, oDBReader);
-                                objSectionList.List.Add(objSectionDetails);
-                            }
-                        }
-                    }
-                }
-
-                return objSectionList;
+                SectionList sectionList = this.SectionList(userLogin, query.ToString(), dictParams);
+                return sectionList;
             }
             catch (RMAppException)
             {
@@ -108,66 +74,107 @@ namespace Utilities.API
             }
         }
 
-        private static void SearchSectionResult(ref SectionDetails objSectionDetails, string viewDataSource, DbReader oDBReader)
+        private static void AddSectionDetails(int pageidentifier, SectionList secList, DbReader oDBReader, List<XNode> elements, SysSettings sysSettings, UserLogin userLogin)
         {
-            string listsection = string.Empty;
-            string tabsection = string.Empty;
-            tabsection = "SELECT RESOURCE_VALUE FROM LOCAL_RESOURCE WHERE LOWER(SECTION_NAME) = '" + objSectionDetails.Section.ToLower() + "' AND KEYWORDS LIKE 'IsTab'";
-            tabsection = Conversion.ConvertObjToStr(DbFactory.ExecuteScalar(viewDataSource, tabsection));
-            listsection = "SELECT RESOURCE_VALUE FROM LOCAL_RESOURCE WHERE LOWER(RESOURCE_KEY) = '" + objSectionDetails.SubSection.ToLower() + "'";
-            listsection = Conversion.ConvertObjToStr(DbFactory.ExecuteScalar(viewDataSource, listsection));
-            if (tabsection != string.Empty && listsection != string.Empty) // screens having mat-tab and claims-list.
+            XElement element = elements[0] as XElement;
+            string sysModuleName = element.Attribute("sysModuleName").Value;
+            if (!MenuHelper.IsAllowed(sysModuleName, sysSettings, userLogin))
             {
-                if (oDBReader.GetString("RESOURCE_KEY") == objSectionDetails.SubSection)
-                {
-                    objSectionDetails.Name = string.Format("{0}->{1}", tabsection, objSectionDetails.Name);
-                }
-                else
-                {
-                    objSectionDetails.Name = string.Format("{0}->{1}->{2}", tabsection, listsection, objSectionDetails.Name);
-                }
+                return;
             }
-            else if (tabsection != string.Empty && listsection == string.Empty) // screens having only mat-tab
+
+            SectionDetails sectionDetails = new ()
             {
-                objSectionDetails.Name = string.Format("{0}->{1}", tabsection, objSectionDetails.Name);
+                Href = element.Attribute("href").Value,
+                Title = element.Attribute("title").Value,
+                PageId = pageidentifier,
+                Name = oDBReader.GetString("RESOURCE_VALUE"),
+                Value = oDBReader.GetString("RESOURCE_VALUE"),
+                Section = oDBReader.GetString("SECTION_NAME").ToLower(),
+                SubSection = oDBReader.GetString("SUBSECTION_NAME").ToLower(),
+                ResourceKey = oDBReader.GetString("RESOURCE_KEY"),
+                LanguageId = oDBReader.GetInt("LANGUAGE_ID"),
+            };
+            secList.List.Add(sectionDetails);
+        }
+
+        private static void FormatSectionResult(UserLogin userLogin, SectionList secList)
+        {
+            LocalCache localCache = new (userLogin.ConnectionStrings.ViewDataSource, userLogin.ClientId, userLogin.Configuration, userLogin.ConnectionStrings);
+            secList.List.ForEach(sec =>
+            {
+                SearchSectionResult(sec, userLogin, localCache);
+            });
+        }
+
+        private static string GetSection(SectionDetails objSectionDetails, UserLogin userLogin, LocalCache localCache)
+        {
+            return localCache.GetSectionValue(objSectionDetails.Section.ToLower(), userLogin.objUser.NlsCode, objSectionDetails.PageId);
+        }
+
+        private static string GetSubSection(SectionDetails objSectionDetails, UserLogin userLogin, LocalCache localCache)
+        {
+            return localCache.GetLocalResourceValue(objSectionDetails.SubSection.ToLower(), userLogin.objUser.NlsCode, objSectionDetails.PageId);
+        }
+
+        private static SectionList GroupNameExists(int pageidentifier, SectionList objSectionList, List<XNode> elements, DbReader oDBReader, UserLogin userLogin, SysSettings sysSettings)
+        {
+            foreach (XNode element in elements)
+            {
+                XElement xItem = element as XElement;
+                string sysModuleName = xItem.Attribute("sysModuleName").Value;
+                if (!MenuHelper.IsAllowed(sysModuleName, sysSettings, userLogin))
+                {
+                    continue;
+                }
+
+                SectionDetails objSectionDetails = new ()
+                {
+                    Href = xItem.Attribute("href").Value,
+                    Title = xItem.Attribute("title").Value,
+                    GroupName = xItem.Attribute("groupname").Value,
+                    PageId = pageidentifier,
+                    Value = oDBReader.GetString("RESOURCE_VALUE"),
+                    Section = oDBReader.GetString("SECTION_NAME").ToLower(),
+                    SubSection = oDBReader.GetString("SUBSECTION_NAME").ToLower(),
+                    ResourceKey = oDBReader.GetString("RESOURCE_KEY").ToLower(),
+                    LanguageId = oDBReader.GetInt("LANGUAGE_ID"),
+                    IsGroup = true,
+                };
+                objSectionList.List.Add(objSectionDetails);
             }
-            else if (tabsection == string.Empty && listsection != string.Empty) // screens having only claims-list
+
+            return objSectionList;
+        }
+
+        private static void SearchSectionResult(SectionDetails objSectionDetails, UserLogin userLogin, LocalCache localCache)
+        {
+            string tabsection = GetSection(objSectionDetails, userLogin, localCache);
+            string listsection = GetSubSection(objSectionDetails, userLogin, localCache);
+            if (objSectionDetails.IsGroup)
             {
-                objSectionDetails.Name = string.Format("{0}->{1}", listsection, objSectionDetails.Name);
+                objSectionDetails.Name = objSectionDetails.ResourceKey.ToLower() == objSectionDetails.SubSection.ToLower()
+                    ? $"{tabsection}->{listsection} (LOB-{objSectionDetails.Title})"
+                    : $"{tabsection}->{listsection}->{objSectionDetails.Value} (LOB-{objSectionDetails.Title})";
+            }
+            else if (!string.IsNullOrEmpty(tabsection) && !string.IsNullOrEmpty(listsection))
+            {
+                objSectionDetails.Name = objSectionDetails.ResourceKey.Equals(objSectionDetails.SubSection, StringComparison.InvariantCultureIgnoreCase)
+                    ? $"{tabsection}->{objSectionDetails.Name}"
+                    : $"{tabsection}->{listsection}->{objSectionDetails.Name}";
+            }// screens having only mat-tab
+            else if (!string.IsNullOrEmpty(tabsection))
+            {
+                objSectionDetails.Name = $"{tabsection}->{objSectionDetails.Name}";
+            } // screens having only claims-list
+            else if (!string.IsNullOrEmpty(listsection))
+            {
+                objSectionDetails.Name = $"{listsection}->{objSectionDetails.Name}";
             }
             else
             {
                 objSectionDetails.Name = objSectionDetails.Value;
             }
-        }
-
-        private static SectionList GroupNameExists(int pageidentifier, SectionList objSectionList, List<XNode> element, DbReader oDBReader, string viewDataSource)
-        {
-            foreach (XNode x in element)
-            {
-                SectionDetails objSectionDetails = new SectionDetails();
-                XElement xItem = (XElement)x;
-                objSectionDetails.Href = xItem.Attribute("href").Value;
-                objSectionDetails.Title = xItem.Attribute("title").Value;
-                objSectionDetails.GroupName = xItem.Attribute("groupname").Value;
-                objSectionDetails.PageId = pageidentifier;
-                objSectionDetails.Value = oDBReader.GetString("RESOURCE_VALUE");
-                objSectionDetails.Section = oDBReader.GetString("SECTION_NAME").ToLower();
-                objSectionDetails.SubSection = oDBReader.GetString("SUBSECTION_NAME").ToLower();
-                string tabsection = "SELECT RESOURCE_VALUE FROM LOCAL_RESOURCE WHERE LOWER(SECTION_NAME) = '" + objSectionDetails.Section.ToLower() + "' AND KEYWORDS LIKE 'IsTab'";
-                tabsection = Conversion.ConvertObjToStr(DbFactory.ExecuteScalar(viewDataSource, tabsection));
-                string listsection = "SELECT RESOURCE_VALUE FROM LOCAL_RESOURCE WHERE LOWER(RESOURCE_KEY) = '" + objSectionDetails.SubSection.ToLower() + "'";
-                listsection = Conversion.ConvertObjToStr(DbFactory.ExecuteScalar(viewDataSource, listsection));
-                objSectionDetails.Name = $"{tabsection}->{listsection}->{objSectionDetails.Value} (LOB-{objSectionDetails.Title})";
-                if (oDBReader.GetString("RESOURCE_KEY").ToLower() == objSectionDetails.SubSection.ToLower())
-                {
-                    objSectionDetails.Name = $"{tabsection}->{listsection} (LOB-{objSectionDetails.Title})";
-                }
-
-                objSectionList.List.Add(objSectionDetails);
-            }
-
-            return objSectionList;
         }
 
         /// <summary>
@@ -177,13 +184,46 @@ namespace Utilities.API
         {
             lock (LockObject)
             {
-                if (object.ReferenceEquals(this.xDoc, null))
-                {
-                    this.xDoc = XDocument.Load(System.IO.Path.Combine(this.hostingEnv.ContentRootPath, "App_Data\\UXMDIMenu.xml"));
-                }
+                this.xDoc ??= XDocument.Load(System.IO.Path.Combine(this.hostingEnv.ContentRootPath, "App_Data\\UXMDIMenu.xml"));
 
                 return this.xDoc;
             }
+        }
+
+        private SectionList SectionList(UserLogin userLogin, string query, Dictionary<string, object> dictParams)
+        {
+            int pageidentifier = 0;
+            SectionList secList = new ();
+            SysSettings sysSettings = new (userLogin.objRiskmasterDatabase.ConnectionString, userLogin.ClientId, userLogin.Configuration, userLogin.ConnectionStrings);
+            using (DbReader oDBReader = DbFactory.ExecuteReader(userLogin.ConnectionStrings.ViewDataSource, query, dictParams))
+            {
+                this.hostingEnv = userLogin.HostEnvironment;
+                while (oDBReader.Read())
+                {
+                    pageidentifier = oDBReader.GetInt32("PAGE_ID");
+                    List<XNode> elements = this.GetUtilitiesMenuDoc().Descendants("item").Where(e => e.Attribute("pageid") != null &&
+                                            string.Equals(e.Attribute("pageid").Value, Convert.ToString(pageidentifier), StringComparison.InvariantCultureIgnoreCase)).DescendantNodesAndSelf().Distinct().ToList();
+                    if (elements != null)
+                    {
+                        string groupName = ((XElement)new List<XNode>(elements)[0]).Attribute("groupname") != null ? ((XElement)new List<XNode>(elements)[0]).Attribute("groupname").Value : string.Empty;
+                        if (!string.IsNullOrEmpty(groupName))
+                        {
+                            secList = GroupNameExists(pageidentifier, secList, elements, oDBReader, userLogin, sysSettings);
+                        }
+                        else
+                        {
+                            AddSectionDetails(pageidentifier, secList, oDBReader, elements, sysSettings, userLogin);
+                        }
+                    }
+                }
+            }
+
+            List<SectionDetails> details = secList.List.FindAll(x => x.LanguageId == userLogin.objUser.NlsCode);
+            IEnumerable<SectionDetails> itemsToBeRemoved = secList.List.Where(x => details.Exists(y => y.ResourceKey == x.ResourceKey && y.PageId == x.PageId && x.LanguageId != userLogin.objUser.NlsCode));
+            secList.List = secList.List.FindAll(x => !itemsToBeRemoved.Contains(x));
+            FormatSectionResult(userLogin, secList);
+
+            return secList;
         }
     }
 }

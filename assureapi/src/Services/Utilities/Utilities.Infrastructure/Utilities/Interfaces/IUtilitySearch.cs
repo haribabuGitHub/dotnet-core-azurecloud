@@ -5,7 +5,6 @@
 namespace Utilities.API
 {
     using Claims.Security;
-    using Microsoft.AspNetCore.Hosting;
     using Utilities.Application.Models;
 
     /// <summary>
@@ -16,12 +15,9 @@ namespace Utilities.API
         /// <summary>
         /// Gets the section list.
         /// </summary>
-        /// <param name="hosting">The hosting.</param>
-        /// <param name="viewDataSource">The viewDataSource.</param>
         /// <param name="key">The key.</param>
-        /// <param name="pageId">The page identifier.</param>
         /// <param name="userLogin">The userLogin identifier.</param>
         /// <returns>Section.</returns>
-        public SectionList GetSectionList(IWebHostEnvironment hosting, string viewDataSource, string key, int pageId, UserLogin userLogin);
+        public SectionList GetSectionList(string key, UserLogin userLogin);
     }
 }
