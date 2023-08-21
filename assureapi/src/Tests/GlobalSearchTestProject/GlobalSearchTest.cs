@@ -140,9 +140,8 @@ namespace GlobalSearchTestProject
         [Test]
         public void Test_GetSearchViewDefinition()
         {
-            int pageid = 0;
             string key = string.Empty;
-            OkObjectResult result = this.controller.SectionSearch(pageid, key) as OkObjectResult;
+            OkObjectResult result = this.controller.SectionSearch(key) as OkObjectResult;
             Assert.AreEqual(200, result.StatusCode);
             Assert.IsNull(result.Value);
         }

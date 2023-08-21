@@ -5,7 +5,6 @@
 namespace Utilities.API
 {
     using Claims.Security;
-    using Microsoft.AspNetCore.Hosting;
     using Utilities.Application.Models;
 
     /// <summary>

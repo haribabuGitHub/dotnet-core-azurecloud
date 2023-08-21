@@ -76,7 +76,7 @@ namespace Utilities.API.Helpers
 
         private static void AddSectionDetails(int pageidentifier, SectionList secList, DbReader oDBReader, List<XNode> elements, SysSettings sysSettings, UserLogin userLogin)
         {
-            XElement element = elements.First() as XElement;
+            XElement element = elements[0] as XElement;
             string sysModuleName = element.Attribute("sysModuleName").Value;
             if (!MenuHelper.IsAllowed(sysModuleName, sysSettings, userLogin))
             {
@@ -219,7 +219,7 @@ namespace Utilities.API.Helpers
             }
 
             List<SectionDetails> details = secList.List.FindAll(x => x.LanguageId == userLogin.objUser.NlsCode);
-            IEnumerable<SectionDetails> itemsToBeRemoved = secList.List.Where(x => details.Any(y => y.ResourceKey == x.ResourceKey && y.PageId == x.PageId && x.LanguageId != userLogin.objUser.NlsCode));
+            IEnumerable<SectionDetails> itemsToBeRemoved = secList.List.Where(x => details.Exists(y => y.ResourceKey == x.ResourceKey && y.PageId == x.PageId && x.LanguageId != userLogin.objUser.NlsCode));
             secList.List = secList.List.FindAll(x => !itemsToBeRemoved.Contains(x));
             FormatSectionResult(userLogin, secList);
 
