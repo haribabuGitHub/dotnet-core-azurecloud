@@ -3163,7 +3163,7 @@ namespace Claims.Cache
             {
                 return m_Cache.RetriveValue<string>(key);
             }
-            else if (m_Cache.ContainsKey(baseLangCode))
+            else if (m_Cache.ContainsKey(baseKey))
             {
                 return m_Cache.RetriveValue<string>(baseKey);
             }
@@ -3196,7 +3196,7 @@ namespace Claims.Cache
             {
                 return m_Cache.RetriveValue<string>(key);
             }
-            else if (m_Cache.ContainsKey(baseLangCode))
+            else if (m_Cache.ContainsKey(baseKey))
             {
                 return m_Cache.RetriveValue<string>(baseKey);
             }
