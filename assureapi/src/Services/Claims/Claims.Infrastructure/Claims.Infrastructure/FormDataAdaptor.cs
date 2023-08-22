@@ -195,6 +195,8 @@ namespace Claims.Infrastructure
                 StoreRequestDataProperties(objFormBase);
                 SetReadOnlyNodesBasedOnPermission(objFormBase, isNewForm);
                 UpdateRequestDataNodes(objFormBase);
+                UpdateRequestDataErrorNode(objFormBase);
+
                 return true;
             }
             catch (RecordNotFoundException excep)
@@ -208,6 +210,58 @@ namespace Claims.Infrastructure
 
             FilterAndProcessErrors(logger);
             return false;
+        }
+
+        private void UpdateRequestDataErrorNode(FormBase objFormBase)
+        {
+            bool ErrorMessage = false;
+            foreach (BusinessAdaptorError error in objFormBase.Errors)
+            {
+                ApiMessage message = new ApiMessage
+                {
+                    Message = GetErrorMessage(error)
+                };
+
+                bool isPermissionError = (error is not null) && !string.IsNullOrEmpty(error.ErrorCode) && error.ErrorCode.Equals("LimitError", StringComparison.InvariantCultureIgnoreCase);
+
+                switch (error?.ErrorType)
+                {
+                    case BusinessAdaptorErrorType.IgnoreErrorMessage:
+                        message.Type = MessageType.IGNORERROR;
+                        break;
+                    case BusinessAdaptorErrorType.Message:
+                        message.Type = MessageType.INFO;
+                        break;
+                    case BusinessAdaptorErrorType.Warning:
+                        message.Type = MessageType.WARNING;
+                        break;
+                    case BusinessAdaptorErrorType.RecordNotFound:
+                        message.Type = MessageType.RECORDNOTFOUND;
+                        break;
+                    default:
+                        message.ErrorCode = isPermissionError ? ErrorSubType.PermissionError : ErrorSubType.None;
+                        message.Type = MessageType.ERROR;
+                        ErrorMessage = true;
+                        break;
+                }
+
+                this.requestData.Errors.Add(message);
+            }
+
+            if (ErrorMessage)
+            {
+                this.requestData.Errors = this.requestData.Errors.Where((x) => x.Type.Equals(MessageType.ERROR)).ToList();
+            }
+        }
+
+        private static string GetErrorMessage(BusinessAdaptorError error)
+        {
+            if (error.oException is not null)
+            {
+                 return error.oException.Message;
+            }
+
+                return(!string.IsNullOrEmpty(error.ErrorDescription) ? error.ErrorDescription : string.Empty);
         }
 
         /// <summary>

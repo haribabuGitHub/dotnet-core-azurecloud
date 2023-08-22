@@ -531,6 +531,11 @@ namespace Claims.API.Controllers
                 return await Task.Run(() => Ok(ResponseData));
             }
 
+            if (ResponseData.Errors.Count > 0)
+            {
+                return await Task.Run(() => this.Ok(ResponseData.Errors));
+            }
+
             return await Task.Run(() => Ok((ResponseData.ViewModel)));
         }
 
