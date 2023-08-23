@@ -6,6 +6,7 @@ namespace Utilities.API.Helpers.LocalizationSetup
 {
     using System;
     using System.Collections.Generic;
+    using System.Data.SqlClient;
     using System.Linq;
     using System.Net.Http;
     using System.Net.Http.Headers;
@@ -521,24 +522,6 @@ namespace Utilities.API.Helpers.LocalizationSetup
                 sqlParameters.Clear();
                 if (count == 0)
                 {
-                    string section = string.Empty;
-                    string keyWord = string.Empty;
-                    string subSection = string.Empty;
-                    sql = "SELECT SECTION_NAME, KEYWORDS, SUBSECTION_NAME  FROM LOCAL_RESOURCE WHERE RESOURCE_KEY=~RESOURCE_KEY~ AND LANGUAGE_ID=1033 AND PAGE_ID=~PAGE_ID~";
-                    sqlParameters.Add("RESOURCE_KEY", objResourceItem.ResourceKey);
-                    sqlParameters.Add("PAGE_ID", objResourceItem.PageId);
-                    using (DbReader reader = DbFactory.ExecuteReader(viewConStr, sql, sqlParameters))
-                    {
-                        if (reader.Read())
-                        {
-                            section = reader.GetString("SECTION_NAME");
-                            keyWord = reader.GetString("KEYWORDS");
-                            subSection = reader.GetString("SUBSECTION_NAME");
-                        }
-                    }
-
-                    sqlParameters.Clear();
-
                     DbWriter dbWriter = DbFactory.GetDbWriter(viewConStr);
                     eDatabaseType dbType = DbFactory.GetDatabaseType(viewConStr);
                     dbWriter.Tables.Add("LOCAL_RESOURCE");
@@ -556,9 +539,7 @@ namespace Utilities.API.Helpers.LocalizationSetup
                     dbWriter.Fields.Add("DTTM_RCD_ADDED", Conversion.ToDbDateTime(DateTime.Now));
                     dbWriter.Fields.Add("DTTM_RCD_LAST_UPD", Conversion.ToDbDateTime(DateTime.Now));
                     dbWriter.Fields.Add("ADDED_BY_USER", userName);
-                    dbWriter.Fields.Add("SECTION_NAME", section);
-                    dbWriter.Fields.Add("KEYWORDS", keyWord);
-                    dbWriter.Fields.Add("SUBSECTION_NAME", subSection);
+                    this.AddSectionDetails(ref sqlParameters, ref objResourceItem, viewConStr, dbWriter);
                     dbWriter.Execute();
 
                     sql = "SELECT LOCAL_RESOURCE_ID FROM LOCAL_RESOURCE WHERE RESOURCE_KEY=~Resource_Key~ AND LANGUAGE_ID=~Language_Code~  AND PAGE_ID=~Page_Id~";
@@ -577,9 +558,34 @@ namespace Utilities.API.Helpers.LocalizationSetup
                     dbWriter.Fields.Add("RESOURCE_VALUE", objResourceItem.ResourceValue);
                     dbWriter.Fields.Add("DTTM_RCD_LAST_UPD", Conversion.ToDbDateTime(DateTime.Now));
                     dbWriter.Fields.Add("ADDED_BY_USER", userName);
+                    this.AddSectionDetails(ref sqlParameters, ref objResourceItem, viewConStr, dbWriter);
                     dbWriter.Execute();
                 }
             }
+        }
+
+        private void AddSectionDetails(ref Dictionary<string,object> sqlParameters, ref ResourceOption objResourceItem, string viewConStr, DbWriter dbWriter)
+        {
+            string section = string.Empty;
+            string keyWord = string.Empty;
+            string subSection = string.Empty;
+            string sql = "SELECT SECTION_NAME, KEYWORDS, SUBSECTION_NAME  FROM LOCAL_RESOURCE WHERE RESOURCE_KEY=~RESOURCE_KEY~ AND LANGUAGE_ID=1033 AND PAGE_ID=~PAGE_ID~";
+            sqlParameters.Add("RESOURCE_KEY", objResourceItem.ResourceKey);
+            sqlParameters.Add("PAGE_ID", objResourceItem.PageId);
+            using (DbReader reader = DbFactory.ExecuteReader(viewConStr, sql, sqlParameters))
+            {
+                if (reader.Read())
+                {
+                    section = reader.GetString("SECTION_NAME");
+                    keyWord = reader.GetString("KEYWORDS");
+                    subSection = reader.GetString("SUBSECTION_NAME");
+
+                    dbWriter.Fields.Add("SECTION_NAME", section);
+                    dbWriter.Fields.Add("KEYWORDS", keyWord);
+                    dbWriter.Fields.Add("SUBSECTION_NAME", subSection);
+                }
+            }
+            sqlParameters.Clear();
         }
 
         private void SaveGlobalMessages(ResourceOption objResourceItem, string viewConStr, string userName, int clientId)
