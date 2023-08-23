@@ -6061,7 +6061,7 @@
               "sURL": "transaction",
               "Seperator": ",",
               "HTTPMethods": "PUT",
-              "Keyname": "splitRowId",
+              "Keyname": "transId",
               "PreImportApiCall": "true",
               "PreImportApiCallUrl": "transaction/{transId}",
               "PreImportApiCallHTTPMethod": "GET",
