@@ -14,6 +14,7 @@ namespace Utilities.API.Helpers.PowerView
     using Claims.Common;
     using Claims.DataModel;
     using Claims.Db;
+    using Claims.ExceptionTypes;
     using Claims.Security;
     using Claims.Settings;
     using Utilities.Application.Models.PowerView;
@@ -160,7 +161,7 @@ namespace Utilities.API.Helpers.PowerView
             XElement xmlEle;
 
             strSql = string.Format("SELECT VIEW_XML FROM NET_VIEW_FORMS WHERE VIEW_ID = {0} AND LOWER(FORM_NAME)='{1}' AND DATA_SOURCE_ID='{2}'", viewId, frmName, userLogin.objRiskmasterDatabase.DataSourceId.ToString());
-            xml = ReadXmlFromDatabase(userLogin.ConnectionStrings.ViewDataSource, strSql);
+            xml = ReadXmlFromDatabase(userLogin.ConnectionStrings.ViewDataSource, strSql, userLogin.ClientId);
 
             xmlEle = XElement.Parse(xml);
 
@@ -1502,19 +1503,17 @@ namespace Utilities.API.Helpers.PowerView
             }
         }
 
-        private static string ReadXmlFromDatabase(string connectionString, string query)
+        private static string ReadXmlFromDatabase(string connectionString, string query, int clientId)
         {
-            string xml = string.Empty;
-
-            using (DbReader objReader = DbFactory.GetDbReader(connectionString, query))
+            using DbReader objReader = DbFactory.GetDbReader(connectionString, query);
+            if (objReader.Read())
             {
-                if (objReader.Read())
-                {
-                    xml = Conversion.ConvertObjToStr(objReader.GetValue("VIEW_XML"));
-                }
+                return Conversion.ConvertObjToStr(objReader.GetValue("VIEW_XML"));
             }
-
-            return xml;
+            else
+            {
+                throw new RMAppException(Globalization.GetString("PowerView.XML.Error", clientId));
+            }
         }
 
         private static void CheckPolicyClaimsViews(string frmName, XmlNode objNode, ref XmlNode claimDepartment, ref XmlNode entinfoNode, SysSettings objSys, XmlDocument objXMLForm, ref XmlNode addinfoNode)
