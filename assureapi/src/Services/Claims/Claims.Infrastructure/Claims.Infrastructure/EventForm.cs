@@ -441,10 +441,10 @@
                     sCaption += " " + sTmp;
                 }
 
-                sCaption = sCaption.Substring(0, Math.Min(sCaption.Length, 25));
+                sCaption = sCaption[..Math.Min(sCaption.Length, 25)];
                 PersonInvolved objPersonInvoled = EventData.PiList.GetPrimaryPi();
 
-                sCaption = EventData.EventId != 0 && (!ReferenceEquals(objPersonInvoled, null))
+                sCaption = EventData.EventId != 0 && (objPersonInvoled is not null)
                     ? $" [{EventData.EventNumber} * {sCaption} * {objPersonInvoled.PiEntity.GetLastFirstName()}]"
                     : $" [{EventData.EventNumber} * {sCaption} * - ]";
             }
@@ -985,19 +985,17 @@
     + "OR E.ENTITY_ID = OH.FACILITY_EID OR E.ENTITY_ID = OH.DEPARTMENT_EID) "
     + "AND OH.DEPARTMENT_EID="
     + EventData.DeptEid;
-            using (DbReader objReader = DbFactory.GetDbReader(EventData.Context.DbConn.ConnectionString, sSql))
+            using DbReader objReader = DbFactory.GetDbReader(EventData.Context.DbConn.ConnectionString, sSql);
+            while (objReader.Read())
             {
-                while (objReader.Read())
+                string sOrg_Trig = objReader.GetValue("TRIGGER_DATE_FIELD").ToString();
+                if (!string.IsNullOrEmpty(sOrg_Trig))
                 {
-                    string sOrg_Trig = objReader.GetValue("TRIGGER_DATE_FIELD").ToString();
-                    if (!string.IsNullOrEmpty(sOrg_Trig))
+                    string sEff_start_dt = objReader.GetValue("EFF_START_DATE").ToString();
+                    string sEff_end_dt = objReader.GetValue("EFF_END_DATE").ToString();
+                    if (!(string.IsNullOrEmpty(sEff_start_dt) && string.IsNullOrEmpty(sEff_end_dt)))
                     {
-                        string sEff_start_dt = objReader.GetValue("EFF_START_DATE").ToString();
-                        string sEff_end_dt = objReader.GetValue("EFF_END_DATE").ToString();
-                        if (!(string.IsNullOrEmpty(sEff_start_dt) && string.IsNullOrEmpty(sEff_end_dt)))
-                        {
-                            IsValidOrgHierarchy(sOrg_Trig, sEff_start_dt, sEff_end_dt);
-                        }
+                        return IsValidOrgHierarchy(sOrg_Trig, sEff_start_dt, sEff_end_dt);
                     }
                 }
             }
@@ -1005,9 +1003,7 @@
             return (false);
         }
 
-#pragma warning disable S3241 // Methods should not return values that are never used
         private bool IsValidOrgHierarchy(string sOrg_Trig, string sEff_start_dt, string sEff_end_dt)
-#pragma warning restore S3241 // Methods should not return values that are never used
         {
             switch (sOrg_Trig)
             {
