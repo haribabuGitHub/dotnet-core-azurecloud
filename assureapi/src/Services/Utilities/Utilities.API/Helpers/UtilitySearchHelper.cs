@@ -6,6 +6,7 @@ namespace Utilities.API.Helpers
 {
     using System;
     using System.Collections.Generic;
+    using System.IO;
     using System.Linq;
     using System.Text;
     using System.Xml.Linq;
@@ -184,8 +185,7 @@ namespace Utilities.API.Helpers
         {
             lock (LockObject)
             {
-                this.xDoc ??= XDocument.Load(System.IO.Path.Combine(this.hostingEnv.ContentRootPath, "App_Data\\UXMDIMenu.xml"));
-
+                this.xDoc ??= XDocument.Load(Path.Combine(this.hostingEnv.ContentRootPath, Path.Combine("App_Data", "UXMDIMenu.xml")));
                 return this.xDoc;
             }
         }
