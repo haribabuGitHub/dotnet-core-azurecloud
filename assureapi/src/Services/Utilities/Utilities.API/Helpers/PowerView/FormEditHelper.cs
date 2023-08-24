@@ -265,7 +265,7 @@ namespace Utilities.API.Helpers.PowerView
                 objDbConnection.Open();
 
                 using DbCommand objCmd = objDbConnection.CreateCommand();
-                objCmd.Parameters.Add(CreateDbParameter("XML", ParameterDirection.Input, viewXML, "UX_VIEW_XML", objCmd));
+                objCmd.Parameters.Add(CreateDbParameter("XML", ParameterDirection.Input, viewXML, "CLAIMS_UX_VIEW", objCmd));
 
                 string sql = $"UPDATE NET_VIEW_FORMS SET CLAIMS_UX_VIEW=~XML~, TAB_VIEW_FLAG = {isFrmTabView}, LAST_UPDATED = '{DateTime.Now:yyyyMMddHHmmss}' WHERE DATA_SOURCE_ID = {userLogin.objRiskmasterDatabase.DataSourceId} AND VIEW_ID= {viewId} AND LOWER(FORM_NAME) = '{frmName.ToLower()}'";
 
