@@ -965,7 +965,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// </summary>
         /// <param name="p_sFileName">File name</param>
         /// <returns>XML as string</returns>
-        internal static string GetXMLFromFile(string p_sFileName)
+        public static string GetXMLFromFile(string p_sFileName)
         {
             string strContent;
 
@@ -1785,7 +1785,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// </summary>
         /// <param name="strAppFilesDirectory">string containing the name of the AppFiles subdirectory</param>
         /// <returns>string containing the path to the AppFiles directory</returns>
-        internal static string GetAppFilesDirectory(string strAppFilesDirectory, IConfiguration configJson)
+        public static string GetAppFilesDirectory(string strAppFilesDirectory, IConfiguration configJson)
         {
             RMConfigurator objRmConfig = new RMConfigurator(configJson);
             return RMConfigurator.CombineFilePath(objRmConfig.AppFilesPath, strAppFilesDirectory);

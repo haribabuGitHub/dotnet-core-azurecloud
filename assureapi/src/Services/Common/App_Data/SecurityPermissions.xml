@@ -2363,4 +2363,8 @@
     <item id="view" funcid="777001" />
     <item id="update" funcid="777002" />
   </transactiontypechange>
+	<powerview funcid="120450">
+		<item id="view" funcid="120451" />
+		<item id="update" funcid="120452" />
+	</powerview>
 </rm>

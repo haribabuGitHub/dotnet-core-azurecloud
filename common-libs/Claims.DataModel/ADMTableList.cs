@@ -137,7 +137,7 @@ namespace Claims.DataModel
 					//TR 2309 Pankaj 2/27/06: Only view permission for Adm Tables giving error. Pass on SysCmd=1 in this case
 					(this.Context.RMUser.IsAllowedEx(secBase,RMPermissions.RMO_VIEW) && !this.Context.RMUser.IsAllowedEx(secBase,RMPermissions.RMO_CREATE))? "1":"");
 			}
-			return string.Format("<ADMTableList>{0}</ADMTableList>",sRet);
+			return string.Format("<AdmTableList>{0}</AdmTableList>", sRet);
 		}
 	}
 }
