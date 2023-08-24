@@ -22,11 +22,10 @@
     [ApiController]
     public class EventsController : BaseController
     {
-        private static readonly List<string> mandotoryFieldByPass = new List<string>() { "EventNumber" };
-
         public EventsController(IConfiguration configuration, IConnectionStringProvider connectionStringProvider, IWebHostEnvironment webHostEnvironment, ILogger<EventsController> logger)
-        : base(configuration, connectionStringProvider, webHostEnvironment, logger, mandotoryFieldByPass)
+        : base(configuration, connectionStringProvider, webHostEnvironment, logger)
         {
+            fieldByPass = new List<string>() { "EventNumber" };
         }
 
         /// <summary>

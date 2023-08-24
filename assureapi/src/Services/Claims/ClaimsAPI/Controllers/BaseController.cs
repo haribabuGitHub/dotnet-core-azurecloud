@@ -43,7 +43,7 @@ namespace Claims.API.Controllers
 
         private readonly IConfiguration configuration;
 
-        private readonly List<string> fieldByPass;
+        protected List<string> fieldByPass = new List<string>();
 
         private readonly ConnectionStrings connectionStrings;
 
@@ -100,13 +100,12 @@ namespace Claims.API.Controllers
 
         private string authToken;
 
-        protected BaseController(IConfiguration configuration, IConnectionStringProvider connectionStringProvider, IWebHostEnvironment webHostEnvironment, ILogger logger, List<string> fieldsByPass = null)
+        protected BaseController(IConfiguration configuration, IConnectionStringProvider connectionStringProvider, IWebHostEnvironment webHostEnvironment, ILogger logger)
         {
             this.configuration = configuration;
             connectionStrings = connectionStringProvider.GetConnectionStrings();
             this.webHostEnvironment = webHostEnvironment;
             this.logger = logger;
-            fieldByPass = fieldsByPass;
         }
 
         protected string AuthenticationToken
