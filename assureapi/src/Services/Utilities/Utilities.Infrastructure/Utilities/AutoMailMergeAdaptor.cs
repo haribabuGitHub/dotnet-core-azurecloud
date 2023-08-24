@@ -13,6 +13,7 @@ namespace Utilities.Infrastructure
     using Utilities.Infrastructure.Interfaces;
     using Utilities.Application.Models.AutoMailMerge;
     using Utilities.Application.MailMerge;
+    using Microsoft.AspNetCore.Hosting;
 
     /// <summary>	
     ///	This class is used to call the application layer component for Mail Merge which 
@@ -34,13 +35,13 @@ namespace Utilities.Infrastructure
         ///		The structure of the output XML document would be as in  in Riskmaster.Application.RMUtilities.WPAAutoDiary.xml
         /// <param name="p_objErrOut">Collection of Errors/Messages</param>		
         /// <returns>True/False for success or failure of the function</returns>
-        public bool GetMergeDefList(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut, UserLogin userLogin)
+        public bool GetMergeDefList(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut, UserLogin userLogin, IWebHostEnvironment hosting)
         {
             AutoMailMerge objAuto;
             try
             {
                 objAuto = new AutoMailMerge(userLogin);
-                p_objXmlOut = objAuto.GetMergeDefList(p_objXmlIn);
+                p_objXmlOut = objAuto.GetMergeDefList(p_objXmlIn, hosting);
                 return true;
             }
             catch (RMAppException p_objException)

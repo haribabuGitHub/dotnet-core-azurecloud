@@ -16,6 +16,7 @@ namespace Utilities.API.Helpers
     using Claims.Models;
     using Claims.Security;
     using Claims.Security.Encryption;
+    using Microsoft.AspNetCore.Hosting;
     using Microsoft.AspNetCore.Http;
     using Microsoft.Extensions.Configuration;
     using Newtonsoft.Json;
@@ -51,11 +52,12 @@ namespace Utilities.API.Helpers
         /// <param name="autoMailMergeAdaptor">The automatic mail merge adaptor.</param>
         /// <param name="autoMailMergeId">The automatic mail merge identifier.</param>
         /// <param name="authToken">The authentication token.</param>
+        /// <param name="hosting">The hosting environment.</param>
         /// <returns>
         ///  Mail merge steps.
         /// </returns>
         /// <exception cref="Claims.ExceptionTypes.RMAppException">Exception.</exception>
-        internal static AutoMailMergeSetup GetMailMergeSteps(HttpRequest request, UserLogin objUserLogin, IAutoMailMergeAdaptor autoMailMergeAdaptor, string autoMailMergeId, string authToken)
+        internal static AutoMailMergeSetup GetMailMergeSteps(HttpRequest request, UserLogin objUserLogin, IAutoMailMergeAdaptor autoMailMergeAdaptor, string autoMailMergeId, string authToken, IWebHostEnvironment hosting)
         {
             AutoMailMergeSetup autoMailMergeSetup = new AutoMailMergeSetup();
             BusinessAdaptorErrors businessAdaptorErrors = new BusinessAdaptorErrors(objUserLogin.ClientId);
@@ -67,7 +69,7 @@ namespace Utilities.API.Helpers
             xmlTemplate.SelectSingleNode("AutoMailMergeWizard/DefId").InnerText = autoMailMergeId.Equals("0") ? string.Empty : autoMailMergeId;
             xmlTemplate.SelectSingleNode("AutoMailMergeWizard/TemplateTypeID").InnerText = requestParams.TryGetValue("TemplateTypeID", out string value) ? value : string.Empty;
 
-            autoMailMergeAdaptor.GetMergeDefList(xmlTemplate, ref xmlDocumentOut, ref businessAdaptorErrors, objUserLogin);
+            autoMailMergeAdaptor.GetMergeDefList(xmlTemplate, ref xmlDocumentOut, ref businessAdaptorErrors, objUserLogin, hosting);
             if (businessAdaptorErrors.Count > 0)
             {
                 throw new RMAppException(businessAdaptorErrors[0].oException.InnerException.Message);
