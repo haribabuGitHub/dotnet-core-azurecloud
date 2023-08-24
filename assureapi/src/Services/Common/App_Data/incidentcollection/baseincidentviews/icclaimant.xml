@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<form name="icclaimant" title="Claimant">
+   <toolbar />
+   <group selected="1" name="icpinv" title="Claimant">
+      <displaycolumn>
+         <control name="clmntlastname" tabindex="1" type="pientitylookup" withlink="yes" firstfield="1" maxlength="255" title="Claimant Last Name" listtableid="PIList" listparam="claimid=%claimid%&amp;claimnumber=%claimnumber%&amp;callingentity=Claimant" tableid="-4" fieldmark="clmnt" required="yes" creatable="1" article1="A" article2="an" ref="claimantEntity.lastName" onchange="EntityChanged('claimantentity');" />
+         <control name="clmntfirstname" type="text" tabindex="2" title="First Name" maxlength="255" ref="claimantEntity.firstName" onchange="EntityChanged('claimantentity');" />
+         <control name="clmntmiddlename" type="text" tabindex="3" title="Middle Name" maxlength="255" ref="claimantEntity.middleName" onchange="EntityChanged('claimantentity');" />
+         <control name="clmnttitle" type="text" tabindex="4" title="Title" maxlength="50" ref="claimantEntity.title" onchange="EntityChanged('claimantentity');" />
+      </displaycolumn>
+      <displaycolumn>
+         <control name="clmntprimaryclmntflag" type="checkbox" tabindex="5" title="Primary Claimant" ref="primaryClmntFlag" />
+         <control name="clmntaddr1" type="text" tabindex="6" maxlength="100" title="Address 1" ref="claimantEntity.addr1" onchange="EntityChanged('claimantentity');" />
+         <control name="clmntaddr2" type="text" tabindex="7" maxlength="100" title="Address 2" ref="claimantEntity.addr2" onchange="EntityChanged('claimantentity');" />
+         <control name="clmntcity" type="text" tabindex="8" title="City" ref="claimantEntity.city" onchange="EntityChanged('claimantentity');" />
+      </displaycolumn>
+      <displaycolumn>
+		<control name="clmntstateid" type="code" codetable="states" tabindex="9" title="State" ref="claimantEntity.stateId"  onchange="EntityChanged('claimantentity');"  countrymappedid="clmntcountrycode"/>
+         <control name="clmntcountrycode" type="code" codetable="COUNTRY" tabindex="10" title="Country" ref="claimantEntity.countryCode" onchange="EntityChanged('claimantentity');" countrymappedid="clmntcountrycode" />
+         <control name="clmntphone1" type="phone" tabindex="11" title="Office Phone" ref="claimantEntity.phone1" onchange="EntityChanged('claimantentity');" countrymappedid="clmntcountrycode" />
+         <control name="clmntphone2" type="phone" tabindex="12" title="Home Phone" ref="claimantEntity.phone2" onchange="EntityChanged('claimantentity');" countrymappedid="clmntcountrycode" />
+         
+      </displaycolumn>
+      <displaycolumn>
+	   <control name="claimantrowid" type="id" ref="claimantEntity.ClaimantRowId" />
+		<control name="clmntemailtype" type="code" codetable="EMAIL_TYPE" tabindex="13" title="EMail Type" ref="claimantEntity.emailTypeCode" />
+         <control name="clmntemail" type="text" tabindex="14" title="EMail" ref="claimantEntity.emailAddress" onchange="validateEmailLostFocus(this);" />
+      </displaycolumn>
+   </group>
+</form>

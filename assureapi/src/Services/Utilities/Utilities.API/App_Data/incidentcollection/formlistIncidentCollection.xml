@@ -1,0 +1,34 @@
+<forms>
+	<group name="Event">
+		<form name="Event" file="event.xml" toplevel="1" toolbarbuttons="approve|reject|save|recordsummary|reporterview" navigationlinks ="" killControls=""/>
+	</group>	
+	<group name="Claims">
+		<form name="General Claims" file="claimgc.xml" toplevel="1" toolbarbuttons="approve|reject|save|recordsummary|reporterview" navigationlinks ="" killControls="confrecflag"/>
+		<form name="Health Claims" file="claimhc.xml" toplevel="1" toolbarbuttons="approve|reject|save|recordsummary|reporterview" navigationlinks ="" killControls="confrecflag"/>
+		<form name="Life Claims" file="claimlc.xml" toplevel="1" toolbarbuttons="approve|reject|save|recordsummary|reporterview" navigationlinks ="" killControls="confrecflag"/>
+		<form name="Property Claims" file="claimpc.xml" toplevel="1" toolbarbuttons="approve|reject|save|recordsummary|reporterview" navigationlinks ="" killControls="confrecflag"/>	
+		<form name="Vehicle Accident Claims" file="claimva.xml" toplevel="1"  toolbarbuttons="approve|reject|save|recordsummary|reporterview" navigationlinks ="" killControls="confrecflag"/>
+		<form name="Non Occupational Claims" file="claimdi.xml" toplevel="1" toolbarbuttons="approve|reject|save|recordsummary|reporterview" navigationlinks ="" killControls="confrecflag"/>
+		<form name="Workers' Compensation Claims" file="claimwc.xml" toplevel="1" toolbarbuttons="approve|reject|save|recordsummary|reporterview" navigationlinks ="" killControls="confrecflag"/>
+	</group>
+
+	<group name="Maintenance">	
+		<form name="Property" file="propertyunit.xml" toplevel="1" toolbarbuttons="approve|reject|save|recordsummary|reporterview" navigationlinks =""  killControls=""/>
+		<form name="Vehicle" file="vehicle.xml" toplevel="1" toolbarbuttons="approve|reject|save|recordsummary|reporterview" navigationlinks ="" killControls=""/>
+		
+
+	</group>
+	<group name="AdminTrackingTables">
+		<form name="admintracking" file="admintracking.xml" toplevel="1" toolbarbuttons="approve|reject|save|recordsummary|reporterview" navigationlinks =""  killControls=""/>
+	</group>
+	<group name="Incident Collection Person Involved">
+	<form name="Claimant" file="icclaimant.xml" toplevel="1" toolbarbuttons="" navigationlinks ="" killControls=""/>
+	<form name="Driver" file="icpidriver.xml" toplevel="1" toolbarbuttons="" navigationlinks ="" killControls=""/>
+	<form name="Employee" file="icpiemployee.xml" toplevel="1" toolbarbuttons="" navigationlinks ="" killControls=""/>
+	<form name="Med Staff" file="icpimedstaff.xml" toplevel="1" toolbarbuttons="" navigationlinks ="" killControls=""/>
+	<form name="Other People" file="icpiother.xml" toplevel="1" toolbarbuttons="" navigationlinks ="" killControls=""/>
+	<form name="Patient" file="icpipatient.xml" toplevel="1" toolbarbuttons="" navigationlinks ="" killControls=""/>
+	<form name="Physician" file="icpiphysician.xml" toplevel="1" toolbarbuttons="" navigationlinks ="" killControls=""/>
+	<form name="Witness" file="icpiwitness.xml" toplevel="1" toolbarbuttons="" navigationlinks ="" killControls=""/>
+	</group>
+</forms>

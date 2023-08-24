@@ -1,0 +1,154 @@
+<forms>
+	<form name="Event" file="event.xml" toplevel="1"/>
+	<form name="Event Dated Text" file="eventdatedtext.xml" toplevel="0"/>
+	<form name="Event Fall Information" file="fallinfo.xml" toplevel="0"/>
+	<form name="MedWatch Info" file="medwatch.xml" toplevel="0"/>
+	<form name="Medwatch Test Info" file="medwatchtest.xml" toplevel="0"/>
+	<form name="Concomitant Products" file="concomitant.xml" toplevel="0"/>
+	<form name="OSHA" file="osha.xml" toplevel="0"/>
+	<form name="Quality Management Initial Review" file="qminitialreview.xml" toplevel="0"/>
+	<form name="Quality Management Physician Advisor Review" file="qmphysadvreview.xml" toplevel="0"/>
+	<form name="Quality Management Committee/Department Review" file="qmcommdeptreview.xml" toplevel="0"/>
+	<form name="Quality Management Quality Manager Review" file="qmqualmgrreview.xml" toplevel="0"/>
+	<form name="Sentinel Event" file="sentinel.xml" toplevel="0" />
+	<form name="Intervention" file="eventintervention.xml" toplevel="0" /> 
+	<form name="General Claims" file="claimgc.xml" toplevel="1"/>
+    <form name="Health Claims" file="claimhc.xml" toplevel="1"/>
+	<form name="Life Claims" file="claimlc.xml" toplevel="1"/>
+  
+	<form name="Property Claims" file="claimpc.xml" toplevel="1"/>
+  <form name="Combined Payment" file="combinedpayment.xml" toplevel="1"/>
+	<form name="Vehicle Accident Claims" file="claimva.xml" toplevel="1"/>
+ 
+	<form name="Unit Involved" file="unit.xml" toplevel="0"/>
+	<form name="Workers' Compensation Claims" file="claimwc.xml" toplevel="1"/>
+  <form name="Case Management List" file="casemanagementlist.xml" toplevel="1"/>
+  <form name="Case Management" file="casemanagement.xml" toplevel="0"/>
+  <form name="Funds Transactions" file="funds.xml" toplevel="1"/>
+	<form name="Funds Split Detail" file="split.xml" toplevel="0"/>
+    <form name="BRS Funds Split Detail" file="brssplit.xml" toplevel="0"/>
+	<form name="Auto Check Transactions" file="autoclaimchecks.xml" toplevel="1"/>
+	<form name="Auto Check Split Detail" file="futurepayments.xml" toplevel="0"/>
+	<form name="Third Party Payment Detail" file="thirdpartypayments.xml" toplevel="0"/>
+	<form name="Time And Expense" file="timeexpenseinvoice.xml" toplevel="1"/>
+	<form name="Time and Expense Details" file="timeandexpensedetails.xml" toplevel="0"/>
+  <groupstart name="Pages Reached From Medical Info"/>
+  <form name="Case Managers" file="cmxcmgrhist.xml" toplevel="0"/>
+  <form name="Case Manager Notes" file="casemgrnotes.xml" toplevel="0"/>
+  <form name="Treatment Plan" file="cmxtreatmentpln.xml" toplevel="0"/>
+  <form name="Medical Mgt Savings" file="cmxmedmgtsavings.xml" toplevel="0"/>
+  <form name="Medical Certificates" file="cmxmedicalcertificate.xml" toplevel="0"/>
+  <groupend/>
+  <groupstart name="Pages Reached From Case MGT/RTW"/>   
+  <form name="Accommodation" file="cmxaccommodation.xml" toplevel="0"/>
+  <form name="Vocational Rehabilitation" file="cmxvocrehab.xml" toplevel="0"/>
+  <groupend/>
+	<form name="Non Occupational Claims" file="claimdi.xml" toplevel="1"/>
+	<form name="Bank Accounts" file="bankaccount.xml" toplevel="1"/>
+	<form name="Bank Account Deposit" file="deposit.xml" toplevel="0"/>
+	<form name="Employee Maintenance" file="employee.xml" toplevel="1"/>
+	<form name="Employee Violation Info" file="violation.xml" toplevel="0"/>
+	<form name="Employee Dependent" file="dependent.xml" toplevel="0"/>
+	<form name="Entity Maintenance" file="entitymaint.xml" toplevel="1"/>
+	<form name="Property Maintenance" file="propertyunit.xml" toplevel="1"/>
+  <form name="Org. Hierarchy Maintenance" file="orghierarchymaint.xml" toplevel="1"/>
+  <form name="Entity Exposure" file="entityexposure.xml" toplevel="0"/>
+  <form name="Entity Contact Info" file="entityxcontactinfo.xml" toplevel="0"/>
+  <form name="Entity Operating As" file="entityxoperatingas.xml" toplevel="0"/>
+  <form name="Address Maintenance" file="address.xml" toplevel="1"/>
+	<form name="Patient Tracking" file="patient.xml" toplevel="1"/>
+	<form name="Patient Procedure" file="patientprocedure.xml" toplevel="0"/>
+  <form name="Driver Maintenance" file="driver.xml" toplevel="1"/>
+  <form name="Client Program" file="clientprog.xml" toplevel="1" />
+  <form name="Syndicate/Insurer" file="syndicate.xml" toplevel="0"/>
+	<form name="UMR" file="umr.xml" toplevel="0"/>
+	<form name="Banking Information" file="umrbankaccount.xml" toplevel="0"/>
+	<form name="People Maintenance" file="people.xml" toplevel="1"/>
+	<form name="Disability Plan" file="plan.xml" toplevel="1"/>
+	<form name="Plan Class" file="planclasses.xml" toplevel="0"/>
+	<form name="Physician Maintenance" file="physician.xml" toplevel="1"/>	
+	<form name="Physician Privileges" file="physicianprivilege.xml" toplevel="0"/>
+	<form name="Physician Certifications" file="physiciancertification.xml" toplevel="0"/>
+	<form name="Physician Education" file="physicianeducation.xml" toplevel="0"/>
+	<form name="Physician Previous Hospital" file="physicianprevhospital.xml" toplevel="0"/>
+  <form name="Medical Management" file="medicalmanagement.xml" toplevel="1"/>
+   <form name="Encounter Form Grid" file="medicalmanagementmedication.xml" toplevel="0"/>
+  <form name="Titers Information" file="titersinformation.xml" toplevel="0"/>
+  <form name="Vaccination Information" file="vaccinationinformation.xml" toplevel="0"/>
+  <form name="Vaccination" file="vaccination.xml" toplevel="0"/>
+ 
+	<form name="Policy Maintenance" file="policy.xml" toplevel="1"/>
+	<form name="Entity Appointment" file="entityappointment.xml" toplevel="1"/>
+	<form name="Policy Coverage" file="policycoverage.xml" toplevel="0"/>
+  <form name="Policy Limit" file="polcovlimit.xml" toplevel="0"/>
+	<form name="Policy MCO" file="policymco.xml" toplevel="0"/>
+  <form name="Policy Property Unit" file="policyproperty.xml" toplevel="0"/>
+  <form name="Policy Site Unit" file="policysite.xml" toplevel="0"/>
+  <form name="Policy Vehicle Unit" file="policyvehicle.xml" toplevel="0"/>
+	<form name="Insurer" file="policyinsurer.xml" toplevel="0"/>
+	<form name="ReInsurer" file="policyreinsurer.xml" toplevel="0"/>
+	<form name="Staff Maintenance" file="staff.xml" toplevel="1"/>
+	<form name="Staff Privileges" file="staffprivilege.xml" toplevel="0"/>
+	<form name="Vehicle Maintenance" file="vehicle.xml" toplevel="1"/>
+	<form name="Vehicle Inspection Data" file="vehicleinspections.xml" toplevel="0"/>
+  <form name="Leave Plan Maintenance" file="leaveplan.xml" toplevel="1"/>
+  <form name="Catastrophe Maintenance" file="catastrophe.xml" toplevel="1"/>
+	<groupstart name="Pages Reached From Claims"/>
+	<form name="Arbitration" file="arbitration.xml" toplevel="0"/> 
+	<form name="Mediation" file="mediation.xml" toplevel="0"/> 
+	<form name="Adjuster" file="adjuster.xml" toplevel="0"/>
+	<form name="Adjuster Dated Text" file="adjusterdatedtext.xml" toplevel="0"/>
+	<form name="Claimant Info" file="claimant.xml" toplevel="0"/>
+  <form name="VSS Assignment" file="vssassignment.xml" toplevel="0"/>
+	<form name="Defendant Info" file="defendant.xml" toplevel="0"/>
+	<form name="Deductible Details" file="deductibledetail.xml" toplevel="0"/>
+  <form name="Demand Offer" file="demandoffer.xml" toplevel="0"/>
+  <form name="Disability Payments" file="nonocc.xml" toplevel="0"/>
+  <form name="Expert Witness" file="expert.xml" toplevel="0"/>
+	<form name="Litigation" file="litigation.xml" toplevel="0"/>
+  <form name="Leave" file="leave.xml" toplevel="0"/>
+  <form name="Subrogation" file="subrogation.xml" toplevel="0"/>
+  <form name="Propertyloss" file="propertyloss.xml" toplevel="0"/>
+  <form name="Liabilityloss" file="liabilityloss.xml" toplevel="0"/>
+	<form name="Injuryloss" file="piinjury.xml" toplevel="0"/>
+  <form name="Reserve" file="reservecurrent.xml" toplevel="0"/>
+  <form name="Salvage" file="salvage.xml" toplevel="0"/>
+  	<form name="Site Maintenance" file="siteunit.xml" toplevel="1"/>
+	<form name="Attach Diary" file="attachdiary.xml" toplevel="0"/>
+	  <form name="Claimant MMSEA" file="claimantmmsea.xml" toplevel="1" />
+   <form name="MMSEA TPOC" file="clmtmmseatpoc.xml" toplevel="0" />
+   <form name="MMSEA Party" file="claimantmmseaxparty.xml" toplevel="0" />
+    <form name="Property Quotation " file="propertylossquotation.xml" toplevel="1"/>
+	<form name="Property Quotation Details" file="quotationdetails.xml" toplevel="0"/>
+	<form name="Vehicle Quotation" file="vehiclequotation.xml" toplevel="1"/>		
+	<form name="Vehicle Quotation Details" file="unitxvehiclequotation.xml" toplevel="0"/>
+	<groupend/>
+	<groupstart name="Pages Reached From Persons Involved Or Claims"/>
+	 <form name="Addresses" file="entityxaddresses.xml" toplevel="0"/>	
+  <form name="Driver Involved" file="pidriver.xml" toplevel="0"/>
+	<form name="Employee Involved" file="piemployee.xml" toplevel="0"/>
+	<form name="Employee Dependent Involved" file="pidependent.xml" toplevel="0"/>
+	<form name="Employee Involved Restriction" file="pirestriction.xml" toplevel="0"/>
+	<form name="Employee Involved Work Loss" file="piworkloss.xml" toplevel="0"/>
+	<form name="Medical Staff Involved" file="pimedstaff.xml" toplevel="0"/>
+	<form name="Medical Staff Involved Privileges" file="pimedstaffprivilege.xml" toplevel="0"/>
+	<form name="Medical Staff Involved Certification" file="pimedstaffcertification.xml" toplevel="0"/>
+	<form name="Other Person Involved" file="piother.xml" toplevel="0"/>
+	<form name="Jurisdictional License Or Code" file="jurisdictionlicensecodes.xml" toplevel="0"/>
+	<form name="Patient Involved" file="pipatient.xml" toplevel="0"/>
+	<form name="Patient Involved Procedure" file="piprocedure.xml" toplevel="0"/>
+	<form name="Physican Involved" file="piphysician.xml" toplevel="0"/>
+	<form name="Physician Involved Contracts" file="providercontract.xml" toplevel="0"/>
+	<form name="Physician Involved Privileges" file="piprivilege.xml" toplevel="0"/>
+	<form name="Physician Involved Certifications" file="picertification.xml" toplevel="0"/>
+	<form name="Physician Involved Education" file="pieducation.xml" toplevel="0"/>
+	<form name="Physician Involved Previous Hospital" file="piprevhospital.xml" toplevel="0"/>
+	<form name="Witness Involved" file="piwitness.xml" toplevel="0"/>
+  <form name="Insured Loss" file="insuredloss.xml" toplevel="0"/>
+	<groupend/>
+	<groupstart name="Admin Tracking Tables"/>
+	<groupstart name="Pages Reached From Diaries"/>
+	<form name="Diary Entry" file="creatediary.xml" toplevel="0"/>
+	<form name="Diary Details" file="diarydetails.xml" toplevel="0"/>
+	<groupend/>
+</forms>

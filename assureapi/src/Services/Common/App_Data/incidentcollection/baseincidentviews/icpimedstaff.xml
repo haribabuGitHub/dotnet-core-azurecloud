@@ -1,0 +1,35 @@
+<?xml version="1.0"?>
+<form name="icpimedstaff" title="Person Involved">
+    <toolbar></toolbar>
+    <group selected="1" name="icpinv" title="Med Staff">
+        <displaycolumn>
+             <control name="medstaffnumber" type="text" firstfield="1" tabindex="1" title="Staff Number" maxlength="50" entitylock="true" ref="medicalStaff.medicalStaffNumber" />
+			<control name="firstname" type="text" tabindex="3" title="First Name" maxlength="255" entitylock="true" ref="medicalStaff.staffEntity.firstName" onchange="fillinitials()" uxtabindex="4"/>
+			<control name="middlename" type="text" tabindex="4" title="Middle Name" maxlength="255" entitylock="true" ref="medicalStaff.staffEntity.middleName" uxtabindex="5"/>
+			<control name="lastname" type="text" tabindex="2" title="Last Name" maxlength="255" required="yes" entitylock="true" ref="medicalStaff.staffEntity.lastName" onchange="fillinitials()" uxtabindex="3"/>
+        </displaycolumn>
+		<displaycolumn>
+			<control name="addr1" type="text" tabindex="5" title="Address 1" maxlength="100" entitylock="true" ref="medicalStaff.staffEntity.addr1" uxtabindex="6" />
+			<control name="addr2" type="text" tabindex="6" title="Address 2" maxlength="100" entitylock="true" ref="medicalStaff.staffEntity.addr2" uxtabindex="7" />
+			<control name="addr3" type="text" tabindex="7" title="Address 3" maxlength="100" entitylock="true" ref="medicalStaff.staffEntity.addr3" uxtabindex="8" />
+			<control name="addr4" type="text" tabindex="8" title="Address 4" maxlength="100" entitylock="true" ref="medicalStaff.staffEntity.addr4" uxtabindex="9" />
+        </displaycolumn>
+		<displaycolumn>
+			<control name="city" type="text" tabindex="9" title="City" maxlength="50" entitylock="true" ref="medicalStaff.staffEntity.city" uxtabindex="10"/>
+			<control name="stateid" type="code" codetable="states" tabindex="10" title="State" entitylock="true" ref="medicalStaff.staffEntity.stateId" uxtabindex="11"  countrymappedid="countrycode_codelookup_cid"/>
+			<control name="county" type="text" tabindex="13" title="County" maxlength="50" entitylock="true" ref="medicalStaff.staffEntity.county" uxtabindex="13"/>      
+			<control name="countrycode" type="code" codetable="COUNTRY" tabindex="14" title="Country" entitylock="true" ref="medicalStaff.staffEntity.countryCode" uxtabindex="14" onchange="CountryChanged();"/>
+        </displaycolumn>
+		<displaycolumn>
+            <control name="faxnumber" type="phone" tabindex="28" title="Fax" maxlength="50" entitylock="true" ref="medicalStaff.staffEntity.faxNumber" countrymappedid="countrycode_codelookup_cid" uxtabindex="23" />
+			 <control name="emergencycontact" type="phone" tabindex="29" title="Emergency Contact #" maxlength="50" entitylock="true" ref="medicalStaff.emergencyContact" uxtabindex="24" countrymappedid="countrycode_codelookup_cid" />
+			<control name="cellularnumber" type="phone" tabindex="27" title="Cellular Phone" maxlength="50" entitylock="true" ref="medicalStaff.cellularNumber" uxtabindex="22" />
+			<control name="beepernumber" type="phone" tabindex="26" title="Beeper #" maxlength="50" entitylock="true" ref="medicalStaff.beeperNumber" uxtabindex="21" />
+        </displaycolumn>
+        <displaycolumn>
+            <control name="licencenumber" type="text" tabindex="45" title="License Number" ref="medicalStaff.licNum" uxtabindex="41" />
+			<control name="emailtypecode" type="code" codetable="EMAIL_TYPE" tabindex="42" title="EMail Type" ref="medicalStaff.staffEntity.emailTypeCode" uxtabindex="17" />
+			<control name="emailaddress" type="text" tabindex="43" title="EMail" ref="medicalStaff.staffEntity.emailAddress"  onblur=" validateEmailLostFocus(this);" uxtabindex="18"/>   
+        </displaycolumn>
+    </group>
+</form>

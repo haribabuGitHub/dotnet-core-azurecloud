@@ -1,0 +1,38 @@
+<?xml version="1.0"?>
+<form name="icpiother" title="Person Involved">
+    <toolbar></toolbar>
+    <group selected="1" name="icpinv" title="People">
+        <displaycolumn>
+             <control name="entitytableid" required="yes" type="combobox" title="Type" ref="sysExData.entityXTableID" tabindex="1" itemsetref="entityTypeList" />
+             <control name="entitytableidtextname" tabindex="1" title="Type" type="readonly" ref="sysExData.entityTypeName"/>
+			<control name="firstname" type="text" tabindex="3" title="First Name" maxlength="255" entitylock="true" ref="piEntity.firstName" onchange="fillinitials()"/>
+			<control name="middlename" type="text" tabindex="5" title="Middle Name" maxlength="255" entitylock="true" ref="piEntity.middleName" />
+        </displaycolumn>
+		<displaycolumn>
+            <control name="lastname" type="text" firstfield="1" tabindex="2" title="Last Name" maxlength="255" required="yes" entitylock="true" ref="piEntity.lastName" onchange="fillinitials()"/>
+            <control name="licenceno" type="text" tabindex="51" title="License/Agent Number" maxlength="50" ref="piEntity.referenceNumber" />
+		</displaycolumn>	
+		<displaycolumn>
+		<control name="addr1" type="text" tabindex="8" title="Address 1" maxlength="100" entitylock="true" ref="piEntity.addr1" />
+		<control name="addr2" type="text" tabindex="9" title="Address 2" maxlength="100" entitylock="true" ref="piEntity.addr2" />
+		<control name="addr3" type="text" tabindex="10" title="Address 3" maxlength="100" entitylock="true" ref="piEntity.addr3" />
+		<control name="addr4" type="text" tabindex="11" title="Address 4" maxlength="100" entitylock="true" ref="piEntity.addr4" />
+		</displaycolumn>
+		<displaycolumn>
+		<control name="city" type="text" tabindex="12" title="City" maxlength="50" entitylock="true" ref="piEntity.city" />
+		<control name="stateid" type="code" codetable="states" tabindex="13" title="State" entitylock="true" ref="piEntity.stateId" countrymappedid="countrycode_codelookup_cid"/>
+		<control name="county" type="text" tabindex="15" title="County" maxlength="50" entitylock="true" ref="piEntity.county" />
+		<control name="countrycode" type="code" codetable="COUNTRY" tabindex="14" title="Country" entitylock="true" ref="piEntity.countryCode" onchange="CountryChanged();"/>
+		</displaycolumn>
+        <displaycolumn>
+        	<control name="phone1" type="phone" tabindex="40" title="Office Phone" maxlength="50" entitylock="true" ref="piEntity.phone1" countrymappedid="countrycode_codelookup_cid"/>
+			<control name="phone2" type="phone" tabindex="41" title="Home Phone" maxlength="50" entitylock="true" ref="piEntity.phone2" countrymappedid="countrycode_codelookup_cid"/>
+			<control name="faxnumber" type="phone" tabindex="42" title="Fax" maxlength="50" entitylock="true" ref="piEntity.faxNumber" countrymappedid="countrycode_codelookup_cid"/>
+			<control name="emailtypecode" type="code" codetable="EMAIL_TYPE" tabindex="16" title="EMail Type" ref="piEntity.emailTypeCode" />
+        </displaycolumn>
+		<displaycolumn>
+		<control name="pirowid" type="id" ref="piEntity.PiRowId" />
+        	 <control name="emailaddress" type="text" tabindex="18" title="EMail" ref="piEntity.emailAddress" maxlength="100" entitylock="true" onblur=" validateEmailLostFocus(this);" />   
+        </displaycolumn>
+    </group>
+</form>

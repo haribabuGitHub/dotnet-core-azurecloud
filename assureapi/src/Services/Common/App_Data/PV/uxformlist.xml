@@ -1,0 +1,5 @@
+<forms>
+ <form name="sentinel.xml"/>
+ <form name="casemanagement.xml"/>
+ <form name="policy.xml"/>
+ </forms>

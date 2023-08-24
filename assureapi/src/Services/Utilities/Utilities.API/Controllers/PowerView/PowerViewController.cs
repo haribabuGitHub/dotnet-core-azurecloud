@@ -97,7 +97,7 @@ namespace Utilities.API.Controllers
         [ModuleAuthorize(permissionType: "view")]
         public IActionResult GetPowerViewDefinition(int viewId)
         {
-            PVDefinition pvDefinition = this.powerview.GetPVDefinition(viewId, this.UserLogin, this.UserLogin.ConnectionStrings.ViewDataSource, this.ClientId, this.AuthenticationToken);
+            PVDefinition pvDefinition = this.powerview.GetPVDefinition(viewId, this.UserLogin, this.UserLogin.ConnectionStrings.ViewDataSource, this.ClientId, this.AuthenticationToken, this.HostEnvironment);
             return this.Ok(pvDefinition);
         }
     }

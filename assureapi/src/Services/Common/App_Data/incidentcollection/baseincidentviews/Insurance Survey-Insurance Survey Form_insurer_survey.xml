@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<form name="admintracking" title="Insurance Survey Form" sid="13000" topbuttons="1" supp="INSURER_SURVEY" viewid="68">
+   <subtitle valuenodepath="" />
+   <toolbar>
+      <button type="new" title="Add New" />
+      <button type="save" title="Save" />
+      <!--<button type="movefirst" title="Move First"/> MITS 15593 -->
+      <!--<button type="moveprevious" title="Move Previous"/> MITS 15593 -->
+      <!--<button type="movenext" title="Move Next"/> MITS 15593 -->
+      <!--<button type="movelast" title="Move Last"/> MITS 15593 -->
+      <button type="delete" title="Delete Record" />
+      <button type="esumm" title="Executive Summary" />
+      <button type="attach" title="Attach Documents" name="attachdocuments" />
+      <!-- BSB 12.05.2005 At this time docs cannot yet be attached to adm tracking. <button type="attach" title="Attach Documents"/> -->
+      <!--<button type="search" title="Search"/> MITS 15593 -->
+      <!--<button type="lookup" title="Lookup Data" hideinux="true"/>-->
+      <button type="filtereddiary" title="View Record Diaries" />
+      <button type="diary" title="Diary" />
+      <button type="recordsummary" title="Record Summary" />
+      <button type="mailmerge" title="Mail Merge" />
+      <!--Parijat: Mits 11497-->
+      <button type="sendmail" title="Send Mail" />
+      <!--Indu Mits 28937-->
+      <!--<button type="tableList" title="Admin Tracking Table List" name="btnTableList"/>-->
+      <button type="btnGotoRecord" title="Go To Record" />
+      <!--End of Mits 28937-->
+   </toolbar>
+   <group name="admgroup" title="Insurance Survey" selected="1">
+      <displaycolumn>
+         <control name="namefull_text" title="Your Full Name" tabindex="32136" class="half" ref="/Instance/ADMTable/NAMEFULL_TEXT" type="text" maxlength="50" />
+         <control name="contactnumb_text" title="Contact Number" tabindex="32137" class="half" ref="/Instance/ADMTable/CONTACTNUMB_TEXT" type="text" maxlength="50" />
+         <control name="datetoday_date" title="Date" tabindex="32138" class="half" ref="/Instance/ADMTable/DATETODAY_DATE" type="date" />
+         <control name="docvisit_code" title="Clinic/hospital visit frequency in last 1 year" tabindex="32139" class="half" ref="/Instance/ADMTable/DOCVISIT_CODE" type="code" codetable="IS_DOCVISIT" />
+      </displaycolumn>
+      <displaycolumn>
+         <control name="insuranceco_code" title="Did you require Insurance Company approval?" tabindex="32140" class="half" ref="/Instance/ADMTable/INSURANCECO_CODE" type="code" codetable="Choicecodes" />
+         <control name="propmt_code" title="In how much time insurance company responded?" tabindex="32141" class="half" ref="/Instance/ADMTable/PROPMT_CODE" type="code" codetable="IS_Time" />
+         <control name="reimburseme_code" title="Have you asked for reimbursement in last 1 year?" tabindex="32142" class="half" ref="/Instance/ADMTable/REIMBURSEME_CODE" type="code" codetable="Choicecodes" />
+         <control name="timetaken_code" title="Time taken by the insurance firm to settle claim" tabindex="32143" class="half" ref="/Instance/ADMTable/TIMETAKEN_CODE" type="code" codetable="IS_settle" />
+      </displaycolumn>
+      <displaycolumn>
+         <control name="expensecove_code" title="Were all your medical expenses been covered?" tabindex="32144" class="half" ref="/Instance/ADMTable/EXPENSECOVE_CODE" type="code" codetable="Choicecodes" />
+         <control name="htlinesatis_code" title="Was the hotline assistance satisfactory?" tabindex="32145" class="half" ref="/Instance/ADMTable/HTLINESATIS_CODE" type="code" codetable="Choicecodes" />
+         <control name="assistanceh_code" title="Have you used insurer hotline assistance?" tabindex="32146" class="half" ref="/Instance/ADMTable/ASSISTANCEH_CODE" type="code" codetable="Choicecodes" />
+         <control name="assistancef_memo" title="What was the issue with hotline assistance>" tabindex="32147" class="half" ref="/Instance/ADMTable/ASSISTANCEF_MEMO" type="textml" />
+      </displaycolumn>
+      <displaycolumn>
+         <control name="needsatisfy_code" title="Does Medical network coverage satisfy your need?" tabindex="32148" class="half" ref="/Instance/ADMTable/NEEDSATISFY_CODE" type="code" codetable="Choicecodes" />
+         <control name="renewpolicy_code" title="Would you renew your policy?" tabindex="32149" class="half" ref="/Instance/ADMTable/RENEWPOLICY_CODE" type="code" codetable="Choicecodes" />
+         <control name="ratinginsur_code" title="Rate the service of your Insurance Company" tabindex="32150" class="half" ref="/Instance/ADMTable/RATINGINSUR_CODE" type="code" codetable="IS_feedback" />
+         <control name="commentifan_html" title="Please write your comments feedback if any" tabindex="32151" class="half" ref="/Instance/ADMTable/COMMENTIFAN_HTML" type="htmltext" fieldtype="supphtmlfield" />
+      </displaycolumn>
+      <displaycolumn colrowspan="6">
+         <control name="row_id" title="" tabindex="32134" class="half" ref="/Instance/ADMTable/ROW_ID" type="id" />
+         <control name="deleted_flag" title="" tabindex="32135" class="half" ref="/Instance/ADMTable/DELETED_FLAG" type="id" />
+      </displaycolumn>
+   </group>
+   <section name="admdata" />
+   <internal name="SysFormIdName" type="hidden" ref="Instance/UI/FormVariables/SysFormIdName" value="recordid" />
+   <internal name="SysFormPIdName" type="hidden" ref="Instance/UI/FormVariables/SysFormPIdName" value="" />
+   <internal name="SysSid" type="hidden" ref="Instance/UI/FormVariables/SysSid" value="13000" />
+   <internal name="SysFormId" type="hidden" ref="Instance/UI/FormVariables/SysFormId" value="" />
+   <internal name="SysFormPForm" type="hidden" ref="Instance/UI/FormVariables/SysFormPForm" value="" />
+   <internal name="SysEx" type="hidden" ref="Instance/UI/FormVariables/SysEx" value="/Instance/UI/FormVariables/SysExData/AdmTableName" />
+   <internal name="SysExRecordCnt" type="hidden" ref="/Instance/UI/FormVariables/SysExData/ADMRecordCount" value="/Instance/UI/FormVariables/SysExData/ADMRecordCount" />
+   <internal name="SysCmd" type="hidden" ref="Instance/UI/FormVariables/SysCmd" value="" />
+   <internal name="SysCmdConfirmSave" type="hidden" ref="Instance/UI/FormVariables/SysCmdConfirmSave" value="" />
+   <internal name="SysCmdQueue" type="hidden" ref="Instance/UI/FormVariables/SysCmdQueue" value="" />
+   <internal name="SysCmdText" type="hidden" ref="Instance/UI/FormVariables/SysCmdText" value="Navigate" />
+   <internal name="SysClassName" type="hidden" ref="Instance/UI/FormVariables/SysClassName" value="ADMTable" />
+   <internal name="SysSerializationConfig" type="hidden" ref="Instance/UI/FormVariables/SysSerializationConfig" />
+   <internal type="hidden" name="SysFormName" ref="Instance/UI/FormVariables/SysFormName" value="admintracking|INSURER_SURVEY" />
+   <internal type="hidden" name="SysFormPId" ref="Instance/UI/FormVariables/SysFormPId" value="" />
+   <internal type="hidden" name="SysPSid" ref="Instance/UI/FormVariables/SysPSid" value="13000" />
+   <internal name="SysViewType" type="hidden" ref="Instance/UI/FormVariables/SysViewType" value="" />
+   <internal name="SysNotReqNew" type="hidden" ref="Instance/UI/FormVariables/SysNotReqNew" value="" />
+</form>

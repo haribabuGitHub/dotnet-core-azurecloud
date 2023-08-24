@@ -1,0 +1,122 @@
+<form name="event" title="Event" sid="11000" topbuttons="1" supp="EVENT_SUPP" viewid="38" modifiedinux="true" readonly="false">
+    <subtitle valuenodepath="/Instance/UI/FormVariables/SysExData/SubTitle" />
+    <toolbar>
+        <button type="save" title="Save"></button>
+		<button type="recordsummary" title="Record Summary"></button>
+    </toolbar>
+    <group name="eventinfo" title="Event Info" selected="1">
+        <displaycolumn>
+            <control name="dateofevent" type="date" tabindex="12" title="Date Of Incident" required="yes" ref="Instance/Event/DateOfEvent" onchangefunctionname="ValidateEventChange();">
+                <parentField>Field</parentField>
+                <help>none</help>
+            </control>
+            <control name="timeofevent" type="time" tabindex="22" title="Time Of Incident" required="yes" ref="Instance/Event/TimeOfEvent">
+                <parentField>Field</parentField>
+                <help>none</help>
+            </control>
+            <control name="eventnumber" type="text" tabindex="1" firstfield="1" title="Incident Number" maxlength="50" required="yes" value="0" ref="Instance/Event/EventNumber">
+                <parentField>Field</parentField>
+                <help>none</help>
+            </control>
+            <control name="eventtypecode" type="code" tabindex="2" codetable="EVENT_TYPE" title="Incident Type" required="yes" codeid="" ref="Instance/Event/EventTypeCode">
+                <parentField>Field</parentField>
+                <help>none</help>
+            </control>
+        </displaycolumn>
+        <displaycolumn>
+            <control name="datereported" type="date" tabindex="16000" title="Date Reported" required="yes" ref="Instance/Event/DateReported"></control>
+            <control name="timereported" type="time" tabindex="16010" title="Time Reported" required="yes" ref="Instance/Event/TimeReported"></control>
+            <control name="depteid" type="orgh" tabindex="16050" title="Department" orglevel="Department" codeid="" ref="Instance/Event/DeptEid" required="yes">
+                <parentField>Field</parentField>
+                <help>none</help>
+            </control>
+            <control name="causecode" type="code" tabindex="42" uxtabindex="38" codetable="CAUSE_CODE" title="Cause Code" ref="Instance/Event/CauseCode"></control>
+        </displaycolumn>
+        <displaycolumn>
+            <control name="eventdescription" type="memo" locevtdesc="yes" tabindex="35" uxtabindex="23" title="Event Description" AllowFormatText="true" cols="" rows="" readonly="false" ref="Instance/Event/EventDescription"></control>
+            <control name="locationareadesc" type="memo" locevtdesc="yes" tabindex="22" uxtabindex="22" firstfield="1" title="Location Description" AllowFormatText="true" cols="" rows="" ref="Instance/Event/LocationAreaDesc"></control>
+            <control name="addr1" type="text" maxlength="100" tabindex="24" uxtabindex="26" title="Location Address 1" ref="Instance/Event/Addr1"></control>
+            <control name="addr2" type="text" maxlength="100" tabindex="25" uxtabindex="27" title="Location Address 2" ref="Instance/Event/Addr2"></control>
+        </displaycolumn>
+        <displaycolumn>
+            <control name="countrycode" type="code" codetable="COUNTRY" tabindex="28" uxtabindex="30" title="Country" codeid="" ref="Instance/Event/CountryCode"></control>
+            <control name="stateid" type="code" tabindex="29" uxtabindex="31" codetable="states" title="State" codeid="" ref="Instance/Event/StateId" countrymappedid="countrycode"></control>
+            <control name="city" type="text" tabindex="31" uxtabindex="32" title="City" ref="Instance/Event/City"></control>
+            <control name="zipcode" type="zip" tabindex="32" uxtabindex="34" title="Zip" ref="Instance/Event/ZipCode" countrymappedid="countrycode_codelookup_cid"></control>
+        </displaycolumn>
+        <displaycolumn colrowspan="6">
+            <control name="noofinjuries" type="numeric" tabindex="44" uxtabindex="39" title="Number Of Injuries" ref="Instance/Event/NoOfInjuries" min="0"></control>
+            <control name="nooffatalities" type="numeric" tabindex="45" uxtabindex="40" title="Number Of Fatalities" ref="Instance/Event/NoOfFatalities" min="0"></control>
+        </displaycolumn>
+        <parentField>Field</parentField>
+        <help>none</help>
+    </group>
+    <group name="repinfo" title="Reporter Info">
+        <displaycolumn colrowspan="4">
+            <control name="replastname" type="entitylookup" maxlength="255" firstfield="1" tabindex="162" title="Reporter's Last Name" tableid="" fieldmark="rep" creatable="1" ref="Instance/Event/ReporterEntity/LastName"></control>
+            <control name="repfirstname" type="text" tabindex="172" title="First Name" maxlength="255" ref="Instance/Event/ReporterEntity/FirstName"></control>
+            <control name="reptaxid" type="ssn" tabindex="232" title="Soc. Sec No" maxlength="20" ref="Instance/Event/ReporterEntity/TaxId" countrymappedid="repcountrycode_codelookup_cid"></control>
+        </displaycolumn>
+        <displaycolumn colrowspan="4">
+            <control name="repphone1" type="phone" tabindex="16150" title="Primary  Phone Number" maxlength="50" ref="Instance/Event/ReporterEntity/Phone1" countrymappedid="repcountrycode_codelookup_cid">
+                <parentField>Field</parentField>
+                <help>none</help>
+            </control>
+            <control name="repphone2" type="phone" tabindex="16160" title="Secondary Phone Number" maxlength="50" ref="Instance/Event/ReporterEntity/Phone2" countrymappedid="repcountrycode_codelookup_cid">
+                <parentField>Field</parentField>
+                <help>none</help>
+            </control>
+            <control name="repemailaddress" type="text" title="EMail" tabindex="16180" maxlength="100" ref="/Instance/Event/ReporterEntity/EmailAddress"></control>
+        </displaycolumn>
+        <parentField>Field</parentField>
+        <help>none</help>
+    </group>
+    
+    <internal type="hidden" name="SysCmd" ref="Instance/UI/FormVariables/SysCmd"></internal>
+    <internal type="hidden" name="SysCmdConfirmSave" ref="Instance/UI/FormVariables/SysCmdConfirmSave"></internal>
+    <internal type="hidden" name="SysCmdQueue" ref="Instance/UI/FormVariables/SysCmdQueue"></internal>
+    <internal type="hidden" name="SysCmdText" ref="Instance/UI/FormVariables/SysCmdText" value="Navigate"></internal>
+    <internal type="hidden" name="SysClassName" ref="Instance/UI/FormVariables/SysClassName" value="Event"></internal>
+    <internal type="hidden" name="SysSerializationConfig" ref="Instance/UI/FormVariables/SysSerializationConfig">
+        <Event>
+            <EventXDatedTextList>
+                <EventXDatedText></EventXDatedText>
+            </EventXDatedTextList>
+            <ReporterEntity></ReporterEntity>
+            <EventQM></EventQM>
+            <EventMedwatch></EventMedwatch>
+            <EventXAction></EventXAction>
+            <EventXOutcome></EventXOutcome>
+            <Supplementals></Supplementals>
+        </Event>
+    </internal>
+    <internal type="hidden" name="SysFormPForm" ref="Instance/UI/FormVariables/SysFormPForm" value=""></internal>
+    <internal type="hidden" name="SysFormPIdName" ref="Instance/UI/FormVariables/SysFormPIdName" value=""></internal>
+    <internal type="hidden" name="SysFormPId" ref="Instance/UI/FormVariables/SysFormPId" value=""></internal>
+    <internal type="hidden" name="SysPSid" ref="Instance/UI/FormVariables/SysPSid" value=""></internal>
+    <internal type="hidden" name="SysEx" ref="Instance/UI/FormVariables/SysEx" value=""></internal>
+    <internal type="hidden" name="SysNotReqNew" ref="Instance/UI/FormVariables/SysNotReqNew" value="eventnumber|timeofevent|timereported"></internal>
+    <internal type="hidden" name="SysFormName" ref="Instance/UI/FormVariables/SysFormName" value="event"></internal>
+    <internal type="hidden" name="SysFormIdName" ref="Instance/UI/FormVariables/SysFormIdName" value="eventid"></internal>
+    <internal type="hidden" name="SysFormId" ref="Instance/UI/FormVariables/SysFormId" value=""></internal>
+    <internal type="hidden" name="SysSid" ref="Instance/UI/FormVariables/SysSid" value="11000"></internal>
+    <internal name="SysViewType" type="hidden" ref="Instance/UI/FormVariables/SysViewType" value=""></internal>
+    <internal type="hidden" name="OH_FACILITY_EID" ref="Instance/UI/FormVariables/SysExData/OH_FACILITY_EID" value="0"></internal>
+    <internal type="hidden" name="OH_LOCATION_EID" ref="Instance/UI/FormVariables/SysExData/OH_LOCATION_EID" value="0"></internal>
+    <internal type="hidden" name="OH_DIVISION_EID" ref="Instance/UI/FormVariables/SysExData/OH_DIVISION_EID" value="0"></internal>
+    <internal type="hidden" name="OH_REGION_EID" ref="Instance/UI/FormVariables/SysExData/OH_REGION_EID" value="0"></internal>
+    <internal type="hidden" name="OH_OPERATION_EID" ref="Instance/UI/FormVariables/SysExData/OH_OPERATION_EID" value="0"></internal>
+    <internal type="hidden" name="PSO_EVENT_TYPES" ref="Instance/UI/FormVariables/SysExData/PSO_EVENT_TYPES" value="0"></internal>
+    <internal type="hidden" name="OH_COMPANY_EID" ref="Instance/UI/FormVariables/SysExData/OH_COMPANY_EID" value="0"></internal>
+    <internal type="hidden" name="OH_CLIENT_EID" ref="Instance/UI/FormVariables/SysExData/OH_CLIENT_EID" value="0"></internal>
+    <internal type="hidden" name="hdnEventOnPremiseChecked" ref="Instance/UI/FormVariables/SysExData/EventOnPremiseChecked" value="false"></internal>
+    <internal type="hidden" name="hdnUseLegacyComments" ref="Instance/UI/FormVariables/SysExData/UseLegacyComments" value="false"></internal>
+    <internal type="hidden" name="TabNameList" value="TABSeventinfo|TABSeventdetail|TABSrepinfo|TABSfollowup|TABSqualitymanagement|TABSsuppgroup"></internal>
+    <internal type="hidden" name="GroupAssocFieldList" value="supp_rent_ins_po_code|supp_ins_comp_na_memo|supp_policy_nmbr_memo"></internal>
+    <internal type="hidden" name="hdnComments" ref="Instance/UI/FormVariables/SysExData/Comments"></internal>
+    <internal type="hidden" name="hdnHtmlComments" ref="Instance/UI/FormVariables/SysExData/HTMLComments"></internal>
+    <internal type="hidden" name="EvtPsoRowId" ref="Instance/UI/FormVariables/SysExData/EvtPsoRowId"></internal>
+    <internal type="hidden" name="PatPsoRowId" ref="Instance/UI/FormVariables/SysExData/PatPsoRowId"></internal>
+    <internal name="isAutoPopulateDpt" type="hidden" ref="Instance/UI/FormVariables/SysExData/isAutoPopulateDpt"></internal>
+    <button />
+</form>

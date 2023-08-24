@@ -1,0 +1,37 @@
+<?xml version="1.0"?>
+<form name="piphysician" title="Person Involved">
+    <toolbar></toolbar>
+    <group selected="1" name="icpinv" title="Physician">
+        <displaycolumn>
+            <control name="lastname" type="text" firstfield="1" tabindex="1" title="Last Name" maxlength="255" required="yes" entitylock="true" ref="physician.physEntity.lastName" onchange="fillinitials()"/>
+			<control name="firstname" type="text" tabindex="2" title="First Name" maxlength="255" entitylock="true" ref="physician.physEntity.firstName" onchange="fillinitials()"/>
+			<control name="middlename" type="text" tabindex="4" title="Middle Name" maxlength="255" entitylock="true" ref="physician.physEntity.middleName" />
+			<control name="title" type="text" tabindex="25" title="Title" maxlength="25" entitylock="true" ref="physician.physEntity.title" />
+        </displaycolumn>
+		<displaycolumn>
+             <control name="addr1" type="text" tabindex="7" title="Address 1" maxlength="100" entitylock="true" ref="physician.physEntity.addr1" />
+			 <control name="addr2" type="text" tabindex="8" title="Address 2" maxlength="100" entitylock="true" ref="physician.physEntity.addr2" />
+			<control name="addr3" type="text" tabindex="9" title="Address 3" maxlength="100" entitylock="true" ref="physician.physEntity.addr3" />
+			<control name="addr4" type="text" tabindex="10" title="Address 4" maxlength="100" entitylock="true" ref="physician.physEntity.addr4" />
+        </displaycolumn>
+		<displaycolumn>
+             <control name="city" type="text" tabindex="11" title="City" maxlength="50" entitylock="true" ref="physician.physEntity.city" />
+			<control name="stateid" type="code" codetable="states" tabindex="12" title="State" entitylock="true" ref="physician.physEntity.stateId" countrymappedid="countrycode_codelookup_cid"/>
+			<control name="county" type="text" tabindex="15" title="County" maxlength="50" entitylock="true" ref="physician.physEntity.county" />	   
+			<control name="countrycode" type="code" codetable="COUNTRY" tabindex="16" title="Country" entitylock="true" ref="physician.physEntity.countryCode" onchange="CountryChanged();" />
+        </displaycolumn>
+		<displaycolumn>
+             
+			 <control name="zipcode" type="zip" tabindex="14" title="Zip/Postal Code" entitylock="true" ref="physician.physEntity.zipCode" countrymappedid="countrycode_codelookup_cid" />
+			 <control name="phone1" type="phone" tabindex="26" title="Office Phone" maxlength="50" entitylock="true" ref="physician.physEntity.phone1" countrymappedid="countrycode_codelookup_cid" />
+			 <control name="phone2" type="phone" tabindex="27" title="Home Phone" maxlength="50" entitylock="true" ref="physician.physEntity.phone2" countrymappedid="countrycode_codelookup_cid" />
+			 <control name="faxnumber" type="phone" tabindex="28" title="Fax" maxlength="50" entitylock="true" ref="physician.physEntity.faxNumber" countrymappedid="countrycode_codelookup_cid" />
+        </displaycolumn>
+		<displaycolumn>
+		
+			<control name="emailtypecode" type="code" codetable="EMAIL_TYPE" tabindex="33" title="EMail Type" ref="physician.physEntity.emailTypeCode" />
+			<control name="emailaddress" type="text" tabindex="35" title="EMail" ref="physician.physEntity.emailAddress" onblur=" validateEmailLostFocus(this);" />
+		</displaycolumn>
+		
+    </group>
+</form>

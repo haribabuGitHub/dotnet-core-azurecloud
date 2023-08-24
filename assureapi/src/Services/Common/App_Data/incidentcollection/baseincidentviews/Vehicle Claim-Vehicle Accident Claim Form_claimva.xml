@@ -1,0 +1,123 @@
+<form name="claimva" title="Vehicle Accident" sid="6000" topbuttons="1" supp="CLAIM_SUPP" viewid="70" modifiedinux="true" readonly="false">
+    <subtitle valuenodepath="/Instance/UI/FormVariables/SysExData/SubTitle" />
+    <toolbar>
+        <button type="save" title="Save"></button>
+		<button type="recordsummary" title="Record Summary"></button>
+    </toolbar>
+    <group name="claiminfo" title="Claim Info" selected="1" sortonuxtabindex="true">
+        <displaycolumn>
+            <control name="claimnumber" type="text" tabindex="2" title="Claim Number" maxlength="50" required="yes" ref="/Instance/Claim/ClaimNumber" uxtabindex="2"></control>
+            <control name="ev_dateofevent" type="date" tabindex="25000" title="Date Of Loss" required="yes" ref="/Instance/UI/FormVariables/SysExData/Parent/Instance/Event/DateOfEvent" onchangefunctionname="ClaimPolicyParamsChanged('Date');CatastropheParamsChanged(this.id);DateValidationForFutureDate(this.id);" uxtabindex="26">
+                <parentField>Field</parentField>
+                <help>none</help>
+            </control>
+            <control name="ev_timeofevent" type="time" tabindex="25010" title="Time Of Loss" required="yes" ref="/Instance/UI/FormVariables/SysExData/Parent/Instance/Event/TimeOfEvent" uxtabindex="28">
+                <parentField>Field</parentField>
+                <help>none</help>
+            </control>
+            <control name="dateofclaim" type="date" tabindex="25020" title="Date Of Claim Submission" required="yes" ref="/Instance/Claim/DateOfClaim" onchangefunctionname="ClaimPolicyParamsChanged('Date');DateValidationForFutureDate(this.id);" uxtabindex="30">
+                <parentField>Field</parentField>
+                <help>none</help>
+            </control>
+        </displaycolumn>
+       
+        <displaycolumn colrowspan="4">
+            <control name="claimtypecode" type="codewithdetail" creatable="1" detailtype="1" codetable="CLAIM_TYPE" tabindex="13" title="Claim Type" required="yes" ref="/Instance/Claim/ClaimTypeCode" uxtabindex="5">
+                <parentField>Field</parentField>
+                <help>none</help>
+            </control>
+            <control name="ev_depteid" type="orgh" tabindex="23" title="Department" orglevel="Department" instructions="yes" ref="/Instance/UI/FormVariables/SysExData/Parent/Instance/Event/DeptEid" uxtabindex="7" required="yes"></control>
+     
+        </displaycolumn>
+        <displaycolumn>
+           <control name="ev_eventdescription" locevtdesc="yes" type="memo" AllowFormatText="true" tabindex="165" title="Event Description" cols="30" rows="5" ref="/Instance/UI/FormVariables/SysExData/Parent/Instance/Event/EventDescription"></control>
+            <control name="ev_noofinjuries" type="numeric" tabindex="175" title="Number Of Injuries" ref="/Instance/UI/FormVariables/SysExData/Parent/Instance/Event/NoOfInjuries" min="0"></control>
+        </displaycolumn>
+        <displaycolumn>
+            <control name="ev_nooffatalities" type="numeric" tabindex="180" title="Number Of Fatalities" ref="/Instance/UI/FormVariables/SysExData/Parent/Instance/Event/NoOfFatalities" min="0"></control>
+            <control name="ev_locationareadesc" locevtdesc="yes" type="memo" AllowFormatText="true" tabindex="110" title="Location Description" cols="30" rows="5" ref="/Instance/UI/FormVariables/SysExData/Parent/Instance/Event/LocationAreaDesc"></control>
+            <control name="ev_addr1" type="text" tabindex="115" maxlength="100" title="Location Address 1" ref="/Instance/UI/FormVariables/SysExData/Parent/Instance/Event/Addr1"></control>
+            <control name="ev_addr2" type="text" tabindex="120" maxlength="100" title="Location Address 2" ref="/Instance/UI/FormVariables/SysExData/Parent/Instance/Event/Addr2"></control>
+        </displaycolumn>
+        <displaycolumn>
+            <control name="ev_city" type="text" tabindex="135" title="City" ref="/Instance/UI/FormVariables/SysExData/Parent/Instance/Event/City"></control>
+            <control name="ev_stateid" type="code" codetable="states" tabindex="130" title="State" ref="/Instance/UI/FormVariables/SysExData/Parent/Instance/Event/StateId" countrymappedid="ev_countrycode"></control>
+            <control name="ev_countrycode" type="code" codetable="COUNTRY" tabindex="125" title="Country" ref="/Instance/UI/FormVariables/SysExData/Parent/Instance/Event/CountryCode"></control>
+            <control name="ev_zipcode" type="zip" tabindex="140" title="Zip" ref="/Instance/UI/FormVariables/SysExData/Parent/Instance/Event/ZipCode" countrymappedid="ev_countrycode"></control>
+        </displaycolumn>
+        <displaycolumn>
+            <control name="accidenttypecode" type="code" codetable="ACCIDENT_TYPE" firstfield="1" tabindex="185" title="Accident Type" ref="/Instance/Claim/AccidentTypeCode"></control>
+            <control name="accidentdesccode" type="code" codetable="ACCIDENT_DESC_CODE" tabindex="190" title="Accident Desc" ref="/Instance/Claim/AccidentDescCode"></control>
+            </displaycolumn>
+    </group>
+  
+   
+    <internal type="hidden" name="SysFormPId" ref="Instance/UI/FormVariables/SysFormPId" value=""></internal>
+    <internal type="hidden" name="ifdatechanged" value="0"></internal>
+    <internal type="hidden" name="CheckPolicyValidation" ref="Instance/UI/FormVariables/SysExData/CheckPolicyValidation" value=""></internal>
+    <internal type="hidden" name="SysFormId" ref="Instance/UI/FormVariables/SysFormId" value=""></internal>
+    <internal name="SysCmd" type="hidden" ref="Instance/UI/FormVariables/SysCmd" value=""></internal>
+    <internal name="SysCmdConfirmSave" type="hidden" ref="Instance/UI/FormVariables/SysCmdConfirmSave" value=""></internal>
+    <internal name="SysCmdQueue" type="hidden" ref="Instance/UI/FormVariables/SysCmdQueue" value=""></internal>
+    <internal name="SysCmdText" type="hidden" ref="Instance/UI/FormVariables/SysCmdText" value="Navigate"></internal>
+    <internal name="SysClassName" type="hidden" ref="Instance/UI/FormVariables/SysClassName" value="Claim"></internal>
+    <internal type="hidden" name="SysSid" ref="Instance/UI/FormVariables/SysSid" value="6000"></internal>
+    <internal name="SysSerializationConfig" type="hidden" ref="Instance/UI/FormVariables/SysSerializationConfig">
+        <Claim>
+            <PrimaryClaimant></PrimaryClaimant>
+            <Acord></Acord>
+            <Supplementals></Supplementals>
+            <Jurisdictionals></Jurisdictionals>
+        </Claim>
+    </internal>
+    <internal name="SysViewType" type="hidden" ref="Instance/UI/FormVariables/SysViewType" value=""></internal>
+    <internal name="SysFormIdName" type="hidden" ref="Instance/UI/FormVariables/SysFormIdName" value="claimid"></internal>
+    <internal type="hidden" name="SysFormName" ref="Instance/UI/FormVariables/SysFormName" value="claimva"></internal>
+    <internal name="SysFormPIdName" type="hidden" ref="Instance/UI/FormVariables/SysFormPIdName" value="eventid"></internal>
+    <internal name="SysFormPForm" type="hidden" ref="Instance/UI/FormVariables/SysFormPForm" value=""></internal>
+    <internal name="SysNotReqNew" type="hidden" ref="Instance/UI/FormVariables/SysNotReqNew" value="claimnumber|ev_eventnumber|ev_timeofevent|timeofclaim"></internal>
+    <internal name="SysSupplemental" type="hidden" ref="Instance/UI/FormVariables/SysSupplemental" value="formname=claim_supp&amp;sys_formidname=claim_id&amp;claim_id=%claimid%&amp;sys_formpform=claim&amp;sys_formpidname=claim_id"></internal>
+    <internal type="hidden" name="SysLOB" ref="Instance/UI/FormVariables/SysLOB" value="242"></internal>
+    <internal type="hidden" name="InsuredClaimDeptFlag" ref="/Instance/UI/FormVariables/SysExData/InsuredClaimDeptFlag" value=""></internal>
+    <internal name="line_of_bus_code" type="hidden" ref="Instance/UI/MissingRef"></internal>
+    <internal type="hidden" name="OH_FACILITY_EID" ref="Instance/UI/FormVariables/SysExData/OH_FACILITY_EID" value="0"></internal>
+    <internal type="hidden" name="OH_LOCATION_EID" ref="Instance/UI/FormVariables/SysExData/OH_LOCATION_EID" value="0"></internal>
+    <internal type="hidden" name="OH_DIVISION_EID" ref="Instance/UI/FormVariables/SysExData/OH_DIVISION_EID" value="0"></internal>
+    <internal type="hidden" name="OH_REGION_EID" ref="Instance/UI/FormVariables/SysExData/OH_REGION_EID" value="0"></internal>
+    <internal type="hidden" name="OH_OPERATION_EID" ref="Instance/UI/FormVariables/SysExData/OH_OPERATION_EID" value="0"></internal>
+    <internal type="hidden" name="OH_COMPANY_EID" ref="Instance/UI/FormVariables/SysExData/OH_COMPANY_EID" value="0"></internal>
+    <internal type="hidden" name="OH_CLIENT_EID" ref="Instance/UI/FormVariables/SysExData/OH_CLIENT_EID" value="0"></internal>
+    <internal type="hidden" name="TabNameList" value="TABSclaiminfo|TABSeventdetail|TABSvehicleaccident|TABSsuppgroup|TABSacorddata"></internal>
+    <internal type="hidden" name="GroupAssocFieldList" value=""></internal>
+    <internal type="hidden" name="hdnComments" ref="Instance/UI/FormVariables/SysExData/Comments"></internal>
+    <internal type="hidden" name="hdnHtmlComments" ref="Instance/UI/FormVariables/SysExData/HTMLComments"></internal>
+    <internal type="hidden" name="ClaimLetterTmplId" ref="Instance/UI/FormVariables/SysExData/ClaimLetterTmplId" value="0"></internal>
+    <internal type="hidden" name="hdnEventOnPremiseChecked" ref="Instance/UI/FormVariables/SysExData/EventOnPremiseChecked" value="false"></internal>
+    <internal type="hidden" name="hdnUseLegacyComments" ref="Instance/UI/FormVariables/SysExData/UseLegacyComments" value="false"></internal>
+    <internal name="isAutoPopulateDpt" type="hidden" ref="Instance/UI/FormVariables/SysExData/isAutoPopulateDpt"></internal>
+    <internal type="hidden" name="costcentercode" value="0"></internal>
+    <internal type="hidden" name="countrycode" value="0"></internal>
+    <internal type="hidden" name="emailtypecode" value="0"></internal>
+    <internal type="hidden" name="sexcode" value="0"></internal>
+    <internal type="hidden" name="empstateid" value="0"></internal>
+    <internal type="hidden" name="filingstateid" value="0"></internal>
+    <internal type="hidden" name="currencytype" value="0" ref="/Instance/Claim/CurrencyType"></internal>
+    <internal type="hidden" name="CatRowId" ref="/Instance/Claim/CatastropheRowId" value=""></internal>
+    <internal type="hidden" name="CatCode" ref="" value=""></internal>
+    <internal type="hidden" name="CatDecision" ref="/Instance/Claim/CatstropheDecisionFlag" value=""></internal>
+    <internal type="hidden" name="CatastropheCodeLookUpDispalyed" ref="" value="false"></internal>
+    <internal type="hidden" name="irdrawer" ref="Instance/UI/FormVariables/SysExData/irdrawer" value=""></internal>
+    <internal type="hidden" name="irfiletype" ref="Instance/UI/FormVariables/SysExData/irfiletype" value=""></internal>
+    <internal type="hidden" name="generateFUPFile" ref="Instance/UI/FormVariables/SysExData/generateFUPFile" value=""></internal>
+    <internal type="hidden" name="FilterfinancialkeywithPolicyLOB" ref="Instance/UI/FormVariables/SysExData/FilterfinancialkeywithPolicyLOB" value=""></internal>
+    <internal type="hidden" name="updateflag" ref="Instance/UI/FormVariables/SysExData/updateflag" value=""></internal>
+    <internal type="hidden" name="PolicyLOBMandatory" ref="Instance/UI/FormVariables/SysExData/MakePolicyLOBMandatory" value=""></internal>
+    <internal type="hidden" name="scopeUrl" ref="Instance/UI/FormVariables/SysExData/ScopeUrl" value=""></internal>
+    <internal type="hidden" name="ClaimNo360" ref="Instance/UI/FormVariables/SysExData/ClaimNo360" value=""></internal>
+    <internal type="hidden" name="Digital360Url" ref="Instance/UI/FormVariables/SysExData/Digital360Url" value=""></internal>
+    <internal type="hidden" name="Digital360UserId" ref="Instance/UI/FormVariables/SysExData/Digital360UserId" value=""></internal>
+    <internal type="hidden" name="Digital360Password" ref="Instance/UI/FormVariables/SysExData/Digital360Password" value=""></internal>
+    <internal type="hidden" name="DigitalOrganizationId" ref="Instance/UI/FormVariables/SysExData/DigitalOrganizationId" value=""></internal>
+    <internal type="hidden" name="DigitalTemplateId" ref="Instance/UI/FormVariables/SysExData/DigitalTemplateId" value=""></internal>
+    <button />
+</form>

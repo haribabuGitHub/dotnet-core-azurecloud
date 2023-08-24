@@ -1,6 +1,7 @@
 ﻿namespace Utilities.Infrastructure.PowerView
 {
     using Claims.Security;
+    using Microsoft.AspNetCore.Hosting;
     using System.Collections.Generic;
     using Utilities.Application.Models.PowerView;
 
@@ -30,7 +31,7 @@
 
         public PowerViewFormEdit GetViewName(UserLogin userLogin, string viewConnString, int viewId);
 
-        public PVDefinition GetPVDefinition(int viewId, UserLogin userLogin, string viewConnString, int clientId, string authToken);
+        public PVDefinition GetPVDefinition(int viewId, UserLogin userLogin, string viewConnString, int clientId, string authToken, IWebHostEnvironment hosting);
 
     }
 }
