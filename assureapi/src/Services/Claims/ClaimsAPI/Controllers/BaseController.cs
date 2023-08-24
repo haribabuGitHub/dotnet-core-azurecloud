@@ -535,7 +535,7 @@ namespace Claims.API.Controllers
                 return await Task.Run(() => this.Ok(ResponseData.Errors));
             }
 
-            if(this.ResponseData.SysCmd.Equals(6))
+            if(this.ResponseData.SysCmd == Conversion.ConvertObjToInt(EnumSystemCmd.Delete, ClientId))
             {
                 this.ResponseData.ViewModel = null;
                 return await Task.Run(() => this.Ok(new HttpResponseMessage(HttpStatusCode.NoContent)));
