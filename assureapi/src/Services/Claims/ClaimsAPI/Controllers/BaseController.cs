@@ -11,6 +11,7 @@ namespace Claims.API.Controllers
     using Claims.Security;
     using Claims.Security.Encryption;
     using Microsoft.AspNetCore.Hosting;
+    using Microsoft.AspNetCore.Http;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.Logging;
@@ -19,6 +20,7 @@ namespace Claims.API.Controllers
     using System.Collections.Generic;
     using System.IO;
     using System.Linq;
+    using System.Net;
     using System.Net.Http;
     using System.Threading.Tasks;
     using System.Xml;
@@ -130,10 +132,7 @@ namespace Claims.API.Controllers
         {
             get
             {
-                if (userLogin is null)
-                {
-                    userLogin = new UserLogin(UserName, DSNName, ClientId, configuration, connectionStrings, AuthenticationToken, webHostEnvironment);
-                }
+                userLogin ??= new UserLogin(UserName, DSNName, ClientId, configuration, connectionStrings, AuthenticationToken, webHostEnvironment);
 
                 return userLogin;
             }
@@ -232,7 +231,7 @@ namespace Claims.API.Controllers
                 if (!isFromUX.HasValue)
                 {
                     Request.Headers.TryGetValue("IsFromUX", out StringValues value);
-                    isFromUX = !string.IsNullOrEmpty(value.ToString()) ? Conversion.ConvertStrToBool(value.ToString()) : default;
+                    isFromUX = !string.IsNullOrEmpty(value.ToString()) && Conversion.ConvertStrToBool(value.ToString());
                 }
 
                 return isFromUX.Value;
@@ -503,10 +502,10 @@ namespace Claims.API.Controllers
                     {
                         this.IsPermissionEnabled = false;
                     }
-                    else if (!object.ReferenceEquals(recordNotFoundError, null))
+                    else if (recordNotFoundError is not null)
                     {
                         this.ResponseData.ViewModel = null;
-                        return await Task.Run(() => this.Ok(this.ResponseData));
+                        return await Task.Run(() => this.Ok(new HttpResponseMessage(HttpStatusCode.NotFound)));
                     }
                 }
     
@@ -534,6 +533,12 @@ namespace Claims.API.Controllers
             if (ResponseData.Errors.Count > 0)
             {
                 return await Task.Run(() => this.Ok(ResponseData.Errors));
+            }
+
+            if(this.ResponseData.SysCmd == Conversion.ConvertObjToInt(EnumSystemCmd.Delete, ClientId))
+            {
+                this.ResponseData.ViewModel = null;
+                return await Task.Run(() => this.Ok(new HttpResponseMessage(HttpStatusCode.NoContent)));
             }
 
             return await Task.Run(() => Ok((ResponseData.ViewModel)));
