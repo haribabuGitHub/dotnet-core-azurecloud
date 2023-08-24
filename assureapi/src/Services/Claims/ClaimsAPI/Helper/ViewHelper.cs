@@ -338,37 +338,6 @@
                             throw new RMAppException(string.Format(Globalization.GetString("Event.MandatoryField.Error", this.userLogin.ClientId, this.userLogin.objUser.NlsCode.ToString()), title));
                         }
                         break;
-
-                    default:
-                        dynamic objTemp = viewModel.GetType().GetProperty(refValue).GetValue(viewModel, null);
-                        ViewRequiredFieldBreak(objTemp, title);
-                        break;
-                }
-            }
-        }
-
-        private void ViewRequiredFieldBreak(dynamic objTemp, string title)
-        {
-            object ctrlValue;
-            if (objTemp.GetType().IsGenericType && objTemp.GetType().GetGenericTypeDefinition() == typeof(List<>))
-            {
-                foreach (dynamic o in objTemp)
-                {
-                    if (o.GetType().GetProperty("Id") == null)
-                    {
-                        throw new RMAppException(string.Format(Globalization.GetString("Event.MandatoryField.Error", this.userLogin.ClientId, this.userLogin.objUser.NlsCode.ToString()), title));
-                    }
-                }
-            }
-            else
-            {
-                if (objTemp.GetType().GetProperty("Id") != null)
-                {
-                    ctrlValue = objTemp.Id;
-                    if ((int)ctrlValue == 0 || (int)ctrlValue < 0)
-                    {
-                        throw new RMAppException(string.Format(Globalization.GetString(" Event.MandatoryField.Error", this.userLogin.ClientId, this.userLogin.objUser.NlsCode.ToString()), title));
-                    }
                 }
             }
         }
