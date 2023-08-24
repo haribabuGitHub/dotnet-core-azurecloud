@@ -495,7 +495,7 @@ namespace Claims.API.Controllers
             {
                 RequestData.SysSerializationConfig = viewHelper.PopulateSerializationConfig();
                 RequestData.SysOptimisticLockfields = viewHelper.GetOptimisticLockFields();
-                if (RequestData.SysCmd == 5)
+                if (RequestData.SysCmd == Convert.ToInt32(EnumSystemCmd.Save))
                 {
                     ValidateFields(RequestData.ViewModel, fieldByPass);
                 }
