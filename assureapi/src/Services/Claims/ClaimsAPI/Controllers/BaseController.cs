@@ -43,6 +43,8 @@ namespace Claims.API.Controllers
 
         private readonly IConfiguration configuration;
 
+        private readonly List<string> fieldByPass;
+
         private readonly ConnectionStrings connectionStrings;
 
         /// <summary>
@@ -98,12 +100,13 @@ namespace Claims.API.Controllers
 
         private string authToken;
 
-        protected BaseController(IConfiguration configuration, IConnectionStringProvider connectionStringProvider, IWebHostEnvironment webHostEnvironment, ILogger logger)
+        protected BaseController(IConfiguration configuration, IConnectionStringProvider connectionStringProvider, IWebHostEnvironment webHostEnvironment, ILogger logger, List<string> fieldsByPass = null)
         {
             this.configuration = configuration;
             connectionStrings = connectionStringProvider.GetConnectionStrings();
             this.webHostEnvironment = webHostEnvironment;
             this.logger = logger;
+            fieldByPass = fieldsByPass;
         }
 
         protected string AuthenticationToken
@@ -483,7 +486,7 @@ namespace Claims.API.Controllers
         /// <returns>
         /// The response.
         /// </returns>
-        protected async Task<IActionResult> ProcessRequest(List<string> fieldByPass = null)
+        protected async Task<IActionResult> ProcessRequest()
         {
             string route = string.Empty;
             formname = RequestData.SysFormName;

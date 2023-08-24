@@ -22,11 +22,11 @@
     [ApiController]
     public class EventsController : BaseController
     {
-        private readonly List<string> mandotoryFieldByPass = new List<string>() { "EventNumber" };
+        private static readonly List<string> mandotoryFieldByPass = new List<string>() { "EventNumber" };
 
         public EventsController(IConfiguration configuration, IConnectionStringProvider connectionStringProvider, IWebHostEnvironment webHostEnvironment, ILogger<EventsController> logger)
-        : base(configuration, connectionStringProvider, webHostEnvironment, logger)
-        {
+        : base(configuration, connectionStringProvider, webHostEnvironment, logger, mandotoryFieldByPass)
+        {           
         }
 
         /// <summary>
@@ -75,7 +75,7 @@
             eventInstance.AssociatedEntities = null;
             RequestData.ViewModel = eventInstance;
             RequestData.SysExData = new BetterExpando(JsonConvert.DeserializeObject<IDictionary<string, object>>(eventInstance.SysExData.ToString()));
-            return await ProcessRequest(mandotoryFieldByPass);
+            return await ProcessRequest();
         }
 
         [Route("", Name = "CreateEvent")]
@@ -95,7 +95,7 @@
             eventInstance.AssociatedEntities = null;
             RequestData.ViewModel = eventInstance;
             RequestData.SysExData = new BetterExpando(JsonConvert.DeserializeObject<IDictionary<string, object>>(eventInstance.SysExData.ToString()));
-            return await ProcessRequest(mandotoryFieldByPass);
+            return await ProcessRequest();
         }
 
         /// <summary>
