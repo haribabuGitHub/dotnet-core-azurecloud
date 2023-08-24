@@ -1,0 +1,181 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<form name="event" title="Event" sid="11000" topbuttons="1" supp="EVENT_SUPP" viewid="43" modifiedinux="true" readonly="false">
+   <subtitle valuenodepath="/Instance/UI/FormVariables/SysExData/SubTitle" />
+   <toolbar>
+      <button type="save" title="Save" />
+      <button type="recordsummary" title="Record Summary" />
+   </toolbar>
+   <group name="eventinfo" title="Initial Report Of Injury" selected="1">
+      <displaycolumn>
+         <control name="lblmsg658044" type="message" tabindex="1" title="Employee Information" ref="=" />
+         <control name="newspace" type="space" tabindex="1" title="Space" maxlength="50" ref="=" />
+         <control name="newspace" type="space" tabindex="1" title="Space" maxlength="50" ref="=" />
+         <control name="newspace" type="space" tabindex="1" title="Space" maxlength="50" ref="=" />
+      </displaycolumn>
+      <displaycolumn>
+         <control name="supp_empl" fieldtype="supplementalfield" title="Employee Information" tabindex="23960" class="half" ref="/Instance/*/Supplementals/EMPL" type="SuppTypeMultiEntityIC" tableid="EMPLOYEE" entityNev="1" viewid="-1" entitytype="EMPLOYEE">
+            <parentField>Field</parentField>
+            <help>none</help>
+         </control>
+         <control name="supp_ser_text" fieldtype="supplementalfield" title="Employee Contact Number" tabindex="23973" class="half" ref="/Instance/*/Supplementals/SER_TEXT" type="text" maxlength="255" />
+         <control name="supp_ef_code" fieldtype="supplementalfield" title="Contract Employee" tabindex="23959" class="half" ref="/Instance/*/Supplementals/EF_CODE" type="code" codetable="YES_NO">
+            <parentField>Field</parentField>
+            <help>none</help>
+         </control>
+         <control name="supp_sfesf_text" fieldtype="supplementalfield" title="Supervisor Name" tabindex="23974" class="half" ref="/Instance/*/Supplementals/SFESF_TEXT" type="text" maxlength="255">
+            <parentField>Field</parentField>
+            <help>none</help>
+         </control>
+      </displaycolumn>
+      <displaycolumn>
+         <control name="lblmsg453778" type="message" tabindex="1" title="Injury Information" ref="=">
+            <parentField>Field</parentField>
+            <help>none</help>
+         </control>
+         <control name="newspace" type="space" tabindex="1" title="Space" maxlength="50" ref="=" />
+         <control name="newspace" type="space" tabindex="1" title="Space" maxlength="50" ref="=" />
+         <control name="newspace" type="space" tabindex="1" title="Space" maxlength="50" ref="=" />
+      </displaycolumn>
+      <displaycolumn>
+         <control name="dateofevent" type="date" tabindex="12" title="Injury Date" required="yes" ref="Instance/Event/DateOfEvent" onchangefunctionname="ValidateEventChange();">
+            <parentField>Field</parentField>
+            <help>none</help>
+         </control>
+         <control name="timeofevent" type="time" tabindex="22" title="Injury Time" required="yes" ref="Instance/Event/TimeOfEvent">
+            <parentField>Field</parentField>
+            <help>none</help>
+         </control>
+         <control name="datereported" type="date" tabindex="16000" title="Date Reported" required="yes" ref="Instance/Event/DateReported">
+            <parentField>Field</parentField>
+            <help>none</help>
+         </control>
+         <control name="timereported" type="time" tabindex="16010" title="Time Reported" required="yes" ref="Instance/Event/TimeReported" />
+      </displaycolumn>
+      <displaycolumn>
+         <control name="addr1" type="text" maxlength="100" tabindex="24" uxtabindex="26" title="Address" ref="Instance/Event/Addr1">
+            <parentField>Field</parentField>
+            <help>none</help>
+         </control>
+         <control name="city" type="text" tabindex="31" uxtabindex="32" title="City" ref="Instance/Event/City" />
+         <control name="stateid" type="code" tabindex="29" uxtabindex="31" codetable="states" title="State" codeid="" ref="Instance/Event/StateId" countrymappedid="countrycode" />
+         <control name="zipcode" type="zip" tabindex="32" uxtabindex="34" title="Zip" ref="Instance/Event/ZipCode" countrymappedid="countrycode_codelookup_cid" />
+      </displaycolumn>
+      <displaycolumn>
+         <control name="eventdescription" type="memo" locevtdesc="yes" tabindex="35" uxtabindex="23" title="Employee Statement Of Event" AllowFormatText="true" cols="" rows="" readonly="false" ref="Instance/Event/EventDescription">
+            <parentField>Field</parentField>
+            <help>none</help>
+         </control>
+         <control name="supp_sad_memo" fieldtype="supplementalfield" title="Activity Being Performed at Time of Event" tabindex="23957" class="half" ref="/Instance/*/Supplementals/SAD_MEMO" type="textml">
+            <parentField>Field</parentField>
+            <help>none</help>
+         </control>
+         <control name="supp_occ_text" fieldtype="supplementalfield" title="Object causing Event" tabindex="23958" class="half" ref="/Instance/*/Supplementals/OCC_TEXT" type="text" maxlength="255">
+            <parentField>Field</parentField>
+            <help>none</help>
+         </control>
+         <control name="locationareadesc" type="memo" locevtdesc="yes" tabindex="22" uxtabindex="22" firstfield="1" title="How Event Occured" AllowFormatText="true" cols="" rows="" ref="Instance/Event/LocationAreaDesc">
+            <parentField>Field</parentField>
+            <help>none</help>
+         </control>
+      </displaycolumn>
+      <displaycolumn>
+         <control name="supp_dfegd" fieldtype="supplementalfield" title="Severity " tabindex="23954" class="half" ref="/Instance/*/Supplementals/DFEGD" type="codelist" codetable="Severity Type" />
+         <control name="supp_sef_flag" fieldtype="supplementalfield" title="Left" tabindex="23955" class="half" ref="/Instance/*/Supplementals/SEF_FLAG" type="checkbox" />
+         <control name="supp_rig_flag" fieldtype="supplementalfield" title="Right" tabindex="23956" class="half" ref="/Instance/*/Supplementals/RIG_FLAG" type="checkbox" />
+         <control name="supp_tre" fieldtype="supplementalfield" title="Treatment" tabindex="23953" class="half" ref="/Instance/*/Supplementals/TRE" type="codelist" codetable="CM_X_TREATMENT_PLN" />
+      </displaycolumn>
+      <displaycolumn colrowspan="4">
+         <control name="supp_ij" fieldtype="supplementalfield" title="Injury Type" tabindex="23952" class="half" ref="/Instance/*/Supplementals/IJ" type="codelist" codetable="INJURY_TYPE" />
+         <control name="lblmsg532691" type="message" tabindex="1" title="Medical Treatment" ref="=" />
+         <control name="newspace" type="space" tabindex="1" title="Space" maxlength="50" ref="=" />
+      </displaycolumn>
+      <displaycolumn>
+         <control name="supp_afds_code" fieldtype="supplementalfield" title="Did the employee seek medical attention? &#xD;&#xA;" tabindex="23961" class="half" ref="/Instance/*/Supplementals/AFDS_CODE" type="code" codetable="YES_NO" />
+         <control name="supp_overn_code" fieldtype="supplementalfield" title="Was the employee hospitalised inpatient overnight?" tabindex="23963" class="half" ref="/Instance/*/Supplementals/OVERN_CODE" type="code" codetable="YES_NO" />
+         <control name="supp_room_code" fieldtype="supplementalfield" title="Did the employee go to the Emergency Room? " tabindex="23962" class="half" ref="/Instance/*/Supplementals/ROOM_CODE" type="code" codetable="YES_NO" />
+         <control name="supp_sfs_text" fieldtype="supplementalfield" title="Physician Name" tabindex="23976" class="half" ref="/Instance/*/Supplementals/SFS_TEXT" type="text" maxlength="255" />
+      </displaycolumn>
+      <displaycolumn>
+         <control name="supp_erw_text" fieldtype="supplementalfield" title="Hospital/Clinic" tabindex="23975" class="half" ref="/Instance/*/Supplementals/ERW_TEXT" type="text" maxlength="255" />
+         <control name="supp_eet_date" fieldtype="supplementalfield" title="Date of Visit" tabindex="23977" class="half" ref="/Instance/*/Supplementals/EET_DATE" type="date" />
+         <control name="supp_er_time" fieldtype="supplementalfield" title="Time of Visit" tabindex="23978" class="half" ref="/Instance/*/Supplementals/ER_TIME" type="time" />
+         <control name="supp_resr_code" fieldtype="supplementalfield" title="Did the employee receive work restrictions? " tabindex="23964" class="half" ref="/Instance/*/Supplementals/RESR_CODE" type="code" codetable="YES_NO" />
+      </displaycolumn>
+      <displaycolumn>
+         <control name="supp_restric_memo" fieldtype="supplementalfield" title="Describe Restriction " GroupAssoc="EVENT_SUPP.RESR_CODE:|1803|" tabindex="23967" class="half" ref="/Instance/*/Supplementals/RESTRIC_MEMO" type="textml" />
+         <control name="supp_rest_date" fieldtype="supplementalfield" title="Restriction Start Date" GroupAssoc="EVENT_SUPP.RESR_CODE:|1803|" tabindex="23965" class="half" ref="/Instance/*/Supplementals/REST_DATE" type="date">
+            <parentField>Field</parentField>
+            <help>none</help>
+         </control>
+         <control name="supp_end_date" fieldtype="supplementalfield" title="Restriction End Date" GroupAssoc="EVENT_SUPP.RESR_CODE:|1803|" tabindex="23966" class="half" ref="/Instance/*/Supplementals/END_DATE" type="date" />
+         <control name="supp_rwrw_code" fieldtype="supplementalfield" title="Did the Dr. recommend any time away from work? " tabindex="23968" class="half" ref="/Instance/*/Supplementals/RWRW_CODE" type="code" codetable="YES_NO" />
+      </displaycolumn>
+      <displaycolumn colrowspan="4">
+         <control name="supp_sfs_date" fieldtype="supplementalfield" title="Last Day Worked " GroupAssoc="EVENT_SUPP.RWRW_CODE:|1803|" tabindex="23969" class="half" ref="/Instance/*/Supplementals/SFS_DATE" type="date" />
+         <control name="supp_dgd_date" fieldtype="supplementalfield" title="Date Returned " GroupAssoc="EVENT_SUPP.RWRW_CODE:|1803|" tabindex="23970" class="half" ref="/Instance/*/Supplementals/DGD_DATE" type="date" />
+         <control name="lblmsg752096" type="message" tabindex="1" title="Signature" ref="=" />
+      </displaycolumn>
+      <displaycolumn>
+         <control name="supp_client_name_text" fieldtype="supplementalfield" title="Employee" tabindex="3106" class="half" ref="/Instance/*/Supplementals/CLIENT_NAME_TEXT" type="text" maxlength="255">
+            <parentField>Field</parentField>
+            <help>none</help>
+         </control>
+         <control name="supp_da_date" fieldtype="supplementalfield" title="Date " tabindex="23971" class="half" ref="/Instance/*/Supplementals/DA_DATE" type="date" />
+         <control name="supp_sdir_name_text" fieldtype="supplementalfield" title="Manager" tabindex="3143" class="half" ref="/Instance/*/Supplementals/SDIR_NAME_TEXT" type="text" maxlength="255">
+            <parentField>Field</parentField>
+            <help>none</help>
+         </control>
+         <control name="supp_gsgsf_date" fieldtype="supplementalfield" title="Date" tabindex="23972" class="half" ref="/Instance/*/Supplementals/GSGSF_DATE" type="date" />
+      </displaycolumn>
+      <parentField>Field</parentField>
+      <help>none</help>
+   </group>
+  
+   <internal type="hidden" name="SysCmd" ref="Instance/UI/FormVariables/SysCmd" />
+   <internal type="hidden" name="SysCmdConfirmSave" ref="Instance/UI/FormVariables/SysCmdConfirmSave" />
+   <internal type="hidden" name="SysCmdQueue" ref="Instance/UI/FormVariables/SysCmdQueue" />
+   <internal type="hidden" name="SysCmdText" ref="Instance/UI/FormVariables/SysCmdText" value="Navigate" />
+   <internal type="hidden" name="SysClassName" ref="Instance/UI/FormVariables/SysClassName" value="Event" />
+   <internal type="hidden" name="SysSerializationConfig" ref="Instance/UI/FormVariables/SysSerializationConfig">
+      <Event>
+         <EventXDatedTextList>
+            <EventXDatedText />
+         </EventXDatedTextList>
+         <ReporterEntity />
+         <EventQM />
+         <EventMedwatch />
+         <EventXAction />
+         <EventXOutcome />
+         <Supplementals />
+      </Event>
+   </internal>
+   <internal type="hidden" name="SysFormPForm" ref="Instance/UI/FormVariables/SysFormPForm" value="" />
+   <internal type="hidden" name="SysFormPIdName" ref="Instance/UI/FormVariables/SysFormPIdName" value="" />
+   <internal type="hidden" name="SysFormPId" ref="Instance/UI/FormVariables/SysFormPId" value="" />
+   <internal type="hidden" name="SysPSid" ref="Instance/UI/FormVariables/SysPSid" value="" />
+   <internal type="hidden" name="SysEx" ref="Instance/UI/FormVariables/SysEx" value="" />
+   <internal type="hidden" name="SysNotReqNew" ref="Instance/UI/FormVariables/SysNotReqNew" value="eventnumber|timeofevent|timereported" />
+   <internal type="hidden" name="SysFormName" ref="Instance/UI/FormVariables/SysFormName" value="event" />
+   <internal type="hidden" name="SysFormIdName" ref="Instance/UI/FormVariables/SysFormIdName" value="eventid" />
+   <internal type="hidden" name="SysFormId" ref="Instance/UI/FormVariables/SysFormId" value="" />
+   <internal type="hidden" name="SysSid" ref="Instance/UI/FormVariables/SysSid" value="11000" />
+   <internal name="SysViewType" type="hidden" ref="Instance/UI/FormVariables/SysViewType" value="" />
+   <internal type="hidden" name="OH_FACILITY_EID" ref="Instance/UI/FormVariables/SysExData/OH_FACILITY_EID" value="0" />
+   <internal type="hidden" name="OH_LOCATION_EID" ref="Instance/UI/FormVariables/SysExData/OH_LOCATION_EID" value="0" />
+   <internal type="hidden" name="OH_DIVISION_EID" ref="Instance/UI/FormVariables/SysExData/OH_DIVISION_EID" value="0" />
+   <internal type="hidden" name="OH_REGION_EID" ref="Instance/UI/FormVariables/SysExData/OH_REGION_EID" value="0" />
+   <internal type="hidden" name="OH_OPERATION_EID" ref="Instance/UI/FormVariables/SysExData/OH_OPERATION_EID" value="0" />
+   <internal type="hidden" name="PSO_EVENT_TYPES" ref="Instance/UI/FormVariables/SysExData/PSO_EVENT_TYPES" value="0" />
+   <internal type="hidden" name="OH_COMPANY_EID" ref="Instance/UI/FormVariables/SysExData/OH_COMPANY_EID" value="0" />
+   <internal type="hidden" name="OH_CLIENT_EID" ref="Instance/UI/FormVariables/SysExData/OH_CLIENT_EID" value="0" />
+   <internal type="hidden" name="hdnEventOnPremiseChecked" ref="Instance/UI/FormVariables/SysExData/EventOnPremiseChecked" value="false" />
+   <internal type="hidden" name="hdnUseLegacyComments" ref="Instance/UI/FormVariables/SysExData/UseLegacyComments" value="false" />
+   <internal type="hidden" name="TabNameList" value="TABSeventinfo|TABSeventdetail|TABSrepinfo|TABSfollowup|TABSqualitymanagement|TABSsuppgroup" />
+   <internal type="hidden" name="GroupAssocFieldList" value="supp_rent_ins_po_code|supp_ins_comp_na_memo|supp_policy_nmbr_memo" />
+   <internal type="hidden" name="hdnComments" ref="Instance/UI/FormVariables/SysExData/Comments" />
+   <internal type="hidden" name="hdnHtmlComments" ref="Instance/UI/FormVariables/SysExData/HTMLComments" />
+   <internal type="hidden" name="EvtPsoRowId" ref="Instance/UI/FormVariables/SysExData/EvtPsoRowId" />
+   <internal type="hidden" name="PatPsoRowId" ref="Instance/UI/FormVariables/SysExData/PatPsoRowId" />
+   <internal name="isAutoPopulateDpt" type="hidden" ref="Instance/UI/FormVariables/SysExData/isAutoPopulateDpt" />
+   <button />
+</form>

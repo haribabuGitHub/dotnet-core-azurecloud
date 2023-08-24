@@ -1,0 +1,71 @@
+﻿<form name="admintracking" title="Safety Report Form" sid="13000" topbuttons="1" supp="SAFETYREPORT" viewid="70" modifiedinux="true" readonly="false">
+    <subtitle valuenodepath="" />
+    <toolbar>
+        <button type="new" title="Add New"></button>
+        <button type="save" title="Save"></button>
+        <button type="delete" title="Delete Record"></button>
+        <button type="esumm" title="Executive Summary"></button>
+        <button type="attach" title="Attach Documents" name="attachdocuments"></button>
+        <button type="filtereddiary" title="View Record Diaries"></button>
+        <button type="diary" title="Diary"></button>
+        <button type="recordsummary" title="Record Summary"></button>
+        <button type="mailmerge" title="Mail Merge"></button>
+        <button type="sendmail" title="Send Mail"></button>
+        <button type="btnGotoRecord" title="Go To Record"></button>
+    </toolbar>
+    <group name="admgroup" title="Safety Report Card" selected="1">
+        <displaycolumn colrowspan="12">
+            <control name="smokealarm_code" title="Are Smoke Alarms installed on each floor of the Building Unit ?" tabindex="2208" class="half" ref="/Instance/ADMTable/SMOKEALARM_CODE" type="code" codetable="Choicecodes"></control>
+        </displaycolumn>
+        <displaycolumn colrowspan="12">
+            <control name="extinguishe_code" title="Do  you keep a fire extinguisher near each exit ?" tabindex="2209" class="half" ref="/Instance/ADMTable/EXTINGUISHE_CODE" type="code" codetable="Choicecodes">
+                <parentField>Field</parentField>
+                <help>none</help>
+            </control>
+        </displaycolumn>
+        <displaycolumn colrowspan="12">
+            <control name="firedrill_code" title="Do you have monthly fire drills at your unit ?" tabindex="2216" class="half" ref="/Instance/ADMTable/FIREDRILL_CODE" type="code" codetable="Choicecodes"></control>
+        </displaycolumn>
+        <displaycolumn colrowspan="12">
+            <control name="ducts_code" title="Do you monthly check for blockage in the unit ducts and exhaust fuels ?" tabindex="2217" class="half" ref="/Instance/ADMTable/DUCTS_CODE" type="code" codetable="Choicecodes"></control>
+        </displaycolumn>
+        <displaycolumn colrowspan="12">
+            <control name="outlet_code" title="Have you covered all the unused electrical outlets ?" tabindex="2212" class="half" ref="/Instance/ADMTable/OUTLET_CODE" type="code" codetable="Choicecodes"></control>
+        </displaycolumn>
+        <displaycolumn colrowspan="12">
+            <control name="combustible_code" title="Have the space heaters kept at least three feet away from combustible things" tabindex="2213" class="half" ref="/Instance/ADMTable/COMBUSTIBLE_CODE" type="code" codetable="Choicecodes"></control>
+        </displaycolumn>
+        <displaycolumn colrowspan="12">
+            <control name="chimney_code" title="Are the cafeteria chimneys of the unit being professionally serviced each year ?" tabindex="2214" class="half" ref="/Instance/ADMTable/CHIMNEY_CODE" type="code" codetable="Choicecodes"></control>
+        </displaycolumn>
+        <displaycolumn colrowspan="12">
+            <control name="years_code" title="Are your smoke alarms less than ten years old ?" tabindex="2215" class="half" ref="/Instance/ADMTable/YEARS_CODE" type="code" codetable="Choicecodes"></control>
+        </displaycolumn>
+        <displaycolumn colrowspan="12">
+            <control name="battery_code" title="Have you installed at least one battery-powered CO alarm or PC-powered unit with battery backup on each level of the unit ?" tabindex="2210" class="half" ref="/Instance/ADMTable/BATTERY_CODE" type="code" codetable="Choicecodes"></control>
+        </displaycolumn>
+        <displaycolumn colrowspan="12">
+            <control name="cords_code" title="Do you check all the wires and cords for damage monthly ?" tabindex="2211" class="half" ref="/Instance/ADMTable/CORDS_CODE" type="code" codetable="Choicecodes"></control>
+        </displaycolumn>
+    </group>
+    <section name="admdata" />
+    <internal name="SysFormIdName" type="hidden" ref="Instance/UI/FormVariables/SysFormIdName" value="recordid"></internal>
+    <internal name="SysFormPIdName" type="hidden" ref="Instance/UI/FormVariables/SysFormPIdName" value=""></internal>
+    <internal name="SysSid" type="hidden" ref="Instance/UI/FormVariables/SysSid" value="13000"></internal>
+    <internal name="SysFormId" type="hidden" ref="Instance/UI/FormVariables/SysFormId" value=""></internal>
+    <internal name="SysFormPForm" type="hidden" ref="Instance/UI/FormVariables/SysFormPForm" value=""></internal>
+    <internal name="SysEx" type="hidden" ref="Instance/UI/FormVariables/SysEx" value="/Instance/UI/FormVariables/SysExData/AdmTableName"></internal>
+    <internal name="SysExRecordCnt" type="hidden" ref="/Instance/UI/FormVariables/SysExData/ADMRecordCount" value="/Instance/UI/FormVariables/SysExData/ADMRecordCount"></internal>
+    <internal name="SysCmd" type="hidden" ref="Instance/UI/FormVariables/SysCmd" value=""></internal>
+    <internal name="SysCmdConfirmSave" type="hidden" ref="Instance/UI/FormVariables/SysCmdConfirmSave" value=""></internal>
+    <internal name="SysCmdQueue" type="hidden" ref="Instance/UI/FormVariables/SysCmdQueue" value=""></internal>
+    <internal name="SysCmdText" type="hidden" ref="Instance/UI/FormVariables/SysCmdText" value="Navigate"></internal>
+    <internal name="SysClassName" type="hidden" ref="Instance/UI/FormVariables/SysClassName" value="ADMTable"></internal>
+    <internal name="SysSerializationConfig" type="hidden" ref="Instance/UI/FormVariables/SysSerializationConfig"></internal>
+    <internal type="hidden" name="SysFormName" ref="Instance/UI/FormVariables/SysFormName" value="admintracking|SAFETYREPORT"></internal>
+    <internal type="hidden" name="SysFormPId" ref="Instance/UI/FormVariables/SysFormPId" value=""></internal>
+    <internal type="hidden" name="SysPSid" ref="Instance/UI/FormVariables/SysPSid" value="13000"></internal>
+    <internal name="SysViewType" type="hidden" ref="Instance/UI/FormVariables/SysViewType" value=""></internal>
+    <internal name="SysNotReqNew" type="hidden" ref="Instance/UI/FormVariables/SysNotReqNew" value=""></internal>
+    <button />
+</form>

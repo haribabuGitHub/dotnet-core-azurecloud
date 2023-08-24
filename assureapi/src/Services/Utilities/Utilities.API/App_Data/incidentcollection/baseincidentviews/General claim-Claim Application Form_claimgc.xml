@@ -1,0 +1,301 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<form name="claimgc" title="General Claim" sid="" topbuttons="1" supp="CLAIM_SUPP" viewid="43" readonly="false" modifiedinux="true">
+   <subtitle valuenodepath="/Instance/UI/FormVariables/SysExData/SubTitle" />
+   <toolbar>
+      <button type="save" title="Save" />
+      <button type="recordsummary" title="Record Summary" />
+   </toolbar>
+   <group name="claiminfo" title="Claim Application" selected="1" sortonuxtabindex="true">
+      <displaycolumn>
+         <control name="supp_adj_name_text" fieldtype="supplementalfield" title="Last Name" tabindex="3535" class="half" ref="/Instance/*/Supplementals/ADJ_NAME_TEXT" type="text" maxlength="150">
+            <parentField>Field</parentField>
+            <help>none</help>
+         </control>
+         <control name="supp_fn_text" fieldtype="supplementalfield" title="First Name" tabindex="23882" class="half" ref="/Instance/*/Supplementals/FN_TEXT" type="text" maxlength="255">
+            <parentField>Field</parentField>
+            <help>none</help>
+         </control>
+         <control name="supp_phone_text" fieldtype="supplementalfield" title="Home Phone Number" tabindex="3541" class="half" ref="/Instance/*/Supplementals/PHONE_TEXT" type="text" maxlength="12">
+            <parentField>Field</parentField>
+            <help>none</help>
+         </control>
+         <control name="supp_ssdadda_text" fieldtype="supplementalfield" title="Cell Phone Number" tabindex="23948" class="half" ref="/Instance/*/Supplementals/SSDADDA_TEXT" type="text" maxlength="255">
+            <parentField>Field</parentField>
+            <help>none</help>
+         </control>
+      </displaycolumn>
+      <displaycolumn>
+         <control name="supp_efssf_text" fieldtype="supplementalfield" title="Work Phone Number" tabindex="23949" class="half" ref="/Instance/*/Supplementals/EFSSF_TEXT" type="text" maxlength="255">
+            <parentField>Field</parentField>
+            <help>none</help>
+         </control>
+         <control name="ev_addr1" type="text" maxlength="100" firstfield="1" tabindex="100" title="Street Address" ref="Instance/UI/FormVariables/SysExData/Parent/Instance/Event/Addr1">
+            <parentField>Field</parentField>
+            <help>none</help>
+         </control>
+         <control name="ev_city" type="text" tabindex="120" title="City" ref="Instance/UI/FormVariables/SysExData/Parent/Instance/Event/City">
+            <parentField>Field</parentField>
+            <help>none</help>
+         </control>
+         <control name="ev_stateid" type="code" codetable="states" tabindex="115" title="State" ref="Instance/UI/FormVariables/SysExData/Parent/Instance/Event/StateId" countrymappedid="ev_countrycode" />
+      </displaycolumn>
+      <displaycolumn>
+         <control name="ev_zipcode" type="zip" tabindex="125" title="Zip" ref="Instance/UI/FormVariables/SysExData/Parent/Instance/Event/ZipCode" countrymappedid="ev_countrycode">
+            <parentField>Field</parentField>
+            <help>none</help>
+         </control>
+         <control name="ev_addr2" type="text" maxlength="100" tabindex="105" title="Mailing Address If Different" ref="Instance/UI/FormVariables/SysExData/Parent/Instance/Event/Addr2">
+            <parentField>Field</parentField>
+            <help>none</help>
+         </control>
+         <control name="supp_adj_city_text" fieldtype="supplementalfield" title="City" tabindex="3537" class="half" ref="/Instance/*/Supplementals/ADJ_CITY_TEXT" type="text" maxlength="150">
+            <parentField>Field</parentField>
+            <help>none</help>
+         </control>
+         <control name="supp_adj_state_state" fieldtype="supplementalfield" title="State" tabindex="3539" class="half" ref="/Instance/*/Supplementals/ADJ_STATE_STATE" type="code" codetable="states">
+            <parentField>Field</parentField>
+            <help>none</help>
+         </control>
+      </displaycolumn>
+      <displaycolumn>
+         <control name="supp_sefsf_text" fieldtype="supplementalfield" title="Cell Phone Number" tabindex="23947" class="half" ref="/Instance/*/Supplementals/SEFSF_TEXT" type="text" maxlength="255">
+            <parentField>Field</parentField>
+            <help>none</help>
+         </control>
+         <control name="supp_adj_address_text" fieldtype="supplementalfield" title="Email Address" tabindex="3536" class="half" ref="/Instance/*/Supplementals/ADJ_ADDRESS_TEXT" type="text" maxlength="150">
+            <parentField>Field</parentField>
+            <help>none</help>
+         </control>
+         <control name="ev_dateofevent" type="date" tabindex="28" title="Date Of Damage" required="yes" ref="Instance/UI/FormVariables/SysExData/Parent/Instance/Event/DateOfEvent" onchangefunctionname="ClaimPolicyParamsChanged('Date');policyValidate('event');CatastropheParamsChanged(this.id);DateValidationForFutureDate(this.id);">
+            <parentField>Field</parentField>
+            <help>none</help>
+         </control>
+         <control name="ev_timeofevent" type="time" tabindex="30" title="Time Of Damage" required="yes" ref="Instance/UI/FormVariables/SysExData/Parent/Instance/Event/TimeOfEvent">
+            <parentField>Field</parentField>
+            <help>none</help>
+         </control>
+      </displaycolumn>
+      <displaycolumn>
+         <control name="dateofclaim" type="date" tabindex="31" title="Date Of Claim" required="yes" ref="/Instance/Claim/DateOfClaim" onchangefunctionname="ClaimPolicyParamsChanged('Date');policyValidate('claim');dateLossCopy();DateValidationForFutureDate(this.id);" />
+         <control name="timeofclaim" type="time" tabindex="33" title="Time Of Claim" required="yes" ref="/Instance/Claim/TimeOfClaim" />
+         <control name="supp_addressdata_text" fieldtype="supplementalfield" title="Address Where Damage Occured" tabindex="23826" class="half" ref="/Instance/*/Supplementals/ADDRESSDATA_TEXT" type="text" maxlength="255">
+            <parentField>Field</parentField>
+            <help>none</help>
+         </control>
+         <control name="filenumber" type="text" tabindex="40" title="Company Account Number" ref="/Instance/Claim/FileNumber">
+            <parentField>Field</parentField>
+            <help>none</help>
+         </control>
+      </displaycolumn>
+      <displaycolumn>
+         <control name="supp_ciproblem_code" fieldtype="supplementalfield" title="Were The Companies personnel performing work in or near the area where the problem occurred ?" tabindex="23860" class="half" ref="/Instance/*/Supplementals/CIPROBLEM_CODE" type="code" codetable="Choicecodes">
+            <parentField>Field</parentField>
+            <help>none</help>
+         </control>
+         <control name="supp_workissue_text" fieldtype="supplementalfield" title="If yes , what type of work" tabindex="23861" class="half" ref="/Instance/*/Supplementals/WORKISSUE_TEXT" type="text" maxlength="255" GroupAssoc="CLAIM_SUPP.CIPROBLEM_CODE:|10637|">
+            <parentField>Field</parentField>
+            <help>none</help>
+         </control>
+         <control name="supp_damagepas_code" fieldtype="supplementalfield" title="If Underground damage, were the location of damage facilities provided prior to evacuation ?" tabindex="23873" class="half" ref="/Instance/*/Supplementals/DAMAGEPAS_CODE" type="code" codetable="Choicecodes">
+            <parentField>Field</parentField>
+            <help>none</help>
+         </control>
+         <control name="supp_tiket_text" fieldtype="supplementalfield" title="If Yes locate Ticket Number" tabindex="23878" class="half" ref="/Instance/*/Supplementals/TIKET_TEXT" type="text" maxlength="255" GroupAssoc="CLAIM_SUPP.DAMAGEPAS_CODE:|10637|" />
+      </displaycolumn>
+      <displaycolumn colrowspan="12">
+         <control name="separator" type="separator" tabindex="1" title="Separator" maxlength="50" ref="=" />
+      </displaycolumn>
+      <displaycolumn colrowspan="12">
+         <control name="ev_eventdescription" locevtdesc="yes" type="memo" AllowFormatText="true" tabindex="170" title="Please give a detailed description of how the damage occurred and to what. Please attach photographs of the damage and the area. Please attach all purchase or repair receipts along with all other supporting documentation that you have relating to this claim and complete the list of item sheet" cols="30" rows="5" ref="Instance/UI/FormVariables/SysExData/Parent/Instance/Event/EventDescription">
+            <parentField>Field</parentField>
+            <help>none</help>
+         </control>
+      </displaycolumn>
+      <displaycolumn colrowspan="12">
+         <control name="separator" type="separator" tabindex="1" title="Separator" maxlength="50" ref="=" />
+      </displaycolumn>
+      <displaycolumn colrowspan="12">
+         <control name="supp_doc" fieldtype="supplementalfield" title="Related Documents " tabindex="23879" class="half" ref="/Instance/*/Supplementals/DOC" type="SuppTypeAttachmentIC" tableid="2200" entitytype="people" entityNev="1" />
+      </displaycolumn>
+      <displaycolumn colrowspan="12">
+         <control name="separator" type="separator" tabindex="1" title="Separator" maxlength="50" ref="=" />
+      </displaycolumn>
+      <displaycolumn colrowspan="12">
+         <control name="supp_amo_amt" fieldtype="supplementalfield" title="Total Amount Claimed " tabindex="23880" class="half" ref="/Instance/*/Supplementals/AMO_AMT" type="currency" currencyCode="USD" />
+      </displaycolumn>
+      <displaycolumn colrowspan="12">
+         <control name="separator" type="separator" tabindex="1" title="Separator" maxlength="50" ref="=" />
+      </displaycolumn>
+      <displaycolumn>
+         <control name="supp_ii_code" fieldtype="supplementalfield" title="Injuries Involved " tabindex="23881" class="half" ref="/Instance/*/Supplementals/II_CODE" type="code" codetable="Choicecodes" />
+         <control name="supp_injuredpart_text" fieldtype="supplementalfield" title="Name of Injured Party" tabindex="23885" class="half" ref="/Instance/*/Supplementals/INJUREDPART_TEXT" type="text" maxlength="255" GroupAssoc="CLAIM_SUPP.II_CODE:|10637|" />
+         <control name="supp_ageinjur_num" fieldtype="supplementalfield" title="Age" tabindex="23887" class="half" ref="/Instance/*/Supplementals/AGEINJUR_NUM" type="numeric" GroupAssoc="CLAIM_SUPP.II_CODE:|10637|" />
+         <control name="supp_adinu_text" fieldtype="supplementalfield" title="Address Of Injured Party" tabindex="23886" class="half" ref="/Instance/*/Supplementals/ADINU_TEXT" type="text" maxlength="255" GroupAssoc="CLAIM_SUPP.II_CODE:|10637|">
+            <parentField>Field</parentField>
+            <help>none</help>
+         </control>
+      </displaycolumn>
+      <displaycolumn colrowspan="4">
+         <control name="supp_cited_text" fieldtype="supplementalfield" title="City " tabindex="23888" class="half" ref="/Instance/*/Supplementals/CITED_TEXT" type="text" maxlength="255" GroupAssoc="CLAIM_SUPP.II_CODE:|10637|" />
+         <control name="supp_stat_state" fieldtype="supplementalfield" title="State" tabindex="23889" class="half" ref="/Instance/*/Supplementals/STAT_STATE" type="code" codetable="states" GroupAssoc="CLAIM_SUPP.II_CODE:|10637|" />
+         <control name="supp_zip_text" fieldtype="supplementalfield" title="ZIP" tabindex="23856" class="half" ref="/Instance/*/Supplementals/ZIP_TEXT" type="text" maxlength="255" GroupAssoc="CLAIM_SUPP.II_CODE:|10637|">
+            <parentField>Field</parentField>
+            <help>none</help>
+         </control>
+      </displaycolumn>
+      <displaycolumn colrowspan="12">
+         <control name="separator" type="separator" tabindex="1" title="Separator" maxlength="50" ref="=" />
+      </displaycolumn>
+      <displaycolumn>
+         <control name="supp_generalwitness" fieldtype="supplementalfield" title="Witness #1 " tabindex="23870" class="half" ref="/Instance/*/Supplementals/GENERALWITNESS" type="SuppTypeMultiEntityIC" tableid="WITNESS" entityNev="1" viewid="-1" entitytype="WITNESS">
+            <parentField>Field</parentField>
+            <help>none</help>
+         </control>
+         <control name="supp_claimeid_text" fieldtype="supplementalfield" title="Has a claim been previously filed ? if yes , when and to whom ?" tabindex="23822" class="half" ref="/Instance/*/Supplementals/CLAIMEID_TEXT" type="text" maxlength="255">
+            <parentField>Field</parentField>
+            <help>none</help>
+         </control>
+         <control name="supp_sign_text" fieldtype="supplementalfield" title="Signature of Claimant" tabindex="23827" class="half" ref="/Instance/*/Supplementals/SIGN_TEXT" type="text" maxlength="255">
+            <parentField>Field</parentField>
+            <help>none</help>
+         </control>
+         <control name="supp_makename_text" fieldtype="supplementalfield" title="Printed Name of Claimant" tabindex="23853" class="half" ref="/Instance/*/Supplementals/MAKENAME_TEXT" type="text" maxlength="255">
+            <parentField>Field</parentField>
+            <help>none</help>
+         </control>
+      </displaycolumn>
+     <displaycolumn colrowspan="12">
+			<control name="supp_sign_date" fieldtype="supplementalfield" title="Date Signed" tabindex="23832" class="half" ref="/Instance/*/Supplementals/SIGN_DATE" type="date">
+				<parentField>Field</parentField>
+				<help>none</help>
+			</control>
+		</displaycolumn>
+		<displaycolumn colrowspan="12">
+			<control name="supp_listforuser_grid" fieldtype="supplementalfield" title="List of Items " tabindex="24149" class="half" ref="/Instance/*/Supplementals/LISTFORUSER_GRID" type="ZapatecGrid" valueXML="supp_listforuser_grid_value" minRows="" maxRows=""></control>
+		</displaycolumn>
+		<parentField>Field</parentField>
+		<help>none</help>
+   </group>
+  
+   <internal type="hidden" name="SysFormPId" ref="Instance/UI/FormVariables/SysFormPId" value="" />
+   <internal type="hidden" name="SysFormId" ref="Instance/UI/FormVariables/SysFormId" value="" />
+   <internal name="SysCmd" type="hidden" ref="Instance/UI/FormVariables/SysCmd" value="" />
+   <internal name="SysCmdConfirmSave" type="hidden" ref="Instance/UI/FormVariables/SysCmdConfirmSave" value="" />
+   <internal name="SysCmdQueue" type="hidden" ref="Instance/UI/FormVariables/SysCmdQueue" value="" />
+   <internal name="SysCmdText" type="hidden" ref="Instance/UI/FormVariables/SysCmdText" value="Navigate" />
+   <internal name="SysClassName" type="hidden" ref="Instance/UI/FormVariables/SysClassName" value="Claim" />
+   <internal name="SysSerializationConfig" type="hidden" ref="Instance/UI/FormVariables/SysSerializationConfig">
+      <Claim>
+         <CurrentAdjuster />
+         <PrimaryClaimant />
+         <Parent />
+         <Jurisdictionals />
+         <Acord />
+         <Supplementals />
+      </Claim>
+   </internal>
+   <internal type="hidden" name="SysFormName" ref="Instance/UI/FormVariables/SysFormName" value="claimgc" />
+   <internal type="hidden" name="SysFormIdName" ref="Instance/UI/FormVariables/SysFormIdName" value="claimid" />
+   <internal type="hidden" name="SysSid" ref="Instance/UI/FormVariables/SysSid" value="150" />
+   <internal type="hidden" name="SysEx" ref="Instance/UI/FormVariables/SysEx" value="" />
+   <internal name="SysViewType" type="hidden" ref="Instance/UI/FormVariables/SysViewType" value="" />
+   <internal name="SysFormPIdName" type="hidden" ref="Instance/UI/FormVariables/SysFormPIdName" value="eventid" />
+   <internal name="SysFormPForm" type="hidden" ref="Instance/UI/FormVariables/SysFormPForm" value="event" />
+   <internal name="SysNotReqNew" type="hidden" ref="Instance/UI/FormVariables/SysNotReqNew" value="claimnumber|ev_eventnumber|ev_timeofevent|timeofclaim" />
+   <internal type="hidden" name="SysPSid" ref="Instance/UI/FormVariables/SysPSid" value="" />
+   <internal type="hidden" name="SysLOB" ref="Instance/UI/FormVariables/SysLOB" value="241" />
+   <internal type="hidden" name="InsuredClaimDeptFlag" ref="/Instance/UI/FormVariables/SysExData/InsuredClaimDeptFlag" value="" />
+   <internal name="line_of_bus_code" type="hidden" ref="Instance/UI/FormVariables/SysExData/MissingRef" />
+   <internal type="hidden" name="OH_FACILITY_EID" ref="Instance/UI/FormVariables/SysExData/OH_FACILITY_EID" value="0" />
+   <internal type="hidden" name="OH_LOCATION_EID" ref="Instance/UI/FormVariables/SysExData/OH_LOCATION_EID" value="0" />
+   <internal type="hidden" name="OH_DIVISION_EID" ref="Instance/UI/FormVariables/SysExData/OH_DIVISION_EID" value="0" />
+   <internal type="hidden" name="OH_REGION_EID" ref="Instance/UI/FormVariables/SysExData/OH_REGION_EID" value="0" />
+   <internal type="hidden" name="OH_OPERATION_EID" ref="Instance/UI/FormVariables/SysExData/OH_OPERATION_EID" value="0" />
+   <internal type="hidden" name="OH_COMPANY_EID" ref="Instance/UI/FormVariables/SysExData/OH_COMPANY_EID" value="0" />
+   <internal type="hidden" name="OH_CLIENT_EID" ref="Instance/UI/FormVariables/SysExData/OH_CLIENT_EID" value="0" />
+   <internal type="hidden" name="TabNameList" value="" />
+   <internal type="hidden" name="GroupAssocFieldList" value="" />
+   <internal type="hidden" name="hdnClaimRptDateType" ref="Instance/UI/FormVariables/SysExData/hdnClaimRptDateType" />
+   <internal type="hidden" name="hdnTransStatus" ref="Instance/UI/FormVariables/SysExData/hdnTransStatus" />
+   <internal name="hdndateofevent" type="hidden" />
+   <internal name="hdndateofclaim" type="hidden" />
+   <internal name="hdnclm_datereported" type="hidden" />
+   <internal type="hidden" name="hdnComments" ref="Instance/UI/FormVariables/SysExData/Comments" />
+   <internal type="hidden" name="hdnHtmlComments" ref="Instance/UI/FormVariables/SysExData/HTMLComments" />
+   <internal type="hidden" name="hdnEventOnPremiseChecked" ref="Instance/UI/FormVariables/SysExData/EventOnPremiseChecked" value="false" />
+   <internal type="hidden" name="ClaimLetterTmplId" ref="Instance/UI/FormVariables/SysExData/ClaimLetterTmplId" value="0" />
+   <internal type="hidden" name="hdnUseLegacyComments" ref="Instance/UI/FormVariables/SysExData/UseLegacyComments" value="false" />
+   <internal type="hidden" name="ifdatechanged" value="0" />
+   <internal name="isAutoPopulateDpt" type="hidden" ref="Instance/UI/FormVariables/SysExData/isAutoPopulateDpt" />
+   <internal type="hidden" name="accidentdesccode" value="0" />
+   <internal type="hidden" name="accidenttypecode" value="0" />
+   <internal type="hidden" name="costcentercode" value="0" />
+   <internal type="hidden" name="countrycode" value="0" />
+   <internal type="hidden" name="emailtypecode" value="0" />
+   <internal type="hidden" name="sexcode" value="0" />
+   <internal type="hidden" name="empstateid" value="0" />
+   <internal type="hidden" name="filingstateid" value="0" />
+   <internal type="hidden" name="currencytype" value="0" ref="/Instance/Claim/CurrencyType" />
+   <internal type="hidden" name="DownloadedEntitiesIds" ref="Instance/UI/FormVariables/SysExData/DownloadedEntitiesIds" value="" />
+   <internal type="hidden" name="DownloadedVehicleIds" ref="Instance/UI/FormVariables/SysExData/DownloadedVehicleIds" value="" />
+   <internal type="hidden" name="DownloadedPropertyIds" ref="Instance/UI/FormVariables/SysExData/DownloadedPropertyIds" value="" />
+   <internal type="hidden" name="AddPolicyInsuredAsClaimant" ref="Instance/UI/FormVariables/SysExData/AddPolicyInsuredAsClaimant" value="" />
+   <internal type="hidden" name="DownloadedUnitIds" ref="Instance/UI/FormVariables/SysExData/DownloadedUnitIds" value="" />
+   <internal type="hidden" name="DownloadedDriverIds" ref="Instance/UI/FormVariables/SysExData/DownloadedDriverIds" value="" />
+   <internal type="hidden" name="PointClaimEventSetting" ref="Instance/UI/FormVariables/SysExData/PointClaimEventSetting" value="" />
+   <internal type="hidden" name="AddNotesForExcludedDriver" ref="Instance/UI/FormVariables/SysExData/AddNotesForExcludedDriver" value="" />
+   <internal type="hidden" name="hdnEditClaimEvtDate" ref="Instance/UI/FormVariables/SysExData/hdnEditClaimEvtDate" value="" />
+   <internal type="hidden" name="CatRowId" ref="/Instance/Claim/CatastropheRowId" value="" />
+   <internal type="hidden" name="CatCode" ref="" value="" />
+   <internal type="hidden" name="CatDecision" ref="/Instance/Claim/CatstropheDecisionFlag" value="" />
+   <internal type="hidden" name="CatastropheCodeLookUpDispalyed" ref="" value="false" />
+   <internal type="hidden" name="CheckPolicyValidation" ref="Instance/UI/FormVariables/SysExData/CheckPolicyValidation" value="" />
+   <internal type="hidden" name="irdrawer" ref="Instance/UI/FormVariables/SysExData/irdrawer" value="" />
+   <internal type="hidden" name="irfiletype" ref="Instance/UI/FormVariables/SysExData/irfiletype" value="" />
+   <internal type="hidden" name="FilterfinancialkeywithPolicyLOB" ref="Instance/UI/FormVariables/SysExData/FilterfinancialkeywithPolicyLOB" value="" />
+   <internal type="hidden" name="generateFUPFile" ref="Instance/UI/FormVariables/SysExData/generateFUPFile" value="" />
+   <internal type="hidden" name="updateflag" ref="Instance/UI/FormVariables/SysExData/updateflag" value="" />
+   <internal type="hidden" name="PolicyLOBMandatory" ref="Instance/UI/FormVariables/SysExData/MakePolicyLOBMandatory" value="" />
+   <internal type="hidden" name="ReserveExistOnPolicy" ref="Instance/UI/FormVariables/SysExData/ReserveExistOnPolicy" value="" />
+   <internal type="hidden" name="PolicyFromStaging" ref="Instance/UI/FormVariables/SysExData/PolicyFromStaging" value="" />
+   <internal type="hidden" name="hdfhideBtnOpenPoint" ref="Instance/UI/FormVariables/SysExData/hdfhideBtnOpenPoint" value="" />
+   <internal type="hidden" name="InternalCarrierPolicySystemId" ref="Instance/UI/FormVariables/SysExData/InternalCarrierPolicySystemId" value="" />
+   <internal type="hidden" name="scopeUrl" ref="Instance/UI/FormVariables/SysExData/ScopeUrl" value="" />
+   <internal type="hidden" name="ClaimNo360" ref="Instance/UI/FormVariables/SysExData/ClaimNo360" value="" />
+   <internal type="hidden" name="Digital360Url" ref="Instance/UI/FormVariables/SysExData/Digital360Url" value="" />
+   <internal type="hidden" name="Digital360UserId" ref="Instance/UI/FormVariables/SysExData/Digital360UserId" value="" />
+   <internal type="hidden" name="Digital360Password" ref="Instance/UI/FormVariables/SysExData/Digital360Password" value="" />
+   <internal type="hidden" name="DigitalOrganizationId" ref="Instance/UI/FormVariables/SysExData/DigitalOrganizationId" value="" />
+   <internal type="hidden" name="DigitalTemplateId" ref="Instance/UI/FormVariables/SysExData/DigitalTemplateId" value="" />
+   <control name="eventid" type="id" value="0" ref="/Instance/Claim/EventId|/Instance/UI/FormVariables/SysExData/EventId|/Instance/UI/FormVariables/SysExData/Parent/Instance/Event/EventId" />
+   <control name="claimid" type="id" value="0" ref="/Instance/Claim/ClaimId" />
+   <control name="primaryClaimant" type="id" ref="/Instance/UI/FormVariables/SysExData/DiaryMessage" />
+   <control name="hdDttmRcdAdded" type="id" ref="/Instance/Claim/DttmRcdAdded" />
+   <control name="hdDttmRcdLastUpd" type="id" ref="/Instance/Claim/DttmRcdLastUpd" />
+   <control name="hdupdatedbyuser" type="id" ref="/Instance/Claim/UpdatedByUser" />
+   <control name="hdaddedbyuser" type="id" ref="/Instance/Claim/AddedByUser" />
+   <control name="supp_claim_id" fieldtype="supplementalfield" title="" tabindex="0" class="half" ref="/Instance/*/Supplementals/CLAIM_ID" type="id" />
+   <control name="claim_id" title="" tabindex="0" class="half" ref="/Instance/*/Acord/CLAIM_ID" type="id" />
+   <control name="statusdiaryclose" type="hidden" ref="Instance/UI/FormVariables/SysExData/CloseDiary" />
+   <control name="containsopendiaries" type="hidden" ref="Instance/UI/FormVariables/SysExData/ContainsOpenDiaries" />
+   <control name="statuschangeapprovedby" type="hidden" ref="/Instance/UI/FormVariables/SysExData/StatusApprovedBy" />
+   <control name="statuschangedate" type="hidden" ref="/Instance/UI/FormVariables/SysExData/StatusDateChg" />
+   <control name="statuschangereason" type="hidden" ref="/Instance/UI/FormVariables/SysExData/StatusReason" />
+   <control name="systemcurrentdate" type="hidden" ref="/Instance/UI/FormVariables/SysExData/systemcurdate" />
+   <control name="backdateclaimsetting" type="hidden" ref="/Instance/UI/FormVariables/SysExData/BackdtClaimSetting" />
+   <control name="AllCodes" type="hidden" ref="Instance/UI/FormVariables/SysExData/AllCodes" />
+   <control name="deleteautocheck" type="hidden" ref="Instance/UI/FormVariables/SysExData/DeleteAutoCheck" />
+   <control name="containsautochecks" type="hidden" ref="Instance/UI/FormVariables/SysExData/ContainsAutoChecks" />
+   <control name="initialclaimstatus" type="hidden" ref="Instance/UI/FormVariables/SysExData/ClaimStatusCode" />
+   <control name="deleteallclaimdiaries" type="hidden" ref="Instance/UI/FormVariables/SysExData/DeleteAllClaimDiaries" />
+   <control name="primaryPolicyEffectiveDate" type="hidden" ref="Instance/UI/FormVariables/SysExData/PrimaryPolicyEffectiveDate" />
+   <control name="primaryPolicyExpirationDate" type="hidden" ref="Instance/UI/FormVariables/SysExData/PrimaryPolicyExpirationDate" />
+   <control name="claimTriggerClaimFlag" type="hidden" ref="Instance/UI/FormVariables/SysExData/ClaimTriggerClaimFlag" />
+   <control name="initialprimarypolicyid" type="hidden" />
+   <control name="ShowPolicyPopUp" type="hidden" ref="/Instance/UI/FormVariables/SysExData/ShowPolicyPopUp" />
+   <control name="NumOfPolicy" type="hidden" ref="/Instance/UI/FormVariables/SysExData/NumOfPolicy" />
+   <control name="hdnselectedpermsusers" type="hidden" ref="/Instance/UI/FormVariables/SysExData/hdnselectedpermsusers" />
+   <control name="hidden_DataChanged" type="hidden" ref="/Instance/UI/FormVariables/SysExData/hidden_DataChanged" />
+   <control type="hidden" name="dupeoverride" ref="Instance/UI/FormVariables/SysExData/dupeoverride" />
+   <button />
+</form>

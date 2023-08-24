@@ -6,6 +6,7 @@ namespace Utilities.API.Helpers.PowerView
     using System;
     using System.Collections;
     using System.Collections.Generic;
+    using System.IO;
     using System.Linq;
     using System.Text;
     using System.Xml;
@@ -16,6 +17,7 @@ namespace Utilities.API.Helpers.PowerView
     using Claims.Security;
     using Claims.Security.Encryption;
     using Claims.Settings;
+    using Microsoft.AspNetCore.Hosting;
     using Utilities.Application.Models.PowerView;
     using Utilities.Infrastructure.PowerView;
     using Utilities.Infrastructure.UtilitiesAdaptor;
@@ -207,10 +209,11 @@ namespace Utilities.API.Helpers.PowerView
         /// <param name="viewConnString">The view connection string.</param>
         /// <param name="clientId">The client identifier.</param>
         /// <param name="authToken">The authToken.</param>
+        /// <param name="hosting">The hosting.</param>
         /// <returns>View definition.</returns>
         /// <exception cref="RMAppException"> Error while getting view definition.
         /// </exception>
-        public PVDefinition GetPVDefinition(int viewId, UserLogin userLogin, string viewConnString, int clientId, string authToken)
+        public PVDefinition GetPVDefinition(int viewId, UserLogin userLogin, string viewConnString, int clientId, string authToken, IWebHostEnvironment hosting)
         {
             StringBuilder sql;
             Hashtable objHashForms;
@@ -235,7 +238,7 @@ namespace Utilities.API.Helpers.PowerView
                 }
 
                 incidentcollectionview = IsIncidentCollectionView(viewId, userLogin, viewConnString, clientId);
-                objXMLDocFormList = GetFormDefinitionList(userLogin, clientId, incidentcollectionview);
+                objXMLDocFormList = GetFormDefinitionList(userLogin, clientId, incidentcollectionview, hosting);
                 if (objSysSettings.UseEntityRole && objXMLDocFormList?.SelectSingleNode("forms/form[@file='people.xml']") != null)
                 {
                     XmlNode remNode = objXMLDocFormList?.SelectSingleNode("forms/form[@file='people.xml']");
@@ -311,10 +314,12 @@ namespace Utilities.API.Helpers.PowerView
         /// </summary>
         /// <param name="userLogin">The user login.</param>
         /// <param name="clientId">The client identifier.</param>
+        /// <param name="incidentcollectionview">The incidentcollection view.</param>
+        /// <param name="hosting">The hosting env.</param>
         /// <returns>Form definition list.</returns>
         /// <exception cref="RMAppException">Error while getting form definition list.
         /// </exception>
-        private static XmlDocument GetFormDefinitionList(UserLogin userLogin, int clientId, bool incidentcollectionview)
+        private static XmlDocument GetFormDefinitionList(UserLogin userLogin, int clientId, bool incidentcollectionview, IWebHostEnvironment hosting)
         {
             string fileName;
             XmlElement objSelectElement;
@@ -324,13 +329,13 @@ namespace Utilities.API.Helpers.PowerView
             ArrayList arrAdm;
             string formListFile;
             XmlDocument objXMLDocFormList;
-            string xmlFilePath = UTILITY.GetAppFilesDirectory("PV", userLogin.Configuration);
+            string xmlFilePath = Path.Combine(hosting.ContentRootPath, Path.Combine("App_Data", "PV"));
 
             objXMLDocFormList = new XmlDocument();
             if (incidentcollectionview)
             {
                 formListFile = "formlistIncidentCollection.xml";
-                xmlFilePath = RMConfigurator.CombineFilePath(new RMConfigurator(userLogin.Configuration).AppFilesPath, "incidentcollection");
+                xmlFilePath = Path.Combine(hosting.ContentRootPath, Path.Combine("App_Data", "incidentcollection"));
             }
             else
             {

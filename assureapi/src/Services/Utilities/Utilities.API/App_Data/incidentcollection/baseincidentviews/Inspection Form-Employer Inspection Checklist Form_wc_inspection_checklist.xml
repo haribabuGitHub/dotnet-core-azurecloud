@@ -1,0 +1,143 @@
+﻿<form name="admintracking" title="Employer Inspection Checklist Form" sid="13000" topbuttons="1" supp="EMPLOYER" viewid="70" modifiedinux="true" readonly="false">
+    <subtitle valuenodepath="" />
+    <toolbar>
+        <button type="new" title="Add New"></button>
+        <button type="save" title="Save"></button>
+        <button type="delete" title="Delete Record"></button>
+        <button type="esumm" title="Executive Summary"></button>
+        <button type="attach" title="Attach Documents" name="attachdocuments"></button>
+        <button type="filtereddiary" title="View Record Diaries"></button>
+        <button type="diary" title="Diary"></button>
+        <button type="recordsummary" title="Record Summary"></button>
+        <button type="mailmerge" title="Mail Merge"></button>
+        <button type="sendmail" title="Send Mail"></button>
+        <button type="btnGotoRecord" title="Go To Record"></button>
+    </toolbar>
+    <group name="admgroup" title="WORKERS’ COMPENSATION EMPLOYER INSPECTION CHECKLIST" selected="1">
+        <displaycolumn colrowspan="12">
+            <control name="safty_code" title="Do we have a safety security or risk management team in place?" tabindex="2219" class="half" ref="/Instance/ADMTable/SAFTY_CODE" type="code" codetable="Choicecodes"></control>
+        </displaycolumn>
+        <displaycolumn colrowspan="12">
+            <control name="screenincld_code" title="Does the employee screening include state sexual offender county and federal courthouse worker’s compensation oral drug screening and reference checks?" tabindex="2223" class="half" ref="/Instance/ADMTable/SCREENINCLD_CODE" type="code" codetable="Choicecodes"></control>
+        </displaycolumn>
+        <displaycolumn colrowspan="12">
+            <control name="postofferme_code" title="Do we have posted written procedures in place for employees to file a claim? " tabindex="2227" class="half" ref="/Instance/ADMTable/POSTOFFERME_CODE" type="code" codetable="Choicecodes"></control>
+        </displaycolumn>
+        <displaycolumn colrowspan="12">
+            <control name="medicatefe_code" title="Have we developed a claims mediation program?" tabindex="2231" class="half" ref="/Instance/ADMTable/MEDICATEFE_CODE" type="code" codetable="Choicecodes"></control>
+        </displaycolumn>
+        <displaycolumn colrowspan="12">
+            <control name="offpremise_code" title="Do we have policies for employee off-premise exposures?" tabindex="2235" class="half" ref="/Instance/ADMTable/OFFPREMISE_CODE" type="code" codetable="Choicecodes"></control>
+        </displaycolumn>
+        <displaycolumn colrowspan="12">
+            <control name="exposed_code" title="Are employees prevented from being exposed to chemicals?" tabindex="2239" class="half" ref="/Instance/ADMTable/EXPOSED_CODE" type="code" codetable="Choicecodes"></control>
+        </displaycolumn>
+        <displaycolumn colrowspan="12">
+            <control name="using_code" title="Are all employees trained on the equipment they will be using?" tabindex="2242" class="half" ref="/Instance/ADMTable/USING_CODE" type="code" codetable="Choicecodes"></control>
+        </displaycolumn>
+        <displaycolumn colrowspan="12">
+            <control name="pathogen_code" title="Do we have a blood borne pathogen program/policy in place?" tabindex="2246" class="half" ref="/Instance/ADMTable/PATHOGEN_CODE" type="code" codetable="Choicecodes"></control>
+        </displaycolumn>
+        <displaycolumn colrowspan="12">
+            <control name="excessive_code" title="Are employees protected from excessive noise levels?" tabindex="2238" class="half" ref="/Instance/ADMTable/EXCESSIVE_CODE" type="code" codetable="Choicecodes"></control>
+        </displaycolumn>
+        <displaycolumn colrowspan="12">
+            <control name="ergo_code" title="Have we completed an ergonomics evaluation?" tabindex="2237" class="half" ref="/Instance/ADMTable/ERGO_CODE" type="code" codetable="Choicecodes"></control>
+        </displaycolumn>
+        <displaycolumn colrowspan="12">
+            <control name="united_code" title="Do we have documentation for the employees’ right to work in the United States?" tabindex="2234" class="half" ref="/Instance/ADMTable/UNITED_CODE" type="code" codetable="Choicecodes"></control>
+        </displaycolumn>
+        <displaycolumn colrowspan="12">
+            <control name="asbesto_code" title="Have we completed an asbestos inspection?" tabindex="2247" class="half" ref="/Instance/ADMTable/ASBESTO_CODE" type="code" codetable="Choicecodes"></control>
+        </displaycolumn>
+        <displaycolumn colrowspan="12">
+            <control name="duty_code" title="Do we have a modified return to work or modified/light duty program in place?" tabindex="2225" class="half" ref="/Instance/ADMTable/DUTY_CODE" type="code" codetable="Choicecodes">
+                <parentField>Field</parentField>
+                <help>none</help>
+            </control>
+        </displaycolumn>
+        <displaycolumn colrowspan="12">
+            <control name="phsicall_code" title="If employed has a needs-assessment been done for our physically challenged employees?" tabindex="2236" class="half" ref="/Instance/ADMTable/PHSICALL_CODE" type="code" codetable="Choicecodes"></control>
+        </displaycolumn>
+        <displaycolumn colrowspan="12">
+            <control name="written_code" title="Do we have complete written job descriptions for every position?" tabindex="2224" class="half" ref="/Instance/ADMTable/WRITTEN_CODE" type="code" codetable="Choicecodes"></control>
+        </displaycolumn>
+        <displaycolumn colrowspan="12">
+            <control name="country_code" title="Do we have worker’s compensation policies in place for employees going out of the country for over 30 days?" tabindex="2233" class="half" ref="/Instance/ADMTable/COUNTRY_CODE" type="code" codetable="Choicecodes"></control>
+        </displaycolumn>
+        <displaycolumn colrowspan="12">
+            <control name="mold_code" title="Has a mold evaluation been done?" tabindex="2241" class="half" ref="/Instance/ADMTable/MOLD_CODE" type="code" codetable="Choicecodes"></control>
+        </displaycolumn>
+        <displaycolumn colrowspan="12">
+            <control name="emer_code" title="Are employees trained on and drilled for handling emergencies?" tabindex="2249" class="half" ref="/Instance/ADMTable/EMER_CODE" type="code" codetable="Choicecodes"></control>
+        </displaycolumn>
+        <displaycolumn colrowspan="12">
+            <control name="maint_code" title="Is maintenance done in a timely and correct manor?" tabindex="2243" class="half" ref="/Instance/ADMTable/MAINT_CODE" type="code" codetable="Choicecodes"></control>
+        </displaycolumn>
+        <displaycolumn colrowspan="12">
+            <control name="occ_code" title="Do we have the names and contact information of certified occupational medical providers?" tabindex="2228" class="half" ref="/Instance/ADMTable/OCC_CODE" type="code" codetable="Choicecodes">
+                <parentField>Field</parentField>
+                <help>none</help>
+            </control>
+        </displaycolumn>
+        <displaycolumn colrowspan="12">
+            <control name="reason_code" title="Do we have an injury and illness prevention program (IIPP) in place?" tabindex="2220" class="half" ref="/Instance/ADMTable/REASON_CODE" type="code" codetable="Choicecodes"></control>
+        </displaycolumn>
+        <displaycolumn colrowspan="12">
+            <control name="postoffer_code" title="Do we require a medical examination and physical fitness-for-duty test postoffer/pre-employment?" tabindex="2226" class="half" ref="/Instance/ADMTable/POSTOFFER_CODE" type="code" codetable="Choicecodes"></control>
+        </displaycolumn>
+        <displaycolumn colrowspan="12">
+            <control name="insuran_code" title="Do we offer a short and long term insurance program to employees? " tabindex="2232" class="half" ref="/Instance/ADMTable/INSURAN_CODE" type="code" codetable="Choicecodes"></control>
+        </displaycolumn>
+        <displaycolumn colrowspan="12">
+            <control name="haz_code" title="Do we conduct regular documented inspections of the facility for hazards?" tabindex="2245" class="half" ref="/Instance/ADMTable/HAZ_CODE" type="code" codetable="Choicecodes"></control>
+        </displaycolumn>
+        <displaycolumn colrowspan="12">
+            <control name="conduct_code" title="Do we conduct background screening on all employees?" tabindex="2221" class="half" ref="/Instance/ADMTable/CONDUCT_CODE" type="code" codetable="Choicecodes"></control>
+        </displaycolumn>
+        <displaycolumn colrowspan="12">
+            <control name="hou_code" title="Do we have an evening or after hours work policy?" tabindex="2244" class="half" ref="/Instance/ADMTable/HOU_CODE" type="code" codetable="Choicecodes"></control>
+        </displaycolumn>
+        <displaycolumn colrowspan="12">
+            <control name="stey_code" title="Do we have an ongoing employee safety-training program in place?" tabindex="2248" class="half" ref="/Instance/ADMTable/STEY_CODE" type="code" codetable="Choicecodes"></control>
+        </displaycolumn>
+        <displaycolumn colrowspan="12">
+            <control name="prog_code" title="Do we participate in a nurse intervention program?" tabindex="2229" class="half" ref="/Instance/ADMTable/PROG_CODE" type="code" codetable="Choicecodes"></control>
+        </displaycolumn>
+        <displaycolumn colrowspan="12">
+            <control name="lighte_code" title="Are work areas well lighted?" tabindex="2240" class="half" ref="/Instance/ADMTable/LIGHTE_CODE" type="code" codetable="Choicecodes"></control>
+        </displaycolumn>
+        <displaycolumn colrowspan="12">
+            <control name="idfica_code" title="Do we participate in a worker’s compensation fraud identification program?" tabindex="2230" class="half" ref="/Instance/ADMTable/IDFICA_CODE" type="code" codetable="Choicecodes"></control>
+        </displaycolumn>
+        <displaycolumn colrowspan="12">
+            <control name="screen_code" title="Does the employee screening include national and state criminal MVR credit SSN identity employment and education searches?" tabindex="2222" class="half" ref="/Instance/ADMTable/SCREEN_CODE" type="code" codetable="Choicecodes"></control>
+        </displaycolumn>
+        <displaycolumn colrowspan="6">
+            <control name="da_date" title="Date" tabindex="2251" class="half" ref="/Instance/ADMTable/DA_DATE" type="date"></control>
+            <control name="check_text" title="Checklist Completed by" tabindex="2250" class="half" ref="/Instance/ADMTable/CHECK_TEXT" type="text" maxlength="255"></control>
+        </displaycolumn>
+        <parentField>Field</parentField>
+        <help>none</help>
+    </group>
+    <section name="admdata" />
+    <internal name="SysFormIdName" type="hidden" ref="Instance/UI/FormVariables/SysFormIdName" value="recordid"></internal>
+    <internal name="SysFormPIdName" type="hidden" ref="Instance/UI/FormVariables/SysFormPIdName" value=""></internal>
+    <internal name="SysSid" type="hidden" ref="Instance/UI/FormVariables/SysSid" value="13000"></internal>
+    <internal name="SysFormId" type="hidden" ref="Instance/UI/FormVariables/SysFormId" value=""></internal>
+    <internal name="SysFormPForm" type="hidden" ref="Instance/UI/FormVariables/SysFormPForm" value=""></internal>
+    <internal name="SysEx" type="hidden" ref="Instance/UI/FormVariables/SysEx" value="/Instance/UI/FormVariables/SysExData/AdmTableName"></internal>
+    <internal name="SysExRecordCnt" type="hidden" ref="/Instance/UI/FormVariables/SysExData/ADMRecordCount" value="/Instance/UI/FormVariables/SysExData/ADMRecordCount"></internal>
+    <internal name="SysCmd" type="hidden" ref="Instance/UI/FormVariables/SysCmd" value=""></internal>
+    <internal name="SysCmdConfirmSave" type="hidden" ref="Instance/UI/FormVariables/SysCmdConfirmSave" value=""></internal>
+    <internal name="SysCmdQueue" type="hidden" ref="Instance/UI/FormVariables/SysCmdQueue" value=""></internal>
+    <internal name="SysCmdText" type="hidden" ref="Instance/UI/FormVariables/SysCmdText" value="Navigate"></internal>
+    <internal name="SysClassName" type="hidden" ref="Instance/UI/FormVariables/SysClassName" value="ADMTable"></internal>
+    <internal name="SysSerializationConfig" type="hidden" ref="Instance/UI/FormVariables/SysSerializationConfig"></internal>
+    <internal type="hidden" name="SysFormName" ref="Instance/UI/FormVariables/SysFormName" value="admintracking|EMPLOYER"></internal>
+    <internal type="hidden" name="SysFormPId" ref="Instance/UI/FormVariables/SysFormPId" value=""></internal>
+    <internal type="hidden" name="SysPSid" ref="Instance/UI/FormVariables/SysPSid" value="13000"></internal>
+    <internal name="SysViewType" type="hidden" ref="Instance/UI/FormVariables/SysViewType" value=""></internal>
+    <internal name="SysNotReqNew" type="hidden" ref="Instance/UI/FormVariables/SysNotReqNew" value=""></internal>
+    <button />
+</form>

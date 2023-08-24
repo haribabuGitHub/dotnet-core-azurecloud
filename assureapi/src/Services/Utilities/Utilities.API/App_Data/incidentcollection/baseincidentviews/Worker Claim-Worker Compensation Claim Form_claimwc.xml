@@ -1,0 +1,201 @@
+<form name="claimwc" title="Workers Compensation Claim" sid="3000" topbuttons="1" supp="CLAIM_SUPP" viewid="38" modifiedinux="true" readonly="false">
+    <subtitle valuenodepath="Instance/UI/FormVariables/SysExData/SubTitle" />
+    <toolbar>
+        <button type="save" title="Save"></button>
+		<button type="recordsummary" title="Record Summary"></button>
+    </toolbar>
+    <group selected="1" name="claiminfo" title="Employee Information" sortonuxtabindex="true">
+        <displaycolumn colrowspan="4">
+            <control name="dateofclaim" type="date" tabindex="29253" title="Date Of Claim" required="yes" ref="/Instance/Claim/DateOfClaim" onchangefunctionname="ClaimPolicyParamsChanged('Date');policyValidate('claim');dateLossCopy();DateValidationForFutureDate(this.id);" uxtabindex="70"></control>
+            <control name="claimnumber" type="text" tabindex="5" title="Claim Number" maxlength="50" required="yes" ref="/Instance/Claim/ClaimNumber" uxtabindex="2"></control>
+            <control name="emptaxid" type="ssn" required="yes" tabindex="290" title="Soc.Sec No." maxlength="50" ref="/Instance/Claim/PrimaryPiEmployee/PiEntity/TaxId" countrymappedid="empcountrycode"></control>
+        </displaycolumn>
+        <displaycolumn>
+            <control name="empemployeenumber" type="employeelookup" tabindex="35" title="Employee No." tableid="" fieldmark="emp" required="yes" creatable="1" ref="/Instance/Claim/PrimaryPiEmployee/EmployeeNumber" uxtabindex="15"></control>
+            <control name="empfirstname" type="text" tabindex="230" title="First Name" maxlength="255" ref="/Instance/Claim/PrimaryPiEmployee/PiEntity/FirstName"></control>
+            <control name="emplastname" type="text" firstfield="1" tabindex="73" title="Last Name" maxlength="255" required="yes" ref="/Instance/Claim/PrimaryPiEmployee/PiEntity/LastName"></control>
+            <control name="ev_depteid" type="orgh" tabindex="29283" title="Department" orglevel="Department" instructions="yes" ref="/Instance/UI/FormVariables/SysExData/Parent/Instance/Event/DeptEid" uxtabindex="20" required="yes">
+                <parentField>Field</parentField>
+                <help>none</help>
+            </control>
+        </displaycolumn>
+        <displaycolumn>
+            <control name="filingstateid" type="code" codetable="states" tabindex="115" title="Jurisdiction" required="yes" ref="/Instance/Claim/FilingStateId" uxtabindex="110"></control>
+            <control name="entityage" type="readonly" title="Age" size="10" tabindex="235" ref="Instance/UI/FormVariables/SysExData/EntityAge"></control>
+            <control name="empbirthdate" type="datebuttonscript" usedefaultcalendar="" tabindex="295" title="Date of Birth" onclickfunctionname="calculateage(this);" onchangefunctionname="dateLostFocus(this.id);" onchangepost="calculateage(this);" ref="/Instance/Claim/PrimaryPiEmployee/PiEntity/BirthDate"></control>
+            <control name="empphone1" type="phone" tabindex="305" title="Contact Number" maxlength="50" ref="/Instance/Claim/PrimaryPiEmployee/PiEntity/Phone1" countrymappedid="empcountrycode">
+                <parentField>Field</parentField>
+                <help>none</help>
+            </control>
+        </displaycolumn>
+        <displaycolumn>
+            <control name="empaddr1" type="text" tabindex="250" title="Address 1" maxlength="100" ref="/Instance/Claim/PrimaryPiEmployee/PiEntity/Addr1"></control>
+            <control name="empaddr2" type="text" tabindex="255" title="Address 2" maxlength="100" ref="/Instance/Claim/PrimaryPiEmployee/PiEntity/Addr2"></control>
+            <control name="empcity" type="text" tabindex="260" title="City" maxlength="50" ref="/Instance/Claim/PrimaryPiEmployee/PiEntity/City"></control>
+            <control name="stateid" type="code" codetable="states" tabindex="265" title="State" ref="/Instance/Claim/PrimaryPiEmployee/PiEntity/StateId" countrymappedid="empcountrycode"></control>
+        </displaycolumn>
+        <displaycolumn>
+            <control name="empcountrycode" type="code" codetable="COUNTRY" tabindex="340" title="Country" ref="/Instance/Claim/PrimaryPiEmployee/PiEntity/CountryCode"></control>
+            <control name="empzipcode" type="zip" tabindex="270" title="Zip/Postal Code" ref="/Instance/Claim/PrimaryPiEmployee/PiEntity/ZipCode" countrymappedid="empcountrycode"></control>
+            <control name="empemailaddress" type="text" tabindex="285" title="EMail Address" maxlength="50" ref="/Instance/Claim/PrimaryPiEmployee/PiEntity/EmailAddress"></control>
+            <control name="emppositioncode2" type="code" codetable="POSITIONS" tabindex="515" title="Position Code" ref="/Instance/Claim/PrimaryPiEmployee/PositionCode"></control>
+        </displaycolumn>
+        <displaycolumn colrowspan="6">
+            <control name="empdatehired2" type="date" firstfield="1" tabindex="510" title="Date Hired" ref="/Instance/Claim/PrimaryPiEmployee/DateHired" formatas="date"></control>
+            <control name="empmonthlyrate" type="currency" CurrencyMode="Claim" tabindex="535" title="Monthly Rate" ref="/Instance/Claim/PrimaryPiEmployee/MonthlyRate" formatas="currency"></control>
+        </displaycolumn>
+        <parentField>Field</parentField>
+        <help>none</help>
+    </group>
+    <group name="eventdetail" title="Injury Information" sortonuxtabindex="true">
+        <displaycolumn>
+            <control name="ev_dateofevent" type="date" tabindex="62" title="Date Of Incident" required="yes" ref="/Instance/UI/FormVariables/SysExData/Parent/Instance/Event/DateOfEvent" onchangefunctionname="ClaimPolicyParamsChanged('Date');policyValidate('event');setDateOfEvent();CatastropheParamsChanged(this.id);DateValidationForFutureDate(this.id);" uxtabindex="62">
+                <parentField>Field</parentField>
+                <help>none</help>
+            </control>
+            <control name="ev_timeofevent" type="time" tabindex="65" title="Time Of Incident" required="yes" ref="/Instance/UI/FormVariables/SysExData/Parent/Instance/Event/TimeOfEvent" uxtabindex="65">
+                <parentField>Field</parentField>
+                <help>none</help>
+            </control>
+            <control name="ev_addr1" type="text" tabindex="29443" uxtabindex="130" maxlength="100" title="Location Address 1" ref="/Instance/UI/FormVariables/SysExData/Parent/Instance/Event/Addr1">
+                <parentField>Field</parentField>
+                <help>none</help>
+            </control>
+            <control name="ev_addr2" type="text" tabindex="29453" uxtabindex="135" maxlength="100" title="Location Address 2" ref="/Instance/UI/FormVariables/SysExData/Parent/Instance/Event/Addr2"></control>
+        </displaycolumn>
+        <displaycolumn>
+            <control name="ev_causecode" type="code" codetable="CAUSE_CODE" tabindex="29513" uxtabindex="165" title="Cause Code" ref="/Instance/UI/FormVariables/SysExData/Parent/Instance/Event/CauseCode"></control>
+            <control name="ev_eventdescription" locevtdesc="yes" type="memo" AllowFormatText="true" firstfield="1" tabindex="205" uxtabindex="120" title="Incident Description" cols="30" rows="5" ref="/Instance/UI/FormVariables/SysExData/Parent/Instance/Event/EventDescription">
+                <parentField>Field</parentField>
+                <help>none</help>
+            </control>
+            <control name="ev_locationareadesc" locevtdesc="yes" type="memo" AllowFormatText="true" tabindex="215" uxtabindex="185" title="Location Description" cols="30" rows="5" ref="/Instance/UI/FormVariables/SysExData/Parent/Instance/Event/LocationAreaDesc"></control>
+            <control name="physicianslist2" type="entitylist" tableid="PHYSICIANS,MEDICAL_STAFF,EMPLOYEES" tabindex="820" title="Physicians Consulted" ref="/Instance/Claim/PrimaryPiEmployee/Physicians">
+                <parentField>Field</parentField>
+                <help>none</help>
+            </control>
+        </displaycolumn>
+        <displaycolumn>
+            <control name="empdisabilitycode1" type="code" codetable="DISABILITY_CODE" tabindex="680" title="Disability Type" ref="/Instance/Claim/PrimaryPiEmployee/DisabilityCode"></control>
+            <control name="injurieslist1" type="codelist" codetable="INJURY_TYPE" tabindex="735" title="Injuries" ref="/Instance/Claim/PrimaryPiEmployee/InjuryCodes" titleid="injurieslist_title"></control>
+            <control name="illnesscode2" type="code" codetable="ILLNESS_TYPE" tabindex="770" title="Illness Type" maxlength="50" ref="/Instance/Claim/PrimaryPiEmployee/IllnessCode" titleid="illnesscode_title"></control>
+            <control name="date" type="date" tabindex="1155" title="Return to Work Date" ref="/Instance/Claim/UnitStat/PrevWCDate">
+                <parentField>Field</parentField>
+                <help>none</help>
+            </control>
+        </displaycolumn>
+        <parentField>Field</parentField>
+        <help>none</help>
+    </group>
+   
+    <internal type="hidden" name="SysCmd" ref="Instance/UI/FormVariables/SysCmd"></internal>
+    <internal type="hidden" name="SysCmdConfirmSave" ref="Instance/UI/FormVariables/SysCmdConfirmSave"></internal>
+    <internal type="hidden" name="SysCmdQueue" ref="Instance/UI/FormVariables/SysCmdQueue"></internal>
+    <internal type="hidden" name="SysCmdText" ref="Instance/UI/FormVariables/SysCmdText" value="Navigate"></internal>
+    <internal type="hidden" name="SysClassName" ref="Instance/UI/FormVariables/SysClassName" value="Claim"></internal>
+    <internal name="SysSerializationConfig" type="hidden" ref="Instance/UI/FormVariables/SysSerializationConfig">
+        <Claim>
+            <PrimaryPiEmployee>
+                <PiEntity></PiEntity>
+                <PiXDiagHistList>
+                    <PiXDiagHist></PiXDiagHist>
+                </PiXDiagHistList>
+                <PiXDiagHistICD10List>
+                    <PiXDiagHist></PiXDiagHist>
+                </PiXDiagHistICD10List>
+                <PiXMMIHistList></PiXMMIHistList>
+                <PiXRestrictList></PiXRestrictList>
+                <PiXWorkLossList></PiXWorkLossList>
+            </PrimaryPiEmployee>
+            <CaseManagement>
+                <CaseMgrHistList></CaseMgrHistList>
+            </CaseManagement>
+            <UnitStat></UnitStat>
+            <Supplementals></Supplementals>
+            <Jurisdictionals></Jurisdictionals>
+        </Claim>
+    </internal>
+    <internal type="hidden" name="SysFormPiRowId" ref="/Instance/Claim/PrimaryPiEmployee/PiRowId" value=""></internal>
+    <internal type="hidden" name="SysExPiRowId" ref="/Instance/UI/FormVariables/SysExData/PiRowId" value=""></internal>
+    <internal type="hidden" name="SysFormCasemgtRowId" ref="/Instance/Claim/CaseManagement/CasemgtRowId" value=""></internal>
+    <internal type="hidden" name="SysFormEventId" ref="/Instance/UI/FormVariables/SysExData/Parent/Instance/Event/EventId" value=""></internal>
+    <internal type="hidden" name="SysFormPixmmiRowId" ref="/Instance/UI/FormVariables/SysExData/PiXMMIHistList/Instance/PiXMMIHist/PiXMmirowId" value=""></internal>
+    <internal type="hidden" name="SysFormPiXDiagrowId" ref="/Instance/UI/FormVariables/SysExData/PiXDiagHistList/Instance/PiXDiagHist/PiXDiagrowId" value=""></internal>
+    <internal type="hidden" name="SysFormPiXDiagICD10rowId" ref="/Instance/UI/FormVariables/SysExData/PiXDiagHistICD10List/Instance/PiXDiagHist/PiXDiagrowId" value=""></internal>
+    <internal type="hidden" name="SysFormCmcmhRowId" ref="/Instance/UI/FormVariables/SysExData/CmXCmgrHistList/Instance/CmXCmgrHist/CmcmhRowId" value=""></internal>
+    <internal type="hidden" name="SysFormPForm" ref="Instance/UI/FormVariables/SysFormPForm" value=""></internal>
+    <internal type="hidden" name="SysFormPIdName" ref="Instance/UI/FormVariables/SysFormPIdName" value="eventid"></internal>
+    <internal type="hidden" name="SysFormPId" ref="Instance/UI/FormVariables/SysFormPId" value=""></internal>
+    <internal type="hidden" name="SysEx" ref="Instance/UI/FormVariables/SysEx" value=""></internal>
+    <internal type="hidden" name="SysNotReqNew" ref="Instance/UI/FormVariables/SysNotReqNew" value="claimnumber|ev_eventnumber|ev_timeofevent|timeofclaim"></internal>
+    <internal type="hidden" name="SysFormName" ref="Instance/UI/FormVariables/SysFormName" value="claimwc"></internal>
+    <internal type="hidden" name="SysFormIdName" ref="Instance/UI/FormVariables/SysFormIdName" value="claimid"></internal>
+    <internal type="hidden" name="SysFormId" ref="Instance/UI/FormVariables/SysFormId" value=""></internal>
+    <internal type="hidden" name="SysPSid" ref="Instance/UI/FormVariables/SysPSid" value=""></internal>
+    <internal type="hidden" name="SysSid" ref="Instance/UI/FormVariables/SysSid" value="3000"></internal>
+    <internal type="hidden" name="SysLOB" ref="Instance/UI/FormVariables/SysLOB" value="243"></internal>
+    <internal name="SysViewType" type="hidden" ref="Instance/UI/FormVariables/SysViewType" value=""></internal>
+    <internal type="hidden" name="InsuredClaimDeptFlag" ref="/Instance/UI/FormVariables/SysExData/InsuredClaimDeptFlag" value=""></internal>
+    <internal name="line_of_bus_code" type="hidden" ref="Instance/UI/MissingRef"></internal>
+    <internal type="hidden" name="OH_FACILITY_EID" ref="Instance/UI/FormVariables/SysExData/OH_FACILITY_EID" value="0"></internal>
+    <internal type="hidden" name="OH_LOCATION_EID" ref="Instance/UI/FormVariables/SysExData/OH_LOCATION_EID" value="0"></internal>
+    <internal type="hidden" name="OH_DIVISION_EID" ref="Instance/UI/FormVariables/SysExData/OH_DIVISION_EID" value="0"></internal>
+    <internal type="hidden" name="OH_REGION_EID" ref="Instance/UI/FormVariables/SysExData/OH_REGION_EID" value="0"></internal>
+    <internal type="hidden" name="OH_OPERATION_EID" ref="Instance/UI/FormVariables/SysExData/OH_OPERATION_EID" value="0"></internal>
+    <internal type="hidden" name="OH_COMPANY_EID" ref="Instance/UI/FormVariables/SysExData/OH_COMPANY_EID" value="0"></internal>
+    <internal type="hidden" name="OH_CLIENT_EID" ref="Instance/UI/FormVariables/SysExData/OH_CLIENT_EID" value="0"></internal>
+    <internal type="hidden" name="TabNameList" value="TABSclaiminfo|TABSeventdetail|TABSemployeeinfo|TABSemploymentinfowocasemgmt|TABSemployeeeventdetail|TABSmedicalinfo|TABSlossinfo|TABSpvjurisgroup|TABSsuppgroup"></internal>
+    <internal type="hidden" name="GroupAssocFieldList" value="supp_typeofreport_code|supp_empl_enrl_mco_code|supp_able_rtw_date|supp_perm_loss_numb|supp_perm_loss_text"></internal>
+    <internal type="hidden" name="hdnClaimRptDateType" ref="Instance/UI/FormVariables/SysExData/hdnClaimRptDateType"></internal>
+    <internal type="hidden" name="hdnTransStatus" ref="Instance/UI/FormVariables/SysExData/hdnTransStatus"></internal>
+    <internal name="hdndateofevent" type="hidden"></internal>
+    <internal name="hdndateofclaim" type="hidden"></internal>
+    <internal name="hdnclm_datereported" type="hidden"></internal>
+    <internal type="hidden" name="hdnComments" ref="Instance/UI/FormVariables/SysExData/Comments"></internal>
+    <internal type="hidden" name="hdnHtmlComments" ref="Instance/UI/FormVariables/SysExData/HTMLComments"></internal>
+    <internal type="hidden" name="PiEmpCount" ref="Instance/UI/FormVariables/SysExData/PiEmpCount"></internal>
+    <internal type="hidden" name="ClaimLetterTmplId" ref="Instance/UI/FormVariables/SysExData/ClaimLetterTmplId" value="0"></internal>
+    <internal type="hidden" name="hdnEventOnPremiseChecked" ref="Instance/UI/FormVariables/SysExData/EventOnPremiseChecked" value="false"></internal>
+    <internal type="hidden" name="hdnUseLegacyComments" ref="Instance/UI/FormVariables/SysExData/UseLegacyComments" value="false"></internal>
+    <internal type="hidden" name="hdnPersistInSession" value="Claim/PrimaryPiEmployee"></internal>
+    <internal type="hidden" name="hdnEmpSelected" ref="/Instance/UI/FormVariables/SysExData/hdnEmpSelected" value="False"></internal>
+    <internal type="hidden" name="ifdatechanged" value="0"></internal>
+    <internal name="isAutoPopulateDpt" type="hidden" ref="Instance/UI/FormVariables/SysExData/isAutoPopulateDpt"></internal>
+    <internal type="hidden" name="accidentdesccode" value="0"></internal>
+    <internal type="hidden" name="accidenttypecode" value="0"></internal>
+    <internal type="hidden" name="costcentercode" value="0"></internal>
+    <internal type="hidden" name="countrycode" value="0"></internal>
+    <internal type="hidden" name="emailtypecode" value="0"></internal>
+    <internal type="hidden" name="sexcode" value="0"></internal>
+    <internal type="hidden" name="empstateid" value="0"></internal>
+    <internal type="hidden" name="currencytype" value="0" ref="/Instance/Claim/CurrencyType"></internal>
+    <internal type="hidden" name="DownloadedEntitiesIds" ref="Instance/UI/FormVariables/SysExData/DownloadedEntitiesIds" value=""></internal>
+    <internal type="hidden" name="DownloadedUnitIds" ref="Instance/UI/FormVariables/SysExData/DownloadedUnitIds" value=""></internal>
+    <internal type="hidden" name="DownloadedDriverIds" ref="Instance/UI/FormVariables/SysExData/DownloadedDriverIds" value=""></internal>
+    <internal type="hidden" name="AddPolicyInsuredAsClaimant" ref="Instance/UI/FormVariables/SysExData/AddPolicyInsuredAsClaimant" value=""></internal>
+    <internal type="hidden" name="PointClaimEventSetting" ref="Instance/UI/FormVariables/SysExData/PointClaimEventSetting" value=""></internal>
+    <internal type="hidden" name="hdnEditClaimEvtDate" ref="Instance/UI/FormVariables/SysExData/hdnEditClaimEvtDate" value=""></internal>
+    <internal type="hidden" name="CatRowId" ref="/Instance/Claim/CatastropheRowId" value=""></internal>
+    <internal type="hidden" name="CatCode" ref="" value=""></internal>
+    <internal type="hidden" name="CatDecision" ref="/Instance/Claim/CatstropheDecisionFlag" value=""></internal>
+    <internal type="hidden" name="CatastropheCodeLookUpDispalyed" ref="" value="false"></internal>
+    <internal type="hidden" name="CheckPolicyValidation" ref="Instance/UI/FormVariables/SysExData/CheckPolicyValidation" value=""></internal>
+    <internal type="hidden" name="FilterfinancialkeywithPolicyLOB" ref="Instance/UI/FormVariables/SysExData/FilterfinancialkeywithPolicyLOB" value=""></internal>
+    <internal type="hidden" name="irdrawer" ref="Instance/UI/FormVariables/SysExData/irdrawer" value=""></internal>
+    <internal type="hidden" name="irfiletype" ref="Instance/UI/FormVariables/SysExData/irfiletype" value=""></internal>
+    <internal type="hidden" name="generateFUPFile" ref="Instance/UI/FormVariables/SysExData/generateFUPFile" value=""></internal>
+    <internal type="hidden" name="updateflag" ref="Instance/UI/FormVariables/SysExData/updateflag" value=""></internal>
+    <internal type="hidden" name="PolicyLOBMandatory" ref="Instance/UI/FormVariables/SysExData/MakePolicyLOBMandatory" value=""></internal>
+    <internal type="hidden" name="ReserveExistOnPolicy" ref="Instance/UI/FormVariables/SysExData/ReserveExistOnPolicy" value=""></internal>
+    <internal type="hidden" name="PolicyFromStaging" ref="Instance/UI/FormVariables/SysExData/PolicyFromStaging" value=""></internal>
+    <internal type="hidden" name="hdfhideBtnOpenPoint" ref="Instance/UI/FormVariables/SysExData/hdfhideBtnOpenPoint" value=""></internal>
+    <internal type="hidden" name="InternalCarrierPolicySystemId" ref="Instance/UI/FormVariables/SysExData/InternalCarrierPolicySystemId" value=""></internal>
+    <internal type="hidden" name="scopeUrl" ref="Instance/UI/FormVariables/SysExData/ScopeUrl" value=""></internal>
+    <internal type="hidden" name="ClaimNo360" ref="Instance/UI/FormVariables/SysExData/ClaimNo360" value=""></internal>
+    <internal type="hidden" name="Digital360Url" ref="Instance/UI/FormVariables/SysExData/Digital360Url" value=""></internal>
+    <internal type="hidden" name="Digital360UserId" ref="Instance/UI/FormVariables/SysExData/Digital360UserId" value=""></internal>
+    <internal type="hidden" name="Digital360Password" ref="Instance/UI/FormVariables/SysExData/Digital360Password" value=""></internal>
+    <internal type="hidden" name="DigitalOrganizationId" ref="Instance/UI/FormVariables/SysExData/DigitalOrganizationId" value=""></internal>
+    <internal type="hidden" name="DigitalTemplateId" ref="Instance/UI/FormVariables/SysExData/DigitalTemplateId" value=""></internal>
+    <button />
+</form>

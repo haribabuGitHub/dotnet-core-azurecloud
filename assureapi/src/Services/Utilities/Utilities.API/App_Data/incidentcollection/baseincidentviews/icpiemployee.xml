@@ -1,0 +1,46 @@
+<?xml version="1.0"?>
+<form name="icpiemployee" title="Person Involved">
+  <toolbar>
+  </toolbar>
+  <group selected="1" name="icpinv" title="Employee">
+    <displaycolumn>
+      <control name="lastname" type="text" tabindex="1" title="Last Name" maxlength="255" required="yes" ref="piEntity.lastName" onchange="fillinitials()"/>
+	  <control name="firstname" type="text" tabindex="2" title="First Name" maxlength="255" ref="piEntity.firstName" onchange="fillinitials()"/>
+	  <control name="middlename" type="text" tabindex="3" title="Middle Name" maxlength="255" ref="piEntity.middleName" />
+	  <control name="employeenumber" type="text" firstfield="1" tabindex="4" title="Employee Number" maxlength="50" required="yes" ref="employeeNumber"  />
+    </displaycolumn>
+    <displaycolumn>
+	  <control name="addr1" type="text" tabindex="5" title="Address 1" maxlength="100" ref="piEntity.addr1" />
+	  <control name="addr2" type="text" tabindex="6" title="Address 2" maxlength="100" ref="piEntity.addr2" />
+	  <control name="addr3" type="text" tabindex="10" title="Address 3" maxlength="100" entitylock="true" ref="piEntity.addr3" uxtabindex="22" />
+	  <control name="addr4" type="text" tabindex="11" title="Address 4" maxlength="100" entitylock="true" ref="piEntity.addr4" uxtabindex="23"/>
+    </displaycolumn>
+	<displaycolumn>
+	  <control name="city" type="text" tabindex="7" title="City" maxlength="50" ref="piEntity.city" />
+	  <control name="stateid" type="code" codetable="states" tabindex="8" title="State" ref="piEntity.stateId" />
+	  <control name="county" type="text" tabindex="15" title="County" maxlength="50" entitylock="true" ref="piEntity.county" uxtabindex="28"/>
+	  <control name="countrycode" type="code" codetable="COUNTRY" tabindex="16" title="Country" entitylock="true" ref="piEntity.countryCode" uxtabindex="29" onchange="CountryChanged();" />
+	</displaycolumn>
+	<displaycolumn>
+	  <control name="zipcode" type="zip" tabindex="10" title="Zip/Postal Code" ref="piEntity.zipCode" countrymappedid="countrycode"/>	
+	  <control name="emailtypecode" type="code" codetable="EMAIL_TYPE" tabindex="37" title="EMail Type" ref="piEntity.emailTypeCode" uxtabindex="36"/>
+	  <control name="emailaddress" type="text" tabindex="39" title="EMail" ref="piEntity.emailAddress" onblur=" validateEmailLostFocus(this);" uxtabindex="38" />
+	  <control name="phone1" type="phone" tabindex="28" title="Office Phone" maxlength="50" entitylock="true" ref="piEntity.phone1" countrymappedid="countrycode_codelookup_cid" uxtabindex="31"/>
+    </displaycolumn>
+    <displaycolumn>
+	<control name="phone2" type="phone" tabindex="29" title="Home Phone" maxlength="50" entitylock="true" ref="piEntity.phone2" countrymappedid="countrycode_codelookup_cid" uxtabindex="32"/>
+	  <control name="faxnumber" type="phone" tabindex="30" title="Fax" maxlength="50" entitylock="true" ref="piEntity.faxNumber" countrymappedid="countrycode_codelookup_cid" uxtabindex="33" />
+	  <control name="birthdate" type="datebuttonscript" usedefaultcalendar="" tabindex="9" title="Date of Birth" onclickfunctionname="calculateage(this);" onchangefunctionname="dateLostFocus(this.id);" onchangepost="calculateage(this);" ref="piEntity.birthDate" />
+	  <control name="deptassignedeid" type="orgh" tabindex="10" title="Department" ref="deptAssignedEid" orghlevel="Department" countrymappedid="countrycode"/>
+	</displaycolumn>
+	<displaycolumn>
+	  <control name="entityid" type="id" tabindex="10" ref="entityId"/>
+	  <control name="parentrowid" type="id" tabindex="10" ref="parentRowId"/>
+	  <control name="pirowid" type="id" tabindex="10" ref="piRowId"/>
+	  <control name="eventid" type="id" tabindex="10" ref="eventId"/>
+    </displaycolumn>
+	<displaycolumn>    
+		
+    </displaycolumn>
+  </group>
+</form>

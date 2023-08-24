@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<form name="icpidriver" title="Person Involved">
+   <toolbar />
+   <group selected="1" name="icpinv" title="Driver">
+      <displaycolumn>
+         <control name="entitytableid" firstfield="1" class="completerow" required="yes" tabindex="1" type="combobox" title="Type Of Driver" uxtabindex="1" ref="sysExData.PiType" itemsetref="entityTypeList" onchange="onCboChange();" alwaysenable="true" />
+         <control name="entitytableidtextname" firstfield="1" class="completerow" uxtabindex="26" tabindex="1" title="Type Of Driver" type="readonly" ref="sysExData.piTypeCode" />
+         <control name="lastname" type="text" firstfield="1" tabindex="2" title="Last Name" uxtabindex="2" maxlength="255" required="yes" entitylock="true" ref="driver.driverEntity.lastName" onchange="fillinitials()" />
+         <control name="firstname" type="text" tabindex="3" title="First Name" uxtabindex="3" maxlength="255" entitylock="true" ref="driver.driverEntity.firstName" onchange="fillinitials()" />
+		 <control name="middlename" type="text" tabindex="4" title="Middle Name" uxtabindex="4" maxlength="255" entitylock="true" ref="driver.driverEntity.middleName" />
+      </displaycolumn>
+      <displaycolumn>
+         <control name="birthdate" type="date" tabindex="5" title="Date of Birth" uxtabindex="17" onclickfunctionname="checkDate(this);" onchangefunctionname="vm.controlsOnChange(this.id);" onchangepost="checkDate(this);" ref="driver.driverEntity.birthDate" />		
+         <control name="addr1" type="text" tabindex="6" title="Address 1" maxlength="100" entitylock="true" ref="driver.driverEntity.addr1" />
+         <control name="addr2" type="text" tabindex="7" title="Address 2" maxlength="100" entitylock="true" ref="driver.driverEntity.addr2" />
+         <control name="addr3" type="text" tabindex="8" title="Address 3" maxlength="100" entitylock="true" ref="driver.driverEntity.addr3" />         
+      </displaycolumn>
+      <displaycolumn>         
+         <control name="addr4" type="text" tabindex="9" title="Address 4" maxlength="100" entitylock="true" ref="driver.driverEntity.addr4" />
+		 <control name="city" type="text" tabindex="10" title="City" maxlength="50" entitylock="true" ref="driver.driverEntity.city" />
+		 <control name="stateid" type="code" codetable="states" tabindex="11" title="State" entitylock="true" ref="driver.driverEntity.stateId"/>
+         <control name="county" type="text" tabindex="12" title="County" maxlength="50" entitylock="true" ref="driver.driverEntity.county" />
+      </displaycolumn>
+      <displaycolumn>         
+         <control name="countrycode" type="code" codetable="COUNTRY" tabindex="13" title="Country" entitylock="true" ref="driver.driverEntity.countryCode"/> 
+		 <control name="emailtypecode" type="code" codetable="EMAIL_TYPE" tabindex="14" title="EMail Type" ref="driver.driverEntity.EmailTypeCode" onblur=" validateEmailLostFocus(this);" />
+		 <control name="emailaddress" type="text" tabindex="15" title="EMail" ref="driver.driverEntity.emailAddress"/>
+		 <control name="driverslicno" type="text" tabindex="16" title="License Number" maxlength="50" ref="driversLicNo" />
+      </displaycolumn>
+      <displaycolumn>
+	     <control name="pirowid" type="id" ref="/Instance/PiDriver/PiRowId" />    		
+		 <control name="phone1" type="phone" tabindex="17" title="Office Phone" uxtabindex="18" maxlength="50" entitylock="true" ref="driver.driverEntity.phone1" countrymappedid="countrycode" />		 
+         <control name="phone2" type="phone" tabindex="18" title="Home Phone" uxtabindex="19" maxlength="50" entitylock="true" ref="driver.driverEntity.phone2" countrymappedid="countrycode" />
+		 <control name="faxnumber" type="phone" tabindex="19" title="Fax" maxlength="50" entitylock="true" ref="driver.driverEntity.faxNumber" countrymappedid="countrycode_codelookup_cid" />			
+	  </displaycolumn>
+   </group>
+</form>
