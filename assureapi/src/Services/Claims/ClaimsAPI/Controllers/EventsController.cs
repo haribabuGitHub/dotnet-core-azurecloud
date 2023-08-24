@@ -26,7 +26,7 @@
 
         public EventsController(IConfiguration configuration, IConnectionStringProvider connectionStringProvider, IWebHostEnvironment webHostEnvironment, ILogger<EventsController> logger)
         : base(configuration, connectionStringProvider, webHostEnvironment, logger, mandotoryFieldByPass)
-        {           
+        {
         }
 
         /// <summary>
