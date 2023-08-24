@@ -17,6 +17,7 @@ namespace Utilities.Application.MailMerge
     using Claims.ExceptionTypes;
     using Claims.Models;
     using Claims.Security;
+    using Microsoft.AspNetCore.Hosting;
     using Microsoft.Extensions.Configuration;
     using Utilities.Application.Models.AutoMailMerge;
 
@@ -101,8 +102,9 @@ namespace Utilities.Application.MailMerge
         /// Gets the xml structure with data for the first step of the wizard
         /// </summary>
         /// <param name="p_objXmlDoc">Input xml document structure</param>
+        /// <param name="hosting">The hosting environment.</param>
         /// <returns>Xml document with data and its structure for UI</returns>
-        public XmlDocument GetMergeDefList(XmlDocument p_objXmlDoc)
+        public XmlDocument GetMergeDefList(XmlDocument p_objXmlDoc, IWebHostEnvironment hosting)
         {
             int iDefId = 0;
             XmlElement objDefElm;
@@ -114,10 +116,10 @@ namespace Utilities.Application.MailMerge
                     iDefId = Conversion.ConvertStrToInteger(objDefElm.InnerText);
 
                 if (iDefId > 0)
-                    LoadInfoSet(p_objXmlDoc, iDefId);
+                    LoadInfoSet(p_objXmlDoc, iDefId, hosting);
 
                 if (objInfoSet.Index <= 0)
-                    LoadInfoDef(p_objXmlDoc, -1);
+                    LoadInfoDef(p_objXmlDoc, -1, hosting);
 
                 LoadAutoMailMergeDetails(ref p_objXmlDoc);
 
@@ -419,14 +421,15 @@ namespace Utilities.Application.MailMerge
         /// </summary>
         /// <param name="p_objXml">Input xml document with data</param>
         /// <param name="p_ID">row id</param>
+        /// <param name="hosting">The hosting environment.</param>
         /// <returns>xml document with data</returns>
-        public XmlDocument LoadInfoDef(XmlDocument p_objXml, int p_ID)
+        public XmlDocument LoadInfoDef(XmlDocument p_objXml, int p_ID, IWebHostEnvironment hosting)
         {
             try
             {
                 objInfoDef.NumFilters = 0;
                 LoadInfoDefParams defParams = new LoadInfoDefParams();
-                string sFileName = string.Format("{0}\\mailmergeinfo.def", Infrastructure.UtilitiesAdaptor.UTILITY.GetAppFilesDirectory("MailMerge", this.configKeys));
+                string sFileName = Path.Combine(hosting.ContentRootPath, Path.Combine("App_Data", "MailMerge","mailmergeinfo.def"));
                 objInfoDef.FilterDef = new FilterDefinition[182];
                 defParams.Template = (XmlElement)p_objXml.SelectSingleNode("//AutoMailMergeTemplate");
                 defParams.AvlFltrs = (XmlElement)p_objXml.SelectSingleNode("//Filters/AvlFilters");
@@ -659,9 +662,10 @@ namespace Utilities.Application.MailMerge
         /// <summary>
         /// Gets the InfoSet data
         /// </summary>
-        /// <param name="p_objXml">Input xml document with data</param>
+        /// <param name="p_objXml">Input xml document with data.</param>
+        /// <param name="hosting">The hosting environment.</param>
         /// <param name="p_ID">Auto Row Id</param>
-        private void LoadInfoSet(XmlDocument p_objXml, int p_ID)
+        private void LoadInfoSet(XmlDocument p_objXml, int p_ID, IWebHostEnvironment hosting)
         {
             int iFilter = 0;
             int iTempFilter = 0;
@@ -672,7 +676,7 @@ namespace Utilities.Application.MailMerge
                 {
                     if (objRdr != null && objRdr.Read())
                     {
-                        LoadInfoDef(p_objXml, objRdr.GetInt32("DEF_INDEX"));
+                        LoadInfoDef(p_objXml, objRdr.GetInt32("DEF_INDEX"), hosting);
                         objInfoSet.Name = objRdr.GetString("AUTO_NAME");
                         p_objXml.SelectSingleNode("//AutoMailMergeName").InnerText = objRdr.GetString("AUTO_NAME");
                         objInfoSet.Index = objRdr.GetInt32("DEF_INDEX");
@@ -1484,13 +1488,13 @@ namespace Utilities.Application.MailMerge
         }
 
 
-        public XmlDocument GetDefinitionList(XmlDocument p_objXmlDoc)
+        public XmlDocument GetDefinitionList(XmlDocument p_objXmlDoc, IWebHostEnvironment hosting)
         {
             try
             {
 
                 if (objInfoSet.Index <= 0)
-                    LoadInfoDef(p_objXmlDoc, -1);
+                    LoadInfoDef(p_objXmlDoc, -1, hosting);
 
                 XmlElement objElm = (XmlElement)p_objXmlDoc.SelectSingleNode("//AutoMailMergeTemplate/level[@value='" + objInfoSet.Index + "']");
 

@@ -6,6 +6,7 @@ namespace Utilities.Infrastructure.Interfaces
 {
     using System.Xml;
     using Claims.Security;
+    using Microsoft.AspNetCore.Hosting;
     using Utilities.Application.Models.AutoMailMerge;
     using Utilities.Infrastructure.Common;
 
@@ -59,8 +60,9 @@ namespace Utilities.Infrastructure.Interfaces
         /// <param name="p_objXmlOut">The p object XML out.</param>
         /// <param name="p_objErrOut">The p object error out.</param>
         /// <param name="userLogin">The user login.</param>
+        /// <param name="hosting">The hosting environment.</param>
         /// <returns>Status.</returns>
-        bool GetMergeDefList(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut, UserLogin userLogin);
+        bool GetMergeDefList(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut, UserLogin userLogin, IWebHostEnvironment hosting);
 
         /// <summary>Gets the people involved.</summary>
         /// <param name="p_objXmlIn">The p object XML in.</param>

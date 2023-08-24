@@ -48,7 +48,7 @@ namespace Utilities.API.Controllers
         [ModuleAuthorize(permissionType: "view")]
         public IActionResult GetAutoMailMergeWizardSteps([FromRoute] string autoMailMergeId)
         {
-            AutoMailMergeSetup autoMailMergeWizard = AutoMailMergeHelper.GetMailMergeSteps(this.Request, this.UserLogin, this.autoMailMergeAdaptor, autoMailMergeId, this.AuthenticationToken);
+            AutoMailMergeSetup autoMailMergeWizard = AutoMailMergeHelper.GetMailMergeSteps(this.Request, this.UserLogin, this.autoMailMergeAdaptor, autoMailMergeId, this.AuthenticationToken, this.HostEnvironment);
             return this.Ok(autoMailMergeWizard);
         }
 
