@@ -45,6 +45,8 @@ namespace Claims.API.Controllers
 
         private readonly IConfiguration configuration;
 
+        protected List<string> fieldByPass = new List<string>();
+
         private readonly ConnectionStrings connectionStrings;
 
         /// <summary>
@@ -492,6 +494,11 @@ namespace Claims.API.Controllers
             {
                 RequestData.SysSerializationConfig = viewHelper.PopulateSerializationConfig();
                 RequestData.SysOptimisticLockfields = viewHelper.GetOptimisticLockFields();
+                if (RequestData.SysCmd == Convert.ToInt32(EnumSystemCmd.Save))
+                {
+                    ValidateFields(RequestData.ViewModel, fieldByPass);
+                }
+
                 ResponseData = GetResponse();
                 ResponseData.ViewModel.SysExData = ResponseData.SysExData.GetSysExData();
                 if (this.ResponseData.Errors?.Count > 0)
@@ -700,6 +707,12 @@ namespace Claims.API.Controllers
                 viewHelper.UpdateView(IsPermissionEnabled, ResponseData, this.Request, ProcessView);
             }
         }
- 
+
+        private void ValidateFields(ViewModel requestData, List<string> byPassMandotoryList = null)
+        {
+            ViewHelper viewHelper = new ViewHelper(this.UserLogin, ViewId, this.RequestData.SysFormName, this.RequestData.SysExData, this.webHostEnvironment);
+            viewHelper.ViewRequiredFieldsVaidation(requestData, byPassMandotoryList);
+        }
+
     }
 }

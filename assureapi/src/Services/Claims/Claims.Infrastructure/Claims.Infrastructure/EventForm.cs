@@ -5,6 +5,7 @@
     using Claims.Common;
     using Claims.DataModel;
     using Claims.Db;
+    using Claims.ExceptionTypes;
     using Claims.Models;
     using Claims.Security.RMApp;
     using System;
@@ -391,9 +392,17 @@
                     }
                 }
             }
-            if (EventData.DeptEid == 0 && EventData.Context.InternalSettings.SysSettings.AutoPopulateDpt == -1)
+
+            if (EventData.DeptEid == 0)
             {
-                EventData.DeptEid = EventData.Context.InternalSettings.SysSettings.AutoFillDpteid;
+                if (EventData.Context.InternalSettings.SysSettings.AutoPopulateDpt == -1)
+                {
+                    EventData.DeptEid = EventData.Context.InternalSettings.SysSettings.AutoFillDpteid;
+                }
+                else
+                {
+                    throw new RMAppException(string.Format(Globalization.GetString("Event.MandatoryField.Error", base.ClientId, sLangCode), "Department"));
+                }
             }
 
             int orgTimeZoneLevel = EventData.Context.InternalSettings.SysSettings.OrgTimeZoneLevel;

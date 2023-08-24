@@ -3,6 +3,7 @@
     using Claims.Application;
     using Claims.Common;
     using Claims.Db;
+    using Claims.ExceptionTypes;
     using Claims.Infrastructure;
     using Claims.Models;
     using Claims.Security;
@@ -283,6 +284,61 @@
                 UpdateViewBreak5(ref objUxImp, responseData);
 
                 responseData.View = JsonConvert.DeserializeObject(result);
+            }
+        }
+
+        internal void ViewRequiredFieldsVaidation(ViewModel viewModel, List<string> byPassMandotoryCheck)
+        {
+            XmlDocument viewXmlDoc = new XmlDocument();
+            if (!string.IsNullOrEmpty(View.UXView))
+            {
+                viewXmlDoc.LoadXml(View.UXView);
+                var nodeList = viewXmlDoc.SelectNodes("//group/displaycolumn/control");
+                foreach(XmlNode node in nodeList)
+                {
+                    if (node.Attributes["required"] != null && node.Attributes["required"].Value == "yes" && node.Attributes["ref"] != null)
+                    {
+                        var refValue = node.Attributes["ref"].Value;
+                        var title = node.Attributes["title"].Value;
+                        refValue = UpdateRefValue(refValue);
+                        if(byPassMandotoryCheck != null && byPassMandotoryCheck.Count > 0 && byPassMandotoryCheck.Contains(refValue))
+                        {
+                            continue;
+                        }
+
+                        ViewRequiredField(viewModel, refValue, title);
+                    }
+                }              
+            }
+        }
+
+        private void ViewRequiredField(ViewModel viewModel, string refValue, string title)
+        {
+            int id;
+            string shortCode;
+            var getTypeName = viewModel.GetType().GetProperty(refValue).GetValue(viewModel, null).GetType().Name;            
+            if (getTypeName != null)
+            {
+                switch (getTypeName.ToString())
+                {
+                    case "Codes":
+                        id = ((Codes)viewModel.GetType().GetProperty(refValue).GetValue(viewModel, null)).Id;
+                        shortCode = ((Codes)viewModel.GetType().GetProperty(refValue).GetValue(viewModel, null)).ShortCode;
+                        if (id == 0 && string.IsNullOrEmpty(shortCode))
+                        {
+                            throw new RMAppException(string.Format(Globalization.GetString("Event.MandatoryField.Error", this.userLogin.ClientId, this.userLogin.objUser.NlsCode.ToString()), title));
+                        }
+                        break;
+
+                    case "Int32":
+                    case "String":
+                        shortCode = viewModel.GetType().GetProperty(refValue).GetValue(viewModel, null).ToString();
+                        if (string.IsNullOrEmpty(shortCode))
+                        {
+                            throw new RMAppException(string.Format(Globalization.GetString("Event.MandatoryField.Error", this.userLogin.ClientId, this.userLogin.objUser.NlsCode.ToString()), title));
+                        }
+                        break;
+                }
             }
         }
 
