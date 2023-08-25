@@ -342,7 +342,7 @@ namespace Utilities.API.Helpers.PowerView
                 formListFile = "formlist2.xml";
             }
 
-            fileName = xmlFilePath + @"\" + formListFile;
+            fileName = Path.Combine(xmlFilePath, formListFile);
 
             if (!string.IsNullOrEmpty(fileName))
             {
