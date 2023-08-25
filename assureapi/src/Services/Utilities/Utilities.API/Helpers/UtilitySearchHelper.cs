@@ -203,7 +203,7 @@ namespace Utilities.API.Helpers
                     pageidentifier = oDBReader.GetInt32("PAGE_ID");
                     List<XNode> elements = this.GetUtilitiesMenuDoc().Descendants("item").Where(e => e.Attribute("pageid") != null &&
                                             string.Equals(e.Attribute("pageid").Value, Convert.ToString(pageidentifier), StringComparison.InvariantCultureIgnoreCase)).DescendantNodesAndSelf().Distinct().ToList();
-                    if (elements != null)
+                    if (elements != null && elements.Count > 0)
                     {
                         string groupName = ((XElement)new List<XNode>(elements)[0]).Attribute("groupname") != null ? ((XElement)new List<XNode>(elements)[0]).Attribute("groupname").Value : string.Empty;
                         if (!string.IsNullOrEmpty(groupName))
