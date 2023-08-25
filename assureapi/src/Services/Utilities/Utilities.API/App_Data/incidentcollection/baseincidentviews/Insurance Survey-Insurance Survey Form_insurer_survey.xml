@@ -4,26 +4,15 @@
    <toolbar>
       <button type="new" title="Add New" />
       <button type="save" title="Save" />
-      <!--<button type="movefirst" title="Move First"/> MITS 15593 -->
-      <!--<button type="moveprevious" title="Move Previous"/> MITS 15593 -->
-      <!--<button type="movenext" title="Move Next"/> MITS 15593 -->
-      <!--<button type="movelast" title="Move Last"/> MITS 15593 -->
       <button type="delete" title="Delete Record" />
       <button type="esumm" title="Executive Summary" />
       <button type="attach" title="Attach Documents" name="attachdocuments" />
-      <!-- BSB 12.05.2005 At this time docs cannot yet be attached to adm tracking. <button type="attach" title="Attach Documents"/> -->
-      <!--<button type="search" title="Search"/> MITS 15593 -->
-      <!--<button type="lookup" title="Lookup Data" hideinux="true"/>-->
       <button type="filtereddiary" title="View Record Diaries" />
       <button type="diary" title="Diary" />
       <button type="recordsummary" title="Record Summary" />
       <button type="mailmerge" title="Mail Merge" />
-      <!--Parijat: Mits 11497-->
       <button type="sendmail" title="Send Mail" />
-      <!--Indu Mits 28937-->
-      <!--<button type="tableList" title="Admin Tracking Table List" name="btnTableList"/>-->
       <button type="btnGotoRecord" title="Go To Record" />
-      <!--End of Mits 28937-->
    </toolbar>
    <group name="admgroup" title="Insurance Survey" selected="1">
       <displaycolumn>
