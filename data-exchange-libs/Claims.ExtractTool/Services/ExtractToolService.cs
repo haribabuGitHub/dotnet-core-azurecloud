@@ -48,6 +48,9 @@ namespace Claims.ExtractTool.Services
             if (_Globals.JobId > 0)
             {
                 CommonService.AttachFilesInTMDatabase();
+                _logService.AddProcessLog("OutputLogDirectory1" + Path.Combine(_Globals.AppSettings.OutputLogDirectory, _Globals.JobDirectory));
+                _logService.AddProcessLog("OutputLogDirectory2" + Path.Combine(_Globals.AppSettings.OutputLogDirectory, _Globals.ProcessLogFileName));
+
             }
             else
             {
