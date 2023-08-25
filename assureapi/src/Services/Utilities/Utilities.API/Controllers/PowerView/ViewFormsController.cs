@@ -5,6 +5,7 @@ namespace Utilities.API.Controllers
 {
     using Claims.Core;
     using Claims.Core.Handlers.AccessHandler;
+    using Microsoft.AspNetCore.Hosting;
     using Microsoft.AspNetCore.Mvc;
     using Utilities.Application.Models.PowerView;
     using Utilities.Infrastructure.PowerView;
@@ -37,14 +38,15 @@ namespace Utilities.API.Controllers
         /// </summary>
         /// <param name="viewId">The view identifier.</param>
         /// <param name="formName">Name of the form.</param>
+        /// <param name="hosting">The hosting.</param>
         /// <returns>Form to edit.</returns>
         [Route("{viewId}/form/{formName}", Name = "viewforms_view")]
         [HttpGet]
         [ModuleAuthorize(permissionType: "view", smsFunctionName: "PowerView")]
 
-        public IActionResult GetFormEdit(string viewId, string formName)
+        public IActionResult GetFormEdit(string viewId, string formName, IWebHostEnvironment hosting)
         {
-            PowerViewFormEdit viewFrmEdit = this.viewforms.GetFormEdit(this.UserLogin, viewId, formName);
+            PowerViewFormEdit viewFrmEdit = this.viewforms.GetFormEdit(this.UserLogin, viewId, formName, hosting);
             viewFrmEdit.Options = this.CreateAccessLinks("powerview");
             return this.Ok(viewFrmEdit);
         }
