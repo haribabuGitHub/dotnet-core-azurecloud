@@ -7,6 +7,7 @@ namespace Utilities.API.Helpers.PowerView
     using System.Collections.Generic;
     using System.Collections.Specialized;
     using System.Data;
+    using System.IO;
     using System.Linq;
     using System.Text;
     using System.Xml;
@@ -17,6 +18,7 @@ namespace Utilities.API.Helpers.PowerView
     using Claims.ExceptionTypes;
     using Claims.Security;
     using Claims.Settings;
+    using Microsoft.AspNetCore.Hosting;
     using Utilities.Application.Models.PowerView;
     using Utilities.Infrastructure.PowerView;
 
@@ -31,9 +33,10 @@ namespace Utilities.API.Helpers.PowerView
         /// <param name="userLogin">The user login.</param>
         /// <param name="viewId">The view identifier.</param>
         /// <param name="formName">Name of the form.</param>
+        /// <param name="hosting">The hosting environment.</param>
         /// <returns>Object to edit form.</returns>
         /// <exception cref="RMAppException">Error while getting the form.</exception>
-        public PowerViewFormEdit GetFormEdit(UserLogin userLogin, string viewId, string formName)
+        public PowerViewFormEdit GetFormEdit(UserLogin userLogin, string viewId, string formName, IWebHostEnvironment hosting)
         {
             XmlElement objSelectElement = null;
             StringBuilder stringSql = null;
@@ -118,7 +121,7 @@ namespace Utilities.API.Helpers.PowerView
                 toolbarButtons = objXMLlstFields.SelectNodes("/form[@*]/toolbar/button[@*]");
 
                 incidentCollectionPVForm = new XmlDocument();
-                incidentCollectionPVForm.Load(RMConfigurator.CombineFilePath(new RMConfigurator(userLogin.Configuration).AppFilesPath, "//incidentcollection/formlistIncidentCollection.xml"));
+                incidentCollectionPVForm.Load(Path.Combine(hosting.ContentRootPath, Path.Combine("App_Data", "incidentcollection", "formlistIncidentCollection.xml")));
                 List<string> name = (frmName ?? string.Empty).Split('|').ToList();
                 string incidentFormName = string.Empty;
                 CheckAdminTracking(name, frmName, ref incidentFormName);
