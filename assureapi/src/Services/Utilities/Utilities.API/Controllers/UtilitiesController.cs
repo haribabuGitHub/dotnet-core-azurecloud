@@ -91,7 +91,7 @@ namespace Utilities.API.Controllers
         /// <param name="key">The key.</param>
         /// <returns>search route.</returns>
         [HttpGet]
-        [Route("pages/resources/{key}/search", Name = "sectionsearch_view")]
+        [Route("resources/{key}/search", Name = "sectionsearch_view")]
         public IActionResult SectionSearch(string key)
         {
             key = WebUtility.UrlDecode(key);
