@@ -96,13 +96,23 @@ namespace Utilities.API.Helpers
             return codeFileList;
         }
 
-        internal static SupplementalListResponse GetSupplementalList(UserLogin objUserLogin, int ClientId, IConfiguration configKeys, ConnectionStrings connectionStringKeys, ISupplementalDataAdaptor supplementalDataAdaptor)
+        /// <summary>
+        /// Gets the supplement List.
+        /// </summary>
+        /// <param name="objUserLogin">User Login.</param>
+        /// <param name="clientId">Client Id.</param>
+        /// <param name="configKeys">Config Keys.</param>
+        /// <param name="connectionStringKeys">Connection Strings.</param>
+        /// <param name="supplementalDataAdaptor">Supplemental Adaptor.</param>
+        /// <returns>Supplemental List.</returns>
+        /// <exception cref="RMAppException">Return Exception.</exception>
+        internal static SupplementalListResponse GetSupplementalList(UserLogin objUserLogin, int clientId, IConfiguration configKeys, ConnectionStrings connectionStringKeys, ISupplementalDataAdaptor supplementalDataAdaptor)
         {
             SupplementalListResponse supplementalListResponse = new SupplementalListResponse();
-            BusinessAdaptorErrors businessAdaptorErrors = new BusinessAdaptorErrors(ClientId);
+            BusinessAdaptorErrors businessAdaptorErrors = new BusinessAdaptorErrors(clientId);
             XmlDocument xmlDocumentOut = new XmlDocument();
             XmlDocument xmlTemplate = RequestParmaHelper.InputDocForSupplementalField();
-            supplementalDataAdaptor.Get(xmlTemplate, ref xmlDocumentOut, ref businessAdaptorErrors, objUserLogin, ClientId, configKeys, connectionStringKeys);
+            supplementalDataAdaptor.Get(xmlTemplate, ref xmlDocumentOut, ref businessAdaptorErrors, objUserLogin, clientId, configKeys, connectionStringKeys);
             if (!string.IsNullOrEmpty(xmlDocumentOut.OuterXml))
             {
                 SupplementalList response = xmlDocumentOut.OuterXml.DeserializeXML<SupplementalList>();
@@ -112,6 +122,7 @@ namespace Utilities.API.Helpers
                     IsSystemTable = response.IsSystemTable,
                     Listrow = FormatSupplementalsResponse.SupplementListResponse(response.Listrow),
                     Listhead = response.Listhead,
+                    Count = response.Listrow.Count,
                 };
             }
 
@@ -123,15 +134,15 @@ namespace Utilities.API.Helpers
             return supplementalListResponse;
         }
 
-        internal static SupplementalListResponse GetAdmintableList(UserLogin objUserLogin, int ClientId, IConfiguration configKeys, ConnectionStrings connectionStringKeys, IAdministrativeTrackingAdaptor administrativeTrackingAdaptor, string isSystemTable)
+        internal static SupplementalListResponse GetAdmintableList(UserLogin objUserLogin, int clientId, IConfiguration configKeys, ConnectionStrings connectionStringKeys, IAdministrativeTrackingAdaptor administrativeTrackingAdaptor, string isSystemTable)
         {
             SupplementalListResponse supplementalListResponse = new SupplementalListResponse();
 
             XmlDocument xmlTemplate = new XmlDocument();
-            BusinessAdaptorErrors businessAdaptorErrors = new BusinessAdaptorErrors(ClientId);
+            BusinessAdaptorErrors businessAdaptorErrors = new BusinessAdaptorErrors(clientId);
             XmlDocument xmlDocumentOut = new XmlDocument();
             xmlTemplate = RequestParmaHelper.InputAdminTraking(isSystemTable);
-            administrativeTrackingAdaptor.Get(xmlTemplate, ref xmlDocumentOut, ref businessAdaptorErrors, objUserLogin, ClientId, configKeys, connectionStringKeys);
+            administrativeTrackingAdaptor.Get(xmlTemplate, ref xmlDocumentOut, ref businessAdaptorErrors, objUserLogin, clientId, configKeys, connectionStringKeys);
             if (!string.IsNullOrEmpty(xmlDocumentOut.OuterXml))
             {
                 AdminTrackingList adminTrackingList = xmlDocumentOut.OuterXml.DeserializeXML<AdminTrackingList>();
@@ -140,6 +151,7 @@ namespace Utilities.API.Helpers
                     IsSystemTable = adminTrackingList.IsSystemTable,
                     Listrow = FormatSupplementalsResponse.SupplementListResponse(adminTrackingList.Listrow),
                     Listhead = adminTrackingList.Listhead,
+                    Count = adminTrackingList.Listrow.Count,
                 };
             }
 
@@ -152,14 +164,14 @@ namespace Utilities.API.Helpers
             return supplementalListResponse;
         }
 
-        internal static SupplementalListResponse GetjurisdictiontableList(UserLogin objUserLogin, int ClientId, IConfiguration configKeys, ConnectionStrings connectionStringKeys, IJurisdictionalDataAdaptor jurisdictionalDataAdaptor)
+        internal static SupplementalListResponse GetjurisdictiontableList(UserLogin objUserLogin, int clientId, IConfiguration configKeys, ConnectionStrings connectionStringKeys, IJurisdictionalDataAdaptor jurisdictionalDataAdaptor)
         {
             SupplementalListResponse supplementalListResponse = new SupplementalListResponse();
             XmlDocument xmlTemplate = new XmlDocument();
-            BusinessAdaptorErrors businessAdaptorErrors = new BusinessAdaptorErrors(ClientId);
+            BusinessAdaptorErrors businessAdaptorErrors = new BusinessAdaptorErrors(clientId);
             XmlDocument xmlDocumentOut = new XmlDocument();
             xmlTemplate = RequestParmaHelper.InputForJurisdictional();
-            jurisdictionalDataAdaptor.Get(xmlTemplate, ref xmlDocumentOut, ref businessAdaptorErrors, objUserLogin, ClientId, configKeys, connectionStringKeys);
+            jurisdictionalDataAdaptor.Get(xmlTemplate, ref xmlDocumentOut, ref businessAdaptorErrors, objUserLogin, clientId, configKeys, connectionStringKeys);
             if (!string.IsNullOrEmpty(xmlDocumentOut.OuterXml))
             {
                 JurisdictionalList jurisdictionalList = xmlDocumentOut.OuterXml.DeserializeXML<JurisdictionalList>();
@@ -168,6 +180,7 @@ namespace Utilities.API.Helpers
                     IsSystemTable = jurisdictionalList.IsSystemTable,
                     Listrow = FormatSupplementalsResponse.SupplementListResponse(jurisdictionalList.Listrow),
                     Listhead = jurisdictionalList.Listhead,
+                    Count = jurisdictionalList.Listrow.Count,
                 };
             }
 
