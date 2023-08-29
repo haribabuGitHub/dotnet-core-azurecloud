@@ -45,6 +45,7 @@ namespace Utilities.API.Helpers.AutoDiary
                 autoDiaryListResponse = new AutoDiaryListResponse()
                 {
                     Listrow = DiaryListResponse(response.Listrow),
+                    Count = response.Listrow.Count,
                 };
             }
 
