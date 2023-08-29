@@ -35,5 +35,9 @@ namespace Utilities.Application.Models.Supplements
         /// Gets or sets enable Fas.
         /// </summary>
         public bool EnableFas { get; set; }
+        /// <summary>
+        /// Gets or sets record count.
+        /// </summary>
+        public int Count { get; set; }
     }
 }
