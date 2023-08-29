@@ -18,5 +18,8 @@ namespace Utilities.Application.Models.PowerView
         /// The text.
         /// </value>
         public string Text { get; set; }
+
+        public string Icon { get; set; }
+
     }
 }

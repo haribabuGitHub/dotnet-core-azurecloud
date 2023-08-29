@@ -12,6 +12,8 @@ namespace Utilities.Application.Models.PowerView
         /// </value>
         public string Text { get; set; }
 
+        public string Icon { get; set; }
+
         /// <summary>
         /// Gets or sets the avail forms.
         /// </summary>

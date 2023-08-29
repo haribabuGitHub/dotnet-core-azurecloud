@@ -221,6 +221,7 @@ namespace Utilities.API.Helpers.PowerView
             SysSettings objSysSettings;
             objSysSettings = new SysSettings(userLogin.objRiskmasterDatabase.ConnectionString, clientId, userLogin.Configuration, userLogin.ConnectionStrings);
             AvailableForms availableForms = null;
+            FormList frmList = null;
             PVDefinition viewDefinition;
             PVGroup group = null;
             bool incidentcollectionview;
@@ -250,6 +251,7 @@ namespace Utilities.API.Helpers.PowerView
                     Client = new List<PVGroup>(),
                     AvailForms = new List<AvailableForms>(),
                     AvailUsers = new List<AvailableUsers>(),
+                    FormList = new List<FormList>(),
                     IsIncidentCollection = incidentcollectionview,
                 };
 
@@ -264,9 +266,11 @@ namespace Utilities.API.Helpers.PowerView
                             continue;
                         }
 
-                        CheckingPVGroup(ref availableForms, ref group, objADmTEle, ref viewDefinition);
+                        CheckingPVGroup(ref availableForms, ref group, objADmTEle, ref viewDefinition, ref objHashForms);
                     }
                }
+
+                GetFormList(userLogin, ref frmList, viewId, incidentcollectionview, ref viewDefinition, hosting, ref objHashForms);
 
                 return viewDefinition;
             }
@@ -307,6 +311,61 @@ namespace Utilities.API.Helpers.PowerView
             }
 
             return incidentcollectionview;
+        }
+
+        /// <summary>
+        /// Determines whether [is power view form] [the specified P_S form].
+        /// </summary>
+        /// <param name="p_sForm">The P_S form.</param>
+        /// <param name="isIncidentCollectionView">The incident collection view.</param>
+        /// <param name="userLogin">The userLogin.</param>
+        /// <param name="hosting">The hosting.</param>
+        /// <returns>True, if form present in form list.</returns>
+        /// <exception cref="RMAppException">RMA Exception.</exception>
+        internal static bool IsPvForm(string p_sForm, bool isIncidentCollectionView, UserLogin userLogin, IWebHostEnvironment hosting)
+        {
+            bool viewForm = false;
+            string fileName;
+            XmlDocument objXMLDocFormList;
+            string xmlFilePath = Path.Combine(hosting.ContentRootPath, Path.Combine("App_Data", "PV"));
+            objXMLDocFormList = new XmlDocument();
+            if (string.IsNullOrEmpty(objXMLDocFormList.InnerXml))
+            {
+                if (isIncidentCollectionView)
+                {
+                    string xmlFilePathIC = Path.Combine(hosting.ContentRootPath, Path.Combine("App_Data", "incidentcollection"));
+                    string formListFile = "formlistIncidentCollection.xml";
+                    fileName = Path.Combine(xmlFilePathIC, formListFile);
+                }
+                else
+                {
+                    string formListFile = UTILITY.GetConfigUtilitySettings(userLogin.objRiskmasterDatabase.ConnectionString, userLogin.ClientId, userLogin.Configuration, userLogin.objUser.NlsCode, userLogin.AuthToken)["PV_FormListFile"];
+                    fileName = Path.Combine(xmlFilePath, formListFile);
+                }
+
+                if (!string.IsNullOrEmpty(fileName))
+                {
+                    if (System.IO.File.Exists(fileName))
+                    {
+                        objXMLDocFormList.Load(fileName);
+                    }
+                    else
+                    {
+                        throw new RMAppException(Globalization.GetString("PVDefination.GetFormList.FormListNotFound", userLogin.ClientId));
+                    }
+                }
+                else
+                {
+                    throw new RMAppException(Globalization.GetString("PVDefination.GetFormList.FormListNotFound", userLogin.ClientId));
+                }
+            }
+
+            if (objXMLDocFormList.SelectSingleNode("//form[@file='" + p_sForm + "']") != null || p_sForm.Contains("admintracking"))
+            {
+                viewForm = true;
+            }
+
+            return viewForm;
         }
 
         /// <summary>
@@ -385,7 +444,7 @@ namespace Utilities.API.Helpers.PowerView
             return objXMLDocFormList;
         }
 
-        private static void IncludeParentNode(XmlElement obj, ref AvailableForms availableForms, bool isParentNodeExist, ref PVGroup group, ref bool innerParent)
+        private static void IncludeParentNode(XmlElement obj, ref AvailableForms availableForms, bool isParentNodeExist, ref PVGroup group, ref bool innerParent, ref Hashtable objHashForms)
         {
             if (obj.GetAttribute("name").Equals("Event") && obj.GetAttribute("toplevel") == "1")
             {
@@ -393,7 +452,9 @@ namespace Utilities.API.Helpers.PowerView
                 {
                     Value = obj.GetAttribute("file"),
                     Text = obj.GetAttribute("name"),
+                    Icon = "material-icons mdi mdi-account-details",
                 };
+                objHashForms.Add(obj.GetAttribute("file"), new { availableForms.Text, UXPending = obj.GetAttribute("uxpending") });
                 if (!isParentNodeExist)
                 {
                     innerParent = true;
@@ -407,18 +468,18 @@ namespace Utilities.API.Helpers.PowerView
                 {
                     Value = obj.GetAttribute("file"),
                     Text = obj.GetAttribute("name"),
+                    Icon = "material-icons mdi mdi-account-details",
                 };
 
-                if (availableForms != null && availableForms.Children == null)
-                {
-                    availableForms.Children = new List<ChildrenNode>();
-                }
+                objHashForms.Add(obj.GetAttribute("file"), new { availableForms.Text, UXPending = obj.GetAttribute("uxpending") });
 
-                availableForms?.Children?.Add(childrenNode);
+                availableForms.Children ??= new List<ChildrenNode>();
+
+                availableForms.Children.Add(childrenNode);
             }
         }
 
-        private static void IncludeChildNode(XmlElement obj, ref AvailableForms availableForms, bool innerParent, ref PVGroup group)
+        private static void IncludeChildNode(XmlElement obj, ref AvailableForms availableForms, bool innerParent, ref PVGroup group, ref Hashtable objHashForms)
         {
             if (innerParent)
             {
@@ -427,13 +488,10 @@ namespace Utilities.API.Helpers.PowerView
                     Value = obj.GetAttribute("file"),
                     Text = obj.GetAttribute("name"),
                 };
+                objHashForms.Add(obj.GetAttribute("file"), new { availableForms.Text, UXPending = obj.GetAttribute("uxpending") });
+                availableForms.Children ??= new List<ChildrenNode>();
 
-                if (availableForms != null && availableForms.Children == null)
-                {
-                    availableForms.Children = new List<ChildrenNode>();
-                }
-
-                availableForms?.Children?.Add(childrenNode);
+                availableForms?.Children.Add(childrenNode);
             }
             else
             {
@@ -442,7 +500,7 @@ namespace Utilities.API.Helpers.PowerView
                     Value = obj.GetAttribute("file"),
                     Text = obj.GetAttribute("name"),
                 };
-
+                objHashForms.Add(obj.GetAttribute("file"), new { availableForms.Text, UXPending = obj.GetAttribute("uxpending") });
                 if (availableForms.Equals("Event"))
                 {
                     group?.Children?.Add(availableForms);
@@ -450,7 +508,7 @@ namespace Utilities.API.Helpers.PowerView
             }
         }
 
-        private static void CheckingPVGroup(ref AvailableForms availableForms, ref PVGroup group, XmlElement objADmTEle, ref PVDefinition viewDefinition)
+        private static void CheckingPVGroup(ref AvailableForms availableForms, ref PVGroup group, XmlElement objADmTEle, ref PVDefinition viewDefinition, ref Hashtable objHashForms)
         {
             if (objADmTEle.Name == "group")
             {
@@ -458,6 +516,7 @@ namespace Utilities.API.Helpers.PowerView
                 availableForms = new AvailableForms();
                 group.Children = new List<AvailableForms>();
                 group.Text = objADmTEle.GetAttribute("name");
+                group.Icon = "material-icons mdi mdi-account-details";
                 bool isParentNodeExist = objADmTEle.ChildNodes[0]?.Attributes?["toplevel"]?.Value == "1";
                 bool innerParent = false;
                 if (group.Text.Equals("Event"))
@@ -466,11 +525,11 @@ namespace Utilities.API.Helpers.PowerView
                     {
                         if (obj.GetAttribute("name").Equals("Event") && (obj.GetAttribute("toplevel") == "1" || isParentNodeExist))
                         {
-                            IncludeParentNode(obj, ref availableForms, isParentNodeExist, ref group, ref innerParent);
+                            IncludeParentNode(obj, ref availableForms, isParentNodeExist, ref group, ref innerParent, ref objHashForms);
                         }
                         else
                         {
-                            IncludeChildNode(obj, ref availableForms, innerParent, ref group);
+                            IncludeChildNode(obj, ref availableForms, innerParent, ref group, ref objHashForms);
                         }
                     }
 
@@ -525,6 +584,39 @@ namespace Utilities.API.Helpers.PowerView
             }
 
             return licencedForms;
+        }
+
+        private static void GetFormList(UserLogin userLogin, ref FormList frmList, int viewId, bool incidentcollectionview, ref PVDefinition viewDefinition, IWebHostEnvironment hosting, ref Hashtable objHashForms)
+        {
+            StringBuilder stringSql = new StringBuilder
+            {
+                Length = 0,
+            };
+            stringSql.AppendFormat("SELECT FORM_NAME FROM NET_VIEW_FORMS WHERE VIEW_ID={0}AND DATA_SOURCE_ID = {1}", viewId, userLogin.objRiskmasterDatabase.DataSourceId);
+
+            DbReader objReader = DbFactory.GetDbReader(userLogin.ConnectionStrings.ViewDataSource, stringSql.ToString());
+            if (objReader != null)
+            {
+                while (objReader.Read())
+                {
+                    frmList = new FormList();
+                    if (IsPvForm(objReader["FORM_NAME"].ToString(), incidentcollectionview, userLogin, hosting) || objReader["FORM_NAME"].ToString().Contains("admintracking|"))
+                    {
+                        frmList.Value = objReader["FORM_NAME"].ToString().Replace("|", "%");
+                        if (objHashForms.ContainsKey(objReader["FORM_NAME"].ToString().Replace("|", "%")))
+                        {
+                            frmList.Text = ((dynamic)objHashForms[objReader["FORM_NAME"].ToString().Replace("|", "%")]).Text.ToString();
+                            frmList.UXPending = ((dynamic)objHashForms[objReader["FORM_NAME"].ToString().Replace("|", "%")]).UXPending.ToString();
+                        }
+                        else
+                        {
+                            continue;
+                        }
+
+                        viewDefinition.FormList.Add(frmList);
+                    }
+                }
+            }
         }
     }
 }

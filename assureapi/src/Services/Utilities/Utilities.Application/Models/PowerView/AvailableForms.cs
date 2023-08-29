@@ -20,6 +20,9 @@ namespace Utilities.Application.Models.PowerView
         /// </value>
         public string Text { get; set; }
 
+        public string Icon { get; set; }
+
+
         public List<ChildrenNode> Children { get; set; }
 
     }

@@ -36,5 +36,13 @@ namespace Utilities.Application.Models.PowerView
         /// </value>
         public bool IsIncidentCollection { get; set; }
 
+        /// <summary>
+        /// Gets or sets the form list.
+        /// </summary>
+        /// <value>
+        /// The form list.
+        /// </value>
+        public List<FormList> FormList { get; set; }
+
     }
 }
