@@ -5,18 +5,18 @@
 			<item title='Client Information Setup' visible='True' active='True'  sysName='UTILITIES' sysModuleName='clientinformationsetup' href='/utilities/clientinformationsetup' pageid="555"/>
 			<item title='Code Relationship' visible='True' active='True'  sysName='UTILITIES' sysModuleName='coderelationships' href='/utilities/coderelationship' pageid="287"/>
 			<item title='Fraud Score Setup' visible='True' active='True' sysName='RISKMASTERUX' sysModuleName='FraudScoreSetup' recordId='0' href='/RiskmasterUX/utilities/#/fraudscoresetup' pageid="3000"/>
-			<item title="General Claim Parameters" visible="True" active="True" sysName='UTILITIES' sysModuleName="claimgc" params="" href="/utilities/lineofbusiness/gc" pageid="575" groupname="lineofbusiness"/>
+			<item title="General Claim Parameters" visible="True" active="True" sysName='UTILITIES' sysModuleName="claimgc" params="" href="/utilities/lineofbusiness/gc" pageid="243" groupname="lineofbusiness"/>
 			<item title ="General System Parameters" visible="True" active = "True" sysName='UTILITIES' sysModuleName="generalsystemparametersetup" href="/utilities/systemparameter" pageid="574"></item>
 			<item title='Medical Management Setup' visible='True' active='True' sysName='RISKMASTERUX' sysModuleName='MedicalMgmtSetup' recordId='0' href='/RiskmasterUX/utilities/#/medicalmgmtsetup' pageid="8200"/>
-			<item title="Health Claim Parameters" visible="True" active="True" sysName='UTILITIES' sysModuleName="claimhc" params="" href="/utilities/lineofbusiness/hc" pageid="575" groupname="lineofbusiness"/>
+			<item title="Health Claim Parameters" visible="True" active="True" sysName='UTILITIES' sysModuleName="claimhc" params="" href="/utilities/lineofbusiness/hc" pageid="847" groupname="lineofbusiness"/>
 			<item title="Life Claim Parameters" visible="True" active="True" sysName='UTILITIES'  sysModuleName="claimlc" params="" href="/utilities/lineofbusiness/lc" pageid="575" groupname="lineofbusiness"/>
-			<item title="Non-Occupational Claim Parameters" visible="True" active="True" sysName='UTILITIES'  sysModuleName="claimdi" params="" href="/utilities/lineofbusiness/di" pageid="575" groupname="lineofbusiness"/>
+			<item title="Non-Occupational Claim Parameters" visible="True" active="True" sysName='UTILITIES'  sysModuleName="claimdi" params="" href="/utilities/lineofbusiness/di" pageid="844" groupname="lineofbusiness"/>
 			<item title='Occurrence Parameters' visible='True' active='True' sysName='UTILITIES' sysModuleName='occurenceparameter' href='/utilities/occurenceparameter' pageid="589"></item>
 			<item title='Policy Interface Setting' visible='True' active='True' sysName='UTILITIES' sysModuleName='policyconfiguration' href='/utilities/policyinterface' pageid="680"/>
 			<item title='Policy Management Setup' visible='True' active='True' sysName='RISKMASTERUX' sysModuleName='PolicyOptions' href='UI/Utilities/Manager/PolicyOptions' />
-			<item title="Property Claim Parameters" visible="True" active="True" sysName='UTILITIES'  sysModuleName="claimpc" params="" href="/utilities/lineofbusiness/pc" pageid="575" groupname="lineofbusiness"/>
-			<item title="Vehicle Accident Claim Parameters" visible="True" active="True" sysName='UTILITIES'  sysModuleName="claimva" params="" href="/utilities/lineofbusiness/va" pageid="575" groupname="lineofbusiness"/>
-			<item title="Workers' Compensation Claim Parameters" visible="True" active="True" sysName='UTILITIES' sysModuleName="claimwc" params="" href="/utilities/lineofbusiness/wc" pageid="575" groupname="lineofbusiness"/>
+			<item title="Property Claim Parameters" visible="True" active="True" sysName='UTILITIES'  sysModuleName="claimpc" params="" href="/utilities/lineofbusiness/pc" pageid="845" groupname="lineofbusiness"/>
+			<item title="Vehicle Accident Claim Parameters" visible="True" active="True" sysName='UTILITIES'  sysModuleName="claimva" params="" href="/utilities/lineofbusiness/va" pageid="242" groupname="lineofbusiness"/>
+			<item title="Workers' Compensation Claim Parameters" visible="True" active="True" sysName='UTILITIES' sysModuleName="claimwc" params="" href="/utilities/lineofbusiness/wc" pageid="243" groupname="lineofbusiness"/>
 			<item title='Policy Search Data Mapping' visible='True' active='True' sysName='RISKMASTERUX' sysModuleName='PolicySearchDataMapping' recordId='0' href='UI/Utilities/Manager/PolicySearchDataMapping'/>
 			<item title='Import Loss Codes' visible='True' active='True' sysName='RISKMASTERUX'  sysModuleName='LossCodeMapping'  recordId='0' href='UI/Utilities/Manager/LossCodeMapping' params="?IsFromConfig=true&amp;amp;IsFromUX=true"></item>
 		</item>
