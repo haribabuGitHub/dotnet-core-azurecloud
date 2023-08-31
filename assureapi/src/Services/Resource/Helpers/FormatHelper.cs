@@ -148,6 +148,14 @@ namespace Claims.ResourceAPI.Helpers
                 settings.GlobalSetting = globalsetting;
             }
 
+            using (objReader = DbFactory.ExecuteReader(connectionString, "SELECT VALUE FROM CONFIG_KEYS WHERE NAME = 'GlobalSearchMinChar'"))
+            {
+                if (objReader.Read())
+                {
+                    settings.GlobalSearchMinChar = Conversion.ConvertObjToInt(objReader["VALUE"], userLogin.ClientId);
+                }
+            }
+
             return settings;
         }
 
