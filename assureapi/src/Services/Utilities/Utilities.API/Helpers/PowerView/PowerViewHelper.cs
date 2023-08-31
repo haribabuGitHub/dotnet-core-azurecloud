@@ -271,7 +271,7 @@ namespace Utilities.API.Helpers.PowerView
                }
 
                 GetFormList(userLogin, ref frmList, viewId, incidentcollectionview, ref viewDefinition, hosting, ref objHashForms);
-
+                IncludeCheckedForChildNode(viewDefinition);
                 return viewDefinition;
             }
             catch (Exception p_objEx)
@@ -453,6 +453,10 @@ namespace Utilities.API.Helpers.PowerView
                     Value = obj.GetAttribute("file"),
                     Text = obj.GetAttribute("name"),
                     Icon = "material-icons mdi mdi-account-details",
+                    State = new TreeNodeState()
+                    {
+                        Opened = true,
+                    },
                 };
                 objHashForms.Add(obj.GetAttribute("file"), new { availableForms.Text, UXPending = obj.GetAttribute("uxpending") });
                 if (!isParentNodeExist)
@@ -469,6 +473,10 @@ namespace Utilities.API.Helpers.PowerView
                     Value = obj.GetAttribute("file"),
                     Text = obj.GetAttribute("name"),
                     Icon = "material-icons mdi mdi-account-details",
+                    State = new TreeNodeState()
+                    {
+                        Opened = true,
+                    },
                 };
 
                 objHashForms.Add(obj.GetAttribute("file"), new { availableForms.Text, UXPending = obj.GetAttribute("uxpending") });
@@ -487,6 +495,10 @@ namespace Utilities.API.Helpers.PowerView
                 {
                     Value = obj.GetAttribute("file"),
                     Text = obj.GetAttribute("name"),
+                    State = new TreeNodeState()
+                    {
+                        Opened = true,
+                    },
                 };
                 objHashForms.Add(obj.GetAttribute("file"), new { availableForms.Text, UXPending = obj.GetAttribute("uxpending") });
                 availableForms.Children ??= new List<ChildrenNode>();
@@ -499,6 +511,10 @@ namespace Utilities.API.Helpers.PowerView
                 {
                     Value = obj.GetAttribute("file"),
                     Text = obj.GetAttribute("name"),
+                    State = new TreeNodeState()
+                    {
+                        Opened = true,
+                    },
                 };
                 objHashForms.Add(obj.GetAttribute("file"), new { availableForms.Text, UXPending = obj.GetAttribute("uxpending") });
                 if (availableForms.Equals("Event"))
@@ -517,6 +533,11 @@ namespace Utilities.API.Helpers.PowerView
                 group.Children = new List<AvailableForms>();
                 group.Text = objADmTEle.GetAttribute("name");
                 group.Icon = "material-icons mdi mdi-account-details";
+                group.State = new TreeNodeState()
+                {
+                    Opened = true,
+                };
+
                 bool isParentNodeExist = objADmTEle.ChildNodes[0]?.Attributes?["toplevel"]?.Value == "1";
                 bool innerParent = false;
                 if (group.Text.Equals("Event"))
@@ -594,7 +615,7 @@ namespace Utilities.API.Helpers.PowerView
             };
             stringSql.AppendFormat("SELECT FORM_NAME FROM NET_VIEW_FORMS WHERE VIEW_ID={0}AND DATA_SOURCE_ID = {1}", viewId, userLogin.objRiskmasterDatabase.DataSourceId);
 
-            DbReader objReader = DbFactory.GetDbReader(userLogin.ConnectionStrings.ViewDataSource, stringSql.ToString());
+            using DbReader objReader = DbFactory.GetDbReader(userLogin.ConnectionStrings.ViewDataSource, stringSql.ToString());
             if (objReader != null)
             {
                 while (objReader.Read())
@@ -614,6 +635,23 @@ namespace Utilities.API.Helpers.PowerView
                         }
 
                         viewDefinition.FormList.Add(frmList);
+                    }
+                }
+            }
+        }
+
+        private static void IncludeCheckedForChildNode(PVDefinition viewDefinition)
+        {
+            foreach (var item in viewDefinition.Client[0].Children)
+            {
+                if (viewDefinition.FormList != null)
+                {
+                    var matchingChild = viewDefinition.FormList.FirstOrDefault(child =>
+                        child.Value.Equals(item.Value, StringComparison.InvariantCultureIgnoreCase));
+
+                    if (matchingChild != null)
+                    {
+                        item.Checked = true;
                     }
                 }
             }

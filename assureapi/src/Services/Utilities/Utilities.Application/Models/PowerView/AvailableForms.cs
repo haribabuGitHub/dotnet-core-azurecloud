@@ -22,6 +22,9 @@ namespace Utilities.Application.Models.PowerView
 
         public string Icon { get; set; }
 
+        public TreeNodeState State { get; set; }
+        public bool Checked { get; set; }
+
 
         public List<ChildrenNode> Children { get; set; }
 

@@ -2,6 +2,7 @@
 namespace Utilities.Application.Models.PowerView
 {
     using System.Collections.Generic;
+
     public class PVGroup
     {
         /// <summary>
@@ -13,6 +14,9 @@ namespace Utilities.Application.Models.PowerView
         public string Text { get; set; }
 
         public string Icon { get; set; }
+
+        public TreeNodeState State { get; set; }
+        public string Checked { get; set; }
 
         /// <summary>
         /// Gets or sets the avail forms.
