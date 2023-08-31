@@ -719,7 +719,7 @@ namespace Utilities.API.Helpers.PowerView
             {
                 bool isfraudscore = objSys.EnableFAS == -1;
                 bool isodgriskassisment = objSys.ODGRiskScoreEnable;
-                NameValueCollection nvCollSettings = RMConfigurationManager.GetNameValueSectionSettings("ClaimAnalytics", userLogin.objRiskmasterDatabase.ConnectionString, userLogin.ClientId, userLogin.Configuration);
+                NameValueCollection nvCollSettings = RMConfigurationManager.GetNameValueSectionSettings("ClaimAnalytics", userLogin.objRiskmasterDatabase.ConnectionString, userLogin.ClientId, userLogin.Configuration, userLogin.objUser.NlsCode, userLogin.AuthToken);
                 int pCaasAllowed = Conversion.CastToType<int>(nvCollSettings["UseClaimAnalytics"], out _);
                 bool ispcaas = pCaasAllowed == -1;
                 if (!ispcaas)
