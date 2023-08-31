@@ -99,5 +99,10 @@ namespace Claims.ResourceAPI.Models.Formats
         /// Gets or Sets the global Setting detail.
         /// </summary>
         public GlobalSetting GlobalSetting { get; set; }
+
+        /// <summary>
+        /// Gets or Sets the Global Search Minimum Character.
+        /// </summary>
+        public int GlobalSearchMinChar { get; set; }
     }
 }
