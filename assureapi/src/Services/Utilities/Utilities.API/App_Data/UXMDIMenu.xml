@@ -5,7 +5,7 @@
 			<item title='Client Information Setup' visible='True' active='True'  sysName='UTILITIES' sysModuleName='clientinformationsetup' href='/utilities/clientinformationsetup' pageid="555"/>
 			<item title='Code Relationship' visible='True' active='True'  sysName='UTILITIES' sysModuleName='coderelationships' href='/utilities/coderelationship' pageid="287"/>
 			<item title='Fraud Score Setup' visible='True' active='True' sysName='RISKMASTERUX' sysModuleName='FraudScoreSetup' recordId='0' href='/RiskmasterUX/utilities/#/fraudscoresetup' pageid="3000"/>
-			<item title="General Claim Parameters" visible="True" active="True" sysName='UTILITIES' sysModuleName="claimgc" params="" href="/utilities/lineofbusiness/gc" pageid="243" groupname="lineofbusiness"/>
+			<item title="General Claim Parameters" visible="True" active="True" sysName='UTILITIES' sysModuleName="claimgc" params="" href="/utilities/lineofbusiness/gc" pageid="241" groupname="lineofbusiness"/>
 			<item title ="General System Parameters" visible="True" active = "True" sysName='UTILITIES' sysModuleName="generalsystemparametersetup" href="/utilities/systemparameter" pageid="574"></item>
 			<item title='Medical Management Setup' visible='True' active='True' sysName='RISKMASTERUX' sysModuleName='MedicalMgmtSetup' recordId='0' href='/RiskmasterUX/utilities/#/medicalmgmtsetup' pageid="8200"/>
 			<item title="Health Claim Parameters" visible="True" active="True" sysName='UTILITIES' sysModuleName="claimhc" params="" href="/utilities/lineofbusiness/hc" pageid="847" groupname="lineofbusiness"/>
