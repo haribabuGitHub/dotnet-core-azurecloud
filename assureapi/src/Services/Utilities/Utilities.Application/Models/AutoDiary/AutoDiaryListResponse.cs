@@ -24,5 +24,10 @@ namespace Utilities.Application.Models.AutoDiary
         [JsonProperty("_options")]
         public new Options Options { get; set; } = new Options();
 
+        /// <summary>
+        /// Gets or sets record count.
+        /// </summary>
+        public int Count { get; set; }
+
     }
 }
