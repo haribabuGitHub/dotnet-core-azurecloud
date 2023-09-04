@@ -70,10 +70,10 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
                 using (DbReader objRdr = DbFactory.GetDbReader(m_sConnStr, sSQL))
                 {
-                    objTbl = objRdr.GetSchemaTable();
-                    StringBuilder sName = new();
+                    objTbl = objRdr.GetSchemaTable();                    
                     while (objRdr.Read())
                     {
+						StringBuilder sName = new();
                         for (int iCtr = 0; iCtr < objRdr.FieldCount - 1; iCtr++)
                         {
                             sName = sName.Append(objRdr.GetString(iCtr) + " ");
