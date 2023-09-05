@@ -20,9 +20,7 @@ namespace Utilities.Application.Models.AutoMailMerge
         public AutoMailMergeList()
         {
 			AutoMailMergeLists = new List<AutoMailMergeNameList>();
-
 		}
-
         /// <summary>
         /// Gets or sets the automatic mail merge lists.
         /// </summary>
@@ -31,11 +29,6 @@ namespace Utilities.Application.Models.AutoMailMerge
         /// </value>
         [XmlElement(ElementName = "List")]
 		public List<AutoMailMergeNameList> AutoMailMergeLists { get; set; }
-
-		/// <summary>
-		/// Gets or sets link options.
-		/// </summary>
-		[JsonProperty("_options")]
-		public Options Options { get; set; } = new Options();
+		
 	}
 }

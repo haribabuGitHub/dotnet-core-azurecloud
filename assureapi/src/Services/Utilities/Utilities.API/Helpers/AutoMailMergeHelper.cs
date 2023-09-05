@@ -97,9 +97,10 @@ namespace Utilities.API.Helpers
         /// <param name="autoMailMergeAdaptor">The automatic mail merge adaptor.</param>
         /// <returns>AutoMailMergeList.</returns>
         /// <exception cref="Claims.ExceptionTypes.RMAppException">Get Exception.</exception>
-        internal static AutoMailMergeList GetAutoMailMergeList(UserLogin objUserLogin, IAutoMailMergeAdaptor autoMailMergeAdaptor)
+        internal static AutoMailMergeListResponse GetAutoMailMergeList(UserLogin objUserLogin, IAutoMailMergeAdaptor autoMailMergeAdaptor)
         {
             AutoMailMergeList autoMailMergeList = new AutoMailMergeList();
+            AutoMailMergeListResponse autoMailMergeListResponse;
             BusinessAdaptorErrors businessAdaptorErrors = new BusinessAdaptorErrors(objUserLogin.ClientId);
             XmlDocument xmlDocumentOut = new XmlDocument();
             string autoDiaryTemplateString = InputDocForAutoMailMergeListTemplate();
@@ -116,7 +117,13 @@ namespace Utilities.API.Helpers
                 autoMailMergeList = xmlDocumentOut.OuterXml.DeserializeXML<AutoMailMergeList>();
             }
 
-            return autoMailMergeList;
+            autoMailMergeListResponse = new AutoMailMergeListResponse()
+            {
+                Listrow = autoMailMergeList,
+                Count = autoMailMergeList.AutoMailMergeLists.Count,
+            };
+
+            return autoMailMergeListResponse;
         }
 
         /// <summary>

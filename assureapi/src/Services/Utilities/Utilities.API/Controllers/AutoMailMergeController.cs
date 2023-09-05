@@ -59,7 +59,7 @@ namespace Utilities.API.Controllers
         [ModuleAuthorize(permissionType: "view")]
         public IActionResult GetAutoMailMergeList()
         {
-            AutoMailMergeList autoMailMergeList = AutoMailMergeHelper.GetAutoMailMergeList(this.UserLogin, this.autoMailMergeAdaptor);
+            AutoMailMergeListResponse autoMailMergeList = AutoMailMergeHelper.GetAutoMailMergeList(this.UserLogin, this.autoMailMergeAdaptor);
             autoMailMergeList.Options = this.CreateAccessLinks("automailmerge");
             return this.Ok(autoMailMergeList);
         }
