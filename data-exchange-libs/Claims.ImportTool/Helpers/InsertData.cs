@@ -2,6 +2,7 @@
 using ImportTools.Interfaces;
 using ImportTools.Models;
 using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
 using System;
 using System.Collections.Generic;
 using System.Dynamic;
@@ -424,7 +425,6 @@ namespace ImportTools.Helpers
         private bool PreImportApiCall(ImportToolDataModel importToolDataModel, Globals Globals)
         {
             CommonService Common = new CommonService();
-            dynamic objDynamic;
 
             string sURL = CommonService.GetBaseAddress(Globals) + Path.AltDirectorySeparatorChar +
                 RmAApi.GetAPIUrl(importToolDataModel.InputObject, Globals.Metadata.PreImportApiCallUrl);
@@ -432,19 +432,8 @@ namespace ImportTools.Helpers
             bool response = false;
             if (!string.IsNullOrEmpty(sresponse))
             {
-                objDynamic = JsonConvert.DeserializeObject<dynamic>(sresponse);
-                if (objDynamic.ContainsKey("errors"))
-                { 
-                    List<ApiMessage> errormessages = objDynamic.errors.ToObject<List<ApiMessage>>();
-                    if (errormessages.Count > 0)
-                    {
-                        importToolDataModel.ImportError = true;
-                        LogErrorMessage(errormessages, importToolDataModel);
-                        Common.AddProcessLog(Globals, importToolDataModel, importToolDataModel.Sourceobject, message: "Error occured while " + Globals.ImportType + " importing. Please refer API log file.", recordimported: "false", recordvalid: "false", errorreported: "true");
-                     ImportErrorWarningLogging(Globals,importToolDataModel);
-                    }
-                }
-                else
+
+                if (!LogErrorForPreImportApiCall(sresponse, importToolDataModel, Globals))
                 {
                     importToolDataModel.PreImportApiObject = JsonConvert.DeserializeObject<ExpandoObject>(sresponse);
                     response = true;
@@ -468,6 +457,39 @@ namespace ImportTools.Helpers
             {
                 _Logger.LogErrorsinStaging(importToolDataModel.Errors[Globals.ImportWarnings], Globals.ImportWarnings, importToolDataModel.Sourceobject, Globals, Models.RmAApi.GetSourceErrorField(Globals), Convert.ToString(RmAApi.GetPropertyValue(importToolDataModel.Sourceobject, Globals.Metadata.SourceErrorValue)));
             }
+        }
+        public bool LogErrorForPreImportApiCall(string sresponse, ImportToolDataModel importToolDataModel, Globals Globals)
+        {
+            List<ApiMessage> errormessages = new List<ApiMessage>();
+            CommonService Common = new CommonService();
+            bool isError = false;
+            dynamic objDynamic = JsonConvert.DeserializeObject<dynamic>(sresponse);
+            if (objDynamic is JArray && !string.IsNullOrEmpty(objDynamic[0].message.ToString()))
+            {
+                ApiMessage ApiMessage = new ApiMessage()
+                {
+                    Message = objDynamic[0].message,
+                    Type = objDynamic[0].type
+                };
+
+                errormessages.Add(ApiMessage);
+            }
+
+            else if (objDynamic is JObject && objDynamic.ContainsKey("errors"))
+            {
+                errormessages = objDynamic.errors.ToObject<List<ApiMessage>>();
+            }
+
+            if (errormessages.Count > 0)
+            {
+                isError = true;
+                importToolDataModel.ImportError = true;
+                LogErrorMessage(errormessages, importToolDataModel);
+                Common.AddProcessLog(Globals, importToolDataModel, importToolDataModel.Sourceobject, message: "Error occured while " + Globals.ImportType + " importing. Please refer API log file.", recordimported: "false", recordvalid: "false", errorreported: "true");
+                ImportErrorWarningLogging(Globals, importToolDataModel);
+            }
+
+            return isError;
         }
     }
 }

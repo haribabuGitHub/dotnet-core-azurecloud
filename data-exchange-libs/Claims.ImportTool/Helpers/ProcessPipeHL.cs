@@ -41,40 +41,18 @@ namespace ImportTools.Helpers
                 if (Globals.Metadata.JoinTables != null)
                 {
                     PipeFileValidation(HL, Globals);
-                    if (Globals.AllowParallelProcessing)
+                    foreach (DataRow objrow in HL.Tables[0].Rows)
                     {
-                        HL.Tables[0].AsEnumerable().AsParallel().ForAll(row =>
-                        {
-                            CreateJson(row, HL.Tables[1], objBasehelp, Globals);
-                        });
-                    }
-                    else
-                    {
-                        foreach (DataRow objrow in HL.Tables[0].Rows)
-                        {
-                            CreateJson(objrow, HL.Tables[1], objBasehelp, Globals);
-                        }
+                        CreateJson(objrow, HL.Tables[1], objBasehelp, Globals);
                     }
                 }
                 else
                 {
-                    if (Globals.AllowParallelProcessing)
+                    foreach (DataRow objrow in HL.Tables[0].Rows)
                     {
-                        HL.Tables[0].AsEnumerable().AsParallel().ForAll(row =>
-                        {
-                            IDictionary<string, dynamic> RowObj;
-                            RowObj = BaseHelper.CreateInputObject(Globals.RawConfig, row, Globals);
-                            objBasehelp.InsertfileDataintoStaging(RowObj as ExpandoObject, RowObj["RequiredFields"], Globals, RowObj["Sourceobject"]);
-                        });
-                    }
-                    else
-                    {
-                        foreach (DataRow objrow in HL.Tables[0].Rows)
-                        {
-                            IDictionary<string, dynamic> RowObj;
-                            RowObj = BaseHelper.CreateInputObject(Globals.RawConfig, objrow, Globals);
-                            objBasehelp.InsertfileDataintoStaging(RowObj as ExpandoObject, RowObj["RequiredFields"], Globals, RowObj["Sourceobject"]);
-                        }
+                        IDictionary<string, dynamic> RowObj;
+                        RowObj = BaseHelper.CreateInputObject(Globals.RawConfig, objrow, Globals);
+                        objBasehelp.InsertfileDataintoStaging(RowObj as ExpandoObject, RowObj["RequiredFields"], Globals, RowObj["Sourceobject"]);
                     }
 
                 }
