@@ -4,7 +4,6 @@
 
 namespace Utilities.Application.Models.AutoMailMerge
 {
-	using Newtonsoft.Json;
 	using System.Collections.Generic;
 	using System.Xml.Serialization;
 
