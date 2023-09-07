@@ -14,6 +14,7 @@ namespace ClaimsAPI.Controllers
     using Claims.Models;
     using Microsoft.AspNetCore.Authorization;
     using Claims.Core;
+    using Claims.Common;
 
     /// <summary>
     /// AuthenticationController class.
@@ -109,20 +110,20 @@ namespace ClaimsAPI.Controllers
                     {
                         {
                             "views",
-                            new LinkObject(Url.Link("GetUserViewList",
+                            new LinkObject(CommonFunctions.FormatHref(Url.Link("GetUserViewList",
                         new
                         {
                             authenticationId,
                             dataSourceId = dataSource.DataSourceId,
                             IsSSOEnable = authentication.IsSAMLSSOEnabled,
-                        }))
+                        }), configuration, this.Request.IsHttps))
                         }
                     };
                 });
 
             dataSources.Links = new Dictionary<string, LinkObject>
             {
-                { "self", new LinkObject(Url.Link("GetDataSourceList", new { authenticationId, IsSSOEnable = authentication.IsSAMLSSOEnabled })) }
+                { "self", new LinkObject(CommonFunctions.FormatHref(Url.Link("GetDataSourceList", new { authenticationId, IsSSOEnable = authentication.IsSAMLSSOEnabled }), configuration, this.Request.IsHttps)) }
             };
             return new OkObjectResult(dataSources);
         }
@@ -164,14 +165,14 @@ namespace ClaimsAPI.Controllers
                 {
                     view.Links = new Dictionary<string, LinkObject>
                     {
-                        { "zones", new LinkObject(Url.Link("GetUserZones", new { authenticationId, dataSourceId, view.ViewId, IsSSOEnable = authentication.IsSAMLSSOEnabled })) }
+                        { "zones", new LinkObject(CommonFunctions.FormatHref(Url.Link("GetUserZones", new { authenticationId, dataSourceId, view.ViewId, IsSSOEnable = authentication.IsSAMLSSOEnabled }), configuration, this.Request.IsHttps)) }
                     };
                 }
                 );
 
             views.Links = new Dictionary<string, LinkObject>
             {
-                { "self", new LinkObject(Url.Link("GetUserViewList", new { authenticationId, dataSourceId, IsSSOEnable = authentication.IsSAMLSSOEnabled })) }
+                { "self", new LinkObject(CommonFunctions.FormatHref(Url.Link("GetUserViewList", new { authenticationId, dataSourceId, IsSSOEnable = authentication.IsSAMLSSOEnabled }), configuration, this.Request.IsHttps)) }
             };
             return new OkObjectResult(views);
         }
@@ -205,7 +206,7 @@ namespace ClaimsAPI.Controllers
                 Zones = Helper.GetZones(authentication, sharedServices),
                 Links = new Dictionary<string, LinkObject>()
             };
-            zones.Links.Add("self", new LinkObject(Url.Link("GetUserZones", new { authenticationId, dataSourceId, viewId, IsSSOEnable = authentication.IsSAMLSSOEnabled })));
+            zones.Links.Add("self", new LinkObject(CommonFunctions.FormatHref(Url.Link("GetUserZones", new { authenticationId, dataSourceId, viewId, IsSSOEnable = authentication.IsSAMLSSOEnabled }), configuration, this.Request.IsHttps)));
             return Ok(zones);
 
         }
