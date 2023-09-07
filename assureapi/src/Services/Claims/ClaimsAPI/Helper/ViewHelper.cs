@@ -1203,7 +1203,7 @@
         private UXViewModel GetView()
         {
             UXViewModel view = new UXViewModel();
-            string sqlQuery = "SELECT UX_VIEW_XML, TAB_VIEW_FLAG FROM NET_VIEW_FORMS WHERE DATA_SOURCE_ID= ~DSNID~ AND VIEW_ID = ~VIEWID~ AND FORM_NAME = ~FORMNAME~";
+            string sqlQuery = "SELECT CLAIMS_UX_VIEW, TAB_VIEW_FLAG FROM NET_VIEW_FORMS WHERE DATA_SOURCE_ID= ~DSNID~ AND VIEW_ID = ~VIEWID~ AND FORM_NAME = ~FORMNAME~";
             Dictionary<string, object> sqlParameters = new Dictionary<string, object>
             {
                 { "DSNID", userLogin.DatabaseId },
@@ -1229,7 +1229,7 @@
             {
                 if (reader is not null && reader.Read())
                 {
-                    view.UXView = reader.GetString("UX_VIEW_XML");
+                    view.UXView = reader.GetString("CLAIMS_UX_VIEW");
                     view.IsTabView = reader.GetInt16("TAB_VIEW_FLAG");
                 }
             }
