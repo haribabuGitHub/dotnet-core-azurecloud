@@ -289,7 +289,6 @@ namespace ClaimsAPI
                 XDocument menu = GetSetCachingData(userLogin.objUser.NlsCode.ToString(), authentication.ClientId, localCache, sharedServices.WebHostEnvironment);
                 object showAssureClaim = GetConfigKeyValue(userLogin.objRiskmasterDatabase.ConnectionString, "ShowAssureClaimsZone");
 
-                zoneitem = new Zone();
                 zoneitem = new Zone { Ref = "dashboard", };
                 zoneitem.Active = zoneitem.Ref.ToLower() == zoneName.ToLower();
                 zoneList.Add(zoneitem);
