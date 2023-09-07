@@ -28,7 +28,7 @@ namespace ClaimsAPI.Controllers
         private readonly ISharedServices sharedServices;
         private int? clientId;
         private string dsnName = string.Empty;
-        private AuthenticationHelper Helper  => new AuthenticationHelper( this.configuration, this.connectionStrings); 
+        private AuthenticationHelper Helper { get => new AuthenticationHelper(this.configuration, this.connectionStrings); }
 
         /// <summary>
         /// Gets clientId.
@@ -41,7 +41,8 @@ namespace ClaimsAPI.Controllers
                 {
                     this.clientId = default(int);
                     bool clientPresent = this.Request.Headers.TryGetValue("clientId", out StringValues value);
-                    if(clientPresent) {
+                    if (clientPresent)
+                    {
                         this.clientId = this.configuration.GetValue<bool>("CloudDeployed") ? Convert.ToInt32(RMCryptography.DecryptString(value)) : Convert.ToInt32(value);
                     }
                 }
@@ -96,6 +97,7 @@ namespace ClaimsAPI.Controllers
             AuthenticationHelper.GetPasswordAndGUID(authentication, this.Request);
             authentication.ClientId = this.ClientId;
             authentication.AuthenticationId = authenticationId;
+            authentication.UseCognitoAuthenticated = this.configuration.GetValue<bool>("UseCognitoAuthentication");
             DataSourcesList dataSources = new DataSourcesList
             {
                 DataSources = Helper.GetDataSourceList(authentication)
@@ -144,6 +146,7 @@ namespace ClaimsAPI.Controllers
             authentication.AuthenticationId = authenticationId;
             authentication.DsnId = dataSourceId;
             authentication.DsnName = this.DsnName;
+            authentication.UseCognitoAuthenticated = this.configuration.GetValue<bool>("UseCognitoAuthentication");
             ViewList views = new ViewList
             {
                 Views = Helper.GetUserViews(authentication)
@@ -153,6 +156,8 @@ namespace ClaimsAPI.Controllers
             {
                 views.Views.Add(new View());
             }
+
+            views.SystemDate = AuthenticationHelper.OverRideDate(authentication, configuration, connectionStrings).ToLongDateString();
 
             views.Views.ForEach(
                 view =>
@@ -194,7 +199,7 @@ namespace ClaimsAPI.Controllers
             authentication.DsnId = dataSourceId;
             authentication.ViewId = viewId;
             authentication.DsnName = this.DsnName;
-            authentication.IsAuthenticated = true;
+            authentication.UseCognitoAuthenticated = this.configuration.GetValue<bool>("UseCognitoAuthentication");
             ZoneList zones = new ZoneList
             {
                 Zones = Helper.GetZones(authentication, sharedServices),
@@ -203,6 +208,26 @@ namespace ClaimsAPI.Controllers
             zones.Links.Add("self", new LinkObject(Url.Link("GetUserZones", new { authenticationId, dataSourceId, viewId, IsSSOEnable = authentication.IsSAMLSSOEnabled })));
             return Ok(zones);
 
+        }
+
+        /// <summary>
+        /// Saves User Preference Zone.
+        /// </summary>
+        /// <param name="zoneName">zoneName.</param>
+        /// <returns>userPreferenceZone.</returns>
+        [Route("userPreferenceZone/{zoneName}")]
+        [HttpPost]
+        [AllowAnonymous]
+        public IActionResult SaveUserPreferenceZone(string zoneName)
+        {
+            Authentication authentication = new Authentication
+            {
+                ClientId = this.ClientId,
+                DsnName = this.DsnName,
+            };
+            AuthenticationHelper.GetPasswordAndGUID(authentication, this.Request);
+            string userPreferenceZone = Helper.SaveUserPreferenceZone(authentication, zoneName);
+            return Ok(userPreferenceZone);
         }
 
         /// <summary>

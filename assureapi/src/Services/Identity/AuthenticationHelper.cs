@@ -32,11 +32,19 @@ namespace ClaimsAPI
     /// </summary>
     internal class AuthenticationHelper
     {
-        private string SecurityConnectionString => this.connectionStrings.RMXSecurity;
-        private string ViewConnectionString  => this.connectionStrings.ViewDataSource; 
-        private readonly  ConnectionStrings connectionStrings;
+        private string SecurityConnectionString { get => this.connectionStrings.RMXSecurity; }
+        private string ViewConnectionString { get => this.connectionStrings.ViewDataSource; }
+        private readonly ConnectionStrings connectionStrings;
         private readonly IConfiguration configuration;
         private const string DefaultZoneName = "Dashboard";
+        private const int GLEnhPolNode = 23000;
+        private const int ALEnhPolNode = 26000;
+        private const int PCEnhPolNode = 42000;
+        private const int WCEnhPolNode = 25000;
+        private const int SortMasterNode = 25000;
+        private const int StandardReportNode = 300000;
+        private const int UtilitiesNode = 100000;
+        private const int ConfigurationNode = 400000;
 
         /// <summary>
         /// AuthenticationHelper class constructor.
@@ -120,6 +128,19 @@ namespace ClaimsAPI
         }
 
         /// <summary>
+        /// Gets Override date.
+        /// </summary>
+        /// <param name="authentication">authentication.</param>
+        /// <param name="configuration">configuration.</param>
+        /// <param name="connectionStrings">connectionStrings.</param>
+        /// <returns></returns>
+        internal static DateTime OverRideDate(Authentication authentication, IConfiguration configuration, ConnectionStrings connectionStrings)
+        {
+            DateTime dOverRideDate = Conversion.GetOverRideDate(authentication.ClientId, configuration, connectionStrings);
+            return dOverRideDate;
+        }
+
+        /// <summary>
         /// Creates user preference xml.
         /// </summary>
         /// <param name="userPrefXML">userPrefXML.</param>
@@ -144,7 +165,7 @@ namespace ClaimsAPI
                     parentNode.AppendChild(tempNode);
                 }
             }
-            catch( Exception ex)
+            catch (Exception ex)
             {
                 throw new RMAppException(ex.Message);
             }
@@ -247,74 +268,142 @@ namespace ClaimsAPI
         /// <exception cref="RMAppException">RMAppException.</exception>
         internal List<Zone> GetZones(Authentication authentication, ISharedServices sharedServices)
         {
-            string zoneName=string.Empty;
             try
             {
-                List<Zone> zones = new List<Zone>();
-                Zone zone;
-                this.Authenticate(authentication, false);
-                if(authentication.IsAuthenticated)
-                {                   
-                    List<DataSource> dataSources = this.GetDataSourceList(authentication);
-                    authentication.DsnName = dataSources.First(x => x.DataSourceId.Equals(authentication.DsnId)).Name;
-                    UserLogin userLogin = new UserLogin(authentication.UserName, authentication.DsnName, authentication.ClientId, this.configuration, this.connectionStrings);
-                    zoneName = GetUserPreferenceZone(userLogin);
-                    LocalCache localCache = new LocalCache(userLogin.objRiskmasterDatabase.ConnectionString, authentication.ClientId, configuration, connectionStrings);
-                    XDocument menu = GetSetCachingData(userLogin.objUser.NlsCode.ToString(), authentication.ClientId, localCache, sharedServices.WebHostEnvironment);
-                    if (true)
-                    {
-                        zone = new Zone
-                        {
-                            Name = "Dashboard"
-                        };
-                        zone.IsSelected = zone.Name.Equals(zoneName, StringComparison.InvariantCultureIgnoreCase);
-                        zones.Add(zone);
-                    }
-
-                    if (!CheckZone(menu, "document", "false"))
-                    {
-                        zone = new Zone
-                        {
-                            Name = "Claims"
-                        };
-                        zone.IsSelected = zone.Name.Equals(zoneName, StringComparison.InvariantCultureIgnoreCase);
-                        zones.Add(zone);
-                    }
-
-                    if (!CheckZone(menu, "maintenance", "false"))
-                    {
-                        zone = new Zone { Name = "Maintenance" };
-                        zone.IsSelected = zone.Name.Equals(zoneName, StringComparison.InvariantCultureIgnoreCase);
-                        zones.Add(zone);
-                    }
-
-                    if (userLogin.IsAllowedEx(400000))
-                    {
-                        zone = new Zone { Name = "Configuration Manager" };
-                        zone.IsSelected = zone.Name.Equals(zoneName, StringComparison.InvariantCultureIgnoreCase);
-                        zones.Add(zone);
-                    }
-
-                    if (!CheckZone(menu, "security", "false"))
-                    {
-                        zone = new Zone { Name = "Security" };
-                        zone.IsSelected = zone.Name.Equals(zoneName, StringComparison.InvariantCultureIgnoreCase);
-                        zones.Add(zone);
-                    }
-
+                List<Zone> zoneList = new List<Zone>();
+                if (!authentication.UseCognitoAuthenticated)
+                {
+                    this.Authenticate(authentication, false);
+                }
+                if (!(authentication.IsAuthenticated || authentication.UseCognitoAuthenticated))
+                {
+                    throw new RMAppException("User Not Authenticated");
                 }
 
-                zone = new Zone();
-                zone.Name = "Assure Claims UX";
-                zone.IsSelected = zone.Name.Equals(zoneName, StringComparison.InvariantCultureIgnoreCase);
-                zones.Add(zone);
-                return zones;
+                Zone zoneitem;
+                List<DataSource> dataSources = this.GetDataSourceList(authentication);
+                authentication.DsnName = dataSources.First(x => x.DataSourceId.Equals(authentication.DsnId)).Name;
+                UserLogin userLogin = new UserLogin(authentication.UserName, authentication.DsnName, authentication.ClientId, this.configuration, this.connectionStrings);
+                string zoneName = GetUserPreferenceZone(userLogin);
+                LocalCache localCache = new LocalCache(userLogin.objRiskmasterDatabase.ConnectionString, authentication.ClientId, configuration, connectionStrings);
+                XDocument menu = GetSetCachingData(userLogin.objUser.NlsCode.ToString(), authentication.ClientId, localCache, sharedServices.WebHostEnvironment);
+                object showAssureClaim = GetConfigKeyValue(userLogin.objRiskmasterDatabase.ConnectionString, "ShowAssureClaimsZone");
+
+                zoneitem = new Zone();
+                zoneitem = new Zone { Ref = "dashboard", };
+                zoneitem.Active = zoneitem.Ref.ToLower() == zoneName.ToLower();
+                zoneList.Add(zoneitem);
+
+                if (!CheckZone(menu, "document", "false"))
+                {
+                    zoneitem = new Zone { Ref = "claims", };
+                    zoneitem.Active = zoneitem.Ref.ToLower() == zoneName.ToLower();
+                    zoneList.Add(zoneitem);
+
+                    if (userLogin.IsAllowedEx(1) && showAssureClaim != null && Conversion.ConvertObjToStr(showAssureClaim).Equals("true", StringComparison.InvariantCultureIgnoreCase))
+                    {
+                        zoneitem = new Zone { Ref = "claimsmenu", };
+                        zoneitem.Active = zoneitem.Ref.ToLower() == zoneName.ToLower();
+                        zoneList.Add(zoneitem);
+                    }
+                }
+
+                if (!CheckZone(menu, "maintenance", "false"))
+                {
+                    zoneitem = new Zone { Ref = "maintenance", };
+                    zoneitem.Active = zoneitem.Ref.ToLower() == zoneName.ToLower();
+                    zoneList.Add(zoneitem);
+                }
+
+                if (userLogin.IsAllowedEx(ConfigurationNode))
+                {
+                    zoneitem = new Zone { Ref = "configuration", };
+                    zoneitem.Active = zoneitem.Ref.ToLower() == zoneName.ToLower();
+                    zoneList.Add(zoneitem);
+                }
+
+                if (!CheckZone(menu, "security", "false"))
+                {
+                    zoneitem = new Zone
+                    {
+                        Ref = "security",
+                    };
+                    zoneitem.Active = zoneitem.Ref.ToLower() == zoneName.ToLower();
+                    zoneList.Add(zoneitem);
+                }
+
+                if ((userLogin.IsAllowedEx(UtilitiesNode) || PolicyReportPermission(userLogin)) && configuration.GetValue<bool>("ShowUtilitiesZone"))
+                {
+                    zoneitem = new Zone
+                    {
+                        Ref = "utilitis",
+                    };
+                    zoneitem.Active = zoneitem.Ref.ToLower() == zoneName.ToLower();
+                    zoneList.Add(zoneitem);
+                }
+
+                return zoneList;
             }
             catch (Exception ex)
             {
                 throw new RMAppException(ex.Message);
             }
         }
+
+
+        /// <summary>
+        /// Saves User Prefernce zone.
+        /// </summary>
+        /// <param name="authentication">authentication.</param>
+        /// <param name="zoneName">zoneName.</param>
+        /// <returns>Zonename.</returns>
+        public string SaveUserPreferenceZone(Authentication authentication, string zoneName)
+        {
+            try
+            {
+                zoneName = !string.IsNullOrEmpty(zoneName) ? zoneName : DefaultZoneName;
+                XmlDocument prefXml = new XmlDocument();
+                UserLogin userLogin = new UserLogin(authentication.UserName, authentication.DsnName, authentication.ClientId, this.configuration, this.connectionStrings);
+                string xml = GetUserPrefXml(userLogin.objRiskmasterDatabase.ConnectionString, userLogin.UserId, out int tempUserId);
+                if (string.Compare(xml, string.Empty, true) != 0)
+                {
+                    try
+                    {
+                        prefXml.LoadXml(xml);
+                    }
+                    catch
+                    {
+                        xml = string.Empty;
+                    }
+                }
+
+                if (xml != string.Empty)
+                {
+                    XmlElement xmlElement = (XmlElement)prefXml.SelectSingleNode("//UserPrefZone");
+                    if (xmlElement != null)
+                    {
+                        xmlElement.SetAttribute("value", zoneName);
+                    }
+                    else
+                    {
+                        xmlElement = (XmlElement)prefXml.SelectSingleNode("setting");
+                        XmlElement newElement = (XmlElement)prefXml.ImportNode(GetNewElement("UserPrefZone"), true);
+                        newElement.SetAttribute("value", zoneName);
+                        xmlElement.AppendChild(newElement);
+                    }
+
+                    xml = prefXml.InnerXml;
+                    UpdateUserPrefXML(userLogin.objRiskmasterDatabase.ConnectionString, userLogin.UserId, xml);
+                }
+            }
+            catch (Exception ex)
+            {
+                throw new RMAppException(ex.Message);
+            }
+
+            return zoneName;
+        }
+
 
         /// <summary>
         /// Method will be used to check particular zone is present in MDIMenu xml or not.
@@ -356,8 +445,11 @@ namespace ClaimsAPI
             try
             {
                 List<View> views = new List<View>();
-                this.Authenticate(authentication, false);
-                if (authentication.IsAuthenticated)
+                if (!authentication.UseCognitoAuthenticated)
+                {
+                    this.Authenticate(authentication, false);
+                }
+                if (authentication.IsAuthenticated || authentication.UseCognitoAuthenticated)
                 {
                     StringBuilder strSQL = new StringBuilder();
                     int userId = 0;
@@ -412,7 +504,7 @@ namespace ClaimsAPI
                 throw new RMAppException(ex.Message);
             }
         }
-        
+
         private int? GetSelectedView(int userId, int dsnId)
         {
             int? selectedViewId = default(int?);
@@ -423,7 +515,7 @@ namespace ClaimsAPI
             queryParamenters.Add("USERID", userId);
             queryParamenters.Add("DSNID", dsnId);
 
-            using (DbReader reader = DbFactory.ExecuteReader(this.SecurityConnectionString , query.ToString(), queryParamenters))
+            using (DbReader reader = DbFactory.ExecuteReader(this.SecurityConnectionString, query.ToString(), queryParamenters))
             {
                 if (reader.Read())
                 {
@@ -492,8 +584,12 @@ namespace ClaimsAPI
                 authentication.SkipCaptch = true;
                 List<DataSource> dataSources = new List<DataSource>();
 
-                this.Authenticate(authentication, false);
-                if (authentication.IsAuthenticated)
+                if (!authentication.UseCognitoAuthenticated)
+                {
+                    this.Authenticate(authentication, false);
+                }
+
+                if (authentication.IsAuthenticated || authentication.UseCognitoAuthenticated)
                 {
                     DataSource dataSource;
                     Dictionary<string, object> dictParams = new Dictionary<string, object>();
@@ -610,9 +706,7 @@ namespace ClaimsAPI
             string authorization;
             GetHeaderValue(request, "Authorization", out authorization);
             authorization = authorization.Replace("basic ", "");
-            var test1 = Convert.FromBase64String(authorization);
-            var test2 = ASCIIEncoding.ASCII.GetString(test1);
-            decryptedAuthorization = test2;
+            decryptedAuthorization = ASCIIEncoding.ASCII.GetString(Convert.FromBase64String(authorization));
             userName = System.Text.Encoding.UTF8.GetString(Convert.FromBase64String(decryptedAuthorization.Split(':')[0]));
             password = RMCryptography.DecryptString(decryptedAuthorization.Split(':')[1]);
         }
@@ -662,5 +756,66 @@ namespace ClaimsAPI
             XDocument mdiMenu = localCache.GetMDIMenu(cacheKey, hostEnvironment.ContentRootPath);
             return mdiMenu;
         }
+
+        /// <summary>
+        /// Gets the config key value.
+        /// </summary>
+        /// <param name="connectionString">User database connection.</param>
+        /// <param name="key">Config key.</param>
+        /// <returns>Returns the config key value.</returns>
+        private static object GetConfigKeyValue(string connectionString, string key)
+        {
+            object value = default(object);
+            using (DbReader dbReader = DbFactory.ExecuteReader(connectionString, $"SELECT VALUE FROM CONFIG_KEYS WHERE NAME = '{key}'"))
+            {
+                if (dbReader.Read())
+                {
+                    value = dbReader.GetValue("VALUE");
+                }
+            }
+
+            return value;
+        }
+
+        /// <summary>
+        /// Checks PolicyReportPermission.
+        /// </summary>
+        /// <param name="userLogin">userLogin.</param>
+        /// <returns>PolicyReportPermission.</returns>
+        /// <exception cref="RMAppException">RMAppException.</exception>
+        private static bool PolicyReportPermission(UserLogin userLogin)
+        {
+            try
+            {
+                SmsPermissions smsPermissions = new SmsPermissions();
+                smsPermissions.IsEnhPolEnabled(userLogin.objRiskmasterDatabase.ConnectionString, userLogin.ClientId);
+                bool isPCEnhPolEnabled = smsPermissions.IsPCPolEnhEnabled;
+                bool isWCEnhPolEnabled = smsPermissions.IsWCPolEnhEnabled;
+                bool isGLEnhPolEnabled = smsPermissions.IsGLPolEnhEnabled;
+                bool isALEnhPolEnabled = smsPermissions.IsALPolEnhEnabled;
+                bool isGLEnhPolAllowed = userLogin.IsAllowedEx(GLEnhPolNode);
+                bool isALEnhPolAllowed = userLogin.IsAllowedEx(ALEnhPolNode);
+                bool isPCEnhPolAllowed = userLogin.IsAllowedEx(PCEnhPolNode);
+                bool isWCEnhPolAllowed = userLogin.IsAllowedEx(WCEnhPolNode);
+                bool isSortMasterEnabled = userLogin.IsAllowedEx(SortMasterNode);
+                bool isStandardReportEnabled = userLogin.IsAllowedEx(StandardReportNode);
+
+                if ((isPCEnhPolEnabled && isPCEnhPolAllowed)
+                    || (isWCEnhPolEnabled && isWCEnhPolAllowed)
+                    || (isALEnhPolAllowed && isALEnhPolEnabled)
+                    || (isGLEnhPolAllowed && isGLEnhPolEnabled)
+                    || isSortMasterEnabled || isStandardReportEnabled)
+                {
+                    return true;
+                }
+            }
+            catch (Exception ex)
+            {
+                throw new RMAppException(ex.Message);
+            }
+
+            return false;
+        }
+
     }
 }
