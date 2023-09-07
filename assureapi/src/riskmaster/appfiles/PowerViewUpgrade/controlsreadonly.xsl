@@ -90,7 +90,6 @@
           </xsl:choose>
 <xsl:attribute name="id">div_<xsl:value-of select="@name"/></xsl:attribute>
           <!--Mgaba2<xsl:attribute name="style">display:none;</xsl:attribute>-->
-         <!-- <span class="label">-->
           <asp:Label runat="server" DataRunTime="true"  class="label">
           
             <xsl:attribute name="id">
@@ -129,7 +128,6 @@
               </xsl:if>
               
           </asp:Label>
-           <!-- </span>-->
         </div>
       </xsl:when>
 
@@ -1508,7 +1506,6 @@
                          <xsl:attribute name="id">lbl_<xsl:value-of select="@name"/></xsl:attribute>
                          <xsl:attribute name ="Text"><xsl:value-of select="@title"/></xsl:attribute>
             </asp:Label>
-                     <!-- <span class="required"><xsl:value-of select="@title"/></span>-->
                     </xsl:when>
 					<xsl:otherwise>
 					    <xsl:if test="@type[.!='hidden' and .!='linebreak']"><!--linebreak condition added by Shivendu for MITS 17586-->
@@ -1633,11 +1630,6 @@
                 </xsl:otherwise>
               </xsl:choose>
             </asp:TextBox>
-          <!-- <input type="button" class="EllipsisControl"><xsl:attribute name="name"><xsl:value-of select="@name"/>btn</xsl:attribute><xsl:attribute name="onClick">selectCode('<xsl:value-of select="@codetable"/>','<xsl:value-of select="@name"/>')</xsl:attribute>
-             <xsl:if test="@tabindex">
-               <xsl:attribute name="tabindex"><xsl:value-of select="number(@tabindex)+1" /></xsl:attribute>
-             </xsl:if>
-           </input> -->
 					</xsl:when>
 					<!--ngupta20 MITS 6812 01/17/2007 Added the onFocus event for date control-->
 					<xsl:when test="@type[.='date']">
@@ -2128,7 +2120,6 @@
                 </xsl:attribute>
               </xsl:if>
 			  <!-- agupta298 - Checkbox is not getting disabled in readonly mode-->
-              <!-- <xsl:attribute name="Disabled">True</xsl:attribute> -->
 			  <xsl:attribute name="Enabled">False</xsl:attribute>
               <xsl:if test="@hideExceptOracle">
                 <xsl:if test="@hideExceptOracle = 'true'">
