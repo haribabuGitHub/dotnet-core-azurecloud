@@ -229,23 +229,15 @@
         public string Token { get; set; }
 
         /// <summary>
-        /// Actions associated with currect instance.
+        /// Use cognitoAuthenticated.
         /// </summary>
-        //public HalOptions _options { get; set; }
+        public bool UseCognitoAuthenticated { get; set; }
 
         /// <summary>
-        /// 
+        /// Links.
         /// </summary>
-         [JsonProperty("_links")]
+        [JsonProperty("_links")]
         public Dictionary<string, LinkObject> Links { get; set; }
 
-        /// <summary>
-        /// Shoulds the serialize can remove existing session.
-        /// </summary>
-        /// <returns></returns>
-        //public bool ShouldSerializeCanRemoveExistingSession()
-        //{
-        //    return !ReferenceEquals(this.AuthenticationError, null) && this.AuthenticationError.Type.Equals(MessageType.IGNORERROR);
-        //}
     }
 }

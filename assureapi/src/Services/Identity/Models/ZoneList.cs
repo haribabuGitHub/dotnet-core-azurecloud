@@ -1,9 +1,7 @@
-﻿using Newtonsoft.Json;
-using System;
-using System.Collections.Generic;
-
-namespace ClaimsAPI.Models
+﻿namespace ClaimsAPI.Models
 {
+    using Newtonsoft.Json;
+    using System.Collections.Generic;
     public class ZoneList
     {
         [JsonProperty("_links")]
