@@ -139,8 +139,6 @@
             </xsl:otherwise>
           </xsl:choose>
 <xsl:attribute name="id">div_<xsl:value-of select="@name"/></xsl:attribute>
-          <!--Mgaba2<xsl:attribute name="style">display:none;</xsl:attribute>-->
-         <!-- <span class="label">-->
           <asp:Label runat="server" class="label">
           
             <xsl:attribute name="id">
@@ -179,7 +177,6 @@
               </xsl:if>
               
           </asp:Label>
-           <!-- </span>-->
         </div>
       </xsl:when>
       <!-- MAC : employeelastnamelookup Control-->
@@ -269,13 +266,7 @@
       <!--MAC : End of Control-->
       
       <xsl:when test="@type[.='controlgroup']">
-				<!-- no td between controls in controlgroup -->
         <div  runat="server">
-          <!--
-          <xsl:attribute name="class">
-            <xsl:value-of select="$divClass"></xsl:value-of>
-          </xsl:attribute>
-          -->
           <xsl:attribute name="id">div_<xsl:value-of select="@name"/></xsl:attribute><xsl:if test="@listitem"><li></li></xsl:if>
 					<xsl:for-each select="control">
 					<xsl:choose>
@@ -302,7 +293,7 @@
 					
             
             <xsl:otherwise>
-              <xsl:if test="@type[.!='hidden' and .!='button' and .!='buttonscript' and .!= 'labelonly' and .!= 'imagebutton' and .!= 'imagebuttonscript' ]"> <!--Ramkumar MITS 33606-->
+              <xsl:if test="@type[.!='hidden' and .!='button' and .!='buttonscript' and .!= 'labelonly' and .!= 'imagebutton' and .!= 'imagebuttonscript' ]">
                 <span class="label">
                   <xsl:value-of select="@title"/>
                 </span>
@@ -320,9 +311,7 @@
               <span class="formw">
                 <asp:button class="button" runat="Server">
                   <xsl:attribute name="id"><xsl:value-of select="@name"/></xsl:attribute>
-                  <!--mona: added so that normal buttons of the screen can also show count of child screens like leave management in non occ-->
                   <xsl:if test="@countref"><xsl:attribute name="RMXRef"><xsl:value-of select="@countref"/></xsl:attribute></xsl:if>
-                  <!--<xsl:attribute name="RMXRef"><xsl:value-of select="@ref"/></xsl:attribute>-->
                   <xsl:attribute name="RMXType"><xsl:value-of select="@type"/></xsl:attribute>
                   <xsl:attribute name="Text">
                     <xsl:value-of select="@title"/>
@@ -362,8 +351,6 @@
             
             <xsl:when test="@type[.='text']">
               <span class="formw"><asp:TextBox runat="server"  onchange="setDataChanged(true);"><xsl:attribute name="id"><xsl:value-of select="@name"/></xsl:attribute><xsl:attribute name="RMXRef"><xsl:value-of select="@ref"/></xsl:attribute><xsl:attribute name="RMXType"><xsl:value-of select="@type"/></xsl:attribute>
-                <!-- Changed by bsharma33 textbox validation for < and >, Pan testing -->
-                <!--<xsl:if test="@onblur"><xsl:attribute name="onblur"><xsl:value-of select="@onblur"/></xsl:attribute></xsl:if>-->
                 <xsl:attribute name="onblur">
                   <xsl:choose>
                     <xsl:when test="@onblur">
@@ -372,7 +359,6 @@
                     <xsl:otherwise>return isProperString(this);</xsl:otherwise>
                   </xsl:choose>
                 </xsl:attribute>
-                <!-- End changes by bsharma33 -->
                 
               <xsl:attribute name="onchange"><xsl:choose><xsl:when test="@onchange"><xsl:value-of select="@onchange"/></xsl:when></xsl:choose>;setDataChanged(true);</xsl:attribute>
               <xsl:attribute name="tooltip">
@@ -451,10 +437,6 @@
                 <xsl:if test="((@readonly[.='true']) or (@PowerViewReadOnly[.='true']))"><xsl:attribute name="readonly">true</xsl:attribute><xsl:attribute name="style">background-color: #F2F2F2;</xsl:attribute>
                 </xsl:if>
                 <xsl:if test="(@PowerViewReadOnly[.='true'])"><xsl:attribute name="powerviewreadonly">true</xsl:attribute></xsl:if>
-                <!-- MGaba2:MITS 16062:Added setDataChanged(true) in case some other function is also called-->
-                <!--csingh7 : moved numlostfocus() from onblur to onchange-->
-                <!-- Mits 16505:Asif Start-->
-							<!--<xsl:attribute name="onChange">numLostFocus(this);	<xsl:choose><xsl:when test="@onchange"><xsl:value-of select="@onchange"/>setDataChanged(true);</xsl:when><xsl:otherwise>setDataChanged(true);</xsl:otherwise></xsl:choose></xsl:attribute>-->
                 <xsl:attribute name="onChange">numLostFocus(this);	<xsl:choose><xsl:when test="@onchange"><xsl:value-of select="@onchange"/>;setDataChanged(true);</xsl:when><xsl:otherwise>setDataChanged(true);</xsl:otherwise></xsl:choose></xsl:attribute>
                 <!-- Mits 16505:Asif End-->
                 <xsl:if test="@tabindex">
@@ -468,19 +450,12 @@
 							</asp:TextBox>
               </span>
             </xsl:when>
-            <!--this type is added by Nitin for Mits 16583 on 14-May-2009-->
-            <!--this will create a numeric textbox with SetDataChanged(False) on text change-->
             <xsl:when test="@type[.='numericWithNoDataChange']">
               <asp:TextBox runat="server" ><xsl:attribute name="id"><xsl:value-of select="@name"/></xsl:attribute><xsl:attribute name="RMXRef"><xsl:value-of select="@ref"/></xsl:attribute><xsl:attribute name="RMXType"><xsl:value-of select="@type"/></xsl:attribute><xsl:attribute name="name"><xsl:value-of select="@name"/></xsl:attribute><xsl:attribute name="id"><xsl:value-of select="@name"/></xsl:attribute><xsl:attribute name="RMXRef"><xsl:value-of select="@ref"/></xsl:attribute><xsl:attribute name="RMXType"><xsl:value-of select="@type"/></xsl:attribute><xsl:attribute name="value"><xsl:value-of select="text()"/></xsl:attribute><xsl:if test="@fixed"><xsl:attribute name="fixed"><xsl:value-of select="@fixed"/></xsl:attribute></xsl:if><xsl:if test="@min"><xsl:attribute name="min"><xsl:value-of select="@min"/></xsl:attribute></xsl:if>
                 <xsl:if test="((@readonly[.='true']) or (@PowerViewReadOnly[.='true']))"><xsl:attribute name="readonly">true</xsl:attribute><xsl:attribute name="style">background-color: #F2F2F2;</xsl:attribute>
                 </xsl:if>
                 <xsl:if test="(@PowerViewReadOnly[.='true'])"><xsl:attribute name="powerviewreadonly">true</xsl:attribute></xsl:if>
-                <!-- MGaba2:MITS 16062:Added setDataChanged(true) in case some other function is also called-->
-                <!--csingh7 : moved numlostfocus() from onblur to onchange-->
-                <!-- Mits 16505:Asif Start-->
-							<!--<xsl:attribute name="onChange">numLostFocus(this);	<xsl:choose><xsl:when test="@onchange"><xsl:value-of select="@onchange"/>setDataChanged(true);</xsl:when><xsl:otherwise>setDataChanged(true);</xsl:otherwise></xsl:choose></xsl:attribute>-->
                 <xsl:attribute name="onChange">numLostFocus(this);	<xsl:choose><xsl:when test="@onchange"><xsl:value-of select="@onchange"/>;setDataChanged(false);</xsl:when><xsl:otherwise>setDataChanged(false);</xsl:otherwise></xsl:choose></xsl:attribute>
-                <!-- Mits 16505:Asif End-->
                 <xsl:if test="@tabindex">
                   <xsl:attribute name="tabindex">
                     <xsl:value-of select="@tabindex" />
@@ -556,7 +531,6 @@
             <!-- End PJS implemented -->
             <xsl:when test="@type[.='currency']">
               <span class="formw">
-                <!--<asp:TextBox runat="server"  onchange="setDataChanged(true);" onblur="currencyLostFocus(this);"><xsl:attribute name="id"><xsl:value-of select="@name"/></xsl:attribute><xsl:attribute name="RMXRef"><xsl:value-of select="@ref"/></xsl:attribute><xsl:attribute name="RMXType"><xsl:value-of select="@type"/></xsl:attribute>-->
                 <mc:CurrencyTextbox runat="server"><xsl:attribute name="id"><xsl:value-of select="@name"/></xsl:attribute><xsl:attribute name="RMXRef"><xsl:value-of select="@ref"/></xsl:attribute><xsl:attribute name="RMXType"><xsl:value-of select="@type"/></xsl:attribute>
                    <!--Parijat: Mits 7257 :Attribute for allowing upto 3 decimal values-->
                   <xsl:choose>
@@ -592,8 +566,6 @@
                       <xsl:value-of select="@max" />
                     </xsl:attribute>
                   </xsl:if>
-                  <!--<xsl:attribute name="onchange"><xsl:choose><xsl:when test="@onchange"><xsl:value-of select="@onchange"/></xsl:when></xsl:choose>;setDataChanged(true);</xsl:attribute>-->
-                  <!--<xsl:attribute name="onChange">currencyLostFocus(this);<xsl:choose><xsl:when test="@onchange"><xsl:value-of select="@onchange"/>;setDataChanged(true);</xsl:when><xsl:otherwise>setDataChanged(true);</xsl:otherwise></xsl:choose></xsl:attribute>-->
                   <xsl:attribute name="onChange">
                     <xsl:choose>
                       <xsl:when test="@onchange">
@@ -630,20 +602,6 @@
                 </mc:CurrencyTextbox>
                 </span>
               <xsl:if test="(@ShowCalculator[.='true'])">
-                <!--<asp:button runat="server" class="EllipsisControl" alt="Currency Calculator" ToolTip="Currency Calculator">
-                              <xsl:attribute name="id"><xsl:value-of select="@name"/>btn</xsl:attribute>
-                              <xsl:if test="@tabindex">
-                                <xsl:attribute name="tabindex">
-                                  <xsl:value-of select="number(@tabindex) + 1" />
-                                </xsl:attribute>
-                              </xsl:if>
-                              <xsl:attribute name="onclientclick">return OpenCurrencyCalculator('<xsl:value-of select="@name"/>','<xsl:value-of select="@claimcurrCtlName"/>');</xsl:attribute>
-                              <xsl:if test=" (@PowerViewReadOnly[.='true'])">
-                                <xsl:attribute name="disabled">true</xsl:attribute>
-                              </xsl:if>
-                            <xsl:if test="(@PowerViewReadOnly[.='true'])"><xsl:attribute name="powerviewreadonly">true</xsl:attribute></xsl:if>
-                        </asp:button>-->
-
                 <asp:ImageButton runat="server"  src="../../Images/calbutton.png" width="20" height="20" title="Currency Calculator">
                   <xsl:attribute name="id">
                     <xsl:value-of select="@name"/>btn</xsl:attribute>
@@ -664,9 +622,6 @@
                 </asp:ImageButton>
 
               </xsl:if>
-
-              <!-- abhateja 12.22.2008 -->
-              <!-- "Amount" control implementation for autochecks. -->
               <xsl:if test="@buttonscript">
                   <input type="button" class="button">
                     <xsl:attribute name="name">
@@ -753,8 +708,6 @@
             </asp:TextBox>
           
       </xsl:when>
-          <!--sharishkumar for Jira 6415 ends-->
-      <!--asharma326 jira 6422 new control for Supplemental HTML same as memo with different properties-->
 <xsl:when test="@type[.='htmltext']">
        
             <asp:TextBox runat="Server">
@@ -1018,19 +971,16 @@
                   </xsl:attribute>
                 </xsl:if>
                 <xsl:if test="(@PowerViewReadOnly[.='true'])"><xsl:attribute name="powerviewreadonly">true</xsl:attribute></xsl:if>
-                <!--<xsl:if test="@usenodeset">-->
                   <xsl:for-each select="..//option">
                       <asp:ListItem>
                                 <xsl:attribute name="Value"><xsl:value-of select="@value" /></xsl:attribute>
                                 <xsl:attribute name="Text"><xsl:value-of select="."/></xsl:attribute>
                       </asp:ListItem>                    
                   </xsl:for-each>
-                <!--</xsl:if>-->
               </asp:DropDownList>
               </span>
 						</xsl:when>
 						<xsl:when test="@type[.='radio']">
-							<!--<input type="radio"><xsl:attribute name="onClick"><xsl:value-of select="@onclick"/></xsl:attribute><xsl:attribute name="id"><xsl:value-of select="@name"/></xsl:attribute><xsl:attribute name="RMXRef"><xsl:value-of select="@ref"/></xsl:attribute><xsl:attribute name="RMXType"><xsl:value-of select="@type"/></xsl:attribute><xsl:attribute name="name"><xsl:value-of select="@name"/></xsl:attribute><xsl:attribute name="id"><xsl:value-of select="@name"/></xsl:attribute><xsl:attribute name="RMXRef"><xsl:value-of select="@ref"/></xsl:attribute><xsl:attribute name="RMXType"><xsl:value-of select="@type"/></xsl:attribute><xsl:if test="@checked"><xsl:attribute name="checked"></xsl:attribute></xsl:if><xsl:attribute name="value"><xsl:value-of select="@value"/></xsl:attribute></input>-->
               <span class="formw">
               <asp:RadioButton runat="server">
                 <xsl:if test="@id">
@@ -1216,9 +1166,6 @@
                 </span>
               </div>
 						</xsl:when>
-
-            <!--npadhy Start MITS 18931 The Comments control was not getting displayed in prem Calculation because the control was inside a 
-            controlgroup and implementation of Memo control in controlgroup was missing--> 
             <xsl:when test="@type[.='memo']">
               <asp:TextBox runat="Server">
                 <xsl:attribute name="id"><xsl:value-of select="@name"/></xsl:attribute>
@@ -1301,8 +1248,6 @@
                 </asp:TextBox>
               </xsl:if>
             </xsl:when>
-            <!--npadhy End MITS 18931 The Comments control was not getting displayed in prem Calculation because the control was inside a 
-            controlgroup and implementation of Memo control in controlgroup was missing-->
           </xsl:choose>
 					</xsl:for-each>
 				</div>
@@ -1405,9 +1350,6 @@
 
         </asp:RadioButton>
            </span>
-          <!--<xsl:if test="@listitem">
-            <li></li>
-          </xsl:if>-->
         </div>
       </xsl:when>
 
@@ -1472,7 +1414,6 @@
             <xsl:attribute name="id"><xsl:value-of select="@name"/></xsl:attribute>
              <!--mona: added so that normal buttons of the screen can also show count of child screens like leave management in non occ-->
               <xsl:if test="@countref"><xsl:attribute name="RMXRef"><xsl:value-of select="@countref"/></xsl:attribute></xsl:if>
-            <!--<xsl:attribute name="RMXRef"><xsl:value-of select="@ref"/></xsl:attribute>-->
             <xsl:attribute name="RMXType"><xsl:value-of select="@type"/></xsl:attribute>
             <xsl:attribute name="Text">
               <xsl:value-of select="@title"/>
@@ -1880,10 +1821,6 @@
                     </xsl:if>
                     <xsl:if test="((@readonly[.='true']) or (@PowerViewReadOnly[.='true']))"><xsl:attribute name="readonly">true</xsl:attribute><xsl:attribute name="style">background-color: #F2F2F2;</xsl:attribute></xsl:if>
                     <xsl:if test="(@PowerViewReadOnly[.='true'])"><xsl:attribute name="powerviewreadonly">true</xsl:attribute></xsl:if>
-                    <!--csingh7 : moved numlostfocus() from onblur to onchange-->
-                    <!-- MGaba2:MITS 16062:Added setDataChanged(true) in case some other function is also called-->
-                    <!-- Mits 16505 Asif Start-->
-                    <!--<xsl:attribute name="onChange">numLostFocus(this);	<xsl:choose><xsl:when test="@onchange"><xsl:value-of select="@onchange"/>setDataChanged(true);</xsl:when><xsl:otherwise>setDataChanged(true);</xsl:otherwise></xsl:choose></xsl:attribute>-->
 										<xsl:attribute name="onChange">numLostFocus(this);	<xsl:choose><xsl:when test="@onchange"><xsl:value-of select="@onchange"/>;setDataChanged(true);</xsl:when><xsl:otherwise>setDataChanged(true);</xsl:otherwise></xsl:choose></xsl:attribute>
                     <!-- Mits 16505 Asif End-->
                     <xsl:if test="@tabindex">
@@ -1896,15 +1833,9 @@
 					<!-- agupta298 - WWIG GAP20A  End-->
 										</asp:TextBox>
 									</xsl:when>
-                  <!--this type is added by Nitin for Mits 16583 on 14-May-2009-->
-                  <!--this will create a numeric textbox with SetDataChanged(False) on text change-->
                   <xsl:when test="@type[.='numericWithNoDataChange']"><asp:TextBox runat="server" ><xsl:attribute name="id"><xsl:value-of select="@name"/></xsl:attribute><xsl:attribute name="RMXRef"><xsl:value-of select="@ref"/></xsl:attribute><xsl:attribute name="RMXType"><xsl:value-of select="@type"/></xsl:attribute><xsl:attribute name="name"><xsl:value-of select="@name"/></xsl:attribute><xsl:attribute name="value"><xsl:value-of select="text()"/></xsl:attribute><xsl:if test="@fixed"><xsl:attribute name="fixed"><xsl:value-of select="@fixed"/></xsl:attribute></xsl:if><xsl:if test="@min"><xsl:attribute name="min"><xsl:value-of select="@min"/></xsl:attribute></xsl:if>
                     <xsl:if test="((@readonly[.='true']) or (@PowerViewReadOnly[.='true']))"><xsl:attribute name="readonly">true</xsl:attribute><xsl:attribute name="style">background-color: #F2F2F2;</xsl:attribute></xsl:if>
                     <xsl:if test="(@PowerViewReadOnly[.='true'])"><xsl:attribute name="powerviewreadonly">true</xsl:attribute></xsl:if>
-                    <!--csingh7 : moved numlostfocus() from onblur to onchange-->
-                    <!-- MGaba2:MITS 16062:Added setDataChanged(true) in case some other function is also called-->
-                    <!-- Mits 16505 Asif Start-->
-                    <!--<xsl:attribute name="onChange">numLostFocus(this);	<xsl:choose><xsl:when test="@onchange"><xsl:value-of select="@onchange"/>setDataChanged(true);</xsl:when><xsl:otherwise>setDataChanged(true);</xsl:otherwise></xsl:choose></xsl:attribute>-->
 										<xsl:attribute name="onChange">numLostFocus(this);	<xsl:choose><xsl:when test="@onchange"><xsl:value-of select="@onchange"/>;setDataChanged(false);</xsl:when><xsl:otherwise>setDataChanged(false);</xsl:otherwise></xsl:choose></xsl:attribute>
                     <!-- Mits 16505 Asif End-->
                     <xsl:if test="@tabindex">
@@ -1959,7 +1890,6 @@
                       </asp:TextBox>
                   </xsl:when>
                   <xsl:when test="@type[.='currency']">
-                    <!--<asp:TextBox runat="server"  onchange="setDataChanged(true);" onblur="currencyLostFocus(this);">-->
                     <mc:CurrencyTextbox runat="server">
                       <xsl:attribute name="id">
                         <xsl:value-of select="@name"/>
@@ -1997,8 +1927,6 @@
                       </xsl:if>
                       <xsl:if test="@max"><xsl:attribute name="max"><xsl:value-of select="@max" /></xsl:attribute>
                       </xsl:if>
-                      <!--<xsl:attribute name="onchange"><xsl:choose><xsl:when test="@onchange"><xsl:value-of select="@onchange"/></xsl:when></xsl:choose>;setDataChanged(true);</xsl:attribute>-->
-                    <!--<xsl:attribute name="onChange">currencyLostFocus(this);<xsl:choose><xsl:when test="@onchange"><xsl:value-of select="@onchange"/>;setDataChanged(true);</xsl:when><xsl:otherwise>setDataChanged(true);</xsl:otherwise></xsl:choose></xsl:attribute>-->
                       <xsl:attribute name="onChange">
                         <xsl:choose>
                           <xsl:when test="@onchange">
@@ -2034,20 +1962,6 @@
                       <!--Rupal Multi Currency-->		
                     </mc:CurrencyTextbox>
                     <xsl:if test="(@ShowCalculator[.='true'])">
-                      <!--<asp:button runat="server" class="EllipsisControl" alt="Currency Calculator" ToolTip="Currency Calculator">
-                              <xsl:attribute name="id"><xsl:value-of select="@name"/>btn</xsl:attribute>
-                              <xsl:if test="@tabindex">
-                                <xsl:attribute name="tabindex">
-                                  <xsl:value-of select="number(@tabindex) + 1" />
-                                </xsl:attribute>
-                              </xsl:if>
-                              <xsl:attribute name="onclientclick">return OpenCurrencyCalculator('<xsl:value-of select="@name"/>','<xsl:value-of select="@claimcurrCtlName"/>');</xsl:attribute>
-                              <xsl:if test=" (@PowerViewReadOnly[.='true'])">
-                                <xsl:attribute name="disabled">true</xsl:attribute>
-                              </xsl:if>
-                            <xsl:if test="(@PowerViewReadOnly[.='true'])"><xsl:attribute name="powerviewreadonly">true</xsl:attribute></xsl:if>
-                        </asp:button>-->
-
                       <asp:ImageButton runat="server"  src="../../Images/calbutton.png" width="20" height="20" title="Currency Calculator">
                         <xsl:attribute name="id">
                           <xsl:value-of select="@name"/>btn</xsl:attribute>
@@ -2186,14 +2100,12 @@
                         </xsl:attribute>
                       </xsl:if>
                       <xsl:if test="(@PowerViewReadOnly[.='true'])"><xsl:attribute name="powerviewreadonly">true</xsl:attribute></xsl:if>
-                        <!--<xsl:if test="@usenodeset">-->
                             <xsl:for-each select="..//option">
                                 <asp:ListItem>
                                     <xsl:attribute name="Value"><xsl:value-of select="@value" /></xsl:attribute>
                                     <xsl:attribute name="Text"><xsl:value-of select="."/></xsl:attribute>
                                 </asp:ListItem>
                             </xsl:for-each>
-                        <!--</xsl:if>-->
                     </asp:DropDownList>
                     </xsl:when>
 					<xsl:when test="@type[.='radio']">
@@ -2340,7 +2252,6 @@
 				<script language="JavaScript"><xsl:value-of select="@onload"/></script>
 			</xsl:when>
 			<xsl:when test="@type[.='subtable1']" >
-				<!--<script language="JavaScript"><xsl:attribute name="src"><xsl:value-of select="@includefilename"/></xsl:attribute><![CDATA[{var i;}]]></script>-->
 				<asp:TextBox style="display:none" runat="server">
 							<xsl:attribute name="name"><xsl:value-of select="@name"/>_rows</xsl:attribute>
 							<xsl:attribute name="value"><xsl:value-of select="count(row)"/></xsl:attribute>
@@ -2497,15 +2408,7 @@
 						</table>
 
             </span>
-					</div>
-		
-					
-
-
-				
-				<!--td></td-->
-				<!--script language="JavaScript"><xsl:value-of select="@onload"/></script-->
-   
+					</div>   
 			   </xsl:when>
 		<xsl:otherwise>
       <div  runat="server">
@@ -2580,11 +2483,9 @@
                          <xsl:attribute name ="Text"><xsl:value-of select="@title"/></xsl:attribute>                          
                      
 		     </asp:label>
-                     <!-- <span class="required"><xsl:value-of select="@title"/></span>-->
                     </xsl:when>
 					<xsl:otherwise>
-					    <xsl:if test="@type[.!='hidden' and .!='linebreak']"><!--linebreak condition added by Shivendu for MITS 17586-->
-                            <!--<span class="label"><xsl:value-of select="@title"/></span>-->
+					    <xsl:if test="@type[.!='hidden' and .!='linebreak']">
                             <asp:label runat="server" class="label">
                                 <xsl:attribute name="id">lbl_<xsl:value-of select="@name"/></xsl:attribute>
                                 <xsl:attribute name ="Text"><xsl:value-of select="@title"/></xsl:attribute>
@@ -3078,30 +2979,7 @@
           <!--Ankit End-->
 					<xsl:attribute name="onblur">dateLostFocus(this.id);<xsl:if test="@onblur"><xsl:value-of select="@onblur" /></xsl:if></xsl:attribute>
 				</asp:TextBox>
-        <!--Deb ML Changes-->
-        <!--<asp:button class="DateLookupControl" runat="server">
-          <xsl:attribute name="id"><xsl:value-of select="@name"/>btn</xsl:attribute>
-          <xsl:if test="@tabindex">
-            <xsl:attribute name="tabindex">
-              <xsl:value-of select="number(@tabindex)+1" />
-            </xsl:attribute>
-            <xsl:if test="@readonly">
-              <xsl:attribute name="disabled">
-                <xsl:value-of select="@readonly" />
-              </xsl:attribute>
-            </xsl:if>
-          </xsl:if>
-        </asp:button>-->
-        <!--Deb ML Changes-->
         <script type="text/javascript">
-          <!--Deb ML Changes-->
-					<!--Zapatec.Calendar.setup(
-					{
-					inputField : "<xsl:value-of select="@name"/>",
-					ifFormat : "%m/%d/%Y",
-					button : "<xsl:value-of select="@name"/>btn"
-					}
-					);-->
           $(function () {
            $("#<xsl:value-of select="@name"/>").datepicker({
           showOn: "button",
@@ -3110,9 +2988,6 @@
            buttonImage: "../../Images/calendar_ux.png",
 </xsl:if>
            buttonText: "Calendar",
-          <!--akaushik5 Commneted for MITS 37848 Starts-->
-          <!--buttonImageOnly: true,-->
-          <!--akaushik5 Commneted for MITS 37848 Ends-->
           showOtherMonths: true,
           <xsl:if test=" (@PowerViewReadOnly[.='true'])">disabled: true,</xsl:if>
           selectOtherMonths: true,
@@ -3135,8 +3010,7 @@
                             <xsl:attribute name="RMXType"><xsl:value-of select="@type"/></xsl:attribute>
                             <xsl:attribute name="name"><xsl:value-of select="@name"/> </xsl:attribute>
                           <!--Mgaba2:MITS 15483:Adding DateLostFocus in onchange event.Date sould be formatted before any other function executes -->
-                            <xsl:attribute name="onchange">dateLostFocus(this.id);<xsl:if test="@onchangefunctionname"><xsl:value-of select="@onchangefunctionname" /></xsl:if>setDataChanged(true);<xsl:if test="@onchangepost"><xsl:value-of select="@onchangepost" /></xsl:if></xsl:attribute>  
-                            <!--<xsl:attribute name="onchange"><xsl:value-of select="@onchangefunctionname" />setDataChanged(true);</xsl:attribute>         csingh7 for MITS 14120-->
+                            <xsl:attribute name="onchange">dateLostFocus(this.id);<xsl:if test="@onchangefunctionname"><xsl:value-of select="@onchangefunctionname" /></xsl:if>setDataChanged(true);<xsl:if test="@onchangepost"><xsl:value-of select="@onchangepost" /></xsl:if></xsl:attribute>
                             <xsl:attribute name="onblur">dateLostFocus(this.id);<xsl:if test="@onblur"><xsl:value-of select="@onblur" /></xsl:if></xsl:attribute>
                             <xsl:if test="@tabindex">
                                 <xsl:attribute name="tabindex"><xsl:value-of select="@tabindex" /></xsl:attribute>
@@ -3155,36 +3029,7 @@
                                 <xsl:value-of select="@includefilename" />
                             </xsl:attribute>{var i;}
                         </script>
-
-                        <!--Deb ML Changes-->
-                        <!--<asp:button class="DateLookupControl" runat="server">
-                            <xsl:attribute name="id"><xsl:value-of select="@name" />btn</xsl:attribute>
-                            <xsl:if test="@tabindex">
-                                <xsl:attribute name="tabindex">
-                                    <xsl:value-of select="number(@tabindex)+1" />
-                                </xsl:attribute>
-                            </xsl:if>
-                            <xsl:attribute name="onclientclick">
-                                <xsl:value-of select="@onclickfunctionname" />
-                            </xsl:attribute>
-
-                            <xsl:if test="@readonly">
-                                <xsl:attribute name="disabled">
-                                    <xsl:value-of select="@readonly" />
-                                </xsl:attribute>
-                            </xsl:if>
-
-                        </asp:button>-->
-                        <!--Deb ML Changes-->
                         <script type="text/javascript">
-                          <!--Deb ML Changes-->
-                            <!--Zapatec.Calendar.setup(
-                            {
-                            inputField : "<xsl:value-of select="@name"/>",
-                            ifFormat : "%m/%d/%Y",
-                            button : "<xsl:value-of select="@name"/>btn"
-                            }
-                            );-->
           $(function () {
            $("#<xsl:value-of select="@name"/>").datepicker({
           showOn: "button",
@@ -3326,8 +3171,7 @@
             <xsl:attribute name="id"><xsl:value-of select="@name"/>_cid</xsl:attribute>
               <xsl:if test="@ref">
             <xsl:attribute name="RMXRef"><xsl:value-of select="@ref"/>/@codeid</xsl:attribute>
-              </xsl:if >  
-            <!--<xsl:attribute name="value"><xsl:value-of select="@codeid"/></xsl:attribute>-->
+              </xsl:if >
             <xsl:attribute name="cancelledvalue"><xsl:value-of select="@codeid"/></xsl:attribute>
         </asp:TextBox>
           </xsl:when>
@@ -3470,8 +3314,6 @@
                   <!-- Mihika 05/12/2005 Added 'rmxforms:as' attribut to 'readonly' -->
                   <xsl:attribute name="style">background-color: #F2F2F2;</xsl:attribute>
                   <xsl:attribute name="readonly">true</xsl:attribute>
-                  <!--pmittal5 Mits 15308 05/14/09 - Tax id field on AutoChecks and Transaction is made enabled when new payee is added. Onchange function added to check its format-->
-                  <!--<xsl:if test="@onchange"><xsl:attribute name="onchange"><xsl:value-of select="@onchange"/></xsl:attribute></xsl:if>-->
                   <xsl:attribute name="onChange">
                     <xsl:choose>
                       <xsl:when test="@onchange">
@@ -3778,8 +3620,6 @@
             <xsl:attribute name="onblur"><xsl:choose><xsl:when test="@onblur"><xsl:value-of select="@onblur"/></xsl:when><xsl:otherwise>phoneLostFocus(this);</xsl:otherwise></xsl:choose></xsl:attribute><!--Added for R7:Add Emp Data Elements-->
             <xsl:attribute name="id"><xsl:value-of select="@name"/></xsl:attribute>
             <xsl:attribute name="RMXRef"><xsl:value-of select="@ref"/></xsl:attribute><xsl:attribute name="RMXType"><xsl:value-of select="@type"/></xsl:attribute>
-              
-              <!--<xsl:attribute name="value"><xsl:value-of select="text()"/></xsl:attribute>-->
               <xsl:if test="@tabindex">
                 <xsl:attribute name="tabindex">
                   <xsl:value-of select="@tabindex" />
@@ -3978,7 +3818,6 @@
               <!-- MGaba2:MITS 16062:Added setDataChanged(true) in case some other function is also called-->
               <!--csingh7 : moved numlostfocus() from onblur to onchange-->
               <!--Mits 16505 Asif start-->
-              <!--<xsl:attribute name="onChange">numLostFocus(this);<xsl:choose><xsl:when test="@onchange"><xsl:value-of select="@onchange"/>setDataChanged(true);</xsl:when><xsl:otherwise>setDataChanged(true);</xsl:otherwise></xsl:choose></xsl:attribute>-->
               <xsl:attribute name="onChange">numLostFocus(this);<xsl:choose><xsl:when test="@onchange"><xsl:value-of select="@onchange"/>;setDataChanged(true);</xsl:when><xsl:otherwise>setDataChanged(true);</xsl:otherwise></xsl:choose></xsl:attribute>
               <!--Mits 16505 Asif end-->
 			  	<!-- agupta298 - WWIG GAP20A  start-->
@@ -3996,7 +3835,6 @@
                 <!-- MGaba2:MITS 16062:Added setDataChanged(true) in case some other function is also called-->
                 <!--csingh7 : moved numlostfocus() from onblur to onchange-->
                 <!-- Mits 16505:Asif Start-->
-							<!--<xsl:attribute name="onChange">numLostFocus(this);	<xsl:choose><xsl:when test="@onchange"><xsl:value-of select="@onchange"/>setDataChanged(true);</xsl:when><xsl:otherwise>setDataChanged(true);</xsl:otherwise></xsl:choose></xsl:attribute>-->
                 <xsl:attribute name="onChange">numLostFocus(this);	<xsl:choose><xsl:when test="@onchange"><xsl:value-of select="@onchange"/>;setDataChanged(false);</xsl:when><xsl:otherwise>setDataChanged(false);</xsl:otherwise></xsl:choose></xsl:attribute>
                 <!-- Mits 16505:Asif End-->
                 <xsl:if test="@tabindex">
@@ -4062,7 +3900,6 @@
               </xsl:attribute>
               <xsl:attribute name="RMXRef"><xsl:value-of select="@ref"/></xsl:attribute>
               <xsl:attribute name="RMXType"><xsl:value-of select="@type"/></xsl:attribute>
-              <!--<xsl:attribute name="onblur"><xsl:choose><xsl:when test="@onblur"><xsl:value-of select="@onblur"/></xsl:when></xsl:choose>;currencyLostFocus(this);</xsl:attribute>-->
               <!--Parijat: Mits 7257 :Attribute for allowing upto 3 decimal values-->
               <xsl:choose>
                 <xsl:when test="@decimalValueUptoThree">
@@ -4092,8 +3929,6 @@
                 </xsl:attribute>
               </xsl:if>
               <xsl:if test="@max"><xsl:attribute name="max"><xsl:value-of select="@max" /></xsl:attribute></xsl:if>
-              <!--<xsl:attribute name="onchange"><xsl:choose><xsl:when test="@onchange"><xsl:value-of select="@onchange"/></xsl:when></xsl:choose>;setDataChanged(true);</xsl:attribute>-->
-              <!--<xsl:attribute name="onChange">currencyLostFocus(this);<xsl:choose><xsl:when test="@onchange"><xsl:value-of select="@onchange"/>;setDataChanged(true);</xsl:when><xsl:otherwise>setDataChanged(true);</xsl:otherwise></xsl:choose>-->
                 <xsl:attribute name="onChange">
                   <xsl:choose>
                     <xsl:when test="@onchange">
@@ -4135,21 +3970,7 @@
             </mc:CurrencyTextbox>
             
               <xsl:if test="(@ShowCalculator[.='true'])">
-                <!--<asp:button runat="server" class="EllipsisControl" alt="Currency Calculator" ToolTip="Currency Calculator">
-                              <xsl:attribute name="id"><xsl:value-of select="@name"/>btn</xsl:attribute>
-                              <xsl:if test="@tabindex">
-                                <xsl:attribute name="tabindex">
-                                  <xsl:value-of select="number(@tabindex) + 1" />
-                                </xsl:attribute>
-                              </xsl:if>
-                              <xsl:attribute name="onclientclick">return OpenCurrencyCalculator('<xsl:value-of select="@name"/>','<xsl:value-of select="@claimcurrCtlName"/>');</xsl:attribute>
-                              <xsl:if test=" (@PowerViewReadOnly[.='true'])">
-                                <xsl:attribute name="disabled">true</xsl:attribute>
-                              </xsl:if>
-                            <xsl:if test="(@PowerViewReadOnly[.='true'])"><xsl:attribute name="powerviewreadonly">true</xsl:attribute></xsl:if>
-                        </asp:button>-->
-
-                <asp:ImageButton runat="server"  src="../../Images/calbutton.png" width="20" height="20" title="Currency Calculator">
+			  <asp:ImageButton runat="server"  src="../../Images/calbutton.png" width="20" height="20" title="Currency Calculator">
                   <xsl:attribute name="id">
                     <xsl:value-of select="@name"/>btn</xsl:attribute>
                   <xsl:if test="@tabindex">
@@ -4188,12 +4009,6 @@
               <xsl:if test="(@PowerViewReadOnly[.='true'])"><xsl:attribute name="powerviewreadonly">true</xsl:attribute></xsl:if>
               </input>
             </xsl:if>
-            
-            <!--<cc1:MaskedEditExtender runat="server"  MaskType="Number" Mask="9999999.99">
-              <xsl:attribute name="TargetControlID"><xsl:value-of select="@name"/></xsl:attribute>
-              <xsl:attribute name="id"><xsl:value-of select="@name"/>_ajax</xsl:attribute>
-            </cc1:MaskedEditExtender>-->
-
             <!-- abhateja 12.22.2008 -->
             <!-- "Amount" control implementation for autochecks. -->
             <xsl:if test="@buttonscript">
@@ -4754,7 +4569,6 @@
               <xsl:attribute name="id"><xsl:value-of select="@name"/></xsl:attribute>
               <xsl:attribute name="RMXRef"><xsl:value-of select="@ref"/></xsl:attribute><xsl:attribute name="RMXType"><xsl:value-of select="@type"/></xsl:attribute>
               <xsl:attribute name="name"><xsl:value-of select="@name"/></xsl:attribute>
-            <!--<xsl:attribute name="value"><xsl:value-of select="text()"/></xsl:attribute>-->
             <xsl:attribute name="cancelledvalue"><xsl:value-of select="text()"/></xsl:attribute>
               <!--MGaba2:MITS 14658 -->
             <xsl:if test="@tabindex"><xsl:attribute name="tabindex"><xsl:value-of select="@tabindex" /></xsl:attribute></xsl:if>
@@ -4772,7 +4586,6 @@
             <asp:button runat="server" class="EllipsisControl" alt="Entity Lookup" ToolTip="Entity Lookup" >
             <xsl:attribute name="id"><xsl:value-of select="@name"/>btn</xsl:attribute>
             <!--Changed for Mits 18341:Default search not getting displayed-->
-            <!--<xsl:attribute name="onclientclick">return lookupData('<xsl:value-of select="@name"/>','employees',3,'<xsl:value-of select="@fieldmark"/>',4)</xsl:attribute>-->
               <xsl:attribute name="onclientclick">return lookupData('<xsl:value-of select="@name"/>','employee',-1,'<xsl:value-of select="@fieldmark"/>',4)</xsl:attribute>
               <!--Changed for Mits 18341:Default search not getting displayed-->
             <xsl:if test="@tabindex"><xsl:attribute name="tabindex"><xsl:value-of select="number(@tabindex)+1" /></xsl:attribute>
@@ -4840,7 +4653,6 @@
                   <xsl:choose> <!--pmittal5 Mits 14475 - In case of Supervisor, show default Employee Search -->
                     <xsl:when test="@viewid">
 					  <!-- Mits id: 20750- Changed tableid from 'EMPLOYEE' to 'EMPLOYEES' -->
-                      <!--<xsl:attribute name="onclientclick">return lookupData('<xsl:value-of select="@name" />','<xsl:value-of select="@tableid" />','<xsl:value-of select="@viewid"/>','<xsl:value-of select="@name" />',2)</xsl:attribute> -->
 						<xsl:attribute name="onclientclick">return lookupData('<xsl:value-of select="@name" />','EMPLOYEES','<xsl:value-of select="@viewid"/>','<xsl:value-of select="@name" />',2)</xsl:attribute>
                     </xsl:when>
                     <xsl:otherwise>
@@ -5270,12 +5082,6 @@
           </asp:TextBox>
                         <asp:button runat="server" class="EllipsisControl">
                             <xsl:attribute name="id"><xsl:value-of select="@name"/>btn</xsl:attribute>
-                           <!-- <xsl:attribute name="onclientclick">return lookupData('<xsl:value-of select="@name"/>','policy',6,'<xsl:value-of select="@name"/>',9);</xsl:attribute> -->
-                            <!--<xsl:if test="@onServerClick">
-                                <xsl:attribute name="onclick">
-                                    <xsl:value-of select="@onServerClick" />
-                                </xsl:attribute>
-                            </xsl:if>-->
                             <xsl:if test="@tabindex">
                                 <xsl:attribute name="Tabindex"><xsl:value-of select="number(@tabindex)+1" /></xsl:attribute>
                             </xsl:if>
@@ -5284,7 +5090,6 @@
                   </xsl:if>
                         <xsl:if test="(@PowerViewReadOnly[.='true'])"><xsl:attribute name="powerviewreadonly">true</xsl:attribute></xsl:if>
                         </asp:button>
-         <!-- <input type="button" class="button" value="..."><xsl:attribute name="name"><xsl:value-of select="@name"/>btn</xsl:attribute><xsl:attribute name="onClick">return lookupData('<xsl:value-of select="@name"/>','policy',6,'<xsl:value-of select="@name"/>',9)</xsl:attribute></input>-->
           </xsl:when>
 
           <!--Amandeep Catastrophe Enhancement MITS 28528: Start-->
@@ -5431,17 +5236,6 @@
             </asp:button>
               <asp:button class="PolicyButton" runat="server" ToolTip="Open">
                 <xsl:attribute name="id"><xsl:value-of select="@name"/>_open</xsl:attribute>
-                <!--<xsl:attribute name="value"><xsl:value-of select="@button"/></xsl:attribute>-->
-                  <!--<xsl:attribute name="Text"><xsl:value-of select="@button"/></xsl:attribute>-->
-                <!--<xsl:attribute name="OnClientClick">if(!( XFormHandler('<xsl:value-of select="@param"/>','<xsl:value-of select="@enablefornew"/>','<xsl:value-of select="@type"/>')))return false;</xsl:attribute>-->
-                <!--<xsl:attribute name="PostBackUrl">
-                  <xsl:value-of select="@pagetomove"/>?<xsl:value-of select="@param"/>
-                </xsl:attribute>
-                <xsl:if test="@onServerClick">
-                  <xsl:attribute name="onclick">
-                    <xsl:value-of select="@onServerClick" />
-                  </xsl:attribute>
-                </xsl:if>-->
                 <xsl:if test="@tabindex">
                   <xsl:attribute name="Tabindex"><xsl:value-of select="number(@tabindex)+2" /></xsl:attribute>
                 </xsl:if>
@@ -5637,17 +5431,6 @@
             <xsl:if test="@linktobutton[.='1']">
               <asp:button class="PolicyButton" runat="server" ToolTip="Open">
                 <xsl:attribute name="id"><xsl:value-of select="@name"/>_open</xsl:attribute>
-                <!--<xsl:attribute name="value"><xsl:value-of select="@button"/></xsl:attribute>-->
-                <!--<xsl:attribute name="Text"><xsl:value-of select="@button"/></xsl:attribute>-->
-                <!--<xsl:attribute name="OnClientClick">if(!( XFormHandler('<xsl:value-of select="@param"/>','<xsl:value-of select="@enablefornew"/>','<xsl:value-of select="@type"/>')))return false;</xsl:attribute>-->
-                <!--<xsl:attribute name="PostBackUrl">
-                  <xsl:value-of select="@pagetomove"/>?<xsl:value-of select="@param"/>
-                </xsl:attribute>
-                <xsl:if test="@onServerClick">
-                  <xsl:attribute name="onclick">
-                    <xsl:value-of select="@onServerClick" />
-                  </xsl:attribute>
-                </xsl:if>-->
                 <xsl:if test="@tabindex">
                   <xsl:attribute name="Tabindex"><xsl:value-of select="number(@tabindex)+2" /></xsl:attribute>
                 </xsl:if>
@@ -5686,9 +5469,7 @@
             </xsl:if>
             <asp:button runat="server" class="EllipsisControl">
               <xsl:attribute name="id"><xsl:value-of select="@name"/>btn</xsl:attribute>
-              <!--<xsl:attribute name="onclientclick">return lookupDataFDM('<xsl:value-of select="@name"/>','<xsl:value-of select="@tableid"/>',4,'<xsl:value-of select="@fieldmark"/>',1,"Instance/Account/BankEntity");</xsl:attribute>-->
               <xsl:attribute name="onclientclick">return lookupDataFDM('<xsl:value-of select="@name"/>','<xsl:value-of select="@tableid"/>',4,'<xsl:value-of select="@fieldmark"/>',1,"Instance/Account/BankEntity");</xsl:attribute>
-              <!--return lookupData('<xsl:value-of select="@name"/>','<xsl:value-of select="@tableid"/>',4,'<xsl:value-of select="@fieldmark"/>',1);-->
               <xsl:if test="@onServerClick">
                 <xsl:attribute name="onclick"><xsl:value-of select="@onServerClick" /></xsl:attribute>
               </xsl:if>
@@ -5708,7 +5489,6 @@
               <xsl:attribute name="RMXRef">
                 <xsl:choose>
                   <xsl:when test="@idref"><xsl:value-of select="@idref"/></xsl:when>
-                  <!--<xsl:otherwise><xsl:value-of select="@ref"/></xsl:otherwise>-->
                 </xsl:choose>
               </xsl:attribute>
             </asp:TextBox>
@@ -5761,7 +5541,6 @@
               <xsl:attribute name="RMXRef">
                 <xsl:choose>
                   <xsl:when test="@idref"><xsl:value-of select="@idref"/></xsl:when>
-                  <!--<xsl:otherwise><xsl:value-of select="@ref"/></xsl:otherwise>-->
                 </xsl:choose>
               </xsl:attribute>
             </asp:TextBox>
@@ -6009,8 +5788,6 @@
 	 <xsl:when test="@type[.='deductiblelookup']">
      <mc:CurrencyTextbox runat="server">
        <!--rupal:mits 27502-->
-	    <!--<asp:Textbox runat="server"  onchange="setDataChanged(true);" onblur="currencyLostFocus(this);">-->
-        <!--onblur="codeLostFocus(this);">   Commented by csingh7-->
               <xsl:attribute name="id">
                 <xsl:value-of select="@name"/>
               </xsl:attribute>
@@ -6030,20 +5807,6 @@
         </mc:CurrencyTextbox>
      
               <xsl:if test="(@ShowCalculator[.='true'])">
-                <!--<asp:button runat="server" class="EllipsisControl" alt="Currency Calculator" ToolTip="Currency Calculator">
-                              <xsl:attribute name="id"><xsl:value-of select="@name"/>btn</xsl:attribute>
-                              <xsl:if test="@tabindex">
-                                <xsl:attribute name="tabindex">
-                                  <xsl:value-of select="number(@tabindex) + 1" />
-                                </xsl:attribute>
-                              </xsl:if>
-                              <xsl:attribute name="onclientclick">return OpenCurrencyCalculator('<xsl:value-of select="@name"/>','<xsl:value-of select="@claimcurrCtlName"/>');</xsl:attribute>
-                              <xsl:if test=" (@PowerViewReadOnly[.='true'])">
-                                <xsl:attribute name="disabled">true</xsl:attribute>
-                              </xsl:if>
-                            <xsl:if test="(@PowerViewReadOnly[.='true'])"><xsl:attribute name="powerviewreadonly">true</xsl:attribute></xsl:if>
-                        </asp:button>-->
-
                 <asp:ImageButton runat="server"  src="../../Images/calbutton.png" width="20" height="20" title="Currency Calculator">
                   <xsl:attribute name="id">
                     <xsl:value-of select="@name"/>btn</xsl:attribute>
@@ -6064,7 +5827,6 @@
                 </asp:ImageButton>
 
               </xsl:if>
-            <!--</asp:Textbox> rupal:mits 27502-->
             <asp:button runat="server" class="EllipsisControl">
               <xsl:attribute name="id"><xsl:value-of select="@name"/>btn</xsl:attribute>
               <xsl:attribute name="onclientclick">return lookupDeductible();</xsl:attribute>
@@ -6958,9 +6720,7 @@
           
           <xsl:when test="@type[.='policybillinglookup']">
             <asp:Textbox runat ="server"  size="30" >
-              <!--<xforms:input xhtml:size="30">-->
               <xsl:attribute name="readonly">true</xsl:attribute>
-              <!--<xsl:attribute name="xhtml:readonly">true</xsl:attribute>-->
               <xsl:attribute name="RMXRef">
                 <xsl:value-of select="@ref"/>
               </xsl:attribute>              
@@ -6971,13 +6731,7 @@
                 <xsl:attribute name="tabindex">
                   <xsl:value-of select="@tabindex" />
                 </xsl:attribute>
-              </xsl:if>
-              
-              <!-- <xsl:attribute name="value">
-												<xsl:value-of select="text()"/>
-											</xsl:attribute> -->
-              <!--</xforms:input>-->
-              
+              </xsl:if>              
             </asp:Textbox>
 
 
@@ -6991,7 +6745,6 @@
                 </xsl:attribute>
               </xsl:if>
               <xsl:attribute name="onclientclick">
-                <!--return lookupData('<xsl:value-of select="@name"/>','<xsl:value-of select="@tableid"/>',4,'<xsl:value-of select="@fieldmark"/>',1);-->
                 return lookupData('<xsl:value-of select="@name"/>','policybilling',-1,'<xsl:value-of select="@fieldmark" />',21)
               </xsl:attribute>
               <xsl:if test="@onServerClick">
@@ -7000,28 +6753,7 @@
                 </xsl:attribute>
               </xsl:if>              
             </asp:button>
-
-
-            <!--<xhtml:input xhtml:type="button" xhtml:class="button">
-              --><!--<xsl:attribute name="xhtml:value">...</xsl:attribute>
-              <xsl:attribute name="xhtml:id">
-                <xsl:value-of select="@name" separator=""/>btn
-              </xsl:attribute>--><!--
-              --><!--<xsl:if test="@tabindex">
-                <xsl:attribute name="xhtml:tabindex">
-                  <xsl:value-of select="number(@tabindex)+1" />
-                </xsl:attribute>
-              </xsl:if>--><!--
-              <xsl:attribute name="xhtml:onclick">
-                lookupData('<xsl:value-of select="@name" separator=""/>','policybilling',-1,'<xsl:value-of select="@fieldmark" separator=""/>',21)
-              </xsl:attribute>
-            </xhtml:input>-->
-
-
-
             <asp:Textbox runat="server" style="display:none" >
-
-              <!--<xforms:input xhtml:style="display:none">-->
               <xsl:attribute name="ref">
                 <xsl:choose>
                   <xsl:when test="@idref">
@@ -7036,35 +6768,7 @@
               <xsl:attribute name="Text">
                 <xsl:value-of select="@codeid"/>
               </xsl:attribute>
-              <!--</xforms:input>-->
             </asp:Textbox>
-            
-            <!--<xsl:if test="@linktobutton[.='1']">
-              <asp:button class="button">
-              --><!--<xforms:submit xhtml:class="button">--><!--
-                <xsl:attribute name="onclientclick">
-                  ;return XFormHandler('<xsl:value-of select="@param"/>','<xsl:value-of select="@enablefornew"/>','<xsl:value-of select="@type"/>')
-                </xsl:attribute>
-                <xsl:attribute name="id">
-                  <xsl:value-of select="@name"/>_open
-                </xsl:attribute>
-                
-                --><!--<xforms:label>--><!--
-                <asp:label>
-                  <xsl:value-of select="@button" separator=""/>
-                </asp:label>
-                --><!--</xforms:label>--><!--
-                  
-                --><!--<xforms:setvalue ref="//UI/ScreenFlowStack/ScreenFlow[position()=1]/SysScreenAction">formbutton</xforms:setvalue>--><!--
-                <xsl:call-template name="ParseSetValue"/>
-                <xsl:if test="@tabindex">
-                  <xsl:attribute name="tabindex">
-                    <xsl:value-of select="number(@tabindex)+2" />
-                  </xsl:attribute>
-                </xsl:if>
-              </asp:button>              
-            </xsl:if>-->            
-            
           </xsl:when>
 
           <!--Policy Billing Search : Gagan-->
@@ -7173,8 +6877,6 @@
                   </xsl:otherwise>
                 </xsl:choose>
                 <!--Bijender end-->
-                
-                <!--<xsl:attribute name="onClick">LinkHandler('<xsl:value-of select="@linkto"/>','<xsl:value-of select="@param"/>')</xsl:attribute>-->
                 <xsl:attribute name="class">
                   <xsl:value-of select="@style"/>
                 </xsl:attribute>
@@ -7284,21 +6986,6 @@
               
             
               <tr>
-                <!--<td>
-                  <xsl:choose>
-                    <xsl:when test="@required[.='yes']">
-                      <span class="required requiredux">
-                        
-                          <xsl:value-of select="@title"/>
-                        <sup style="color: red;">*</sup>
-                       
-                      </span>
-                    </xsl:when>
-                    <xsl:otherwise>
-                      <xsl:value-of select="@title"/>:
-                    </xsl:otherwise>
-                  </xsl:choose>
-                </td>-->
                 <td>
                   
                   <table style="overflow:scroll">
@@ -7468,14 +7155,12 @@
                 <xsl:attribute name="Enabled">False</xsl:attribute>
               </xsl:if>
               <xsl:if test="(@PowerViewReadOnly[.='true'])"><xsl:attribute name="powerviewreadonly">true</xsl:attribute></xsl:if>
-                <!--<xsl:if test="@usenodeset">-->
                     <xsl:for-each select="..//option">
                         <asp:ListItem>
                             <xsl:attribute name="Value"><xsl:value-of select="@value" /></xsl:attribute>
                             <xsl:attribute name="Text"><xsl:value-of select="."/></xsl:attribute>
                         </asp:ListItem>
                     </xsl:for-each>
-                <!--</xsl:if>-->
             </asp:DropDownList>
 					</xsl:when>
 					<!-- agupta298 -->
@@ -7556,14 +7241,12 @@
                 <xsl:attribute name="Enabled">False</xsl:attribute>
               </xsl:if>
               <xsl:if test="(@PowerViewReadOnly[.='true'])"><xsl:attribute name="powerviewreadonly">true</xsl:attribute></xsl:if>
-                <!--<xsl:if test="@usenodeset">-->
                     <xsl:for-each select="..//option">
                         <asp:ListItem>
                             <xsl:attribute name="Value"><xsl:value-of select="@value" /></xsl:attribute>
                             <xsl:attribute name="Text"><xsl:value-of select="."/></xsl:attribute>
                         </asp:ListItem>
                     </xsl:for-each>
-                <!--</xsl:if>-->
             </asp:DropDownList>
 			</xsl:when>
 					<!-- agupta298 -->
@@ -7589,7 +7272,6 @@
               <xsl:attribute name="RefImplementation"><xsl:choose><xsl:when test='@refimplementation[.="True"]'>True</xsl:when><xsl:otherwise>False</xsl:otherwise></xsl:choose></xsl:attribute>
               <!--Naresh Reverting this change for now. As this is causing problem. Will fix later-->
               <xsl:attribute name="OnClick">KeepRowForEdit('<xsl:value-of select="@name"/>');<xsl:choose><xsl:when test="@onclick"><xsl:value-of select="@onclick"/></xsl:when></xsl:choose>;</xsl:attribute>
-              <!--<xsl:if test="@onclick"><xsl:attribute name="OnClick"><xsl:value-of select="@onclick"/></xsl:attribute></xsl:if>-->
               <xsl:attribute name="Width"><xsl:value-of select="@width"/></xsl:attribute>
               <xsl:attribute name="Height"><xsl:value-of select="@height"/></xsl:attribute>
               <xsl:attribute name="hidenodes"><xsl:value-of select="@hidenodes"/></xsl:attribute>
@@ -7620,11 +7302,6 @@
                   <xsl:value-of select="@tabindex" />
                 </xsl:attribute>
               </xsl:if>
-
-              <!--Added Rakhi for R7:Add Emp Data Elements-->
-              <!--<xsl:attribute name="PopupGrid"><xsl:choose><xsl:when test='@popupgrid[.="True"]'>True</xsl:when><xsl:otherwise>False</xsl:otherwise></xsl:choose></xsl:attribute>-->
-              <!--<xsl:attribute name="SessionGrid"><xsl:choose><xsl:when test='@sessiongrid[.="True"]'>True</xsl:when><xsl:otherwise>False</xsl:otherwise></xsl:choose></xsl:attribute>-->
-              <!--Added Rakhi for R7:Add Emp Data Elements-->
             </dg:UserControlDataGrid>
 					</xsl:when>
 					<xsl:when test="@type[.='labelonly']">
@@ -7691,7 +7368,6 @@
         </xsl:when>
 
       </xsl:choose>
-			<!--<td>&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;</td>	-->
 		</xsl:otherwise></xsl:choose>
 	</xsl:otherwise>
 </xsl:choose>
@@ -7713,8 +7389,6 @@
             <asp:TextBox style="display:none" runat="server">
               <xsl:attribute name="id"><xsl:value-of select="@name"/></xsl:attribute>
               <xsl:attribute name="RMXRef"><xsl:value-of select="@ref"/></xsl:attribute><xsl:attribute name="RMXType"><xsl:value-of select="@type"/></xsl:attribute>
-              <!--<xsl:attribute name="name"><xsl:value-of select="@name"/></xsl:attribute>-->
-              <!--<xsl:attribute name="value"><xsl:for-each select="*/.">&amp;lt;<xsl:value-of select="local-name()"/>&amp;gt;<xsl:for-each select="*/.">&amp;lt;<xsl:value-of select="local-name()"/>&amp;gt;<xsl:for-each select="*/.">&amp;lt;<xsl:value-of select="local-name()"/>/&amp;gt;</xsl:for-each>&amp;lt;/<xsl:value-of select="local-name()"/>&amp;gt;</xsl:for-each>&amp;lt;/<xsl:value-of select="local-name()"/>&amp;gt;</xsl:for-each></xsl:attribute>-->
               <xsl:attribute name="Text"><xsl:for-each select="*/.">&amp;lt;<xsl:value-of select="local-name()"/>&amp;gt;<xsl:for-each select="*/.">&amp;lt;<xsl:value-of select="local-name()"/>&amp;gt;<xsl:for-each select="*/.">&amp;lt;<xsl:value-of select="local-name()"/>&amp;gt;<xsl:for-each select="*/.">&amp;lt;<xsl:value-of select="local-name()"/>/&amp;gt;</xsl:for-each>&amp;lt;/<xsl:value-of select="local-name()"/>&amp;gt;</xsl:for-each>&amp;lt;/<xsl:value-of select="local-name()"/>&amp;gt;</xsl:for-each>&amp;lt;/<xsl:value-of select="local-name()"/>&amp;gt;</xsl:for-each></xsl:attribute>
             </asp:TextBox>
           </xsl:when>         
@@ -7760,10 +7434,7 @@
 </xsl:template>
 
 <xsl:template match="toolbar/button">
-	<!--<td align="center" valign="middle" height="32" width="28">-->
   <div class="toolBarButton" runat="server">
-   <!--change start here by swati-->
-    <!--<xsl:attribute name="id">div_<xsl:value-of select="@type"/></xsl:attribute>-->
      <xsl:choose>
         <xsl:when test="@type[.='customButton']">
           <xsl:attribute name="id">div_<xsl:value-of select="@name"/></xsl:attribute>
@@ -7911,7 +7582,6 @@
               <xsl:attribute name="OnClientClick">return OnSaveButtonClicked();</xsl:attribute>
             </xsl:otherwise>
           </xsl:choose>
-          <!--<xsl:attribute name="OnClientClick">return OnSaveButtonClicked();</xsl:attribute>-->
           <xsl:attribute name="OnClick">NavigateSave</xsl:attribute>
           <xsl:attribute name="src">../../Images/tb_save_active.png</xsl:attribute>
 <xsl:if test="@rmaux[.='True']">
@@ -9931,7 +9601,6 @@
           <xsl:attribute name="OnClientClick">
             if(!(XFormHandler('SysFormPIdName=claimid&amp;SysFormName=nonocc&amp;SysCmd=0&amp;SysFormIdName=claimid&amp;SysEx=ClaimId|ClaimNumber|PiEid|Entity_Id|PiRowId&amp;SysExMapCtl=ClaimId|ClaimNumber|PiEid|Entity_Id|PiRowId','<xsl:value-of select="@enablefornew"/>','<xsl:value-of select="@type"/>')))return false;if(!gotononoccpayments())return false;
           </xsl:attribute>
-          <!--<xsl:attribute name="OnClick">if(!gotononoccpayments())return false;</xsl:attribute>-->
         </xsl:element>
       </xsl:when>
 
@@ -12158,7 +11827,6 @@
           <xsl:attribute name="height">28</xsl:attribute>
           <xsl:attribute name="border">0</xsl:attribute>
           <xsl:attribute name="id">BackToParent</xsl:attribute>
-          <!--<xsl:attribute name="AlternateText">-->
           <xsl:attribute name="Text">
             <xsl:value-of select="@title"/>
           </xsl:attribute>
@@ -12191,10 +11859,6 @@
                       <xsl:attribute name="visible">
                       <xsl:value-of select="@visible"/></xsl:attribute>
                   </xsl:if>
-          
-          <!--<xsl:attribute name="RMXRef">Instance/PiPhysician/Physician/PrevHospitalList/@committedcount</xsl:attribute>-->
-          <!--<xsl:attribute name="PostBackUrl">?</xsl:attribute>
-          <xsl:attribute name="OnClientClick">if(!(XFormHandler('@','1','<xsl:value-of select="@type"/>')))return false;</xsl:attribute>-->
         </xsl:element>
       </xsl:when>
       <!--Added this for Policy and Plan-->
@@ -12206,7 +11870,6 @@
           <xsl:attribute name="height">28</xsl:attribute>
           <xsl:attribute name="border">0</xsl:attribute>
           <xsl:attribute name="id">btnBack</xsl:attribute>
-          <!--<xsl:attribute name="AlternateText">-->
           <xsl:attribute name="Text">
             <xsl:value-of select="@title"/>
           </xsl:attribute>
@@ -12541,7 +12204,6 @@
       </xsl:otherwise>
     </xsl:choose>
   </div>
-	<!--</td>-->
 </xsl:template>
 
 <!--Ramkumar MITS 33606-->
@@ -12577,7 +12239,6 @@
           <xsl:value-of select="@countref"/>
         </xsl:attribute>
       </xsl:if>
-      <!--<xsl:attribute name="RMXRef"><xsl:value-of select="@ref"/></xsl:attribute>-->
       <xsl:attribute name="RMXType">
         <xsl:value-of select="@type"/>
       </xsl:attribute>
