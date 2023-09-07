@@ -104,5 +104,10 @@ namespace Claims.ResourceAPI.Models.Formats
         /// Gets or Sets the Global Search Minimum Character.
         /// </summary>
         public int GlobalSearchMinChar { get; set; }
+
+        /// <summary>
+        /// Gets or sets a value indicating whether gets or Sets the ListView/CardView Setting detail.
+        /// </summary>
+        public bool IsListView { get; set; }
     }
 }

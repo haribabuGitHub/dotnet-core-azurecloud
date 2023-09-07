@@ -69,6 +69,7 @@ namespace Claims.ResourceAPI.Helpers
                 settings.ToasterDisplayTime = toasterDisplayTime;
             }
 
+            settings.IsListView = Conversion.ConvertObjToBool(RMConfigurationManager.GetAppSetting(userLogin.Configuration, "UseListView", userLogin.ClientId, userLogin.objUser.NlsCode, userLogin.AuthToken), userLogin.ClientId);
             settings.TaskRefreshDuration = configuration.GetValue<int>("TaskRefreshDuration").Equals(default) ? 120000 : configuration.GetValue<int>("TaskRefreshDuration");
             using (objReader = DbFactory.ExecuteReader(connectionString, "SELECT DTG_PRODUCT, DTG_VERSION, RELEASE_NUMBER, PRODUCT_BUILD from SYS_PARMS"))
             {
