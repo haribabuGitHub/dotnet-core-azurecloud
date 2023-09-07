@@ -397,7 +397,7 @@ using Claims.ExceptionTypes;
             {
                 piTypes.Add(piItem.PiTypeCode.ShortCode);
             }
-            piTypes.ForEach(x =>
+            piTypes.Distinct().ToList().ForEach(x =>
             {
                 string piType = PersonInvolvedList.GetPiType(x);
                 Type instanceType = ModelAssembly.Instance.CreateInstance($"{ModelAssembly.DefaultNameSpace}.{piType}")?.GetType();
