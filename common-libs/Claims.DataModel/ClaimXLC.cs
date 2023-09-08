@@ -14,9 +14,6 @@ namespace Claims.DataModel
         private readonly string[,] sFields = {
 														{"RowId", "ROW_ID"},
 														{"ClaimId", "CLAIM_ID"},
-														{"ClaimGrossAmount", "CLAIM_GROSS_AMOUNT"},
-                                                        {"ClaimNetAmount", "CLAIM_NET_AMOUNT"},
-                                                        {"ClaimRemainingBalance", "CLAIM_REMAINING_BALANCE"},
                                                         {"ProcessingSiteCode", "PROCESSING_SITE"},
                                                         {"MannerOfDeath", "MANNER_OF_DEATH"},
                                                         {"SpecialEventCode","SPECIAL_EVENT"},
@@ -39,9 +36,7 @@ namespace Claims.DataModel
         #endregion
         public int RowId { get { return GetFieldInt("ROW_ID"); } set { SetField("ROW_ID", value); } }        
         public int ClaimId { get { return GetFieldInt("CLAIM_ID"); } set { SetField("CLAIM_ID", value); } }
-        public double ClaimGrossAmount { get { return GetFieldDouble("CLAIM_GROSS_AMOUNT"); } set { SetField("CLAIM_GROSS_AMOUNT", value); } }
-        public double ClaimNetAmount { get { return GetFieldDouble("CLAIM_NET_AMOUNT"); } set { SetField("CLAIM_NET_AMOUNT", value); } }
-        public double ClaimRemainingBalance { get { return GetFieldDouble("CLAIM_REMAINING_BALANCE"); } set { SetField("CLAIM_REMAINING_BALANCE", value); } }        
+       
         [ExtendedTypeAttribute(RMExtType.Code, "PROCESSING_SITE")]
         public int ProcessingSiteCode { get { return GetFieldInt("PROCESSING_SITE"); } set { SetField("PROCESSING_SITE", value); } }
         [ExtendedTypeAttribute(RMExtType.Code, "MANNER_OF_DEATH")]
