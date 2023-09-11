@@ -3,8 +3,9 @@
   <PropertyGroup>
     <TargetFramework>$(NetCoreTargetVersion)</TargetFramework>
     <DockerDefaultTargetOS>Linux</DockerDefaultTargetOS>
-    <DockerfileContext>..\..</DockerfileContext>
-    <DockerComposeProjectPath>..\..\docker-compose.dcproj</DockerComposeProjectPath>
+	  <UserSecretsId>b97914e5-7b77-4b98-b2b8-982942ecc985</UserSecretsId>
+	  <DockerfileContext>..\..\..</DockerfileContext>
+	  <DockerComposeProjectPath>..\..\docker-compose.dcproj</DockerComposeProjectPath>
     <CodeAnalysisRuleSet>Identity.API.ruleset</CodeAnalysisRuleSet>
     <Description>Ignore</Description>
   </PropertyGroup>
@@ -23,6 +24,9 @@
   <ItemGroup>
     <PackageReference Include="Microsoft.AspNetCore.Mvc.NewtonsoftJson" Version="$(MicrosoftAspNetCoreMvcNewtonsoftJson)" />
     <PackageReference Include="Microsoft.Extensions.Logging.Debug" Version="$(MicrosoftExtensionsLoggingDebug)" />
+    <PackageReference Include="OpenTelemetry.Exporter.Jaeger" Version="1.5.1" />
+    <PackageReference Include="OpenTelemetry.Exporter.OpenTelemetryProtocol" Version="1.6.0" />
+    <PackageReference Include="OpenTelemetry.Exporter.Zipkin" Version="1.6.0" />
     <!--<PackageReference Include="Microsoft.VisualStudio.Azure.Containers.Tools.Targets" Version="1.10.9" />-->
     <!--<PackageReference Include="Microsoft.VisualStudio.Web.CodeGeneration.Design" Version="3.1.0" />-->
     <PackageReference Include="System.Drawing.Common" Version="$(SystemDrawingCommon)" />
@@ -30,6 +34,9 @@
     <PackageReference Include="Serilog.Enrichers.Environment" Version="$(SerilogEnrichersEnvironment)" />
     <PackageReference Include="Serilog.Settings.Configuration" Version="$(SerilogSettingsConfiguration)" />
     <PackageReference Include="Microsoft.AspNetCore.Authentication.OpenIdConnect" Version="$(MicrosoftAspNetCoreAuthenticationOpenIdConnect)" />
+	<PackageReference Include="Steeltoe.Extensions.Logging.DynamicLogger" Version="$(SteeltoeExtensionsLoggingDynamicLogger)" />
+	<PackageReference Include="Steeltoe.Management.EndpointCore" Version="$(SteeltoeManagementEndpointCore)" />
+	<PackageReference Include="Steeltoe.Management.TracingCore" Version="$(SteeltoeManagementTracingCore)" />  
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\..\..\common-libs\Claims.Common\Claims.Common.csproj" />
