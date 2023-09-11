@@ -666,7 +666,7 @@ namespace Utilities.API.Helpers
                 "autoassignadjuster" => objHelper.GetSecuritySettings(AUTOASSIGNADJUSTERFNCID, 1, userLogin.ClientId, userLogin),
                 "transactiontypechange" => objHelper.GetSecuritySettings(TRANSTYPECHANGEFUNCID, 1, userLogin.ClientId, userLogin),
                 "events" => objHelper.GetSecuritySettings(EVENTFUNCID, 0, userLogin.ClientId, userLogin),
-                "powerview" => objHelper.GetSecuritySettings(SCREENDESIGNERFUNCID, 1, userLogin.ClientId, userLogin),
+                "powerview" => Conversion.ConvertStrToBool(RMConfigurationManager.GetAppkeys("ShowAssureClaimsZone", userLogin.objRiskmasterDatabase.ConnectionString, userLogin.ClientId, userLogin.Configuration)) && objHelper.GetSecuritySettings(SCREENDESIGNERFUNCID, 1, userLogin.ClientId, userLogin),
                 _ => true,
             };
             return isAllowed;
