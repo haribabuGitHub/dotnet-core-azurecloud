@@ -240,7 +240,7 @@ namespace ClaimsAPI.Controllers
         [AllowAnonymous]
         public IActionResult IdentityTest()
         {
-            string success = "Connected With Identity Services master Edited";
+            string success = "Connected With Identity Services master";
             return new OkObjectResult(success);
         }
     }
