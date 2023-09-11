@@ -25,7 +25,7 @@
         public EventsController(IConfiguration configuration, IConnectionStringProvider connectionStringProvider, IWebHostEnvironment webHostEnvironment, ILogger<EventsController> logger)
         : base(configuration, connectionStringProvider, webHostEnvironment, logger)
         {
-            fieldByPass = new List<string>() { "EventNumber" };
+            fieldByPass = new List<string>() { "EventNumber", "TimeReported", "TimeOfEvent" };
         }
 
         /// <summary>
