@@ -1,37 +1,30 @@
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Hosting;
-using System;
 using Steeltoe.Management.Endpoint;
 using Microsoft.Extensions.Logging;
-using Serilog;
 
 namespace ClaimsAPI
 {
-    public class Program
+    public static class Program
     {
         public static void Main(string[] args)
         {
             var configuration = new ConfigurationBuilder()
-                 .AddJsonFile("loggingsettings.json")
-                 .Build();
-            try
-            {
-                CreateHostBuilder(args, configuration).Build().Run();
-            }
-            catch (Exception)
-            {
-            }
+                .AddJsonFile("loggingsettings.json")
+                .Build();
+            CreateHostBuilder(args, configuration).Build().Run();
         }
         public static IHostBuilder CreateHostBuilder(string[] args, IConfiguration configuration) =>
-           Host.CreateDefaultBuilder(args)
-               .ConfigureWebHostDefaults(webBuilder =>
-               {
-                   webBuilder.UseStartup<Startup>().UseConfiguration(configuration);
-               }).ConfigureLogging((hostBuilderContext, logging) => { logging.ClearProviders(); })
-           .AddHealthActuator().AddInfoActuator().AddLoggersActuator().AddMetricsActuator();
-       
+            Host.CreateDefaultBuilder(args)
+            .UseDefaultServiceProvider((context, options) => { options.ValidateScopes = true; })
+                .ConfigureWebHostDefaults(webBuilder =>
+                {
+                    webBuilder.UseStartup<Startup>().UseConfiguration(configuration);
+                }).ConfigureLogging((hostBuilderContext, logging) => { logging.ClearProviders(); })
+            .AddHealthActuator().AddInfoActuator().AddLoggersActuator().AddMetricsActuator();
     }
 
-  
 }
+
+  

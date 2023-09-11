@@ -2,13 +2,18 @@ namespace ClaimsAPI
 {
     using Claims.Core.Handlers;
     using Claims.Core.Installers;
+    using Claims.Identity.Infrastructure;
     using Microsoft.AspNetCore.Builder;
     using Microsoft.AspNetCore.Hosting;
     using Microsoft.AspNetCore.Http;
+    using Microsoft.AspNetCore.HttpOverrides;
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.DependencyInjection;
     using Microsoft.Extensions.Hosting;
+    using Microsoft.Extensions.Logging;
     using Serilog;
+    using Serilog.Extensions.Logging;
+    using System;
 
     /// <summary>
     /// The startup class.
@@ -47,18 +52,37 @@ namespace ClaimsAPI
         /// </summary>
         /// <param name="app">The application builder application.</param>
         /// <param name="env">The web host environment.</param>
-        public void Configure(IApplicationBuilder app, IWebHostEnvironment env)
+        public void Configure(IApplicationBuilder app, IWebHostEnvironment env, ILoggerFactory loggerFactory, IServiceProvider serviceProvider)
         {
+            app.UseForwardedHeaders(new ForwardedHeadersOptions
+            {
+                ForwardedHeaders = ForwardedHeaders.XForwardedProto
+            });
+            if (Configuration.GetValue<bool>("CloudDeployed") && !(Configuration.GetValue<string>("loggerName") is null) && Configuration.GetValue<string>("loggerName").Equals("filelog", StringComparison.InvariantCultureIgnoreCase) && !string.IsNullOrEmpty(Configuration.GetValue<string>("Region")) && !string.IsNullOrEmpty(Configuration.GetValue<string>("AWSAccessKey")) && !string.IsNullOrEmpty(Configuration.GetValue<string>("AWSSecretKey")))
+            {
+                IHttpContextAccessor contextAccessor = serviceProvider.GetRequiredService<IHttpContextAccessor>();
+                CustomLoggerProvider customLoggerProvider = new CustomLoggerProvider(Configuration, contextAccessor);
+                loggerFactory.AddProvider(customLoggerProvider);
+            }
+            else
+            {
+                var serilogLogger = new LoggerConfiguration()
+                .ReadFrom.Configuration(Configuration)
+                .CreateLogger();
+
+                SerilogLoggerProvider serilogLoggerProvider = new SerilogLoggerProvider(serilogLogger);
+                loggerFactory.AddProvider(serilogLoggerProvider);
+            }
+
             if (env.IsDevelopment())
             {
                 app.UseDeveloperExceptionPage();
             }
 
+
             app.UseMiddleware<ExceptionHandler>();
             app.UseCors();
-
             app.UseHttpsRedirection();
-            app.UseSerilogRequestLogging();
             //New Change for including Identity
             app.UsePathBase(new PathString("/identity"));
             app.UseRouting();
