@@ -81,7 +81,7 @@ namespace Utilities.API.Controllers
         public IActionResult GetQueryDesignerViewList([FromRoute] string searchViewId)
         {
             ListViewResponse querySearchListResponse = QueryDesignerHelper.GetQuerySearchListView(this.UserLogin, this.queryDesignerAdaptor, this.pageId, searchViewId);
-            if (this.UserLogin.objRiskmasterDatabase.ConnectionString != string.Empty)
+            if (!string.IsNullOrEmpty(this.UserLogin.objRiskmasterDatabase.ConnectionString))
             {
                 querySearchListResponse.Options = this.CreateAccessLinks(string.Empty);
             }

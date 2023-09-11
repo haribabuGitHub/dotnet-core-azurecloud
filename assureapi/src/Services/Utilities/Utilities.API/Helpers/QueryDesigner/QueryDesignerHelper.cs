@@ -66,17 +66,17 @@ namespace Utilities.API.Helpers.QueryDesigner
             XmlDocument xmlDocumentOut = new XmlDocument();
             XmlDocument xmlTemplate = SearchTemplateHelper.LoadSearchTemplate(pageId, objUserLogin.objUser.NlsCode.ToString());
             queryDesignerAdaptor.Get(xmlTemplate, ref xmlDocumentOut, ref businessAdaptorErrors, objUserLogin);
+            if (businessAdaptorErrors.Count > 0)
+            {
+                throw new RMAppException(businessAdaptorErrors[0].oException.InnerException.Message);
+            }
+
             if (!string.IsNullOrEmpty(xmlDocumentOut.OuterXml))
             {
                 querySearchListResponse = SearchTemplateHelper.LoadSearchlistResponse(xmlDocumentOut.OuterXml);
                 searchItem = querySearchListResponse.Embedded.SearchCategory.Find(e => e.CatId == viewId);
                 listViewResponse.Listrow = searchItem;
                 listViewResponse.Count = searchItem.SearchCategoryList.Count;
-            }
-
-            if (businessAdaptorErrors.Count > 0)
-            {
-                throw new RMAppException(businessAdaptorErrors[0].oException.InnerException.Message);
             }
 
             return listViewResponse;
