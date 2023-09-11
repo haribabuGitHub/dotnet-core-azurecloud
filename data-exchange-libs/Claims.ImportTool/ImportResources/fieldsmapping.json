@@ -346,7 +346,7 @@
                 "Fieldlink": "unitsBilledNum",
                 //"ParentProperty": "sysExData.fundsBRSSplits.gridState.dataField.brsInvoiceDetail",
                 "IsList": "true",
-                "Type": "int"
+                "Type": "double"
               },
               {
                 "SourceFieldName": "LINEITEMS.LI_BEGIN_DATE",
@@ -858,7 +858,7 @@
                 "Fieldlink": "unitsBilledNum",
                 //"ParentProperty": "sysExData.fundsBRSSplits.gridState.dataField.brsInvoiceDetail",
                 "IsList": "true",
-                "Type": "int"
+                "Type": "double"
               },
               {
                 "SourceFieldName": "LINEITEMS.LI_BEGIN_DATE",
