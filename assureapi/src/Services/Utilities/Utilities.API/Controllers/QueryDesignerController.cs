@@ -62,7 +62,25 @@ namespace Utilities.API.Controllers
         [ModuleAuthorize(permissionType: "view")]
         public IActionResult GetQueryDesignerList()
         {
-            QuerySearchListResponse querySearchListResponse = QueryDesignerHelper.GetQuerySearchList(this.UserLogin, this.Configuration, this.ConnectionStrings, this.queryDesignerAdaptor, this.pageId);
+            QuerySearchListResponse querySearchListResponse = QueryDesignerHelper.GetQuerySearchList(this.UserLogin, this.queryDesignerAdaptor, this.pageId);
+            if (this.UserLogin.objRiskmasterDatabase.ConnectionString != string.Empty)
+            {
+                querySearchListResponse.Options = this.CreateAccessLinks(string.Empty);
+            }
+
+            return this.Ok(querySearchListResponse);
+        }
+
+        /// <summary>
+        /// GetQueryDesignerViewList.
+        /// </summary>
+        /// <param name="searchViewId">searchViewId.</param>
+        /// <returns>List of Searches.</returns>
+        [Route("{searchViewId}", Name = "querydesignerlistview")]
+        [HttpGet]
+        public IActionResult GetQueryDesignerViewList([FromRoute] string searchViewId)
+        {
+            ListViewResponse querySearchListResponse = QueryDesignerHelper.GetQuerySearchListView(this.UserLogin, this.queryDesignerAdaptor, this.pageId, searchViewId);
             if (this.UserLogin.objRiskmasterDatabase.ConnectionString != string.Empty)
             {
                 querySearchListResponse.Options = this.CreateAccessLinks(string.Empty);
