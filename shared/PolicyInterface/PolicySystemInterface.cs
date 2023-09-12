@@ -160,19 +160,19 @@
                         num2 = text2.IndexOf("=");
                         if (num2 > 0)
                         {
-                            text3 = text2.Substring(0, num2);
-                            text4 = text2.Substring(num2 + 1);
+                            text3 = text2[..num2];
+                            text4 = text2[(num2 + 1)..];
                             switch (text3.ToLower())
                             {
                                 case "driver":
-                                    p_sDriver = text4.Substring(1, text4.Length - 2);
+                                    p_sDriver = text4[1..^1];
                                     break;
                                 case "database":
                                     p_sDatabase = text4;
                                     break;
                                 case "defaultlibraries":
-                                    p_sDatabase = text4.Substring(0, text4.IndexOf(","));
-                                    p_sLibraryList = text4.Substring(text4.IndexOf(",") + 1);
+                                    p_sDatabase = text4[..text4.IndexOf(",")];
+                                    p_sLibraryList = text4[(text4.IndexOf(",") + 1)..];
                                     break;
                                 case "db":
                                     p_sDatabase = text4;
@@ -380,29 +380,25 @@
         /// </summary>
         /// <param name="p_sTableName">Name of the p s table.</param>
         /// <param name="p_iTableRowId">The p i table row identifier.</param>
-        /// <param name="p_iPolicyId">The p i policy identifier.</param>
         /// <param name="sNode">The s node.</param>
         /// <param name="bItemFlag">if set to <c>true</c> [b item flag].</param>
         /// <param name="p_sXML">The p s XML.</param>
         /// <returns></returns>
         /// <exception cref="Claims.ExceptionTypes.RMAppException"></exception>
-        public string GetDownLoadXMLNodeSpecificData(string p_sTableName, int p_iTableRowId, int p_iPolicyId, string sNode, bool bItemFlag, string p_sXML)
+        public string GetDownLoadXMLNodeSpecificData(string p_sTableName, int p_iTableRowId, string sNode, bool bItemFlag, string p_sXML)
         {
             string result = string.Empty;
-            string empty = string.Empty;
-            XElement xElement = null;
-            XElement xElement2 = null;
             try
             {
                 if (p_sTableName != string.Empty && p_iTableRowId != 0)
                 {
-                    empty = ((!(p_sXML == string.Empty)) ? p_sXML : GetDownLoadXMLData(p_sTableName, p_iTableRowId));
-                    if (empty != string.Empty)
+                    string empty = !string.IsNullOrEmpty(p_sXML) ? p_sXML : GetDownLoadXMLData(p_sTableName, p_iTableRowId);
+                    if (!string.IsNullOrEmpty(empty))
                     {
-                        xElement = XElement.Parse(empty);
+                        XElement xElement = XElement.Parse(empty);
                         if (sNode != string.Empty)
                         {
-                            xElement2 = GetOtherIdentifierId(sNode, bItemFlag, xElement);
+                            XElement xElement2 = GetOtherIdentifierId(sNode, bItemFlag, xElement);
 
                             result = xElement2.Value;
                         }
@@ -427,10 +423,7 @@
             else
             {
                 xElement2 = xElement.XPathSelectElement("//com.csc_ItemIdInfo/OtherIdentifier[OtherIdTypeCd='" + sNode + "']/OtherId");
-                if (xElement2 == null)
-                {
-                    xElement2 = xElement.XPathSelectElement("//ItemIdInfo/OtherIdentifier[OtherIdTypeCd='" + sNode + "']/OtherId");
-                }
+                xElement2 ??= xElement.XPathSelectElement("//ItemIdInfo/OtherIdentifier[OtherIdTypeCd='" + sNode + "']/OtherId");
             }
 
             return xElement2;
