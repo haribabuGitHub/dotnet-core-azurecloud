@@ -29,20 +29,6 @@ namespace Claims.DataModel
                                                         {"SelfInsureDeduct", "SELF_INSURE_DEDUCT"},
                                                         {"NextPolicyId", "NEXT_POLICY_ID"},
                                                         {"BrokerName", "BROKER_NAME"},
-                                                        {"FaceAmount", "FACE_AMOUNT"},
-                                                        {"PaidUpAdds", "PAID_UP_ADDS"},
-                                                        {"Dividends", "DIVIDENDS"},
-                                                        {"AccidDeathBenefit", "ACCID_DEATH_BENEFIT"},
-                                                        {"CovergeAge", "COVERAGE_AGE"},
-                                                        {"IncludeCoverge", "INCLUDE_COVERAGE"},
-                                                        {"AnnuityDateOfDeath", "ANNUITY_DATE_OF_DEATH"},
-                                                        {"AnnuityAsOfDate", "ANNUITY_AS_OF_DATE"},
-                                                        {"DodValue", "DOD_VALUE"},
-                                                        {"AsOfValue", "AS_OF_VALUE"},
-                                                        {"Principal", "PRINCIPAL"},
-                                                        {"CurrentValuePercentTotal", "CURRENT_VALUE_PERCENT_TOTAL"},
-                                                        {"PolicyCurrentValue", "POLICY_CURRENT_VALUE"},
-                                                        {"PolicyAsOfDeath", "POLICY_AS_OF_DATE"},
                                                         {"SectionNumCode", "SECTION_NUMBER_CODE"},
                                                         {"PolicyUnitRowId", "POLICY_UNIT_ROW_ID"},
                                                         {"PerPersonLimit","PER_PERSON_LIMIT"} ,
@@ -108,20 +94,7 @@ namespace Claims.DataModel
         public string Exceptions { get { return GetFieldString("EXCEPTIONS"); } set { SetField("EXCEPTIONS", value); } }
         public int CancelNoticeDays { get { return GetFieldInt("CANCEL_NOTICE_DAYS"); } set { SetField("CANCEL_NOTICE_DAYS", value); } }
         public double SelfInsureDeduct { get { return GetFieldDouble("SELF_INSURE_DEDUCT"); } set { SetField("SELF_INSURE_DEDUCT", value); } }
-        public double FaceAmount { get { return GetFieldDouble("FACE_AMOUNT"); } set { SetField("FACE_AMOUNT", value); } }
-        public double PaidUpAdds { get { return GetFieldDouble("PAID_UP_ADDS"); } set { SetField("PAID_UP_ADDS", value); } }
-        public double Dividends { get { return GetFieldDouble("DIVIDENDS"); } set { SetField("DIVIDENDS", value); } }
-        public bool IncludeCoverage { get { return GetFieldBool("INCLUDE_COVERAGE"); } set { SetField("INCLUDE_COVERAGE", value); } }
-        public double AccidDeathBenefit { get { return GetFieldDouble("ACCID_DEATH_BENEFIT"); } set { SetField("ACCID_DEATH_BENEFIT", value); } }
-        public double CovergeAge { get { return GetFieldDouble("COVERAGE_AGE"); } set { SetField("COVERAGE_AGE", value); } }
-        public string AnnuityDateOfDeath { get { return GetFieldString("ANNUITY_DATE_OF_DEATH"); } set { SetField("ANNUITY_DATE_OF_DEATH", Conversion.GetDate(value)); } }
-        public string AnnuityAsOfDate { get { return GetFieldString("ANNUITY_AS_OF_DATE"); } set { SetField("ANNUITY_AS_OF_DATE", Conversion.GetDate(value)); } }
-        public double DodValue { get { return GetFieldDouble("DOD_VALUE"); } set { SetField("DOD_VALUE", value); } }
-        public double AsOfValue { get { return GetFieldDouble("AS_OF_VALUE"); } set { SetField("AS_OF_VALUE", value); } }
-        public double Principal { get { return GetFieldDouble("PRINCIPAL"); } set { SetField("PRINCIPAL", value); } }
-        public double CurrentValuePercentTotal { get { return GetFieldDouble("CURRENT_VALUE_PERCENT_TOTAL"); } set { SetField("CURRENT_VALUE_PERCENT_TOTAL", value); } }
-        public double PolicyCurrentValue { get { return GetFieldDouble("POLICY_CURRENT_VALUE"); } set { SetField("POLICY_CURRENT_VALUE", value); } }
-        public string PolicyAsOfDeath { get { return GetFieldString("POLICY_AS_OF_DATE"); } set { SetField("POLICY_AS_OF_DATE", Conversion.GetDate(value)); } }
+        
         [ExtendedTypeAttribute(RMExtType.ChildLink, "Policy")]
         public int NextPolicyId { get { return GetFieldInt("NEXT_POLICY_ID"); } set { SetField("NEXT_POLICY_ID", value); } }
         public string BrokerName { get { return GetFieldString("BROKER_NAME"); } set { SetField("BROKER_NAME", value); } }
