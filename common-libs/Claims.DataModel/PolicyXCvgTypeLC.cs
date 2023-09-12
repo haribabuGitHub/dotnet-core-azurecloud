@@ -607,14 +607,6 @@ namespace Claims.DataModel
         }
 
         /// <summary>
-        /// The Save.
-        /// </summary>
-        public override void Save()
-        {           
-            base.Save();
-        }
-
-        /// <summary>
         /// The PolCovLimitList.
         /// </summary>
         public PolCovLimitList PolCovLimitList
