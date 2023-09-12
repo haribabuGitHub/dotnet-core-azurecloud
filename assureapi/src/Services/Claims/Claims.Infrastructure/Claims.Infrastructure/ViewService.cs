@@ -18,19 +18,17 @@ namespace Claims.Infrastructure
     public class ViewService : IViewService
     {
         private readonly IWebHostEnvironment webHostEnvironment;
-        private static XElement supplementalGroupAssociation = default(XElement);
+        private static XElement supplementalGroupAssociation = default;
 
-        private static XslCompiledTransform xslJsonTransform = default(XslCompiledTransform);
-        private static readonly object lockObject = new object();
+        private static XslCompiledTransform xslJsonTransform = default;
+        private static readonly object lockObject = new ();
 
         private static XElement GetSupplementalGroupAssociation(UserLogin userLogin)
         {
-#pragma warning disable IDE0041 // Use 'is null' check
-            if (!object.ReferenceEquals(supplementalGroupAssociation, null))
+            if (supplementalGroupAssociation is not null)
             {
                 return supplementalGroupAssociation;
             }
-#pragma warning restore IDE0041 // Use 'is null' check
 
             lock (lockObject)
             {
@@ -45,19 +43,24 @@ namespace Claims.Infrastructure
         {
             get
             {
-                if (xslJsonTransform == default(XslCompiledTransform))
-                {
-#pragma warning disable S2696 // Instance members should not write to "static" fields
-                    xslJsonTransform = new XslCompiledTransform();
-#pragma warning restore S2696 // Instance members should not write to "static" fields
-                    XsltSettings xsltSettings = new XsltSettings();
-                    xsltSettings.EnableScript = true;
-                    XmlUrlResolver xmlUrlResolver = new XmlUrlResolver();
-                    xslJsonTransform.Load(Path.Combine(this.webHostEnvironment.ContentRootPath, Path.Combine("App_Data", "jsonTransform.xslt")), xsltSettings, xmlUrlResolver);
-                }
-
-                return xslJsonTransform;
+                return GetJsonTransform(this.webHostEnvironment);
             }
+        }
+
+        private static XslCompiledTransform GetJsonTransform(IWebHostEnvironment hostEnvironment)
+        {
+            if (xslJsonTransform == default(XslCompiledTransform))
+            {
+                xslJsonTransform = new ();
+                XsltSettings xsltSettings = new()
+                {
+                    EnableScript = true,
+                };
+                XmlUrlResolver xmlUrlResolver = new ();
+                xslJsonTransform.Load(Path.Combine(hostEnvironment.ContentRootPath, Path.Combine("App_Data", "jsonTransform.xslt")), xsltSettings, xmlUrlResolver);
+            }
+
+            return xslJsonTransform;
         }
 
         public ViewService(IWebHostEnvironment webHostEnvironment)
@@ -72,9 +75,9 @@ namespace Claims.Infrastructure
 
         private void UpdateView(ViewData viewData, UserLogin userLogin)
         {
-            StringWriter sw = new StringWriter();
-            XsltArgumentList xsltArgs = new XsltArgumentList();
-            XmlDocument viewXmlDoc = new XmlDocument();
+            StringWriter sw = new ();
+            XsltArgumentList xsltArgs = new ();
+            XmlDocument viewXmlDoc = new ();
             bool enableTemporaryAccess = false;
             UXViewModel uxViewModel = GetViewFromDb(viewData, userLogin);
             if (!string.IsNullOrEmpty(uxViewModel.UXView))
@@ -85,10 +88,12 @@ namespace Claims.Infrastructure
                 formElement = document.Descendants("form").FirstOrDefault();
                 UpdateViewBreakMethod1(ref viewData, document, formElement, uxViewModel);
 
-                UXImpl objUxImp = new UXImpl(document);
-                objUxImp.ShowTempAccess = enableTemporaryAccess;
-                List<string> killNodes = new List<string>();
-                List<string> nodesToBeKilled = new List<string>();
+                UXImpl objUxImp = new(document)
+                {
+                    ShowTempAccess = enableTemporaryAccess,
+                };
+                List<string> killNodes = new ();
+                List<string> nodesToBeKilled = new ();
                 UpdateViewBreakMethod2ref(ref viewData, ref killNodes, ref nodesToBeKilled);
                 UpdateViewBreakMethod3(ref viewData, document, nodesToBeKilled);
                 document.Descendants("button").Where(node => node.Attribute("hideinux") != null && node.Attribute("hideinux").Value == "true").Remove();
@@ -111,10 +116,13 @@ namespace Claims.Infrastructure
 
                 UpdateGroupAssociation(document, userLogin);
                 SupplementalHistoryGridNode(document, viewData);
-                objUxImp = new UXImpl(document);
-                objUxImp.ShowTempAccess = enableTemporaryAccess;
-                objUxImp.MakeControlMandatoryList = viewData.RequestData.UpdateSysRequired;
-                objUxImp.MakeControlNonMandatoryList = new List<string>();
+                objUxImp = new UXImpl(document)
+                {
+                    ShowTempAccess = enableTemporaryAccess,
+                    MakeControlMandatoryList = viewData.RequestData.UpdateSysRequired,
+                    MakeControlNonMandatoryList = new List<string>(),
+                };
+
                 if (!string.IsNullOrEmpty(viewData.RequestData.SysNotReqNew))
                 {
                     foreach (var obj in viewData.RequestData.SysNotReqNew.Split('|'))
@@ -164,11 +172,7 @@ namespace Claims.Infrastructure
                 }
             }
 
-
-            if (!ReferenceEquals(formElement, null))
-            {
-                formElement.SetAttributeValue("isTabView", uxViewModel.IsTabView.Equals(-1) ? "true" : "false");
-            }
+            formElement?.SetAttributeValue("isTabView", uxViewModel.IsTabView.Equals(-1) ? "true" : "false");
         }
 
         private static void UpdateViewBreakMethod2ref (ref ViewData viewData, ref List<string> killNodes, ref List<string> nodesToBeKilled)
@@ -216,7 +220,7 @@ namespace Claims.Infrastructure
             }
 
             if ((viewData.Method.Equals("GET", StringComparison.InvariantCultureIgnoreCase) && viewData.RequestData.SysFormId <= 0 && !userLogin.IsAllowedEx(viewData.RequestData.SysSid, FormBase.RMO_CREATE))
-                    || (!object.ReferenceEquals(viewData.RequestData.SysReadOnlyNodes, null) && (viewData.RequestData.SysReadOnlyNodes.Contains("readOnlyPage") || (viewData.RequestData.SysReadOnlyNodes.Contains("readOnlyPageExceptSupp") && viewData.RequestData.SysReadOnlyNodes.Contains("readOnlyPageForSupp")))))
+                    || (viewData.RequestData.SysReadOnlyNodes is not null && (viewData.RequestData.SysReadOnlyNodes.Contains("readOnlyPage") || (viewData.RequestData.SysReadOnlyNodes.Contains("readOnlyPageExceptSupp") && viewData.RequestData.SysReadOnlyNodes.Contains("readOnlyPageForSupp")))))
             {
                 document.Descendants("button").Where(node => node.Attribute("type") != null && ((string)node.Attribute("type")).Equals("save")).Remove();
                 viewData.ResponseData.ViewModel.Links.RemoveAll(x => x.Method.Equals(HttpMethod.Post.Method));
@@ -229,7 +233,7 @@ namespace Claims.Infrastructure
             XElement element = key.Equals("formsubtitle")
                             ? document.Descendants("subtitle").FirstOrDefault()
                             : document.Descendants().FirstOrDefault(node => node.Attribute("name") != null && string.Equals(node.Attribute("name").Value, key, StringComparison.InvariantCultureIgnoreCase));
-            if (!ReferenceEquals(element, null))
+            if (element is not null)
             {
                 XAttribute objAttribute = element.Attributes(objProperties.PropertyName).FirstOrDefault();
                 if (objAttribute != null)
@@ -269,7 +273,7 @@ namespace Claims.Infrastructure
                 }
             }
 
-            if (!viewData.ViewId.Equals(default(int)) && viewData.RequestData.SysReadWriteNodes != null)
+            if (!viewData.ViewId.Equals(default) && viewData.RequestData.SysReadWriteNodes != null)
             {
                 var powerViewReadOnlyFields = document.Descendants("control").Where(node => node.Attribute("readonly") != null && node.Attribute("readonly").Value.Equals("true")).Attributes("name").ToList();
                 var commonFields = from firstItem in powerViewReadOnlyFields
@@ -318,9 +322,9 @@ namespace Claims.Infrastructure
 
         private static UXViewModel GetViewFromDb(ViewData viewData, UserLogin userLogin)
         {
-            UXViewModel view = new UXViewModel();
+            UXViewModel view = new ();
             string sqlQuery = "SELECT CLAIMS_UX_VIEW, TAB_VIEW_FLAG FROM NET_VIEW_FORMS WHERE DATA_SOURCE_ID= ~DSNID~ AND VIEW_ID = ~VIEWID~ AND FORM_NAME = ~FORMNAME~";
-            Dictionary<string, object> sqlParameters = new Dictionary<string, object>
+            Dictionary<string, object> sqlParameters = new ()
             {
                 { "DSNID", userLogin.DatabaseId },
                 { "VIEWID", viewData.ViewId }
@@ -343,7 +347,7 @@ namespace Claims.Infrastructure
 
             using (DbReader reader = DbFactory.ExecuteReader(userLogin.ConnectionStrings.ViewDataSource, sqlQuery, sqlParameters))
             {
-                if (!object.ReferenceEquals(reader, null) && reader.Read())
+                if (reader is not null && reader.Read())
                 {
                     view.UXView = reader.GetString("CLAIMS_UX_VIEW");
                     view.IsTabView = reader.GetInt16("TAB_VIEW_FLAG");
@@ -385,7 +389,7 @@ namespace Claims.Infrastructure
         private static string GetUserPrefXML(UserLogin userLogin)
         {
             string xml = string.Empty;
-            Dictionary<string, int> objParms = new Dictionary<string, int>();
+            Dictionary<string, int> objParms = new ();
             string sql = "SELECT PREF_XML FROM  USER_PREF_XML WHERE USER_ID = ~USER_ID~";
             objParms.Add("USER_ID", userLogin.UserId);
             object obj = DbFactory.ExecuteScalar(userLogin.objRiskmasterDatabase.ConnectionString, sql, objParms);
@@ -400,10 +404,10 @@ namespace Claims.Infrastructure
 
         private static void UpdateGroupAssociation(XDocument document, UserLogin userLogin)
         {
-            List<string> groupAssociations = new List<string>();
-            List<string> controlsToBeremoved = new List<string>();
+            List<string> groupAssociations = new ();
+            List<string> controlsToBeremoved = new ();
             string supplementalTableName = string.Empty;
-            IEnumerable<XElement> groupAssociatedNodes = document.Descendants("control").Where(node => !object.ReferenceEquals(node.Attribute("GroupAssoc"), null));
+            IEnumerable<XElement> groupAssociatedNodes = document.Descendants("control").Where(node => node.Attribute("GroupAssoc") is not null);
             if (!string.IsNullOrEmpty(GetNodeEnumerable(document, "form", "supp")))
             {
                 supplementalTableName = GetNodeEnumerable(document, "form", "supp");
@@ -411,7 +415,7 @@ namespace Claims.Infrastructure
                 ApplyGroupAssociation(document, groupAssociatedNodes, supplementalTableName, ref groupAssociations, ref controlsToBeremoved, userLogin);
                 controlsToBeremoved.ForEach(suppNode =>
                 {
-                    document.Descendants("control").Where(node => !object.ReferenceEquals(node.Attribute("name"), null) && node.Attribute("name").Value.Equals(suppNode, StringComparison.InvariantCultureIgnoreCase)).Remove();
+                    document.Descendants("control").Where(node => node.Attribute("name") is not null && node.Attribute("name").Value.Equals(suppNode, StringComparison.InvariantCultureIgnoreCase)).Remove();
                 });
                 if (groupAssociations.Count > 0 && groupAssociationElemet != null)
                 {
@@ -449,9 +453,9 @@ namespace Claims.Infrastructure
                 if (!isAdminTracking)
                 {
                     XElement fieldElement = formGA.Descendants("field").FirstOrDefault(node => node.Attribute("name") != null && node.Attribute("name").Value.Equals(childControlNode.SplitedGroupAssoc));
-                    if (!object.ReferenceEquals(fieldElement, null))
+                    if (fieldElement is not null)
                     {
-                        controlId = !object.ReferenceEquals(fieldElement.Attribute("uxservercontrolname"), null)
+                        controlId = fieldElement.Attribute("uxservercontrolname") is not null
                             ? fieldElement.Attribute("uxservercontrolname").Value
                             : fieldElement.Attribute("servercontrolname").Value;
                     }
@@ -472,7 +476,7 @@ namespace Claims.Infrastructure
                 controlId = string.Format("supp_{0}", childControlNode.SplitedGroupAssoc.Split('.').LastOrDefault());
             }
 
-            if (!string.IsNullOrEmpty(controlId) && !document.Descendants().Any(node => !object.ReferenceEquals(node.Attribute("name"), null) && controlId.Split(',').Contains(node.Attribute("name").Value, StringComparer.InvariantCultureIgnoreCase)))
+            if (!string.IsNullOrEmpty(controlId) && !document.Descendants().Any(node => node.Attribute("name") is not null && controlId.Split(',').Contains(node.Attribute("name").Value, StringComparer.InvariantCultureIgnoreCase)))
             {
                 controlId = string.Empty;
             }
@@ -493,10 +497,10 @@ namespace Claims.Infrastructure
         private static void SupplementalHistoryGridNode(XDocument view, ViewData viewData)
         {
             XElement objSuppGridGrp = null;
-            IEnumerable<XElement> grids = view.Descendants("control").Where(x => !object.ReferenceEquals(x.Attribute("type"), null) && x.Attribute("type").Value.Equals("ZapatecHistoryGrid", StringComparison.InvariantCultureIgnoreCase));
+            IEnumerable<XElement> grids = view.Descendants("control").Where(x => x.Attribute("type") is not null && x.Attribute("type").Value.Equals("ZapatecHistoryGrid", StringComparison.InvariantCultureIgnoreCase));
             objSuppGridGrp = new XElement("supphistgrid");
 
-            if (object.ReferenceEquals(viewData.ResponseData.ModifiedControlsList, null))
+            if (viewData.ResponseData.ModifiedControlsList is null)
             {
                 return;
             }
@@ -517,10 +521,7 @@ namespace Claims.Infrastructure
             if (objSuppGridGrp.Descendants("displaycolumn").Any())
             {
                 var viewToolbar = view.Descendants("toolbar").LastOrDefault();
-                if (viewToolbar != null)
-                {
-                   viewToolbar.AddBeforeSelf(objSuppGridGrp);
-                }
+                viewToolbar?.AddBeforeSelf(objSuppGridGrp);
             }
         }
 

@@ -89,15 +89,14 @@ namespace Claims.Infrastructure
         /// </summary>
         public int Add(Exception e, BusinessAdaptorErrorType ErrorType)
         {
-#pragma warning disable S3247 // Duplicate casts should not be made
-            if (e is PermissionViolationException)
+            if (e is PermissionViolationException ep)
             {
-                PermissionViolationException ep = (PermissionViolationException)e;
                 return AddPermissionError(ep.accessType, ep.module);
             }
             else
+            {
                 return m_Errors.Add(new BusinessAdaptorError(e, ErrorType));
-#pragma warning restore S3247 // Duplicate casts should not be made
+            }
         }
 
         /// <summary>

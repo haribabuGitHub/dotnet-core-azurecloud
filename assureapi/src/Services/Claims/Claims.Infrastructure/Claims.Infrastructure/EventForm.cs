@@ -64,23 +64,9 @@
         public EventForm(FormDataAdaptor formDataAdaptor)
             : base(formDataAdaptor)
         {
-            base.m_ClassName = CLASS_NAME;
+            base.ClassName = CLASS_NAME;
             objLimits = new UserLoginLimits(Adaptor.UserLogin);
             sLangCode = Convert.ToString(formDataAdaptor.UserLogin.objUser.NlsCode);
-        }
-
-        /// <summary>
-        /// Gets the object cache.
-        /// </summary>
-        /// <value>
-        /// The object cache.
-        /// </value>
-        private LocalCache Cache
-        {
-            get
-            {
-                return objData.Context.LocalCache;
-            }
         }
 
         /// <summary>
@@ -93,7 +79,7 @@
         {
             get
             {
-                return objData as Event;
+                return Data as Event;
             }
         }
 
@@ -117,7 +103,7 @@
         /// </summary>
         public override void AfterSave()
         {
-            Dictionary<string, object> sqlParameters = new Dictionary<string, object>
+            Dictionary<string, object> sqlParameters = new()
         {
             { "CompleteDate", Conversion.GetDate(Conversion.GetOverRideDate(base.ClientId, this.m_fda.UserLogin.Configuration, this.m_fda.UserLogin.ConnectionStrings).Date.ToShortDateString()) },
             { "EventId", EventData.EventId },
@@ -145,10 +131,10 @@
         /// <param name="Cancel">if set to <c>true</c> [cancel].</param>
         public override void BeforeSave(ref bool Cancel)
         {
-            Dictionary<string, object> sqlParameters = new Dictionary<string, object>
-        {
-            { "eventId", EventData.EventId },
-        };
+            Dictionary<string, object> sqlParameters = new ()
+            {
+                { "eventId", EventData.EventId },
+            };
             base.BeforeSave(ref Cancel);
 
             if (EventData.Context.InternalSettings.SysSettings.EVTypeAccFlag && objLimits != null && !objLimits.EventTypeCreateAllowed(EventData.EventTypeCode))//If UserLimits Enabled...
@@ -194,18 +180,18 @@
         /// <returns>The trim hash table.</returns>
         public override Hashtable GetTrimHashTable()
         {
-            Hashtable ht = new Hashtable
-        {
-            { "Comments", "Comments" },
-            { "HTMLComments", "HTMLComments" },
-            { "PiList", "PiList" },
-            { "ProgressNoteList", "ProgressNoteList" },
-            { "EventOsha", "EventOsha" },
-            { "EventFallIndicator", "EventFallIndicator" },
-            { "EventMedwatch", "EventMedwatch" },
-            { "EventSentinel", "EventSentinel" },
-            { "ClaimList", "ClaimList" },
-        };
+            Hashtable ht = new()
+            {
+                { "Comments", "Comments" },
+                { "HTMLComments", "HTMLComments" },
+                { "PiList", "PiList" },
+                { "ProgressNoteList", "ProgressNoteList" },
+                { "EventOsha", "EventOsha" },
+                { "EventFallIndicator", "EventFallIndicator" },
+                { "EventMedwatch", "EventMedwatch" },
+                { "EventSentinel", "EventSentinel" },
+                { "ClaimList", "ClaimList" },
+            };
             return ht;
         }
 
@@ -233,7 +219,7 @@
                 ResetSysExData("NewEvent", "1");
             }
 
-            CodeType eventCat = new CodeType
+            CodeType eventCat = new()
             {
                 Id = Convert.ToInt32(DbFactory.ExecuteScalar(EventData.Context.DbConn.ConnectionString,
                     $"SELECT C2.CODE_ID FROM CODES C1 JOIN CODES C2 ON C1.RELATED_CODE_ID = C2.CODE_ID WHERE C1.CODE_ID = {this.EventData.EventIndCode}")),
@@ -363,7 +349,7 @@
             string sOrgLevelCurrentTime = string.Empty;
             DateTime dtTemp = this.SystemDate.ToUniversalTime();
             int iTimeZoneTracking = 0;
-            Dictionary<string, string> dictParams = new Dictionary<string, string>();
+            Dictionary<string, string> dictParams = new();
             string sSQL;
             if (!EventData.EventNumber.Equals(""))
             {
@@ -406,7 +392,7 @@
             }
 
             int orgTimeZoneLevel = EventData.Context.InternalSettings.SysSettings.OrgTimeZoneLevel;
-            Tuple<int, DateTime, string, string> parameterTuple = new Tuple<int, DateTime, string, string>(orgTimeZoneLevel, dtTemp, sToday, sTime);
+            Tuple<int, DateTime, string, string> parameterTuple = new(orgTimeZoneLevel, dtTemp, sToday, sTime);
             OnValidateForm1(ref iFacilityID, ref iTimeZoneTracking, ref sOrgLevelToday, ref dtOrgLevelCurrentDateTime, ref sOrgLevelCurrentTime, ref bError, parameterTuple);
             OnValidateForm2(ref bError, ref iTimeZoneTracking, ref sOrgLevelToday, ref dtOrgLevelCurrentDateTime, parameterTuple);
             OnValidateForm3(ref bError, ref iTimeZoneTracking, ref sOrgLevelToday, sOrgLevelCurrentTime, dtOrgLevelCurrentDateTime, parameterTuple);
@@ -539,7 +525,7 @@
                 AddReadOnlyNode("eventnumber");
             }
 
-            bIsAnyClaimHavePolicy = Convert.ToInt64(objData.Context.DbConnLookup.ExecuteScalar(string.Format("SELECT COUNT(1) FROM CLAIM_X_POLICY INNER JOIN CLAIM ON CLAIM_X_POLICY.CLAIM_ID = CLAIM.CLAIM_ID WHERE EVENT_ID = {0}", EventData.EventId))) > 0;
+            bIsAnyClaimHavePolicy = Convert.ToInt64(Data.Context.DbConnLookup.ExecuteScalar(string.Format("SELECT COUNT(1) FROM CLAIM_X_POLICY INNER JOIN CLAIM ON CLAIM_X_POLICY.CLAIM_ID = CLAIM.CLAIM_ID WHERE EVENT_ID = {0}", EventData.EventId))) > 0;
             CreateSysExData("IsAnyClaimHavePolicy", Convert.ToString(bIsAnyClaimHavePolicy));
             if (!EventData.Context.RMUser.IsAllowedEx(this.SecurityId, FormBase.RMO_SHOW_QUALITY_MANAGEMENT_TAB))
             {
@@ -637,7 +623,7 @@
                     AddKillNode("psodata");
                 }
 
-                List<string> eventTypeValues = new List<string>();
+                List<string> eventTypeValues = new();
                 using (DbReader objReader = DbFactory.ExecuteReader(EventData.Context.DbConn.ConnectionString, "SELECT EVENT_TYPE_CODE FROM SYS_EVENT_TYPE_PSO"))
                 {
                     while (objReader.Read())
@@ -675,18 +661,12 @@
         {
             if (bIsAnyClaimHavePolicy)
             {
-                Dictionary<string, object> sqlParameters = new Dictionary<string, object>();
-                int iClaimId = 0;
-                int iPrimaryPolicyId = 0;
-                sqlParameters.Add("PrimaryPolicyId", iPrimaryPolicyId);
-                sqlParameters.Add("ClaimId", iClaimId);
                 string sTransStatus = "false";
-
-                using DbReader rdr = DbFactory.ExecuteReader(EventData.Context.DbConn.ConnectionString, string.Format("SELECT * FROM CLAIM WHERE EVENT_ID={0}", this.EventData.EventId.ToString()));
+                using DbReader rdr = DbFactory.ExecuteReader(EventData.Context.DbConn.ConnectionString, $"SELECT * FROM CLAIM WHERE EVENT_ID={this.EventData.EventId}");
                 while (rdr.Read())
                 {
-                    iClaimId = rdr.GetInt("CLAIM_ID");
-                    iPrimaryPolicyId = rdr.GetInt("PRIMARY_POLICY_ID");
+                    int iClaimId = rdr.GetInt("CLAIM_ID");
+                    int iPrimaryPolicyId = rdr.GetInt("PRIMARY_POLICY_ID");
                     if (iPrimaryPolicyId == 0)
                     {
                         break;
@@ -734,7 +714,7 @@
             string sSQL;
             int orgTimeZoneLevel = parameterTuple.Item1;
             DateTime dtTemp = parameterTuple.Item2;
-            Dictionary<string, string> dictParams = new Dictionary<string, string>();
+            Dictionary<string, string> dictParams = new ();
             if (orgTimeZoneLevel != 0)
             {
                 sSQL = @"SELECT ";

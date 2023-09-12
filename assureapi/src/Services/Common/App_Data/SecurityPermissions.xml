@@ -87,7 +87,7 @@
         <item id="download" funcid="165605"  />
       </attachment>
     </defendant>
-    <personsinvolved funcid="27100">
+    <personinvolved funcid="27100">
       
       <item id="edit"     funcid="27102" />
       <item id="add"      funcid="27103"/>
@@ -105,7 +105,7 @@
         <item id="email"    funcid="2710604"  />
         <item id="download" funcid="2710605" />
       </attachment>
-    </personsinvolved>
+    </personinvolved>
 
     <!-- RMA-27383 start -->
     <cmxtreatmentpln funcid ="27100">
@@ -167,7 +167,7 @@
           <item id="download" funcid="150605" />
         </attachment>
       </expert>
-      <personsinvolved funcid="33100">
+      <personinvolved funcid="33100">
         <piprocedure funcid="33700"/>
         <piworkloss funcid="33550"/>
         <pirestriction funcid="33400"/>
@@ -182,7 +182,7 @@
           <item id="email"    funcid="3310604"  />
           <item id="download" funcid="3310605" />
         </attachment>
-      </personsinvolved>
+      </personinvolved>
       <demandoffer funcid="45000">
         <attachment           funcid="45006" >
           <item id="add"      funcid="4500601"  />
@@ -347,7 +347,7 @@
           <item id="download" funcid="435605" />
         </attachment>
       </expert>
-      <personsinvolved funcid="34100">
+      <personinvolved funcid="34100">
         <piprocedure funcid="34700"/>
         <piworkloss funcid="34550"/>
         <pirestriction funcid="34400"/>
@@ -361,7 +361,7 @@
           <item id="email"    funcid="3410604"  />
           <item id="download" funcid="3410605" />
         </attachment>
-      </personsinvolved>
+      </personinvolved>
       <demandoffer funcid="45200">
         <attachment           funcid="45206" >
           <item id="add"      funcid="4520601"  />
@@ -373,7 +373,7 @@
       </demandoffer>
     </litigation>
 
-    <personsinvolved funcid="28100">
+    <personinvolved funcid="28100">
       <piprocedure funcid="28700"/>
       <piworkloss funcid="28550"/>
       <PiDependents funcid="28250"/>
@@ -387,7 +387,7 @@
         <item id="email"    funcid="2810604" />
         <item id="download" funcid="2810605" />
       </attachment>
-    </personsinvolved>
+    </personinvolved>
 
     <policyenh funcid="25000">
       <attachment           funcid="25006" >
@@ -590,7 +590,7 @@
           <item id="download" funcid="4540605" />
         </attachment>
       </demandoffer>
-      <personsinvolved funcid="37100">
+      <personinvolved funcid="37100">
         <piprocedure funcid="37700"/>
         <piworkloss funcid="37550"/>
         <pirestriction funcid="37400"/>
@@ -604,10 +604,10 @@
           <item id="email"    funcid="3710604" />
           <item id="download" funcid="3710605" />
         </attachment>
-      </personsinvolved>
+      </personinvolved>
     </litigation>
 
-    <personsinvolved funcid="29100">
+    <personinvolved funcid="29100">
       <piprocedure funcid="29700"/>
       <PiDependents funcid="29250"/>
       <piworkloss funcid="29550"/>
@@ -621,7 +621,7 @@
         <item id="email"    funcid="2910604" />
         <item id="download" funcid="2910605" />
       </attachment>
-    </personsinvolved>
+    </personinvolved>
     <policyenh funcid="42000">
       <attachment             funcid="42006" >
         <item id="add"        funcid="4200601" />
@@ -733,7 +733,7 @@
           <item id="download" funcid="6135605" />
         </attachment>
       </expert>
-      <personsinvolved funcid="36100">
+      <personinvolved funcid="36100">
         <piprocedure funcid="36700"/>
         <piworkloss funcid="36550"/>
         <pirestriction funcid="36400"/>
@@ -747,10 +747,10 @@
           <item id="email"    funcid="3610604"  />
           <item id="download" funcid="3610605" />
         </attachment>
-      </personsinvolved>
+      </personinvolved>
     </litigation>
 
-    <personsinvolved funcid="31100">
+    <personinvolved funcid="31100">
       <piprocedure funcid="31700"/>
       <pirestriction funcid="31400"/>
       <PiDependents funcid="31250"/>
@@ -764,7 +764,7 @@
         <item id="email"    funcid="3110604" />
         <item id="download" funcid="3110605" />
       </attachment>
-    </personsinvolved>
+    </personinvolved>
     <mediations funcid="77300">
       <item id="view"		funcid="77301" />
       <item id="edit"     funcid="77302" />
@@ -975,7 +975,7 @@
         </attachment>
       </expert>
 
-      <personsinvolved funcid="35100">
+      <personinvolved funcid="35100">
         <piprocedure funcid="35700"/>
         <piworkloss funcid="35550"/>
         <pirestriction funcid="35400"/>
@@ -989,7 +989,7 @@
           <item id="email"    funcid="3510604"  />
           <item id="download" funcid="3510605" />
         </attachment>
-      </personsinvolved>
+      </personinvolved>
 
       <demandoffer funcid="45100">
         <attachment           funcid="45106" >
@@ -1002,7 +1002,7 @@
       </demandoffer>
     </litigation>
 
-    <personsinvolved funcid="30100">
+    <personinvolved funcid="30100">
       <piprocedure funcid="30700"/>
       <piworkloss funcid="30550"/>
       <PiDependents funcid="30250"/>
@@ -1021,7 +1021,7 @@
         <item id="email"    funcid="3010604" />
         <item id="download" funcid="3010605" />
       </attachment>
-    </personsinvolved>
+    </personinvolved>
 
     <policyenh funcid="26000">
       <attachment           funcid="26006" >
@@ -1147,7 +1147,7 @@
         </attachment>
       </demandoffer>
     </mediations>
-    <personsinvolved funcid="4702900">
+    <personinvolved funcid="4702900">
       <piprocedure funcid="4703400"/>
       <pirestriction funcid="4703200"/>
       <piworkloss funcid="4703250"/>
@@ -1161,7 +1161,7 @@
         <item id="email"    funcid="470290604"  />
         <item id="download" funcid="470290605" />
       </attachment>
-    </personsinvolved>
+    </personinvolved>
 
 
 
@@ -1183,7 +1183,7 @@
         </attachment>
       </expert>
 
-      <personsinvolved>
+      <personinvolved>
         <piprocedure funcid="4704600"/>
         <piworkloss funcid="4704450"/>
         <pirestriction funcid="4704300"/>
@@ -1197,7 +1197,7 @@
           <item id="email"    funcid="470400604"  />
           <item id="download" funcid="470400605" />
         </attachment>
-      </personsinvolved>
+      </personinvolved>
       <demandoffer>
         <attachment           funcid="4701906" >
           <item id="add"      funcid="470190601"  />
@@ -1345,7 +1345,7 @@
         <item id="download" funcid="480150605"  />
       </attachment>
     </defendant>
-    <personsinvolved funcid="4802900">
+    <personinvolved funcid="4802900">
       <item id="edit"     funcid="4802902" />
       <item id="add"      funcid="4802903"/>
       <item id="delete"   funcid="4802904" />
@@ -1362,7 +1362,7 @@
         <item id="email"    funcid="480290604"  />
         <item id="download" funcid="480290605" />
       </attachment>
-    </personsinvolved>
+    </personinvolved>
     <litigation funcid="4801200">
       <attachment           funcid="4801206">
         <item id="add"      funcid="480120601" />
@@ -1380,7 +1380,7 @@
           <item id="download" funcid="480135605" />
         </attachment>
       </expert>
-      <personsinvolved funcid="4804000">
+      <personinvolved funcid="4804000">
         <piprocedure funcid="4804600"/>
         <piworkloss funcid="4804450"/>
         <pirestriction funcid="4804300"/>
@@ -1395,7 +1395,7 @@
           <item id="email"    funcid="480400604"  />
           <item id="download" funcid="480400605" />
         </attachment>
-      </personsinvolved>
+      </personinvolved>
       <demandoffer funcid="4801900">
         <attachment           funcid="4801906" >
           <item id="add"      funcid="480190601"  />
@@ -1530,7 +1530,7 @@
       <!--//JIRA RMA-33456 ajohari2-->
       <item id="attachments" funcid="29000016" />
     </notes>
-    <personsinvolved funcid="11150">
+    <personinvolved funcid="11150">
       <piprocedure funcid="11750"/>
       <PiDependents funcid="11300"/>
       <piworkloss funcid="11600"/>
@@ -1544,8 +1544,8 @@
         <item id="email"    funcid="1115604" />
         <item id="download" funcid="1115605" />
       </attachment>
-    </personsinvolved>
-    <datedtext funcid ="12650">
+    </personinvolved>
+    <eventxdatedtext funcid ="12650">
       <item id="view"		funcid="12651" />
       <item id="edit"     funcid="12652" />
       <item id="add"      funcid="12653"/>
@@ -1558,9 +1558,8 @@
         <item id="email"    funcid="1265604" />
         <item id="download" funcid="1265605" />
       </attachment>
-    </datedtext>
-
-  </event>
+    </eventxdatedtext>
+</event>
 
   <policy funcid="9000">
     <notes funcid="9350">
@@ -1581,7 +1580,7 @@
       <item id="download" funcid="900605" />
     </attachment>
 
-    <personsinvolved funcid="32100">
+    <personinvolved funcid="32100">
       <medicalmanagement funcid="32800" />
       <!-- rgulati9 RMA-65514 -->
       <attachment           funcid="32106" >
@@ -1591,7 +1590,7 @@
         <item id="email"    funcid="3210604"  />
         <item id="download" funcid="3210605" />
       </attachment>
-    </personsinvolved>
+    </personinvolved>
 
   </policy>
 

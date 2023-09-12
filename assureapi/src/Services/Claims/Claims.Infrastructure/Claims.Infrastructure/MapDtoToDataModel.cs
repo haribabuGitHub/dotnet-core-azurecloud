@@ -3,7 +3,7 @@
     using Claims.Application;
     using Claims.Common;
     using Claims.DataModel;
-using Claims.ExceptionTypes;
+    using Claims.ExceptionTypes;
     using Claims.Models;
     using Microsoft.AspNetCore.Hosting;
     using Microsoft.Extensions.Configuration;
@@ -149,13 +149,9 @@ using Claims.ExceptionTypes;
             {
                 string srcPropName = srcProp.Name;
                 if (srcProp.Name.Equals("Children", StringComparison.InvariantCultureIgnoreCase))
-#pragma warning disable S125 // Sections of code should not be commented out
                 {
                     continue;
-                    //PopulateChildren(source, destination, helperObject, typeDest, srcPropName, srcProp);
-                    //return;
                 }
-#pragma warning restore S125 // Sections of code should not be commented out
 
                 targetProperty = typeDest.GetProperty(srcPropName);
                 if (SkipSet(source, helperObject.OptimisticLockFields, sourceName, targetProperty, srcProp))
@@ -185,42 +181,6 @@ using Claims.ExceptionTypes;
                     }
 
                     SetDataModelValue(source, destination, extendedTypeAttribute, targetProperty, srcProp, supplementalField);
-                }
-            }
-        }
-
-        /// <summary>
-        /// Executes the child action.
-        /// </summary>
-        /// <param name="objDmf">The object DMF.</param>
-        /// <param name="targetValue">The target value.</param>
-        /// <param name="typeName">Name of the type.</param>
-        /// <param name="element">The element.</param>
-#pragma warning disable S1144 // Unused private types or members should be removed
-        private static void ExecuteChildAction(HelperObject helperObject, DataCollection targetValue, string typeName, dynamic element)
-#pragma warning restore S1144 // Unused private types or members should be removed
-        {
-            DataRoot root = GetDataRoot(helperObject.DataModelFactory, typeName, element);
-            var syncRoot = ((root as DataObject).Properties.SyncRoot as Hashtable);
-            string keyFieldName = syncRoot.Keys.Cast<string>().FirstOrDefault(s => (string)syncRoot[s] == (root as DataObject).KeyFieldName);
-            int keyValue = (int)element.GetType().GetProperty(keyFieldName).GetValue(element, null);
-            dynamic o2 = Convert.ChangeType(root, root.GetType());
-            string action = (element as ViewModel).Action;
-
-            if (!string.IsNullOrEmpty(action))
-            {
-                if (targetValue.ContainsKey(keyValue) && (action.Equals("delete", StringComparison.InvariantCultureIgnoreCase) || action.Equals("update", StringComparison.InvariantCultureIgnoreCase)))
-                {
-                    PopulateDataModelObject(element, targetValue[keyValue], helperObject, element.GetType().Name);
-                    if ((element as ViewModel).Action.Equals("delete", StringComparison.InvariantCultureIgnoreCase))
-                    {
-                        RemoveItem(targetValue, keyValue);
-                    }
-                }
-                else if (action.Equals("add", StringComparison.InvariantCultureIgnoreCase))
-                {
-                    PopulateDataModelObject(element, o2, helperObject, element.GetType().Name);
-                    targetValue.Add(o2);
                 }
             }
         }
@@ -317,33 +277,7 @@ using Claims.ExceptionTypes;
 
             return destination;
         }
-
-        /// <summary>
-        /// Gets the data root.
-        /// </summary>
-        /// <param name="objDmf">The object DMF.</param>
-        /// <param name="typeName">Name of the type.</param>
-        /// <param name="element">The element.</param>
-        /// <returns></returns>
-        private static DataRoot GetDataRoot(DataModelFactory objDmf, string typeName, dynamic element)
-        {
-            DataRoot root;
-            switch (typeName)
-            {
-                case "PersonInvolved":
-                    {
-                        string piType = PersonInvolvedList.GetPiType((element as Application.PersonInvolved).PiTypeCode.ShortCode);
-                        root = objDmf.GetDataModelObject(piType, false);
-                        break;
-                    }
-                default:
-                    root = objDmf.GetDataModelObject(typeName, false);
-                    break;
-            }
-
-            return root;
-        }
-
+        
         /// <summary>
         /// Gets the extended type attribute.
         /// </summary>
@@ -720,25 +654,24 @@ using Claims.ExceptionTypes;
                 PopulateDataModelObject(srcProp.GetValue(source, null), targetProperty.GetValue(destination, null), helperObject, srcProp.Name);
             }
             catch
-            { 
-              // When data not present in the child table, bypass the population.
+            {
+                // When data not present in the child table, bypass the population.
             }
         }
 
         public static List<Dictionary<string, object>> PopulateChildren(object source, object destination, HelperObject helperObject, Type typeDest, string srcPropName, PropertyInfo srcProp)
         {
             PropertyInfo targetProperty;
-            List<Dictionary<string, object>> serializedChildren = new List<Dictionary<string, object>>();
+            List<Dictionary<string, object>> serializedChildren = new ();
             List<Dictionary<string, object>> children = srcProp.GetValue(source, null) as List<Dictionary<string, object>>;
-        List<Dictionary<string,int>> allowedDataCollection = helperObject.DataCollectionMapping.TryGetValue(source.GetType().Name, out List<Dictionary<string,int>> value) ? value : new();
+            List<Dictionary<string, int>> allowedDataCollection = helperObject.DataCollectionMapping.TryGetValue(source.GetType().Name, out List<Dictionary<string, int>> value) ? value : new();
             children?.ForEach(child =>
             {
                 Dictionary<string, object> serializedChild = null;
                 foreach (var item in child)
-#pragma warning disable S125 // Sections of code should not be commented out
                 {
-                Dictionary<string,int> pairs = allowedDataCollection.First(x => x.ContainsKey(item.Key));
-                if (pairs is null)
+                    Dictionary<string, int> pairs = allowedDataCollection.First(x => x.ContainsKey(item.Key));
+                    if (pairs is null)
                     {
                         continue;
                     }
@@ -759,22 +692,17 @@ using Claims.ExceptionTypes;
                         itemValue = JsonConvert.DeserializeObject(item.Value.ToString(), listType) as IList;
                     }
 
-                if (itemValue.Count > pairs[item.Key])
-                {
-                    throw new RMAppException($"Number of children in {typeName} is more than configured."); 
-                }
+                    if (itemValue.Count > pairs[item.Key])
+                    {
+                        throw new RMAppException($"Number of children in {typeName} is more than configured.");
+                    }
 
-                serializedChild = new Dictionary<string, object>
-                {
-                    { item.Key, itemValue }
-                };
+                    serializedChild = new Dictionary<string, object>
+                    {
+                        { item.Key, itemValue }
+                    };
 
-                    //foreach (var element in itemValue)
-                    //{
-                    //    ExecuteChildAction(helperObject, targetValue, typeName, element);
-                    //}
                 }
-#pragma warning restore S125 // Sections of code should not be commented out
                 if (serializedChild is not null)
                 {
                     serializedChildren.Add(serializedChild);
@@ -816,14 +744,6 @@ using Claims.ExceptionTypes;
                     o2.DesignMode = true;
                     PopulateDataModelObject(listItem, o2, helperObject, listItem.GetType().Name);
                 }
-            }
-        }
-
-        private static void RemoveItem(DataCollection targetValue, int keyValue)
-        {
-            if (targetValue.ContainsKey(keyValue))
-            {
-                targetValue.Remove(keyValue);
             }
         }
 

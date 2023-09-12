@@ -89,16 +89,14 @@ namespace Claims.Application
 
         public object GetMember<T>(string path)
         {
-            object result = default(object);
+            object result = default;
             foreach (string name in path.Split('.'))
             {
                 TryGetMember(name, out result);
                 List<string> innerPath = path.Split('.').ToList();
                 innerPath.Remove(name);
 
-                JObject jObject = result as JObject;
-
-                if (jObject != null)
+                if (result is JObject jObject)
                 {
                     foreach (string propName in innerPath)
                     {
@@ -108,14 +106,12 @@ namespace Claims.Application
                     return Newtonsoft.Json.JsonConvert.DeserializeObject<T>(jObject.ToString());
                 }
 
-                ExpandoObject val = result as ExpandoObject;
-
-                if (val == null)
+                if (result is not ExpandoObject val)
                 {
                     return result;
                 }
 
-                if (innerPath.Count.Equals(default(int)))
+                if (innerPath.Count.Equals(default))
                 {
                     return result;
                 }

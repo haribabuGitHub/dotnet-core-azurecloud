@@ -12,6 +12,7 @@
     using Claims.Db;
     using Claims.ExceptionTypes;
     using Claims.Models;
+    using Claims.Security;
     using Microsoft.AspNetCore.Hosting;
 
 
@@ -109,6 +110,11 @@
                 IList instanceList = GetModelList(propertyValue);
                 foreach (var item in propertyValue as DataCollection)
                 {
+                    if (!UserHasPermission(source as DataObject, helperObject, propertyValue as DataCollection, item as DataObject, 1))
+                    {
+                        continue;
+                    }
+
                     var instance = ModelAssembly.Instance.CreateInstance($"{ModelAssembly.DefaultAssemblyName}.{item.GetType().Name}");
                     PopulateModelObject(item, instance, helperObject, item.GetType().Name);
                     instanceList.Add(instance);
@@ -400,11 +406,7 @@
             {
                 lookupdesc = Conversion.ConvertObjToStr(DbFactory.ExecuteScalar((source as DataModel.SupplementalField).Context.DbConn.ConnectionString, "SELECT " + (source as DataModel.SupplementalField).SysAdminTrackDisplayFld + " FROM " + (source as DataModel.SupplementalField).SysAdminTrackTableName + " WHERE " + (source as DataModel.SupplementalField).SysAdminTrackTableName + "_ID = '" + Conversion.ConvertObjToStr(propertyValue) + "'"));
                 string sSysAdminTrackDisplayName = (source as DataModel.SupplementalField).SysAdminTrackDisplayFld;
-
-#pragma warning disable S125 // Sections of code should not be commented out
-                            //int pos = sSysAdminTrackDisplayName.LastIndexOf("_") + 1;
                 int pos = 0;
-#pragma warning restore S125 // Sections of code should not be commented out
                 sSysAdminTrackDisplayName = sSysAdminTrackDisplayName[pos..];
                 if (!string.IsNullOrEmpty(lookupdesc))
                 {
@@ -518,6 +520,38 @@
             {
                 throw (ex.InnerException ?? ex);
             }
+        }
+
+        internal static bool UserHasPermission(DataObject dataObject, HelperObject helperObject, DataCollection dataCollection, DataObject item, int operationType)
+        {
+            if (dataCollection is null)
+            {
+                return true;
+            }
+
+            string typeName = dataCollection.GetTypeName();
+            if (item is DataModel.Claim)
+            {
+                typeName = item.Context.LocalCache.GetShortCode((item as DataModel.Claim).LineOfBusCode);
+            }
+            else if (dataCollection.Parent is not null)
+            {
+                if (dataCollection.Parent.GetType().Name.Equals("Claim", StringComparison.InvariantCultureIgnoreCase))
+                {
+                    typeName = $"{item.Context.LocalCache.GetShortCode(((dataCollection.Parent as DataModel.Claim).LineOfBusCode))}_{typeName}";
+                }
+                else
+                {
+                    typeName = $"{dataCollection.Parent.GetType().Name}_{typeName}";
+                }
+            }
+
+            if (helperObject.SecurityPermissions.TryGetValue(typeName.ToLower(), out string value))
+            {
+                return dataObject.Context.RMUser.IsAllowedEx(Conversion.ConvertStrToInteger(value), operationType);
+            }
+
+            return false;
         }
 
         private static void SetListObjectTypes(object source, object destination, HelperObject helperObject, PropertyInfo srcProp, PropertyInfo targetProperty)

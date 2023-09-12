@@ -1,7 +1,12 @@
 ﻿namespace Claims.Shared.Business.PolicyInterface
 {
     using System;
+    using System.Collections.Generic;
+    using System.Data;
+    using System.Text;
     using System.Xml;
+    using System.Xml.Linq;
+    using System.Xml.XPath;
     using Claims.Cache;
     using Claims.Common;
     using Claims.Db;
@@ -296,5 +301,139 @@
             return objXmlDocument;
         }
 
+        public string GetDownLoadXMLData(string p_sTableName, int p_iTableRowId)
+        {
+            DataSet dataSet = null;
+            string result = string.Empty;
+            LocalCache localCache = null;
+            Dictionary<string, int> dictionary = new();
+            try
+            {
+                localCache = new LocalCache(m_sConnectString, m_iClientId, this.configKeys, connectionStrings);
+                int num = localCache.GetTableId(p_sTableName);
+                StringBuilder stringBuilder = new();
+                if (p_sTableName != string.Empty && p_iTableRowId != 0)
+                {
+                    stringBuilder.Append("SELECT ACORD_XML FROM PS_DOWNLOAD_DATA_XML ");
+                    if (!dictionary.ContainsKey("TableId"))
+                    {
+                        dictionary.Add("TableId", num);
+                    }
+
+                    switch (p_sTableName)
+                    {
+                        case "POLICY":
+                            stringBuilder.Append(" WHERE TABLE_ID = ~TableId~ AND TABLE_ROW_ID =" + p_iTableRowId);
+                            break;
+                        case "POLICY_X_CVG_TYPE":
+                            stringBuilder.Append(" WHERE TABLE_ID = ~TableId~ AND TABLE_ROW_ID =" + p_iTableRowId);
+                            break;
+                        case "POLICY_X_UNIT":
+                            stringBuilder.Append(" WHERE TABLE_ID = ~TableId~ AND TABLE_ROW_ID=" + p_iTableRowId);
+                            break;
+                        case "POLICY_X_ENTITY":
+                            stringBuilder.Append(" , POLICY_X_ENTITY WHERE POLICY_X_ENTITY.POLICYENTITY_ROWID=PS_DOWNLOAD_DATA_XML.TABLE_ROW_ID AND TABLE_ID = ~TableId~ AND POLICY_X_ENTITY.ENTITY_ID=" + p_iTableRowId + " ");
+                            break;
+                    }
+
+                    dataSet = DbFactory.ExecuteDataSet(m_sConnectString, stringBuilder.ToString(), dictionary, m_iClientId);
+                }
+
+                if (dataSet != null && dataSet.Tables[0] != null && dataSet.Tables[0].Rows.Count > 0)
+                {
+                    result = dataSet.Tables[0].Rows[0]["ACORD_XML"].ToString();
+                    stringBuilder.Remove(0, stringBuilder.Length);
+                }
+            }
+            catch (Exception inner)
+            {
+                throw new RMAppException(Globalization.GetString("PolicySystemInterface.GetDownLoadXMLData.NoRecordsFound", m_iClientId), inner);
+            }
+            finally
+            {
+                dataSet?.Dispose();
+                localCache?.Dispose();
+            }
+
+            return result;
+        }
+
+        /// <summary>
+        /// Gets the policy system paramteres.
+        /// </summary>
+        /// <param name="sParamter">The s paramter.</param>
+        /// <param name="iPolicySystemId">The i policy system identifier.</param>
+        /// <returns></returns>
+        public string GetPolicySystemParamteres(string sParamter, int iPolicySystemId)
+        {
+            string result = string.Empty;
+            using DbReader dbReader = DbFactory.GetDbReader(m_sConnectString, $"SELECT {sParamter} FROM POLICY_X_WEB WHERE POLICY_SYSTEM_ID={iPolicySystemId}");
+            if (dbReader.Read())
+            {
+                result = Conversion.ConvertObjToStr(dbReader.GetValue(0));
+            }
+            return result;
+        }
+
+        /// <summary>
+        /// Gets down load XML node specifi0c data.
+        /// </summary>
+        /// <param name="p_sTableName">Name of the p s table.</param>
+        /// <param name="p_iTableRowId">The p i table row identifier.</param>
+        /// <param name="p_iPolicyId">The p i policy identifier.</param>
+        /// <param name="sNode">The s node.</param>
+        /// <param name="bItemFlag">if set to <c>true</c> [b item flag].</param>
+        /// <param name="p_sXML">The p s XML.</param>
+        /// <returns></returns>
+        /// <exception cref="Claims.ExceptionTypes.RMAppException"></exception>
+        public string GetDownLoadXMLNodeSpecificData(string p_sTableName, int p_iTableRowId, int p_iPolicyId, string sNode, bool bItemFlag, string p_sXML)
+        {
+            string result = string.Empty;
+            string empty = string.Empty;
+            XElement xElement = null;
+            XElement xElement2 = null;
+            try
+            {
+                if (p_sTableName != string.Empty && p_iTableRowId != 0)
+                {
+                    empty = ((!(p_sXML == string.Empty)) ? p_sXML : GetDownLoadXMLData(p_sTableName, p_iTableRowId));
+                    if (empty != string.Empty)
+                    {
+                        xElement = XElement.Parse(empty);
+                        if (sNode != string.Empty)
+                        {
+                            xElement2 = GetOtherIdentifierId(sNode, bItemFlag, xElement);
+
+                            result = xElement2.Value;
+                        }
+                    }
+                }
+            }
+            catch (Exception inner)
+            {
+                throw new RMAppException(Globalization.GetString("PolicySystemInterface.GetDownLoadXMLData.NoDataFound", m_iClientId), inner);
+            }
+
+            return result;
+        }
+
+        private static XElement GetOtherIdentifierId(string sNode, bool bItemFlag, XElement xElement)
+        {
+            XElement xElement2;
+            if (!bItemFlag)
+            {
+                xElement2 = xElement.XPathSelectElement("//" + sNode);
+            }
+            else
+            {
+                xElement2 = xElement.XPathSelectElement("//com.csc_ItemIdInfo/OtherIdentifier[OtherIdTypeCd='" + sNode + "']/OtherId");
+                if (xElement2 == null)
+                {
+                    xElement2 = xElement.XPathSelectElement("//ItemIdInfo/OtherIdentifier[OtherIdTypeCd='" + sNode + "']/OtherId");
+                }
+            }
+
+            return xElement2;
+        }
     }
 }

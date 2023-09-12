@@ -217,7 +217,7 @@ namespace Claims.Infrastructure
             bool ErrorMessage = false;
             foreach (BusinessAdaptorError error in objFormBase.Errors)
             {
-                ApiMessage message = new ApiMessage
+                ApiMessage message = new ()
                 {
                     Message = GetErrorMessage(error)
                 };
@@ -256,12 +256,12 @@ namespace Claims.Infrastructure
 
         private static string GetErrorMessage(BusinessAdaptorError error)
         {
-            if (error.oException is not null)
+            if (error.OException is not null)
             {
-                 return error.oException.Message;
+                return error.OException.Message;
             }
 
-                return(!string.IsNullOrEmpty(error.ErrorDescription) ? error.ErrorDescription : string.Empty);
+            return (!string.IsNullOrEmpty(error.ErrorDescription) ? error.ErrorDescription : string.Empty);
         }
 
         /// <summary>
@@ -271,9 +271,9 @@ namespace Claims.Infrastructure
         private static void UpdateZapatecGridData(DataEntryFormBase objForm)
         {
             ArrayList singleRow = null;
-            if (objForm?.objData?.GetType().GetProperty("Supplementals") != null)
+            if (objForm?.Data?.GetType().GetProperty("Supplementals") != null)
             {
-                Supplementals objSupps = (objForm.objData.GetProperty("Supplementals") as Supplementals);
+                Supplementals objSupps = (objForm.Data.GetProperty("Supplementals") as Supplementals);
                 XmlDocument oXMLDoc = objSupps.ViewXml;
                 XmlNodeList oNodeList = oXMLDoc.SelectNodes("//control[@type='ZapatecGrid']");
                 int iCounter = 0;
@@ -347,9 +347,9 @@ namespace Claims.Infrastructure
         static void UpdateZapatecGridDataAdmin(AdminTrackingForm objForm)
         {
             ArrayList singleRow = null;
-            if (objForm != null && objForm.objAdm != null && objForm.objAdm.ViewXml != null)
+            if (objForm != null && objForm.AdmTable != null && objForm.AdmTable.ViewXml != null)
             {
-                XmlDocument oXMLDoc = objForm.objAdm.ViewXml;
+                XmlDocument oXMLDoc = objForm.AdmTable.ViewXml;
                 XmlNodeList oNodeList = oXMLDoc.SelectNodes("//control[@type='ZapatecGrid']");
                 int iCounter = 0;
                 foreach (XmlNode oNode in oNodeList)
@@ -412,7 +412,7 @@ namespace Claims.Infrastructure
             {
                 ApiMessage message = new()
                 {
-                    Message = error.oException?.Message ?? (!string.IsNullOrEmpty(error.ErrorDescription) ? error.ErrorDescription : string.Empty)
+                    Message = error.OException?.Message ?? (!string.IsNullOrEmpty(error.ErrorDescription) ? error.ErrorDescription : string.Empty)
                 };
 
                 if (!string.IsNullOrEmpty(error.ErrorCode) && error.ErrorCode.Equals("LimitError", StringComparison.InvariantCultureIgnoreCase))
@@ -528,13 +528,13 @@ namespace Claims.Infrastructure
         {
             if (objForm.IsImportTool)
             {
-                objForm.objData.Context.IsImportToolMigration = true;
-                objForm.objData.ByPassScriptEditor = Conversion.ConvertObjToBool(objForm.GetOptionSetForImportTool("ByPassScriptEditor"), base.ClientId);
-                objForm.objData.IsMigrationImport = Conversion.ConvertObjToBool(objForm.GetOptionSetForImportTool("MigrationImport"), base.ClientId);
-                objForm.objData.ByPassPolicyactivityLogimporttool = Conversion.ConvertObjToBool(objForm.GetOptionSetForImportTool("BypassActivityLogs"), base.ClientId);
-                objForm.objData.ByPassFasLogForimporttool = Conversion.ConvertObjToBool(objForm.GetOptionSetForImportTool("BypassActivityLogs"), base.ClientId);
-                objForm.objData.ByPassClaimActivityLogimporttool = Conversion.ConvertObjToBool(objForm.GetOptionSetForImportTool("BypassActivityLogs"), base.ClientId);
-                Type typeDest = objForm.objData.GetType();
+                objForm.Data.Context.IsImportToolMigration = true;
+                objForm.Data.ByPassScriptEditor = Conversion.ConvertObjToBool(objForm.GetOptionSetForImportTool("ByPassScriptEditor"), base.ClientId);
+                objForm.Data.IsMigrationImport = Conversion.ConvertObjToBool(objForm.GetOptionSetForImportTool("MigrationImport"), base.ClientId);
+                objForm.Data.ByPassPolicyactivityLogimporttool = Conversion.ConvertObjToBool(objForm.GetOptionSetForImportTool("BypassActivityLogs"), base.ClientId);
+                objForm.Data.ByPassFasLogForimporttool = Conversion.ConvertObjToBool(objForm.GetOptionSetForImportTool("BypassActivityLogs"), base.ClientId);
+                objForm.Data.ByPassClaimActivityLogimporttool = Conversion.ConvertObjToBool(objForm.GetOptionSetForImportTool("BypassActivityLogs"), base.ClientId);
+                Type typeDest = objForm.Data.GetType();
                 bool bDefaultDatetimeandUser = false;
                 PropertyInfo targetProperty = typeDest.GetProperty("AddedByUser");
                 if (targetProperty != null)
@@ -546,7 +546,7 @@ namespace Claims.Infrastructure
                     }
                     else
                     {
-                        targetProperty.SetValue(objForm.objData, Conversion.ConvertObjToStr(outresult), null);
+                        targetProperty.SetValue(objForm.Data, Conversion.ConvertObjToStr(outresult), null);
                         bDefaultDatetimeandUser = true;
                     }
                 }
@@ -561,17 +561,17 @@ namespace Claims.Infrastructure
                     }
                     else
                     {
-                        targetProperty.SetValue(objForm.objData, Conversion.ConvertObjToStr(outresult), null);
+                        targetProperty.SetValue(objForm.Data, Conversion.ConvertObjToStr(outresult), null);
                         bDefaultDatetimeandUser = true;
                     }
                 }
 
-                objForm.objData.DefaultDateTimeAndUser = !bDefaultDatetimeandUser;
+                objForm.Data.DefaultDateTimeAndUser = !bDefaultDatetimeandUser;
                 targetProperty = typeDest?.GetProperty("DttmRcdLastUpd");
-                targetProperty?.SetValue(objForm.objData, Common.Conversion.ToDbDateTime(DateTime.Now), null);
+                targetProperty?.SetValue(objForm.Data, Common.Conversion.ToDbDateTime(DateTime.Now), null);
 
                 targetProperty = typeDest?.GetProperty("DttmRcdAdded");
-                targetProperty?.SetValue(objForm.objData, Common.Conversion.ToDbDateTime(DateTime.Now), null);
+                targetProperty?.SetValue(objForm.Data, Common.Conversion.ToDbDateTime(DateTime.Now), null);
             }
         }
 
@@ -619,7 +619,7 @@ namespace Claims.Infrastructure
                 case 5:
                     if (this.requestData.SysFormId > 0)
                     {
-                        objForm.objAdm.MoveTo(this.requestData.SysFormId);
+                        objForm.AdmTable.MoveTo(this.requestData.SysFormId);
                     }
 
                     objForm.UpdateObject();
@@ -632,7 +632,7 @@ namespace Claims.Infrastructure
                     objForm.Delete();
                     break;
                 case (int)EnumSystemCmd.PostBack:
-                    MapDtoToDataModel.PopulateAdminTrackingDataModelObject(viewModelObject, objForm.objAdm, objForm.Adaptor.Factory, HostEnvironment);
+                    MapDtoToDataModel.PopulateAdminTrackingDataModelObject(viewModelObject, objForm.AdmTable, objForm.Adaptor.Factory, HostEnvironment);
                     objForm.UpdateObject();
                     objForm.UpdateForm();
                     break;
@@ -640,8 +640,8 @@ namespace Claims.Infrastructure
 
             (viewModelObject as ViewModel).Supplementals?.Clear();
 
-            MapDataModelToDto.PopulateModelObject(objForm.objAdm, ref viewModelObject, objForm.Adaptor.Factory, objForm.m_ClassName, hostEnvironment: HostEnvironment);
-            objForm.Adaptor.requestData.SysExData.TrySetMember("SysFormIdName", objForm.objAdm.SysUXFormIdName);
+            MapDataModelToDto.PopulateModelObject(objForm.AdmTable, ref viewModelObject, objForm.Adaptor.Factory, objForm.ClassName, hostEnvironment: HostEnvironment);
+            objForm.Adaptor.requestData.SysExData.TrySetMember("SysFormIdName", objForm.AdmTable.SysUXFormIdName);
             objForm.Adaptor.requestData.ViewModel = viewModel;
         }
 
@@ -669,7 +669,7 @@ namespace Claims.Infrastructure
                 case 5:
                     if (this.requestData.SysFormId > 0)
                     {
-                        objForm.objData.MoveTo(this.requestData.SysFormId);
+                        objForm.Data.MoveTo(this.requestData.SysFormId);
                     }
 
                     ProcessChildrenRecursive(objForm, viewModelObject);
@@ -686,10 +686,10 @@ namespace Claims.Infrastructure
                 case (int)EnumSystemCmd.PostBack:
                     if (this.requestData.SysFormId > 0)
                     {
-                        objForm.objData.MoveTo(this.requestData.SysFormId);
+                        objForm.Data.MoveTo(this.requestData.SysFormId);
                     }
 
-                    MapDtoToDataModel.PopulateDataModelObject(viewModelObject, objForm.objData, objForm.Adaptor.Factory, this.HostEnvironment, optimisticLockFields: this.requestData.SysOptimisticLockfields);
+                    MapDtoToDataModel.PopulateDataModelObject(viewModelObject, objForm.Data, objForm.Adaptor.Factory, this.HostEnvironment, optimisticLockFields: this.requestData.SysOptimisticLockfields);
                     objForm.UpdateObject();
                     objForm.UpdateForm();
                     break;
@@ -697,8 +697,8 @@ namespace Claims.Infrastructure
 
             (viewModelObject as ViewModel).Supplementals?.Clear();
 
-            MapDataModelToDto.PopulateModelObject(objForm.objData, ref viewModelObject, objForm.Adaptor.Factory, objForm.m_ClassName, serializationConfig: this.requestData.SysSerializationConfig, optimisticLockFields: this.requestData.SysOptimisticLockfields, hostEnvironment: HostEnvironment);
-            objForm.Adaptor.requestData.SysExData.TrySetMember("SysFormIdName", objForm.objData.SysUXFormIdName);
+            MapDataModelToDto.PopulateModelObject(objForm.Data, ref viewModelObject, objForm.Adaptor.Factory, objForm.ClassName, serializationConfig: this.requestData.SysSerializationConfig, optimisticLockFields: this.requestData.SysOptimisticLockfields, hostEnvironment: HostEnvironment);
+            objForm.Adaptor.requestData.SysExData.TrySetMember("SysFormIdName", objForm.Data.SysUXFormIdName);
             objForm.Adaptor.requestData.ViewModel = viewModel;
         }
 
@@ -710,7 +710,7 @@ namespace Claims.Infrastructure
         {
             ViewModel viewModel = this.requestData.ViewModel;
             object viewModelObject = viewModel as object;
-            MapDataModelToDto.PopulateModelListObject(objListForm.objDataList, ref viewModelObject, objListForm.Adaptor.Factory, serializationConfig: this.requestData.SysSerializationConfig, optimisticLockFields: this.requestData.SysOptimisticLockfields, hostEnvironment: HostEnvironment);
+            MapDataModelToDto.PopulateModelListObject(objListForm.DataList, ref viewModelObject, objListForm.Adaptor.Factory, serializationConfig: this.requestData.SysSerializationConfig, optimisticLockFields: this.requestData.SysOptimisticLockfields, hostEnvironment: HostEnvironment);
             objListForm.Adaptor.requestData.ViewModel = viewModel;
         }
 
@@ -723,8 +723,8 @@ namespace Claims.Infrastructure
         {
             foreach (var childList in childCollection)
             {
-                PropertyInfo targetProperty = objForm.objData.GetType().GetProperty(childList.Key);
-                DataCollection targetValue = (DataCollection)targetProperty.GetValue(objForm.objData, null);
+                PropertyInfo targetProperty = objForm.Data.GetType().GetProperty(childList.Key);
+                DataCollection targetValue = (DataCollection)targetProperty.GetValue(objForm.Data, null);
 
                 foreach (var child in (IList)childList.Value)
                 {
@@ -756,11 +756,11 @@ namespace Claims.Infrastructure
         /// <param name="viewModelObject">The view model object.</param>
         private void ProcessChildrenRecursive(DataEntryFormBase objForm, object viewModelObject)
         {
-            MapDtoToDataModel.PopulateDataModelObject(viewModelObject, objForm.objData, this.Factory, this.HostEnvironment, optimisticLockFields: this.requestData.SysOptimisticLockfields);
-            HelperObject helperObject = new (this.Factory, null, this.requestData.SysOptimisticLockfields, this.UserLogin.HostEnvironment);
+            MapDtoToDataModel.PopulateDataModelObject(viewModelObject, objForm.Data, this.Factory, this.HostEnvironment, optimisticLockFields: this.requestData.SysOptimisticLockfields);
+            HelperObject helperObject = new(this.Factory, null, this.requestData.SysOptimisticLockfields, this.UserLogin.HostEnvironment);
             if (viewModelObject.GetType().GetProperty("Children") is not null)
             {
-                List<Dictionary<string, object>> children = MapDtoToDataModel.PopulateChildren(viewModelObject, objForm.objData, helperObject, objForm.objData.GetType(), "Children", viewModelObject.GetType().GetProperty("Children"));
+                List<Dictionary<string, object>> children = MapDtoToDataModel.PopulateChildren(viewModelObject, objForm.Data, helperObject, objForm.Data.GetType(), "Children", viewModelObject.GetType().GetProperty("Children"));
                 ProcessChildrenCollection(objForm, children);
             }
         }
@@ -780,25 +780,50 @@ namespace Claims.Infrastructure
                 formName += ((Application.Claim)child).LineOfBusCode.ShortCode;
             }
 
-            FormDataAdaptor formDataAdaptor = new ();
+            FormDataAdaptor formDataAdaptor = new();
             formDataAdaptor.SetSecurityInfo(this.UserLogin);
             formDataAdaptor.Factory = objForm.Adaptor.Factory;
             RequestData request = new(false, ClientId)
             {
                 ViewModel = child as ViewModel,
-                SysFormPForm = objForm.objData.GetType().Name
+                SysFormPForm = objForm.Data.GetType().Name
             };
             formDataAdaptor.requestData = request;
             DataEntryFormBase dataEntryFormBase = GetFormImplementation(formName, formDataAdaptor) as DataEntryFormBase;
             dataEntryFormBase.Init();
-            if (request.SysFormId > 0)
+
+            int operationType = GetOperationType(request.ViewModel.Action ?? string.Empty);
+            if (operationType == default)
             {
-                dataEntryFormBase.objData.MoveTo(request.SysFormId);
+                return;
+            }
+            bool isOperationAllowed = MapDataModelToDto.UserHasPermission(objForm.Data, new HelperObject(this.Factory, null, this.requestData.SysOptimisticLockfields, this.UserLogin.HostEnvironment), targetValue, dataEntryFormBase.Data, operationType);
+            if (!isOperationAllowed)
+            {
+                throw new RMAppException("User Permission Error.");
             }
 
-            MapDtoToDataModel.PopulateDataModelObject(child, dataEntryFormBase.objData, dataEntryFormBase.Adaptor.Factory, this.HostEnvironment, optimisticLockFields: this.requestData.SysOptimisticLockfields);
+            if (request.ViewModel.Action.Equals("update", StringComparison.InvariantCultureIgnoreCase) || request.ViewModel.Action.Equals("delete", StringComparison.InvariantCultureIgnoreCase))
+            {
+                string keyProperty = dataEntryFormBase.Data.FieldNameToProperty(dataEntryFormBase.Data.KeyFieldName);
+                int keyValue = (int)child.GetType().GetProperty(keyProperty).GetValue(child, null);
+                if (request.ViewModel.Action.Equals("update", StringComparison.InvariantCultureIgnoreCase))
+                {
+                    dataEntryFormBase.Data = targetValue[keyValue];
+                }
+                else
+                {
+                    if (targetValue.ContainsKey(keyValue))
+                    {
+                        targetValue.Remove(keyValue);
+                    }
+                    return;
+                }
+            }
+
+            MapDtoToDataModel.PopulateDataModelObject(child, dataEntryFormBase.Data, dataEntryFormBase.Adaptor.Factory, this.HostEnvironment, optimisticLockFields: this.requestData.SysOptimisticLockfields);
             dataEntryFormBase.IsChildren = true;
-            dataEntryFormBase.objData.Parent = objForm.objData;
+            dataEntryFormBase.Data.Parent = objForm.Data;
             dataEntryFormBase.UpdateObject();
             bool cancel = false;
             dataEntryFormBase.BeforeSave(ref cancel);
@@ -812,11 +837,26 @@ namespace Claims.Infrastructure
             // Recursively process children of the current child
             if (child.GetType().GetProperty("Children") is not null)
             {
-                List<Dictionary<string, object>> childChildren = MapDtoToDataModel.PopulateChildren(child, dataEntryFormBase.objData, new HelperObject(this.Factory, null, this.requestData.SysOptimisticLockfields, this.UserLogin.HostEnvironment), dataEntryFormBase.objData.GetType(), "Children", child.GetType().GetProperty("Children"));
+                List<Dictionary<string, object>> childChildren = MapDtoToDataModel.PopulateChildren(child, dataEntryFormBase.Data, new HelperObject(this.Factory, null, this.requestData.SysOptimisticLockfields, this.UserLogin.HostEnvironment), dataEntryFormBase.Data.GetType(), "Children", child.GetType().GetProperty("Children"));
                 ProcessChildrenCollection(dataEntryFormBase, childChildren);
             }
 
-            targetValue.Add(dataEntryFormBase.objData);
+            if (request.ViewModel.Action.Equals("add", StringComparison.InvariantCultureIgnoreCase))
+            {
+                targetValue.Add(dataEntryFormBase.Data);
+            }
+        }
+
+        private static int GetOperationType(string action)
+        {
+            return action.ToLower() switch
+            {
+                "view" => 1,
+                "update" => 2,
+                "add" => 3,
+                "delete" => 4,
+                _ => 0,
+            };
         }
 
         /// <summary>
@@ -968,11 +1008,11 @@ namespace Claims.Infrastructure
                 int keyFieldValue;
                 if (objFormBase is DataEntryFormBase deForm)
                 {
-                    keyFieldValue = deForm.objData.KeyFieldValue;
+                    keyFieldValue = deForm.Data.KeyFieldValue;
                 }
                 else
                 {
-                    keyFieldValue = objFormBase is AdminTrackingForm admForm ? admForm.objAdm.KeyValue : -1;
+                    keyFieldValue = objFormBase is AdminTrackingForm admForm ? admForm.AdmTable.KeyValue : -1;
                 }
 
                 this.requestData.SysFormId = keyFieldValue;

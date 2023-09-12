@@ -1,13 +1,13 @@
-﻿using Claims.Cache;
-using Claims.Common;
-using Claims.DataModel;
-using Claims.Db;
-using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace Claims.Infrastructure
+﻿namespace Claims.Infrastructure
 {
+    using Claims.Cache;
+    using Claims.Common;
+    using Claims.DataModel;
+    using Claims.Db;
+    using System;
+    using System.Collections.Generic;
+    using System.Text;
+
     public class PiEmployeeForm : DataEntryFormBase
     {
         /// <summary>
@@ -23,17 +23,13 @@ namespace Claims.Infrastructure
         readonly private string sConnectionString = null; // Mob apps
         readonly private string sLangCode;
 
-        //Start gsingh272 RMA-59608
-        //start BSI Custom performance svinchurkar RMA-53827       
         Claim objClaim = null;
         Event objEvent = null;
-        //end BSI Custom performance svinchurkar RMA-53827  
-        //End gsingh272 RMA-59608
         private PiEmployee PiEmployee
         {
             get
             {
-                return objData as PiEmployee;
+                return Data as PiEmployee;
             }
         }
 
@@ -47,7 +43,7 @@ namespace Claims.Infrastructure
         {
             get
             {
-                return objData.Context.LocalCache;
+                return Data.Context.LocalCache;
             }
         }
 
@@ -58,7 +54,7 @@ namespace Claims.Infrastructure
         public PiEmployeeForm(FormDataAdaptor fda)
             : base(fda)
         {
-            base.m_ClassName = CLASS_NAME;
+            base.ClassName = CLASS_NAME;
             sConnectionString = fda.ConnectionString;
             sLangCode = Convert.ToString(fda.UserLogin.objUser.NlsCode);
         }
@@ -134,22 +130,22 @@ namespace Claims.Infrastructure
                 case "CLAIMLC":
                     m_iEventId = CommonFunctions.GetEventIdByClaimId(this.m_iParentRowId, this.sConnectionString);
                     this.PiEmployee.ParentTableName = Globalization.PIParentComponent.CLAIM.ToString();
-                    sFilter = objData.PropertyNameToField(FILTER_KEY_NAME2) + "=" + this.m_iParentRowId + " AND " + objData.PropertyNameToField(FILTER_KEY_NAME3) + " = '" + this.PiEmployee.ParentTableName + "' ";
+                    sFilter = Data.PropertyNameToField(FILTER_KEY_NAME2) + "=" + this.m_iParentRowId + " AND " + Data.PropertyNameToField(FILTER_KEY_NAME3) + " = '" + this.PiEmployee.ParentTableName + "' ";
                     break;
                 case "CLAIMXPOLICY":
                     m_iEventId = CommonFunctions.GetEventIdByPolicyId(this.m_iParentRowId, this.sConnectionString);
                     this.PiEmployee.ParentTableName = Globalization.PIParentComponent.POLICY.ToString();
-                    sFilter = objData.PropertyNameToField(FILTER_KEY_NAME2) + "=" + this.m_iParentRowId + " AND " + objData.PropertyNameToField(FILTER_KEY_NAME3) + " = '" + this.PiEmployee.ParentTableName + "' ";
+                    sFilter = Data.PropertyNameToField(FILTER_KEY_NAME2) + "=" + this.m_iParentRowId + " AND " + Data.PropertyNameToField(FILTER_KEY_NAME3) + " = '" + this.PiEmployee.ParentTableName + "' ";
                     break;
                 case "LITIGATIONS":
                     m_iEventId = CommonFunctions.GetEventIdByLitigationRowId(this.m_iParentRowId, this.sConnectionString);
                     this.PiEmployee.ParentTableName = Globalization.PIParentComponent.CLAIM_X_LITIGATION.ToString();
-                    sFilter = objData.PropertyNameToField(FILTER_KEY_NAME2) + "=" + this.m_iParentRowId + " AND " + objData.PropertyNameToField(FILTER_KEY_NAME3) + " = '" + this.PiEmployee.ParentTableName + "' ";
+                    sFilter = Data.PropertyNameToField(FILTER_KEY_NAME2) + "=" + this.m_iParentRowId + " AND " + Data.PropertyNameToField(FILTER_KEY_NAME3) + " = '" + this.PiEmployee.ParentTableName + "' ";
                     break;
                 default:
                     m_iEventId = m_iParentRowId;
                     this.PiEmployee.ParentTableName = Globalization.PIParentComponent.EVENT.ToString();
-                    sFilter = "(" + objData.PropertyNameToField(FILTER_KEY_NAME) + "=" + this.m_iEventId.ToString() + " OR (" + objData.PropertyNameToField(FILTER_KEY_NAME2) + "=" + this.m_iParentRowId + " AND " + objData.PropertyNameToField(FILTER_KEY_NAME3) + " = '" + this.PiEmployee.ParentTableName + "'))";
+                    sFilter = "(" + Data.PropertyNameToField(FILTER_KEY_NAME) + "=" + this.m_iEventId.ToString() + " OR (" + Data.PropertyNameToField(FILTER_KEY_NAME2) + "=" + this.m_iParentRowId + " AND " + Data.PropertyNameToField(FILTER_KEY_NAME3) + " = '" + this.PiEmployee.ParentTableName + "'))";
                     break;
             }
             //-----sgupta320:Jira 15676
@@ -158,7 +154,7 @@ namespace Claims.Infrastructure
             int iPiEid = base.GetSysExDataNodeInt("PiEid");
             sFilter += " AND PI_EID=" + iPiEid;
 
-            (objData as INavigation).Filter = sFilter;
+            (Data as INavigation).Filter = sFilter;
 
             this.PiEmployee.EventId = this.m_iEventId;
             this.PiEmployee.PiEid = iPiEid;
@@ -276,7 +272,7 @@ namespace Claims.Infrastructure
         {
             base.OnUpdateForm();
 
-            Dictionary<string, object> sqlParameters = new Dictionary<string, object>();
+            Dictionary<string, object> sqlParameters = new ();
             SetWorkLossButton();
             SetRestrictionButton();
 
@@ -342,7 +338,7 @@ namespace Claims.Infrastructure
             SetGstNodes();
             SetEmploymentDetails();
 
-            if (!this.objData.Context.InternalSettings.SysSettings.UseMedicalManagement)
+            if (!this.Data.Context.InternalSettings.SysSettings.UseMedicalManagement)
             {
                 base.AddKillNode("btnmedicalmanagement");
             }
@@ -475,7 +471,7 @@ namespace Claims.Infrastructure
                 base.AddKillNode("gststatus");
             }
 
-            bool bdisplayGSTFields = Conversion.ConvertObjToBool(DbFactory.ExecuteScalar(objData.Context.DbConn.ConnectionString, "SELECT USE_GST FROM GST_SETTING WHERE USE_GST<>0"), base.ClientId);
+            bool bdisplayGSTFields = Conversion.ConvertObjToBool(DbFactory.ExecuteScalar(Data.Context.DbConn.ConnectionString, "SELECT USE_GST FROM GST_SETTING WHERE USE_GST<>0"), base.ClientId);
 
             base.ResetSysExData("usegst", bdisplayGSTFields);
             if (!PiEmployee.PiEntity.GSTRegistered)
@@ -920,9 +916,9 @@ namespace Claims.Infrastructure
                     bError = true;
                 }
             }
-            if (!objData.Context.InternalSettings.SysSettings.UseMulBodyInjIllMapping)
+            if (!Data.Context.InternalSettings.SysSettings.UseMulBodyInjIllMapping)
             {
-                switch (objData.Context.InternalSettings.CacheFunctions.GetShortCode(PiEmployee.DisabilityCode))
+                switch (Data.Context.InternalSettings.CacheFunctions.GetShortCode(PiEmployee.DisabilityCode))
                 {
                     case "ILL":
                         if (PiEmployee.IllnessCode == 0)
@@ -1059,9 +1055,6 @@ namespace Claims.Infrastructure
             if (base.RequestData.SysCmd == Convert.ToInt32(EnumSystemCmd.Save))
             {
                 PiEmployee.PiEntity.FormName = "PiEmployeeForm";
-
-                #region "Updating Address Info Object"
-
                 string sAddr1 = PiEmployee.PiEntity.Addr1;
                 string sAddr2 = PiEmployee.PiEntity.Addr2;
                 string sAddr3 = PiEmployee.PiEntity.Addr3;// JIRA 6420 pkandhari
@@ -1085,11 +1078,10 @@ namespace Claims.Infrastructure
 
 
                         EntityXAddresses objEntityXAddressesInfo = PiEmployee.PiEntity.EntityXAddressesList.AddNew();
-                        //RMA-8753 nshah28(Added by ashish) START
                         objEntityXAddressesInfo.Address.Addr1 = sAddr1;
                         objEntityXAddressesInfo.Address.Addr2 = sAddr2;
-                        objEntityXAddressesInfo.Address.Addr3 = sAddr3;// JIRA 6420 pkandhari
-                        objEntityXAddressesInfo.Address.Addr4 = sAddr4;// JIRA 6420 pkandhari
+                        objEntityXAddressesInfo.Address.Addr3 = sAddr3;
+                        objEntityXAddressesInfo.Address.Addr4 = sAddr4;
                         objEntityXAddressesInfo.Address.City = sCity;
                         objEntityXAddressesInfo.Address.Country = iCountryCode;
                         objEntityXAddressesInfo.Address.State = iStateId;
@@ -1099,8 +1091,8 @@ namespace Claims.Infrastructure
                         objEntityXAddressesInfo.Address.ZipCode = sZipCode;
                         objEntityXAddressesInfo.EntityId = PiEmployee.PiEntity.EntityId;
                         objEntityXAddressesInfo.PrimaryAddress = -1;
-                        AddressForm objAddressForm = new AddressForm(m_fda);
-                        sSearchString = objAddressForm.SearchStringForAddress(objEntityXAddressesInfo.Address, objData.Context.LocalCache);
+                        AddressForm objAddressForm = new (m_fda);
+                        sSearchString = objAddressForm.SearchStringForAddress(objEntityXAddressesInfo.Address);
                         objEntityXAddressesInfo.Address.SearchString = sSearchString;
                         objEntityXAddressesInfo.AddressId = CommonFunctions.CheckAddressDuplication(sSearchString, PiEmployee.Context.RMDatabase.ConnectionString);
                         objEntityXAddressesInfo.Address.AddressId = objEntityXAddressesInfo.AddressId;
@@ -1111,11 +1103,10 @@ namespace Claims.Infrastructure
                         {
                             if (objEntityXAddressesInfo.PrimaryAddress == -1)
                             {
-                                //RMA-8753 nshah28(Added by ashish) START
                                 objEntityXAddressesInfo.Address.Addr1 = PiEmployee.PiEntity.Addr1;
                                 objEntityXAddressesInfo.Address.Addr2 = PiEmployee.PiEntity.Addr2;
-                                objEntityXAddressesInfo.Address.Addr3 = PiEmployee.PiEntity.Addr3;// JIRA 6420 pkandhari
-                                objEntityXAddressesInfo.Address.Addr4 = PiEmployee.PiEntity.Addr4;// JIRA 6420 pkandhari
+                                objEntityXAddressesInfo.Address.Addr3 = PiEmployee.PiEntity.Addr3;
+                                objEntityXAddressesInfo.Address.Addr4 = PiEmployee.PiEntity.Addr4;
                                 objEntityXAddressesInfo.Address.City = PiEmployee.PiEntity.City;
                                 objEntityXAddressesInfo.Address.Country = PiEmployee.PiEntity.CountryCode;
                                 objEntityXAddressesInfo.Address.State = PiEmployee.PiEntity.StateId;
@@ -1123,15 +1114,13 @@ namespace Claims.Infrastructure
                                 objEntityXAddressesInfo.Fax = PiEmployee.PiEntity.FaxNumber;
                                 objEntityXAddressesInfo.Address.County = PiEmployee.PiEntity.County;
                                 objEntityXAddressesInfo.Address.ZipCode = PiEmployee.PiEntity.ZipCode;
-                                AddressForm objAddressForm = new AddressForm(m_fda);
-                                sSearchString = objAddressForm.SearchStringForAddress(objEntityXAddressesInfo.Address, objData.Context.LocalCache);
+                                AddressForm objAddressForm = new (m_fda);
+                                sSearchString = objAddressForm.SearchStringForAddress(objEntityXAddressesInfo.Address);
                                 objEntityXAddressesInfo.Address.SearchString = sSearchString;
                                 objEntityXAddressesInfo.AddressId = CommonFunctions.CheckAddressDuplication(sSearchString, PiEmployee.Context.RMDatabase.ConnectionString);
                                 objEntityXAddressesInfo.Address.AddressId = objEntityXAddressesInfo.AddressId;
-                                //RMA-8753 nshah28(Added by ashish) END
                                 break;
                             }
-
                         }
                     }
                 }
@@ -1146,15 +1135,11 @@ namespace Claims.Infrastructure
                                 PiEmployee.PiEntity.EntityXAddressesList.Remove(objEntityXAddressesInfo.RowId); //RMA-8753 nshah28(Added by ashish)
                                 break;
                             }
-
                         }
                     }
 
                 }
-                #endregion
-
-                #region Added for updating Phone Numbers
-
+                
                 string sOfficePhone = PiEmployee.PiEntity.Phone1.Trim();
                 string sHomePhone = PiEmployee.PiEntity.Phone2.Trim();
                 int iHomeCode = ObjCache.GetCodeId("h", "PHONES_CODES");
@@ -1200,9 +1185,6 @@ namespace Claims.Infrastructure
                             {
                                 PiEmployee.PiEntity.AddressXPhoneInfoList.Remove(objXAddressesInfo.PhoneId);
                             }
-#pragma warning disable S3626 // Jump statements should not be redundant
-                            continue;
-#pragma warning restore S3626 // Jump statements should not be redundant
                         }
                         else if (objXAddressesInfo.PhoneCode == iHomeCode)
                         {
@@ -1230,9 +1212,6 @@ namespace Claims.Infrastructure
                         objAddressesInfo.PhoneNo = sHomePhone;
                     }
                 }
-
-                #endregion
-
             }
             if (!this.PiEmployee.PiEntity.GSTRegistered)
             {
@@ -1396,7 +1375,7 @@ namespace Claims.Infrastructure
 
         private void CheckAutoGenerateEmpNo()
         {
-            if (objData.Context.InternalSettings.SysSettings.AutoNumWCEmp)
+            if (Data.Context.InternalSettings.SysSettings.AutoNumWCEmp)
             {
                 this.RequestData.SysNotReqNew = !string.IsNullOrEmpty(this.RequestData.SysNotReqNew) && !RequestData.SysNotReqNew.Contains("employeenumber", StringComparison.CurrentCulture)
                     ? this.RequestData.SysNotReqNew + "|employeenumber"
@@ -1410,7 +1389,7 @@ namespace Claims.Infrastructure
             string sRiskLoc;
             string sSubLoc;
 
-            StringBuilder sbSql = new StringBuilder();
+            StringBuilder sbSql = new ();
             sbSql.Append("SELECT POINT_UNIT_DATA.STAT_UNIT_NUMBER, POINT_UNIT_DATA.UNIT_RISK_LOC, POINT_UNIT_DATA.UNIT_RISK_SUB_LOC from POLICY_X_UNIT,POINT_UNIT_DATA,PERSON_INVOLVED ");
             sbSql.Append(" WHERE POLICY_X_UNIT.POLICY_UNIT_ROW_ID=PERSON_INVOLVED.POLICY_UNIT_ROW_ID AND POLICY_X_UNIT.UNIT_ID=POINT_UNIT_DATA.UNIT_ID ");
             sbSql.Append(" AND POINT_UNIT_DATA.UNIT_TYPE=POLICY_X_UNIT.UNIT_TYPE AND PERSON_INVOLVED.PI_ROW_ID=" + PiEmployee.PiRowId);
