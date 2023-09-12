@@ -25,29 +25,18 @@ namespace Claims.Infrastructure
         protected string m_securityConnectionString = "";
         protected string m_loginName = "";
         protected int m_LangCode = 0;
-        private int m_ClientId = 0;
 
         /// <summary>
-		/// IConfiguration Service
-		/// </summary>
-		private IConfiguration configuration;
+        /// IConfiguration Service
+        /// </summary>
+        private IConfiguration configuration;
 
         /// <summary>
         /// Connection String List property
         /// </summary>
         private ConnectionStrings connectionStrings;
         private IWebHostEnvironment hostEnvironment;
-
-        /// <summary>
-        /// Default class constructor
-        /// </summary>
-#pragma warning disable S3442 // "abstract" classes should not have "public" constructors
-        public BusinessAdaptorBase()
-#pragma warning restore S3442 // "abstract" classes should not have "public" constructors
-        {
-
-        }
-
+        
         /// <summary>
         /// Returns the Riskmaster.Security.UserLogin object for the logged in user.
         /// This is information about the user login including login name, doc path, and permission set.
@@ -75,7 +64,7 @@ namespace Claims.Infrastructure
         /// <summary>
         /// Returns the login name of the currently logged in user.
         /// </summary>
-        public string loginName
+        public string LoginName
         {
             get { return m_loginName; }
         }
@@ -83,7 +72,7 @@ namespace Claims.Infrastructure
         /// <summary>
         /// Returns the user id number for the logged in user.
         /// </summary>
-        public int userID
+        public int UserId
         {
             get { return m_userID; }
         }
@@ -91,7 +80,7 @@ namespace Claims.Infrastructure
         /// <summary>
         /// Returns the DSN id number for the data source that web service is connected to.
         /// </summary>
-        public int DSNID
+        public int DsnId
         {
             get { return m_DSNID; }
         }
@@ -99,7 +88,7 @@ namespace Claims.Infrastructure
         /// <summary>
         /// Returns the group id number for the logged in user.
         /// </summary>
-        public int groupID
+        public int GroupID
         {
             get { return m_groupID; }
         }
@@ -110,21 +99,13 @@ namespace Claims.Infrastructure
         {
             get { return m_LangCode; }
         }
+
         /// <summary>
         /// Returns the Client Id number for the logged in user.
         /// </summary>
-#pragma warning disable S2292 // Trivial properties should be auto-implemented
-        public int ClientId
-#pragma warning restore S2292 // Trivial properties should be auto-implemented
-        {
-            get { return m_ClientId; }
-            set { m_ClientId = value; }
-        }
+        public int ClientId { get; set; } = 0;
 
-        public IConfiguration Configuration
-        {
-            get { return configuration; }
-        }
+        public IConfiguration Configuration => configuration;
 
         public ConnectionStrings ConnectionStrings=> connectionStrings;
         public IWebHostEnvironment HostEnvironment=> hostEnvironment;
@@ -138,7 +119,7 @@ namespace Claims.Infrastructure
             this.userLogin = userLogin;
             if (this.userLogin != null)
             {
-                m_ClientId = userLogin.ClientId;
+                ClientId = userLogin.ClientId;
                 m_userID = userLogin.UserId;
                 m_DSNID = userLogin.DatabaseId;
                 m_groupID = userLogin.GroupId;

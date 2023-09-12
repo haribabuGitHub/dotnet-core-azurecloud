@@ -6,10 +6,6 @@
 
     public class Claimant : ViewModel
     {
-#pragma warning disable CS0108 // Member hides inherited member; missing new keyword
-        public string Action { get; set; }
-#pragma warning restore CS0108 // Member hides inherited member; missing new keyword
-
         /// <summary>
         /// Gets or sets the adjuster e identifier.]
         /// </summary>

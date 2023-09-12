@@ -8,30 +8,26 @@ namespace Claims.Infrastructure
     public class AddressForm : DataEntryFormBase
     {
         const string CLASS_NAME = "Address";
-        private Address Address { get { return objData as Address; } }
-        private LocalCache objCache { get { return objData.Context.LocalCache; } }
+        private Address Address { get { return Data as Address; } }
         const string FILTER_KEY_NAME = "AddressId";
-#pragma warning disable S1450 // Private fields only used as local variables in methods should become local variables
-        private int m_iEventId = 0;
-#pragma warning restore S1450 // Private fields only used as local variables in methods should become local variables
         private readonly string connectionstring;
 
 
         public override void InitNew()
         {
             base.InitNew();
-            this.m_iEventId = base.GetSysExDataNodeInt(FILTER_KEY_NAME);
-            string sFilter = objData.PropertyNameToField(FILTER_KEY_NAME) + "=" + this.m_iEventId.ToString();
+            int eventId = base.GetSysExDataNodeInt(FILTER_KEY_NAME);
+            string sFilter = $"{Data.PropertyNameToField(FILTER_KEY_NAME)}={eventId}";
             int iAddressId = base.GetSysExDataNodeInt("PiEid");
             sFilter += " AND ADDRESS_ID=" + iAddressId;
-            (objData as INavigation).Filter = sFilter;
+            (Data as INavigation).Filter = sFilter;
             this.Address.AddressId = iAddressId;
         }
 
         public AddressForm(FormDataAdaptor fda)
             : base(fda)
         {
-            base.m_ClassName = CLASS_NAME;
+            base.ClassName = CLASS_NAME;
             connectionstring = fda.ConnectionString;
         }
 
@@ -68,7 +64,7 @@ namespace Claims.Infrastructure
         public override void OnUpdateObject()
         {
             base.OnUpdateObject();
-            Address.SearchString = SearchStringForAddress(Address, this.objCache);
+            Address.SearchString = SearchStringForAddress(Address);
             int iAddressID = Address.AddressId;
             Address.AddressId = CommonFunctions.CheckAddressDuplication(Address.SearchString, this.connectionstring);
             if ((iAddressID != 0 && iAddressID == Address.AddressId) || (Address.AddressId == 0))
@@ -87,9 +83,7 @@ namespace Claims.Infrastructure
         /// <param name="address">Address object</param>
         /// <param name="cache"></param>
         /// <returns></returns>
-#pragma warning disable CA1822 // Mark members as static
-        public string SearchStringForAddress(Address address, LocalCache cache)
-#pragma warning restore CA1822 // Mark members as static
+        public string SearchStringForAddress(Address address)
         {
             string searchstring = string.Empty;
             string statecode = string.Empty;
@@ -97,9 +91,9 @@ namespace Claims.Infrastructure
 
             if (address != null)
             {
-                cache.GetStateInfo(address.State, ref statecode, ref statedesc);
+                Cache.GetStateInfo(address.State, ref statecode, ref statedesc);
                 searchstring = address.Addr1 + address.Addr2 + address.Addr3 + address.Addr4;
-                searchstring += address.City + statedesc + cache.GetCodeDesc(address.Country) + address.ZipCode.ToString() + address.AddressSeqNum.ToString(); //Remove "County"
+                searchstring += address.City + statedesc + Cache.GetCodeDesc(address.Country) + address.ZipCode.ToString() + address.AddressSeqNum.ToString(); //Remove "County"
 
                 searchstring = searchstring.Replace(" ", string.Empty).ToLower();
             }

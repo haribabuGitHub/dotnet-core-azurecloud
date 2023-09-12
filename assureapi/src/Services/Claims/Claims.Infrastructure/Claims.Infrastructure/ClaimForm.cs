@@ -9,7 +9,7 @@
         public ClaimForm(FormDataAdaptor formDataAdaptor)
             : base(formDataAdaptor)
         {
-            m_ClassName = "Claim";
+            ClassName = "Claim";
         }
 
         internal override void UpdateRequestData()

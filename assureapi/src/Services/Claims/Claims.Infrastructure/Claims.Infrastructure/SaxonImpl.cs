@@ -19,13 +19,6 @@
         private readonly UserLogin loggedinuser;
 
         /// <summary>
-        /// Current client's id
-        /// </summary>
-#pragma warning disable S4487 // Unread "private" fields should be removed
-        private readonly int currentclientid;
-#pragma warning restore S4487 // Unread "private" fields should be removed
-
-        /// <summary>
         /// Counter for control count.
         /// </summary>
         private int counter = 0;
@@ -36,11 +29,10 @@
         /// <param name="doc">View XML</param>
         /// <param name="user">Logged in user</param>
         /// <param name="clientid">Current client's id</param>
-        public SaxonImpl(XmlDocument doc, UserLogin user, int clientid)
+        public SaxonImpl(XmlDocument doc, UserLogin user)
         {
             this.context = doc;
             this.loggedinuser = user;
-            this.currentclientid = clientid;
         }
 
         /// <summary>
@@ -85,11 +77,10 @@
         /// Returns substring of string separated by delimiter.
         /// </summary>
         /// <param name="data">Delimited string</param>
-        /// <param name="delim">Delimiter used</param>
         /// <returns>Part of string</returns>
-        public static string GetSubString(string data, string delim)
+        public static string GetSubString(string data)
         {
-            string value = data.Contains('|') ? data.Substring(0, data.IndexOf('|')) : data;
+            string value = data.Contains('|') ? data[..data.IndexOf('|')] : data;
             return value;
         }
 
@@ -168,7 +159,7 @@
             if (!string.IsNullOrEmpty(expression))
             {
                 XmlNode node = this.context.SelectSingleNode(expression);
-                node = node ?? this.context.SelectSingleNode("//BlankNode");
+                node ??= this.context.SelectSingleNode("//BlankNode");
                 nodeText = node.InnerText;
             }
 

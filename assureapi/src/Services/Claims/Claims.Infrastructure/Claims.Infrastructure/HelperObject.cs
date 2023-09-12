@@ -5,6 +5,8 @@
     using Newtonsoft.Json;
     using System.Collections.Generic;
     using System.IO;
+    using System.Linq;
+    using System.Xml.Linq;
 
     /// <summary>
     /// The mapper helper object.
@@ -20,6 +22,11 @@
         /// The data collection mapping
         /// </summary>
         private static Dictionary<string, List<Dictionary<string, int>>> dataCollectionMapping;
+
+        /// <summary>
+        /// The security dictionary
+        /// </summary>
+        private static Dictionary<string, string> securityDictionary;
 
         /// <summary>
         /// The data model factory
@@ -71,6 +78,15 @@
             }
         }
 
+        public Dictionary<string, string> SecurityPermissions
+        {
+            get
+            {
+                LoadSecurityPermissions(this.HostEnvironment);
+                return securityDictionary;
+            }
+        }
+
         /// <summary>
         /// Gets the data model factory.
         /// </summary>
@@ -118,6 +134,32 @@
                     dataCollectionMapping = JsonConvert.DeserializeObject<Dictionary<string, List<Dictionary<string, int>>>>(json);
                 }
             }
+        }
+
+        private static void LoadSecurityPermissions(IWebHostEnvironment hostEnvironment)
+        {
+            if (securityDictionary is null)
+            {
+                lock (lockObject)
+                {
+                    XDocument document = XDocument.Load(Path.Combine(hostEnvironment.ContentRootPath, Path.Combine("App_Data", "SecurityPermissions.xml")));
+                    var leaves = document.Descendants().Where(e => e.Attribute("funcid") != null).Select(e => e);
+                    securityDictionary = leaves.ToDictionary(e => NodePath(e), e => e.Attribute("funcid").Value);
+                }
+            }
+        }
+
+        private static string NodePath(XElement element)
+        {
+            List<string> nodeName = new ();
+            XElement node = element;
+            while (node is not null && node.Parent is not null)
+            {
+                nodeName.Add(node.Name.LocalName.Equals("item") ? node.Attribute("id").Value : node.Name.LocalName);
+                node = node.Parent;
+            }
+
+            return string.Join("_", Enumerable.Reverse(nodeName));
         }
     }
 }

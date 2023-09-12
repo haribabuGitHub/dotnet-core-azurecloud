@@ -1,11 +1,11 @@
-﻿using Claims.Cache;
-using Claims.Common;
-using Claims.DataModel;
-using Claims.Db;
-using System;
-using System.Collections.Generic;
-namespace Claims.Infrastructure
+﻿namespace Claims.Infrastructure
 {
+    using Claims.Cache;
+    using Claims.Common;
+    using Claims.DataModel;
+    using Claims.Db;
+    using System;
+    using System.Collections.Generic;
 
     public class PiDriverForm : DataEntryFormBase
     {
@@ -17,39 +17,16 @@ namespace Claims.Infrastructure
         const string FILTER_KEY_NAME2 = "ParentRowId";
         const string FILTER_KEY_NAME3 = "ParentTableName";
         private int m_iEventId = 0;
-#pragma warning disable S2933 // Fields that are only assigned in the constructor should be "readonly"
-        private string sConnectionString = null;
-#pragma warning restore S2933 // Fields that are only assigned in the constructor should be "readonly"
-#pragma warning disable IDE0052 // Remove unread private members
-#pragma warning disable S4487 // Unread "private" fields should be removed
-        private bool bIsNew = false;
-#pragma warning restore S4487 // Unread "private" fields should be removed
-#pragma warning restore IDE0052 // Remove unread private members
+        private readonly string sConnectionString = null;
         private bool bIsDriverExists = false;
         private int m_iParentRowId = 0;
-#pragma warning disable S2933 // Fields that are only assigned in the constructor should be "readonly"
-        private string sLangCode;
-#pragma warning restore S2933 // Fields that are only assigned in the constructor should be "readonly"
+        private readonly string sLangCode;
 
         private PiDriver PiDriver
         {
             get
             {
-                return objData as PiDriver;
-            }
-        }
-
-        /// <summary>
-        /// Gets the object cache.
-        /// </summary>
-        /// <value>
-        /// The object cache.
-        /// </value>
-        private LocalCache objCache
-        {
-            get
-            {
-                return objData.Context.LocalCache;
+                return Data as PiDriver;
             }
         }
 
@@ -60,38 +37,18 @@ namespace Claims.Infrastructure
         public PiDriverForm(FormDataAdaptor fda)
             : base(fda)
         {
-            base.m_ClassName = CLASS_NAME;
+            base.ClassName = CLASS_NAME;
             sConnectionString = fda.ConnectionString;
             sLangCode = Convert.ToString(fda.UserLogin.objUser.NlsCode);
         }
 
-#pragma warning disable S3776 // Cognitive Complexity of methods should not be too high
         public override void InitNew()
-#pragma warning restore S3776 // Cognitive Complexity of methods should not be too high
         {
             base.InitNew();
             string m_sParentTableName;
             string sFilter;
             this.m_iParentRowId = base.GetSysExDataNodeInt("ParentRowId");
             m_sParentTableName = RequestData.SysFormPForm;
-            string sPiRowId = RequestData.SysFormId.ToString();
-#pragma warning disable IDE0059 // Unnecessary assignment of a value
-            int iParentRowId = 0;
-#pragma warning restore IDE0059 // Unnecessary assignment of a value
-            if (!string.IsNullOrEmpty(sPiRowId))
-            {
-                string sSqlNew = "SELECT PARENT_ROW_ID,PARENT_TABLE_NAME FROM PERSON_INVOLVED WHERE PI_ROW_ID = " + sPiRowId;
-                using (DbReader objReader = DbFactory.GetDbReader(sConnectionString, sSqlNew))
-                {
-                    if (objReader.Read())
-                    {
-#pragma warning disable S1854 // Unused assignments should be removed
-                        iParentRowId = Conversion.ConvertObjToInt(objReader.GetValue("PARENT_ROW_ID"), base.ClientId);
-#pragma warning restore S1854 // Unused assignments should be removed
-                    }
-                }
-            }
-
             this.PiDriver.ParentRowId = this.m_iParentRowId;
             switch (m_sParentTableName.ToUpper())
             {
@@ -104,22 +61,22 @@ namespace Claims.Infrastructure
                 case "CLAIMLC":
                     m_iEventId = CommonFunctions.GetEventIdByClaimId(this.m_iParentRowId, this.sConnectionString);
                     this.PiDriver.ParentTableName = Globalization.PIParentComponent.CLAIM.ToString();
-                    sFilter = objData.PropertyNameToField(FILTER_KEY_NAME2) + "=" + this.m_iParentRowId + " AND " + objData.PropertyNameToField(FILTER_KEY_NAME3) + " = '" + this.PiDriver.ParentTableName + "' ";
+                    sFilter = Data.PropertyNameToField(FILTER_KEY_NAME2) + "=" + this.m_iParentRowId + " AND " + Data.PropertyNameToField(FILTER_KEY_NAME3) + " = '" + this.PiDriver.ParentTableName + "' ";
                     break;
                 case "CLAIMXPOLICY":
                     m_iEventId = CommonFunctions.GetEventIdByPolicyId(this.m_iParentRowId, this.sConnectionString);
                     this.PiDriver.ParentTableName = Globalization.PIParentComponent.POLICY.ToString();
-                    sFilter = objData.PropertyNameToField(FILTER_KEY_NAME2) + "=" + this.m_iParentRowId + " AND " + objData.PropertyNameToField(FILTER_KEY_NAME3) + " = '" + this.PiDriver.ParentTableName + "' ";
+                    sFilter = Data.PropertyNameToField(FILTER_KEY_NAME2) + "=" + this.m_iParentRowId + " AND " + Data.PropertyNameToField(FILTER_KEY_NAME3) + " = '" + this.PiDriver.ParentTableName + "' ";
                     break;
                 case "LITIGATIONS":
                     m_iEventId = CommonFunctions.GetEventIdByLitigationRowId(this.m_iParentRowId, this.sConnectionString);
                     this.PiDriver.ParentTableName = Globalization.PIParentComponent.CLAIM_X_LITIGATION.ToString();
-                    sFilter = objData.PropertyNameToField(FILTER_KEY_NAME2) + "=" + this.m_iParentRowId + " AND " + objData.PropertyNameToField(FILTER_KEY_NAME3) + " = '" + this.PiDriver.ParentTableName + "' ";
+                    sFilter = Data.PropertyNameToField(FILTER_KEY_NAME2) + "=" + this.m_iParentRowId + " AND " + Data.PropertyNameToField(FILTER_KEY_NAME3) + " = '" + this.PiDriver.ParentTableName + "' ";
                     break;
                 default:
                     m_iEventId = m_iParentRowId;
                     this.PiDriver.ParentTableName = Globalization.PIParentComponent.EVENT.ToString();
-                    sFilter = "(" + objData.PropertyNameToField(FILTER_KEY_NAME) + "=" + this.m_iEventId.ToString() + " OR (" + objData.PropertyNameToField(FILTER_KEY_NAME2) + "=" + this.m_iParentRowId + " AND " + objData.PropertyNameToField(FILTER_KEY_NAME3) + " = '" + this.PiDriver.ParentTableName + "'))";
+                    sFilter = "(" + Data.PropertyNameToField(FILTER_KEY_NAME) + "=" + this.m_iEventId.ToString() + " OR (" + Data.PropertyNameToField(FILTER_KEY_NAME2) + "=" + this.m_iParentRowId + " AND " + Data.PropertyNameToField(FILTER_KEY_NAME3) + " = '" + this.PiDriver.ParentTableName + "'))";
                     break;
             }
             bIsDriverExists = false;
@@ -127,7 +84,7 @@ namespace Claims.Infrastructure
             int iPiEid = base.GetSysExDataNodeInt("PiEid");
             int iDriverRowID = base.GetSysExDataNodeInt("DriverRowId");
             sFilter += " AND PI_EID=" + iPiEid;
-            (objData as INavigation).Filter = sFilter;
+            (Data as INavigation).Filter = sFilter;
             this.PiDriver.EventId = this.m_iEventId;
             if (this.PiDriver.Context.InternalSettings.SysSettings.UseEntityRole && (iDriverRowID == 0))
             {
@@ -156,7 +113,7 @@ namespace Claims.Infrastructure
             }
             if (PiDriver.Context.InternalSettings.SysSettings.UseEntityRole && PiDriver.PiEntity.EntityId <= 0 && PiDriver.PiEntity.NameType <= 0)
             {
-                PiDriver.PiEntity.NameType = objCache.GetCodeId("IND", "ENTITY_NAME_TYPE");
+                PiDriver.PiEntity.NameType = Cache.GetCodeId("IND", "ENTITY_NAME_TYPE");
             }
             SetSecurityID();
         }
@@ -165,9 +122,7 @@ namespace Claims.Infrastructure
         /// Befores the save.
         /// </summary>
         /// <param name="Cancel">if set to <c>true</c> [cancel].</param>
-#pragma warning disable S3776 // Cognitive Complexity of methods should not be too high
         public override void BeforeSave(ref bool Cancel)
-#pragma warning restore S3776 // Cognitive Complexity of methods should not be too high
         {
             int iPiEid = base.GetSysExDataNodeInt("PiEid");
             this.m_iParentRowId = base.GetSysExDataNodeInt("ParentRowId");
@@ -183,37 +138,23 @@ namespace Claims.Infrastructure
 
             if (iPiEid > 0 && (this.m_objData as PiDriver).IsNew && iPiEid > 0 && PiDriver.IsNew)
             {
-                string sSQL = string.Empty;
-                if (this.PiDriver.Context.InternalSettings.SysSettings.UseEntityRole)
-                    sSQL = string.Format("SELECT PI_ROW_ID FROM PERSON_INVOLVED WHERE PARENT_ROW_ID= {0} AND PI_EID= {1} AND ROLE_TABLE_ID= {2} AND  PARENT_TABLE_NAME = '{3}' ", this.m_iParentRowId, iPiEid, iRoleTableId, this.PiDriver.ParentTableName);
-                else
-                    sSQL = string.Format("SELECT PI_ROW_ID FROM PERSON_INVOLVED WHERE PARENT_ROW_ID= {0} AND PI_EID= {1} AND  PARENT_TABLE_NAME = '{2}' ", this.m_iParentRowId, iPiEid, this.PiDriver.ParentTableName);
+                string sSQL = this.PiDriver.Context.InternalSettings.SysSettings.UseEntityRole
+                    ? string.Format("SELECT PI_ROW_ID FROM PERSON_INVOLVED WHERE PARENT_ROW_ID= {0} AND PI_EID= {1} AND ROLE_TABLE_ID= {2} AND  PARENT_TABLE_NAME = '{3}' ", this.m_iParentRowId, iPiEid, iRoleTableId, this.PiDriver.ParentTableName)
+                    : string.Format("SELECT PI_ROW_ID FROM PERSON_INVOLVED WHERE PARENT_ROW_ID= {0} AND PI_EID= {1} AND  PARENT_TABLE_NAME = '{2}' ", this.m_iParentRowId, iPiEid, this.PiDriver.ParentTableName);
 
-
-                int iPiRowId = 0;
-                iPiRowId = this.PiDriver.Context.DbConnLookup.ExecuteInt(sSQL);
+                int iPiRowId = this.PiDriver.Context.DbConnLookup.ExecuteInt(sSQL);
                 if (iPiRowId > 0)
                 {
                     Cancel = true;
                     Errors.Add(Globalization.GetString("ValidationError", base.ClientId), string.Format(Globalization.GetString("Validation.DriverAlreadyExistsAsPI", base.ClientId, sLangCode), this.PiDriver.ParentTableName.ToLower()), BusinessAdaptorErrorType.Error);
-                    return;
-                }
-                if (this.PiDriver.Context.InternalSettings.SysSettings.UseEntityRole)
-                {
-#pragma warning disable S1481 // Unused local variables should be removed
-                    int iEntityTableID = this.PiDriver.Context.LocalCache.GetTableId(Globalization.IndividualGlossaryTableNames.DRIVERS.ToString());
-#pragma warning restore S1481 // Unused local variables should be removed
                 }
             }
-
         }
 
         /// <summary>
         /// Called when [update form].
         /// </summary>
-#pragma warning disable S3776 // Cognitive Complexity of methods should not be too high
         public override void OnUpdateForm()
-#pragma warning restore S3776 // Cognitive Complexity of methods should not be too high
         {
             string sSubTitleText = string.Empty; //Aman MITS 30248
             base.OnUpdateForm();
@@ -225,15 +166,11 @@ namespace Claims.Infrastructure
                 base.RenderEntityCategoryList(this.PiDriver.PiEntity);
             }
             else
+            {
                 base.AddKillNode("entitycategory");
-            if (!PiDriver.Context.RMUser.IsAllowedEx(16500))
-            {
-                base.ResetSysExData("btnlaunch", false);
             }
-            else
-            {
-                base.ResetSysExData("btnlaunch", true);
-            }
+
+            base.ResetSysExData("btnlaunch", PiDriver.Context.RMUser.IsAllowedEx(16500));
             if (bIsDriverExists || this.PiDriver.DriverRowId > 0)
             {
                 this.AddKillNode("Drivertyped");
@@ -254,99 +191,19 @@ namespace Claims.Infrastructure
             if (RequestData.SysFormPForm != null && RequestData.SysFormPForm.ToLower() != "events" && PiDriver.PiEid > 0 && !PiDriver.Context.RMUser.IsAllowedEx(m_SecurityId, FormBase.RMO_PI_DRIVER_UPDATE_SSN))
                 base.AddReadOnlyNode("taxid");
 
-            // rsaini31 for 42182 (START) ////Retrofit by aswaroop2 for JIRA RMA-57670 start
             if (PiDriver.PiEid > 0 && !PiDriver.Context.RMUser.IsAllowedEx(m_SecurityId, FormBase.RMO_PI_DRIVER_UPDATE_SSN))
                 base.AddReadOnlyNode("taxid");
-            // rsaini31 for 42182 (END)////Retrofit by aswaroop2 for JIRA RMA-57670 END
-
             Event objEvent = (Event)this.PiDriver.Context.Factory.GetDataModelObject("Event", false);
-            string sEventDateFromDB = string.Empty;
-            if (!object.ReferenceEquals(objEvent, null))
-            {
-                int iEventId = PiDriver.EventId;
-                if (iEventId != 0)
-                {
-                    objEvent.MoveTo(iEventId);
-                    sEventDateFromDB = objEvent.DateOfEvent;
-                    if (!String.IsNullOrEmpty(sEventDateFromDB) && string.IsNullOrEmpty(base.GetSysExDataNodeText("DateOfEvent")))
-                    {
-                        string sUIEventDate = string.Empty;
-                        sUIEventDate = Conversion.ToDate(sEventDateFromDB).ToString("MM/dd/yyyy");
-                        base.CreateSysExData("DateOfEvent", sUIEventDate);
-                    }
-                }
-            }
+            string sEventDateFromDB = ProcessDateOfEvent(objEvent);
             base.ResetSysExData("SubTitle", sSubTitleText);
-            if (!PiDriver.Context.InternalSettings.SysSettings.UseCLUEReportingFields)
-            {
-                base.AddKillNode("VehicleOperRel");
-                base.AddKillNode("ClueSubjIdentifier");
-                base.AddKillNode("ClueSubjRemovalIdentifier");
-            }
-            else
-            {
-                base.AddDisplayNode("VehicleOperRel");
-                base.AddDisplayNode("ClueSubjIdentifier");
-                base.AddDisplayNode("ClueSubjRemovalIdentifier");
-            }
-            switch (PiDriver.ParentTableName.ToUpper()) //ijain4 : JIRA 17480 : 20/11/2015
-            {
-                case "CLAIM":
-                    Claim objClaim = (Claim)this.PiDriver.Context.Factory.GetDataModelObject("Claim", false);
-                    objClaim.MoveTo(PiDriver.ParentRowId);
-                    sSubTitleText = string.Format(" [{0} * {1} {2}]", objClaim.ClaimNumber, PiDriver.PiEntity.FirstName, PiDriver.PiEntity.LastName);
-                    break;
-                case "POLICY":
-                    Policy objPolicy = (Policy)this.PiDriver.Context.Factory.GetDataModelObject("Policy", false);
-                    objPolicy.MoveTo(PiDriver.ParentRowId);
-                    sSubTitleText = string.Format(" [{0} * {1} {2}]", objPolicy.PolicyNumber, PiDriver.PiEntity.FirstName, PiDriver.PiEntity.LastName);
-                    break;
-                case "CLAIM_X_LITIGATION":
-                    sSubTitleText = string.Format(" [{0} * {1} {2}]", PiDriver.ParentRowId, PiDriver.PiEntity.FirstName, PiDriver.PiEntity.LastName);
-                    base.CreateSysExData("claimid", CommonFunctions.GetClaimIdByLitigationRowId(this.PiDriver.ParentRowId, sConnectionString).ToString());
-                    break;
-                default:
-#pragma warning disable S2259 // Null pointers should not be dereferenced
-                    sSubTitleText = string.Format(" [{0} * {1} {2}]", objEvent.EventNumber, PiDriver.PiEntity.FirstName, PiDriver.PiEntity.LastName);
-#pragma warning restore S2259 // Null pointers should not be dereferenced
-                    break;
-            }
+            ProcessCueNodes();
 
+            sSubTitleText = GetSubTitleText(objEvent);
             base.ModifyControlProperties("formsubtitle", "title", sSubTitleText);
-            if (PiDriver.Driver.DriverEntity.BirthDate != string.Empty)
-                base.ResetSysExData("EntityAge", Utilities.CalculateAgeInYears(PiDriver.Driver.DriverEntity.BirthDate, sEventDateFromDB, ClientId, Configuration, ConnectionStrings));
-            else
-                base.ResetSysExData("EntityAge", "");
-            if (this.PiDriver.Context.InternalSettings.SysSettings.UseEntityRole)
-            {
-                if (this.PiDriver != null && this.PiDriver.PiEntity != null && this.PiDriver.PiEntity.NameType > 0)
-                    this.ResetSysExData("EntityType", objCache.GetCodeDesc(this.PiDriver.PiEntity.NameType));
-                else
-                    this.ResetSysExData("EntityType", objCache.GetCodeDesc(objCache.GetCodeId("IND", "ENTITY_NAME_TYPE")));
-            }
-            else
-            {
-                this.AddKillNode("entitytype");
-            }
-#pragma warning disable CS0472 // The result of the expression is always the same since a value of this type is never equal to 'null'
-            if (base.RequestData.SysSid != null)
-                base.RequestData.SysSid = m_SecurityId;
-#pragma warning restore CS0472 // The result of the expression is always the same since a value of this type is never equal to 'null'
-            if (!CommonFunctions.UseGST(PiDriver.Context.DbConn.ConnectionString, PiDriver.PiEntity.CountryCode, base.ClientId))
-            {
-                base.AddKillNode("gstregistered");
-                base.AddKillNode("gstnumber");
-                base.AddKillNode("gststatus");
-            }
-
-            bool bdisplayGSTFields = Conversion.ConvertObjToBool(DbFactory.ExecuteScalar(objData.Context.DbConn.ConnectionString, "SELECT USE_GST FROM GST_SETTING WHERE USE_GST<>0"), base.ClientId);
-
-            base.ResetSysExData("usegst", bdisplayGSTFields);
-            if (!PiDriver.PiEntity.GSTRegistered)
-            {
-                base.ModifyControlProperties("gstnumber", "required", "no");
-                base.AddReadOnlyNode("gststatus");
-            }
+            base.ResetSysExData("EntityAge", !string.IsNullOrEmpty(PiDriver.Driver.DriverEntity.BirthDate) ? Utilities.CalculateAgeInYears(PiDriver.Driver.DriverEntity.BirthDate, sEventDateFromDB, ClientId, Configuration, ConnectionStrings) : string.Empty);
+            ProcessEntityRoleNodes();
+            base.RequestData.SysSid = m_SecurityId;
+            ProcessGstNodes();
 
             if (string.Equals(base.GetSysExDataNodeText("FromClaim"), "true", StringComparison.InvariantCultureIgnoreCase))
             {
@@ -368,12 +225,106 @@ namespace Claims.Infrastructure
             }
         }
 
+        private void ProcessEntityRoleNodes()
+        {
+            if (this.PiDriver.Context.InternalSettings.SysSettings.UseEntityRole)
+            {
+                this.ResetSysExData("EntityType", this.PiDriver?.PiEntity?.NameType > 0 ? Cache.GetCodeDesc(this.PiDriver.PiEntity.NameType) : Cache.GetCodeDesc(Cache.GetCodeId("IND", "ENTITY_NAME_TYPE")));
+            }
+            else
+            {
+                this.AddKillNode("entitytype");
+            }
+        }
+
+        private string ProcessDateOfEvent(Event objEvent)
+        {
+            string sEventDateFromDB = string.Empty;
+            if (objEvent is not null)
+            {
+                int iEventId = PiDriver.EventId;
+                if (iEventId != 0)
+                {
+                    objEvent.MoveTo(iEventId);
+                    sEventDateFromDB = objEvent.DateOfEvent;
+                    if (!String.IsNullOrEmpty(sEventDateFromDB) && string.IsNullOrEmpty(base.GetSysExDataNodeText("DateOfEvent")))
+                    {
+                        string sUIEventDate = Conversion.ToDate(sEventDateFromDB).ToString("MM/dd/yyyy");
+                        base.CreateSysExData("DateOfEvent", sUIEventDate);
+                    }
+                }
+            }
+
+            return sEventDateFromDB;
+        }
+
+        private void ProcessCueNodes()
+        {
+            if (!PiDriver.Context.InternalSettings.SysSettings.UseCLUEReportingFields)
+            {
+                base.AddKillNode("VehicleOperRel");
+                base.AddKillNode("ClueSubjIdentifier");
+                base.AddKillNode("ClueSubjRemovalIdentifier");
+            }
+            else
+            {
+                base.AddDisplayNode("VehicleOperRel");
+                base.AddDisplayNode("ClueSubjIdentifier");
+                base.AddDisplayNode("ClueSubjRemovalIdentifier");
+            }
+        }
+
+        private string GetSubTitleText(Event objEvent)
+        {
+            string sSubTitleText;
+            switch (PiDriver.ParentTableName.ToUpper()) //ijain4 : JIRA 17480 : 20/11/2015
+            {
+                case "CLAIM":
+                    Claim objClaim = (Claim)this.PiDriver.Context.Factory.GetDataModelObject("Claim", false);
+                    objClaim.MoveTo(PiDriver.ParentRowId);
+                    sSubTitleText = string.Format(" [{0} * {1} {2}]", objClaim.ClaimNumber, PiDriver.PiEntity.FirstName, PiDriver.PiEntity.LastName);
+                    break;
+                case "POLICY":
+                    Policy objPolicy = (Policy)this.PiDriver.Context.Factory.GetDataModelObject("Policy", false);
+                    objPolicy.MoveTo(PiDriver.ParentRowId);
+                    sSubTitleText = $" [{objPolicy.PolicyNumber} * {PiDriver.PiEntity.FirstName} {PiDriver.PiEntity.LastName}]";
+                    break;
+                case "CLAIM_X_LITIGATION":
+                    sSubTitleText = $" [{PiDriver.ParentRowId} * {PiDriver.PiEntity.FirstName} {PiDriver.PiEntity.LastName}]";
+                    base.CreateSysExData("claimid", CommonFunctions.GetClaimIdByLitigationRowId(this.PiDriver.ParentRowId, sConnectionString).ToString());
+                    break;
+                default:
+                    sSubTitleText = $" [{objEvent?.EventNumber} * {PiDriver.PiEntity.FirstName} {PiDriver.PiEntity.LastName}]";
+                    break;
+            }
+
+            return sSubTitleText;
+        }
+
+        private void ProcessGstNodes()
+        {
+            if (!CommonFunctions.UseGST(PiDriver.Context.DbConn.ConnectionString, PiDriver.PiEntity.CountryCode, base.ClientId))
+            {
+                base.AddKillNode("gstregistered");
+                base.AddKillNode("gstnumber");
+                base.AddKillNode("gststatus");
+            }
+
+            bool bdisplayGSTFields = Conversion.ConvertObjToBool(DbFactory.ExecuteScalar(Data.Context.DbConn.ConnectionString, "SELECT USE_GST FROM GST_SETTING WHERE USE_GST<>0"), base.ClientId);
+
+            base.ResetSysExData("usegst", bdisplayGSTFields);
+            if (!PiDriver.PiEntity.GSTRegistered)
+            {
+                base.ModifyControlProperties("gstnumber", "required", "no");
+                base.AddReadOnlyNode("gststatus");
+            }
+        }
+
         /// <summary>
         /// Called when [update object].
         /// </summary>
         public override void OnUpdateObject()
         {
-            bIsNew = PiDriver.IsNew;
             base.OnUpdateObject();
             base.UpdateEntityCategory(this.PiDriver.PiEntity);
             if (int.Equals(PiDriver.Driver.DriverTypeCode, 0) && base.GetSysExDataNodeInt("piType", false) > 0)
@@ -394,7 +345,6 @@ namespace Claims.Infrastructure
             if (!this.PiDriver.PiEntity.GSTRegistered)
             {
                 this.PiDriver.PiEntity.GSTStatus = 0;
-
             }
         }
 
@@ -419,17 +369,18 @@ namespace Claims.Infrastructure
       " AND DELETED_FLAG = 0 AND CODES.TABLE_ID =(SELECT G.TABLE_ID FROM GLOSSARY_TEXT GT, GLOSSARY G " +
       " WHERE GT.TABLE_ID=G.TABLE_ID AND UPPER(SYSTEM_TABLE_NAME) = '" + strTableName + "') ORDER BY CODES.SHORT_CODE";
 
-            List<Application.DriverType> option = new List<Application.DriverType>();
-            Application.DriverType priorityCode = null;
+            List<Application.DriverType> option = new ();
             using (DbReader objReader = PiDriver.Context.DbConnLookup.ExecuteReader(tSql))
             {
                 if (objReader != null)
                 {
                     while (objReader.Read())
                     {
-                        priorityCode = new Application.DriverType();
-                        priorityCode.Value = objReader.GetInt("CODE_ID");
-                        priorityCode.Name = objReader.GetString("CODE_DESC");
+                        Application.DriverType priorityCode = new ()
+                        {
+                            Value = objReader.GetInt("CODE_ID"),
+                            Name = objReader.GetString("CODE_DESC"),
+                        };
                         option.Add(priorityCode);
                     }
                 }
@@ -443,5 +394,4 @@ namespace Claims.Infrastructure
             base.ResetSysExData("PiTypeCode", PiDriver.Context.LocalCache.GetCodeDesc(iTypeCode)); //agupta338,RMA-38911
         }
     }
-
 }

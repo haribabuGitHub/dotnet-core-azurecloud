@@ -1,6 +1,5 @@
 ﻿namespace Claims.Application
 {
-
     using Claims.Models;
     using Newtonsoft.Json;
     using System.Collections.Generic;
@@ -30,7 +29,7 @@
         /// <value>
         /// The action.
         /// </value>
-        public string Action { get; set; }
+        public string Action { get; set; } = string.Empty;
 
         /// <summary>
         /// Gets or sets the added by user.
@@ -80,7 +79,7 @@
         /// The hal options.
         /// </value>
         [JsonProperty(PropertyName = "_options")]
-        public HalOptions HalOptions => new HalOptions(Links);
+        public HalOptions HalOptions => new(Links);
 
         /// <summary>
         /// Gets or sets the is deleted flag.
@@ -108,7 +107,7 @@
         /// </value>
         public List<Link> Links
         {
-            get => links ?? (links = new List<Link>());
+            get => links ??= new List<Link>();
             set => links = value;
         }
 
@@ -163,9 +162,7 @@
         /// <returns></returns>
         public bool ShouldSerializeHalLinks()
         {
-#pragma warning disable S1125 // Boolean literals should not be redundant
-            return IsFromUX.HasValue ? !IsFromUX.Value : false;
-#pragma warning restore S1125 // Boolean literals should not be redundant
+            return IsFromUX.HasValue && !IsFromUX.Value;
         }
 
         /// <summary>
@@ -174,9 +171,7 @@
         /// <returns></returns>
         public bool ShouldSerializeHalOptions()
         {
-#pragma warning disable S1125 // Boolean literals should not be redundant
-            return IsFromUX.HasValue ? !IsFromUX.Value : false;
-#pragma warning restore S1125 // Boolean literals should not be redundant
+            return IsFromUX.HasValue && !IsFromUX.Value;
         }
 
         /// <summary>

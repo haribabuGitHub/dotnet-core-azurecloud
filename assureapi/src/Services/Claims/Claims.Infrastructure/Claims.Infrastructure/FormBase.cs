@@ -636,7 +636,7 @@ namespace Claims.Infrastructure
         public virtual void OnValidate(ref bool Cancel) { }
         public virtual void OnUpdateForm()
         {
-            using LocalCache objLocalCache = new LocalCache(m_fda.ConnectionString, ClientId, this.configuration, this.connectionStrings);
+            using LocalCache objLocalCache = new (m_fda.ConnectionString, ClientId, this.configuration, this.connectionStrings);
             if (objLocalCache.IsScriptEditorEnabled())
             {
                 string sRenderScriptPrefix = "AfterRender";
@@ -656,17 +656,17 @@ namespace Claims.Infrastructure
         public BusinessAdaptorErrors Errors { get { return Adaptor.m_err; } }
 
         public Dictionary<string, List<ModifycontrolProperty>> ModifyControlProperty { get; } = new Dictionary<string, List<ModifycontrolProperty>>();
-        public List<string> KillNodes { get; private set; } = new List<string>();
+        public List<string> KillNodes { get; private set; } = new ();
 
-        public List<string> KillChildNodes { get; } = new List<string>();
-        private List<string> m_ReadOnlyNodeNames = new List<string>();
+        public List<string> KillChildNodes { get; } = new ();
+        private List<string> m_ReadOnlyNodeNames = new ();
 
-        public List<string> ReadWriteNodes { get; private set; } = new List<string>();
+        public List<string> ReadWriteNodes { get; private set; } = new ();
         public List<string> ReadOnlyNodes { get { return m_ReadOnlyNodeNames; } }
 
-        public List<string> DisplayNodes { get; private set; } = new List<string>();
-        public List<string> ReadOnlyFieldMarkNode { get; private set; } = new List<string>();
-        private List<string> m_KillFieldMark = new List<string>();
+        public List<string> DisplayNodes { get; private set; } = new ();
+        public List<string> ReadOnlyFieldMarkNode { get; private set; } = new ();
+        private List<string> m_KillFieldMark = new ();
         public List<string> KillFieldMarkNodes { get { return m_KillFieldMark; } }
 
         public List<string> SysRequiredFields { get; } = new List<string>();
@@ -700,7 +700,7 @@ namespace Claims.Infrastructure
         {
             try
             {
-                ModifycontrolProperty modifyControlProperty = new ModifycontrolProperty
+                ModifycontrolProperty modifyControlProperty = new ()
                 {
                     PropertyName = propertyname,
                     PropertyValue = propertyvalue,
@@ -871,10 +871,7 @@ namespace Claims.Infrastructure
 
         internal void AddElementToList(ref ArrayList p_arrayList, string p_sAttribute, string p_sValue)
         {
-            if (p_arrayList != null)
-            {
-                p_arrayList.Add(string.Concat(p_sAttribute, m_stringSeparator[0], p_sValue));
-            }
+            p_arrayList?.Add(string.Concat(p_sAttribute, m_stringSeparator[0], p_sValue));
         }
 
         /// <summary>
@@ -882,14 +879,10 @@ namespace Claims.Infrastructure
         /// </summary>
         internal void StoreModifiedControls()
         {
-            if (object.ReferenceEquals(this.RequestData.ModifiedControlsList, null))
-            {
-                this.RequestData.ModifiedControlsList = new List<Dictionary<string, string>>();
-            }
-
+            this.RequestData.ModifiedControlsList ??= new List<Dictionary<string, string>>();
             foreach (ArrayList singleRow in ModifiedControls)
             {
-                Dictionary<string, string> control = new Dictionary<string, string>();
+                Dictionary<string, string> control = new ();
                 foreach (string singleRowContent in singleRow)
                 {
                     string[] singleRowContentSplit = singleRowContent.Split(m_stringSeparator, StringSplitOptions.RemoveEmptyEntries);
@@ -1020,7 +1013,7 @@ namespace Claims.Infrastructure
             if (this.IsImportTool)
             {
                 this.RequestData.SysExData.TryGetMember("optionset", out object result);
-                BetterExpando betterExpando = new BetterExpando(Newtonsoft.Json.JsonConvert.DeserializeObject<IDictionary<string, object>>(result.ToString()));
+                BetterExpando betterExpando = new (Newtonsoft.Json.JsonConvert.DeserializeObject<IDictionary<string, object>>(result.ToString()));
                 if (betterExpando.TryGetMember(property, out object optionset))
                 {
                     return optionset;

@@ -231,11 +231,11 @@
             StackTrace stackTrace = new StackTrace();
             StackFrame[] frames = stackTrace.GetFrames();
             string sServiceAssembly = "RiskmasterService";
-#pragma warning disable S6602
+
             var script = frames.FirstOrDefault(s => s.GetMethod().DeclaringType.Assembly.ToString().Contains(Key) || s.GetMethod().DeclaringType.Assembly.ToString().Contains(sServiceAssembly));
             return script is not null && script.GetMethod().DeclaringType.Assembly.ToString().Contains(Key);
         }
-#pragma warning restore S6602
+
 #pragma warning disable S107 // Methods should not have too many parameters
         public static bool CheckClaimIncurredLimits(int p_iClaimId, double p_dAmount, string recoverycode, int p_iUserId, int p_iGroupId, int p_iLOB, bool b_AddRecoveryReservetoTotalIncurredAmount, string p_sConnString, int RcRowID, string iCurrentReserveTypeCode)
 #pragma warning restore S107 // Methods should not have too many parameters
@@ -1372,7 +1372,6 @@
                     return p_sKeyValue;
                 }
                 string sLangCode = p_sLangCode;
-#pragma warning disable S6602
                 sReturnMsg = ArrErrMsg.FirstOrDefault(x => x.Contains(sLangCode));
 
                 if (string.IsNullOrEmpty(sReturnMsg))
@@ -1380,7 +1379,7 @@
                     sLangCode = configJson.GetValue<string>("RMABaseLangCodeWithCulture").Split('|')[0].ToString();
                     sReturnMsg = ArrErrMsg.FirstOrDefault(x => x.Contains(sLangCode));
                 }
-#pragma warning restore S6602
+
                 string[] sLangSeparator = { sLangCode };
                 string[] sArr = sReturnMsg?.Split(sLangSeparator, StringSplitOptions.None);
                 if (sArr?.Length > 1)
@@ -1942,6 +1941,65 @@
             {
                 // Don't throw exception.
             }
+        }
+
+        public static int GetInternalCarrierPolicySystem(int iPolicysystemCode, string sConnectStr, int iClientId)
+        {
+            return Conversion.ConvertObjToInt(DbFactory.ExecuteScalar(sConnectStr, "SELECT POLICY_SYSTEM_ID FROM POLICY_X_WEB WHERE POLICY_SYSTEM_CODE=" + iPolicysystemCode), iClientId);
+        }
+
+        /// <summary>
+        /// Checks the pi role included.
+        /// </summary>
+        /// <param name="connString">The connection string.</param>
+        /// <param name="parentTableName">Name of the parent table.</param>
+        /// <param name="includedTableID">The included table identifier.</param>
+        /// <returns></returns>
+        public static bool CheckPIRoleIncluded(string connString, string parentTableName, int includedTableID)
+        {
+            string sbSql = " SELECT COUNT(*) " +
+                        " FROM CODE_X_CODE CXC " +
+                        " INNER JOIN GLOSSARY G ON G.TABLE_ID = CXC.CODE1 " +
+                        " INNER JOIN GLOSSARY GT ON GT.TABLE_ID = CXC.CODE2 " +
+                        " INNER JOIN CODES C ON C.CODE_ID = CXC.REL_TYPE_CODE " +
+                        " WHERE C.SHORT_CODE = 'RCCRT' " +
+                        " AND CXC.DELETED_FLAG = 0 " +
+                        " AND UPPER(G.SYSTEM_TABLE_NAME) = '{0}'" +
+                        " AND GT.TABLE_ID = {1}";
+
+            sbSql = string.Format(sbSql, parentTableName.ToUpper(), includedTableID);
+            return Convert.ToInt32(DbFactory.ExecuteScalar(connString, sbSql)) > 0;
+        }
+
+        public static Constants.POLICY_SYSTEM_TYPE? GetPolicySystemTypeIndicator(string sPolicySystemTypeName)
+        {
+            Constants.POLICY_SYSTEM_TYPE? PolicySystemTypeInd;
+            switch (sPolicySystemTypeName.ToUpper())
+            {
+                case "POINT":
+                    PolicySystemTypeInd = Constants.POLICY_SYSTEM_TYPE.POINT;
+                    break;
+                case "INTEGRAL":
+                    PolicySystemTypeInd = Constants.POLICY_SYSTEM_TYPE.INTEGRAL;
+                    break;
+                case "STAGING":
+                    PolicySystemTypeInd = Constants.POLICY_SYSTEM_TYPE.STAGING;
+                    break;
+                case "CLCSA":
+                case "CYBERLIFE":
+                case "CSA":
+                case "CSA/UNIA":
+                    PolicySystemTypeInd = Constants.POLICY_SYSTEM_TYPE.CLCSA;
+                    break;
+                case "RMA INTERNAL":
+                case "RMA":
+                    PolicySystemTypeInd = Constants.POLICY_SYSTEM_TYPE.RMA;
+                    break;
+                default:
+                    PolicySystemTypeInd = null;
+                    break;
+            }
+            return PolicySystemTypeInd;
         }
 
 #pragma warning disable S107 // Methods should not have too many parameters
@@ -2889,23 +2947,20 @@
         public static bool PropertyExists(dynamic obj, string name)
         {
             if (obj == null) return false;
-            if (obj.GetType() == typeof(IDictionary<string, object>))
+            if (obj.GetType() == typeof(IDictionary<String, object>))
             {
                 return obj.ContainsKey(name);
             }
-
             if (obj.GetType() == typeof(System.Dynamic.ExpandoObject))
             {
-#pragma warning disable S2259
-                return ((IDictionary<string, object>)obj).ContainsKey(name);
-#pragma warning restore S2259
+                return ((IDictionary<String, object>)obj).ContainsKey(name);
             }
             return obj.GetType().GetProperty(name) != null;
         }
 
         public static void RemoveDuplicateAdjAssign(string strConnString, int p_iAdjAssignRowID)
         {
-            DbFactory.ExecuteNonQuery(strConnString, string.Format("DELETE FROM CLAIM_ADJ_ASSIGNMENT WHERE CL_ADJ_ASSIGN_ROW_ID ='{0}'", p_iAdjAssignRowID));
+            DbFactory.ExecuteNonQuery(strConnString, String.Format("DELETE FROM CLAIM_ADJ_ASSIGNMENT WHERE CL_ADJ_ASSIGN_ROW_ID ='{0}'", p_iAdjAssignRowID));
         }
 
         /// <summary>
