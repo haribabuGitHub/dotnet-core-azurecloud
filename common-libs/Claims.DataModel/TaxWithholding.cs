@@ -200,8 +200,8 @@ namespace Claims.DataModel
 
             if (this.Context.InternalSettings.SysSettings.UseMultiCurrency != 0)
             {
-                StringBuilder sbSQL = new StringBuilder();
-                Dictionary<string, object> sqlParameters = new Dictionary<string, object>
+                StringBuilder sbSQL = new();
+                Dictionary<string, object> sqlParameters = new()
                 {
                     { "rcRowId", RcRowId },
                 };
@@ -227,12 +227,6 @@ namespace Claims.DataModel
                 {
                     PolicyCurrCode = Context.InternalSettings.SysSettings.BaseCurrencyType;
                 }
-
-                double ClaimToBaseCurrRate = CommonFunctions.ExchangeRateSrc2Dest(ClaimCurrCode, this.Context.InternalSettings.SysSettings.BaseCurrencyType, Context.DbConn.ConnectionString, this.Context.ClientId, this.Context.Configuration);
-                double ClaimToPolicyCurrRate = CommonFunctions.ExchangeRateSrc2Dest(ClaimCurrCode, PolicyCurrCode, Context.DbConn.ConnectionString, this.Context.ClientId, this.Context.Configuration);
-
-                WithholdingAmt = Math.Round(ClaimCurrWithholdingAmt * ClaimToBaseCurrRate, 2, MidpointRounding.AwayFromZero);
-                PolicyCurrWithholdingAmt = Math.Round(ClaimCurrWithholdingAmt * ClaimToPolicyCurrRate, 2, MidpointRounding.AwayFromZero);
             }
             else
             {

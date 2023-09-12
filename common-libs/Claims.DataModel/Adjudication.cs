@@ -93,7 +93,6 @@ namespace Claims.DataModel
 
         private readonly string[,] sChildren = {{"AdjudicationClaimAmountsList","AdjudicationClaimAmountsList"},
                                                             {"AdjudicationXDesigneeList","AdjudicationXDesigneeList"},
-                                                            {"AdjudicationXCoverageList","AdjudicationXCoverageList"}
                                                             };
         internal Adjudication(bool isLocked, Context context)
            : base(isLocked, context)
@@ -126,11 +125,7 @@ namespace Claims.DataModel
                     case "AdjudicationClaimAmountsList":
                         foreach (AdjudicationClaimAmounts item in (childValue as AdjudicationClaimAmountsList))
                             item.AdjudicationRowId = this.AdjudicationRowId;
-                        break;
-                    case "AdjudicationXCoverageList":
-                        foreach (AdjudicationXCoverage item in (childValue as AdjudicationXCoverageList))
-                            item.AdjudicationRowId = this.AdjudicationRowId;
-                        break;
+                        break;                   
                 }
             }
 
@@ -149,11 +144,6 @@ namespace Claims.DataModel
                 case "AdjudicationClaimAmountsList":
                     itemValue.Parent = this;
                     (itemValue as AdjudicationClaimAmounts).AdjudicationRowId = this.AdjudicationRowId;
-                    break;
-                case "AdjudicationXCoverageList":
-                    itemValue.Parent = this;
-                    (itemValue as AdjudicationXCoverage).AdjudicationRowId = this.AdjudicationRowId;
-                    (itemValue as AdjudicationXCoverage).Parent = this;
                     break;
             }
         }
@@ -174,17 +164,6 @@ namespace Claims.DataModel
             get
             {
                 AdjudicationXDesigneeList objList = base.m_Children["AdjudicationXDesigneeList"] as AdjudicationXDesigneeList;
-                if (!base.IsNew && (objList as IDataModel).IsStale)
-                    objList.SQLFilter = this.KeyFieldName + "=" + this.KeyFieldValue;
-                return objList;
-            }
-        }
-
-        public AdjudicationXCoverageList AdjudicationXCoverageList
-        {
-            get
-            {
-                AdjudicationXCoverageList objList = base.m_Children["AdjudicationXCoverageList"] as AdjudicationXCoverageList;
                 if (!base.IsNew && (objList as IDataModel).IsStale)
                     objList.SQLFilter = this.KeyFieldName + "=" + this.KeyFieldValue;
                 return objList;

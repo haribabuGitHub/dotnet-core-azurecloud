@@ -1,4 +1,7 @@
 using Claims.Common;
+using Claims.Db;
+using System.Collections.Generic;
+using System.Text;
 
 namespace Claims.DataModel
 {
@@ -214,10 +217,45 @@ namespace Claims.DataModel
         }
 
         private void ModifyCurrencyData()
-        {         
+        {
+            int ClaimId = 0;
+            if (this.Context.InternalSettings.SysSettings.UseMultiCurrency != 0)
+            {
+                StringBuilder sbSQL = new();
+                Dictionary<string, object> sqlParameters = new()
+                {
+                     { "AdjudicationRowId", AdjudicationRowId }
+                };
+                sbSQL.Append("SELECT C.CLAIM_CURR_CODE,C.CLAIM_ID FROM CLAIM C INNER JOIN ADJUDICATION A ON A.CLAIM_ID = C.CLAIM_ID ")
+                    .Append("WHERE A.ADJUDICATION_ROW_ID= ~AdjudicationRowId~  ");
+                using (DbReader objReader = DbFactory.ExecuteReader(Context.DbConn.ConnectionString, sbSQL.ToString(), sqlParameters))
+                {
+                    if (objReader.Read())
+                    {
+                        ClaimId = objReader.GetInt("CLAIM_ID");
+                        ClaimCurrencyCode = objReader.GetInt("CLAIM_CURR_CODE");
+                    }
+                }
+
+                if (ClaimCurrencyCode <= 0)
+                {
+                    ClaimCurrencyCode = Context.InternalSettings.SysSettings.BaseCurrencyType;
+                }
+
+                PolicyCurrencyCode = CommonFunctions.GetPolicyCurrencyCode(ClaimId, Context.DbConn.ConnectionString);
+
+                if (PolicyCurrencyCode <= 0)
+                {
+                    PolicyCurrencyCode = Context.InternalSettings.SysSettings.BaseCurrencyType;
+                }
+               
+            }
+            else
+            {
             Credit = PolicyCurrCredit = ClaimCurrCredit;
             Debit = PolicyCurrDebit = ClaimCurrDebit;
             ClaimCurrencyCode = PolicyCurrencyCode = Context.InternalSettings.SysSettings.BaseCurrencyType;       
+            }
             CurrencyConversionDate = Conversion.ToDbDateTime(System.DateTime.Now);
 
         }

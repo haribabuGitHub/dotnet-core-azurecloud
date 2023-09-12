@@ -33,6 +33,7 @@
                                                         {"ClaimCurrencyCode", "CLAIM_CURR_CODE"},
                                                         {"PolicyCurrencyCode","POLICY_CURR_CODE"},
                                                         {"ProductType","PRODUCT_TYPE"},
+                                                        {"PolicyCurrentValueFlag", "POLICY_CURRENT_VALUE_FLAG"},
                                                         {"CurrencyConversionDate","CURRENCY_CONVERSION_DATE"},
                                                         {"DttmRcdAdded","DTTM_RCD_ADDED"},
                                                         {"DttmRcdLastUpd","DTTM_RCD_LAST_UPD"},
@@ -153,6 +154,15 @@
         /// The type of the product.
         /// </value>
         public int ProductType { get { return GetFieldInt("PRODUCT_TYPE"); } set { SetField("PRODUCT_TYPE", value); } }
+
+        /// <summary>
+        /// Gets or sets a value indicating whether this <see cref="PostMortemInterest"/> is status.
+        /// </summary>
+        /// <value>
+        ///   <c>true</c> if status; otherwise, <c>false</c>.
+        /// </value>
+        public bool PolicyCurrentValueFlag { get { return GetFieldBool("POLICY_CURRENT_VALUE_FLAG"); } set { SetField("POLICY_CURRENT_VALUE_FLAG", value); } }
+
         /// <summary>
         /// Gets or Sets Currency Conversion date
         /// </summary>
@@ -281,8 +291,8 @@
 
             if (this.Context.InternalSettings.SysSettings.UseMultiCurrency != 0)
             {
-                StringBuilder sbSQL = new StringBuilder();
-                Dictionary<string, object> sqlParameters = new Dictionary<string, object>
+                StringBuilder sbSQL = new();
+                Dictionary<string, object> sqlParameters = new()
                 {
                     { "rcRowId", RcRowId },
                 };
@@ -308,11 +318,6 @@
                     PolicyCurrencyCode = Context.InternalSettings.SysSettings.BaseCurrencyType;
                 }
 
-                double ClaimToBaseCurrRate = CommonFunctions.ExchangeRateSrc2Dest(ClaimCurrencyCode, this.Context.InternalSettings.SysSettings.BaseCurrencyType, Context.DbConn.ConnectionString, this.Context.ClientId, this.Context.Configuration);
-                double ClaimToPolicyCurrRate = CommonFunctions.ExchangeRateSrc2Dest(ClaimCurrencyCode, PolicyCurrencyCode, Context.DbConn.ConnectionString, this.Context.ClientId, this.Context.Configuration);
-
-                NetBenefitIop = Math.Round(ClaimCurrNetBenefitIop * ClaimToBaseCurrRate, 2, MidpointRounding.AwayFromZero);
-                PolicyCurrNetBenefitIop = Math.Round(ClaimCurrNetBenefitIop * ClaimToPolicyCurrRate, 2, MidpointRounding.AwayFromZero);
             }
             else
             {

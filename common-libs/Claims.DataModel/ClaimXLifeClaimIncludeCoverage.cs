@@ -26,9 +26,6 @@
                                                         {"DODValue","DOD_VALUE" },
                                                         {"AsOfValue","AS_OF_VALUE" },
                                                         {"Principal","PRINCIPAL" },
-                                                        {"CurrentValuePercentTotal","CURRENT_VALUE_PERCENT_TOTAL" },
-                                                        {"PolicyCurrentValue","POLICY_CURRENT_VALUE" },
-                                                        {"PolicyAsOfDate","POLICY_AS_OF_DATE" },                                                      
                                                         {"DttmRcdLastUpd","DTTM_RCD_LAST_UPD" },
                                                         {"updatedByUser","UPDATED_BY_USER" },
                                                         {"DttmRcdAdded","DTTM_RCD_ADDED" },
@@ -40,8 +37,6 @@
                                                         {"ClaimCurrencyAsOfValue","CLAIM_CURRENCY_AS_OF_VALUE" },
                                                         {"ClaimCurrencyPrincipal","CLAIM_CURRENCY_PRINCIPAL" },
                                                         {"ClaimCurrencyAccidentDeathBenefit","CLAIM_CURRENCY_ACCID_DEATH_BENEFIT" },
-                                                        {"ClaimCurrencyCurrentValuePercentTotal","CLAIM_CURRENCY_CUR_VAL_PER_TOTAL" },
-                                                        {"ClaimCurrencyPolicyCurrentValue","CLAIM_CURRENCY_POLICY_CUR_VAL" },
                                                         {"BaseCurrencyFaceAmount","BASE_CURRENCY_FACE_AMOUNT" },
                                                         {"BaseCurrencyDividends","BASE_CURRENCY_DIVIDENDS" },
                                                         {"BaseCurrencyPaidUpAdds","BASE_CURRENCY_PAID_UP_ADDS" },
@@ -49,8 +44,6 @@
                                                         {"BaseCurrencyAsOfValue","BASE_CURRENCY_AS_OF_VALUE" },
                                                         {"BaseCurrencyPrincipal","BASE_CURRENCY_PRINCIPAL" },
                                                         {"BaseCurrencyAccidentDeathBenefit","BASE_CURRENCY_ACCID_DEATH_BENEFIT" },
-                                                        {"BaseCurrencyCurrentValuePercentTotal","BASE_CURRENCY_CUR_VAL_PER_TOTAL" },
-                                                        {"BaseCurrencyPolicyCurrentValue","BASE_CURRENCY_POLICY_CUR_VAL" },
                                                         {"ClaimCurrencyCode","CLAIM_CURR_CODE" },
                                                         {"BaseCurrencyCode","BASE_CURR_CODE" },
                                                         {"PolicyCurrencyCode","POLICY_CURR_CODE" },
@@ -114,18 +107,6 @@
         public double Principal { get { return GetFieldDouble("PRINCIPAL"); } set { SetField("PRINCIPAL", value); } }
 
         /// <summary>
-        /// Gets or sets the CurrentValuePercentTotal.
-        /// </summary>
-        /// <value>The CurrentValuePercentTotal.</value>
-        public double CurrentValuePercentTotal { get { return GetFieldDouble("CURRENT_VALUE_PERCENT_TOTAL"); } set { SetField("CURRENT_VALUE_PERCENT_TOTAL", value); } }
-
-        /// <summary>
-        /// Gets or sets the PolicyCurrentValue.
-        /// </summary>
-        /// <value>The PolicyCurrentValue.</value>
-        public double PolicyCurrentValue { get { return GetFieldDouble("POLICY_CURRENT_VALUE"); } set { SetField("POLICY_CURRENT_VALUE", value); } }
-
-        /// <summary>
         /// Gets or sets the AnnuityDateOfDeath.
         /// </summary>
         /// <value>The AnnuityDateOfDeath.</value>
@@ -136,12 +117,6 @@
         /// </summary>
         /// <value>The AnnuityAsOfDate.</value>
         public string AnnuityAsOfDate { get { return GetFieldString("ANNUITY_AS_OF_DATE"); } set { SetField("ANNUITY_AS_OF_DATE", Conversion.GetDate(value)); } }
-
-        /// <summary>
-        /// Gets or sets the PolicyAsOfDate.
-        /// </summary>
-        /// <value>The PolicyAsOfDate.</value>
-        public string PolicyAsOfDate { get { return GetFieldString("POLICY_AS_OF_DATE"); } set { SetField("POLICY_AS_OF_DATE", Conversion.GetDate(value)); } }
 
         /// <summary>
         /// Gets or sets the DttmRcdAdded.
@@ -210,18 +185,6 @@
         public double ClaimCurrencyAccidentDeathBenefit { get { return GetFieldDouble("CLAIM_CURRENCY_ACCID_DEATH_BENEFIT"); } set { SetField("CLAIM_CURRENCY_ACCID_DEATH_BENEFIT", value); } }
 
         /// <summary>
-        /// Gets or sets the ClaimCurrencyCurrentValuePercentTotal.
-        /// </summary>
-        /// <value>The ClaimCurrencyCurrentValuePercentTotal.</value>
-        public double ClaimCurrencyCurrentValuePercentTotal { get { return GetFieldDouble("CLAIM_CURRENCY_CUR_VAL_PER_TOTAL"); } set { SetField("CLAIM_CURRENCY_CUR_VAL_PER_TOTAL", value); } }
-
-        /// <summary>
-        /// Gets or sets the policy Coverage Identifier.
-        /// </summary>
-        /// <value>The policy Coverage Identifier.</value>
-        public double ClaimCurrencyPolicyCurrentValue { get { return GetFieldDouble("CLAIM_CURRENCY_POLICY_CUR_VAL"); } set { SetField("CLAIM_CURRENCY_POLICY_CUR_VAL", value); } }
-
-        /// <summary>
         /// Gets or sets the BaseCurrencyFaceAmount.
         /// </summary>
         /// <value>The BaseCurrencyFaceAmount.</value>
@@ -264,18 +227,6 @@
         public double BaseCurrencyAccidentDeathBenefit { get { return GetFieldDouble("BASE_CURRENCY_ACCID_DEATH_BENEFIT"); } set { SetField("BASE_CURRENCY_ACCID_DEATH_BENEFIT", value); } }
 
         /// <summary>
-        /// Gets or sets the BaseCurrencyCurrentValuePercentTotal.
-        /// </summary>
-        /// <value>The BaseCurrencyCurrentValuePercentTotal.</value>
-        public double BaseCurrencyCurrentValuePercentTotal { get { return GetFieldDouble("BASE_CURRENCY_CUR_VAL_PER_TOTAL"); } set { SetField("BASE_CURRENCY_CUR_VAL_PER_TOTAL", value); } }
-
-        /// <summary>
-        /// Gets or sets the BaseCurrencyPolicyCurrentValue.
-        /// </summary>
-        /// <value>The BaseCurrencyPolicyCurrentValue.</value>
-        public double BaseCurrencyPolicyCurrentValue { get { return GetFieldDouble("BASE_CURRENCY_POLICY_CUR_VAL"); } set { SetField("BASE_CURRENCY_POLICY_CUR_VAL", value); } }
-
-        /// <summary>
         /// Gets or sets the ClaimCurrencyCode.
         /// </summary>
         /// <value>The ClaimCurrencyCode.</value>
@@ -308,7 +259,7 @@
             {
                 if (base.Parent == null)
                 {
-                    base.Parent = Context.Factory.GetDataModelObject("PolicyXCvgType", true);
+                    base.Parent = Context.Factory.GetDataModelObject("PolicyXCvgTypeLC", true);
                     m_isParentStale = false;
                     if (this.PolcvgRowId != 0)
                         (base.Parent as DataObject).MoveTo(this.PolcvgRowId);
@@ -339,13 +290,13 @@
             {
                 if (this.Context.InternalSettings.SysSettings.UseMultiCurrency != 0)
                 {
-                    StringBuilder sbSQL = new StringBuilder();
-                    Dictionary<string, object> sqlParameters = new Dictionary<string, object>
+                    StringBuilder sbSQL = new();
+                    Dictionary<string, object> sqlParameters = new()
                     {
                         { "PolcvgRowId", PolcvgRowId }
                     };
                     sbSQL.Append(" SELECT C.CLAIM_CURR_CODE,C.CLAIM_ID FROM CLAIM C INNER JOIN CLAIM_X_POLICY CP ON CP.CLAIM_ID= C.CLAIM_ID ")
-                    .Append(" INNER JOIN POLICY_X_CVG_TYPE PCVG ON PCVG.POLICY_ID=CP.POLICY_ID WHERE PCVG.POLCVG_ROW_ID= ~PolcvgRowId~");
+                    .Append(" INNER JOIN POLICY_X_CVG_TYPE_LC PCVG ON PCVG.POLICY_ID=CP.POLICY_ID WHERE PCVG.POLCVG_ROW_ID= ~PolcvgRowId~");
                     using (DbReader objReader = DbFactory.ExecuteReader(Context.DbConn.ConnectionString, sbSQL.ToString(), sqlParameters))
                     {
                         if (objReader.Read())
@@ -377,8 +328,19 @@
                     ClaimCurrencyAsOfValue = Math.Round(AsOfValue * PolicyToClaimCurrRate, 2, MidpointRounding.AwayFromZero);
                     ClaimCurrencyPrincipal = Math.Round(Principal * PolicyToClaimCurrRate, 2, MidpointRounding.AwayFromZero);
                     ClaimCurrencyAccidentDeathBenefit = Math.Round(AccidentDeathBenefit * PolicyToClaimCurrRate, 2, MidpointRounding.AwayFromZero);
-                    ClaimCurrencyCurrentValuePercentTotal = Math.Round(CurrentValuePercentTotal * PolicyToClaimCurrRate, 2, MidpointRounding.AwayFromZero);
-                    ClaimCurrencyPolicyCurrentValue = Math.Round(PolicyCurrentValue * PolicyToClaimCurrRate, 2, MidpointRounding.AwayFromZero);
+
+                    if (PolicyCurrencyCode == Context.InternalSettings.SysSettings.BaseCurrencyType)
+                    {
+                        BaseCurrencyFaceAmount = FaceAmount;
+                        BaseCurrencyDividends = Dividends;
+                        BaseCurrencyPaidUpAdds = PaidUpAdds;
+                        BaseCurrencyDodValue = DODValue;
+                        BaseCurrencyAsOfValue = AsOfValue;
+                        BaseCurrencyPrincipal = Principal;
+                        BaseCurrencyAccidentDeathBenefit = AccidentDeathBenefit;
+                    }
+                    else
+                    {
 
                     BaseCurrencyFaceAmount = Math.Round(ClaimCurrencyFaceAmount * ClaimToBaseCurrRate, 2, MidpointRounding.AwayFromZero);
                     BaseCurrencyDividends = Math.Round(ClaimCurrencyDividends * ClaimToBaseCurrRate, 2, MidpointRounding.AwayFromZero);
@@ -387,8 +349,7 @@
                     BaseCurrencyAsOfValue = Math.Round(ClaimCurrencyAsOfValue * ClaimToBaseCurrRate, 2, MidpointRounding.AwayFromZero);
                     BaseCurrencyPrincipal = Math.Round(ClaimCurrencyPrincipal * ClaimToBaseCurrRate, 2, MidpointRounding.AwayFromZero);
                     BaseCurrencyAccidentDeathBenefit = Math.Round(ClaimCurrencyAccidentDeathBenefit * ClaimToBaseCurrRate, 2, MidpointRounding.AwayFromZero);
-                    BaseCurrencyCurrentValuePercentTotal = Math.Round(ClaimCurrencyCurrentValuePercentTotal * ClaimToBaseCurrRate, 2, MidpointRounding.AwayFromZero);
-                    BaseCurrencyPolicyCurrentValue = Math.Round(ClaimCurrencyPolicyCurrentValue * ClaimToBaseCurrRate, 2, MidpointRounding.AwayFromZero);
+                    }
 
                     BaseCurrencyCode = Context.InternalSettings.SysSettings.BaseCurrencyType;
                 }
@@ -401,9 +362,6 @@
                     ClaimCurrencyAsOfValue = BaseCurrencyAsOfValue = AsOfValue;
                     ClaimCurrencyPrincipal = BaseCurrencyPrincipal = Principal;
                     ClaimCurrencyAccidentDeathBenefit = BaseCurrencyAccidentDeathBenefit = AccidentDeathBenefit;
-                    ClaimCurrencyCurrentValuePercentTotal = BaseCurrencyCurrentValuePercentTotal = CurrentValuePercentTotal;
-                    ClaimCurrencyPolicyCurrentValue = BaseCurrencyPolicyCurrentValue = PolicyCurrentValue;
-
                     ClaimCurrencyCode = BaseCurrencyCode = PolicyCurrencyCode;
                 }
                 CurrencyConversionDate = Conversion.ToDbDateTime(System.DateTime.Now);
