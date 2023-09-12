@@ -43,7 +43,7 @@ namespace Claims.Infrastructure
         {
             get
             {
-                return GetJsonTransform(this.webHostEnvironment);
+                return xslJsonTransform ?? GetJsonTransform(this.webHostEnvironment);
             }
         }
 
