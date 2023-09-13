@@ -3294,6 +3294,7 @@
             int rowId = 0;
             int fieldTypeId = 0;
             LocalCache objCache = null;
+            Dictionary<string, string> dictParams = new();
 
             try
             {
@@ -3320,19 +3321,21 @@
   + " SUPP_DICTIONARY A LEFT JOIN SUPP_ASSOC B "
   + " ON B.FIELD_ID = A.FIELD_ID WHERE FIELD_TYPE <> 7 "
   + " AND FIELD_TYPE <> 20  AND "
-  + " SUPP_TABLE_NAME = '" + systemTableName + "'  AND FIELD_TYPE <> 26 "
+  + " SUPP_TABLE_NAME = ~SYSTEM_TABLENAME~  AND FIELD_TYPE <> 26 "
   + " AND FIELD_TYPE <> 17 AND A.DELETE_FLAG=0 ";
                         sqlQuery += (string.IsNullOrEmpty(lobName)) ? "AND (B.ASSOC_CODE_ID not in "
                             + " (SELECT CODES.CODE_ID FROM CODES,CODES_TEXT WHERE "
-                            + " CODES.TABLE_ID = " + objCache.GetTableId("LINE_OF_BUSINESS")
+                            + " CODES.TABLE_ID = ~LINE_OF_BUSINESS~"  
                             + " AND CODES.CODE_ID = CODES_TEXT.CODE_ID "
                             + " AND CODES.DELETED_FLAG = 0 AND CODES.CODE_ID <> 0)"
-                            + " OR B.ASSOC_CODE_ID = 0 OR B.ASSOC_CODE_ID IS NULL)" : " AND (B.ASSOC_CODE_ID =  " + lobName + " OR B.ASSOC_CODE_ID = 0 "
+                            + " OR B.ASSOC_CODE_ID = 0 OR B.ASSOC_CODE_ID IS NULL)" : " AND (B.ASSOC_CODE_ID =  ~LOB_NAME~ OR B.ASSOC_CODE_ID = 0 "
                                 + " OR B.ASSOC_CODE_ID IS NULL) ";
 
                         sqlQuery += " ORDER BY A.SEQ_NUM, A.FIELD_ID";
-
-                        using (objSuppReader = DbFactory.GetDbReader(this.ConnectString, sqlQuery))
+                        dictParams.Add("SYSTEM_TABLENAME", systemTableName);
+                        dictParams.Add("LINE_OF_BUSINESS", objCache.GetTableId("LINE_OF_BUSINESS").ToString());
+                        dictParams.Add("LOB_NAME", lobName);
+                        using (objSuppReader = DbFactory.ExecuteReader(this.ConnectString, sqlQuery, dictParams))
                         {
                             objSuppNode = objXmlDocument.SelectSingleNode("/XMLCol/SupplementalFieldList");
                             while (objSuppReader.Read())
