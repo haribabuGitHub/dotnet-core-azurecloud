@@ -35,6 +35,7 @@
   <item SettingName="Username" Location="File"/>
   <item SettingName="Password" Location="File"/>
   <item SettingName="BaseServiceUrl" Location="File"/>
+  <item SettingName="UtilitiesAPIBaseUrl" Location="File"/>
   <item SettingName="TimeOut" Location="File"/>
   <item SettingName="AlertTime" Location="File"/>
   <item SettingName="EmailOnCloud" Location="File"/>
