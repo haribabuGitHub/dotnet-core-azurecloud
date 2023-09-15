@@ -114,5 +114,24 @@ namespace Utilities.API.Controllers.Scripts
             scriptEditorList.Options = this.CreateAccessLinks(string.Empty);
             return new OkObjectResult(scriptEditorList);
         }
+
+        /// <summary>
+        /// Retruns list of scripts.
+        /// </summary>
+        /// <param name="scriptId">scriptId.</param>
+        /// <returns>list.</returns>
+        [Route("listview/{scriptId:int}")]
+        [HttpGet]
+        [ModuleAuthorize(permissionType: "view")]
+        public ActionResult<ScriptEditorList> GetListViewScripts(int scriptId)
+        {
+            ScriptEditorList scriptEditorList = new ScriptEditorList
+            {
+                Embedded = new EditorList(),
+            };
+            scriptEditorList.Embedded.List = this.scriptEditor.GetScripts(this.UserLogin, scriptId);
+            scriptEditorList.Options = this.CreateAccessLinks(string.Empty);
+            return new OkObjectResult(scriptEditorList);
+        }
     }
 }

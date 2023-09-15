@@ -149,12 +149,13 @@ End Sub";
         /// Get Scripts.
         /// </summary>
         /// <param name="userLogin">userLogin.</param>
+        /// <param name="type">Srript type Id.</param>
         /// <returns>GetScripts.</returns>
-        public List<Script> GetScripts(UserLogin userLogin)
+        public List<Script> GetScripts(UserLogin userLogin, int type = 0)
         {
-            StringBuilder sql = new StringBuilder();
-            sql.Append("SELECT ROW_ID, TYPE, OBJECT_NAME NAME, SCRIPT, DESCRIPTION FROM VBS_SCRIPTS");
-            using DbReader rd = DbFactory.ExecuteReader(userLogin.objRiskmasterDatabase.ConnectionString, sql.ToString());
+            string sql;
+            sql = this.GetScriptEditorListQuery(type);
+            using DbReader rd = DbFactory.ExecuteReader(userLogin.objRiskmasterDatabase.ConnectionString, sql);
             List<Script> scriptList = new List<Script>();
             while (rd.Read())
             {
@@ -186,6 +187,26 @@ End Sub";
             }
 
             return scriptList;
+        }
+
+        /// <summary>
+        /// Gets the Script Editor Query.
+        /// </summary>
+        /// <param name="scriptId">Type Id.</param>
+        /// <returns>return query.</returns>
+        public string GetScriptEditorListQuery(int scriptId)
+        {
+            string sql;
+            if (scriptId > 0)
+            {
+                sql = $"SELECT ROW_ID, TYPE, OBJECT_NAME NAME, SCRIPT, DESCRIPTION FROM VBS_SCRIPTS WHERE TYPE ={scriptId}";
+            }
+            else
+            {
+                sql = $"SELECT ROW_ID, TYPE, OBJECT_NAME NAME, SCRIPT, DESCRIPTION FROM VBS_SCRIPTS";
+            }
+
+            return sql;
         }
 
         /// <summary>
