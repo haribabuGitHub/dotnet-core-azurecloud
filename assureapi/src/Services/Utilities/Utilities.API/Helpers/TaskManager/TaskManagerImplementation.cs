@@ -244,17 +244,24 @@ namespace Utilities.API.Helpers.TaskManager
                 string sql = "SELECT FILE_DATA, FILE_NAME FROM TM_JOBS_DOCUMENT WHERE JOB_ID = ~jobid~";
                 dictParams.Add("jobid", jobId);
                 using DbReader reader = DbFactory.ExecuteReader(taskMgrConnectionString, sql, dictParams);
-                if (reader.Read())
+                try
                 {
-                    objJobFile.JobId = jobId;
-                    objJobFile.FileName = reader.GetString("FILE_NAME");
-                    objJobFile.FileContents = reader.GetAllBytes("FILE_DATA") != null ? new MemoryStream(reader.GetAllBytes("FILE_DATA")).ToArray() : default;
-                    objJobFile.Reportbase64 = Convert.ToBase64String(objJobFile.FileContents);
-                    return objJobFile;
+                    if (reader.Read())
+                    {
+                        objJobFile.JobId = jobId;
+                        objJobFile.FileName = reader.GetString("FILE_NAME");
+                        objJobFile.FileContents = reader.GetAllBytes("FILE_DATA") != null ? new MemoryStream(reader.GetAllBytes("FILE_DATA")).ToArray() : default;
+                        objJobFile.Reportbase64 = Convert.ToBase64String(objJobFile.FileContents);
+                        return objJobFile;
+                    }
+                    else
+                    {
+                        throw new FileInputOutputException(Globalization.GetString("Settings.RetrieveFile.SourceFileNotExist", clientId));
+                    }
                 }
-                else
+                catch (Exception ex)
                 {
-                    throw new FileInputOutputException(Globalization.GetString("Settings.RetrieveFile.SourceFileNotExist", clientId));
+                    throw ex.InnerException;
                 }
             }
             else
