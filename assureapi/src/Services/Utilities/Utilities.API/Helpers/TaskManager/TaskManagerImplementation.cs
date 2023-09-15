@@ -8,7 +8,6 @@ namespace Utilities.API.Helpers.TaskManager
     using System.Collections;
     using System.Collections.Generic;
     using System.IO;
-    using Amazon.Runtime.Internal.Util;
     using Claims.Common;
     using Claims.Db;
     using Claims.ExceptionTypes;
