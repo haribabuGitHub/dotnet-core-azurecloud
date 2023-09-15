@@ -26,7 +26,6 @@ namespace Claims.ImportTools
                 LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.ImportTool.ProcessStarted", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()), (int)LoggingProcess.LogType.Information, Globals);
 
                 CommonService.GetConfiguration(Globals);
-                LoggingProcess.ProcessLogger("Filedownloadpath n GetConfiguration -" + Globals.appsettingsConfig.filedownloadpath, (int)LoggingProcess.LogType.Information, Globals);
                 GetOptionSet();
 
                 var objConsumer = serviceProvider.GetService<Consumer>();
@@ -151,14 +150,6 @@ namespace Claims.ImportTools
                 Globals.RiskmasterAPI = GetValueFromDictionary(args, "RiskmasterAPI");
                 Globals.ClaimsAPI = GetValueFromDictionary(args, "DataAnalyticsAPI");
                 Globals.HTTPClientTimeOut = GetValueFromDictionary(args, "HTTPClientTimeOut");
-                if (File.Exists(Globals.FieldMappingfile))
-                {
-                    LoggingProcess.ProcessLogger("Filedownloadpath Exists -" + Globals.FieldMappingfile, (int)LoggingProcess.LogType.Information, Globals);
-                }
-                else
-                {
-                    LoggingProcess.ProcessLogger("Filedownloadpath not Exists -" + Globals.FieldMappingfile, (int)LoggingProcess.LogType.Information, Globals);
-                }
                 ConfigServices ConfigServices = new ConfigServices();
                 var serviceProvider = ConfigServices.ConfigureServices(Globals);
                 var loggingProcess = serviceProvider.GetService<ILoggingProcess>();
