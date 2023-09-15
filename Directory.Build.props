@@ -80,6 +80,9 @@
     <SerilogSinksMSSqlServer>5.8.0</SerilogSinksMSSqlServer>
     <SerilogSinksOracle>1.1.1</SerilogSinksOracle>
     <MicrosoftAspNetCoreHttpFeatures>5.0.17</MicrosoftAspNetCoreHttpFeatures>
+    <OpenTelemetryExporterJaeger>1.5.1</OpenTelemetryExporterJaeger>
+    <OpenTelemetryExporterOpenTelemetryProtocol>1.6.0</OpenTelemetryExporterOpenTelemetryProtocol>
+    <OpenTelemetryExporterZipkin>1.6.0</OpenTelemetryExporterZipkin>
   </PropertyGroup>
   <PropertyGroup Label="Claims Package Versions">
     <ClaimsDbContext>6.0.0</ClaimsDbContext>
