@@ -322,11 +322,11 @@ namespace Claims.DataModel
                             DataObject parent = (m_Parent as DataObject);
                             int keyValue = Conversion.ConvertObjToInt((this as DataObject).GetField(parent.KeyFieldName), this.Context.ClientId);
 
-                            if (keyValue == 0)
-                                return null;
-
-                            parent.MoveTo(keyValue);
-                            this.m_isParentStale = false;
+                            if (keyValue != 0)
+                            {
+                                parent.MoveTo(keyValue);
+                                this.m_isParentStale = false;
+                            }
                         }
                         catch
                         { return null; }
