@@ -23,6 +23,12 @@ namespace Utilities.API.Controllers
     [ApiController]
     public class SupplementalsController : NonFdmBaseController
     {
+
+        /// <summary>
+        /// The page size.
+        /// </summary>
+        private const int RecordPerPage = 25;
+
         /// <summary>
         /// The supplementalDataAdaptor Interface.
         /// </summary>
@@ -58,8 +64,16 @@ namespace Utilities.API.Controllers
         [ModuleAuthorize(permissionType: "view")]
         public IActionResult GetSupplementals()
         {
-            SupplementalListResponse supplementalListResponse = SupplementalsHelper.GetSupplementalList(this.UserLogin, this.ClientId, this.Configuration, this.ConnectionStrings, this.supplementalDataAdaptor);
+            RequestParmaHelper.ProcessQueryData(this.Request, RecordPerPage, out string format, out int pageSize, out int start);
+            string viewType = CommonFunctions.GetQueryString(this.Request, "view") != string.Empty ? CommonFunctions.GetQueryString(this.Request, "view") : string.Empty;
+            SupplementalListResponse supplementalListResponse = SupplementalsHelper.GetSupplementalList(this.UserLogin, this.Configuration, this.ConnectionStrings, this.supplementalDataAdaptor, pageSize, start, viewType);
             supplementalListResponse.Options = this.CreateAccessLinks(string.Empty);
+            if (supplementalListResponse.Listrow != null)
+            {
+                start--;
+                supplementalListResponse.Links = CommonFunctions.GetNavigationLinks(CommonFunctions.GetQueryStrings(this.Request), start, supplementalListResponse.Listrow.PageSize, this.HttpContextAccessor, supplementalListResponse.Listrow.TotalRecords, this.Configuration, format);
+            }
+
             return this.Ok(supplementalListResponse);
         }
 

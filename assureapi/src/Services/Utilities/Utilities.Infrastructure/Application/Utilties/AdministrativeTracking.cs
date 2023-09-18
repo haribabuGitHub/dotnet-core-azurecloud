@@ -86,8 +86,14 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     base.WhereClause = "GLOSSARY.TABLE_ID = GLOSSARY_TEXT.TABLE_ID AND  GLOSSARY.GLOSSARY_TYPE_CODE = " +
                 objCache.GetCodeId("12", "GLOSSARY_TYPES") + " AND GLOSSARY_TEXT.LANGUAGE_CODE = 1033";
                 }
+                if (XMLDoc.SelectSingleNode("//AdminTrackingList//listhead//PageNo") != null)
+                {
+                    base.pageSize = Conversion.ConvertObjToInt(XMLDoc.SelectSingleNode("//AdminTrackingList//listhead//PageSize").InnerText, m_iClientId);
+                    base.start = Conversion.ConvertObjToInt(XMLDoc.SelectSingleNode("//AdminTrackingList//listhead//PageNo").InnerText, m_iClientId);
+                    base.viewType = Conversion.ConvertObjToStr(XMLDoc.SelectSingleNode("//AdminTrackingList//listhead//ViewType").InnerText);
+                }
 
-				base.Get();
+                base.Get();
 				objNodLst = p_objXmlDocument.SelectNodes("//listrow//RowId");
 				foreach(XmlNode objNod in objNodLst)
 				{

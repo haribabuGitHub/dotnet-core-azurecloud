@@ -61,6 +61,12 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// </summary>
         private int m_iClientId = 0;
 
+        protected int pageSize = 0;
+
+        protected int start = 0;
+
+        protected string viewType = "";
+
         /// <summary>
         /// userLogin
         /// </summary>
@@ -268,20 +274,13 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     sbSQL.Append(string.Format(" ORDER BY {0}", m_sOrderByClause));
                 }
                 objDs = DbFactory.ExecuteDataSet(m_sConnString, sbSQL.ToString(), dictParams, m_iClientId);
-                objNode = m_objXmlDoc.SelectSingleNode("//*[name()='" + m_sRadioName + "']");
-                objNodLst = objNode.ChildNodes.Item(0).ChildNodes;
-                foreach (DataRow objRow in objDs.Tables[0].Rows)
+                if (this.pageSize > 0 && this.start > 0 && string.IsNullOrEmpty(this.viewType))
                 {
-                    objLstRow = m_objXmlDoc.CreateElement("listrow");
-                    for (int i = 0; i < objNodLst.Count - 1; i++)
-                    {
-                        objRowTxt = GetObjRowTxt(ref objNodLst, ref objRowTxt, ref objCache, ref objLstRow, objRow, i);
-                    }
-                    sColumnName = (m_sKeyField.IndexOf('.') >= 0) ? ((m_sKeyField.ToString().Split('.'))[1].ToString()) : (m_sKeyField.ToString());
-                    objRowTxt = m_objXmlDoc.CreateElement("RowId");
-                    objRowTxt.InnerText = objRow[sColumnName].ToString();
-                    objLstRow.AppendChild(objRowTxt);
-                    objNode.AppendChild((XmlNode)objLstRow);
+                    PagingSpecificData(objDs, ref objLstRow, ref objRowTxt, out objNode, out objNodLst, ref sColumnName, ref objCache);
+                }
+                else
+                {
+                    GetData(objDs, ref objLstRow, ref objRowTxt, out objNode, out objNodLst, ref sColumnName, ref objCache);
                 }
             }
             finally
@@ -301,6 +300,76 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 objNode = null;
                 objNodLst = null;
             }
+        }
+
+        private void GetData(DataSet objDs, ref XmlElement objLstRow, ref XmlElement objRowTxt, out XmlNode objNode, out XmlNodeList objNodLst, ref string sColumnName, ref LocalCache objCache)
+        {
+            objNode = m_objXmlDoc.SelectSingleNode("//*[name()='" + m_sRadioName + "']");
+            objNodLst = objNode.ChildNodes.Item(0).ChildNodes;
+            foreach (DataRow objRow in objDs.Tables[0].Rows)
+            {
+                objLstRow = m_objXmlDoc.CreateElement("listrow");
+                for (int i = 0; i < objNodLst.Count - 1; i++)
+                {
+                    objRowTxt = GetObjRowTxt(ref objNodLst, ref objRowTxt, ref objCache, ref objLstRow, objRow, i);
+                }
+                sColumnName = (m_sKeyField.IndexOf('.') >= 0) ? ((m_sKeyField.ToString().Split('.'))[1].ToString()) : (m_sKeyField.ToString());
+                objRowTxt = m_objXmlDoc.CreateElement("RowId");
+                objRowTxt.InnerText = objRow[sColumnName].ToString();
+                objLstRow.AppendChild(objRowTxt);
+                objNode.AppendChild((XmlNode)objLstRow);
+            }
+        }
+
+        private void PagingSpecificData(DataSet objDs, ref XmlElement objLstRow, ref XmlElement objRowTxt, out XmlNode objNode, out XmlNodeList objNodLst, ref string sColumnName, ref LocalCache objCache)
+        {
+            int totalRecords = objDs.Tables[0].Rows.Count;
+
+            int iTotalPages = ((totalRecords - 1) / pageSize) + 1;
+
+            int iRowStart = (start - 1) * pageSize;
+            int iRowEnd = iRowStart + pageSize;
+            if (iRowEnd > (totalRecords - 1))
+            {
+                iRowEnd = totalRecords;
+            }
+
+            objNode = m_objXmlDoc.SelectSingleNode("//*[name()='" + m_sRadioName + "']");
+            objNodLst = objNode.ChildNodes.Item(0).ChildNodes;
+            for (int r = iRowStart; r < iRowEnd; r++)
+            {
+                objLstRow = m_objXmlDoc.CreateElement("listrow");
+                for (int i = 0; i < objNodLst.Count - 1; i++)
+                {
+                    objRowTxt = GetObjRowTxt(ref objNodLst, ref objRowTxt, ref objCache, ref objLstRow, objDs.Tables[0].Rows[r], i);
+                }
+                sColumnName = (m_sKeyField.IndexOf('.') >= 0) ? ((m_sKeyField.ToString().Split('.'))[1].ToString()) : (m_sKeyField.ToString());
+                objRowTxt = m_objXmlDoc.CreateElement("RowId");
+                objRowTxt.InnerText = objDs.Tables[0].Rows[r][sColumnName].ToString();
+                objLstRow.AppendChild(objRowTxt);
+                objNode.AppendChild((XmlNode)objLstRow);
+            }
+
+            XmlElement objPaging = m_objXmlDoc.CreateElement("Paging");
+            XmlElement objrow = m_objXmlDoc.CreateElement("RowStart");
+            objrow.InnerText = iRowStart.ToString();
+            objPaging.AppendChild(objrow);
+            XmlElement RowEnd = m_objXmlDoc.CreateElement("RowEnd");
+            RowEnd.InnerText = iRowEnd.ToString();
+            objPaging.AppendChild((XmlNode)RowEnd);
+            XmlElement objtotalRecord = m_objXmlDoc.CreateElement("TotalRecords");
+            objtotalRecord.InnerText = totalRecords.ToString();
+            objPaging.AppendChild((XmlNode)objtotalRecord);
+            XmlElement objpageSize = m_objXmlDoc.CreateElement("PageSize");
+            objpageSize.InnerText = pageSize.ToString();
+            objPaging.AppendChild((XmlNode)objpageSize);
+            XmlElement objstart = m_objXmlDoc.CreateElement("PageNumber");
+            objstart.InnerText = start.ToString();
+            objPaging.AppendChild((XmlNode)objstart);
+            XmlElement TotalPages = m_objXmlDoc.CreateElement("TotalPages");
+            TotalPages.InnerText = iTotalPages.ToString();
+            objPaging.AppendChild((XmlNode)TotalPages);
+            objNode.AppendChild((XmlNode)objPaging);
         }
 
         private XmlElement GetObjRowTxt(ref XmlNodeList objNodLst, ref XmlElement objRowTxt, ref LocalCache objCache, ref XmlElement objLstRow, DataRow objRow, int i)

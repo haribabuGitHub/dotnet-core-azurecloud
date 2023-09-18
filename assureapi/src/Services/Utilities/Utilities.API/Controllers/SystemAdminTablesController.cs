@@ -23,6 +23,11 @@ namespace Utilities.API.Controllers
     public class SystemAdminTablesController : NonFdmBaseController
     {
         /// <summary>
+        /// The page size.
+        /// </summary>
+        private const int RecordPerPage = 25;
+
+        /// <summary>
         /// The tableManagerAdaptor Interface.
         /// </summary>
         private readonly ITableManagerAdaptor tableManagerAdaptor;
@@ -55,8 +60,19 @@ namespace Utilities.API.Controllers
         [ModuleAuthorize(permissionType: "view")]
         public IActionResult GetSystemAdmintrackingTables()
         {
-            SupplementalListResponse systemadminTablesListResponse = SupplementalsHelper.GetAdmintableList(this.UserLogin, this.ClientId, this.Configuration, this.ConnectionStrings, this.administrativeTrackingAdaptor, "true");
+            Dictionary<string, int> paging = new Dictionary<string, int>();
+            RequestParmaHelper.ProcessQueryData(this.Request, RecordPerPage, out string format, out int pageSize, out int start);
+            string viewType = CommonFunctions.GetQueryString(this.Request, "view") != string.Empty ? CommonFunctions.GetQueryString(this.Request, "view") : string.Empty;
+            paging.Add("pageSize", pageSize);
+            paging.Add("start", start);
+            SupplementalListResponse systemadminTablesListResponse = SupplementalsHelper.GetAdmintableList(this.UserLogin, this.Configuration, this.ConnectionStrings, this.administrativeTrackingAdaptor, "true", paging, viewType);
             systemadminTablesListResponse.Options = this.CreateAccessLinks(string.Empty);
+            if (systemadminTablesListResponse.Listrow != null)
+            {
+                start--;
+                systemadminTablesListResponse.Links = CommonFunctions.GetNavigationLinks(CommonFunctions.GetQueryStrings(this.Request), start, systemadminTablesListResponse.Listrow.PageSize, this.HttpContextAccessor, systemadminTablesListResponse.Listrow.TotalRecords, Configuration, format);
+            }
+
             return this.Ok(systemadminTablesListResponse);
         }
 

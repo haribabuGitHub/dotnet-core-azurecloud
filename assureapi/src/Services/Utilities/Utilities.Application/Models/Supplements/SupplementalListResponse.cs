@@ -6,6 +6,7 @@ namespace Utilities.Application.Models.Supplements
 {
     using System.Collections.Generic;
     using System.Xml.Serialization;
+    using Claims.Models;
     using Newtonsoft.Json;
     using Utilities.Application.Models;
 
@@ -39,5 +40,13 @@ namespace Utilities.Application.Models.Supplements
         /// Gets or sets record count.
         /// </summary>
         public int Count { get; set; }
+        /// <summary>
+        /// Gets or sets the links.
+        /// </summary>
+        /// <value>
+        /// The links.
+        /// </value>
+        [JsonProperty("_links")]
+        public NavigationLinks Links { get; set; }
     }
 }
