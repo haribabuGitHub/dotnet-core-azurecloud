@@ -9,6 +9,7 @@ namespace Utilities.API.Controllers
     using Claims.Common;
     using Claims.Core;
     using Claims.Core.Handlers.AccessHandler;
+    using Claims.Settings;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.Primitives;
@@ -23,12 +24,6 @@ namespace Utilities.API.Controllers
     [ApiController]
     public class SupplementalsController : NonFdmBaseController
     {
-
-        /// <summary>
-        /// The page size.
-        /// </summary>
-        private const int RecordPerPage = 25;
-
         /// <summary>
         /// The supplementalDataAdaptor Interface.
         /// </summary>
@@ -64,7 +59,8 @@ namespace Utilities.API.Controllers
         [ModuleAuthorize(permissionType: "view")]
         public IActionResult GetSupplementals()
         {
-            RequestParmaHelper.ProcessQueryData(this.Request, RecordPerPage, out string format, out int pageSize, out int start);
+            int recordPerPage = RequestParmaHelper.GetPageSize(this.UserLogin, this.Configuration, this.ConnectionStrings);
+            RequestParmaHelper.ProcessQueryData(this.Request, recordPerPage, out string format, out int pageSize, out int start);
             string viewType = CommonFunctions.GetQueryString(this.Request, "view") != string.Empty ? CommonFunctions.GetQueryString(this.Request, "view") : string.Empty;
             SupplementalListResponse supplementalListResponse = SupplementalsHelper.GetSupplementalList(this.UserLogin, this.Configuration, this.ConnectionStrings, this.supplementalDataAdaptor, pageSize, start, viewType);
             supplementalListResponse.Options = this.CreateAccessLinks(string.Empty);

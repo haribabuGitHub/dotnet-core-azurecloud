@@ -23,11 +23,6 @@ namespace Utilities.API.Controllers
     public class AdminTablesController : NonFdmBaseController
     {
         /// <summary>
-        /// The page size.
-        /// </summary>
-        private const int RecordPerPage = 25;
-
-        /// <summary>
         /// The tableManagerAdaptor Interface.
         /// </summary>
         private readonly ITableManagerAdaptor tableManagerAdaptor;
@@ -61,7 +56,8 @@ namespace Utilities.API.Controllers
         public IActionResult GetAdmintrackingTables()
         {
             Dictionary<string, int> paging = new Dictionary<string, int>();
-            RequestParmaHelper.ProcessQueryData(this.Request, RecordPerPage, out string format, out int pageSize, out int start);
+            int recordPerPage = RequestParmaHelper.GetPageSize(this.UserLogin, this.Configuration, this.ConnectionStrings);
+            RequestParmaHelper.ProcessQueryData(this.Request, recordPerPage, out string format, out int pageSize, out int start);
             string viewType = CommonFunctions.GetQueryString(this.Request, "view") != string.Empty ? CommonFunctions.GetQueryString(this.Request, "view") : string.Empty;
             paging.Add("pageSize", pageSize);
             paging.Add("start", start);

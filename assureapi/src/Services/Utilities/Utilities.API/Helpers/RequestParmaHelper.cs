@@ -12,8 +12,12 @@ namespace Utilities.API.Helpers
     using System.Xml.Linq;
     using System.Xml.Serialization;
     using Claims.Common;
+    using Claims.Models;
+    using Claims.Security;
+    using Claims.Settings;
     using Ganss.Xss;
     using Microsoft.AspNetCore.Http;
+    using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.Primitives;
     using Utilities.Application.Models.Supplements;
 
@@ -849,6 +853,7 @@ namespace Utilities.API.Helpers
 
             return xmlNodeDoc;
         }
+
         /// <summary>
         /// Process Query Data.
         /// </summary>
@@ -880,6 +885,22 @@ namespace Utilities.API.Helpers
                 }
             }
         }
+
+        /// <summary>
+        /// Gets The Record Per page.
+        /// </summary>
+        /// <param name="userLogin">User Login object.</param>
+        /// <param name="configKeys">Config Keys.</param>
+        /// <param name="connectionStringKeys">Connection Strings.</param>
+        /// <returns>Return Record per page.</returns>
+        internal static int GetPageSize(UserLogin userLogin, IConfiguration configKeys, ConnectionStrings connectionStringKeys)
+        {
+            SysSettings sysSettings = new SysSettings(userLogin.objRiskmasterDatabase.ConnectionString, userLogin.ClientId, configKeys, connectionStringKeys);
+            int pageSize = Conversion.ConvertObjToInt(sysSettings.CodeUserLimit, userLogin.ClientId);
+            pageSize = pageSize > 0 ? pageSize : 50;
+            return pageSize;
+        }
+
 
         /// <summary>
         /// Serialize object to string.

@@ -23,11 +23,6 @@ namespace Utilities.API.Controllers
     public class JurisTablesController : NonFdmBaseController
     {
         /// <summary>
-        /// The page size.
-        /// </summary>
-        private const int RecordPerPage = 25;
-
-        /// <summary>
         /// The tableManagerAdaptor Interface.
         /// </summary>
         private readonly ITableManagerAdaptor tableManagerAdaptor;
@@ -60,7 +55,8 @@ namespace Utilities.API.Controllers
         [ModuleAuthorize(permissionType: "view")]
         public IActionResult GetJurisTables()
         {
-            RequestParmaHelper.ProcessQueryData(this.Request, RecordPerPage, out string format, out int pageSize, out int start);
+            int recordPerPage = RequestParmaHelper.GetPageSize(this.UserLogin, this.Configuration, this.ConnectionStrings);
+            RequestParmaHelper.ProcessQueryData(this.Request, recordPerPage, out string format, out int pageSize, out int start);
             string viewType = CommonFunctions.GetQueryString(this.Request, "view") != string.Empty ? CommonFunctions.GetQueryString(this.Request, "view") : string.Empty;
             SupplementalListResponse jurisListResponse = SupplementalsHelper.GetjurisdictiontableList(this.UserLogin, this.Configuration, this.ConnectionStrings, this.jurisdictionalDataAdaptor, pageSize, start, viewType);
             jurisListResponse.Options = this.CreateAccessLinks(string.Empty);
