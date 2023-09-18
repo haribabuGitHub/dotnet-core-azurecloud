@@ -1232,6 +1232,10 @@
                     view.UXView = reader.GetString("CLAIMS_UX_VIEW");
                     view.IsTabView = reader.GetInt16("TAB_VIEW_FLAG");
                 }
+                else
+                {
+                    throw new RMAppException(Globalization.GetString("PowerViewNotFound", userLogin.ClientId));
+                }
             }
 
             return view;
