@@ -791,7 +791,9 @@ namespace Claims.Infrastructure
             formDataAdaptor.requestData = request;
             DataEntryFormBase dataEntryFormBase = GetFormImplementation(formName, formDataAdaptor) as DataEntryFormBase;
             dataEntryFormBase.Init();
-
+            dataEntryFormBase.IsChildren = true;
+            dataEntryFormBase.Data.Parent = objForm.Data;
+            dataEntryFormBase.SetParent();
             int operationType = GetOperationType(request.ViewModel.Action ?? string.Empty);
             if (operationType == default)
             {
@@ -822,8 +824,7 @@ namespace Claims.Infrastructure
             }
 
             MapDtoToDataModel.PopulateDataModelObject(child, dataEntryFormBase.Data, dataEntryFormBase.Adaptor.Factory, this.HostEnvironment, optimisticLockFields: this.requestData.SysOptimisticLockfields);
-            dataEntryFormBase.IsChildren = true;
-            dataEntryFormBase.Data.Parent = objForm.Data;
+            
             dataEntryFormBase.UpdateObject();
             bool cancel = false;
             dataEntryFormBase.BeforeSave(ref cancel);

@@ -96,6 +96,10 @@
 
         }
 
+        internal override void SetParent()
+        {
+            objEvent = this.Data.Parent as Event;
+        }
 
         /// <summary>
         /// Initializes the form.
