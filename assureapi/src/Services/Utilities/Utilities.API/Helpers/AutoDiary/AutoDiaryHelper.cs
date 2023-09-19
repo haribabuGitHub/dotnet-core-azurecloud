@@ -14,6 +14,7 @@ namespace Utilities.API.Helpers.AutoDiary
     using Claims.Security;
     using Microsoft.Extensions.Configuration;
     using Utilities.Application.Models.AutoDiary;
+    using Utilities.Application.Models.Supplements;
     using Utilities.Infrastructure.Common;
     using Utilities.Infrastructure.Interfaces;
 
@@ -26,26 +27,27 @@ namespace Utilities.API.Helpers.AutoDiary
         /// Get AutoDiaryList.
         /// </summary>
         /// <param name="objUserLogin">The userlogin object.</param>
-        /// <param name="clientId">The clientId.</param>
         /// <param name="configKeys">The configkeys.</param>
         /// <param name="connectionStringKeys">The connectionstring keys.</param>
         /// <param name="autoDiaryAdaptor">The autodiary adaptor.</param>
-        /// <returns>AutoDiary List.</returns>
-        internal static AutoDiaryListResponse GetAutoDiaryList(UserLogin objUserLogin, int clientId, IConfiguration configKeys, ConnectionStrings connectionStringKeys, IAutoDiaryAdaptor autoDiaryAdaptor)
+        /// <param name="pageSize">Page Size.</param>
+        /// <param name="start">Start.</param>
+        /// <param name="viewType">ViewType.</param>
+        /// <returns>Returns The List.</returns>
+        internal static AutoDiaryListResponse GetAutoDiaryList(UserLogin objUserLogin, IConfiguration configKeys, ConnectionStrings connectionStringKeys, IAutoDiaryAdaptor autoDiaryAdaptor, int pageSize, int start, string viewType)
         {
             AutoDiaryListResponse autoDiaryListResponse = new AutoDiaryListResponse();
-            BusinessAdaptorErrors businessAdaptorErrors = new BusinessAdaptorErrors(clientId);
+            BusinessAdaptorErrors businessAdaptorErrors = new BusinessAdaptorErrors(objUserLogin.ClientId);
             XmlDocument xmlTemplate;
             XmlDocument xmlDocumentOut = new XmlDocument();
-            xmlTemplate = AutoDiaryTemplateHelper.InputDocForAutoDiary();
-            autoDiaryAdaptor.Get(xmlTemplate, ref xmlDocumentOut, ref businessAdaptorErrors, objUserLogin, clientId, configKeys, connectionStringKeys);
+            xmlTemplate = AutoDiaryTemplateHelper.InputDocForAutoDiary(pageSize, start, viewType);
+            autoDiaryAdaptor.Get(xmlTemplate, ref xmlDocumentOut, ref businessAdaptorErrors, objUserLogin, objUserLogin.ClientId, configKeys, connectionStringKeys);
             if (!string.IsNullOrEmpty(xmlDocumentOut.OuterXml))
             {
                 WpaAutoDiariesList response = xmlDocumentOut.OuterXml.DeserializeXML<WpaAutoDiariesList>();
                 autoDiaryListResponse = new AutoDiaryListResponse()
                 {
-                    Listrow = DiaryListResponse(response.Listrow),
-                    Count = response.Listrow.Count,
+                    Listrow = DiaryListResponse(response.Listrow, response.Paging),
                 };
             }
 
@@ -81,12 +83,22 @@ namespace Utilities.API.Helpers.AutoDiary
             return success;
         }
 
-        private static DiaryListRow DiaryListResponse(List<AutoDiaryRow> listrow)
+        private static DiaryListRow DiaryListResponse(List<AutoDiaryRow> listrow, Paging paging = null)
         {
             DiaryListRow listDiaryRow = new DiaryListRow
             {
                 AutoDiaryList = listrow.OrderBy(x => x.AutoName).ToList(),
             };
+            if (paging != null)
+            {
+                listDiaryRow.RowStart = paging.RowStart;
+                listDiaryRow.RowEnd = paging.RowEnd;
+                listDiaryRow.TotalRecords = paging.TotalRecords;
+                listDiaryRow.PageSize = paging.PageSize;
+                listDiaryRow.PageNumber = paging.PageNumber;
+                listDiaryRow.TotalPages = paging.TotalPages;
+            }
+
             return listDiaryRow;
         }
     }
