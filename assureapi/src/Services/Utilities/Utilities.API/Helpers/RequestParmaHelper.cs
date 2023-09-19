@@ -12,8 +12,12 @@ namespace Utilities.API.Helpers
     using System.Xml.Linq;
     using System.Xml.Serialization;
     using Claims.Common;
+    using Claims.Models;
+    using Claims.Security;
+    using Claims.Settings;
     using Ganss.Xss;
     using Microsoft.AspNetCore.Http;
+    using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.Primitives;
     using Utilities.Application.Models.Supplements;
 
@@ -132,20 +136,24 @@ namespace Utilities.API.Helpers
         /// InputAdminTraking.
         /// </summary>
         /// <param name="isSystemTable">isSystemTable.</param>
+        /// <param name="pageSize">PageSize.</param>
+        /// <param name="start">start.</param>
+        /// <param name="viewType">View type.</param>
         /// <returns>XmlDocument.</returns>
-        internal static XmlDocument InputAdminTraking(string isSystemTable)
+        internal static XmlDocument InputAdminTraking(string isSystemTable, int pageSize, int start, string viewType)
         {
-            XElement templateObject = XElement.Parse(string.Format(
-                @"
+            XElement templateObject = XElement.Parse($@"
                    <AdminTrackingList>
                    <listhead>
                    <UserTableName>Table Name</UserTableName>
                    <SysTableName>System Table Name</SysTableName>
                    <RowId>RowId</RowId>
+                    <PageSize>{pageSize}</PageSize>
+                    <PageNo>{start}</PageNo>
+                    <ViewType>{viewType}</ViewType>
                    </listhead>
-                    <IsSystemTable>{0}</IsSystemTable>
-                   </AdminTrackingList>
-            ", isSystemTable));
+                    <IsSystemTable>{isSystemTable}</IsSystemTable>
+                   </AdminTrackingList>");
             var xmlDocument = new XmlDocument();
             using (var xmlReader = templateObject.CreateReader())
             {
@@ -271,18 +279,24 @@ namespace Utilities.API.Helpers
         /// <summary>
         /// InputDocForSupplementalField.
         /// </summary>
-        /// <returns></returns>
-        internal static XmlDocument InputDocForSupplementalField()
+        /// <param name="pageSize">PageSize.</param>
+        /// <param name="start">Start No.</param>
+        /// <param name="viewType">View Type</param>
+        /// <returns>XML input.</returns>
+        internal static XmlDocument InputDocForSupplementalField(int pageSize, int start, string viewType)
         {
-            XElement templateObject = XElement.Parse(@"
-      <SupplementalList>
-         <listhead>
-            <UserTableName>Table Name</UserTableName>
-            <SysTableName>System Table Name</SysTableName>
-            <RowId>RowId</RowId>
-         </listhead>
-      </SupplementalList>
-            ");
+            XElement templateObject = XElement.Parse($@"
+          <SupplementalList>
+             <listhead>
+                <UserTableName>Table Name</UserTableName>
+                <SysTableName>System Table Name</SysTableName>
+                <RowId>RowId</RowId>
+                <PageSize>{pageSize}</PageSize>
+                <PageNo>{start}</PageNo>
+                <ViewType>{viewType}</ViewType>
+             </listhead>
+          </SupplementalList>
+                ");
             var xmlDocument = new XmlDocument();
             using (var xmlReader = templateObject.CreateReader())
             {
@@ -291,6 +305,7 @@ namespace Utilities.API.Helpers
 
             return xmlDocument;
         }
+
         /// <summary>
         /// InputDocForTableField.
         /// </summary>
@@ -578,15 +593,21 @@ namespace Utilities.API.Helpers
         /// <summary>
         /// InputForJurisdictional.
         /// </summary>
+        /// <param name="pageSize">Page Size.</param>
+        /// <param name="start">start.</param>
+        /// <param name="viewType">View Type.</param>
         /// <returns>XmlDocument.</returns>
-        internal static XmlDocument InputForJurisdictional()
+        internal static XmlDocument InputForJurisdictional(int pageSize, int start, string viewType)
         {
-            XElement templateObject = XElement.Parse(@"
+            XElement templateObject = XElement.Parse($@"
                    <JurisdictionalList>
                    <listhead>
                    <UserTableName>Table Name</UserTableName>
                    <SysTableName>System Table Name</SysTableName>
                    <RowId>RowId</RowId>
+                   <PageSize>{pageSize}</PageSize>
+                   <PageNo>{start}</PageNo>
+                    <ViewType>{viewType}</ViewType>
                    </listhead>
                    </JurisdictionalList>
             ");
@@ -598,6 +619,7 @@ namespace Utilities.API.Helpers
 
             return xmlDocument;
         }
+
         /// <summary>
         /// InputForNewTable.
         /// </summary>
@@ -831,6 +853,7 @@ namespace Utilities.API.Helpers
 
             return xmlNodeDoc;
         }
+
         /// <summary>
         /// Process Query Data.
         /// </summary>
@@ -862,6 +885,22 @@ namespace Utilities.API.Helpers
                 }
             }
         }
+
+        /// <summary>
+        /// Gets The Record Per page.
+        /// </summary>
+        /// <param name="userLogin">User Login object.</param>
+        /// <param name="configKeys">Config Keys.</param>
+        /// <param name="connectionStringKeys">Connection Strings.</param>
+        /// <returns>Return Record per page.</returns>
+        internal static int GetPageSize(UserLogin userLogin, IConfiguration configKeys, ConnectionStrings connectionStringKeys)
+        {
+            SysSettings sysSettings = new SysSettings(userLogin.objRiskmasterDatabase.ConnectionString, userLogin.ClientId, configKeys, connectionStringKeys);
+            int pageSize = Conversion.ConvertObjToInt(sysSettings.CodeUserLimit, userLogin.ClientId);
+            pageSize = pageSize > 0 ? pageSize : 50;
+            return pageSize;
+        }
+
 
         /// <summary>
         /// Serialize object to string.

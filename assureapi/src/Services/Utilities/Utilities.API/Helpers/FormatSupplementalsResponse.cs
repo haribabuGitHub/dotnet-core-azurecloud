@@ -17,11 +17,22 @@ namespace Utilities.API.Helpers
         /// SupplementListResponse.
         /// </summary>
         /// <param name="listrow">listrow.</param>
+        /// <param name="paging">Paging Attributes.</param>
         /// <returns>ListSuppRow.</returns>
-        public static ListSuppRow SupplementListResponse(List<Listrow> listrow)
+        public static ListSuppRow SupplementListResponse(List<Listrow> listrow, Paging paging= null)
         {
             ListSuppRow listSuppRow = new ListSuppRow();
             listSuppRow.Listrow = listrow.OrderBy(x => x.UserTableName).ToList();
+            if (paging != null)
+            {
+                listSuppRow.RowStart = paging.RowStart;
+                listSuppRow.RowEnd = paging.RowEnd;
+                listSuppRow.TotalRecords = paging.TotalRecords;
+                listSuppRow.PageSize = paging.PageSize;
+                listSuppRow.PageNumber = paging.PageNumber;
+                listSuppRow.TotalPages = paging.TotalPages;
+            }
+
             return listSuppRow;
         }
 

@@ -55,8 +55,16 @@ namespace Utilities.API.Controllers
         [ModuleAuthorize(permissionType: "view")]
         public IActionResult GetJurisTables()
         {
-            SupplementalListResponse jurisListResponse = SupplementalsHelper.GetjurisdictiontableList(this.UserLogin, this.ClientId, this.Configuration, this.ConnectionStrings, this.jurisdictionalDataAdaptor);
+            int recordPerPage = RequestParmaHelper.GetPageSize(this.UserLogin, this.Configuration, this.ConnectionStrings);
+            RequestParmaHelper.ProcessQueryData(this.Request, recordPerPage, out string format, out int pageSize, out int start);
+            string viewType = CommonFunctions.GetQueryString(this.Request, "view") != string.Empty ? CommonFunctions.GetQueryString(this.Request, "view") : string.Empty;
+            SupplementalListResponse jurisListResponse = SupplementalsHelper.GetjurisdictiontableList(this.UserLogin, this.Configuration, this.ConnectionStrings, this.jurisdictionalDataAdaptor, pageSize, start, viewType);
             jurisListResponse.Options = this.CreateAccessLinks(string.Empty);
+            if (jurisListResponse.Listrow != null)
+            {
+                start--;
+                jurisListResponse.Links = CommonFunctions.GetNavigationLinks(CommonFunctions.GetQueryStrings(this.Request), start, jurisListResponse.Listrow.PageSize, this.HttpContextAccessor, jurisListResponse.Listrow.TotalRecords, this.Configuration, format);
+            }
             return this.Ok(jurisListResponse);
         }
 

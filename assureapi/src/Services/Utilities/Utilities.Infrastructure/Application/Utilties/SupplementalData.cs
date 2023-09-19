@@ -74,6 +74,12 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             try
             {
                 XMLDoc = objXmlDocument;
+                if (XMLDoc.SelectSingleNode("//SupplementalList//listhead//PageNo") != null)
+                {
+                    base.pageSize = Conversion.ConvertObjToInt(XMLDoc.SelectSingleNode("//SupplementalList//listhead//PageSize").InnerText, this.clientId);
+                    base.start = Conversion.ConvertObjToInt(XMLDoc.SelectSingleNode("//SupplementalList//listhead//PageNo").InnerText, this.clientId);
+                    base.viewType = Conversion.ConvertObjToStr(XMLDoc.SelectSingleNode("//SupplementalList//listhead//ViewType").InnerText);
+                }
                 base.Get();
                 XmlNodeList objNodeList = objXmlDocument.SelectNodes("//listrow//RowId");
                 foreach (XmlNode objNode in objNodeList)

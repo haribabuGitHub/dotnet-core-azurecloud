@@ -9,6 +9,7 @@ namespace Utilities.API.Controllers
     using Claims.Common;
     using Claims.Core;
     using Claims.Core.Handlers.AccessHandler;
+    using Claims.Settings;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.Primitives;
@@ -58,8 +59,17 @@ namespace Utilities.API.Controllers
         [ModuleAuthorize(permissionType: "view")]
         public IActionResult GetSupplementals()
         {
-            SupplementalListResponse supplementalListResponse = SupplementalsHelper.GetSupplementalList(this.UserLogin, this.ClientId, this.Configuration, this.ConnectionStrings, this.supplementalDataAdaptor);
+            int recordPerPage = RequestParmaHelper.GetPageSize(this.UserLogin, this.Configuration, this.ConnectionStrings);
+            RequestParmaHelper.ProcessQueryData(this.Request, recordPerPage, out string format, out int pageSize, out int start);
+            string viewType = CommonFunctions.GetQueryString(this.Request, "view") != string.Empty ? CommonFunctions.GetQueryString(this.Request, "view") : string.Empty;
+            SupplementalListResponse supplementalListResponse = SupplementalsHelper.GetSupplementalList(this.UserLogin, this.Configuration, this.ConnectionStrings, this.supplementalDataAdaptor, pageSize, start, viewType);
             supplementalListResponse.Options = this.CreateAccessLinks(string.Empty);
+            if (supplementalListResponse.Listrow != null)
+            {
+                start--;
+                supplementalListResponse.Links = CommonFunctions.GetNavigationLinks(CommonFunctions.GetQueryStrings(this.Request), start, supplementalListResponse.Listrow.PageSize, this.HttpContextAccessor, supplementalListResponse.Listrow.TotalRecords, this.Configuration, format);
+            }
+
             return this.Ok(supplementalListResponse);
         }
 

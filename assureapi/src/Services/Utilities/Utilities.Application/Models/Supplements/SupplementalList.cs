@@ -22,6 +22,12 @@ namespace Utilities.Application.Models.Supplements
         public Listhead Listhead { get; set; }
 
         /// <summary>
+        /// Gets or sets Listhead.
+        /// </summary>
+        [XmlElement(ElementName = "Paging")]
+        public Paging Paging { get; set; }
+
+        /// <summary>
         /// Gets or sets Listrow.
         /// </summary>
         [XmlElement(ElementName = "listrow")]

@@ -55,8 +55,20 @@ namespace Utilities.API.Controllers
         [ModuleAuthorize(permissionType: "view")]
         public IActionResult GetSystemAdmintrackingTables()
         {
-            SupplementalListResponse systemadminTablesListResponse = SupplementalsHelper.GetAdmintableList(this.UserLogin, this.ClientId, this.Configuration, this.ConnectionStrings, this.administrativeTrackingAdaptor, "true");
+            Dictionary<string, int> paging = new Dictionary<string, int>();
+            int recordPerPage = RequestParmaHelper.GetPageSize(this.UserLogin, this.Configuration, this.ConnectionStrings);
+            RequestParmaHelper.ProcessQueryData(this.Request, recordPerPage, out string format, out int pageSize, out int start);
+            string viewType = CommonFunctions.GetQueryString(this.Request, "view") != string.Empty ? CommonFunctions.GetQueryString(this.Request, "view") : string.Empty;
+            paging.Add("pageSize", pageSize);
+            paging.Add("start", start);
+            SupplementalListResponse systemadminTablesListResponse = SupplementalsHelper.GetAdmintableList(this.UserLogin, this.Configuration, this.ConnectionStrings, this.administrativeTrackingAdaptor, "true", paging, viewType);
             systemadminTablesListResponse.Options = this.CreateAccessLinks(string.Empty);
+            if (systemadminTablesListResponse.Listrow != null)
+            {
+                start--;
+                systemadminTablesListResponse.Links = CommonFunctions.GetNavigationLinks(CommonFunctions.GetQueryStrings(this.Request), start, systemadminTablesListResponse.Listrow.PageSize, this.HttpContextAccessor, systemadminTablesListResponse.Listrow.TotalRecords, Configuration, format);
+            }
+
             return this.Ok(systemadminTablesListResponse);
         }
 
