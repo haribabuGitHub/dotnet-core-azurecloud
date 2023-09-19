@@ -233,6 +233,13 @@
             return true;
         }
 
+        /// <summary>
+        /// Set parent for the processing child.
+        /// </summary>
+        internal virtual void SetParent()
+        {
+        }
+
         private void ProcessDeleteException(Exception e)
         {
             if (this.m_objData is AdmTable)
