@@ -5,9 +5,11 @@
 namespace Utilities.API.Controllers
 {
     using System;
+    using Claims.Common;
     using Claims.Core;
     using Claims.Core.Handlers.AccessHandler;
     using Microsoft.AspNetCore.Mvc;
+    using Utilities.API.Helpers;
     using Utilities.API.Helpers.AutoDiary;
     using Utilities.Application.Models.AutoDiary;
     using Utilities.Infrastructure.Interfaces;
@@ -60,8 +62,17 @@ namespace Utilities.API.Controllers
         [ModuleAuthorize(permissionType: "view")]
         public IActionResult GetAutoDiaries()
         {
-            AutoDiaryListResponse autoDiaryListResponse = AutoDiaryHelper.GetAutoDiaryList(this.UserLogin, this.ClientId, this.Configuration, this.ConnectionStrings, this.autoDiaryAdaptor);
+            int recordPerPage = RequestParmaHelper.GetPageSize(this.UserLogin, this.Configuration, this.ConnectionStrings);
+            RequestParmaHelper.ProcessQueryData(this.Request, recordPerPage, out string format, out int pageSize, out int start);
+            string viewType = CommonFunctions.GetQueryString(this.Request, "view") != string.Empty ? CommonFunctions.GetQueryString(this.Request, "view") : string.Empty;
+            AutoDiaryListResponse autoDiaryListResponse = AutoDiaryHelper.GetAutoDiaryList(this.UserLogin, this.Configuration, this.ConnectionStrings, this.autoDiaryAdaptor, pageSize, start, viewType);
             autoDiaryListResponse.Options = this.CreateAccessLinks("autodiary");
+            if (autoDiaryListResponse.Listrow != null)
+            {
+                start--;
+                autoDiaryListResponse.Links = CommonFunctions.GetNavigationLinks(CommonFunctions.GetQueryStrings(this.Request), start, autoDiaryListResponse.Listrow.PageSize, this.HttpContextAccessor, autoDiaryListResponse.Listrow.TotalRecords, this.Configuration, format);
+            }
+
             return this.Ok(autoDiaryListResponse);
         }
 

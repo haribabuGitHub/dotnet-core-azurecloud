@@ -6,6 +6,7 @@ namespace Utilities.Application.Models.AutoDiary
 {
     using System.Collections.Generic;
     using System.Xml.Serialization;
+    using Utilities.Application.Models.Supplements;
 
     /// <summary>
     /// WPAAutoDiariesList.
@@ -18,6 +19,12 @@ namespace Utilities.Application.Models.AutoDiary
         /// </summary>
         [XmlElement(ElementName = "listrow")]
         public List<AutoDiaryRow> Listrow { get; set; }
+
+        /// <summary>
+        /// Gets or sets Paging.
+        /// </summary>
+        [XmlElement(ElementName = "Paging")]
+        public Paging Paging { get; set; }
 
     }
 }

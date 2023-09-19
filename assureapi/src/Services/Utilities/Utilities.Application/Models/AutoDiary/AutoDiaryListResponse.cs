@@ -11,6 +11,7 @@ namespace Utilities.Application.Models.AutoDiary
     /// </summary>
     public class AutoDiaryListResponse : ViewModel
     {
+
         /// <summary>
         /// Gets or sets Listrow.
         /// </summary>
@@ -28,6 +29,13 @@ namespace Utilities.Application.Models.AutoDiary
         /// Gets or sets record count.
         /// </summary>
         public int Count { get; set; }
-
+        /// <summary>
+        /// Gets or sets the links.
+        /// </summary>
+        /// <value>
+        /// The links.
+        /// </value>
+        [JsonProperty("_links")]
+        public Claims.Models.NavigationLinks Links { get; set; }
     }
 }

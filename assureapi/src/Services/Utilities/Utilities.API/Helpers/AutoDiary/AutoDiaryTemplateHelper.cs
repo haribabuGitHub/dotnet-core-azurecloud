@@ -129,14 +129,20 @@ namespace Utilities.API.Helpers.AutoDiary
         /// <summary>
         /// InputDocForSupplementalField.
         /// </summary>
-        /// <returns>Input for autodiary.</returns>
-        internal static XmlDocument InputDocForAutoDiary()
+        /// <param name="pageSize">Page Size.</param>
+        /// <param name="start">Start.</param>
+        /// <param name="viewType">view Type.</param>
+        /// <returns>Input XML</returns>
+        internal static XmlDocument InputDocForAutoDiary(int pageSize, int start, string viewType)
         {
-            XElement templateObject = XElement.Parse(@"
+            XElement templateObject = XElement.Parse($@"
             <WPAAutoDiariesList>
                         <listhead>
                             <AutoName>Auto Name</AutoName>  
-                            <RowId>Row Id</RowId>   
+                            <RowId>Row Id</RowId>
+                            <PageSize>{pageSize}</PageSize>
+                            <PageNo>{start}</PageNo>
+                            <ViewType>{viewType}</ViewType>
                         </listhead>
                     </WPAAutoDiariesList>
             ");

@@ -343,7 +343,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 {
                     objRowTxt = GetObjRowTxt(ref objNodLst, ref objRowTxt, ref objCache, ref objLstRow, objDs.Tables[0].Rows[r], i);
                 }
-                sColumnName = (m_sKeyField.IndexOf('.') >= 0) ? ((m_sKeyField.ToString().Split('.'))[1].ToString()) : (m_sKeyField.ToString());
+                sColumnName = (m_sKeyField.Contains('.')) ? ((m_sKeyField.ToString().Split('.'))[1].ToString()) : (m_sKeyField.ToString());
                 objRowTxt = m_objXmlDoc.CreateElement("RowId");
                 objRowTxt.InnerText = objDs.Tables[0].Rows[r][sColumnName].ToString();
                 objLstRow.AppendChild(objRowTxt);
