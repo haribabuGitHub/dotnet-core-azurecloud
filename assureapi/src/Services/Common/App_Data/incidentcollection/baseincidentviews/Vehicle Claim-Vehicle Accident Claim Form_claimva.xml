@@ -1,4 +1,4 @@
-<form name="claimva" title="Vehicle Accident" sid="6000" topbuttons="1" supp="CLAIM_SUPP" viewid="70" modifiedinux="true" readonly="false">
+<form name="claimva" title="Vehicle Accident" sid="6000" topbuttons="1" supp="CLAIM_SUPP" viewid="70" modifiedinux="true" modifiedinnewux="true" readonly="false">
     <subtitle valuenodepath="/Instance/UI/FormVariables/SysExData/SubTitle" />
     <toolbar>
         <button type="save" title="Save"></button>
