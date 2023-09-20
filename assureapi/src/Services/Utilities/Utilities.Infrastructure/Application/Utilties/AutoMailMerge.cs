@@ -1382,20 +1382,20 @@ namespace Utilities.Application.MailMerge
 
         public XmlDocument Get(XmlDocument p_objXml)
         {
-            int pageSize = 0;
-            int start = 0;
+            int pageSize;
+            int start;
             string viewType = string.Empty;
             XmlElement objAutomailMergeList = (XmlElement)p_objXml.SelectSingleNode("//AutoMailMergeList");
-            if (p_objXml.SelectSingleNode("//AutoMailMergeList//PageNo") != null)
-            {
-                pageSize = Conversion.ConvertObjToInt(p_objXml.SelectSingleNode("//AutoMailMergeList//PageSize").InnerText, m_iClientId);
-                start = Conversion.ConvertObjToInt(p_objXml.SelectSingleNode("//AutoMailMergeList//PageNo").InnerText, m_iClientId);
+            if (p_objXml.SelectSingleNode("//AutoMailMergeList//ViewType") != null)
+            {  
                 viewType = Conversion.ConvertObjToStr(p_objXml.SelectSingleNode("//AutoMailMergeList//ViewType").InnerText);
             }
+
+            pageSize = GetNode(p_objXml.SelectSingleNode("//AutoMailMergeList//PageSize"));
+            start = GetNode(p_objXml.SelectSingleNode("//AutoMailMergeList//PageNo"));
             try
             {
                 string sSQL = "SELECT AUTO_ROW_ID,AUTO_NAME FROM MERGE_AUTOSET";
-                DbReader objReader;
                 if (pageSize > 0 && string.IsNullOrEmpty(viewType))
                 {
                     using DataSet objDataset = DbFactory.GetDataSet(m_sConnStr, sSQL, m_iClientId);
@@ -1437,7 +1437,7 @@ namespace Utilities.Application.MailMerge
                 }
                 else
                 {
-                    using (objReader = DbFactory.GetDbReader(m_sConnStr, sSQL))
+                    using (DbReader objReader = DbFactory.GetDbReader(m_sConnStr, sSQL))
                     {
                         while (objReader.Read())
                         {
@@ -1447,7 +1447,6 @@ namespace Utilities.Application.MailMerge
                             objAutomailMergeList.AppendChild(objElemTemp);
                         }
                     }
-                    objReader.Close();
                 }
                 return p_objXml;
             }
@@ -1457,7 +1456,15 @@ namespace Utilities.Application.MailMerge
             }
         }
 
-
+        public int GetNode(XmlNode node)
+        {
+            int value = 0;
+            if (node != null)
+            {
+                value = Conversion.ConvertObjToInt(node.InnerText, m_iClientId);
+            }
+            return value;
+        }
         /// ************************************************************
         /// <summary>
         /// Deletes a particular Auto Mail Merge Definition
