@@ -55,7 +55,13 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 			try
 			{
 				XMLDoc = p_objXmlDocument;
-				base.Get();
+                if (XMLDoc.SelectSingleNode("//WPAAutoDiariesList//listhead//PageNo") != null)
+                {
+                    base.pageSize = Conversion.ConvertObjToInt(XMLDoc.SelectSingleNode("//WPAAutoDiariesList//listhead//PageSize").InnerText, m_iClientId);
+                    base.start = Conversion.ConvertObjToInt(XMLDoc.SelectSingleNode("//WPAAutoDiariesList//listhead//PageNo").InnerText, m_iClientId);
+                    base.viewType = Conversion.ConvertObjToStr(XMLDoc.SelectSingleNode("//WPAAutoDiariesList//listhead//ViewType").InnerText);
+                }
+                base.Get();
 				return XMLDoc; 
 			}
 			catch(Exception p_objEx)
