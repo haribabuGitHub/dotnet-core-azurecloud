@@ -668,6 +668,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
                     this.GetTMDiaryUserNameList(ref p_objXmlDocument);
                     this.SetTaskManagerEmailDetails(p_objXmlDocument, objCon);
+                    SetTaskManagerDiaryDetails(p_objXmlDocument, objCon);
                     this.GetRSDiaryUserNameList(ref p_objXmlDocument);
                     caseType = 2;
                     strSQLStmt.Append("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='TASK_MGR_JOBFILES'");
@@ -1283,6 +1284,34 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 }
 
                 GetTMUserNameList(ref p_objXmlDocument);
+            }
+        }
+
+        private static void SetTaskManagerDiaryDetails(XmlDocument p_objXmlDocument, DbConnection objCon)
+        {
+            XmlElement objElm;
+            int iDbData;
+            iDbData = Conversion.ConvertStrToInteger(objCon.ExecuteString("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='TASK_MGR_DIARY_NOTI'"));
+            objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//SystemSettings/group/displaycolumn/systemcontrol[@name ='TMDiaryNotification']");
+            if (objElm != null)
+            {
+                if (Conversion.ConvertStrToBool(objElm.InnerText))
+                {
+                    objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//SystemSettings/group/displaycolumn/systemcontrol[@name ='TaskManagerDiaryNotification']");
+                    if (objElm != null)
+                    {
+                        objElm.InnerText = (iDbData == 0) ? "1" : "2";
+                    }
+                }
+                else
+                {
+                    objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//SystemSettings/group/displaycolumn/systemcontrol[@name ='TaskManagerDiaryNotification']");
+                    if (objElm != null)
+                    {
+                        objElm.InnerText = "0";
+                    }
+                }
+
             }
         }
 
