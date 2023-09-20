@@ -230,7 +230,7 @@
                 (propertyValue as List<Codes>).ForEach
                 (code =>
                 {
-                    if (code != null && code.Id.Equals(default) && !string.IsNullOrEmpty(code.ShortCode) && !string.IsNullOrEmpty(extendedTypeAttribute.TableName))
+                    if (code != null && !code.Id.Equals(default) && !string.IsNullOrEmpty(code.ShortCode) && !string.IsNullOrEmpty(extendedTypeAttribute.TableName))
                     {
                         code.Id = extendedTypeAttribute.TableName == "STATES"
                             ? lst.Context.LocalCache.GetStateRowID(code.ShortCode)
