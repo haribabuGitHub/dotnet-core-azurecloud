@@ -313,42 +313,7 @@
         {
             return (destination is DataObject) ? ((destination as DataObject).GetProperty(srcProp.Name, null) as DataObject) : null;
         }
-
-        /// <summary>
-        /// Gets the person involved list.
-        /// </summary>
-        /// <param name="item">The item.</param>
-        /// <param name="typeName">Name of the type.</param>
-        /// <returns></returns>
-        private static List<object> GetPersonInvolvedList(KeyValuePair<string, object> item, string typeName)
-        {
-            List<object> personInvolveds = new();
-            Type instanceType = ModelAssembly.Instance.CreateInstance($"{ModelAssembly.DefaultNameSpace}.{typeName}")?.GetType();
-            Type listType = typeof(List<>).MakeGenericType(instanceType);
-            var items = JsonConvert.DeserializeObject(item.Value.ToString(), listType) as IList;
-            List<string> piTypes = new();
-            foreach (Application.PersonInvolved piItem in items)
-            {
-                piTypes.Add(piItem.PiTypeCode.ShortCode);
-            }
-            piTypes.Distinct().ToList().ForEach(x =>
-            {
-                string piType = PersonInvolvedList.GetPiType(x);
-                Type instanceType = ModelAssembly.Instance.CreateInstance($"{ModelAssembly.DefaultNameSpace}.{piType}")?.GetType();
-                Type listType = typeof(List<>).MakeGenericType(instanceType);
-                var items = JsonConvert.DeserializeObject(item.Value.ToString(), listType) as IList;
-                foreach (var item in items)
-                {
-                    if ((item as Application.PersonInvolved).PiTypeCode.ShortCode == x)
-                    {
-                        personInvolveds.Add(item);
-                    }
-                }
-            });
-
-            return personInvolveds;
-        }
-
+        
         /// <summary>
         /// Gets the rm system users.
         /// </summary>
@@ -683,7 +648,7 @@
                     string typeName = targetValue.GetTypeName();
                     if (typeName.Equals("PersonInvolved", StringComparison.InvariantCultureIgnoreCase))
                     {
-                        itemValue = GetPersonInvolvedList(item, typeName);
+                        itemValue = JsonConvert.DeserializeObject<List<Application.PersonInvolved>>(item.Value.ToString(), new PersonInvolvedConverter());
                     }
                     else
                     {
