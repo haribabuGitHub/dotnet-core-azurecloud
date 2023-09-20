@@ -59,8 +59,17 @@ namespace Utilities.API.Controllers
         [ModuleAuthorize(permissionType: "view")]
         public IActionResult GetAutoMailMergeList()
         {
-            AutoMailMergeListResponse autoMailMergeList = AutoMailMergeHelper.GetAutoMailMergeList(this.UserLogin, this.autoMailMergeAdaptor);
+            int recordPerPage = RequestParmaHelper.GetPageSize(this.UserLogin, this.Configuration, this.ConnectionStrings);
+            RequestParmaHelper.ProcessQueryData(this.Request, recordPerPage, out string format, out int pageSize, out int start);
+            string viewType = CommonFunctions.GetQueryString(this.Request, "view") != string.Empty ? CommonFunctions.GetQueryString(this.Request, "view") : string.Empty;
+            AutoMailMergeListResponse autoMailMergeList = AutoMailMergeHelper.GetAutoMailMergeList(this.UserLogin, this.autoMailMergeAdaptor, pageSize, start, viewType);
             autoMailMergeList.Options = this.CreateAccessLinks("automailmerge");
+            if (autoMailMergeList.Listrow != null)
+            {
+                start--;
+                autoMailMergeList.Links = CommonFunctions.GetNavigationLinks(CommonFunctions.GetQueryStrings(this.Request), start, autoMailMergeList.Listrow.PageSize, this.HttpContextAccessor, autoMailMergeList.Listrow.TotalRecords, this.Configuration, format);
+            }
+
             return this.Ok(autoMailMergeList);
         }
 

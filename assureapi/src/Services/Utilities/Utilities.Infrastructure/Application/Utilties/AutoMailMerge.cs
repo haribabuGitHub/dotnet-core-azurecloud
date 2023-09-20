@@ -6,6 +6,7 @@ namespace Utilities.Application.MailMerge
 {
     using System;
     using System.Collections.Generic;
+    using System.Data;
     using System.IO;
     using System.Linq;
     using System.Security;
@@ -1381,24 +1382,73 @@ namespace Utilities.Application.MailMerge
 
         public XmlDocument Get(XmlDocument p_objXml)
         {
+            int pageSize = 0;
+            int start = 0;
+            string viewType = string.Empty;
             XmlElement objAutomailMergeList = (XmlElement)p_objXml.SelectSingleNode("//AutoMailMergeList");
-
+            if (p_objXml.SelectSingleNode("//AutoMailMergeList//PageNo") != null)
+            {
+                pageSize = Conversion.ConvertObjToInt(p_objXml.SelectSingleNode("//AutoMailMergeList//PageSize").InnerText, m_iClientId);
+                start = Conversion.ConvertObjToInt(p_objXml.SelectSingleNode("//AutoMailMergeList//PageNo").InnerText, m_iClientId);
+                viewType = Conversion.ConvertObjToStr(p_objXml.SelectSingleNode("//AutoMailMergeList//ViewType").InnerText);
+            }
             try
             {
                 string sSQL = "SELECT AUTO_ROW_ID,AUTO_NAME FROM MERGE_AUTOSET";
                 DbReader objReader;
-                using (objReader = DbFactory.GetDbReader(m_sConnStr, sSQL))
+                if (pageSize > 0 && string.IsNullOrEmpty(viewType))
                 {
-                    while (objReader.Read())
+                    using DataSet objDataset = DbFactory.GetDataSet(m_sConnStr, sSQL, m_iClientId);
+                    int totalRecords = objDataset.Tables[0].Rows.Count;
+                    int iTotalPages = ((totalRecords - 1) / pageSize) + 1;
+                    int iRowStart = (start - 1) * pageSize;
+                    int iRowEnd = iRowStart + pageSize;
+                    if (iRowEnd > (totalRecords - 1))
+                    {
+                        iRowEnd = totalRecords;
+                    }
+
+                    for (int i = iRowStart; i < iRowEnd; i++)
                     {
                         XmlElement objElemTemp = p_objXml.CreateElement("List");
-                        objElemTemp.SetAttribute("RowId", Conversion.ConvertObjToStr(objReader.GetValue("AUTO_ROW_ID")));
-                        objElemTemp.SetAttribute("AutoName", Conversion.ConvertObjToStr(objReader.GetValue("AUTO_NAME")));
+                        objElemTemp.SetAttribute("RowId", Conversion.ConvertObjToStr(objDataset.Tables[0].Rows[i]["AUTO_ROW_ID"]));
+                        objElemTemp.SetAttribute("AutoName", Conversion.ConvertObjToStr(objDataset.Tables[0].Rows[i]["AUTO_NAME"]));
                         objAutomailMergeList.AppendChild(objElemTemp);
                     }
-                }
+                    XmlElement objrow = p_objXml.CreateElement("RowStart");
+                    objrow.InnerText = iRowStart.ToString();
+                    objAutomailMergeList.AppendChild(objrow);
+                    XmlElement RowEnd = p_objXml.CreateElement("RowEnd");
+                    RowEnd.InnerText = iRowEnd.ToString();
+                    objAutomailMergeList.AppendChild((XmlNode)RowEnd);
+                    XmlElement objtotalRecord = p_objXml.CreateElement("TotalRecords");
+                    objtotalRecord.InnerText = totalRecords.ToString();
+                    objAutomailMergeList.AppendChild((XmlNode)objtotalRecord);
+                    XmlElement objpageSize = p_objXml.CreateElement("PageSize");
+                    objpageSize.InnerText = pageSize.ToString();
+                    objAutomailMergeList.AppendChild((XmlNode)objpageSize);
+                    XmlElement objstart = p_objXml.CreateElement("PageNumber");
+                    objstart.InnerText = start.ToString();
+                    objAutomailMergeList.AppendChild((XmlNode)objstart);
+                    XmlElement TotalPages = p_objXml.CreateElement("TotalPages");
+                    TotalPages.InnerText = iTotalPages.ToString();
+                    objAutomailMergeList.AppendChild((XmlNode)TotalPages);
 
-                objReader.Close();
+                }
+                else
+                {
+                    using (objReader = DbFactory.GetDbReader(m_sConnStr, sSQL))
+                    {
+                        while (objReader.Read())
+                        {
+                            XmlElement objElemTemp = p_objXml.CreateElement("List");
+                            objElemTemp.SetAttribute("RowId", Conversion.ConvertObjToStr(objReader.GetValue("AUTO_ROW_ID")));
+                            objElemTemp.SetAttribute("AutoName", Conversion.ConvertObjToStr(objReader.GetValue("AUTO_NAME")));
+                            objAutomailMergeList.AppendChild(objElemTemp);
+                        }
+                    }
+                    objReader.Close();
+                }
                 return p_objXml;
             }
             catch (Exception p_objException)

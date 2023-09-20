@@ -95,15 +95,18 @@ namespace Utilities.API.Helpers
         /// </summary>
         /// <param name="objUserLogin">The object user login.</param>
         /// <param name="autoMailMergeAdaptor">The automatic mail merge adaptor.</param>
+        /// <param name="pageSize">Page Size.</param>
+        /// <param name="start">Start.</param>
+        /// <param name="viewType">ViewType.</param>
         /// <returns>AutoMailMergeList.</returns>
         /// <exception cref="Claims.ExceptionTypes.RMAppException">Get Exception.</exception>
-        internal static AutoMailMergeListResponse GetAutoMailMergeList(UserLogin objUserLogin, IAutoMailMergeAdaptor autoMailMergeAdaptor)
+        internal static AutoMailMergeListResponse GetAutoMailMergeList(UserLogin objUserLogin, IAutoMailMergeAdaptor autoMailMergeAdaptor, int pageSize, int start, string viewType)
         {
             AutoMailMergeList autoMailMergeList = new AutoMailMergeList();
             AutoMailMergeListResponse autoMailMergeListResponse;
             BusinessAdaptorErrors businessAdaptorErrors = new BusinessAdaptorErrors(objUserLogin.ClientId);
             XmlDocument xmlDocumentOut = new XmlDocument();
-            string autoDiaryTemplateString = InputDocForAutoMailMergeListTemplate();
+            string autoDiaryTemplateString = InputDocForAutoMailMergeListTemplate(pageSize, start, viewType);
             XmlDocument xmlTemplate = new XmlDocument();
             xmlTemplate.LoadXml(autoDiaryTemplateString);
             autoMailMergeAdaptor.Get(xmlTemplate, ref xmlDocumentOut, ref businessAdaptorErrors, objUserLogin);
@@ -120,7 +123,6 @@ namespace Utilities.API.Helpers
             autoMailMergeListResponse = new AutoMailMergeListResponse()
             {
                 Listrow = autoMailMergeList,
-                Count = autoMailMergeList.AutoMailMergeLists.Count,
             };
 
             return autoMailMergeListResponse;
@@ -438,11 +440,18 @@ namespace Utilities.API.Helpers
         /// <summary>
         /// Inputs the document for automatic mail merge list template.
         /// </summary>
+        /// <param name="pageSize">Page Size.</param>
+        /// <param name="start">Start.</param>
+        /// <param name="viewType">view Type.</param>
         /// <returns>Template.</returns>
-        internal static string InputDocForAutoMailMergeListTemplate()
+        internal static string InputDocForAutoMailMergeListTemplate(int pageSize, int start, string viewType)
         {
-            XElement oTemplate = XElement.Parse(@"
-               <AutoMailMergeList></AutoMailMergeList>
+            XElement oTemplate = XElement.Parse($@"
+               <AutoMailMergeList>
+               <PageSize>{pageSize}</PageSize>
+               <PageNo>{start}</PageNo>
+               <ViewType>{viewType}</ViewType>
+               </AutoMailMergeList>
                     ");
             return oTemplate.ToString();
         }
