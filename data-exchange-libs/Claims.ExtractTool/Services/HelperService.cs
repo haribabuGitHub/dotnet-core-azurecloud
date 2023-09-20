@@ -713,6 +713,16 @@ namespace Claims.ExtractTool.Services
             int MaxLength = string.IsNullOrEmpty(profile.MaxLength.ToString()) ? 0 : profile.MaxLength;
             string wholeNumber = value;
             string fractionNumber = string.Empty;
+            double roundedOffVal;
+            if (!string.IsNullOrEmpty(value))
+            {
+                roundedOffVal = Math.Round(Convert.ToDouble(value), 2);
+                value = roundedOffVal.ToString();
+            }
+            else
+            {
+                value = string.Empty;
+            }
             string[] arr = value.Split(".");
             if (arr.Length > 1)
             {
