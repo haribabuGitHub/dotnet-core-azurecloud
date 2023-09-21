@@ -252,9 +252,10 @@ namespace Utilities.API.Helpers.PowerView
             XmlElement objXMLFormEle = (XmlElement)objXMLForm.GetElementsByTagName("form").Item(0);
             if (objXMLFormEle != null)
             {
-                if (!objXMLFormEle.HasAttribute("modifiedinnux") && !objXMLFormEle.HasAttribute("modifiedinnewux"))
+                objXMLFormEle.SetAttribute("modifiedinnux", "true");
+
+                if (!objXMLFormEle.HasAttribute("modifiedinnewux"))
                 {
-                    objXMLFormEle.SetAttribute("modifiedinnux", "true");
                     objXMLFormEle.SetAttribute("modifiedinnewux", "true");
                 }
 
