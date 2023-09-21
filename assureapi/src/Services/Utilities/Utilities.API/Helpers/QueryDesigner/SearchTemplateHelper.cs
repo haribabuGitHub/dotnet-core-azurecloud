@@ -20,12 +20,16 @@ namespace Utilities.API.Helpers.QueryDesigner
         /// </summary>
         /// <param name="pageId">The PageId.</param>
         /// <param name="languageCode">The Language Code.</param>
+        /// <param name="pageSize">Records Per page.</param>
+        /// <param name="start">Start.</param>
+        /// <param name="viewType">View Type.</param>
+        /// <param name="catId">CatId.</param>
         /// <returns>Load the search template.</returns>
-        internal static XmlDocument LoadSearchTemplate(string pageId, string languageCode)
+        internal static XmlDocument LoadSearchTemplate(string pageId, string languageCode, int pageSize = 0, int start = 0, string viewType = "", string catId = "0")
         {
             XmlDocument xmlNodeDoc = new XmlDocument();
             XmlElement objElement;
-            XElement templateObject = XElement.Parse(@" 
+            XElement templateObject = XElement.Parse($@" 
                                                     <Document>
                         <form>
                             <group>
@@ -33,6 +37,10 @@ namespace Utilities.API.Helpers.QueryDesigner
                                 <SearchView/> 
                                 <LangId></LangId>  
                                 <PageId></PageId>
+                                <PageSize>{pageSize}</PageSize>
+                                <PageNo>{start}</PageNo>
+                                <ViewType>{viewType}</ViewType>
+                                <CatId>{catId}</CatId>
                             </group>
                         </form>
                       </Document>

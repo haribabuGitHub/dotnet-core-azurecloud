@@ -12,6 +12,8 @@ using Conversion = Claims.Common.Conversion;
 using RMConfigurationManager = Claims.Common.RMConfigurationManager;
 using Claims.Settings;
 using Claims.Security;
+using DocumentFormat.OpenXml.Wordprocessing;
+using System.Drawing.Printing;
 
 namespace Utilities.Infrastructure.UtilitiesAdaptor
 {
@@ -117,20 +119,20 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 		/// <returns></returns>
 		public XmlDocument Get(XmlDocument p_objXmlDoc)
 		{
-			string sSQL="";
-			DbReader objRdr=null;
-			XmlElement objNewElm=null;
-			XmlElement objRoot=null;
-            XmlElement objSearchNames = null;
-            bool bCaseInSens = false;
-            string sLangCode = string.Empty;
+			string sSQL;
+			XmlElement objRoot;
+            XmlElement objSearchNames;
+            string sLangCode;
             const string SearchKeyword = "srh";
             string sPageId = string.Empty;
             Dictionary<string, string> strDictResourceValues = new Dictionary<string, string>();
-            string sResourceVal = string.Empty;
-            int iLangCode = 0;
-            XmlElement objElm = null;
-			try
+            int iLangCode;
+            XmlElement objElm;
+            int pageSize;
+            int start;
+            string viewType = string.Empty;
+            int CatId;
+            try
             {
                 sLangCode = ((XmlElement)p_objXmlDoc.SelectSingleNode("//LangId")).InnerText;
                 iLangCode = Convert.ToInt32(sLangCode);
@@ -138,8 +140,16 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 if (objElm != null)
                     sPageId = objElm.InnerText;
 
+                if (p_objXmlDoc.SelectSingleNode("//ViewType") != null)
+                {
+                    viewType = Conversion.ConvertObjToStr(p_objXmlDoc.SelectSingleNode("//ViewType").InnerText);
+                }
+                pageSize = GetNode(p_objXmlDoc.SelectSingleNode("//PageSize"));
+                start = GetNode(p_objXmlDoc.SelectSingleNode("//PageNo"));
+                CatId = GetNode(p_objXmlDoc.SelectSingleNode("//CatId"));
+
                 sSQL = string.Format("SELECT RESOURCE_KEY, RESOURCE_VALUE FROM LOCAL_RESOURCE WHERE PAGE_ID='{0}' AND LANGUAGE_ID={1}", sPageId, Convert.ToInt32(iLangCode));
-                using (objRdr = DbFactory.ExecuteReader(m_sViewConnString, sSQL.ToString()))
+                using (DbReader objRdr = DbFactory.ExecuteReader(m_sViewConnString, sSQL.ToString()))
                 {
                     while (objRdr.Read())
                     {
@@ -151,45 +161,26 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
                 objSearchNames = p_objXmlDoc.CreateElement("SearchNames");
                 objRoot = (XmlElement)p_objXmlDoc.SelectSingleNode("//SearchView");
-                sSQL = "SELECT DISTINCT SEARCH_CAT.CAT_ID,SEARCH_CAT.CAT_NAME FROM SEARCH_CAT ,SEARCH_VIEW WHERE SEARCH_CAT.CAT_ID = SEARCH_VIEW.CAT_ID ORDER BY SEARCH_CAT.CAT_ID";
-                using (objRdr = DbFactory.GetDbReader(m_sConStr, sSQL))
+                if (CatId > 0)
                 {
-                    while (objRdr.Read())
-                    {
-                        if (!usePolicyManagement && (objRdr.GetInt32("CAT_ID").ToString() == "21"))
-                        {
-                            continue;
-                        }
-                        objNewElm = p_objXmlDoc.CreateElement("SearchCategory");
-                        objNewElm.SetAttribute("CatId", objRdr.GetInt32("CAT_ID").ToString());
-                        strDictResourceValues.TryGetValue(SearchKeyword + Regex.Replace(objRdr.GetString("CAT_NAME").ToString(), "[^a-zA-Z0-9]+", "").Replace(" ", ""), out sResourceVal);
-                        objNewElm.SetAttribute("CatName", sResourceVal ?? Regex.Replace(objRdr.GetString("CAT_NAME").ToString(), "[^a-zA-Z0-9]+", string.Empty));
-                        objNewElm.SetAttribute("CatTitle", sResourceVal ?? objRdr.GetString("CAT_NAME").ToString());
-                        objRoot.AppendChild(objNewElm);
-                    }
+                    sSQL = "SELECT DISTINCT SEARCH_CAT.CAT_ID,SEARCH_CAT.CAT_NAME FROM SEARCH_CAT ,SEARCH_VIEW WHERE SEARCH_CAT.CAT_ID = SEARCH_VIEW.CAT_ID AND SEARCH_CAT.CAT_ID =" + CatId + "ORDER BY SEARCH_CAT.CAT_ID";
+                }
+                else
+                {
+                    sSQL = "SELECT DISTINCT SEARCH_CAT.CAT_ID,SEARCH_CAT.CAT_NAME FROM SEARCH_CAT ,SEARCH_VIEW WHERE SEARCH_CAT.CAT_ID = SEARCH_VIEW.CAT_ID ORDER BY SEARCH_CAT.CAT_ID";
                 }
 
-                using (DbConnection objDbconn = DbFactory.GetDbConnection(m_sConStr))
+                GetSearchViews(p_objXmlDoc, sSQL, objRoot, SearchKeyword, strDictResourceValues, usePolicyManagement);
+                if (string.IsNullOrEmpty(viewType) && CatId > 0)
                 {
-                    objDbconn.Open();
-                    if (objDbconn.DatabaseType.ToString() == Constants.DB_ORACLE)
-                    {
-                        bCaseInSens = IsCaseInSensitveSearch();
-                        sSQL = !bCaseInSens ? "SELECT CAT_ID,VIEW_ID,VIEW_NAME,DYNAMIC_SEARCH FROM SEARCH_VIEW ORDER BY VIEW_NAME" : "SELECT CAT_ID,VIEW_ID,VIEW_NAME,DYNAMIC_SEARCH FROM SEARCH_VIEW ORDER BY UPPER(VIEW_NAME)";
-                    }
-                    else
-                        sSQL = "SELECT CAT_ID,VIEW_ID,VIEW_NAME,DYNAMIC_SEARCH FROM SEARCH_VIEW ORDER BY VIEW_NAME";
+                    p_objXmlDoc = GetSearchNamesByCategory(p_objXmlDoc, objSearchNames, pageSize, start, CatId);
+                }
+                else
+                {
+                    
+                    p_objXmlDoc = GetSearchNames(p_objXmlDoc, objSearchNames);
                 }
 
-                bool bMobileSearchOnUI = Conversion.ConvertObjToBool(RMConfigurationManager.GetAppSetting(configKeys, "DisplayMobileSearchOnUI", m_iClientId, langCode, authToken).ToString(), m_iClientId);
-                bool bMobilityWindowsSearchOnUI = Conversion.ConvertObjToBool(RMConfigurationManager.GetAppSetting(configKeys, "DisplayMobileWindowsSearchOnUI", m_iClientId, langCode, authToken).ToString(), m_iClientId);
-                sSQL = GetMobileSearchOnUI(sSQL, bMobileSearchOnUI, bMobilityWindowsSearchOnUI);
-
-                sSQL = GetWorkflowQuery(sSQL);
-
-                GetSearchName(sSQL, p_objXmlDoc, objSearchNames);
-
-                p_objXmlDoc.DocumentElement.AppendChild(objSearchNames);
                 return p_objXmlDoc;
             }
             catch (Exception p_objEx)
@@ -199,7 +190,91 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 			
 		}
 
-        private static string GetMobileSearchOnUI(string sSQL, bool bMobileSearchOnUI, bool bMobilityWindowsSearchOnUI)
+        public int GetNode(XmlNode node)
+        {
+            int value = 0;
+            if (node != null)
+            {
+                value = Conversion.ConvertObjToInt(node.InnerText, m_iClientId);
+            }
+            return value;
+        }
+
+        private void GetSearchViews(XmlDocument p_objXmlDoc, string sSQL, XmlElement objRoot, string SearchKeyword, Dictionary<string, string> strDictResourceValues, bool usePolicyManagement)
+        {
+            string sResourceVal;
+            using (DbReader objRdr = DbFactory.GetDbReader(m_sConStr, sSQL))
+            {
+                while (objRdr.Read())
+                {
+                    if (!usePolicyManagement && (objRdr.GetInt32("CAT_ID").ToString() == "21"))
+                    {
+                        continue;
+                    }
+                    XmlElement objNewElm = p_objXmlDoc.CreateElement("SearchCategory");
+                    objNewElm.SetAttribute("CatId", objRdr.GetInt32("CAT_ID").ToString());
+                    strDictResourceValues.TryGetValue(SearchKeyword + Regex.Replace(objRdr.GetString("CAT_NAME").ToString(), "[^a-zA-Z0-9]+", "").Replace(" ", ""), out sResourceVal);
+                    objNewElm.SetAttribute("CatName", sResourceVal ?? Regex.Replace(objRdr.GetString("CAT_NAME").ToString(), "[^a-zA-Z0-9]+", string.Empty));
+                    objNewElm.SetAttribute("CatTitle", sResourceVal ?? objRdr.GetString("CAT_NAME").ToString());
+                    objRoot.AppendChild(objNewElm);
+                }
+            }
+        }
+
+        private XmlDocument GetSearchNamesByCategory(XmlDocument p_objXmlDoc, XmlElement objSearchNames, int pageSize, int start, int CatId)
+        {
+            string sSQL;
+            bool bCaseInSens;
+            bool isListView = true;
+            using (DbConnection objDbconn = DbFactory.GetDbConnection(m_sConStr))
+            {
+                objDbconn.Open();
+                if (objDbconn.DatabaseType.ToString() == Constants.DB_ORACLE)
+                {
+                    bCaseInSens = IsCaseInSensitveSearch();
+                    sSQL = !bCaseInSens ? "SELECT CAT_ID,VIEW_ID,VIEW_NAME,DYNAMIC_SEARCH FROM SEARCH_VIEW WHERE CAT_ID=" + CatId + " ORDER BY VIEW_NAME" : "SELECT CAT_ID,VIEW_ID,VIEW_NAME,DYNAMIC_SEARCH FROM SEARCH_VIEW WHERE CAT_ID=" + CatId + " ORDER BY UPPER(VIEW_NAME)";
+                }
+                else
+                {
+                    sSQL = "SELECT CAT_ID,VIEW_ID,VIEW_NAME,DYNAMIC_SEARCH FROM SEARCH_VIEW WHERE CAT_ID=" + CatId + " ORDER BY VIEW_NAME";
+                }
+            }
+
+            bool bMobileSearchOnUI = Conversion.ConvertObjToBool(RMConfigurationManager.GetAppSetting(configKeys, "DisplayMobileSearchOnUI", m_iClientId, langCode, authToken).ToString(), m_iClientId);
+            bool bMobilityWindowsSearchOnUI = Conversion.ConvertObjToBool(RMConfigurationManager.GetAppSetting(configKeys, "DisplayMobileWindowsSearchOnUI", m_iClientId, langCode, authToken).ToString(), m_iClientId);
+            sSQL = GetMobileSearchOnUI(sSQL, bMobileSearchOnUI, bMobilityWindowsSearchOnUI, isListView);
+            sSQL = GetWorkflowQuery(sSQL);
+            GetListViewSearchName(sSQL, p_objXmlDoc, objSearchNames,pageSize, start);
+            p_objXmlDoc.DocumentElement.AppendChild(objSearchNames);
+            return p_objXmlDoc;
+        }
+
+        private XmlDocument GetSearchNames(XmlDocument p_objXmlDoc, XmlElement objSearchNames)
+        {
+            string sSQL;
+            bool bCaseInSens;
+            using (DbConnection objDbconn = DbFactory.GetDbConnection(m_sConStr))
+            {
+                objDbconn.Open();
+                if (objDbconn.DatabaseType.ToString() == Constants.DB_ORACLE)
+                {
+                    bCaseInSens = IsCaseInSensitveSearch();
+                    sSQL = !bCaseInSens ? "SELECT CAT_ID,VIEW_ID,VIEW_NAME,DYNAMIC_SEARCH FROM SEARCH_VIEW ORDER BY VIEW_NAME" : "SELECT CAT_ID,VIEW_ID,VIEW_NAME,DYNAMIC_SEARCH FROM SEARCH_VIEW ORDER BY UPPER(VIEW_NAME)";
+                }
+                else
+                    sSQL = "SELECT CAT_ID,VIEW_ID,VIEW_NAME,DYNAMIC_SEARCH FROM SEARCH_VIEW ORDER BY VIEW_NAME";
+            }
+
+            bool bMobileSearchOnUI = Conversion.ConvertObjToBool(RMConfigurationManager.GetAppSetting(configKeys, "DisplayMobileSearchOnUI", m_iClientId, langCode, authToken).ToString(), m_iClientId);
+            bool bMobilityWindowsSearchOnUI = Conversion.ConvertObjToBool(RMConfigurationManager.GetAppSetting(configKeys, "DisplayMobileWindowsSearchOnUI", m_iClientId, langCode, authToken).ToString(), m_iClientId);
+            sSQL = GetMobileSearchOnUI(sSQL, bMobileSearchOnUI, bMobilityWindowsSearchOnUI);
+            sSQL = GetWorkflowQuery(sSQL);
+            GetSearchName(sSQL, p_objXmlDoc, objSearchNames);
+            p_objXmlDoc.DocumentElement.AppendChild(objSearchNames);
+            return p_objXmlDoc;
+        }
+
+        private static string GetMobileSearchOnUI(string sSQL, bool bMobileSearchOnUI, bool bMobilityWindowsSearchOnUI, bool isListView = false)
         {
             int iIndexOfOrder;
             switch (bMobileSearchOnUI)
@@ -209,11 +284,25 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     {
                         case false:
                             iIndexOfOrder = sSQL.IndexOf("ORDER BY");
-                            sSQL = sSQL.Insert(iIndexOfOrder, "WHERE VIEW_ID > -100 ");
+                            if (isListView)
+                            {
+                                sSQL = sSQL.Insert(iIndexOfOrder, "AND VIEW_ID > -100 ");
+                            }
+                            else
+                            {
+                                sSQL = sSQL.Insert(iIndexOfOrder, "WHERE VIEW_ID > -100 ");
+                            }
                             break;
                         case true:
                             iIndexOfOrder = sSQL.IndexOf("ORDER BY");
-                            sSQL = sSQL.Insert(iIndexOfOrder, "WHERE (VIEW_ID <= -1000 OR VIEW_ID > -100)  ");
+                            if (isListView)
+                            {
+                                sSQL = sSQL.Insert(iIndexOfOrder, "AND (VIEW_ID <= -1000 OR VIEW_ID > -100)  ");
+                            }
+                            else
+                            {
+                                sSQL = sSQL.Insert(iIndexOfOrder, "WHERE (VIEW_ID <= -1000 OR VIEW_ID > -100)  ");
+                            }
                             break;
                     }
                     break;
@@ -223,7 +312,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                         case false:
                         case true:
                             iIndexOfOrder = sSQL.IndexOf("ORDER BY");
-                            sSQL = sSQL.Insert(iIndexOfOrder, "WHERE VIEW_ID > -1000 ");
+                            sSQL = GetMobileSearchQuery(iIndexOfOrder, isListView, sSQL);
                             break;
                     }
                     break;
@@ -232,7 +321,19 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             return sSQL;
         }
 
-       
+        private static string GetMobileSearchQuery(int iIndexOfOrder, bool isListView, string sSQL)
+        {
+            string sql;
+            if (isListView)
+            {
+                sql = sSQL.Insert(iIndexOfOrder, "AND VIEW_ID > -1000 ");
+            }
+            else
+            {
+                sql = sSQL.Insert(iIndexOfOrder, "WHERE VIEW_ID > -1000 ");
+            }
+            return sql;
+        }
 
         private static string GetWorkflowQuery(string sSQL)
         {
@@ -250,8 +351,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
             return sSQL;
         }
-
-
 
         /// <summary>
         /// Deleting a search view
@@ -368,6 +467,90 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
         }
 
+        private void GetListViewSearchName(string sSQL, XmlDocument p_objXmlDoc, XmlElement objSearchNames, int pageSize, int start)
+        {
+            using (DataSet objDataset = DbFactory.GetDataSet(m_sConStr, sSQL, m_iClientId))
+            {
+                int iPrevCatId = 0;
+                int iCurCatId = 0;
+                XmlElement objCatNod = null;
+                XmlElement objNewElm = null;
+                string sSearchInterface = string.Empty;
+                try
+                {
+                    int totalRecords = objDataset.Tables[0].Rows.Count;
+                    int iTotalPages = ((totalRecords - 1) / pageSize) + 1;
+                    int iRowStart = (start - 1) * pageSize;
+                    int iRowEnd = iRowStart + pageSize;
+                    if (iRowEnd > (totalRecords - 1))
+                    {
+                        iRowEnd = totalRecords;
+                    }
+                    for (int i = iRowStart; i < iRowEnd; i++)
+                    {
+                        objCatNod = (XmlElement)p_objXmlDoc.SelectSingleNode("//SearchCategory[@CatId='" + objDataset.Tables[0].Rows[i]["CAT_ID"] + "']");
+                        if (objCatNod != null)
+                        {
+                            sSearchInterface = string.Empty;
+                            objNewElm = p_objXmlDoc.CreateElement("Search");
+                            int viewId = Conversion.ConvertObjToInt(objDataset.Tables[0].Rows[i]["VIEW_ID"].ToString(), m_iClientId);
+                            objNewElm.SetAttribute("SearchId", viewId.ToString());
+                            string viewName = Conversion.ConvertObjToStr(objDataset.Tables[0].Rows[i]["VIEW_NAME"]);
+                            objNewElm.SetAttribute("SearchName", viewName);
+                            string dynamicSearch = objDataset.Tables[0].Rows[i]["DYNAMIC_SEARCH"].ToString();
+                            sSearchInterface = GetListViewSearchInterfaceName(dynamicSearch, viewId, viewName, objNewElm, sSearchInterface);
+                            objNewElm.SetAttribute("IsDynamicSearch", Conversion.ConvertObjToStr(dynamicSearch));
+                            objNewElm.SetAttribute("searchinterface", sSearchInterface);
+                            objCatNod.AppendChild(objNewElm);
+                            iCurCatId = Conversion.ConvertObjToInt(objDataset.Tables[0].Rows[i]["CAT_ID"], m_iClientId);
+                            if (iCurCatId != iPrevCatId)
+                            {
+                                objSearchNames.InnerText = objSearchNames.InnerText == string.Empty ? iCurCatId.ToString() + "*~~(^)~~*" +
+                                                               objNewElm.Attributes["SearchName"].Value : objSearchNames.InnerText + "*~~(;)~~*" + iCurCatId.ToString() + "*~~(^)~~*" +
+                                                               objNewElm.Attributes["SearchName"].Value;
+                            }
+                            else
+                            {
+                                objSearchNames.InnerText = objSearchNames.InnerText + "*~~(!)~~*" + objNewElm.Attributes["SearchName"].Value;
+                            }
+                            iPrevCatId = iCurCatId;
+                        }
+                    }
+                    if (objCatNod != null)
+                    {
+                        XmlElement objrow = p_objXmlDoc.CreateElement("RowStart");
+                        objrow.InnerText = iRowStart.ToString();
+                        objCatNod.AppendChild(objrow);
+                        XmlElement RowEnd = p_objXmlDoc.CreateElement("RowEnd");
+                        RowEnd.InnerText = iRowEnd.ToString();
+                        objCatNod.AppendChild((XmlNode)RowEnd);
+                        XmlElement objtotalRecord = p_objXmlDoc.CreateElement("TotalRecords");
+                        objtotalRecord.InnerText = totalRecords.ToString();
+                        objCatNod.AppendChild((XmlNode)objtotalRecord);
+                        XmlElement objpageSize = p_objXmlDoc.CreateElement("PageSize");
+                        objpageSize.InnerText = pageSize.ToString();
+                        objCatNod.AppendChild((XmlNode)objpageSize);
+                        XmlElement objstart = p_objXmlDoc.CreateElement("PageNumber");
+                        objstart.InnerText = start.ToString();
+                        objCatNod.AppendChild((XmlNode)objstart);
+                        XmlElement TotalPages = p_objXmlDoc.CreateElement("TotalPages");
+                        TotalPages.InnerText = iTotalPages.ToString();
+                        objCatNod.AppendChild((XmlNode)TotalPages);
+                    }
+                }
+                catch (Exception p_objEx)
+                {
+                    throw new RMAppException(Globalization.GetString("QueryDesigner.Get.GetErr", m_iClientId), p_objEx);
+                }
+
+                finally
+                {
+                    objNewElm = null;
+                    objCatNod = null;
+                }
+            }
+        }
+
         private string GetSearchInterfaceName(DbReader objRdr, XmlElement objNewElm, string sSearchInterface)
         {
             if (Conversion.ConvertObjToBool(objRdr.GetValue("DYNAMIC_SEARCH"), m_iClientId))
@@ -392,6 +575,35 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             else
             {
                 objNewElm.SetAttribute("SearchName", objRdr.GetString("VIEW_NAME"));
+            }
+
+            return sSearchInterface;
+        }
+
+        private string GetListViewSearchInterfaceName(string dynamicSearch, int viewId, string viewName, XmlElement objNewElm, string sSearchInterface)
+        {
+            if (Conversion.ConvertObjToBool(dynamicSearch, m_iClientId))
+            {
+                using DbReader objSubRdr = DbFactory.GetDbReader(m_sConStr, "SELECT INTERFACE_NAME FROM SEARCH_INTERFACE WHERE VIEW_ID=" + viewId);
+                while (objSubRdr.Read())
+                {
+                    if (string.IsNullOrEmpty(sSearchInterface))
+                    {
+                        sSearchInterface = Conversion.ConvertObjToStr(objSubRdr.GetValue("INTERFACE_NAME"));
+                        objNewElm.SetAttribute("SearchName", viewName + "(" + Globalization.GetString("QueryDesigner.Get.GetInterfaceMessage", m_iClientId) + sSearchInterface + ")");
+
+                    }
+                    else
+                    {
+                        sSearchInterface = $"{sSearchInterface} , {Conversion.ConvertObjToStr(objSubRdr.GetValue("INTERFACE_NAME"))}";
+                    }
+
+                }
+
+            }
+            else
+            {
+                objNewElm.SetAttribute("SearchName", viewName);
             }
 
             return sSearchInterface;

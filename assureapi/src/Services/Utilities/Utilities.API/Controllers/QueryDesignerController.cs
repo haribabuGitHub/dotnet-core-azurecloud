@@ -5,10 +5,12 @@
 namespace Utilities.API.Controllers
 {
     using System;
+    using Claims.Common;
     using Claims.Core;
     using Claims.Core.Handlers.AccessHandler;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Logging;
+    using Utilities.API.Helpers;
     using Utilities.API.Helpers.QueryDesigner;
     using Utilities.Application.Models.QueryDesigner;
     using Utilities.Infrastructure.Interfaces;
@@ -80,10 +82,19 @@ namespace Utilities.API.Controllers
         [HttpGet]
         public IActionResult GetQueryDesignerViewList([FromRoute] string searchViewId)
         {
-            ListViewResponse querySearchListResponse = QueryDesignerHelper.GetQuerySearchListView(this.UserLogin, this.queryDesignerAdaptor, this.pageId, searchViewId);
+            int recordPerPage = RequestParmaHelper.GetPageSize(this.UserLogin, this.Configuration, this.ConnectionStrings);
+            RequestParmaHelper.ProcessQueryData(this.Request, recordPerPage, out string format, out int pageSize, out int start);
+            string viewType = CommonFunctions.GetQueryString(this.Request, "view") != string.Empty ? CommonFunctions.GetQueryString(this.Request, "view") : string.Empty;
+            QueryDesignerListViewResponse querySearchListResponse = QueryDesignerHelper.GetQuerySearchListView(this.UserLogin, this.queryDesignerAdaptor, this.pageId, searchViewId, pageSize, start, viewType);
             if (!string.IsNullOrEmpty(this.UserLogin.objRiskmasterDatabase.ConnectionString))
             {
                 querySearchListResponse.Options = this.CreateAccessLinks(string.Empty);
+            }
+
+            if (querySearchListResponse.Embedded != null)
+            {
+                start--;
+                querySearchListResponse.Links = CommonFunctions.GetNavigationLinks(CommonFunctions.GetQueryStrings(this.Request), start, querySearchListResponse.Embedded.PageSize, this.HttpContextAccessor, querySearchListResponse.Embedded.TotalRecords, this.Configuration, format);
             }
 
             return this.Ok(querySearchListResponse);
