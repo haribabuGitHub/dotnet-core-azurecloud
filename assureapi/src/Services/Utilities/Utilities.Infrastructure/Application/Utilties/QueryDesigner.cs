@@ -12,8 +12,6 @@ using Conversion = Claims.Common.Conversion;
 using RMConfigurationManager = Claims.Common.RMConfigurationManager;
 using Claims.Settings;
 using Claims.Security;
-using DocumentFormat.OpenXml.Wordprocessing;
-using System.Drawing.Printing;
 
 namespace Utilities.Infrastructure.UtilitiesAdaptor
 {
@@ -511,7 +509,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                             }
                             else
                             {
-                                objSearchNames.InnerText = objSearchNames.InnerText + "*~~(!)~~*" + objNewElm.Attributes["SearchName"].Value;
+                                objSearchNames.InnerText = $"{objSearchNames.InnerText}*~~(!)~~*{objNewElm.Attributes["SearchName"].Value}";
                             }
                             iPrevCatId = iCurCatId;
                         }
@@ -541,12 +539,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 catch (Exception p_objEx)
                 {
                     throw new RMAppException(Globalization.GetString("QueryDesigner.Get.GetErr", m_iClientId), p_objEx);
-                }
-
-                finally
-                {
-                    objNewElm = null;
-                    objCatNod = null;
                 }
             }
         }
