@@ -5,13 +5,12 @@
 
 namespace Utilities.API.Helpers.QueryDesigner
 {
-    using System.Linq;
     using System.Xml;
+    using Claims.Common;
     using Claims.ExceptionTypes;
     using Claims.Models;
     using Claims.Security;
     using Microsoft.Extensions.Configuration;
-    using MongoDB.Driver.Linq;
     using Utilities.Application.Models.QueryDesigner;
     using Utilities.Infrastructure.Common;
     using Utilities.Infrastructure.Interfaces;
@@ -56,16 +55,19 @@ namespace Utilities.API.Helpers.QueryDesigner
         /// <param name="queryDesignerAdaptor">The queryDesignerAdaptor.</param>
         /// <param name="pageId">The PageId.</param>
         /// <param name="viewId">The Optional ViewId.</param>
+        /// <param name="pageSize">Records Per page.</param>
+        /// <param name="start">Start.</param>
+        /// <param name="viewType">List View/Card View.</param>
         /// <returns>The QuerySearch List.</returns>
-        internal static ListViewResponse GetQuerySearchListView(UserLogin objUserLogin, IQueryDesignerAdaptor queryDesignerAdaptor, string pageId, string viewId)
+        internal static QueryDesignerListViewResponse GetQuerySearchListView(UserLogin objUserLogin, IQueryDesignerAdaptor queryDesignerAdaptor, string pageId, string viewId, int pageSize, int start, string viewType)
         {
-            QuerySearchListResponse querySearchListResponse;
+            SearchListView querySearchListResponse;
+            QueryDesignerListViewResponse queryDesignerListViewResponse = new QueryDesignerListViewResponse();
             BusinessAdaptorErrors businessAdaptorErrors = new BusinessAdaptorErrors(objUserLogin.ClientId);
-            ListViewResponse listViewResponse = new ListViewResponse();
-            SearchItem searchItem;
             XmlDocument xmlDocumentOut = new XmlDocument();
-            XmlDocument xmlTemplate = SearchTemplateHelper.LoadSearchTemplate(pageId, objUserLogin.objUser.NlsCode.ToString());
+            XmlDocument xmlTemplate = SearchTemplateHelper.LoadSearchTemplate(pageId, objUserLogin.objUser.NlsCode.ToString(), pageSize, start, viewType, viewId);
             queryDesignerAdaptor.Get(xmlTemplate, ref xmlDocumentOut, ref businessAdaptorErrors, objUserLogin);
+            XmlNode outxml = xmlDocumentOut.SelectSingleNode("//SearchView");
             if (businessAdaptorErrors.Count > 0)
             {
                 throw new RMAppException(businessAdaptorErrors[0].oException.InnerException.Message);
@@ -73,13 +75,11 @@ namespace Utilities.API.Helpers.QueryDesigner
 
             if (!string.IsNullOrEmpty(xmlDocumentOut.OuterXml))
             {
-                querySearchListResponse = SearchTemplateHelper.LoadSearchlistResponse(xmlDocumentOut.OuterXml);
-                searchItem = querySearchListResponse.Embedded.SearchCategory.Find(e => e.CatId == viewId);
-                listViewResponse.Listrow = searchItem;
-                listViewResponse.Count = searchItem.SearchCategoryList.Count;
+                querySearchListResponse = outxml.OuterXml.DeserializeXML<SearchListView>();
+                queryDesignerListViewResponse.Embedded = querySearchListResponse.SearchCategory;
             }
 
-            return listViewResponse;
+            return queryDesignerListViewResponse;
         }
 
         /// <summary>
