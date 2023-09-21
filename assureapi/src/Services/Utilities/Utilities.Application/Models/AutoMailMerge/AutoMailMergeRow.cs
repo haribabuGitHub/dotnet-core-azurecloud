@@ -20,5 +20,13 @@ namespace Utilities.Application.Models.AutoMailMerge
         /// get or set no of records.
         /// </summary>
         public int Count { get; set; }
+        /// <summary>
+        /// Gets or sets the links.
+        /// </summary>
+        /// <value>
+        /// The links.
+        /// </value>
+        [JsonProperty("_links")]
+        public Claims.Models.NavigationLinks Links { get; set; }
     }
 }

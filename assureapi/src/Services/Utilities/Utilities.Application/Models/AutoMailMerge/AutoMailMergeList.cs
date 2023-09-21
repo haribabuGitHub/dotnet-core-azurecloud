@@ -7,9 +7,9 @@ namespace Utilities.Application.Models.AutoMailMerge
 	using System.Collections.Generic;
 	using System.Xml.Serialization;
 
-	/// <summary>
-	/// AutoMailMergeList Class.
-	/// </summary>
+    /// <summary>
+    /// AutoMailMergeList Class.
+    /// </summary>
 	[XmlRoot(ElementName = "AutoMailMergeList")]
 	public class AutoMailMergeList
 	{
@@ -28,6 +28,27 @@ namespace Utilities.Application.Models.AutoMailMerge
         /// </value>
         [XmlElement(ElementName = "List")]
 		public List<AutoMailMergeNameList> AutoMailMergeLists { get; set; }
-		
-	}
+
+        /// <summary>
+        /// Gets or sets Paging.
+        /// </summary>
+        [XmlElement(ElementName = "RowStart")]
+        public int RowStart { get; set; }
+
+        [XmlElement(ElementName = "RowEnd")]
+        public int RowEnd { get; set; }
+
+        [XmlElement(ElementName = "TotalRecords")]
+        public int TotalRecords { get; set; }
+
+        [XmlElement(ElementName = "PageSize")]
+        public int PageSize { get; set; }
+
+        [XmlElement(ElementName = "PageNumber")]
+        public int PageNumber { get; set; }
+
+        [XmlElement(ElementName = "TotalPages")]
+        public int TotalPages { get; set; }
+
+    }
 }
