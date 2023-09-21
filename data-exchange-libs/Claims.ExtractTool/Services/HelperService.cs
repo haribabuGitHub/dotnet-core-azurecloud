@@ -723,9 +723,10 @@ namespace Claims.ExtractTool.Services
                 value = string.Empty;
             }
             
+            value = string.IsNullOrEmpty(value) ? string.Empty : value;
             string fractionNumber = string.Empty;
             string wholeNumber = value;
-            wholeNumber = string.IsNullOrEmpty(wholeNumber) ? string.Empty : wholeNumber;
+            
             string[] arr = value.Split(".");
             if (arr.Length > 1)
             {
