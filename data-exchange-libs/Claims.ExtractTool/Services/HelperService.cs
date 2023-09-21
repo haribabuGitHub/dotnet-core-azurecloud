@@ -711,8 +711,7 @@ namespace Claims.ExtractTool.Services
         private void CalculateValue(Profile profile, int WholeNumberLength, int FractionLength, string value, int Length, ref string returnVal)
         {
             int MaxLength = string.IsNullOrEmpty(profile.MaxLength.ToString()) ? 0 : profile.MaxLength;
-            string wholeNumber = value;
-            string fractionNumber = string.Empty;
+            
             double roundedOffVal;
             if (!string.IsNullOrEmpty(value))
             {
@@ -723,6 +722,10 @@ namespace Claims.ExtractTool.Services
             {
                 value = string.Empty;
             }
+            
+            string fractionNumber = string.Empty;
+            string wholeNumber = value;
+            wholeNumber = string.IsNullOrEmpty(wholeNumber) ? string.Empty : wholeNumber;
             string[] arr = value.Split(".");
             if (arr.Length > 1)
             {
