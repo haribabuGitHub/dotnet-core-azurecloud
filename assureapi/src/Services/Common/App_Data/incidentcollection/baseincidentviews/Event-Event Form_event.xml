@@ -1,4 +1,4 @@
-<form name="event" title="Event" sid="11000" topbuttons="1" supp="EVENT_SUPP" viewid="38" modifiedinux="true" readonly="false">
+<form name="event" title="Event" sid="11000" topbuttons="1" supp="EVENT_SUPP" viewid="38" modifiedinux="true" modifiedinnewux="true" readonly="false">
     <subtitle valuenodepath="/Instance/UI/FormVariables/SysExData/SubTitle" />
     <toolbar>
         <button type="save" title="Save"></button>

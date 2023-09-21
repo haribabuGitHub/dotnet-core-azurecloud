@@ -1,4 +1,4 @@
-<form name="claimgc" title="General Claim" sid="" topbuttons="1" supp="CLAIM_SUPP" viewid="38" modifiedinux="true" readonly="false">
+<form name="claimgc" title="General Claim" sid="" topbuttons="1" supp="CLAIM_SUPP" viewid="38" modifiedinux="true" modifiedinnewux="true" readonly="false">
     <subtitle valuenodepath="/Instance/UI/FormVariables/SysExData/SubTitle" />
     <toolbar>
         <button type="save" title="Save"></button>

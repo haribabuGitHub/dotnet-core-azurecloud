@@ -1,4 +1,4 @@
-﻿<form name="admintracking" title="Employer Inspection Checklist Form" sid="13000" topbuttons="1" supp="EMPLOYER" viewid="70" modifiedinux="true" readonly="false">
+﻿<form name="admintracking" title="Employer Inspection Checklist Form" sid="13000" topbuttons="1" supp="EMPLOYER" viewid="70" modifiedinux="true" modifiedinnewux="true" readonly="false">
     <subtitle valuenodepath="" />
     <toolbar>
         <button type="new" title="Add New"></button>
