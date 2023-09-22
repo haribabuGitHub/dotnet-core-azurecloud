@@ -271,7 +271,7 @@ namespace ClaimsAPI
         {
             try
             {
-                MdiMenu mdiMenu = new MdiMenu(); ;
+                MdiMenu mdiMenu = new MdiMenu();
                 List<Zone> zoneList = new List<Zone>();
                 if (!authentication.UseCognitoAuthenticated)
                 {
@@ -287,7 +287,6 @@ namespace ClaimsAPI
                 authentication.DsnName = dataSources.First(x => x.DataSourceId.Equals(authentication.DsnId)).Name;
                 UserLogin userLogin = new UserLogin(authentication.UserName, authentication.DsnName, authentication.ClientId, this.configuration, this.connectionStrings);
                 string zoneName = GetUserPreferenceZone(userLogin);
-                LocalCache localCache = new LocalCache(userLogin.objRiskmasterDatabase.ConnectionString, authentication.ClientId, configuration, connectionStrings);
                 XDocument menu = mdiMenu.MDISecureMenu("all", authentication.ViewId, userLogin, authentication.ClientId, sharedServices.WebHostEnvironment);
                 object showAssureClaim = GetConfigKeyValue(userLogin.objRiskmasterDatabase.ConnectionString, "ShowAssureClaimsZone");
 
@@ -737,27 +736,7 @@ namespace ClaimsAPI
                 throw new RMAppException(ex.Message);
             }
         }
-
-
-        /// <summary>
-        /// Gets the lob list.
-        /// </summary>
-        /// <param name="sLangCode">Language Code.</param>
-        /// <param name="clientId">Client Id.</param>
-        /// <param name="hostEnvironment">host Environment.</param>
-        private static XDocument GetSetCachingData(string sLangCode, int clientId, LocalCache localCache, IWebHostEnvironment hostEnvironment)
-        {
-            if (string.IsNullOrEmpty(sLangCode))
-            {
-                sLangCode = "1033";
-            }
-
-            string cacheKey = "MDIMenu_" + sLangCode + "_" + clientId;
-
-            XDocument mdiMenu = localCache.GetMDIMenu(cacheKey, hostEnvironment.ContentRootPath);
-            return mdiMenu;
-        }
-
+     
         /// <summary>
         /// Gets the config key value.
         /// </summary>

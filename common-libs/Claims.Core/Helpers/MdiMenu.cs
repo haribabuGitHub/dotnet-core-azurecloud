@@ -218,7 +218,7 @@ namespace Claims.Core.Helpers
                 objCache = new LocalCache(userLogin.objRiskmasterDatabase.ConnectionString, clientId, userLogin.Configuration, userLogin.ConnectionStrings);
                 this.MdiSecureMenu1(userLogin, oSettings);
                 this.MdiSecureMenu2(userLogin, oSettings);
-                this.MdiSecureMenu3(userLogin, oSettings, clientId, smsPermissions, this.bIsSMSPermittedUser);
+                this.MdiSecureMenu3(userLogin, oSettings, clientId, this.bIsSMSPermittedUser);
                 this.MdiSecureMenu4(userLogin);
                 this.MdiSecureMenu5(userLogin, isCloudDeployed, clientId, oSettings);
                 this.bIsEnhPolEnabled = smsPermissions.IsEnhPolEnabled(userLogin.objRiskmasterDatabase.ConnectionString, clientId);
@@ -981,7 +981,7 @@ namespace Claims.Core.Helpers
             }
         }
 
-        private void MdiSecureMenu3(UserLogin userLogin, SysSettings oSettings, int clientId, SmsPermissions smsPermissions, bool bIsSMSPermittedUser)
+        private void MdiSecureMenu3(UserLogin userLogin, SysSettings oSettings, int clientId, bool bIsSMSPermittedUser)
         {
             if (!oSettings.UseEntityCleanupTool)
             {
