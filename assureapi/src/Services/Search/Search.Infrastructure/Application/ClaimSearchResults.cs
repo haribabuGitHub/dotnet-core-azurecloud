@@ -714,7 +714,6 @@ namespace Search.Infrastructure.Helpers
 
         private void AddPropertyQuotationinClaimSearch(List<string> arrLstDisplayTables, List<string> arrLstQueryTables, SearchResults objSearchResults)
         {
-            SearchResultsHelper objSearchResultsHelper = new SearchResultsHelper(this.configuration, this.connectionStrings, this.userLogin);
             if (((SearchResultsHelper.ExistsInArray(arrLstQueryTables, "CLAIM_X_PROPERTY") && SearchResultsHelper.ExistsInArray(arrLstDisplayTables, "CLAIM_X_QUOTATION"))
                     || (SearchResultsHelper.ExistsInArray(arrLstQueryTables, "CLAIM_X_PROPERTY") && SearchResultsHelper.ExistsInArray(arrLstDisplayTables, "CLAIM_QUOTATIONS_DETAILS"))
                     || (SearchResultsHelper.ExistsInArray(arrLstQueryTables, "CLAIM_X_PROPERTY") && SearchResultsHelper.ExistsInArray(arrLstDisplayTables, "QUOTATION_SUPP"))
@@ -809,7 +808,6 @@ namespace Search.Infrastructure.Helpers
 
         private void AddProgressNotesinClaimSearch(List<string> arrLstDisplayTables, List<string> arrLstQueryTables, ref string queryFields, SearchResults objSearchResults)
         {
-            SearchResultsHelper objSearchResultsHelper = new SearchResultsHelper(this.configuration, this.connectionStrings, this.userLogin);
             if (SearchResultsHelper.ExistsInArray(arrLstQueryTables, "CLAIM_PRG_NOTE"))
             {
                 objSearchResults.CreateInnerJoin("CLAIM.CLAIM_ID", "CLAIM_PRG_NOTE.CLAIM_ID", "CLAIM_PRG_NOTE");
