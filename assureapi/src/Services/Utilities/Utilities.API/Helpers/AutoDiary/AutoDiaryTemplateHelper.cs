@@ -139,7 +139,6 @@ namespace Utilities.API.Helpers.AutoDiary
             <WPAAutoDiariesList>
                         <listhead>
                             <AutoName>Auto Name</AutoName>  
-                            <RowId>Row Id</RowId>
                             <PageSize>{pageSize}</PageSize>
                             <PageNo>{start}</PageNo>
                             <ViewType>{viewType}</ViewType>
