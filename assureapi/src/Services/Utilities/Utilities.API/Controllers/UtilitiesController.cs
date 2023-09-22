@@ -12,6 +12,7 @@ namespace Utilities.API.Controllers
     using System.Xml.Linq;
     using Claims.Common;
     using Claims.Core;
+    using Claims.Core.Helpers;
     using Claims.ExceptionTypes;
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
