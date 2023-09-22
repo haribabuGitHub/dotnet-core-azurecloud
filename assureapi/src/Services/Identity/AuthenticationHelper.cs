@@ -15,6 +15,7 @@ namespace ClaimsAPI
     using Claims.Cache;
     using Claims.Common;
     using Claims.Core;
+    using Claims.Core.Helpers;
     using Claims.Db;
     using Claims.ExceptionTypes;
     using Claims.Models;
@@ -270,6 +271,7 @@ namespace ClaimsAPI
         {
             try
             {
+                MdiMenu mdiMenu = new MdiMenu(); ;
                 List<Zone> zoneList = new List<Zone>();
                 if (!authentication.UseCognitoAuthenticated)
                 {
@@ -286,7 +288,7 @@ namespace ClaimsAPI
                 UserLogin userLogin = new UserLogin(authentication.UserName, authentication.DsnName, authentication.ClientId, this.configuration, this.connectionStrings);
                 string zoneName = GetUserPreferenceZone(userLogin);
                 LocalCache localCache = new LocalCache(userLogin.objRiskmasterDatabase.ConnectionString, authentication.ClientId, configuration, connectionStrings);
-                XDocument menu = GetSetCachingData(userLogin.objUser.NlsCode.ToString(), authentication.ClientId, localCache, sharedServices.WebHostEnvironment);
+                XDocument menu = mdiMenu.MDISecureMenu("all", authentication.ViewId, userLogin, authentication.ClientId, sharedServices.WebHostEnvironment);
                 object showAssureClaim = GetConfigKeyValue(userLogin.objRiskmasterDatabase.ConnectionString, "ShowAssureClaimsZone");
 
                 zoneitem = new Zone { Ref = "dashboard", };

@@ -1,7 +1,7 @@
 ﻿// <copyright file="MdiMenu.cs" company="PlaceholderCompany">
 // Copyright (c) PlaceholderCompany. All rights reserved.
 // </copyright>
-namespace Utilities.API.Helpers
+namespace Claims.Core.Helpers
 {
     using System;
     using System.Collections.Generic;
@@ -1071,7 +1071,7 @@ namespace Utilities.API.Helpers
                 this.MDIRemoveBySysName("logfiles");
                 this.MDIRemoveBySysName("UploadConfigSetting");
             }
-            else if (RMConfigurationManager.GetAppSetting(userLogin.Configuration, "loggerName", userLogin.ClientId, userLogin.objUser.NlsCode, userLogin.AuthToken)?.ToLower() != "filelog")
+            else if (userLogin.Configuration.GetValue<string>("loggerName")?.ToLower() != "filelog")
             {
                 this.MDIRemoveBySysName("logfiles");
             }
@@ -1082,7 +1082,7 @@ namespace Utilities.API.Helpers
                 this.MDIRemoveBySysName("stoppaychecks");
             }
 
-            if (!userLogin.IsAllowedEx(RmoErrorTracer) || (isCloudDeployed && RMConfigurationManager.GetAppSetting(userLogin.Configuration, "loggerName", userLogin.ClientId, userLogin.objUser.NlsCode, userLogin.AuthToken)?.ToLower() == "filelog"))
+            if (!userLogin.IsAllowedEx(RmoErrorTracer) || (isCloudDeployed && userLogin.Configuration.GetValue<string>("loggerName")?.ToLower() == "filelog"))
             {
                 this.MDIRemoveBySysName("errortracer");
             }
