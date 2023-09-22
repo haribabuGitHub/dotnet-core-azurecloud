@@ -12,7 +12,6 @@ namespace ClaimsAPI
     using System.Text;
     using System.Xml;
     using System.Xml.Linq;
-    using Claims.Cache;
     using Claims.Common;
     using Claims.Core;
     using Claims.Core.Helpers;
@@ -23,7 +22,6 @@ namespace ClaimsAPI
     using Claims.Security.Authentication;
     using Claims.Security.Encryption;
     using ClaimsAPI.Models;
-    using Microsoft.AspNetCore.Hosting;
     using Microsoft.AspNetCore.Http;
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.Primitives;
