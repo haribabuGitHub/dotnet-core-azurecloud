@@ -981,7 +981,7 @@ namespace Claims.Core.Helpers
             }
         }
 
-        private void MdiSecureMenu3(UserLogin userLogin, SysSettings oSettings, int clientId, SmsPermissions smsPermissions, bool bIsSMSPermittedUser)
+        private void MdiSecureMenu3(UserLogin userLogin, SysSettings oSettings, int clientId, bool bIsSMSPermittedUser)
         {
             if (!oSettings.UseEntityCleanupTool)
             {
