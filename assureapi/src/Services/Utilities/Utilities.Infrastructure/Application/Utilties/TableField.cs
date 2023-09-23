@@ -3396,10 +3396,13 @@
 
             StringBuilder sqlCmd = null;
             DbReader objReader = null;
+            Dictionary<string, string> dictParams = new();
             if (rowId == 0)
             {
-                sqlQuery = "SELECT * FROM SUPP_DICTIONARY WHERE SYS_FIELD_NAME = '" + sfieldName.Trim() + "' AND SUPP_TABLE_NAME = '" + systemTableName.Trim() + "'";
-                using (objReader = DbFactory.GetDbReader(this.ConnectString, sqlQuery))
+                sqlQuery = "SELECT * FROM SUPP_DICTIONARY WHERE SYS_FIELD_NAME = ~SYS_FIELD_NAME~  AND SUPP_TABLE_NAME = ~SUPP_TABLE_NAME~";
+                dictParams.Add("SYS_FIELD_NAME", sfieldName.Trim());
+                dictParams.Add("SUPP_TABLE_NAME", systemTableName.Trim());
+                using (objReader = DbFactory.ExecuteReader(this.ConnectString, sqlQuery, dictParams))
                 {
                     while (objReader.Read())
                     {
