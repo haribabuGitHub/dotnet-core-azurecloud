@@ -6,10 +6,12 @@ namespace Utilities.API.Controllers.Scripts
 {
     using System;
     using System.Threading.Tasks;
+    using Claims.Common;
     using Claims.Core;
     using Claims.Core.Handlers.AccessHandler;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Primitives;
+    using Utilities.API.Helpers;
     using Utilities.Application;
     using Utilities.Application.Models.Scripts;
 
@@ -110,7 +112,7 @@ namespace Utilities.API.Controllers.Scripts
             {
                 Embedded = new EditorList(),
             };
-            scriptEditorList.Embedded.List = this.scriptEditor.GetScripts(this.UserLogin);
+            scriptEditorList.Embedded = this.scriptEditor.GetScripts(this.UserLogin);
             scriptEditorList.Options = this.CreateAccessLinks(string.Empty);
             return new OkObjectResult(scriptEditorList);
         }
@@ -129,8 +131,15 @@ namespace Utilities.API.Controllers.Scripts
             {
                 Embedded = new EditorList(),
             };
-            scriptEditorList.Embedded.List = this.scriptEditor.GetScripts(this.UserLogin, scriptId);
+            int recordPerPage = RequestParmaHelper.GetPageSize(this.UserLogin, this.Configuration, this.ConnectionStrings);
+            RequestParmaHelper.ProcessQueryData(this.Request, recordPerPage, out string format, out int pageSize, out int start);
+            scriptEditorList.Embedded = this.scriptEditor.GetScripts(this.UserLogin, scriptId, pageSize, start);
             scriptEditorList.Options = this.CreateAccessLinks(string.Empty);
+            if (scriptEditorList.Embedded.List != null)
+            {
+                start--;
+                scriptEditorList.Links = CommonFunctions.GetNavigationLinks(CommonFunctions.GetQueryStrings(this.Request), start, scriptEditorList.Embedded.PageSize, this.HttpContextAccessor, scriptEditorList.Embedded.TotalRecords, this.Configuration, format);
+            }
             return new OkObjectResult(scriptEditorList);
         }
     }
