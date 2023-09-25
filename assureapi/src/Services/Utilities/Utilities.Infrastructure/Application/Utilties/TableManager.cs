@@ -443,6 +443,7 @@ namespace Utilities.Infrastructure
                 }
 
                 systemTableName = systemTableName.ToUpper().Trim();
+                systemTableName = systemTableName.Trim('\'');
                 sqlString.Append(string.Format("SELECT TABLE_ID FROM GLOSSARY WHERE SYSTEM_TABLE_NAME = {0}", "~SYSTEM_TABLE_NAME~"));
                 dictParams.Add("SYSTEM_TABLE_NAME", systemTableName);
 
