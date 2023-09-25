@@ -29,7 +29,7 @@ namespace ClaimsAPI.Controllers
         private readonly ISharedServices sharedServices;
         private int? clientId;
         private string dsnName = string.Empty;
-        private AuthenticationHelper Helper { get => new AuthenticationHelper(this.configuration, this.connectionStrings); }
+        private readonly AuthenticationHelper Helper;
 
         /// <summary>
         /// Gets clientId.
@@ -79,6 +79,7 @@ namespace ClaimsAPI.Controllers
             this.configuration = configuration;
             this.connectionStrings = connectionStringProvider.GetConnectionStrings();
             this.sharedServices = sharedServices;
+            this.Helper = new AuthenticationHelper(this.configuration, this.connectionStrings);
         }
 
         /// <summary>

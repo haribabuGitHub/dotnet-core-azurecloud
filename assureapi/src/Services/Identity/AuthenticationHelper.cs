@@ -31,8 +31,8 @@ namespace ClaimsAPI
     /// </summary>
     internal class AuthenticationHelper
     {
-        private string SecurityConnectionString { get => this.connectionStrings.RMXSecurity; }
-        private string ViewConnectionString { get => this.connectionStrings.ViewDataSource; }
+        private readonly string SecurityConnectionString;
+        private readonly string ViewConnectionString;
         private readonly ConnectionStrings connectionStrings;
         private readonly IConfiguration configuration;
         private const string DefaultZoneName = "Dashboard";
@@ -54,6 +54,8 @@ namespace ClaimsAPI
         {
             this.connectionStrings = connectionStrings;
             this.configuration = configuration;
+            this.SecurityConnectionString = this.connectionStrings.RMXSecurity;
+            this.ViewConnectionString = this.connectionStrings.ViewDataSource;
         }
 
         /// <summary>
