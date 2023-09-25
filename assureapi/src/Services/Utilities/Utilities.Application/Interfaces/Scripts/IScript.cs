@@ -1,8 +1,5 @@
 ﻿namespace Utilities.Application
 {
-   
-    using System.Collections.Generic;
-   
     using System.Threading.Tasks;
     using Claims.Security;
     using Utilities.Application.Models.Scripts;
