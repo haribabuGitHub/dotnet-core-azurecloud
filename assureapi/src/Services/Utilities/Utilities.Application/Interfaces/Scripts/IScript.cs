@@ -17,7 +17,7 @@
         /// </summary>
         /// <param name="userLogin">User Login.</param>
         /// <returns>List of Scripts.</returns>
-        List<Script> GetScripts(UserLogin userLogin, int type=0);
+        EditorList GetScripts(UserLogin userLogin, int type = 0, int pageSize = 0, int start = 0);
 
         /// <summary>
         /// Create Script.

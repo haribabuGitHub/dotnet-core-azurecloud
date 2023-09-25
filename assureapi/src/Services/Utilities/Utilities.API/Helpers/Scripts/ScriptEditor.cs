@@ -6,17 +6,20 @@ namespace Utilities.API.Helpers.Scripts
 {
     using System;
     using System.Collections.Generic;
+    using System.Data;
     using System.Globalization;
     using System.Net.Http;
     using System.Net.Http.Headers;
     using System.Text;
     using System.Threading.Tasks;
+    using System.Xml;
     using Claims.Common;
     using Claims.Db;
     using Claims.ExceptionTypes;
     using Claims.Models;
     using Claims.Security;
     using Claims.Security.Encryption;
+    using DocumentFormat.OpenXml.Wordprocessing;
     using Microsoft.Extensions.Configuration;
     using Newtonsoft.Json;
     using Utilities.Application;
@@ -149,44 +152,136 @@ End Sub";
         /// Get Scripts.
         /// </summary>
         /// <param name="userLogin">userLogin.</param>
-        /// <param name="type">Srript type Id.</param>
+        /// <param name="type">Script type Id.</param>
+        /// <param name="pageSize">Records Per Page.</param>
+        /// <param name="start">Start Page.</param>
         /// <returns>GetScripts.</returns>
-        public List<Script> GetScripts(UserLogin userLogin, int type = 0)
+        public EditorList GetScripts(UserLogin userLogin, int type = 0, int pageSize = 0, int start = 0)
         {
             string sql;
             sql = this.GetScriptEditorListQuery(type);
-            using DbReader rd = DbFactory.ExecuteReader(userLogin.objRiskmasterDatabase.ConnectionString, sql);
-            List<Script> scriptList = new List<Script>();
-            while (rd.Read())
+            EditorList editorList;
+            if (type > 0)
             {
-                Script script = new Script
-                {
-                    ScriptId = rd.GetInt("ROW_ID"),
-                    Type = rd.GetInt("TYPE"),
-                    ScriptText = rd.GetString("SCRIPT"),
-                    Name = rd.GetString("NAME"),
-                };
-                string[] description = rd.GetString("DESCRIPTION").Split("|");
-                script.Author = description[0];
-                if (description.Length == 2)
-                {
-                    script.CreatedOn = description[1];
-                }
-
-                if (description.Length == 3)
-                {
-                    script.ModifiedBy = description[2];
-                }
-
-                if (description.Length == 3)
-                {
-                    script.ModifiedOn = description[3];
-                }
-
-                scriptList.Add(script);
+                editorList = this.GetListViewData(userLogin, sql, pageSize, start);
+            }
+            else
+            {
+                editorList = this.GetCardViewList(userLogin, sql);
             }
 
-            return scriptList;
+            return editorList;
+        }
+
+        /// <summary>
+        /// Gets the card View Data.
+        /// </summary>
+        /// <param name="userLogin">User Object.</param>
+        /// <param name="sql">SQL Query.</param>
+        /// <returns>Return the data list.</returns>
+        public EditorList GetCardViewList(UserLogin userLogin, string sql)
+        {
+            List<Script> scriptList = new List<Script>();
+            EditorList editorList = new EditorList();
+            using (DbReader rd = DbFactory.ExecuteReader(userLogin.objRiskmasterDatabase.ConnectionString, sql))
+            {
+                while (rd.Read())
+                {
+                    Script script = new Script
+                    {
+                        ScriptId = rd.GetInt("ROW_ID"),
+                        Type = rd.GetInt("TYPE"),
+                        ScriptText = rd.GetString("SCRIPT"),
+                        Name = rd.GetString("NAME"),
+                    };
+                    string[] description = rd.GetString("DESCRIPTION").Split("|");
+                    script.Author = description[0];
+                    if (description.Length == 2)
+                    {
+                        script.CreatedOn = description[1];
+                    }
+
+                    if (description.Length == 3)
+                    {
+                        script.ModifiedBy = description[2];
+                    }
+
+                    if (description.Length == 3)
+                    {
+                        script.ModifiedOn = description[3];
+                    }
+
+                    scriptList.Add(script);
+                }
+
+                editorList.List = scriptList;
+            }
+
+            return editorList;
+        }
+
+        /// <summary>
+        /// Gets the List View Data.
+        /// </summary>
+        /// <param name="userLogin">User Object.</param>
+        /// <param name="sql">SQL Query.</param>
+        /// <param name="pageSize">Page Size.</param>
+        /// <param name="start">start.</param>
+        /// <returns>Return the List View Data.</returns>
+        public EditorList GetListViewData(UserLogin userLogin, string sql, int pageSize, int start)
+        {
+            List<Script> scriptList = new List<Script>();
+            EditorList editorList = new EditorList();
+            using (DataSet objDs = DbFactory.GetDataSet(userLogin.objRiskmasterDatabase.ConnectionString, sql, userLogin.ClientId))
+            {
+                int totalRecords = objDs.Tables[0].Rows.Count;
+                int iTotalPages = ((totalRecords - 1) / pageSize) + 1;
+                int iRowStart = (start - 1) * pageSize;
+                int iRowEnd = iRowStart + pageSize;
+                if (iRowEnd > (totalRecords - 1))
+                {
+                    iRowEnd = totalRecords;
+                }
+
+                for (int r = iRowStart; r < iRowEnd; r++)
+                {
+                    Script script = new Script
+                    {
+                        ScriptId = Conversion.ConvertObjToInt(objDs.Tables[0].Rows[r]["ROW_ID"], userLogin.ClientId),
+                        Type = Conversion.ConvertObjToInt(objDs.Tables[0].Rows[r]["TYPE"],userLogin.ClientId),
+                        ScriptText = Conversion.ConvertObjToStr(objDs.Tables[0].Rows[r]["SCRIPT"]),
+                        Name = Conversion.ConvertObjToStr(objDs.Tables[0].Rows[r]["NAME"]),
+                    };
+                    string[] description = Conversion.ConvertObjToStr(objDs.Tables[0].Rows[r]["DESCRIPTION"]).Split("|");
+                    script.Author = description[0];
+                    if (description.Length == 2)
+                    {
+                        script.CreatedOn = description[1];
+                    }
+
+                    if (description.Length == 3)
+                    {
+                        script.ModifiedBy = description[2];
+                    }
+
+                    if (description.Length == 3)
+                    {
+                        script.ModifiedOn = description[3];
+                    }
+
+                    scriptList.Add(script);
+                }
+
+                editorList.List = scriptList;
+                editorList.RowStart = iRowStart;
+                editorList.RowEnd = iRowEnd;
+                editorList.TotalRecords = totalRecords;
+                editorList.PageSize = pageSize;
+                editorList.PageNumber = start;
+                editorList.TotalPages = iTotalPages;
+            }
+
+            return editorList;
         }
 
         /// <summary>
