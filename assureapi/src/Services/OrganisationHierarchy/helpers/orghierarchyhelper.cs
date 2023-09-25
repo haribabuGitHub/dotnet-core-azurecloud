@@ -4216,48 +4216,6 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
         }
 
         /// <summary>
-        /// Gets the code.
-        /// </summary>
-        /// <param name="tableId">The table identifier.</param>
-        /// <returns></returns>
-        private static string GetCode(int tableId)
-        {
-            string code = string.Empty;
-            switch (tableId)
-            {
-                case 1005:
-                    code = "C";
-                    break;
-                case 1006:
-                    code = "CO";
-                    break;
-                case 1007:
-                    code = "O";
-                    break;
-                case 1008:
-                    code = "R";
-                    break;
-                case 1009:
-                    code = "D";
-                    break;
-                case 1010:
-                    code = "L";
-                    break;
-                case 1011:
-                    code = "F";
-                    break;
-                case 1012:
-                    code = "DT";
-                    break;
-                default:
-                    code = "DT";
-                    break;
-            }
-
-            return code;
-        }
-
-        /// <summary>
         /// Gets the level.
         /// </summary>
         /// <param name="tableId">The table identifier.</param>
@@ -4576,6 +4534,49 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
             }
 
             return objCompany;
+        }
+
+
+        /// <summary>
+        /// Gets the code.
+        /// </summary>
+        /// <param name="tableId">The table identifier.</param>
+        /// <returns>Code name depending upon the given parameter.</returns>
+        private static string GetCode(int tableId)
+        {
+            string code = string.Empty;
+            switch (tableId)
+            {
+                case 1005:
+                    code = "C";
+                    break;
+                case 1006:
+                    code = "CO";
+                    break;
+                case 1007:
+                    code = "O";
+                    break;
+                case 1008:
+                    code = "R";
+                    break;
+                case 1009:
+                    code = "D";
+                    break;
+                case 1010:
+                    code = "L";
+                    break;
+                case 1011:
+                    code = "F";
+                    break;
+                case 1012:
+                    code = "DT";
+                    break;
+                default:
+                    code = "DT";
+                    break;
+            }
+
+            return code;
         }
 
         /// <summary>
@@ -4962,6 +4963,44 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
         }
 
         /// <summary>
+        /// Append Zip Code.
+        /// </summary>
+        /// <param name="zip Code."></param>
+        /// <param name="operatorExpresion">operator Expresion.</param>
+        /// <param name="p_isCaseSensitive">Is Case Sensitive.</param>
+        /// <param name="sSQL">Query.</param>
+        /// <param name="queryParamenters">Query Paramenters.</param>
+        /// <returns>Zip Query.</returns>
+        private static string AppendZipCode(string zipCode, string operatorExpresion, bool p_isCaseSensitive, string sSQL, Dictionary<string, object> queryParamenters)
+        {
+            if (zipCode.Trim() != string.Empty)
+            {
+                if (zipCode.IndexOf("*", 0) > -1)
+                {
+                    operatorExpresion = "LIKE ";
+                    zipCode = zipCode.Replace("*", "%").Replace("%%", "%");
+                }
+                else
+                {
+                    operatorExpresion = "=";
+                }
+
+                if (p_isCaseSensitive == false)
+                {
+                    sSQL = sSQL + " AND *.ZIP_CODE " + operatorExpresion + "~ZIPCODE~";
+                    queryParamenters.Add("ZIPCODE", zipCode);
+                }
+                else
+                {
+                    sSQL = sSQL + " AND UPPER(*.ZIP_CODE) " + operatorExpresion + "~ZIPCODE~";
+                    queryParamenters.Add("ZIPCODE", zipCode.ToUpper());
+                }
+            }
+
+            return sSQL;
+        }
+
+        /// <summary>
         /// AddAdditionalFilter.
         /// </summary>
         /// <param name="queryParamenters"></param>
@@ -5042,44 +5081,6 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
             catch (Exception p_objEx)
             {
                 throw p_objEx;
-            }
-
-            return sSQL;
-        }
-
-        /// <summary>
-        /// Append Zip Code.
-        /// </summary>
-        /// <param name="zip Code."></param>
-        /// <param name="operatorExpresion">operator Expresion.</param>
-        /// <param name="p_isCaseSensitive">Is Case Sensitive.</param>
-        /// <param name="sSQL">Query.</param>
-        /// <param name="queryParamenters">Query Paramenters.</param>
-        /// <returns>Zip Query.</returns>
-        private static string AppendZipCode(string zipCode, string operatorExpresion, bool p_isCaseSensitive, string sSQL, Dictionary<string, object> queryParamenters)
-        {
-            if (zipCode.Trim() != string.Empty)
-            {
-                if (zipCode.IndexOf("*", 0) > -1)
-                {
-                    operatorExpresion = "LIKE ";
-                    zipCode = zipCode.Replace("*", "%").Replace("%%", "%");
-                }
-                else
-                {
-                    operatorExpresion = "=";
-                }
-
-                if (p_isCaseSensitive == false)
-                {
-                    sSQL = sSQL + " AND *.ZIP_CODE " + operatorExpresion + "~ZIPCODE~";
-                    queryParamenters.Add("ZIPCODE", zipCode);
-                }
-                else
-                {
-                    sSQL = sSQL + " AND UPPER(*.ZIP_CODE) " + operatorExpresion + "~ZIPCODE~";
-                    queryParamenters.Add("ZIPCODE", zipCode.ToUpper());
-                }
             }
 
             return sSQL;
