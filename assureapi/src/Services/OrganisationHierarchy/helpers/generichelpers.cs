@@ -347,7 +347,6 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
             }
             else
             {
-                OrgHierarchyHelper objOrgHierarchyHelper = new OrgHierarchyHelper(userLogin);
                 orgHierarchyQueryParams.DefaultLevel = string.IsNullOrEmpty(orgHierarchyQueryParams.DefaultLevel) ? "C" : orgHierarchyQueryParams.DefaultLevel;
                 int sortingOrder = Convert.ToInt32(OrgHierarchyHelper.MapSortOrder(sortColumn, sortOrder));
                 return await organisationHierarchy.GetOrgHierarchyGridView(configKeys, connectionStringKeys, localCache, systemSettings, isOracleDatabase, orgHierarchyQueryParams.DefaultLevel, orgHierarchyQueryParams.SearchLookUp, orgHierarchyQueryParams.CityName, orgHierarchyQueryParams.StateId, orgHierarchyQueryParams.ZipCode, 0, start, sortingOrder, filterData, pageSize);
