@@ -11,6 +11,7 @@ using System.IO;
 using System.Text;
 using System.Xml;
 using Claims.Models;
+using Microsoft.AspNetCore.Hosting;
 
 namespace Utilities.Infrastructure.UtilitiesAdaptor
 {
@@ -164,7 +165,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// </summary>
         /// <param name="p_objXmlDoc">Input xml document structure</param>
         /// <returns>Xml document with data and its structure for UI</returns>
-        public XmlDocument Get(XmlDocument p_objXmlDoc)
+        public XmlDocument Get(XmlDocument p_objXmlDoc, IWebHostEnvironment hosting)
         {
             XmlElement objDefElm = null;
             XmlElement objElm = null;
@@ -178,10 +179,10 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     iDefId = Conversion.ConvertStrToInteger(objDefElm.InnerText);
 
                 if (iDefId > 0)
-                    LoadInfoSet(p_objXmlDoc, iDefId);
+                    LoadInfoSet(p_objXmlDoc, iDefId, hosting);
 
                 if (objInfoSet.Index <= 0)
-                    LoadInfoDef(p_objXmlDoc, -1);
+                    LoadInfoDef(p_objXmlDoc, -1, hosting);
 
                 objElm = (XmlElement)p_objXmlDoc.SelectSingleNode("//DiaryTemplate/level[@value='" + objInfoSet.Index + "']");
 
@@ -980,7 +981,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// </summary>
         /// <param name="p_objXml">Input xml document with data</param>
         /// <param name="p_ID">Auto Row Id</param>
-        private void LoadInfoSet(XmlDocument p_objXml, int p_ID)
+        private void LoadInfoSet(XmlDocument p_objXml, int p_ID, IWebHostEnvironment hosting)
         {
             int iFilter = 0;
 
@@ -990,7 +991,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 {
                     if (objRdr != null && objRdr.Read())
                     {
-                        LoadInfoDef(p_objXml, objRdr.GetInt32("DEF_INDEX"));
+                        LoadInfoDef(p_objXml, objRdr.GetInt32("DEF_INDEX"), hosting);
                         objInfoSet.Name = objRdr.GetString("AUTO_NAME");
                         p_objXml.SelectSingleNode("//DiaryName").InnerText = objRdr.GetString("AUTO_NAME");
                         objInfoSet.Index = objRdr.GetInt32("DEF_INDEX");
@@ -1199,7 +1200,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// <param name="p_objXml">Input xml document with data</param>
         /// <param name="p_ID">row id</param>
         /// <returns>xml document with data</returns>
-        public XmlDocument LoadInfoDef(XmlDocument p_objXml, int p_ID)
+        public XmlDocument LoadInfoDef(XmlDocument p_objXml, int p_ID, IWebHostEnvironment hosting)
         {
 
             MultiParamStruct multiparam = new MultiParamStruct
@@ -1229,8 +1230,8 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 multiparam.bUseEnhPolforGL = objLobSettings[LOB_FOR_GC].UseEnhPolFlag == -1;
                 multiparam.bUseEnhPolforPC = objLobSettings[LOB_FOR_PC].UseEnhPolFlag == -1;
                 multiparam.bUseEnhPolforWC = objLobSettings[LOB_FOR_WC].UseEnhPolFlag == -1;
-                string sFileName = string.Format("{0}\\wpainfo.def", UTILITY.GetAppFilesDirectory("WPA", this.configKeys));
-                objInfoDef.FilterDef = new FilterDefinition[182];
+				string sFileName = Path.Combine(hosting.ContentRootPath, Path.Combine("App_Data", "WPA", "wpainfo.def"));
+				objInfoDef.FilterDef = new FilterDefinition[182];
 
                 XmlElement objTmplate = (XmlElement)p_objXml.SelectSingleNode("//DiaryTemplate");
                 XmlElement objDiaryTemp = p_objXml.CreateElement("AutoDiaryTemplate");
