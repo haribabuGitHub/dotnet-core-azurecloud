@@ -4536,7 +4536,6 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
             return objCompany;
         }
 
-
         /// <summary>
         /// Gets the code.
         /// </summary>
