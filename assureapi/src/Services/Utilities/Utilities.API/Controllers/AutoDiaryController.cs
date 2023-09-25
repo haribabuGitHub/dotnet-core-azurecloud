@@ -102,7 +102,7 @@ namespace Utilities.API.Controllers
         [ModuleAuthorize(permissionType: "view")]
         public IActionResult GetAutoDiarySteps([FromRoute]string autoDiaryId)
         {
-            DiaryWizard autoDiaryWizard = AutoDiaryWizardHelper.GetDiarySteps(this.UserLogin, this.ClientId, this.Configuration, this.ConnectionStrings, this.autoDiaryWizardAdaptor, autoDiaryId);
+            DiaryWizard autoDiaryWizard = AutoDiaryWizardHelper.GetDiarySteps(this.UserLogin, this.ClientId, this.Configuration, this.ConnectionStrings, this.autoDiaryWizardAdaptor, autoDiaryId, this.HostEnvironment);
             AutoDiaryWizardHelper.LoadDropDownLists(autoDiaryWizard, this.UserLogin, this.Configuration, this.AuthenticationToken);
             return this.Ok(autoDiaryWizard);
         }

@@ -10,10 +10,11 @@ namespace Utilities.Infrastructure
     using Claims.Models;
     using Microsoft.Extensions.Configuration;
     using Claims.Security;
+	using Microsoft.AspNetCore.Hosting;
 
-    /// <summary>
-    /// This class is used to call the application layer component for RM Utilities which implements the functionality of WPA Auto Diary Setup form.
-    /// </summary>
+	/// <summary>
+	/// This class is used to call the application layer component for RM Utilities which implements the functionality of WPA Auto Diary Setup form.
+	/// </summary>
     public class WpaAutoDiarySetupAdaptor : BusinessAdaptorBase, IAutoDiaryWizardAdaptor
     {
         #region Constructor
@@ -36,13 +37,13 @@ namespace Utilities.Infrastructure
         ///		The structure of the output XML document would be as in  in Riskmaster.Application.RMUtilities.WPAAutoDiarySetup.xml
         /// <param name="p_objErrOut">Collection of Errors/Messages</param>		
         /// <returns>True/False for success or failure of the function</returns>
-        public bool Get(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut, UserLogin userLogin, int clientId, IConfiguration configJson, ConnectionStrings ConnectionStringKeys)
+        public bool Get(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut, UserLogin userLogin, IWebHostEnvironment hosting)
         {
             WpaAutoDiarySetup objAuto;
             try
             {
-                objAuto = new WpaAutoDiarySetup(userLogin.LoginName, userLogin.Password, userLogin.objRiskmasterDatabase.DataSourceName, clientId, configJson, ConnectionStringKeys, userLogin);
-                p_objXmlOut = objAuto.Get(p_objXmlIn);
+                objAuto = new WpaAutoDiarySetup(userLogin.LoginName, userLogin.Password, userLogin.objRiskmasterDatabase.DataSourceName, userLogin.ClientId, userLogin.Configuration, userLogin.ConnectionStrings, userLogin);
+                p_objXmlOut = objAuto.Get(p_objXmlIn, hosting);
                 return true;
             }
             catch (RMAppException p_objException)
@@ -52,7 +53,7 @@ namespace Utilities.Infrastructure
             }
             catch (Exception p_objException)
             {
-                p_objErrOut.Add(p_objException, Globalization.GetString("WPAAutoDiarySetupAdaptor.Get.Error", clientId), BusinessAdaptorErrorType.Error);//sonali
+                p_objErrOut.Add(p_objException, Globalization.GetString("WPAAutoDiarySetupAdaptor.Get.Error", userLogin.ClientId), BusinessAdaptorErrorType.Error);//sonali
                 return false;
             }
         }
@@ -95,18 +96,18 @@ namespace Utilities.Infrastructure
         ///		The structure of the output XML document would be as in  in Riskmaster.Application.RMUtilities.WPAAutoDiarySetup.xml
         /// <param name="p_objErrOut">Collection of Errors/Messages</param>		
         /// <returns>True/False for success or failure of the function</returns>
-        public bool LoadInfoDef(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut, UserLogin userLogin, int clientId, IConfiguration configJson, ConnectionStrings ConnectionStringKeys)
+        public bool LoadInfoDef(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut, UserLogin userLogin, IWebHostEnvironment hosting)
         {
             try
             {
                 XmlElement objElm = (XmlElement)p_objXmlIn.SelectSingleNode("//DefId");
                 int iDefId;
                 if (objElm == null)
-                    throw new RMAppException(Globalization.GetString("WPAAutoDiarySetupAdaptor.LoadInfoDef.IdMissing", clientId));
+                    throw new RMAppException(Globalization.GetString("WPAAutoDiarySetupAdaptor.LoadInfoDef.IdMissing", userLogin.ClientId));
                 else
                     iDefId = Conversion.ConvertStrToInteger(objElm.InnerText);
-                WpaAutoDiarySetup objAuto = new WpaAutoDiarySetup(userLogin.LoginName, userLogin.Password, userLogin.objRiskmasterDatabase.DataSourceName, clientId, configJson, ConnectionStringKeys, userLogin);
-                p_objXmlOut = objAuto.LoadInfoDef(p_objXmlIn, iDefId);
+                WpaAutoDiarySetup objAuto = new WpaAutoDiarySetup(userLogin.LoginName, userLogin.Password, userLogin.objRiskmasterDatabase.DataSourceName, userLogin.ClientId, userLogin.Configuration, userLogin.ConnectionStrings, userLogin);
+                p_objXmlOut = objAuto.LoadInfoDef(p_objXmlIn, iDefId, hosting);
                 return true;
             }
             catch (RMAppException p_objException)
@@ -116,7 +117,7 @@ namespace Utilities.Infrastructure
             }
             catch (Exception p_objException)
             {
-                p_objErrOut.Add(p_objException, Globalization.GetString("WPAAutoDiarySetupAdaptor.LoadInfoDef.Error", clientId), BusinessAdaptorErrorType.Error);//sonali
+                p_objErrOut.Add(p_objException, Globalization.GetString("WPAAutoDiarySetupAdaptor.LoadInfoDef.Error", userLogin.ClientId), BusinessAdaptorErrorType.Error);//sonali
                 return false;
             }
         }

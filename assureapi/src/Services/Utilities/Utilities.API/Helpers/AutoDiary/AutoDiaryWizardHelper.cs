@@ -16,6 +16,7 @@ namespace Utilities.API.Helpers.AutoDiary
     using Claims.Models;
     using Claims.Security;
     using Claims.Security.Encryption;
+    using Microsoft.AspNetCore.Hosting;
     using Microsoft.Extensions.Configuration;
     using Newtonsoft.Json;
     using Newtonsoft.Json.Linq;
@@ -38,7 +39,7 @@ namespace Utilities.API.Helpers.AutoDiary
         /// <param name="autoDiaryWizardAdaptor">The autoDiaryWizardAdaptor.</param>
         /// <param name="autoDiaryId">The autoDiaryId.</param>
         /// <returns>Get autodiary steps.</returns>
-        internal static DiaryWizard GetDiarySteps(UserLogin objUserLogin, int clientId, IConfiguration configKeys, ConnectionStrings connectionStringKeys, IAutoDiaryWizardAdaptor autoDiaryWizardAdaptor, string autoDiaryId)
+        internal static DiaryWizard GetDiarySteps(UserLogin objUserLogin, int clientId, IConfiguration configKeys, ConnectionStrings connectionStringKeys, IAutoDiaryWizardAdaptor autoDiaryWizardAdaptor, string autoDiaryId, IWebHostEnvironment hosting)
         {
             DiaryWizard querySearchListResponse = new DiaryWizard();
             BusinessAdaptorErrors businessAdaptorErrors = new BusinessAdaptorErrors(clientId);
@@ -48,7 +49,7 @@ namespace Utilities.API.Helpers.AutoDiary
             xmlTemplate.LoadXml(autoDiaryTemplateString);
             xmlTemplate.SelectSingleNode("DiaryWizard/DefId").InnerText = autoDiaryId;
 
-            autoDiaryWizardAdaptor.Get(xmlTemplate, ref xmlDocumentOut, ref businessAdaptorErrors, objUserLogin, clientId, configKeys, connectionStringKeys);
+            autoDiaryWizardAdaptor.Get(xmlTemplate, ref xmlDocumentOut, ref businessAdaptorErrors, objUserLogin, hosting);
             if (!string.IsNullOrEmpty(xmlDocumentOut.OuterXml))
             {
                 if (xmlDocumentOut.SelectSingleNode("DiaryWizard/DiaryTemplate").Attributes["selectedid"].Value == string.Empty)
