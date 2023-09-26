@@ -23,7 +23,6 @@ using RMConfigurationManager = Claims.Common.RMConfigurationManager;
 using Utilities = Claims.Common.Utilities;
 using System.Net.Http.Headers;
 using Claims.Security.Encryption;
-using Serilog;
 
 namespace Utilities.Infrastructure.UtilitiesAdaptor
 {
@@ -1390,7 +1389,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     using HttpContent content = res.Content;
                     outputXML = content.ReadAsStringAsync().Result;
                 }
-		Log.Information(outputXML);
+
                 if (!string.IsNullOrEmpty(outputXML))
                 {
                     int firstOcc = outputXML.IndexOf('<');
