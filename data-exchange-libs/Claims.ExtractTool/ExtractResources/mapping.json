@@ -756,6 +756,36 @@
       "PrimaryFields": [ "Check Control Number" ],
       "displayFields": [
         {
+          "fieldLink": "ccf2b89e7ea4a86797770a7859c429694727c15f8b06cb3f",
+          "fieldDescription": "Payment Search->Funds->Funds->Payee Eid",
+          "Text": "PayeeEid",
+          "profile": "IgnoreFieldInExtract"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a8670ba8cf9de8cc100d1960ec79d199f9b4",
+          "fieldDescription": "Payment Search->Funds->Funds->Payee Last Name",
+          "Text": "LastName",
+          "profile": "IgnoreFieldInExtract"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a8671d3189d3757a676e1247f4f7c9f40197",
+          "fieldDescription": "Payment Search->Funds->Funds->Payee First Name",
+          "Text": "FirstName",
+          "profile": "IgnoreFieldInExtract"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a8675ae3a4afe955f6027642e34b535498b6461b70349ca917e6",
+          "fieldDescription": "Payment Search->Funds->Funds->Pay To The Order Of",
+          "Text": "PayToTheOrderOf",
+          "profile": "IgnoreFieldInExtract"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867c7f1f9645cb76ce22f6e7e0427a95e4c",
+          "fieldDescription": "Payment Search->Funds->Funds->Check Status",
+          "Text": "CheckStatus",
+          "profile": "IgnoreFieldInExtract"
+        },
+        {
           "fieldLink": "ccf2b89e7ea4a86737123accd06c62dc4b1cfec62a9eb0c1",
           "Text": "Check Control Number",
           "fieldDescription": "Payment Search->Funds->Funds->Check Control Number",
@@ -925,6 +955,36 @@
       "PrimaryFields": [ "Check Control Number" ],
       "displayFields": [
         {
+          "fieldLink": "ccf2b89e7ea4a86797770a7859c429694727c15f8b06cb3f",
+          "fieldDescription": "Payment Search->Funds->Funds->Payee Eid",
+          "Text": "PayeeEid",
+          "profile": "IgnoreFieldInExtract"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a8670ba8cf9de8cc100d1960ec79d199f9b4",
+          "fieldDescription": "Payment Search->Funds->Funds->Payee Last Name",
+          "Text": "LastName",
+          "profile": "IgnoreFieldInExtract"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a8671d3189d3757a676e1247f4f7c9f40197",
+          "fieldDescription": "Payment Search->Funds->Funds->Payee First Name",
+          "Text": "FirstName",
+          "profile": "IgnoreFieldInExtract"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a8675ae3a4afe955f6027642e34b535498b6461b70349ca917e6",
+          "fieldDescription": "Payment Search->Funds->Funds->Pay To The Order Of",
+          "Text": "PayToTheOrderOf",
+          "profile": "IgnoreFieldInExtract"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867c7f1f9645cb76ce22f6e7e0427a95e4c",
+          "fieldDescription": "Payment Search->Funds->Funds->Check Status",
+          "Text": "CheckStatus",
+          "profile": "IgnoreFieldInExtract"
+        },
+        {
           "fieldLink": "ccf2b89e7ea4a86737123accd06c62dc4b1cfec62a9eb0c1",
           "Text": "Check Control Number",
           "fieldDescription": "Payment Search->Funds->Funds->Check Control Number",
@@ -1043,6 +1103,24 @@
       "sortcolumns": "ccf2b89e7ea4a867fc834a63fccd7d3747e1a81aae0626e6, ccf2b89e7ea4a867fc834a63fccd7d37fa812948bcc077c0",
       "PrimaryFields": [ "CheckNumber" ],
       "displayFields": [
+        {
+          "fieldLink": "ccf2b89e7ea4a86797770a7859c429694727c15f8b06cb3f",
+          "fieldDescription": "Payment Search->Funds->Funds->Payee Eid",
+          "Text": "PayeeEid",
+          "profile": "IgnoreFieldInExtract"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a8675ae3a4afe955f6027642e34b535498b6461b70349ca917e6",
+          "fieldDescription": "Payment Search->Funds->Funds->Pay To The Order Of",
+          "Text": "PayToTheOrderOf",
+          "profile": "IgnoreFieldInExtract"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867c7f1f9645cb76ce22f6e7e0427a95e4c",
+          "fieldDescription": "Payment Search->Funds->Funds->Check Status",
+          "Text": "CheckStatus",
+          "profile": "IgnoreFieldInExtract"
+        },
         {
           "fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef5fd6fab00c1b5e4a3",
           "fieldDescription": "Payment Search->Funds->Funds->Void?",
@@ -1219,6 +1297,36 @@
       ],
       "displayFields": [
         {
+          "fieldLink": "ccf2b89e7ea4a86797770a7859c429694727c15f8b06cb3f",
+          "fieldDescription": "Payment Search->Funds->Funds->Payee Eid",
+          "Text": "PayeeEid",
+          "profile": "IgnoreFieldInExtract"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a8670ba8cf9de8cc100d1960ec79d199f9b4",
+          "fieldDescription": "Payment Search->Funds->Funds->Payee Last Name",
+          "Text": "LastName",
+          "profile": "IgnoreFieldInExtract"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a8671d3189d3757a676e1247f4f7c9f40197",
+          "fieldDescription": "Payment Search->Funds->Funds->Payee First Name",
+          "Text": "FirstName",
+          "profile": "IgnoreFieldInExtract"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a8675ae3a4afe955f6027642e34b535498b6461b70349ca917e6",
+          "fieldDescription": "Payment Search->Funds->Funds->Pay To The Order Of",
+          "Text": "PayToTheOrderOf",
+          "profile": "IgnoreFieldInExtract"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867c7f1f9645cb76ce22f6e7e0427a95e4c",
+          "fieldDescription": "Payment Search->Funds->Funds->Check Status",
+          "Text": "CheckStatus",
+          "profile": "IgnoreFieldInExtract"
+        },
+        {
           "fieldLink": "ccf2b89e7ea4a86737123accd06c62dc4b1cfec62a9eb0c1",
           "Text": "Check Control Number",
           "fieldDescription": "Payment Search->Funds->Funds->Check Control Number",
@@ -1377,6 +1485,36 @@
       "PrimaryFields": [ "AccountNumber" ],
       "displayFields": [
         {
+          "fieldLink": "ccf2b89e7ea4a86797770a7859c429694727c15f8b06cb3f",
+          "fieldDescription": "Payment Search->Funds->Funds->Payee Eid",
+          "Text": "PayeeEid",
+          "profile": "IgnoreFieldInExtract"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a8670ba8cf9de8cc100d1960ec79d199f9b4",
+          "fieldDescription": "Payment Search->Funds->Funds->Payee Last Name",
+          "Text": "LastName",
+          "profile": "IgnoreFieldInExtract"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a8671d3189d3757a676e1247f4f7c9f40197",
+          "fieldDescription": "Payment Search->Funds->Funds->Payee First Name",
+          "Text": "FirstName",
+          "profile": "IgnoreFieldInExtract"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a8675ae3a4afe955f6027642e34b535498b6461b70349ca917e6",
+          "fieldDescription": "Payment Search->Funds->Funds->Pay To The Order Of",
+          "Text": "PayToTheOrderOf",
+          "profile": "IgnoreFieldInExtract"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867c7f1f9645cb76ce22f6e7e0427a95e4c",
+          "fieldDescription": "Payment Search->Funds->Funds->Check Status",
+          "Text": "CheckStatus",
+          "profile": "IgnoreFieldInExtract"
+        },
+        {
           "fieldLink": "ccf2b89e7ea4a867f713d7931221802c0cd3b33426aebb5a64bf791cc0c0cc3ca5b7b5aa5a4ca23f",
           "fieldDescription": "Payment Search->Funds->Account Number",
           "profile": "Fixed8Pad0",
@@ -1534,6 +1672,36 @@
       "sortcolumns": "ccf2b89e7ea4a867fc834a63fccd7d3747e1a81aae0626e6, ccf2b89e7ea4a867fc834a63fccd7d37fa812948bcc077c0",
       "PrimaryFields": [ "AccountNumber" ],
       "displayFields": [
+        {
+          "fieldLink": "ccf2b89e7ea4a86797770a7859c429694727c15f8b06cb3f",
+          "fieldDescription": "Payment Search->Funds->Funds->Payee Eid",
+          "Text": "PayeeEid",
+          "profile": "IgnoreFieldInExtract"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a8670ba8cf9de8cc100d1960ec79d199f9b4",
+          "fieldDescription": "Payment Search->Funds->Funds->Payee Last Name",
+          "Text": "LastName",
+          "profile": "IgnoreFieldInExtract"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a8671d3189d3757a676e1247f4f7c9f40197",
+          "fieldDescription": "Payment Search->Funds->Funds->Payee First Name",
+          "Text": "FirstName",
+          "profile": "IgnoreFieldInExtract"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a8675ae3a4afe955f6027642e34b535498b6461b70349ca917e6",
+          "fieldDescription": "Payment Search->Funds->Funds->Pay To The Order Of",
+          "Text": "PayToTheOrderOf",
+          "profile": "IgnoreFieldInExtract"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867c7f1f9645cb76ce22f6e7e0427a95e4c",
+          "fieldDescription": "Payment Search->Funds->Funds->Check Status",
+          "Text": "CheckStatus",
+          "profile": "IgnoreFieldInExtract"
+        },
         {
           "fieldLink": "ccf2b89e7ea4a867f713d7931221802c0cd3b33426aebb5a64bf791cc0c0cc3ca5b7b5aa5a4ca23f",
           "fieldDescription": "Payment Search->Funds->Account Number",
@@ -1703,6 +1871,30 @@
       ],
       "displayFields": [
         {
+          "fieldLink": "ccf2b89e7ea4a86797770a7859c429694727c15f8b06cb3f",
+          "fieldDescription": "Payment Search->Funds->Funds->Payee Eid",
+          "Text": "PayeeEid",
+          "profile": "IgnoreFieldInExtract"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a8671d3189d3757a676e1247f4f7c9f40197",
+          "fieldDescription": "Payment Search->Funds->Funds->Payee First Name",
+          "Text": "FirstName",
+          "profile": "IgnoreFieldInExtract"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a8675ae3a4afe955f6027642e34b535498b6461b70349ca917e6",
+          "fieldDescription": "Payment Search->Funds->Funds->Pay To The Order Of",
+          "Text": "PayToTheOrderOf",
+          "profile": "IgnoreFieldInExtract"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867c7f1f9645cb76ce22f6e7e0427a95e4c",
+          "fieldDescription": "Payment Search->Funds->Funds->Check Status",
+          "Text": "CheckStatus",
+          "profile": "IgnoreFieldInExtract"
+        },
+        {
           "fieldLink": "ccf2b89e7ea4a867f713d7931221802c0cd3b33426aebb5a64bf791cc0c0cc3ca5b7b5aa5a4ca23f",
           "fieldDescription": "Payment Search->Funds->Account Number",
           "Text": "AccountNumber",
@@ -1822,6 +2014,18 @@
       "sortcolumns": "ccf2b89e7ea4a867fc834a63fccd7d3747e1a81aae0626e6, ccf2b89e7ea4a867fc834a63fccd7d37fa812948bcc077c0",
       "PrimaryFields": [ "CheckNumber" ],
       "displayFields": [
+        {
+          "fieldLink": "ccf2b89e7ea4a86797770a7859c429694727c15f8b06cb3f",
+          "fieldDescription": "Payment Search->Funds->Funds->Payee Eid",
+          "Text": "PayeeEid",
+          "profile": "IgnoreFieldInExtract"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867c7f1f9645cb76ce22f6e7e0427a95e4c",
+          "fieldDescription": "Payment Search->Funds->Funds->Check Status",
+          "Text": "CheckStatus",
+          "profile": "IgnoreFieldInExtract"
+        },
         {
           "fieldLink": "",
           "fieldDescription": "",
@@ -1965,6 +2169,36 @@
       "sortcolumns": "ccf2b89e7ea4a867fc834a63fccd7d3747e1a81aae0626e6, ccf2b89e7ea4a867fc834a63fccd7d37fa812948bcc077c0",
       "PrimaryFields": [ "CheckNumber" ],
       "displayFields": [
+        {
+          "fieldLink": "ccf2b89e7ea4a86797770a7859c429694727c15f8b06cb3f",
+          "fieldDescription": "Payment Search->Funds->Funds->Payee Eid",
+          "Text": "PayeeEid",
+          "profile": "IgnoreFieldInExtract"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a8670ba8cf9de8cc100d1960ec79d199f9b4",
+          "fieldDescription": "Payment Search->Funds->Funds->Payee Last Name",
+          "Text": "LastName",
+          "profile": "IgnoreFieldInExtract"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a8671d3189d3757a676e1247f4f7c9f40197",
+          "fieldDescription": "Payment Search->Funds->Funds->Payee First Name",
+          "Text": "FirstName",
+          "profile": "IgnoreFieldInExtract"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a8675ae3a4afe955f6027642e34b535498b6461b70349ca917e6",
+          "fieldDescription": "Payment Search->Funds->Funds->Pay To The Order Of",
+          "Text": "PayToTheOrderOf",
+          "profile": "IgnoreFieldInExtract"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867c7f1f9645cb76ce22f6e7e0427a95e4c",
+          "fieldDescription": "Payment Search->Funds->Funds->Check Status",
+          "Text": "CheckStatus",
+          "profile": "IgnoreFieldInExtract"
+        },
         {
           "fieldLink": "ccf2b89e7ea4a867f713d7931221802c0cd3b33426aebb5a64bf791cc0c0cc3ca5b7b5aa5a4ca23f",
           "fieldDescription": "Payment Search->Funds->Account Number",
@@ -2149,6 +2383,24 @@
         }
       ],
       "displayFields": [
+        {
+          "fieldLink": "ccf2b89e7ea4a86797770a7859c429694727c15f8b06cb3f",
+          "fieldDescription": "Payment Search->Funds->Funds->Payee Eid",
+          "Text": "PayeeEid",
+          "profile": "IgnoreFieldInExtract"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a8675ae3a4afe955f6027642e34b535498b6461b70349ca917e6",
+          "fieldDescription": "Payment Search->Funds->Funds->Pay To The Order Of",
+          "Text": "PayToTheOrderOf",
+          "profile": "IgnoreFieldInExtract"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867c7f1f9645cb76ce22f6e7e0427a95e4c",
+          "fieldDescription": "Payment Search->Funds->Funds->Check Status",
+          "Text": "CheckStatus",
+          "profile": "IgnoreFieldInExtract"
+        },
         {
           "fieldLink": "ccf2b89e7ea4a867f713d7931221802c85aca6f6adb7445d652e392b856e8b9dc91167428438b0f8",
           "fieldDescription": "Payment Search->Funds->Funds->Account State",
@@ -2339,6 +2591,24 @@
       ],
       "displayFields": [
         {
+          "fieldLink": "ccf2b89e7ea4a86797770a7859c429694727c15f8b06cb3f",
+          "fieldDescription": "Payment Search->Funds->Funds->Payee Eid",
+          "Text": "PayeeEid",
+          "profile": "IgnoreFieldInExtract"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a8675ae3a4afe955f6027642e34b535498b6461b70349ca917e6",
+          "fieldDescription": "Payment Search->Funds->Funds->Pay To The Order Of",
+          "Text": "PayToTheOrderOf",
+          "profile": "IgnoreFieldInExtract"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867c7f1f9645cb76ce22f6e7e0427a95e4c",
+          "fieldDescription": "Payment Search->Funds->Funds->Check Status",
+          "Text": "CheckStatus",
+          "profile": "IgnoreFieldInExtract"
+        },
+        {
           "fieldLink": "ccf2b89e7ea4a867f713d7931221802c85aca6f6adb7445d652e392b856e8b9dc91167428438b0f8",
           "fieldDescription": "Payment Search->Funds->Funds->Account State",
           "Text": "AccountState",
@@ -2486,6 +2756,24 @@
       "PrimaryFields": [ "CheckNumber" ],
       "displayFields": [
         {
+          "fieldLink": "ccf2b89e7ea4a86797770a7859c429694727c15f8b06cb3f",
+          "fieldDescription": "Payment Search->Funds->Funds->Payee Eid",
+          "Text": "PayeeEid",
+          "profile": "IgnoreFieldInExtract"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a8675ae3a4afe955f6027642e34b535498b6461b70349ca917e6",
+          "fieldDescription": "Payment Search->Funds->Funds->Pay To The Order Of",
+          "Text": "PayToTheOrderOf",
+          "profile": "IgnoreFieldInExtract"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867c7f1f9645cb76ce22f6e7e0427a95e4c",
+          "fieldDescription": "Payment Search->Funds->Funds->Check Status",
+          "Text": "CheckStatus",
+          "profile": "IgnoreFieldInExtract"
+        },
+        {
           "fieldLink": "ccf2b89e7ea4a867f713d7931221802c0cd3b33426aebb5a64bf791cc0c0cc3ca5b7b5aa5a4ca23f",
           "fieldDescription": "Payment Search->Funds->Account Number",
           "Text": "AccountNumber",
@@ -2507,7 +2795,7 @@
         {
           "fieldLink": "ccf2b89e7ea4a8676ca538b0f9f231acccce426bc7ebbcebd792e8873ebc0f23",
           "fieldDescription": "Payment Search->Funds->Funds->Check - Payment Currency Amount",
-          "Text": "Amount",
+          "Text": "PaymentCurrencyAmount",
           "profile": "AmountPPYST"
         },
 
@@ -2649,6 +2937,36 @@
         }
       ],
       "displayFields": [
+        {
+          "fieldLink": "ccf2b89e7ea4a86797770a7859c429694727c15f8b06cb3f",
+          "fieldDescription": "Payment Search->Funds->Funds->Payee Eid",
+          "Text": "PayeeEid",
+          "profile": "IgnoreFieldInExtract"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a8670ba8cf9de8cc100d1960ec79d199f9b4",
+          "fieldDescription": "Payment Search->Funds->Funds->Payee Last Name",
+          "Text": "LastName",
+          "profile": "IgnoreFieldInExtract"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a8671d3189d3757a676e1247f4f7c9f40197",
+          "fieldDescription": "Payment Search->Funds->Funds->Payee First Name",
+          "Text": "FirstName",
+          "profile": "IgnoreFieldInExtract"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a8675ae3a4afe955f6027642e34b535498b6461b70349ca917e6",
+          "fieldDescription": "Payment Search->Funds->Funds->Pay To The Order Of",
+          "Text": "PayToTheOrderOf",
+          "profile": "IgnoreFieldInExtract"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867c7f1f9645cb76ce22f6e7e0427a95e4c",
+          "fieldDescription": "Payment Search->Funds->Funds->Check Status",
+          "Text": "CheckStatus",
+          "profile": "IgnoreFieldInExtract"
+        },
         {
           "fieldLink": "ccf2b89e7ea4a867fc834a63fccd7d3747e1a81aae0626e6",
           "fieldDescription": "Payment Search->Funds->Funds->Check Number",
@@ -2920,6 +3238,36 @@
       ],
       "displayFields": [
         {
+          "fieldLink": "ccf2b89e7ea4a86797770a7859c429694727c15f8b06cb3f",
+          "fieldDescription": "Payment Search->Funds->Funds->Payee Eid",
+          "Text": "PayeeEid",
+          "profile": "IgnoreFieldInExtract"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a8670ba8cf9de8cc100d1960ec79d199f9b4",
+          "fieldDescription": "Payment Search->Funds->Funds->Payee Last Name",
+          "Text": "LastName",
+          "profile": "IgnoreFieldInExtract"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a8671d3189d3757a676e1247f4f7c9f40197",
+          "fieldDescription": "Payment Search->Funds->Funds->Payee First Name",
+          "Text": "FirstName",
+          "profile": "IgnoreFieldInExtract"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a8675ae3a4afe955f6027642e34b535498b6461b70349ca917e6",
+          "fieldDescription": "Payment Search->Funds->Funds->Pay To The Order Of",
+          "Text": "PayToTheOrderOf",
+          "profile": "IgnoreFieldInExtract"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867c7f1f9645cb76ce22f6e7e0427a95e4c",
+          "fieldDescription": "Payment Search->Funds->Funds->Check Status",
+          "Text": "CheckStatus",
+          "profile": "IgnoreFieldInExtract"
+        },
+        {
           "fieldLink": "ccf2b89e7ea4a867f713d7931221802c0cd3b33426aebb5a64bf791cc0c0cc3ca5b7b5aa5a4ca23f",
           "fieldDescription": "Payment Search->Funds->Account Number",
           "Text": "AccountNumber",
@@ -2959,7 +3307,7 @@
         {
           "fieldLink": "ccf2b89e7ea4a8676ca538b0f9f231acccce426bc7ebbcebd792e8873ebc0f23",
           "fieldDescription": "Payment Search->Funds->Funds->Check - Payment Currency Amount",
-          "Text": "PayentCurrencyAmount",
+          "Text": "PaymentCurrencyAmount",
           "profile": "AmountPPYBNY"
         },
         {
@@ -3186,6 +3534,36 @@
       ],
       "displayFields": [
         {
+          "fieldLink": "ccf2b89e7ea4a86797770a7859c429694727c15f8b06cb3f",
+          "fieldDescription": "Payment Search->Funds->Funds->Payee Eid",
+          "Text": "PayeeEid",
+          "profile": "IgnoreFieldInExtract"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a8670ba8cf9de8cc100d1960ec79d199f9b4",
+          "fieldDescription": "Payment Search->Funds->Funds->Payee Last Name",
+          "Text": "LastName",
+          "profile": "IgnoreFieldInExtract"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a8671d3189d3757a676e1247f4f7c9f40197",
+          "fieldDescription": "Payment Search->Funds->Funds->Payee First Name",
+          "Text": "FirstName",
+          "profile": "IgnoreFieldInExtract"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a8675ae3a4afe955f6027642e34b535498b6461b70349ca917e6",
+          "fieldDescription": "Payment Search->Funds->Funds->Pay To The Order Of",
+          "Text": "PayToTheOrderOf",
+          "profile": "IgnoreFieldInExtract"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867c7f1f9645cb76ce22f6e7e0427a95e4c",
+          "fieldDescription": "Payment Search->Funds->Funds->Check Status",
+          "Text": "CheckStatus",
+          "profile": "IgnoreFieldInExtract"
+        },
+        {
           "fieldLink": "ccf2b89e7ea4a867f713d7931221802c0cd3b33426aebb5a64bf791cc0c0cc3ca5b7b5aa5a4ca23f",
           "fieldDescription": "Payment Search->Funds->Account Number",
           "Text": "AccountNumber",
@@ -3249,7 +3627,7 @@
         {
           "fieldLink": "ccf2b89e7ea4a8676ca538b0f9f231acccce426bc7ebbcebd792e8873ebc0f23",
           "fieldDescription": "Payment Search->Funds->Funds->Check - Payment Currency Amount",
-          "Text": "PayentCurrencyAmount",
+          "Text": "PaymentCurrencyAmount",
           "profile": "AmountPPYBNY"
         },
         {
@@ -3385,6 +3763,24 @@
       "PrimaryFields": [ "CheckNumber" ],
       "displayFields": [
         {
+          "fieldLink": "ccf2b89e7ea4a86797770a7859c429694727c15f8b06cb3f",
+          "fieldDescription": "Payment Search->Funds->Funds->Payee Eid",
+          "Text": "PayeeEid",
+          "profile": "IgnoreFieldInExtract"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a8675ae3a4afe955f6027642e34b535498b6461b70349ca917e6",
+          "fieldDescription": "Payment Search->Funds->Funds->Pay To The Order Of",
+          "Text": "PayToTheOrderOf",
+          "profile": "IgnoreFieldInExtract"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867c7f1f9645cb76ce22f6e7e0427a95e4c",
+          "fieldDescription": "Payment Search->Funds->Funds->Check Status",
+          "Text": "CheckStatus",
+          "profile": "IgnoreFieldInExtract"
+        },
+        {
           "fieldLink": "ccf2b89e7ea4a867f713d7931221802c0cd3b33426aebb5a64bf791cc0c0cc3ca5b7b5aa5a4ca23f",
           "fieldDescription": "Payment Search->Funds->Account Number",
           "Text": "AccountNumber",
@@ -3439,13 +3835,13 @@
         {
           "fieldLink": "ccf2b89e7ea4a8670ba8cf9de8cc100d1960ec79d199f9b4",
           "fieldDescription": "Payment Search->Funds->Funds->Payee Last Name",
-          "Text": "Payee1",
+          "Text": "LastName",
           "profile": "Fixed42USLastName"
         },
         {
           "fieldLink": "ccf2b89e7ea4a8671d3189d3757a676e1247f4f7c9f40197",
           "fieldDescription": "Payment Search->Funds->Funds->Payee First Name",
-          "Text": "Payee2",
+          "Text": "FirstName",
           "profile": "Fixed42USFirstName"
         }
       ],
