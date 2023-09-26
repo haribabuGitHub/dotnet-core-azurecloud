@@ -247,20 +247,20 @@ namespace Utilities.API.Controllers
         }
 
         /// <summary>
-        /// Delete the groups/users.
+        /// Delete the groups/users permision from cache.
         /// </summary>
+        /// <param name="datasourceId">The datasource identifier.</param>
         /// <param name="groupId">The groupId.</param>
-        /// <returns>bool value.</returns>
+        /// <returns>
+        /// bool value.
+        /// </returns>
         [HttpDelete]
-        [Route("groups/{groupId}/clear", Name = "ClearGroupCache")]
-        public IActionResult ClearGroupCache(int groupId)
+        [Route("datasources/{datasourceId}/groups/{groupId}/clear", Name = "ClearGroupCache")]
+        public IActionResult ClearGroupCache(int datasourceId, int groupId)
         {
-            string key = string.Format("FUNC_ID_{0}", groupId);
-            bool success = default(bool);
+            string key = $"FUNC_ID_{datasourceId}_{groupId}";
             LocalCache localCache = new LocalCache(this.UserLogin.objRiskmasterDatabase.ConnectionString, this.UserLogin.ClientId, this.Configuration, this.ConnectionStrings);
-            localCache.RemoveAnyKeyFromCache(key);
-            success = true;
-            return new OkObjectResult(success);
+            return this.Ok(localCache.RemoveSmsKeyFromCache(key));
         }
 
         /// <summary>

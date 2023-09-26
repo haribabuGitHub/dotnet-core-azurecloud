@@ -515,7 +515,7 @@ namespace Claims.Security
             {
                 m_GroupId = Conversion.ConvertObjToInt(DbFactory.ExecuteScalar(m_objRMDB.ConnectionString, query, sqlParameters), this.ClientId);
                 LocalCache localCache = new LocalCache(m_objRMDB.ConnectionString, this.ClientId, this.configuration, this.connectionStrings);
-                return localCache.GetSecurityHashTable(m_GroupId);
+                return localCache.GetSecurityHashTable(m_objRMDB.DataSourceId, m_GroupId);
             }
             catch (Exception e)
             {

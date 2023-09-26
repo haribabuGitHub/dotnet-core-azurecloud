@@ -15,6 +15,8 @@ namespace ClaimsAPI.Controllers
     using Microsoft.AspNetCore.Authorization;
     using Claims.Core;
     using Claims.Common;
+    using Claims.Cache;
+    using Claims.Security;
 
     /// <summary>
     /// AuthenticationController class.
@@ -26,10 +28,40 @@ namespace ClaimsAPI.Controllers
     {
         private readonly IConfiguration configuration;
         private readonly ConnectionStrings connectionStrings;
+        private readonly AuthenticationHelper Helper;
         private readonly ISharedServices sharedServices;
+        private string authToken;
         private int? clientId;
         private string dsnName = string.Empty;
-        private readonly AuthenticationHelper Helper;
+        private UserLogin userLogin;
+        private string userName;
+
+        /// <summary>
+        /// AuthenticationController class constructor.
+        /// </summary>
+        /// <param name="configuration">configuration.</param>
+        /// <param name="connectionStringProvider">connectionStringProvider.</param>
+        public AuthenticationController(IConfiguration configuration, IConnectionStringProvider connectionStringProvider, ISharedServices sharedServices)
+        {
+            this.configuration = configuration;
+            this.connectionStrings = connectionStringProvider.GetConnectionStrings();
+            this.sharedServices = sharedServices;
+            this.Helper = new AuthenticationHelper(this.configuration, this.connectionStrings);
+        }
+
+        private string AuthenticationToken
+        {
+            get
+            {
+                if (string.IsNullOrEmpty(this.authToken))
+                {
+                    this.Request.Headers.TryGetValue("Authorization", out StringValues value);
+                    this.authToken = string.IsNullOrEmpty(value) ? string.Empty : value.ToString();
+                }
+
+                return this.authToken;
+            }
+        }
 
         /// <summary>
         /// Gets clientId.
@@ -40,11 +72,14 @@ namespace ClaimsAPI.Controllers
             {
                 if (!this.clientId.HasValue)
                 {
-                    this.clientId = default(int);
-                    bool clientPresent = this.Request.Headers.TryGetValue("clientId", out StringValues value);
-                    if (clientPresent)
+                    if (this.configuration.GetValue<bool>("CloudDeployed"))
                     {
-                        this.clientId = this.configuration.GetValue<bool>("CloudDeployed") ? Convert.ToInt32(RMCryptography.DecryptString(value)) : Convert.ToInt32(value);
+                        this.clientId = this.Request.Headers.TryGetValue("clientId", out StringValues value) ?
+                        Convert.ToInt32(RMCryptography.DecryptString(value)) : 0;
+                    }
+                    else
+                    {
+                        this.clientId = default(int);
                     }
                 }
 
@@ -69,17 +104,46 @@ namespace ClaimsAPI.Controllers
             }
         }
 
-        /// <summary>
-        /// AuthenticationController class constructor.
-        /// </summary>
-        /// <param name="configuration">configuration.</param>
-        /// <param name="connectionStringProvider">connectionStringProvider.</param>
-        public AuthenticationController(IConfiguration configuration, IConnectionStringProvider connectionStringProvider, ISharedServices sharedServices)
+        private UserLogin UserLogin
         {
-            this.configuration = configuration;
-            this.connectionStrings = connectionStringProvider.GetConnectionStrings();
-            this.sharedServices = sharedServices;
-            this.Helper = new AuthenticationHelper(this.configuration, this.connectionStrings);
+            get
+            {
+                this.userLogin ??= new UserLogin(this.UserName, this.DsnName, this.ClientId, this.configuration, this.connectionStrings, this.AuthenticationToken);
+                return this.userLogin;
+            }
+        }
+
+        /// <summary>
+        /// Gets User Name.
+        /// </summary>
+        private string UserName
+        {
+            get
+            {
+                if (string.IsNullOrEmpty(this.userName))
+                {
+                    this.Request.Headers.TryGetValue("userName", out StringValues value);
+                    this.userName = string.IsNullOrEmpty(value) ? string.Empty : value.ToString();
+                }
+
+                return this.userName;
+            }
+        }
+        /// <summary>
+        /// Delete the groups/users permision from cache.
+        /// </summary>
+        /// <param name="dataSourceId">The datasource identifier.</param>
+        /// <param name="groupId">The groupId.</param>
+        /// <returns>
+        /// bool value.
+        /// </returns>
+        [HttpDelete]
+        [Route("datasources/{dataSourceId}/groups/{groupId}/clear", Name = "GroupCacheClear")]
+        public IActionResult ClearGroupCache(int dataSourceId, int groupId)
+        {
+            string key = $"FUNC_ID_{dataSourceId}_{groupId}";
+            LocalCache localCache = new LocalCache(this.UserLogin.objRiskmasterDatabase.ConnectionString, this.UserLogin.ClientId, this.configuration, this.connectionStrings);
+            return this.Ok(localCache.RemoveSmsKeyFromCache(key));
         }
 
         /// <summary>
@@ -213,6 +277,19 @@ namespace ClaimsAPI.Controllers
         }
 
         /// <summary>
+        /// Test route for platform.
+        /// </summary>
+        /// <returns>test route For plaform.</returns>
+        [HttpGet]
+        [Route("identitytest")]
+        [AllowAnonymous]
+        public IActionResult IdentityTest()
+        {
+            string success = "Connected With Identity Services master";
+            return new OkObjectResult(success);
+        }
+
+        /// <summary>
         /// Saves User Preference Zone.
         /// </summary>
         /// <param name="zoneName">zoneName.</param>
@@ -230,19 +307,6 @@ namespace ClaimsAPI.Controllers
             AuthenticationHelper.GetPasswordAndGUID(authentication, this.Request);
             string userPreferenceZone = Helper.SaveUserPreferenceZone(authentication, zoneName);
             return Ok(userPreferenceZone);
-        }
-
-        /// <summary>
-        /// Test route for platform.
-        /// </summary>
-        /// <returns>test route For plaform.</returns>
-        [HttpGet]
-        [Route("identitytest")]
-        [AllowAnonymous]
-        public IActionResult IdentityTest()
-        {
-            string success = "Connected With Identity Services master";
-            return new OkObjectResult(success);
         }
     }
 }
