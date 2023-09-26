@@ -163,6 +163,11 @@ namespace Claims.Cache
                 return objCommonFunction.RetreiveValueFromCache<T>(String.Format("{0}_m_LStaticCache_{1}", sKey, m_sConnectionString), m_iClientId);
             }
 
+            public T RetriveSmsValue<T>(string sKey)
+            {
+                return objCommonFunction.RetreiveValueFromCache<T>(String.Format("{0}_m_LStaticCache", sKey), m_iClientId);
+            }
+
             public bool UpdateValue<T>(string sKey, T value)
             {
                 return objCommonFunction.UpdateValue2Cache<T>(String.Format("{0}_m_LStaticCache_{1}", sKey, m_sConnectionString), m_iClientId, value);
@@ -172,14 +177,36 @@ namespace Claims.Cache
             {
                 return objCommonFunction.CheckIfKeyExists(String.Format("{0}_m_LStaticCache_{1}", sKey, m_sConnectionString), m_iClientId);
             }
+
+            /// <summary>
+            /// Determines whether [contains SMS key] [the specified s key].
+            /// </summary>
+            /// <param name="sKey">The s key.</param>
+            /// <returns>
+            ///   <c>true</c> if [contains SMS key] [the specified s key]; otherwise, <c>false</c>.
+            /// </returns>
+            public bool ContainsSmsKey(string sKey)
+            {
+                return objCommonFunction.CheckIfKeyExists(String.Format("{0}_m_LStaticCache", sKey), m_iClientId);
+            }
+
             public void Add<T>(string sKey, T objValue)
             {
                 objCommonFunction.AddValue2Cache(String.Format("{0}_m_LStaticCache_{1}", sKey, m_sConnectionString), m_iClientId, objValue);
             }
 
+            public void AddSMSPermision<T>(string sKey, T objValue)
+            {
+                objCommonFunction.AddValue2Cache(String.Format("{0}_m_LStaticCache", sKey), m_iClientId, objValue);
+            }
+
             public void Remove(string sKey)
             {
                 objCommonFunction.RemoveValueFromCache(String.Format("{0}_m_LStaticCache_{1}", sKey, m_sConnectionString), m_iClientId);
+            }
+            public void RemoveSmsKey(string sKey)
+            {
+                objCommonFunction.RemoveValueFromCache(String.Format("{0}_m_LStaticCache", sKey), m_iClientId);
             }
         }
 
@@ -1330,6 +1357,30 @@ namespace Claims.Cache
                 {
                     m_Cache.Remove(sKey);
                 }
+            }
+            catch (Exception p_objEx)
+            {
+                throw new DataModelException(Globalization.GetString("LocalCache.RemoveSysInfo.Exception", m_iClientId), p_objEx);
+            }
+        }
+
+        /// <summary>
+        /// Removes the SMS key from cache.
+        /// </summary>
+        /// <param name="p_sFieldName">Name of the p s field.</param>
+        /// <returns>Is key removed.</returns>
+        /// <exception cref="Claims.ExceptionTypes.DataModelException"></exception>
+        public bool RemoveSmsKeyFromCache(string p_sFieldName)
+        {
+            string sKey = p_sFieldName;
+            try
+            {
+                if (m_Cache.ContainsSmsKey(sKey))
+                {
+                    m_Cache.RemoveSmsKey(sKey);
+                }
+
+                return true;
             }
             catch (Exception p_objEx)
             {
@@ -2657,15 +2708,15 @@ namespace Claims.Cache
             }
         }
 
-        public Hashtable GetSecurityHashTable(int groupId)
+        public Hashtable GetSecurityHashTable(int dataSourceId, int groupId)
         {
             Hashtable ret = new Hashtable();
             try
             {
-                string sKey = $"FUNC_ID_{groupId}";
-                if (m_Cache.ContainsKey(sKey))
+                string sKey = $"FUNC_ID_{dataSourceId}_{groupId}";
+                if (m_Cache.ContainsSmsKey(sKey))
                 {
-                    return m_Cache.RetriveValue<Hashtable>(sKey);
+                    return m_Cache.RetriveSmsValue<Hashtable>(sKey);
                 }
 
                 string sSQL = "SELECT DISTINCT FUNC_ID FROM GROUP_PERMISSIONS where GROUP_ID =~groupId~";
@@ -2684,7 +2735,7 @@ namespace Claims.Cache
                     }
                 }
 
-                m_Cache.Add(sKey, ret);
+                m_Cache.AddSMSPermision(sKey, ret);
             }
             catch (Exception e)
             {
