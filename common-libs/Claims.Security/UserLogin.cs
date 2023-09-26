@@ -520,7 +520,7 @@ namespace Claims.Security
             catch (Exception e)
             {
                 throw new SecuritySettingException(Globalization.GetString("UserLogin.PopulateSecurityHashTable.CannotGetSecSettings", ClientId), e);
-            }-
+            }
         }
 
         ///Geeta Sharma change done for mits 10729

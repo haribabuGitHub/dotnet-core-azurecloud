@@ -72,11 +72,14 @@ namespace ClaimsAPI.Controllers
             {
                 if (!this.clientId.HasValue)
                 {
-                    this.clientId = default(int);
-                    bool clientPresent = this.Request.Headers.TryGetValue("clientId", out StringValues value);
-                    if (clientPresent)
+                    if (this.configuration.GetValue<bool>("CloudDeployed"))
                     {
-                        this.clientId = this.configuration.GetValue<bool>("CloudDeployed") ? Convert.ToInt32(RMCryptography.DecryptString(value)) : Convert.ToInt32(value);
+                        this.clientId = this.Request.Headers.TryGetValue("clientId", out StringValues value) ?
+                        Convert.ToInt32(RMCryptography.DecryptString(value)) : 0;
+                    }
+                    else
+                    {
+                        this.clientId = default(int);
                     }
                 }
 
@@ -135,7 +138,7 @@ namespace ClaimsAPI.Controllers
         /// bool value.
         /// </returns>
         [HttpDelete]
-        [Route("datasources/{dataSourceId}/groups/{groupId}/clear", Name = "ClearGroupCache")]
+        [Route("datasources/{dataSourceId}/groups/{groupId}/clear", Name = "GroupCacheClear")]
         public IActionResult ClearGroupCache(int dataSourceId, int groupId)
         {
             string key = $"FUNC_ID_{dataSourceId}_{groupId}";
