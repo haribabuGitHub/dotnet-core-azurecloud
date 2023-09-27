@@ -45,7 +45,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     RMConfigurator objRMConfig = new RMConfigurator(configKeys);
                     XsltSettings sets = new XsltSettings(true, true);
                     var resolver = new XmlUrlResolver();
-                    string sPath = RMConfigurator.CombineFilePath(objRMConfig.AppFilesPath,Path.Combine("PowerViewUpgrade","form2Tab.xslt"));
+                    string sPath = RMConfigurator.CombineFilePath(objRMConfig.AppFilesPath, @"PowerViewUpgrade\form2Tab.xslt");
                     xctFileTab.Load(sPath, sets, resolver);
                 }
 
@@ -66,7 +66,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     RMConfigurator objRMConfig = new RMConfigurator(configKeys);
                     XsltSettings sets = new XsltSettings(true, true);
                     var resolver = new XmlUrlResolver();
-                    string sPath = RMConfigurator.CombineFilePath(objRMConfig.AppFilesPath,Path.Combine("PowerViewUpgrade","form2.xslt"));
+                    string sPath = RMConfigurator.CombineFilePath(objRMConfig.AppFilesPath, @"PowerViewUpgrade\form2.xslt");
                     xctFileTopDown.Load(sPath, sets, resolver);
                 }
 
@@ -87,7 +87,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     RMConfigurator objRMConfig = new RMConfigurator(configKeys);
                     XsltSettings sets = new XsltSettings(true, true);
                     var resolver = new XmlUrlResolver();
-                    string sPath = RMConfigurator.CombineFilePath(objRMConfig.AppFilesPath, Path.Combine("PowerViewUpgrade","form2Tabreadonly.xslt"));
+                    string sPath = RMConfigurator.CombineFilePath(objRMConfig.AppFilesPath, @"PowerViewUpgrade\form2Tabreadonly.xslt");
                     xctFileTabReadOnly.Load(sPath, sets, resolver);
                 }
                 return xctFileTabReadOnly;
@@ -107,7 +107,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     RMConfigurator objRMConfig = new RMConfigurator(configKeys);
                     XsltSettings sets = new XsltSettings(true, true);
                     var resolver = new XmlUrlResolver();
-                    string sPath = RMConfigurator.CombineFilePath(objRMConfig.AppFilesPath,Path.Combine("PowerViewUpgrade","form2readonly.xslt"));
+                    string sPath = RMConfigurator.CombineFilePath(objRMConfig.AppFilesPath, @"PowerViewUpgrade\form2readonly.xslt");
                     xctFileTopDownReadOnly.Load(sPath, sets, resolver);
                 }
                 return xctFileTopDownReadOnly;
@@ -127,7 +127,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     RMConfigurator objRMConfig = new RMConfigurator(configKeys);
                     XsltSettings sets = new XsltSettings(true, true);
                     var resolver = new XmlUrlResolver();
-                    string sPath = RMConfigurator.CombineFilePath(objRMConfig.AppFilesPath,Path.Combine("PowerViewUpgrade","controls.xsl"));
+                    string sPath = RMConfigurator.CombineFilePath(objRMConfig.AppFilesPath, @"PowerViewUpgrade\controls.xsl");
                     xctControls.Load(sPath, sets, resolver);
                 }
                 return xctControls;
@@ -695,7 +695,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
         private void FormNotNullData(XmlDocument p_objInputXml, XmlNode oGAFieldNames, string sGAMappingFilePath, string sSuppTableName)
         {
-            XElement oSuppGA = XElement.Load(Path.Combine(sGAMappingFilePath,GroupAssocMapping));
+            XElement oSuppGA = XElement.Load(sGAMappingFilePath + "\\" + GroupAssocMapping);
             XElement oFormGA = oSuppGA.XPathSelectElement(string.Format("//page[@supptablename='{0}']", sSuppTableName));
             if (oFormGA == null)
                 return;
