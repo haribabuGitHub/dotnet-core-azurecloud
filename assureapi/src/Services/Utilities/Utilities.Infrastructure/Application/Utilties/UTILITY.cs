@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using Microsoft.Extensions.Configuration;
 using System.Data;
 using System.Xml;
@@ -1389,7 +1389,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     using HttpContent content = res.Content;
                     outputXML = content.ReadAsStringAsync().Result;
                 }
-
+		
                 if (!string.IsNullOrEmpty(outputXML))
                 {
                     int firstOcc = outputXML.IndexOf('<');
