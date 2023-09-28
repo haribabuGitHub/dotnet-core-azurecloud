@@ -12,12 +12,8 @@ namespace Utilities.Infrastructure
 	///	This class is used to call the application layer component for RM Utilities
 	///	which implements the functionality of BRS CPT Codes Listing.
 	/// </summary>
-	public class BRSCPTCodesListingAdaptor :  BusinessAdaptorBase
+	public class BrscptCodesListingAdaptor :  BusinessAdaptorBase
 	{
-		/// <summary>
-		/// Default Constructor
-		/// </summary>
-		public BRSCPTCodesListingAdaptor(){}
 
 		#region Public Methods
 
@@ -30,10 +26,9 @@ namespace Utilities.Infrastructure
 		/// <returns>True/False for success or failure of the function</returns>
 		public bool Get(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
 		{
-			BRSCPTCodesListing objBRSCPTLst=null; 			
 			try
 			{
-                objBRSCPTLst = new BRSCPTCodesListing(connectionString, base.ClientId,base.userLogin, configKeys, connectionStringKeys);
+                BrscptCodesListing objBRSCPTLst = new BrscptCodesListing(connectionString, base.ClientId,base.userLogin, configKeys, connectionStringKeys);
 				
 				p_objXmlOut=objBRSCPTLst.Get(p_objXmlIn);
 				return true;
@@ -60,10 +55,9 @@ namespace Utilities.Infrastructure
 		/// <returns>True/False for success or failure of the function</returns>
 		public bool Delete(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
 		{
-			BRSCPTCodesListing objBRSCPTLst=null; 			
 			try
 			{
-                objBRSCPTLst = new BRSCPTCodesListing(connectionString, base.ClientId, base.userLogin, configKeys, connectionStringKeys);
+                BrscptCodesListing objBRSCPTLst = new BrscptCodesListing(connectionString, base.ClientId, base.userLogin, configKeys, connectionStringKeys);
 				
 				p_objXmlOut=objBRSCPTLst.Delete(p_objXmlIn);
 				return true;

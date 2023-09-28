@@ -92,11 +92,15 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
             XmlNode objNode;
             XmlElement objNewElm;
-            DbReader objRdr = null;
+            DbReader objRdr;
             string sSQL;
-            LocalCache objCache = null;
+            LocalCache objCache;
             try
             {
+
+                XmlElement secondSave = p_objXmlDocument.SelectNodes("//control[@name='FeeSche']").Cast<XmlElement>().LastOrDefault();
+                secondSave?.SetAttribute("type", "combobox");
+
                 XMLDoc = p_objXmlDocument;
                 objNode = p_objXmlDocument.SelectSingleNode("//control[@name='TableId']");
                 string sTableId = objNode.InnerText;
@@ -124,19 +128,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             {
                 throw new RMAppException(Globalization.GetString("BRSHospitalPerDiemValue.Get.Err", m_iClientId), p_objEx);
             }
-            finally
-            {
-                if (objRdr != null)
-                {
-                    objRdr.Close();
-                    objRdr.Dispose();
-                }
-
-                if (objCache != null)
-                {
-                    objCache.Dispose();
-                }
-            }
         }
 
         public void ExtractExcelSheetValuesToDataTable(string xlsxFilePath, int flag)
@@ -161,9 +152,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             if ((dt != null))
             {
                 DbWriter dbWriter;
-                LocalCache objCache = null;
-                try
-                {
+
                     if (flag == 1)
                     {
                         foreach (DataRow dr in dt.Rows)
@@ -187,14 +176,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                             dbWriter.Execute();
                         }
                     }
-                }
-                finally
-                {
-                    if (objCache != null)
-                    {
-                        objCache.Dispose();
-                    }
-                }
             }
         }
 
@@ -241,11 +222,10 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             double dBilledlessFeeSch;
             double dNotInFeeSch;
 
-            DbConnection objCon = null;
+            DbConnection objCon;
             DbTransaction objTran = null;
             DbCommand objCommand ;
             XmlNode objNode ;
-            DbReader objRdr = null;
             try
             {
                 objNode = p_objXmlDocument.SelectSingleNode("//control[@name='TableId']");
@@ -349,27 +329,8 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             }
             catch (Exception p_objEx)
             {
-                if (objTran != null)
-                    objTran.Rollback();
+                objTran?.Rollback();
                 throw new RMAppException(Globalization.GetString("BRSHospitalPerDiemValue.Save.Err", m_iClientId), p_objEx);
-            }
-            finally
-            {
-                if (objTran != null)
-                {
-                    objTran.Dispose();
-                }
-                if (objRdr != null)
-                {
-                    objRdr.Close();
-                    objRdr.Dispose();
-                }
-                if (objCon != null)
-                {
-                    objCon.Dispose();
-                }
-
-
             }
         }
 

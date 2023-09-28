@@ -12,16 +12,8 @@ namespace Utilities.Infrastructure
 	///	This class is used to call the application layer component for RM Utilities
 	///	which implements the functionality of BRSFactors List.
 	/// </summary>
-	public class BRSFactorsAdaptor :  BusinessAdaptorBase
+	public class BrsFactorsAdaptor :  BusinessAdaptorBase
 	{
-		#region Constructor
-		/// <summary>
-		/// Default Constructor
-		/// </summary>
-		public BRSFactorsAdaptor(){}
-
-		#endregion
-
 		#region Public Methods
 
 		/// <summary>
@@ -33,10 +25,9 @@ namespace Utilities.Infrastructure
 		/// <returns>True/False for success or failure of the function</returns>
 		public bool Get(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
 		{
-			BRSFactors objBRSFct=null; 			
 			try
 			{
-                objBRSFct = new BRSFactors(connectionString, base.ClientId, base.userLogin, configKeys, connectionStringKeys);
+                BrsFactors objBRSFct = new BrsFactors(connectionString, base.ClientId, base.userLogin, configKeys, connectionStringKeys);
 				
 				p_objXmlOut=objBRSFct.Get(p_objXmlIn);
 				return true;
@@ -51,6 +42,7 @@ namespace Utilities.Infrastructure
                 p_objErrOut.Add(p_objException, Globalization.GetString("BRSFactorsAdaptor.Get.Error", base.ClientId), BusinessAdaptorErrorType.Error);
 				return false;
 			}
+			
 		}
 		#endregion
 	}

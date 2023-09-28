@@ -58,22 +58,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 		}		
 
 		/// <summary>
-		/// Gets the CPT Codes details
-		/// </summary>
-		/// <param name="p_objXmlDocument">Input Xml document for structure</param>
-		/// <returns>Xml document with data</returns>
-		public XmlDocument Get(XmlDocument p_objXmlDocument)
-		{
-			XmlNode objNode;
-			XMLDoc = p_objXmlDocument;
-			objNode = p_objXmlDocument.SelectSingleNode("//control[@name='TableId']");
-			if(objNode!=null)
-                base.WhereClause = "TABLE_ID=" + objNode.InnerText; 
-			base.Get();
-			return XMLDoc; 
-		}
-
-		/// <summary>
 		/// Saves the data for the form
 		/// </summary>
 		/// <param name="p_objXmlDocument">Input xml document with data and structure</param>
@@ -84,7 +68,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 			string sCPT;
 			string sSQL="";
 			XmlNode objNode;
-			DbReader objRdr=null;
+			DbReader objRdr;
 			string sCodeDesc;
 			double dAmount;
 			double dProfComp;
@@ -95,16 +79,16 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 			string sAnsthByRep;
 			string sByRep;
 			string sAnsthNotAppl;
-			DbConnection objCn=null;
+			DbConnection objCn;
 			try
 			{
 				objNode = p_objXmlDocument.SelectSingleNode("//control[@name='TableId']");
 				iTableId = Conversion.ConvertStrToInteger(GetNodetext(objNode));   
 				
-				objNode = p_objXmlDocument.SelectSingleNode("//control[@name='CPTCode']");
+				objNode = p_objXmlDocument.SelectSingleNode("//control[@name='Cpt']");
 				sCPT = GetNodetext(objNode);
 
-				objNode = p_objXmlDocument.SelectSingleNode("//control[@name='CodeDesc']");
+				objNode = p_objXmlDocument.SelectSingleNode("//control[@name='Desc']");
 				sCodeDesc = GetNodetext(objNode);
 
 				objNode = p_objXmlDocument.SelectSingleNode("//control[@name='Amount']");
@@ -170,33 +154,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 			catch(Exception p_objEx)
 			{
                 throw new RMAppException(Globalization.GetString("BRSCPTExtendedCodeDetails.Save.Err", m_iClientId), p_objEx);
-			}
-			finally
-			{
-                if (objRdr != null)
-                {
-                    objRdr.Dispose();
-                }
-				if(objCn!=null)
-				{
-					objCn.Dispose();
-				}
-			}
-		}
-		/// <summary>
-		/// Get the structure for a new record.
-		/// </summary>
-		/// <param name="p_objXMLDocument">XML Doc</param>
-		/// <returns>Xmldocument with structure</returns>
-		public XmlDocument New(XmlDocument p_objXMLDocument)
-		{
-			try
-			{
-				return p_objXMLDocument;
-			}
-			catch (Exception p_objEx)
-			{
-				throw new RMAppException(Globalization.GetString("BRSCPTExtendedCodeDetails.New.Err", m_iClientId), p_objEx);
 			}
 		}
 
