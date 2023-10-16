@@ -2366,4 +2366,8 @@
 		<item id="view" funcid="120451" />
 		<item id="update" funcid="120452" />
 	</powerview>
+  <feeschedule funcid="94000070">
+    <item id="view" funcid="94000071" />
+    <item id="update" funcid="94000072" />
+  </feeschedule>
 </rm>

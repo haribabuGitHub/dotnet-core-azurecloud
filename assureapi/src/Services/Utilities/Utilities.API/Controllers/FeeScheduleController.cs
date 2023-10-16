@@ -68,6 +68,7 @@ namespace Utilities.API.Controllers
             if (feeScheduleListResponse != null)
             {
                 feeScheduleMapping.Embedded = feeScheduleListResponse;
+                feeScheduleMapping.Options = this.CreateAccessLinks("feeschedule");
             }
 
             return this.Ok(feeScheduleMapping);
@@ -274,7 +275,7 @@ namespace Utilities.API.Controllers
         /// <returns>List of Controls Value.</returns>
         [Route("savebrshospitalperdiem", Name = "savebrshospitalperdiem")]
         [HttpPost]
-        [ModuleAuthorize(permissionType: "view", smsFunctionName: "feeschedule")]
+        [ModuleAuthorize(permissionType: "update", smsFunctionName: "feeschedule")]
         public IActionResult SaveBrsHospitalPerDiem([FromBody] BrsHospitalPerDiemModel brsHospitalPerDiemModel)
         {
             XElement xmlTemplate = FeeScheduleHelper.GetMessageTemplate();
@@ -504,7 +505,7 @@ namespace Utilities.API.Controllers
         /// <returns>true.</returns>
         [Route("migrateclient", Name = "migrateclient")]
         [HttpPost]
-        [ModuleAuthorize(permissionType: "view", smsFunctionName: "feeschedule")]
+        [ModuleAuthorize(permissionType: "update", smsFunctionName: "feeschedule")]
         public IActionResult MigrateClient([FromBody] List<MdbFileModel> mdbFileModelList)
         {
             bool isValid = FeeScheduleHelper.ValidateToken(this.UserLogin, mdbFileModelList[0].Token);

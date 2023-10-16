@@ -46,7 +46,7 @@ namespace Utilities.API.Controllers
         /// <returns>Returns the status code.</returns>
         [Route("", Name = "importfeeschedule_delete")]
         [HttpDelete]
-        [ModuleAuthorize(permissionType: "update", smsFunctionName: "importfeeschedule")]
+        [ModuleAuthorize(permissionType: "update", smsFunctionName: "feeschedule")]
         public IActionResult DeleteImportFeeSchedule()
         {
             bool returnStatus = ImportFeeScheduleHelper.DeleteImportFeeSchedule(this.UserLogin, this.brsImportScheduleAdaptor);
@@ -60,7 +60,7 @@ namespace Utilities.API.Controllers
         /// <returns>Returns the status code.</returns>
         [Route("importfeeschedulefile", Name = "importfeeschedule_update")]
         [HttpPost]
-        [ModuleAuthorize(permissionType: "update", smsFunctionName: "importfeeschedule")]
+        [ModuleAuthorize(permissionType: "update", smsFunctionName: "feeschedule")]
         public IActionResult ImportFeeScheduleFile([FromBody] ImportFeeScheduleModel importFeeScheduleModel)
         {
             XElement xmlTemplate = ImportFeeScheduleHelper.GetMessageTemplate();
@@ -76,6 +76,7 @@ namespace Utilities.API.Controllers
         /// <returns>Returns the status code.</returns>
         [Route("importfiles")]
         [HttpPost]
+        [ModuleAuthorize(permissionType: "update", smsFunctionName: "feeschedule")]
         public async Task<IActionResult> ImportFiles([FromBody] ImportFilesModel importFileModel)
         {
             ImportFeeScheduleHelper.ImportFiles(importFileModel, this.UserLogin, this.brsImportScheduleAdaptor);

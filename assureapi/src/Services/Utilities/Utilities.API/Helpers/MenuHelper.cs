@@ -568,6 +568,11 @@ namespace Utilities.API.Helpers
         private const int SCREENDESIGNERFUNCID = 120450;
 
         /// <summary>
+        /// Fee Schedule.
+        /// </summary>
+        private const int FEESCHEDULEFUNCID = 94000070;
+
+        /// <summary>
         /// Lock Object.
         /// </summary>
         private static readonly object LockObject = new ();
@@ -667,6 +672,7 @@ namespace Utilities.API.Helpers
                 "transactiontypechange" => objHelper.GetSecuritySettings(TRANSTYPECHANGEFUNCID, 1, userLogin.ClientId, userLogin),
                 "events" => objHelper.GetSecuritySettings(EVENTFUNCID, 0, userLogin.ClientId, userLogin),
                 "powerview" => Conversion.ConvertStrToBool(RMConfigurationManager.GetAppSetting(userLogin.Configuration, "ShowAssureClaimsZone", userLogin.ClientId, userLogin.objUser.NlsCode, userLogin.AuthToken)) && objHelper.GetSecuritySettings(SCREENDESIGNERFUNCID, 1, userLogin.ClientId, userLogin),
+                "feeschedule" => objSettings.IsBRSInstalled() && objHelper.GetSecuritySettings(FEESCHEDULEFUNCID, 1, userLogin.ClientId, userLogin),
                 _ => true,
             };
             return isAllowed;
