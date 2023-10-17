@@ -1186,7 +1186,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor{
 
         private void SetImportExtractTasks(XmlDocument inXML, XmlDocument xmlConfig, XmlElement ArgsElement)
         {
-            string sTaskTypeName = inXML.SelectSingleNode("//TaskTypeText").InnerText;
+            string sTaskTypeName = inXML.SelectSingleNode("//SystemModuleName").InnerText;
             sTaskTypeName = sTaskTypeName.Replace(" ", string.Empty);
             
             string SubTaskValue = inXML.SelectSingleNode("//SubTaskValue").InnerText;
@@ -1195,7 +1195,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor{
             {
                 case "mbr":
                 case "mmsea":
-                case "positivepay":
+                case "ppy":
                 case "pus":
                     if (SubTaskValue.ToUpper() == "EXTRACT")
                     {
