@@ -43,6 +43,35 @@ def addStageBuildDockerCodes() {
 		}
 	}
 	
+	stage("Build Docker ClaimsServices Image") {
+		withCredentials([usernamePassword(credentialsId: 'riskmaster-jenkins-ro', usernameVariable: 'NPM_USER', passwordVariable: 'NPM_PASSWORD')]) {
+			def url = ValuesUtils.getVariable(configData, 'artifactoryUrl', 'upload')
+			def repo = ValuesUtils.getVariable(configData, 'artifactRepository', 'upload')
+			def path = ValuesUtils.getVariable(configData, 'artifactPath', 'upload')
+			def tag = ValuesUtils.getVariable(configData, 'artifactoryTag', 'upload')
+			def dockerPushCmd = "${url}/${repo}/${path}/:${tag}".toLowerCase()
+			def dockerBuildCmd = "${repo}/${path}/claims:${tag}".toLowerCase()
+			sh """
+				docker build -t ${dockerBuildCmd} --build-arg NPM_USER=${env.NPM_USER} --build-arg NPM_PASSWORD=\"${env.NPM_PASSWORD}\" --build-arg NPM_TOKEN=tokentmp --build-arg NPM_AUTH=authtmp --build-arg application=claims --build-arg version=${tag} -f ./assureapi/src/Services/Claims/ClaimsAPI/Dockerfile ./
+				docker tag ${dockerBuildCmd} ${dockerPushCmd}
+			"""
+		}
+		withCredentials([usernamePassword(credentialsId: 'riskmaster-jenkins-ci', usernameVariable: 'USERNAME', passwordVariable: 'PASSWORD')]) {
+			def url = ValuesUtils.getVariable(configData, 'artifactoryUrl', 'upload')
+			def repo = ValuesUtils.getVariable(configData, 'artifactRepository', 'upload')
+			def path = ValuesUtils.getVariable(configData, 'artifactPath', 'upload')
+			def tag = ValuesUtils.getVariable(configData, 'artifactoryTag', 'upload')
+			def dockerPushCmd = "${url}/${repo}/${path}/claims:${tag}".toLowerCase()
+			sh """
+				docker login ${url} --username ${env.USERNAME} --password \"${env.PASSWORD}\"
+				docker push ${dockerPushCmd}
+			"""
+			ArtifactoryApi artfApi = new ArtifactoryApi(artifact_url, 'riskmaster-jenkins-ci')
+            def props = ValuesUtils.getVariableArrayList(configData, 'artifactProperties', 'update')
+            artfApi.updateArtifactProperties(repo, path, "claims/${tag}", props)
+		}
+	}
+	
 	stage("Build Docker DataAnalytics Image") {
 		withCredentials([usernamePassword(credentialsId: 'riskmaster-jenkins-ro', usernameVariable: 'NPM_USER', passwordVariable: 'NPM_PASSWORD')]) {
 			def url = ValuesUtils.getVariable(configData, 'artifactoryUrl', 'upload')
