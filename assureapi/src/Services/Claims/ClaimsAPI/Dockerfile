@@ -10,7 +10,7 @@ ARG NPM_USER
 ARG NPM_PASSWORD
 
 WORKDIR /AssureClaimsDev
-COPY ["assureapi/src/Services/Claims/Claims.API/Claims.API.csproj", "assureapi/src/Services/Claims/Claims.API/"]
+COPY ["assureapi/src/Services/Claims/ClaimsAPI/Claims.API.csproj", "assureapi/src/Services/Claims/ClaimsAPI/"]
 COPY ["common-libs/Claims.Cache/Claims.Cache.csproj", "common-libs/Claims.Cache/"]
 COPY ["common-libs/Claims.Common/Claims.Common.csproj", "common-libs/Claims.Common/"]
 COPY ["common-libs/Claims.Core/Claims.Core.csproj", "common-libs/Claims.Core/"]
@@ -20,9 +20,9 @@ COPY ["common-libs/Claims.Security/Claims.Security.csproj", "common-libs/Claims.
 COPY ["assureapi/src/nuget.config", "assureapi/src/"]
 
 COPY . .
-RUN dotnet restore "assureapi/src/Services/Claims/Claims.API/Claims.API.csproj"
+RUN dotnet restore "assureapi/src/Services/Claims/ClaimsAPI/Claims.API.csproj"
 
-WORKDIR "./assureapi/src/Services/Claims/Claims.API"
+WORKDIR "./assureapi/src/Services/Claims/ClaimsAPI"
 RUN dotnet build "Claims.API.csproj" -c Release -o /app/build
 
 FROM build AS publish
