@@ -29,6 +29,7 @@ FROM build AS publish
 RUN dotnet publish "Claims.API.csproj" -c Release -o /app/publish
 
 FROM base AS final
+ENV COMPlus_EnableDiagnostics=0
 WORKDIR /app
 COPY --from=publish /app/publish .
 COPY ["assureapi/src/riskmaster", "riskmaster/"]
