@@ -28,7 +28,7 @@ namespace Utilities.Infrastructure
 		{
 			try
 			{
-                BrscptCodesListing objBRSCPTLst = new BrscptCodesListing(connectionString, base.ClientId,base.userLogin, configKeys, connectionStringKeys);
+                BrscptCodesListing objBRSCPTLst = new (connectionString, base.ClientId,base.userLogin, configKeys, connectionStringKeys);
 				
 				p_objXmlOut=objBRSCPTLst.Get(p_objXmlIn);
 				return true;
@@ -57,7 +57,7 @@ namespace Utilities.Infrastructure
 		{
 			try
 			{
-                BrscptCodesListing objBRSCPTLst = new BrscptCodesListing(connectionString, base.ClientId, base.userLogin, configKeys, connectionStringKeys);
+                BrscptCodesListing objBRSCPTLst = new (connectionString, base.ClientId, base.userLogin, configKeys, connectionStringKeys);
 				
 				p_objXmlOut=objBRSCPTLst.Delete(p_objXmlIn);
 				return true;

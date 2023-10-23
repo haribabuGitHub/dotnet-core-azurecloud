@@ -29,7 +29,7 @@ namespace Utilities.Infrastructure
 		{
 			try
 			{
-                BrsModifierValue objBRSMod = new BrsModifierValue(connectionString,base.ClientId, configKeys, connectionStringKeys);
+                BrsModifierValue objBRSMod = new (connectionString,base.ClientId, configKeys, connectionStringKeys);
 				p_objXmlOut=objBRSMod.Save(p_objXmlIn);
 				return true;
 			}
@@ -58,7 +58,7 @@ namespace Utilities.Infrastructure
 		{
 			try
 			{
-                BrsModifierValue objBRSMod = new BrsModifierValue(objUserLogin.objRiskmasterDatabase.ConnectionString, objUserLogin.ClientId, objUserLogin.Configuration, objUserLogin.ConnectionStrings);
+                BrsModifierValue objBRSMod = new (objUserLogin.objRiskmasterDatabase.ConnectionString, objUserLogin.ClientId, objUserLogin.Configuration, objUserLogin.ConnectionStrings);
 				p_objXmlOut=objBRSMod.Delete(p_objXmlIn);
 				return true;
 			}
@@ -87,7 +87,7 @@ namespace Utilities.Infrastructure
 		{
 			try
 			{
-                BrsModifierValue objMod = new BrsModifierValue(connectionString,base.ClientId, configKeys, connectionStringKeys);
+                BrsModifierValue objMod = new (connectionString,base.ClientId, configKeys, connectionStringKeys);
 				p_objXmlOut=objMod.Get(p_objXmlIn);
 				return true;
 			}

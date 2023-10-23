@@ -100,22 +100,22 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 			try
 			{
 				objNode = p_objXmlDocument.SelectSingleNode("//control[@name='RowId']");
-				sRowId= GetNodetext(objNode);
+				sRowId= CommonFunctions.GetNodetext(objNode);
 
 				objNode = p_objXmlDocument.SelectSingleNode("//control[@name='TableId']");
-				iTableId = Conversion.ConvertStrToInteger(GetNodetext(objNode));   
+				iTableId = Conversion.ConvertStrToInteger(CommonFunctions.GetNodetext(objNode));   
 				
 				objNode = p_objXmlDocument.SelectSingleNode("//control[@name='CPTCode']");
-				sCPT = GetNodetext(objNode);
+				sCPT = CommonFunctions.GetNodetext(objNode);
 
 				objNode = p_objXmlDocument.SelectSingleNode("//control[@name='CodeDesc']");
-				sCodeDesc = GetNodetext(objNode);
+				sCodeDesc = CommonFunctions.GetNodetext(objNode);
 
 				objNode = p_objXmlDocument.SelectSingleNode("//control[@name='Amount']");
-				dAmount = Conversion.ConvertStrToDouble(GetNodetext(objNode));
+				dAmount = Conversion.ConvertStrToDouble(CommonFunctions.GetNodetext(objNode));
 
 				objNode = p_objXmlDocument.SelectSingleNode("//control[@name='CptCodeComp']");
-				sCPTCodeComp = GetNodetext(objNode);
+				sCPTCodeComp = CommonFunctions.GetNodetext(objNode);
 
 				objNode = p_objXmlDocument.SelectSingleNode("//control[@name='SpecialityCode']");
 				if(objNode!=null)
@@ -163,14 +163,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 			}
 		}
 
-		public string GetNodetext(XmlNode xmlNode)
-		{
-			string innerText = string.Empty;	
-			if (xmlNode != null)
-			{
-				innerText= xmlNode.InnerText;
-			}
-			return innerText;
-		}
+		
 	}
 }

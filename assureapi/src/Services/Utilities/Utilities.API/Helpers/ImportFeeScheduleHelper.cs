@@ -45,7 +45,7 @@ namespace Utilities.API.Helpers
         /// <returns>bool.</returns>
         internal static bool DeleteImportFeeSchedule(UserLogin objUserLogin, IBrsImportScheduleAdaptor brsImportScheduleAdaptor)
         {
-            BusinessAdaptorErrors businessAdaptorErrors = new BusinessAdaptorErrors(objUserLogin.ClientId);
+            BusinessAdaptorErrors businessAdaptorErrors = new (objUserLogin.ClientId);
             brsImportScheduleAdaptor.DeleteFiles(objUserLogin, ref businessAdaptorErrors);
             if (businessAdaptorErrors.Count > 0)
             {
@@ -64,7 +64,7 @@ namespace Utilities.API.Helpers
         /// <returns>bool.</returns>
         internal static bool ImportFiles(ImportFilesModel importFilesModel, UserLogin objUserLogin, IBrsImportScheduleAdaptor brsImportScheduleAdaptor)
         {
-            BusinessAdaptorErrors businessAdaptorErrors = new BusinessAdaptorErrors(objUserLogin.ClientId);
+            BusinessAdaptorErrors businessAdaptorErrors = new (objUserLogin.ClientId);
             brsImportScheduleAdaptor.UploadBRSFeeScheuldeFile(importFilesModel, objUserLogin, ref businessAdaptorErrors);
             if (businessAdaptorErrors.Count > 0)
             {

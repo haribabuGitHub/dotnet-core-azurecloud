@@ -87,7 +87,7 @@
             bCloudDeployed = p_userLogin.Configuration.GetValue<bool>("CloudDeployed");
             m_sConnStr = p_sConnStr;
             m_objXmlDoc = p_objXmlDoc;
-            RMConfigurator objRMConfig = new RMConfigurator(p_userLogin.Configuration);
+            RMConfigurator objRMConfig = new (p_userLogin.Configuration);
             m_strBRSSourcePath = RMConfigurator.CombineFilePath(objRMConfig.UserDataPath, "BRSSourceFolder");
             m_strBRSTargetPath = RMConfigurator.CombineFilePath(objRMConfig.UserDataPath, "BRSTargetFolder");
             m_iClientId = p_userLogin.ClientId;
@@ -107,7 +107,7 @@
             string filePath = string.Empty;
             int feeScheduleTableId = 0;
             ITempFileInterface objFile;
-            ImportFeeScheduleModel importFeeScheduleModel = new ImportFeeScheduleModel();
+            ImportFeeScheduleModel importFeeScheduleModel = new ();
             XmlElement objElm = (XmlElement)m_objXmlDoc.SelectSingleNode("//control[@name='filename']");
             if (objElm != null)
             {
@@ -148,8 +148,8 @@
             if (File.Exists(filePath))
             {
                 byte[] bytes = File.ReadAllBytes(filePath);
-                using MemoryStream stream = new MemoryStream(bytes);
-                using ZipArchive archive = new ZipArchive(stream);
+                using MemoryStream stream = new (bytes);
+                using ZipArchive archive = new (stream);
                 isXlsxFile = ExtractFiles(archive);
                
                 feeScheduleTableId = CheckDuplicateRecord(importFeeScheduleModel, isXlsxFile);
@@ -195,7 +195,7 @@
         /// </summary>
         /// <param name="archive">archive.</param>
         /// <param name="subDir">subDir.</param>
-        private bool ExtractFiles(ZipArchive archive)
+        private static bool ExtractFiles(ZipArchive archive)
         {
             bool isxlsxFile = false;
             for (int i = 0; i < archive.Entries.Count; i++)
@@ -338,8 +338,7 @@
                 #region Duplicacy check
 
                 int iAlreadyScheduledCount = 0;
-                Regex regex = new Regex(@"^(?<start>.*){(?<driver>Oracle.*)}(?<end>.*)$", RegexOptions.IgnoreCase);
-                sSql = regex.Match(sTMConnectionString).Success
+                sSql = RegexCollection.CheckOracleDb().Match(sTMConnectionString).Success
                     ? $"SELECT COUNT(*) FROM TM_SCHEDULE WHERE TO_CHAR(LOWER(CONFIG)) = TO_CHAR(LOWER('{objSchedule.Config}'))" //for Oracle db
                     : $"SELECT COUNT(*) FROM TM_SCHEDULE WHERE LOWER(CONFIG) = LOWER('{objSchedule.Config}')"; //for sql serevr db
 

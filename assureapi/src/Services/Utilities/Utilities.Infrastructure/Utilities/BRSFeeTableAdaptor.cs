@@ -8,6 +8,7 @@ namespace Utilities.Infrastructure
     using Claims.ExceptionTypes;
     using Claims.Security;
     using Utilities.Application.Models.FeeSchedule;
+    using Utilities.Application.Models.ImportFeeSchedule;
 
     /// <summary>	
     ///	This class is used to call the application layer component for RM Utilities
@@ -28,7 +29,7 @@ namespace Utilities.Infrastructure
 		{
 			try
 			{
-				BrsFeeTable objBRSFee = new BrsFeeTable(objUserLogin.objRiskmasterDatabase.ConnectionString, objUserLogin.ClientId, objUserLogin, objUserLogin.Configuration, objUserLogin.ConnectionStrings);
+				BrsFeeTable objBRSFee = new (objUserLogin.objRiskmasterDatabase.ConnectionString, objUserLogin.ClientId, objUserLogin, objUserLogin.Configuration, objUserLogin.ConnectionStrings);
 				feeScheduleList = objBRSFee.Get(p_objXmlIn, objUserLogin);
 				return true;
 			}
@@ -55,7 +56,7 @@ namespace Utilities.Infrastructure
 			MdbFilesList mdbFilesList = null;
 			try
 			{
-				BrsFeeTable objBRSFee = new BrsFeeTable(objUserLogin.objRiskmasterDatabase.ConnectionString, objUserLogin.ClientId, objUserLogin, objUserLogin.Configuration, objUserLogin.ConnectionStrings);
+				BrsFeeTable objBRSFee = new (objUserLogin.objRiskmasterDatabase.ConnectionString, objUserLogin.ClientId, objUserLogin, objUserLogin.Configuration, objUserLogin.ConnectionStrings);
 			    mdbFilesList = objBRSFee.GetMdbList();
 				return mdbFilesList;
 			}
@@ -82,7 +83,7 @@ namespace Utilities.Infrastructure
 		{
 			try
 			{
-				BrsFeeTable objBRSFee = new BrsFeeTable(objUserLogin.objRiskmasterDatabase.ConnectionString, objUserLogin.ClientId, objUserLogin, objUserLogin.Configuration, objUserLogin.ConnectionStrings);
+				BrsFeeTable objBRSFee = new (objUserLogin.objRiskmasterDatabase.ConnectionString, objUserLogin.ClientId, objUserLogin, objUserLogin.Configuration, objUserLogin.ConnectionStrings);
 				
 				p_objXmlOut=objBRSFee.Delete(p_objXmlIn);
 				return true;
@@ -103,7 +104,7 @@ namespace Utilities.Infrastructure
         {
             try
             {
-                BrsFeeTable objBRSFee = new BrsFeeTable(objUserLogin.objRiskmasterDatabase.ConnectionString, objUserLogin.ClientId, objUserLogin, objUserLogin.Configuration, objUserLogin.ConnectionStrings);
+                BrsFeeTable objBRSFee = new (objUserLogin.objRiskmasterDatabase.ConnectionString, objUserLogin.ClientId, objUserLogin, objUserLogin.Configuration, objUserLogin.ConnectionStrings);
                 return objBRSFee.CheckAllFeeScheduleStatusCompleted();
             }
             catch (RMAppException p_objException)
@@ -113,11 +114,28 @@ namespace Utilities.Infrastructure
             }
             catch (Exception p_objException)
             {
-                p_objErrOut.Add(p_objException, Globalization.GetString("BRSFeeTableAdaptor.Delete.Error", base.ClientId), BusinessAdaptorErrorType.Error);
+                p_objErrOut.Add(p_objException, Globalization.GetString("BRSFeeTableAdaptor.CheckAllFeeScheduleStatusCompleted.Error", base.ClientId), BusinessAdaptorErrorType.Error);
                 return false;
             }
         }
 
+        public bool ScheduleTask(UserLogin objUserLogin, ImportFeeScheduleModel importFeeScheduleModel, ref BusinessAdaptorErrors p_objErrOut, bool isValidToken)
+        {
+            try
+            {
+                return BrsFeeTable.ScheduleTask(objUserLogin, importFeeScheduleModel, isValidToken);
+            }
+            catch (RMAppException p_objException)
+            {
+                p_objErrOut.Add(p_objException, BusinessAdaptorErrorType.Error);
+                return false;
+            }
+            catch (Exception p_objException)
+            {
+                p_objErrOut.Add(p_objException, Globalization.GetString("BRSFeeTableAdaptor.ScheduleTask.Error", base.ClientId), BusinessAdaptorErrorType.Error);
+                return false;
+            }
+        }
 
         #endregion
     }

@@ -1,6 +1,7 @@
 ﻿using Claims.Security;
 using System.Xml;
 using Utilities.Application.Models.FeeSchedule;
+using Utilities.Application.Models.ImportFeeSchedule;
 using Utilities.Infrastructure.Common;
 
 namespace Utilities.Infrastructure
@@ -45,5 +46,15 @@ namespace Utilities.Infrastructure
         /// <param name="objUserLogin"></param>
         /// <returns>bool.</returns>
         public bool CheckAllFeeScheduleStatusCompleted(ref BusinessAdaptorErrors p_objErrOut, UserLogin objUserLogin);
+
+        /// <summary>
+        /// ScheduleTask
+        /// </summary>
+        /// <param name="objUserLogin"></param>
+        /// <param name="importFeeScheduleModel"></param>
+        /// <param name="p_objErrOut"></param>
+        /// <param name="isValidToken"></param>
+        /// <returns></returns>
+        public bool ScheduleTask(UserLogin objUserLogin, ImportFeeScheduleModel importFeeScheduleModel, ref BusinessAdaptorErrors p_objErrOut, bool isValidToken);
     }
 }

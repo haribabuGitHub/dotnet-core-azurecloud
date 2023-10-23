@@ -27,7 +27,7 @@ namespace Utilities.Infrastructure
 		{
 			try
 			{
-                BrsFactors objBRSFct = new BrsFactors(connectionString, base.ClientId, base.userLogin, configKeys, connectionStringKeys);
+                BrsFactors objBRSFct = new (connectionString, base.ClientId, base.userLogin, configKeys, connectionStringKeys);
 				
 				p_objXmlOut=objBRSFct.Get(p_objXmlIn);
 				return true;

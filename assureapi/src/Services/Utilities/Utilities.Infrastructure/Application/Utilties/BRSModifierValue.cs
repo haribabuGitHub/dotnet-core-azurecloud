@@ -81,7 +81,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 		public XmlDocument Save(XmlDocument p_objXmlDocument)
 		{
             StringBuilder strSQL;
-            Dictionary<string, object> dictParams = new Dictionary<string, object>();
+            Dictionary<string, object> dictParams = new ();
 			int iTableId=0;
 			int iRowId=0;
 			int iModCod=0;

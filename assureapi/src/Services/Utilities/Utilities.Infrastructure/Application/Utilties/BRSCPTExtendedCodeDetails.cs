@@ -83,46 +83,46 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 			try
 			{
 				objNode = p_objXmlDocument.SelectSingleNode("//control[@name='TableId']");
-				iTableId = Conversion.ConvertStrToInteger(GetNodetext(objNode));   
+				iTableId = Conversion.ConvertStrToInteger(CommonFunctions.GetNodetext(objNode));   
 				
 				objNode = p_objXmlDocument.SelectSingleNode("//control[@name='Cpt']");
-				sCPT = GetNodetext(objNode);
+				sCPT = CommonFunctions.GetNodetext(objNode);
 
 				objNode = p_objXmlDocument.SelectSingleNode("//control[@name='Desc']");
-				sCodeDesc = GetNodetext(objNode);
+				sCodeDesc = CommonFunctions.GetNodetext(objNode);
 
 				objNode = p_objXmlDocument.SelectSingleNode("//control[@name='Amount']");
-				dAmount = Conversion.ConvertStrToDouble(GetNodetext(objNode));
+				dAmount = Conversion.ConvertStrToDouble(CommonFunctions.GetNodetext(objNode));
 
 				objNode = p_objXmlDocument.SelectSingleNode("//control[@name='ProfComp']");
-				dProfComp = Conversion.ConvertStrToDouble(GetNodetext(objNode));
+				dProfComp = Conversion.ConvertStrToDouble(CommonFunctions.GetNodetext(objNode));
 
 				objNode = p_objXmlDocument.SelectSingleNode("//control[@name='FollowUp']");
-				iFollowUp  = Conversion.ConvertStrToInteger(GetNodetext(objNode));
+				iFollowUp  = Conversion.ConvertStrToInteger(CommonFunctions.GetNodetext(objNode));
 
 				objNode = p_objXmlDocument.SelectSingleNode("//control[@name='Strrd']");
-				sStrrd = GetNodetext(objNode);
+				sStrrd = CommonFunctions.GetNodetext(objNode);
 
 				objNode = p_objXmlDocument.SelectSingleNode("//control[@name='AsstAtSurgery']");
-				sAsstAtSurgery = GetNodetext(objNode);
+				sAsstAtSurgery = CommonFunctions.GetNodetext(objNode);
 
 				objNode = p_objXmlDocument.SelectSingleNode("//control[@name='AnsthValUnit']");
-				dAnsthValUnit  = Conversion.ConvertStrToDouble(GetNodetext(objNode));
+				dAnsthValUnit  = Conversion.ConvertStrToDouble(CommonFunctions.GetNodetext(objNode));
 
 				objNode = p_objXmlDocument.SelectSingleNode("//control[@name='AnsthByRep']");
-				sAnsthByRep = GetNodetext(objNode);
+				sAnsthByRep = CommonFunctions.GetNodetext(objNode);
 
 				objNode = p_objXmlDocument.SelectSingleNode("//control[@name='ByRep']");
-				sByRep = GetNodetext(objNode);
+				sByRep = CommonFunctions.GetNodetext(objNode);
 
 				objNode = p_objXmlDocument.SelectSingleNode("//control[@name='AnsthNotAppl']");
-				sAnsthNotAppl = GetNodetext(objNode);
+				sAnsthNotAppl = CommonFunctions.GetNodetext(objNode);
 
 
 				objNode = p_objXmlDocument.SelectSingleNode("//control[@name='RowId']");
 				if(objNode!=null)
 				{
-					if(GetNodetext(objNode) == "")
+					if(CommonFunctions.GetNodetext(objNode) == "")
 					{
 						objRdr=DbFactory.GetDbReader(ConnectString,"SELECT * FROM WRCMP_CPT WHERE TABLE_ID=" +
 								iTableId + " AND CPT='" + sCPT + "'");
@@ -155,16 +155,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 			{
                 throw new RMAppException(Globalization.GetString("BRSCPTExtendedCodeDetails.Save.Err", m_iClientId), p_objEx);
 			}
-		}
-
-		public string GetNodetext(XmlNode xmlNode)
-		{
-			string innerText = string.Empty;
-			if (xmlNode != null)
-			{
-				innerText = xmlNode.InnerText;
-			}
-			return innerText;
 		}
 	}
 }

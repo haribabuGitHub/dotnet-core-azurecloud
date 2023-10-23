@@ -21,6 +21,9 @@ namespace Claims.Common
 
         [GeneratedRegex("(?i)^(?:-1|y)$")]
         public static partial Regex Bool();
+
+        [GeneratedRegex("^(?<start>.*){(?<driver>Oracle.*)}(?<end>.*)$")]
+        public static partial Regex CheckOracleDb();
     }
 
 }

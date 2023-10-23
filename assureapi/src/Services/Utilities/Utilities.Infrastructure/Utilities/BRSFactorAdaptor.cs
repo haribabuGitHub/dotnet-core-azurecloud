@@ -28,7 +28,7 @@ namespace Utilities.Infrastructure
 		{
 			try
 			{
-                BrsFactor objBRSFct = new BrsFactor(connectionString,base.ClientId, configKeys, connectionStringKeys);
+                BrsFactor objBRSFct = new (connectionString,base.ClientId, configKeys, connectionStringKeys);
 				
 				p_objXmlOut=objBRSFct.Save(p_objXmlIn);
 				return true;
@@ -57,7 +57,7 @@ namespace Utilities.Infrastructure
 		{
 			try
 			{
-                BrsFactor objBRSFct = new BrsFactor(connectionString,base.ClientId, configKeys, connectionStringKeys);
+                BrsFactor objBRSFct = new (connectionString,base.ClientId, configKeys, connectionStringKeys);
 				
 				p_objXmlOut=objBRSFct.Delete(p_objXmlIn);
 				return true;

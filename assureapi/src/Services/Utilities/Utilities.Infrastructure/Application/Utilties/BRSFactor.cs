@@ -112,23 +112,23 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 			try
 			{
 				objNode = p_objXmlDocument.SelectSingleNode("//control[@name='RowId']");
-				sRowId= GetNodetext(objNode);
+				sRowId= CommonFunctions.GetNodetext(objNode);
 
 				objNode = p_objXmlDocument.SelectSingleNode("//control[@name='TableId']");
-				iTableId = Conversion.ConvertStrToInteger(GetNodetext(objNode));   
+				iTableId = Conversion.ConvertStrToInteger(CommonFunctions.GetNodetext(objNode));   
 				
 				objNode = p_objXmlDocument.SelectSingleNode("//control[@name='ClinicalCat']");
 				if(objNode!=null)
 					iClinicalCode = Conversion.ConvertStrToInteger(((XmlElement)objNode).GetAttribute("codeid"));
 
 				objNode = p_objXmlDocument.SelectSingleNode("//control[@name='StartCpt']");
-				sBegProc = GetNodetext(objNode); 
+				sBegProc = CommonFunctions.GetNodetext(objNode); 
 
 				objNode = p_objXmlDocument.SelectSingleNode("//control[@name='EndCpt']");
-				sEndProc = GetNodetext(objNode); 
+				sEndProc = CommonFunctions.GetNodetext(objNode); 
 
 				objNode = p_objXmlDocument.SelectSingleNode("//control[@name='ConvFact']");
-				dFactor = Conversion.ConvertStrToDouble(GetNodetext(objNode));
+				dFactor = Conversion.ConvertStrToDouble(CommonFunctions.GetNodetext(objNode));
 
                 objCache = new LocalCache(ConnectString, m_iClientId, localConfig, connectionStrings);
                 sShortCode= objCache.GetShortCode(iClinicalCode);
@@ -169,15 +169,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 			{
                 throw new RMAppException(Globalization.GetString("BRSFactor.Save.Err", m_iClientId), p_objEx);
 			}
-		}
-		public string GetNodetext(XmlNode xmlNode)
-		{
-			string innerText = string.Empty;
-			if (xmlNode != null)
-			{
-				innerText = xmlNode.InnerText;
-			}
-			return innerText;
 		}
 	}
 }

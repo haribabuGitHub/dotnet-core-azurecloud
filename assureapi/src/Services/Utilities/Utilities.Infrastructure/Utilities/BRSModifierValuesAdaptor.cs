@@ -29,7 +29,7 @@ namespace Utilities.Infrastructure
 		{
 			try
 			{
-                BrsModifierValues objBRSMod = new BrsModifierValues(connectionString, base.ClientId, base.userLogin, configKeys, connectionStringKeys);
+                BrsModifierValues objBRSMod = new (connectionString, base.ClientId, base.userLogin, configKeys, connectionStringKeys);
 				p_objXmlOut=objBRSMod.Get(p_objXmlIn);
 				return true;
 			}

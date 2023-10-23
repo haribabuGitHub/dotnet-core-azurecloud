@@ -27,7 +27,7 @@ namespace Utilities.Infrastructure
 		{
 			try
 			{
-				BrsFeeTableDetail objBRSFeeTbl = new BrsFeeTableDetail(connectionString,base.ClientId, configKeys, connectionStringKeys);
+				BrsFeeTableDetail objBRSFeeTbl = new (connectionString,base.ClientId, configKeys, connectionStringKeys);
 				
 				p_objXmlOut=objBRSFeeTbl.Get(p_objXmlIn);
 				return true;
@@ -55,7 +55,7 @@ namespace Utilities.Infrastructure
 		{
 			try
 			{
-				BrsFeeTableDetail objBRSFeeTbl = new BrsFeeTableDetail(connectionString, base.ClientId, configKeys, connectionStringKeys);
+				BrsFeeTableDetail objBRSFeeTbl = new (connectionString, base.ClientId, configKeys, connectionStringKeys);
 				
 				p_objXmlOut=objBRSFeeTbl.Save(p_objXmlIn);
 				return true;

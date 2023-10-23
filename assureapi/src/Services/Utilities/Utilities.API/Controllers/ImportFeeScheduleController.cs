@@ -10,6 +10,7 @@ namespace Utilities.API.Controllers
     using System.Xml.Linq;
     using Claims.Core;
     using Claims.Core.Handlers.AccessHandler;
+    using Claims.ExceptionTypes;
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
     using Utilities.API.Helpers;
@@ -65,6 +66,11 @@ namespace Utilities.API.Controllers
         {
             XElement xmlTemplate = ImportFeeScheduleHelper.GetMessageTemplate();
             this.CallCWS("BrsImportScheduleAdaptor.UploadFeeScheduleFile", xmlTemplate, out string data, true, true, importFeeScheduleModel);
+            if (this.Errors.Count > 0)
+            {
+                throw new RMAppException(this.Errors[0].ErrorDescription);
+            }
+
             XmlDocument oResponse = FeeScheduleHelper.ReturnXmlDocument(data);
             return this.Ok(oResponse);
         }

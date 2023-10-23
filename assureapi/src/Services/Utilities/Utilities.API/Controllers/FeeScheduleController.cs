@@ -13,6 +13,7 @@ namespace Utilities.API.Controllers
     using Claims.Common;
     using Claims.Core;
     using Claims.Core.Handlers.AccessHandler;
+    using Claims.ExceptionTypes;
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
     using Utilities.API.Helpers;
@@ -62,7 +63,7 @@ namespace Utilities.API.Controllers
         [ModuleAuthorize(permissionType: "view", smsFunctionName: "feeschedule")]
         public IActionResult GetFeeScheduleList()
         {
-            FeeScheduleMapping feeScheduleMapping = new FeeScheduleMapping();
+            FeeScheduleMapping feeScheduleMapping = new ();
             FeeScheduleList feeScheduleListResponse = FeeScheduleHelper.GetFeeScheduleList(this.UserLogin, this.brsFeeTableAdaptor);
 
             if (feeScheduleListResponse != null)
@@ -77,19 +78,23 @@ namespace Utilities.API.Controllers
         /// <summary>
         /// GetControlsValue.
         /// </summary>
-        /// <param name="dbtype">The dbtype.</param>
         /// <returns>List of Controls Value.</returns>
-        [Route("getcontrolsvalue/dbtype/{dbtype?}", Name = "getcontrolsvalue")]
+        [Route("controlsvalue/dbtype/{dbtype?}", Name = "getcontrolsvalue")]
         [HttpGet]
         [ModuleAuthorize(permissionType: "view", smsFunctionName: "feeschedule")]
-        public IActionResult GetControlsValue(string dbtype = "-1")
+        public IActionResult GetControlsValue()
         {
-            FeeScheduleTable feeSchedule = new FeeScheduleTable
-            {
-                DbType = dbtype,
-            };
+            Dictionary<string, string> requestParams = RequestParmaHelper.GetQueryStrings(this.Request);
+            FeeScheduleTable feeSchedule = CommonHelper.DictionaryToObject<FeeScheduleTable>(requestParams);
+            string dbType = (string)this.Request.RouteValues["dbtype"];
+            feeSchedule.DbType = dbType;
             XElement xmlTemplate = FeeScheduleHelper.GetMessageTemplate();
             this.CallCWS("BrsFeeTableDetailAdaptor.Get", xmlTemplate, out string data, true, false, feeSchedule);
+            if (this.Errors.Count > 0)
+            {
+                throw new RMAppException(this.Errors[0].ErrorDescription);
+            }
+
             XmlDocument oResponse = FeeScheduleHelper.ReturnXmlDocument(data);
             Control dbTypeControl = oResponse?.SelectSingleNode("//control[@name='DbType']")?.OuterXml?.DeserializeXML<Control>();
             Control feeScheduleControl = oResponse?.SelectSingleNode("//control[@name='FeeSchedule']")?.OuterXml?.DeserializeXML<Control>();
@@ -109,14 +114,19 @@ namespace Utilities.API.Controllers
         /// </summary>
         /// <param name="feeSchedule">The feeSchedule.</param>
         /// <returns>List of Controls Value.</returns>
-        [Route("savefeeschedule", Name = "savefeeschedule")]
+        [Route("", Name = "savefeeschedule")]
         [HttpPost]
         [ModuleAuthorize(permissionType: "update", smsFunctionName: "feeschedule")]
         public IActionResult SaveFeeSchedule([FromBody] FeeScheduleTable feeSchedule)
         {
-            feeSchedule.State = Conversion.ConvertObjToStr(feeSchedule.StateCode.Id);
+            feeSchedule.State = Conversion.ConvertObjToStr(feeSchedule.StateCode?.Id);
             XElement xmlTemplate = FeeScheduleHelper.GetMessageTemplate();
             this.CallCWS("BrsFeeTableDetailAdaptor.Save", xmlTemplate, out string data, true, true, feeSchedule);
+            if (this.Errors.Count > 0)
+            {
+                throw new RMAppException(this.Errors[0].ErrorDescription);
+            }
+
             XmlDocument oResponse = FeeScheduleHelper.ReturnXmlDocument(data);
             return this.Ok(oResponse);
         }
@@ -127,15 +137,20 @@ namespace Utilities.API.Controllers
         /// <param name="rowId">The rowId.</param>
         /// <param name="feeSchedule">The feeSchedule.</param>
         /// <returns>List of Controls Value.</returns>
-        [Route("updatefeeschedule/{rowId}", Name = "updatefeeschedule")]
+        [Route("{rowId}", Name = "updatefeeschedule")]
         [HttpPut]
         [ModuleAuthorize(permissionType: "update", smsFunctionName: "feeschedule")]
         public IActionResult UpdateFeeSchedule([FromRoute] string rowId, [FromBody] FeeScheduleTable feeSchedule)
         {
-            feeSchedule.State = Conversion.ConvertObjToStr(feeSchedule.StateCode.Id);
+            feeSchedule.State = Conversion.ConvertObjToStr(feeSchedule.StateCode?.Id);
             XElement xmlTemplate = FeeScheduleHelper.GetMessageTemplate();
             feeSchedule.RowId = rowId;
             this.CallCWS("BrsFeeTableDetailAdaptor.Save", xmlTemplate, out string data, true, true, feeSchedule);
+            if (this.Errors.Count > 0)
+            {
+                throw new RMAppException(this.Errors[0].ErrorDescription);
+            }
+
             XmlDocument oResponse = FeeScheduleHelper.ReturnXmlDocument(data);
             return this.Ok(oResponse);
         }
@@ -145,7 +160,7 @@ namespace Utilities.API.Controllers
         /// </summary>
         /// <param name="rowId">The rowId.</param>
         /// <returns>List of Fee Schedule.</returns>
-        [Route("deletefeeschedule/{rowId}", Name = "deletefeeschedulelist")]
+        [Route("{rowId}", Name = "deletefeeschedulelist")]
         [HttpDelete]
         [ModuleAuthorize(permissionType: "update", smsFunctionName: "feeschedule")]
         public IActionResult DeleteFeeScheduleList(string rowId)
@@ -159,7 +174,7 @@ namespace Utilities.API.Controllers
         /// </summary>
         /// <param name="rowId">The rowId.</param>
         /// <returns>List of Fee Schedule.</returns>
-        [Route("deletebrsmodifiervalue/{rowId:int}", Name = "deletebrsmodifiervalue")]
+        [Route("brsmodifiervalue/{rowId:int}", Name = "deletebrsmodifiervalue")]
         [HttpDelete]
         [ModuleAuthorize(permissionType: "update", smsFunctionName: "feeschedule")]
         public IActionResult DeleteBrsModifierValue([FromRoute] int rowId)
@@ -178,10 +193,15 @@ namespace Utilities.API.Controllers
         [ModuleAuthorize(permissionType: "view", smsFunctionName: "feeschedule")]
         public IActionResult GetModifierValuesList([FromRoute] int tableid)
         {
-            ModifierValuesMapping modifierValuesMapping = new ModifierValuesMapping();
-            BrsModifierValuesList brsModifierValuesListResponse = new BrsModifierValuesList();
+            ModifierValuesMapping modifierValuesMapping = new ();
+            BrsModifierValuesList brsModifierValuesListResponse = new ();
             XElement xmlTemplate = FeeScheduleHelper.InputXMLDocForModifierValues(tableid);
             this.CallCWS("BrsModifierValuesAdaptor.Get", xmlTemplate, out string data, false, false, brsModifierValuesListResponse);
+            if (this.Errors.Count > 0)
+            {
+                throw new RMAppException(this.Errors[0].ErrorDescription);
+            }
+
             XmlDocument oResponse = FeeScheduleHelper.ReturnXmlDocument(data);
             brsModifierValuesListResponse = oResponse?.SelectSingleNode("//BRSModifierValuesList")?.OuterXml?.DeserializeXML<BrsModifierValuesList>();
 
@@ -200,13 +220,18 @@ namespace Utilities.API.Controllers
         /// </summary>
         /// <param name="brsModifierValue">The brsModifierValue.</param>
         /// <returns>List of Modifier Values.</returns>
-        [Route("getmodifiervaluebyid", Name = "getmodifiervaluebyid")]
+        [Route("modifiervaluebyid", Name = "getmodifiervaluebyid")]
         [HttpGet]
         [ModuleAuthorize(permissionType: "view", smsFunctionName: "feeschedule")]
         public IActionResult GetModifierValueById([FromBody] BrsModifierValueListRow brsModifierValue)
         {
             XElement xmlTemplate = FeeScheduleHelper.GetMessageTemplate();
             this.CallCWS("BrsModifierValueAdaptor.Get", xmlTemplate, out string data, true, false, brsModifierValue);
+            if (this.Errors.Count > 0)
+            {
+                throw new RMAppException(this.Errors[0].ErrorDescription);
+            }
+
             XmlDocument oResponse = FeeScheduleHelper.ReturnXmlDocument(data);
             BrsModifierValuesList brsModifierValuesListResponse = oResponse?.SelectSingleNode("//BRSModifierValuesList")?.OuterXml?.DeserializeXML<BrsModifierValuesList>();
             return this.Ok(brsModifierValuesListResponse);
@@ -217,13 +242,18 @@ namespace Utilities.API.Controllers
         /// </summary>
         /// <param name="brsModifierValue">The brsModifierValue.</param>
         /// <returns>List of Controls Value.</returns>
-        [Route("savebrsmodifiervalue", Name = "savebrsmodifiervalue")]
+        [Route("brsmodifiervalue", Name = "savebrsmodifiervalue")]
         [HttpPost]
         [ModuleAuthorize(permissionType: "update", smsFunctionName: "feeschedule")]
         public IActionResult SaveBrsModifierValue([FromBody] BrsModifierValueListRow brsModifierValue)
         {
             XElement xmlTemplate = FeeScheduleHelper.BrsModifierValuesXmlDoc(brsModifierValue);
             this.CallCWS("BrsModifierValueAdaptor.Save", xmlTemplate, out string data, false, false, brsModifierValue);
+            if (this.Errors.Count > 0)
+            {
+                throw new RMAppException(this.Errors[0].ErrorDescription);
+            }
+
             XmlDocument oResponse = FeeScheduleHelper.ReturnXmlDocument(data);
             return this.Ok(oResponse);
         }
@@ -234,7 +264,7 @@ namespace Utilities.API.Controllers
         /// <param name="rowId">The rowId.</param>
         /// /// <param name="brsModifierValue">The brsModifierValue.</param>
         /// <returns>List of Controls Value.</returns>
-        [Route("updatebrsmodifiervalue/{rowId}", Name = "updatebrsmodifiervalue")]
+        [Route("brsmodifiervalue/{rowId}", Name = "updatebrsmodifiervalue")]
         [HttpPut]
         [ModuleAuthorize(permissionType: "update", smsFunctionName: "feeschedule")]
         public IActionResult UpdateBrsModifierValue([FromRoute] string rowId, [FromBody] BrsModifierValueListRow brsModifierValue)
@@ -242,6 +272,11 @@ namespace Utilities.API.Controllers
             brsModifierValue.RowId = rowId;
             XElement xmlTemplate = FeeScheduleHelper.BrsModifierValuesXmlDoc(brsModifierValue);
             this.CallCWS("BrsModifierValueAdaptor.Save", xmlTemplate, out string data, true, true, brsModifierValue);
+            if (this.Errors.Count > 0)
+            {
+                throw new RMAppException(this.Errors[0].ErrorDescription);
+            }
+
             XmlDocument oResponse = FeeScheduleHelper.ReturnXmlDocument(data);
             return this.Ok(oResponse);
         }
@@ -251,17 +286,22 @@ namespace Utilities.API.Controllers
         /// </summary>
         /// <param name="tableId">The tableId.</param>
         /// <returns>List of Controls Value.</returns>
-        [Route("getbrshospitalperdiemvalue/{tableid}", Name = "getbrshospitalperdiemvalue")]
+        [Route("brshospitalperdiemvalue/{tableid}", Name = "getbrshospitalperdiemvalue")]
         [HttpGet]
         [ModuleAuthorize(permissionType: "view", smsFunctionName: "feeschedule")]
         public IActionResult GetBrsHospitalPerDiemValue([FromRoute] string tableId)
         {
-            BrsHospitalPerDiemModel brsHospitalPerDiemModel = new BrsHospitalPerDiemModel
+            BrsHospitalPerDiemModel brsHospitalPerDiemModel = new ()
             {
                 TableId = tableId,
             };
             XElement xmlTemplate = FeeScheduleHelper.GetMessageTemplate();
             this.CallCWS("BrsHospitalPerDiemValuesAdaptor.Get", xmlTemplate, out string data, true, true, brsHospitalPerDiemModel);
+            if (this.Errors.Count > 0)
+            {
+                throw new RMAppException(this.Errors[0].ErrorDescription);
+            }
+
             XmlDocument oResponse = FeeScheduleHelper.ReturnXmlDocument(data);
             Control feeScheduleControl = oResponse?.SelectSingleNode("//control[@name='FeeSche']")?.OuterXml?.DeserializeXML<Control>();
             feeScheduleControl?.Options.ForEach(a => brsHospitalPerDiemModel.FeeScheduleList.Add(new ComboItems { Label = a.Text, Value = a.Value }));
@@ -273,13 +313,18 @@ namespace Utilities.API.Controllers
         /// </summary>
         /// <param name="brsHospitalPerDiemModel">The brsHospitalPerDiemModel.</param>
         /// <returns>List of Controls Value.</returns>
-        [Route("savebrshospitalperdiem", Name = "savebrshospitalperdiem")]
+        [Route("brshospitalperdiem", Name = "savebrshospitalperdiem")]
         [HttpPost]
         [ModuleAuthorize(permissionType: "update", smsFunctionName: "feeschedule")]
         public IActionResult SaveBrsHospitalPerDiem([FromBody] BrsHospitalPerDiemModel brsHospitalPerDiemModel)
         {
             XElement xmlTemplate = FeeScheduleHelper.GetMessageTemplate();
             this.CallCWS("BrsHospitalPerDiemValuesAdaptor.Save", xmlTemplate, out string data, true, true, brsHospitalPerDiemModel);
+            if (this.Errors.Count > 0)
+            {
+                throw new RMAppException(this.Errors[0].ErrorDescription);
+            }
+
             XmlDocument oResponse = FeeScheduleHelper.ReturnXmlDocument(data);
             return this.Ok(oResponse);
         }
@@ -294,10 +339,15 @@ namespace Utilities.API.Controllers
         [ModuleAuthorize(permissionType: "view", smsFunctionName: "feeschedule")]
         public IActionResult GetFactorList([FromRoute] int tableid)
         {
-            BrsFactorMapping brsFactorMapping = new BrsFactorMapping();
-            BrsFactorList factorListResponse = new BrsFactorList();
+            BrsFactorMapping brsFactorMapping = new ();
+            BrsFactorList factorListResponse = new ();
             XElement xmlTemplate = FeeScheduleHelper.InputXMLDocForFactor(tableid);
             this.CallCWS("BrsFactorsAdaptor.Get", xmlTemplate, out string data, false, false, factorListResponse);
+            if (this.Errors.Count > 0)
+            {
+                throw new RMAppException(this.Errors[0].ErrorDescription);
+            }
+
             XmlDocument oResponse = FeeScheduleHelper.ReturnXmlDocument(data);
             factorListResponse = oResponse?.SelectSingleNode("//BRSFactorsList")?.OuterXml?.DeserializeXML<BrsFactorList>();
             factorListResponse = FeeScheduleHelper.GeFactorList(factorListResponse);
@@ -315,13 +365,18 @@ namespace Utilities.API.Controllers
         /// </summary>
         /// <param name="brsFactor">The brsFactor.</param>
         /// <returns>bool.</returns>
-        [Route("savebrsfactor", Name = "savebrsfactor")]
+        [Route("brsfactor", Name = "savebrsfactor")]
         [HttpPost]
         [ModuleAuthorize(permissionType: "update", smsFunctionName: "feeschedule")]
         public IActionResult SaveBrsFactor([FromBody] BrsFactor brsFactor)
         {
             XElement xmlTemplate = FeeScheduleHelper.BrsFactorXmlDoc(brsFactor);
             this.CallCWS("BrsFactorAdaptor.Save", xmlTemplate, out string data, false, false, brsFactor);
+            if (this.Errors.Count > 0)
+            {
+                throw new RMAppException(this.Errors[0].ErrorDescription);
+            }
+
             XmlDocument oResponse = FeeScheduleHelper.ReturnXmlDocument(data);
             return this.Ok(oResponse);
         }
@@ -332,7 +387,7 @@ namespace Utilities.API.Controllers
         /// <param name="rowId">The rowId.</param>
         /// <param name="brsFactor">The brsFactor.</param>
         /// <returns>bool.</returns>
-        [Route("updatebrsfactor/{rowId}", Name = "updatebrsfactor")]
+        [Route("brsfactor/{rowId}", Name = "updatebrsfactor")]
         [HttpPut]
         [ModuleAuthorize(permissionType: "update", smsFunctionName: "feeschedule")]
         public IActionResult UpdateBrsFactor([FromRoute] string rowId, [FromBody] BrsFactor brsFactor)
@@ -340,6 +395,11 @@ namespace Utilities.API.Controllers
             brsFactor.RowId = rowId;
             XElement xmlTemplate = FeeScheduleHelper.BrsFactorXmlDoc(brsFactor);
             this.CallCWS("BrsFactorAdaptor.Save", xmlTemplate, out string data, false, false, brsFactor);
+            if (this.Errors.Count > 0)
+            {
+                throw new RMAppException(this.Errors[0].ErrorDescription);
+            }
+
             XmlDocument oResponse = FeeScheduleHelper.ReturnXmlDocument(data);
             return this.Ok(oResponse);
         }
@@ -349,17 +409,22 @@ namespace Utilities.API.Controllers
         /// </summary>
         /// <param name="rowId">The rowId.</param>
         /// <returns>bool.</returns>
-        [Route("deletebrsfactor/{rowId}", Name = "deletebrsfactor")]
+        [Route("brsfactor/{rowId}", Name = "deletebrsfactor")]
         [HttpDelete]
         [ModuleAuthorize(permissionType: "update", smsFunctionName: "feeschedule")]
         public IActionResult DeleteBrsFactor([FromRoute] string rowId)
         {
-            BrsFactor brsFactor = new BrsFactor
+            BrsFactor brsFactor = new ()
             {
                 RowId = rowId,
             };
             XElement xmlTemplate = FeeScheduleHelper.InputXMLDocForDeleteFactor(brsFactor);
             bool result = this.CallCWS("BrsFactorAdaptor.Delete", xmlTemplate, out _, false, false, brsFactor);
+            if (this.Errors.Count > 0)
+            {
+                throw new RMAppException(this.Errors[0].ErrorDescription);
+            }
+
             return this.Ok(result);
         }
 
@@ -373,10 +438,15 @@ namespace Utilities.API.Controllers
         [ModuleAuthorize(permissionType: "view", smsFunctionName: "feeschedule")]
         public IActionResult GetBasicCPTCodeList([FromRoute] int tableid)
         {
-            BasicCptCodeMapping basicCptCodeMapping = new BasicCptCodeMapping();
-            BasicCptCodeList basicCptCodeListResponse = new BasicCptCodeList();
+            BasicCptCodeMapping basicCptCodeMapping = new ();
+            BasicCptCodeList basicCptCodeListResponse = new ();
             XElement xmlTemplate = FeeScheduleHelper.InputXMLDocForBasicCptCode(tableid);
             this.CallCWS("BrscptCodesListingAdaptor.Get", xmlTemplate, out string data, false, false, basicCptCodeListResponse);
+            if (this.Errors.Count > 0)
+            {
+                throw new RMAppException(this.Errors[0].ErrorDescription);
+            }
+
             XmlDocument oResponse = FeeScheduleHelper.ReturnXmlDocument(data);
             basicCptCodeListResponse = oResponse?.SelectSingleNode("//BRSCPTCodesListingList")?.OuterXml?.DeserializeXML<BasicCptCodeList>();
 
@@ -395,13 +465,18 @@ namespace Utilities.API.Controllers
         /// </summary>
         /// <param name="basicCptCode">The basicCptCode.</param>
         /// <returns>bool.</returns>
-        [Route("savebasiccptcode", Name = "savebasiccptcode")]
+        [Route("basiccptcode", Name = "savebasiccptcode")]
         [HttpPost]
         [ModuleAuthorize(permissionType: "update", smsFunctionName: "feeschedule")]
         public IActionResult SaveBasicCPTCode([FromBody] BasicCptCode basicCptCode)
         {
             XElement xmlTemplate = FeeScheduleHelper.BrsBasicCptCodeXmlDoc(basicCptCode);
             this.CallCWS("BrscptBasicCodeDetailsAdaptor.Save", xmlTemplate, out string data, false, false, basicCptCode);
+            if (this.Errors.Count > 0)
+            {
+                throw new RMAppException(this.Errors[0].ErrorDescription);
+            }
+
             XmlDocument oResponse = FeeScheduleHelper.ReturnXmlDocument(data);
             return this.Ok(oResponse);
         }
@@ -412,7 +487,7 @@ namespace Utilities.API.Controllers
         /// <param name="rowId">The rowId.</param>
         /// <param name="basicCptCode">The basicCptCode.</param>
         /// <returns>bool.</returns>
-        [Route("updatebasiccptcode/{rowId}", Name = "updatebasiccptcode")]
+        [Route("basiccptcode/{rowId}", Name = "updatebasiccptcode")]
         [HttpPut]
         [ModuleAuthorize(permissionType: "update", smsFunctionName: "feeschedule")]
         public IActionResult UpdateBasicCPTCode([FromRoute] string rowId, [FromBody] BasicCptCode basicCptCode)
@@ -421,6 +496,11 @@ namespace Utilities.API.Controllers
             basicCptCode.CptCodeComp = rowId;
             XElement xmlTemplate = FeeScheduleHelper.BrsBasicCptCodeXmlDoc(basicCptCode);
             this.CallCWS("BrscptBasicCodeDetailsAdaptor.Save", xmlTemplate, out string data, false, false, basicCptCode);
+            if (this.Errors.Count > 0)
+            {
+                throw new RMAppException(this.Errors[0].ErrorDescription);
+            }
+
             XmlDocument oResponse = FeeScheduleHelper.ReturnXmlDocument(data);
             return this.Ok(oResponse);
         }
@@ -430,17 +510,22 @@ namespace Utilities.API.Controllers
         /// </summary>
         /// <param name="rowId">The rowId.</param>
         /// <returns>bool.</returns>
-        [Route("deletebasiccptcode/{rowId}", Name = "deletebasiccptcode")]
+        [Route("basiccptcode/{rowId}", Name = "deletebasiccptcode")]
         [HttpDelete]
         [ModuleAuthorize(permissionType: "update", smsFunctionName: "feeschedule")]
         public IActionResult DeleteBasicCptCode([FromRoute] string rowId)
         {
-            BasicCptCode basicCptCode = new BasicCptCode
+            BasicCptCode basicCptCode = new ()
             {
                 RowId = rowId,
             };
             XElement xmlTemplate = FeeScheduleHelper.InputXMLDocForDeleteBasicCpt(basicCptCode);
             bool result = this.CallCWS("BrscptCodesListingAdaptor.Delete", xmlTemplate, out _, false, false, basicCptCode);
+            if (this.Errors.Count > 0)
+            {
+                throw new RMAppException(this.Errors[0].ErrorDescription);
+            }
+
             return this.Ok(result);
         }
 
@@ -449,13 +534,18 @@ namespace Utilities.API.Controllers
         /// </summary>
         /// <param name="extendedCptCode">The extendedCptCode.</param>
         /// <returns>bool.</returns>
-        [Route("saveextendedcptcode", Name = "saveextendedcptcode")]
+        [Route("extendedcptcode", Name = "saveextendedcptcode")]
         [HttpPost]
         [ModuleAuthorize(permissionType: "update", smsFunctionName: "feeschedule")]
         public IActionResult SaveExtendedCPTCode([FromBody] BasicCptCode extendedCptCode)
         {
             XElement xmlTemplate = FeeScheduleHelper.GetMessageTemplate();
             this.CallCWS("BrscptExtendedCodeDetailsAdaptor.Save", xmlTemplate, out string data, true, false, extendedCptCode);
+            if (this.Errors.Count > 0)
+            {
+                throw new RMAppException(this.Errors[0].ErrorDescription);
+            }
+
             XmlDocument oResponse = FeeScheduleHelper.ReturnXmlDocument(data);
             return this.Ok(oResponse);
         }
@@ -466,7 +556,7 @@ namespace Utilities.API.Controllers
         /// <param name="rowId">The rowId.</param>
         /// <param name="extendedCptCode">The extendedCptCode.</param>
         /// <returns>bool.</returns>
-        [Route("updateextendedcptcode/{rowId}", Name = "updateextendedcptcode")]
+        [Route("extendedcptcode/{rowId}", Name = "updateextendedcptcode")]
         [HttpPut]
         [ModuleAuthorize(permissionType: "update", smsFunctionName: "feeschedule")]
         public IActionResult UpdateExtendedCPTCode([FromRoute] string rowId, [FromBody] BasicCptCode extendedCptCode)
@@ -474,6 +564,11 @@ namespace Utilities.API.Controllers
             extendedCptCode.RowId = rowId;
             XElement xmlTemplate = FeeScheduleHelper.GetMessageTemplate();
             this.CallCWS("BrscptExtendedCodeDetailsAdaptor.Save", xmlTemplate, out string data, true, false, extendedCptCode);
+            if (this.Errors.Count > 0)
+            {
+                throw new RMAppException(this.Errors[0].ErrorDescription);
+            }
+
             XmlDocument oResponse = FeeScheduleHelper.ReturnXmlDocument(data);
             return this.Ok(oResponse);
         }
@@ -482,12 +577,12 @@ namespace Utilities.API.Controllers
         /// GetMdbList.
         /// </summary>
         /// <returns>List of Fee Schedule MDB.</returns>
-        [Route("getmdblist", Name = "getmdblist")]
+        [Route("mdblist", Name = "getmdblist")]
         [HttpGet]
         [ModuleAuthorize(permissionType: "view", smsFunctionName: "feeschedule")]
         public IActionResult GetMdbList()
         {
-            MdbFileMappingModel mdbFileMappingModel = new MdbFileMappingModel();
+            MdbFileMappingModel mdbFileMappingModel = new ();
             MdbFilesList mdbFilesListResponse = FeeScheduleHelper.GetMdbFileList(this.UserLogin, this.brsFeeTableAdaptor);
 
             if (mdbFilesListResponse != null)
@@ -508,24 +603,27 @@ namespace Utilities.API.Controllers
         [ModuleAuthorize(permissionType: "update", smsFunctionName: "feeschedule")]
         public IActionResult MigrateClient([FromBody] List<MdbFileModel> mdbFileModelList)
         {
-            bool isValid = FeeScheduleHelper.ValidateToken(this.UserLogin, mdbFileModelList[0].Token);
             bool result = false;
-            if (isValid)
+            if (mdbFileModelList.Count > 0)
             {
-                foreach (MdbFileModel mdbFileModel in mdbFileModelList)
+                bool isValid = FeeScheduleHelper.ValidateToken(this.UserLogin, mdbFileModelList[0].Token);
+                if (isValid)
                 {
-                    ImportFeeScheduleModel importFeeScheduleModel = new ()
+                    foreach (MdbFileModel mdbFileModel in mdbFileModelList)
                     {
-                        Provider = "1",
-                        FeeScheduleName = mdbFileModel.FeeScheduleName,
-                        FeeScheduleType = Conversion.ConvertObjToStr(mdbFileModel.FeeSchudleType),
-                        TargetDir = mdbFileModel.Path,
-                    };
+                        ImportFeeScheduleModel importFeeScheduleModel = new ()
+                        {
+                            Provider = "1",
+                            FeeScheduleName = mdbFileModel.FeeScheduleName,
+                            FeeScheduleType = Conversion.ConvertObjToStr(mdbFileModel.FeeSchudleType),
+                            TargetDir = mdbFileModel.Path,
+                        };
 
-                    FeeScheduleHelper.ScheduleTask(this.UserLogin, importFeeScheduleModel, isValid);
+                        FeeScheduleHelper.ScheduleTask(this.UserLogin, importFeeScheduleModel, isValid, this.brsFeeTableAdaptor);
+                    }
+
+                    result = true;
                 }
-
-                result = true;
             }
 
             return this.Ok(result);
@@ -544,20 +642,21 @@ namespace Utilities.API.Controllers
         {
             return await Task.Run(() =>
             {
-                RMConfigurator objRMConfig = new RMConfigurator(this.UserLogin.Configuration);
-                string filePath = Path.Combine(RMConfigurator.CombineFilePath(objRMConfig.UserDataPath, "BRSTargetFolder"), fileName + @".mdb");
+                RMConfigurator objRMConfig = new (this.UserLogin.Configuration);
+
+                string filePath = Path.Combine(Path.Combine(objRMConfig.UserDataPath, "BRSTargetFolder"), fileName + @".mdb");
 
                 string feeScheduleTypeName = FeeScheduleHelper.GetFeeScheduleTypeName(feeScheduleType);
 
-                using FileStream objFileStream = new FileStream(filePath, FileMode.Open);
-                using BinaryReader objBReader = new BinaryReader(objFileStream);
+                using FileStream objFileStream = new (filePath, FileMode.Open);
+                using BinaryReader objBReader = new (objFileStream);
                 byte[] excelbytes = objBReader.ReadBytes((int)objFileStream.Length);
-                using MemoryStream objMemoryStream = new MemoryStream(excelbytes);
+                using MemoryStream objMemoryStream = new (excelbytes);
                 objFileStream.Close();
                 string sFileContent = Convert.ToBase64String(objMemoryStream.ToArray());
                 FileDetail fileDetail = new ()
                 {
-                    Name = fileName + "_" + feeScheduleTypeName + @".mdb",
+                    Name = $"{fileName}_{feeScheduleTypeName}.mdb",
                     FileBase64 = sFileContent,
                 };
                 return this.Ok(fileDetail);

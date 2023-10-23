@@ -23,7 +23,7 @@ namespace Utilities.Infrastructure
         {
             try
             {
-                BrsImportSchedule objBRSImp = new BrsImportSchedule(connectionString, p_objXmlIn, base.userLogin);
+                BrsImportSchedule objBRSImp = new (connectionString, p_objXmlIn, base.userLogin);
                 p_objXmlOut = objBRSImp.UploadFeeScheduleFile();
                 return true;
             }
@@ -47,7 +47,7 @@ namespace Utilities.Infrastructure
         {
             try
 			{
-                BrsImportSchedule objBRSImp = new BrsImportSchedule(objUserLogin.objRiskmasterDatabase.ConnectionString, null, objUserLogin);
+                BrsImportSchedule objBRSImp = new (objUserLogin.objRiskmasterDatabase.ConnectionString, null, objUserLogin);
                 objBRSImp.DeleteFiles();
                 return true;
             }
@@ -83,15 +83,15 @@ namespace Utilities.Infrastructure
                 {
                     string sExt = string.Empty;
                     sFileName = p_objDocument.FileName;
-                    sExt = sFileName.Substring(sFileName.LastIndexOf("."));
-                    sFileName = sFileName.Substring(0, sFileName.LastIndexOf("."));
+                    sExt = sFileName[sFileName.LastIndexOf(".")..];
+                    sFileName = sFileName[..sFileName.LastIndexOf(".")];
                     sFileName = sFileName + "_" + base.ClientId + sExt;
                 }
                 else
                 {
                     sFileName = p_objDocument.FileName;
                 }
-                RMConfigurator objRMConfig = new RMConfigurator(userLogin.Configuration);
+                RMConfigurator objRMConfig = new (userLogin.Configuration);
                 string sBRSSourcePath = RMConfigurator.CombineFilePath(objRMConfig.UserDataPath, "BRSSourceFolder");
                 string sBRSSourceFile =  Path.Combine(sBRSSourcePath, sFileName);
 
@@ -99,7 +99,7 @@ namespace Utilities.Infrastructure
                 const int BufferLen = 4096;
                
 
-                using (FileStream targetStream = new FileStream(sBRSSourceFile, FileMode.Create))
+                using (FileStream targetStream = new (sBRSSourceFile, FileMode.Create))
                 {
                     objBinaryWriter = new BinaryWriter(targetStream);
                     var bytes = Convert.FromBase64String(p_objDocument.FileStream);

@@ -4,6 +4,7 @@ using Claims.Db;
 using Claims.ExceptionTypes;
 using Claims.Models;
 using Claims.Security;
+using CronExpressionDescriptor;
 using Microsoft.Extensions.Configuration;
 using System;
 using System.Collections.Generic;
@@ -14,6 +15,7 @@ using System.Text;
 using System.Xml;
 using Utilities.Application.Models.Common;
 using Utilities.Application.Models.FeeSchedule;
+using Utilities.Application.Models.ImportFeeSchedule;
 using Utilities.Application.Models.TaskManager;
 
 namespace Utilities.Infrastructure.UtilitiesAdaptor
@@ -99,9 +101,9 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 		public FeeScheduleList Get(XmlDocument p_objXmlDocument, UserLogin objUserLogin)
 		{
             XmlNodeList objNodLst;
-			FeeScheduleList feeScheduleList = new FeeScheduleList();
-			StringBuilder strSQL = new StringBuilder();
-			Dictionary<string, object> dicParams = new Dictionary<string, object>();
+			FeeScheduleList feeScheduleList = new ();
+			StringBuilder strSQL = new ();
+			Dictionary<string, object> dicParams = new ();
 			int iEOBCodeId;
 			int j;
 			try
@@ -137,15 +139,15 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 					feeScheduleList = p_objXmlDocument.SelectSingleNode("//BRSFeeTableList").OuterXml.DeserializeXML<FeeScheduleList>();
 				}
 
-				List<ComboItems> dbTypeList = new List<ComboItems>();
+				List<ComboItems> dbTypeList = new ();
 				foreach (KeyValuePair<int, string> kvp in UTILITY.BRSDatabaseType)
 				{
 					dbTypeList.Add(new ComboItems { Value = kvp.Key.ToString(), Label = kvp.Value });
 				}
 
 
-				List<ComboItems> eobList = new List<ComboItems>();
-				using (LocalCache objCache = new LocalCache(ConnectString, m_iClientId, objUserLogin.Configuration, objUserLogin.ConnectionStrings))
+				List<ComboItems> eobList = new ();
+				using (LocalCache objCache = new (ConnectString, m_iClientId, objUserLogin.Configuration, objUserLogin.ConnectionStrings))
 				{
 					iEOBCodeId = objCache.GetTableId("EOB_CODES");
 				}
@@ -162,7 +164,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 						eobList.Add(new ComboItems { Value = objRdr.GetInt32("TABLE_ID").ToString(), Label = objRdr.GetString("SYSTEM_TABLE_NAME") });
 					}
 				}
-				List<ComboItems> ucrList = new List<ComboItems>();
+				List<ComboItems> ucrList = new ();
 
 				for (int i = 0; i < arrUCR.GetLength(0); i++)
 				{
@@ -172,12 +174,12 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
 				for (int i= 0; i< feeScheduleList.feeScheduleList.Count; i++)
 				{
-                    using LocalCache objCache = new LocalCache(ConnectString, m_iClientId, objUserLogin.Configuration, objUserLogin.ConnectionStrings);
+                    using LocalCache objCache = new (ConnectString, m_iClientId, objUserLogin.Configuration, objUserLogin.ConnectionStrings);
                     string shortCode = string.Empty;
                     string stateName = string.Empty;
                     objCache.GetStateInfo(Conversion.ConvertStrToInteger(feeScheduleList.feeScheduleList[i].State), ref shortCode, ref stateName);
 
-                    Codes codes = new Codes()
+                    Codes codes = new ()
                     {
                         Id = Conversion.ConvertStrToInteger(feeScheduleList.feeScheduleList[i].State),
                         Desc = stateName,
@@ -305,13 +307,13 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
         public MdbFilesList GetMdbList()
 		{
-			MdbFilesList mdbFilesList = new MdbFilesList();
+			MdbFilesList mdbFilesList = new ();
 			string sSQL = "SELECT FEESCHD_NAME, DB_PATH, CALC_TYPE FROM BRS_FEESCHD WHERE IS_FEESCH_CONVERT != 1 AND DB_PATH !='' OR DB_PATH != NULL ";
 			using (DbReader objRdr = DbFactory.ExecuteReader(ConnectString, sSQL))
 			{
 				while (objRdr.Read())
 				{
-					MdbFileModel mdbFileModel = new MdbFileModel() { FeeScheduleName = objRdr.GetString("FEESCHD_NAME") , 
+					    MdbFileModel mdbFileModel = new () { FeeScheduleName = objRdr.GetString("FEESCHD_NAME") , 
 						Path = objRdr.GetString("DB_PATH"),
 						FeeSchudleType = objRdr.GetInt32("CALC_TYPE"),
                         FileName = objRdr.GetString("DB_PATH").Split("\\").LastOrDefault(),
@@ -455,6 +457,146 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             string sSQL = "SELECT COUNT(UPLOAD_STATUS) FROM FEE_TABLES where UPLOAD_STATUS in (1,2)";
             int count = Conversion.ConvertObjToInt(DbFactory.ExecuteScalar(this.ConnectString, sSQL), m_iClientId);
             return count <= 0 ;
+        }
+
+        public static bool ScheduleTask(UserLogin userLogin, ImportFeeScheduleModel importFeeScheduleModel, bool isValidToken)
+        {
+            Infrastructure.UtilitiesAdaptor.TaskManager objTaskManager;
+            string mdbToXlsxUrl = string.Format(userLogin.Configuration.GetValue<string>("ExportFeeSchduleAPIUrl")) + "ExportFeeSchedule";
+            string sTMConnectionString;
+            int tempFileRowId = 0;
+            try
+            {
+                string sSQL = "SELECT TABLE_ID FROM FEE_TABLES WHERE USER_TABLE_NAME='" + importFeeScheduleModel.FeeScheduleName + "'";
+                string feeSchTableId = Conversion.ConvertObjToStr(DbFactory.ExecuteScalar(userLogin.objRiskmasterDatabase.ConnectionString, sSQL));
+
+                objTaskManager = new Infrastructure.UtilitiesAdaptor.TaskManager(userLogin, userLogin.ClientId, userLogin.Configuration, userLogin.ConnectionStrings);
+                ScheduleDetails objSchedule;
+                int iTypeId = 0;
+                objSchedule = new ScheduleDetails
+                {
+                    ScheduleState = 1,
+                    ScheduleTypeId = 1,
+                };
+
+                sTMConnectionString = userLogin.ConnectionStrings.TaskManagerDataSource;
+                string sSql = "SELECT TASK_TYPE_ID  FROM TM_TASK_TYPE  WHERE NAME  = 'Import Fee Schedule' ";
+                using (DbReader objRdr = DbFactory.ExecuteReader(sTMConnectionString, sSql))
+                {
+                    if (objRdr.Read())
+                    {
+                        iTypeId = Conversion.ConvertObjToInt(objRdr[0], userLogin.ClientId);
+                    }
+                    else
+                    {
+                        throw new RMAppException(Globalization.GetString("LossCodeMapping.NotFound.Task", userLogin.ClientId));
+                    }
+                }
+
+                objSchedule.TaskTypeId = iTypeId;
+                objSchedule.IntervalTypeId = 0;
+                objSchedule.Interval = 0;
+                objSchedule.TrigDirectory = string.Empty;
+                objSchedule.FinalRunDTTM = string.Empty;
+                objSchedule.TaskName = "Import Fee Schedule";
+                objSchedule.Mon = 0;
+                objSchedule.Tue = 0;
+                objSchedule.Wed = 0;
+                objSchedule.Thu = 0;
+                objSchedule.Fri = 0;
+                objSchedule.Sat = 0;
+                objSchedule.Sun = 0;
+                objSchedule.Jan = 0;
+                objSchedule.Feb = 0;
+                objSchedule.Mar = 0;
+                objSchedule.Apr = 0;
+                objSchedule.May = 0;
+                objSchedule.Jun = 0;
+                objSchedule.Jul = 0;
+                objSchedule.Aug = 0;
+                objSchedule.Sep = 0;
+                objSchedule.Oct = 0;
+                objSchedule.Nov = 0;
+                objSchedule.Dec = 0;
+                objSchedule.Config = "<Task Name=\"ImportFeeSchedule\" cmdline=\"yes\"><Path>ImportFeeSchedule.exe</Path><Args><arg type=\"datasource\" key=\"datasource\">"
+                            + userLogin.objRiskmasterDatabase.DataSourceName
+                            + "</arg><arg type=\"loginname\" key=\"loginname\">"
+                            + userLogin.LoginName
+                            + "</arg><arg type=\"tempfilerowid\" key=\"tempfilerowid\">"
+                            + Conversion.ConvertObjToStr(tempFileRowId)
+                            + "</arg><arg type=\"importfeeSchedule\"  key=\"jobid\">0</arg>"
+                            + "<arg type =\"clientid\" key=\"clientid\">"
+                            + Conversion.ConvertObjToStr(userLogin.ClientId)
+                            + "</arg>"
+                            + "<arg type =\"provider\" key=\"provider\">"
+                            + importFeeScheduleModel.Provider
+                            + "</arg>"
+                            + "<arg type =\"feeschedulename\" key=\"feeschedulename\">"
+                            + importFeeScheduleModel.FeeScheduleName
+                            + "</arg>"
+                            + "<arg type =\"feescheduletype\" key=\"feescheduletype\">"
+                            + importFeeScheduleModel.FeeScheduleType
+                            + "</arg>"
+                            + "<arg type =\"uploadstatus\" key=\"uploadstatus\">"
+                            + importFeeScheduleModel.UploadStatus
+                            + "</arg>"
+                            + "<arg type =\"cptrvu\" key=\"cptrvu\">"
+                            + importFeeScheduleModel.CptRvu
+                            + "</arg>"
+                            + "<arg type =\"gpci\" key=\"gpci\">"
+                            + importFeeScheduleModel.Gpci
+                            + "</arg>"
+                            + "<arg type =\"mods\" key=\"mods\">"
+                            + importFeeScheduleModel.Mods
+                            + "</arg>"
+                            + "<arg type =\"isvalidtoken\" key=\"isvalidtoken\">"
+                            + Conversion.ConvertObjToStr(isValidToken)
+                            + "</arg>"
+                            + "<arg type =\"targetdir\" key=\"targetdir\">"
+                            + importFeeScheduleModel.TargetDir
+                            + "</arg>"
+                            + "<arg type =\"mdbtoxlsxurl\" key=\"mdbtoxlsxurl\">"
+                            + mdbToXlsxUrl
+                            + "</arg>"
+                            + "<arg type =\"feeschtableid\" key=\"feeschtableid\">"
+                            + feeSchTableId
+                            + "</arg>"
+                            + "</Args></Task>";
+
+                int iAlreadyScheduledCount = 0;
+                sSql = RegexCollection.CheckOracleDb().Match(sTMConnectionString).Success
+                    ? $"SELECT COUNT(*) FROM TM_SCHEDULE WHERE TO_CHAR(LOWER(CONFIG)) = TO_CHAR(LOWER('{objSchedule.Config}'))"
+                    : $"SELECT COUNT(*) FROM TM_SCHEDULE WHERE LOWER(CONFIG) = LOWER('{objSchedule.Config}')";
+
+                iAlreadyScheduledCount = Conversion.ConvertObjToInt(DbFactory.ExecuteScalar(sTMConnectionString, sSql), userLogin.ClientId);
+
+                if (iAlreadyScheduledCount > 0)
+                {
+                    // the task is already scheduled. Exiting in which case.
+                    return false;
+                }
+
+                DateTime date;
+                string dateTime = $"{Conversion.GetOverRideDate(userLogin.ClientId, userLogin.Configuration, userLogin.ConnectionStrings).ToShortDateString()} {Conversion.GetOverRideDate(userLogin.ClientId, userLogin.Configuration, userLogin.ConnectionStrings).ToShortTimeString()}";
+                date = Convert.ToDateTime(dateTime);
+                objSchedule.NextRunDTTM = date.ToString("yyyyMMddHHmmss");
+                objSchedule.DayOfMonth = 0;
+                string cronExpression = $"0 {date.Minute} {date.Hour} {date.Day} {date.Month} ? {date.Year}";
+                objSchedule.CronExpression = cronExpression;
+                objSchedule.CronDescription = ExpressionDescriptor.GetDescription(cronExpression);
+
+                objTaskManager.SaveSettings(objSchedule);
+            }
+            catch (RMAppException)
+            {
+                throw;
+            }
+            catch (Exception e)
+            {
+                throw new RMAppException(Globalization.GetString("LossCodeMapping.TaskScheduler.Exception", userLogin.ClientId), e);
+            }
+
+            return true;
         }
     }
 }

@@ -29,7 +29,7 @@ namespace Utilities.Infrastructure
         {
             try
             {
-                BrsHospitalPerDiemValue objBRSHos = new BrsHospitalPerDiemValue(connectionString,base.ClientId, configKeys, connectionStringKeys);
+                BrsHospitalPerDiemValue objBRSHos = new (connectionString,base.ClientId, configKeys, connectionStringKeys);
                 p_objXmlOut = objBRSHos.Get(p_objXmlIn);
                 return true;
             }
@@ -60,7 +60,7 @@ namespace Utilities.Infrastructure
         {
             try
             {
-                BrsHospitalPerDiemValue objBRSHos = new BrsHospitalPerDiemValue(connectionString,base.ClientId, configKeys, connectionStringKeys);
+                BrsHospitalPerDiemValue objBRSHos = new (connectionString,base.ClientId, configKeys, connectionStringKeys);
                 p_objXmlOut = objBRSHos.Save(p_objXmlIn);
                 return true;
             }

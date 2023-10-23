@@ -27,7 +27,7 @@ namespace Utilities.Infrastructure
 		{
 			try
 			{
-                BrscptBasicCodeDetails objBRSCPT = new BrscptBasicCodeDetails(connectionString,base.ClientId, configKeys, connectionStringKeys);
+                BrscptBasicCodeDetails objBRSCPT = new (connectionString,base.ClientId, configKeys, connectionStringKeys);
 				p_objXmlOut = objBRSCPT.Save(p_objXmlIn, base.userLogin);
 				return true;
 			}

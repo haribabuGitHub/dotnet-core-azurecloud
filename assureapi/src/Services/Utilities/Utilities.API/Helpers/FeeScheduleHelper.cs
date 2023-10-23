@@ -7,24 +7,19 @@ namespace Utilities.API.Helpers
 {
     using System;
     using System.Text;
-    using System.Text.RegularExpressions;
     using System.Xml;
     using System.Xml.Linq;
     using Claims.Cache;
     using Claims.Common;
-    using Claims.Db;
     using Claims.ExceptionTypes;
     using Claims.Models;
     using Claims.Security;
     using Claims.Security.Encryption;
     using Claims.Settings;
-    using CronExpressionDescriptor;
-    using Microsoft.Extensions.Configuration;
     using Utilities.Application.Models.FeeSchedule;
     using Utilities.Application.Models.ImportFeeSchedule;
     using Utilities.Infrastructure;
     using Utilities.Infrastructure.Common;
-    using Utilities.Infrastructure.UtilitiesAdaptor;
 
     /// <summary>
     /// FeeScheduleHelper.
@@ -239,7 +234,7 @@ namespace Utilities.API.Helpers
                 return null;
             }
 
-            XmlDocument document = new XmlDocument();
+            XmlDocument document = new ();
             document.LoadXml(data);
             return document;
         }
@@ -252,14 +247,14 @@ namespace Utilities.API.Helpers
         public static XElement BrsModifierValuesXmlDoc(BrsModifierValueListRow brsModifierValue)
         {
             XElement element;
-            StringBuilder sXml = new StringBuilder("<Message>");
+            StringBuilder sXml = new ("<Message>");
             sXml.Append("<Authorization> 27551b50 - b2f4 - 4381 - a669 - d514e21ce3cf </Authorization>");
             sXml.Append("<Call>");
             sXml.Append("<Function></Function>");
             sXml.Append("</Call>");
             sXml.Append("<Document><displaycolumn>");
             sXml.Append("<control name = 'RowId'>" + brsModifierValue.RowId + "</control>");
-            sXml.Append("<control name = 'ModifierCode' codeid ='" + brsModifierValue.Modifier.Id + @"' type = 'code' ></control>");
+            sXml.Append("<control name = 'ModifierCode' codeid ='" + brsModifierValue.Modifier?.Id + @"' type = 'code' ></control>");
             sXml.Append("<control name = 'StartCPT'>" + brsModifierValue.StartCPT + "</control>");
             sXml.Append("<control name = 'EndCPT'>" + brsModifierValue.EndCPT + "</control>");
             sXml.Append("<control name = 'ModValue'>" + brsModifierValue.ModValue + "</control>");
@@ -281,14 +276,19 @@ namespace Utilities.API.Helpers
         public static XElement BrsFactorXmlDoc(Application.Models.FeeSchedule.BrsFactor brsFactor)
         {
             XElement element;
-            StringBuilder sXml = new StringBuilder("<Message>");
+            StringBuilder sXml = new ("<Message>");
             sXml.Append("<Authorization> 27551b50 - b2f4 - 4381 - a669 - d514e21ce3cf </Authorization>");
             sXml.Append("<Call>");
             sXml.Append("<Function></Function>");
             sXml.Append("</Call>");
             sXml.Append("<Document><displaycolumn>");
             sXml.Append("<control type='id' name = 'RowId'>" + brsFactor.RowId + "</control>");
-            sXml.Append("<control name = 'ClinicalCat' codeid ='" + brsFactor.ClinicalCat.Id + @"' type = 'code' ></control>");
+
+            if (brsFactor.ClinicalCat != null)
+            {
+                sXml.Append("<control name = 'ClinicalCat' codeid ='" + brsFactor.ClinicalCat.Id + @"' type = 'code' ></control>");
+            }
+
             sXml.Append("<control name = 'StartCpt'>" + brsFactor.StartCpt + "</control>");
             sXml.Append("<control name = 'EndCpt'>" + brsFactor.EndCpt + "</control>");
             sXml.Append("<control name = 'ConvFact'>" + brsFactor.ConversionFact + "</control>");
@@ -316,7 +316,7 @@ namespace Utilities.API.Helpers
             }
 
             XElement element;
-            StringBuilder sXml = new StringBuilder("<Message>");
+            StringBuilder sXml = new ("<Message>");
             sXml.Append("<Authorization> 27551b50 - b2f4 - 4381 - a669 - d514e21ce3cf </Authorization>");
             sXml.Append("<Call>");
             sXml.Append("<Function></Function>");
@@ -346,10 +346,10 @@ namespace Utilities.API.Helpers
         /// <returns>Fee Schedule List.</returns>
         internal static FeeScheduleList GetFeeScheduleList(UserLogin objUserLogin, IBrsFeeTableAdaptor brsFeeTableAdaptor)
         {
-            FeeScheduleList feeScheduleList = new FeeScheduleList();
+            FeeScheduleList feeScheduleList = new ();
             XmlDocument xmlTemplate;
             xmlTemplate = InputXMLDoc();
-            BusinessAdaptorErrors businessAdaptorErrors = new BusinessAdaptorErrors(objUserLogin.ClientId);
+            BusinessAdaptorErrors businessAdaptorErrors = new (objUserLogin.ClientId);
             brsFeeTableAdaptor.Get(xmlTemplate, ref feeScheduleList, ref businessAdaptorErrors, objUserLogin);
             if (businessAdaptorErrors.Count > 0)
             {
@@ -367,7 +367,7 @@ namespace Utilities.API.Helpers
         /// <returns>Fee Schedule List.</returns>
         internal static MdbFilesList GetMdbFileList(UserLogin objUserLogin, IBrsFeeTableAdaptor brsFeeTableAdaptor)
         {
-            BusinessAdaptorErrors businessAdaptorErrors = new BusinessAdaptorErrors(objUserLogin.ClientId);
+            BusinessAdaptorErrors businessAdaptorErrors = new (objUserLogin.ClientId);
             MdbFilesList mdbFilesList = brsFeeTableAdaptor.GetMdbList(ref businessAdaptorErrors, objUserLogin);
             if (businessAdaptorErrors.Count > 0)
             {
@@ -380,149 +380,21 @@ namespace Utilities.API.Helpers
         /// <summary>
         /// ScheduleTask.
         /// </summary>
-        /// <param name="userLogin">The userLogin.</param>
+        /// <param name="objUserLogin">The userLogin.</param>
         /// <param name="importFeeScheduleModel">The importFeeScheduleModel.</param>
         /// <param name="isValidToken">The isValidToken.</param>
+        /// <param name="brsFeeTableAdaptor">The brsFeeTableAdaptor.</param>
         /// <returns>bool.</returns>
-        internal static bool ScheduleTask(UserLogin userLogin, ImportFeeScheduleModel importFeeScheduleModel, bool isValidToken)
+        internal static bool ScheduleTask(UserLogin objUserLogin, ImportFeeScheduleModel importFeeScheduleModel, bool isValidToken, IBrsFeeTableAdaptor brsFeeTableAdaptor)
         {
-            Infrastructure.UtilitiesAdaptor.TaskManager objTaskManager;
-            string mdbToXlsxUrl = string.Format(userLogin.Configuration.GetValue<string>("ExportFeeSchduleAPIUrl")) + "ExportFeeSchedule";
-            string sTMConnectionString;
-            int tempFileRowId = 0;
-            try
+            BusinessAdaptorErrors businessAdaptorErrors = new (objUserLogin.ClientId);
+            bool result = brsFeeTableAdaptor.ScheduleTask(objUserLogin, importFeeScheduleModel, ref businessAdaptorErrors, isValidToken);
+            if (businessAdaptorErrors.Count > 0)
             {
-                string sSQL = "SELECT TABLE_ID FROM FEE_TABLES WHERE USER_TABLE_NAME='" + importFeeScheduleModel.FeeScheduleName + "'";
-                string feeSchTableId = Conversion.ConvertObjToStr(DbFactory.ExecuteScalar(userLogin.objRiskmasterDatabase.ConnectionString, sSQL));
-
-                objTaskManager = new Infrastructure.UtilitiesAdaptor.TaskManager(userLogin, userLogin.ClientId, userLogin.Configuration, userLogin.ConnectionStrings);
-                ScheduleDetails objSchedule;
-                int iTypeId = 0;
-                objSchedule = new ScheduleDetails
-                {
-                    ScheduleState = 1,
-                    ScheduleTypeId = 1,
-                };
-
-                sTMConnectionString = userLogin.ConnectionStrings.TaskManagerDataSource;
-                string sSql = "SELECT TASK_TYPE_ID  FROM TM_TASK_TYPE  WHERE NAME  = 'Import Fee Schedule' ";
-                using (DbReader objRdr = DbFactory.ExecuteReader(sTMConnectionString, sSql))
-                {
-                    if (objRdr.Read())
-                    {
-                        iTypeId = Conversion.ConvertObjToInt(objRdr[0], userLogin.ClientId);
-                    }
-                    else
-                    {
-                        throw new RMAppException(Globalization.GetString("LossCodeMapping.NotFound.Task", userLogin.ClientId));
-                    }
-                }
-
-                objSchedule.TaskTypeId = iTypeId;
-                objSchedule.IntervalTypeId = 0;
-                objSchedule.Interval = 0;
-                objSchedule.TrigDirectory = string.Empty;
-                objSchedule.FinalRunDTTM = string.Empty;
-                objSchedule.TaskName = "Import Fee Schedule";
-                objSchedule.Mon = 0;
-                objSchedule.Tue = 0;
-                objSchedule.Wed = 0;
-                objSchedule.Thu = 0;
-                objSchedule.Fri = 0;
-                objSchedule.Sat = 0;
-                objSchedule.Sun = 0;
-                objSchedule.Jan = 0;
-                objSchedule.Feb = 0;
-                objSchedule.Mar = 0;
-                objSchedule.Apr = 0;
-                objSchedule.May = 0;
-                objSchedule.Jun = 0;
-                objSchedule.Jul = 0;
-                objSchedule.Aug = 0;
-                objSchedule.Sep = 0;
-                objSchedule.Oct = 0;
-                objSchedule.Nov = 0;
-                objSchedule.Dec = 0;
-                objSchedule.Config = "<Task Name=\"ImportFeeSchedule\" cmdline=\"yes\"><Path>ImportFeeSchedule.exe</Path><Args><arg type=\"datasource\" key=\"datasource\">"
-                            + userLogin.objRiskmasterDatabase.DataSourceName
-                            + "</arg><arg type=\"loginname\" key=\"loginname\">"
-                            + userLogin.LoginName
-                            + "</arg><arg type=\"tempfilerowid\" key=\"tempfilerowid\">"
-                            + Conversion.ConvertObjToStr(tempFileRowId)
-                            + "</arg><arg type=\"importfeeSchedule\"  key=\"jobid\">0</arg>"
-                            + "<arg type =\"clientid\" key=\"clientid\">"
-                            + Conversion.ConvertObjToStr(userLogin.ClientId)
-                            + "</arg>"
-                            + "<arg type =\"provider\" key=\"provider\">"
-                            + importFeeScheduleModel.Provider
-                            + "</arg>"
-                            + "<arg type =\"feeschedulename\" key=\"feeschedulename\">"
-                            + importFeeScheduleModel.FeeScheduleName
-                            + "</arg>"
-                            + "<arg type =\"feescheduletype\" key=\"feescheduletype\">"
-                            + importFeeScheduleModel.FeeScheduleType
-                            + "</arg>"
-                            + "<arg type =\"uploadstatus\" key=\"uploadstatus\">"
-                            + importFeeScheduleModel.UploadStatus
-                            + "</arg>"
-                            + "<arg type =\"cptrvu\" key=\"cptrvu\">"
-                            + importFeeScheduleModel.CptRvu
-                            + "</arg>"
-                            + "<arg type =\"gpci\" key=\"gpci\">"
-                            + importFeeScheduleModel.Gpci
-                            + "</arg>"
-                            + "<arg type =\"mods\" key=\"mods\">"
-                            + importFeeScheduleModel.Mods
-                            + "</arg>"
-                            + "<arg type =\"isvalidtoken\" key=\"isvalidtoken\">"
-                            + Conversion.ConvertObjToStr(isValidToken)
-                            + "</arg>"
-                            + "<arg type =\"targetdir\" key=\"targetdir\">"
-                            + importFeeScheduleModel.TargetDir
-                            + "</arg>"
-                            + "<arg type =\"mdbtoxlsxurl\" key=\"mdbtoxlsxurl\">"
-                            + mdbToXlsxUrl
-                            + "</arg>"
-                            + "<arg type =\"feeschtableid\" key=\"feeschtableid\">"
-                            + feeSchTableId
-                            + "</arg>"
-                            + "</Args></Task>";
-
-                int iAlreadyScheduledCount = 0;
-                Regex regex = new Regex(@"^(?<start>.*){(?<driver>Oracle.*)}(?<end>.*)$", RegexOptions.IgnoreCase);
-                sSql = regex.Match(sTMConnectionString).Success
-                    ? $"SELECT COUNT(*) FROM TM_SCHEDULE WHERE TO_CHAR(LOWER(CONFIG)) = TO_CHAR(LOWER('{objSchedule.Config}'))"
-                    : $"SELECT COUNT(*) FROM TM_SCHEDULE WHERE LOWER(CONFIG) = LOWER('{objSchedule.Config}')";
-
-                iAlreadyScheduledCount = Conversion.ConvertObjToInt(DbFactory.ExecuteScalar(sTMConnectionString, sSql), userLogin.ClientId);
-
-                if (iAlreadyScheduledCount > 0)
-                {
-                    // the task is already scheduled. Exiting in which case.
-                    return false;
-                }
-
-                DateTime date;
-                string dateTime = $"{Conversion.GetOverRideDate(userLogin.ClientId, userLogin.Configuration, userLogin.ConnectionStrings).ToShortDateString()} {Conversion.GetOverRideDate(userLogin.ClientId, userLogin.Configuration, userLogin.ConnectionStrings).ToShortTimeString()}";
-                date = Convert.ToDateTime(dateTime);
-                objSchedule.NextRunDTTM = date.ToString("yyyyMMddHHmmss");
-                objSchedule.DayOfMonth = 0;
-                string cronExpression = $"0 {date.Minute} {date.Hour} {date.Day} {date.Month} ? {date.Year}";
-                objSchedule.CronExpression = cronExpression;
-                objSchedule.CronDescription = ExpressionDescriptor.GetDescription(cronExpression);
-
-                objTaskManager.SaveSettings(objSchedule);
-            }
-            catch (RMAppException)
-            {
-                throw;
-            }
-            catch (Exception e)
-            {
-                throw new RMAppException(Globalization.GetString("LossCodeMapping.TaskScheduler.Exception", userLogin.ClientId), e);
+                throw new RMAppException(businessAdaptorErrors[0].oException.InnerException.Message);
             }
 
-            return true;
+            return result;
         }
 
         /// <summary>
@@ -533,11 +405,13 @@ namespace Utilities.API.Helpers
         /// <returns>BrsModifierValuesList.</returns>
         internal static BrsModifierValuesList GetModifierValueList(UserLogin objUserLogin, BrsModifierValuesList brsModifierValuesListResponse)
         {
-            for (int i = 0; i < brsModifierValuesListResponse.BrsModifierListRow.Count; i++)
+            using LocalCache objCache = new (objUserLogin.objRiskmasterDatabase.ConnectionString, objUserLogin.ClientId, objUserLogin.Configuration, objUserLogin.ConnectionStrings);
+
+            if (brsModifierValuesListResponse != null)
             {
-                using (LocalCache objCache = new LocalCache(objUserLogin.objRiskmasterDatabase.ConnectionString, objUserLogin.ClientId, objUserLogin.Configuration, objUserLogin.ConnectionStrings))
+                for (int i = 0; i < brsModifierValuesListResponse.BrsModifierListRow.Count; i++)
                 {
-                    Codes codes = new Codes()
+                    Codes codes = new ()
                     {
                         Id = Conversion.ConvertStrToInteger(brsModifierValuesListResponse.BrsModifierListRow[i].ModifierCode),
                         Desc = objCache.GetCodeDesc(Conversion.ConvertStrToInteger(brsModifierValuesListResponse.BrsModifierListRow[i].ModifierCode)),
@@ -558,15 +432,18 @@ namespace Utilities.API.Helpers
         /// <returns>BrsFactorList.</returns>
         internal static BrsFactorList GeFactorList(BrsFactorList factorListResponse)
         {
-            for (int i = 0; i < factorListResponse.FactorList.Count; i++)
+            if (factorListResponse != null)
             {
-                Codes codes = new Codes()
+                for (int i = 0; i < factorListResponse.FactorList.Count; i++)
                 {
-                    Id = Conversion.ConvertStrToInteger(factorListResponse.FactorList[i].RowId),
-                    Desc = factorListResponse.FactorList[i].ClinicalCategory,
-                    ShortCode = factorListResponse.FactorList[i].ClinicalCatCode,
-                };
-                factorListResponse.FactorList[i].ClinicalCat = codes;
+                    Codes codes = new ()
+                    {
+                        Id = Conversion.ConvertStrToInteger(factorListResponse.FactorList[i].RowId),
+                        Desc = factorListResponse.FactorList[i].ClinicalCategory,
+                        ShortCode = factorListResponse.FactorList[i].ClinicalCatCode,
+                    };
+                    factorListResponse.FactorList[i].ClinicalCat = codes;
+                }
             }
 
             return factorListResponse;
@@ -580,11 +457,13 @@ namespace Utilities.API.Helpers
         /// <returns>BasicCptCodeList.</returns>
         internal static BasicCptCodeList GetBasicCptList(UserLogin objUserLogin, BasicCptCodeList basicCptCodeListResponse)
         {
-            for (int i = 0; i < basicCptCodeListResponse.BrsBasicCptCodeList.Count; i++)
+            using LocalCache objCache = new (objUserLogin.objRiskmasterDatabase.ConnectionString, objUserLogin.ClientId, objUserLogin.Configuration, objUserLogin.ConnectionStrings);
+
+            if (basicCptCodeListResponse != null)
             {
-                using (LocalCache objCache = new LocalCache(objUserLogin.objRiskmasterDatabase.ConnectionString, objUserLogin.ClientId, objUserLogin.Configuration, objUserLogin.ConnectionStrings))
+                for (int i = 0; i < basicCptCodeListResponse.BrsBasicCptCodeList.Count; i++)
                 {
-                    Codes codes = new Codes()
+                    Codes codes = new ()
                     {
                         Id = Conversion.ConvertStrToInteger(basicCptCodeListResponse.BrsBasicCptCodeList[i].SpecialityCodeId),
                         Desc = objCache.GetCodeDesc(Conversion.ConvertStrToInteger(basicCptCodeListResponse.BrsBasicCptCodeList[i].SpecialityCodeId)),
@@ -607,9 +486,9 @@ namespace Utilities.API.Helpers
         internal static bool DeleteFeeSchedule(UserLogin objUserLogin, IBrsFeeTableAdaptor brsFeeTableAdaptor, string rowId)
         {
             XmlDocument xmlTemplate;
-            XmlDocument p_objXmlOut = new XmlDocument();
+            XmlDocument p_objXmlOut = new ();
             xmlTemplate = InputXMLDocForDelete(rowId);
-            BusinessAdaptorErrors businessAdaptorErrors = new BusinessAdaptorErrors(objUserLogin.ClientId);
+            BusinessAdaptorErrors businessAdaptorErrors = new (objUserLogin.ClientId);
             brsFeeTableAdaptor.Delete(xmlTemplate, ref p_objXmlOut, ref businessAdaptorErrors, objUserLogin);
             if (businessAdaptorErrors.Count > 0)
             {
@@ -629,9 +508,9 @@ namespace Utilities.API.Helpers
         internal static bool DeleteBrsModifierValue(UserLogin objUserLogin, IBrsModifierValueAdaptor brsModifierValueAdaptor, int rowId)
         {
             XmlDocument xmlTemplate;
-            XmlDocument p_objXmlOut = new XmlDocument();
+            XmlDocument p_objXmlOut = new ();
             xmlTemplate = InputXMLDocForModifierValueDelete(rowId);
-            BusinessAdaptorErrors businessAdaptorErrors = new BusinessAdaptorErrors(objUserLogin.ClientId);
+            BusinessAdaptorErrors businessAdaptorErrors = new (objUserLogin.ClientId);
             brsModifierValueAdaptor.Delete(xmlTemplate, ref p_objXmlOut, ref businessAdaptorErrors, objUserLogin);
             if (businessAdaptorErrors.Count > 0)
             {
@@ -651,7 +530,7 @@ namespace Utilities.API.Helpers
         {
             bool result = false;
 
-            SysSettings sysSettings = new SysSettings(objUserLogin.objRiskmasterDatabase.ConnectionString, objUserLogin.ClientId, objUserLogin.Configuration, objUserLogin.ConnectionStrings);
+            SysSettings sysSettings = new (objUserLogin.objRiskmasterDatabase.ConnectionString, objUserLogin.ClientId, objUserLogin.Configuration, objUserLogin.ConnectionStrings);
 
             if (!string.IsNullOrEmpty(token))
             {
