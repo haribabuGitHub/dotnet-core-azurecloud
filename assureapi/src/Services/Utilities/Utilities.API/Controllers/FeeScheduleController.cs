@@ -644,7 +644,7 @@ namespace Utilities.API.Controllers
             {
                 RMConfigurator objRMConfig = new (this.UserLogin.Configuration);
 
-                string filePath = Path.Combine(Path.Combine(objRMConfig.UserDataPath, "BRSTargetFolder"), fileName + @".mdb");
+                string filePath = Path.Combine(Path.Combine(Path.Combine(objRMConfig.BasePath, "userdata"), "BRSTargetFolder"), fileName + @".mdb");
 
                 string feeScheduleTypeName = FeeScheduleHelper.GetFeeScheduleTypeName(feeScheduleType);
 
