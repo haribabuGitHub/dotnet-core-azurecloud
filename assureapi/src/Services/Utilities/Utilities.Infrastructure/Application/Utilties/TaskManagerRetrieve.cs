@@ -936,7 +936,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             using DbReader objReader = DbFactory.GetDbReader(this.ConnectionString, sSQL);
             while (objReader.Read())
             {
-                if (objRemoveJobsList.Contains(Conversion.ConvertObjToStr(objReader.GetValue("SYSTEM_MODULE_NAME"))))
+                if (objRemoveJobsList.Contains(Conversion.ConvertObjToStr(objReader.GetValue("SYSTEM_MODULE_NAME")))||objRemoveJobsList.Contains(Conversion.ConvertObjToStr(objReader.GetValue("NAME"))))
                 {
                     continue;
                 }
@@ -1002,6 +1002,14 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             {
                 objRemoveJobsList.Add("Viewpost");
             }
+            // RMA-107253 starts
+            if (!Conversion.ConvertStrToBool(objsettings.RetrieveSystemSettings("USE_IVANS")))
+            {
+                objRemoveJobsList.Add("Ivans");
+                
+            }
+
+            // RMA-107253 ends
         }
 
         /// <summary>
