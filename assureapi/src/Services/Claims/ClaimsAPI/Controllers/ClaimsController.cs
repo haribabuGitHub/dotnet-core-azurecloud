@@ -8,6 +8,7 @@
     using Claims.Common;
     using Claims.Infrastructure;
     using Claims.Models;
+    using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Hosting;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Configuration;
@@ -160,6 +161,19 @@
             this.RequestData.SysExData.TrySetMember("EventId", eventId);
             this.RequestData.ViewModel = new Claim();
             return await this.ProcessRequest();
+        }
+
+        /// <summary>
+        /// Test route for platform.
+        /// </summary>
+        /// <returns>Test route for platform testing.</returns>
+        [HttpGet]
+        [Route("claimstest")]
+        [AllowAnonymous]
+        public IActionResult ClaimsTest()
+        {
+            string success = "Connected With Claims Services master";
+            return new OkObjectResult(success);
         }
 
         /// <summary>

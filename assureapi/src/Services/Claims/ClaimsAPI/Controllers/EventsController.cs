@@ -119,6 +119,19 @@
             return await ProcessRequest();
         }
 
+        /// <summary>
+        /// Test route for platform.
+        /// </summary>
+        /// <returns>Test route for platform testing.</returns>
+        [HttpGet]
+        [Route("eventstest")]
+        [AllowAnonymous]
+        public IActionResult EventsTest()
+        {
+            string success = "Connected With Events Services master";
+            return new OkObjectResult(success);
+        }
+
         protected override void GenerateSelfLink(IUrlHelper url)
         {
             base.GenerateSelfLink(url);
