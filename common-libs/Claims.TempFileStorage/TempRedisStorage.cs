@@ -16,10 +16,10 @@ namespace Claims.TempFileStorage
         /// <param name="fileData">The filedata which needs to be added to Temp RedisStorage</param>
         /// <param name="tempFileConfig">The tempFileConfig which needs to Connectionstring ,folder path </param>
         /// <returns>If the Insert is successful or not</returns>
-        public FileResponse AddChunk(ChunkToUpload fileData, TempFileUploadConfig tempFileConfig)
+        public FileResponse Add(IFormFile fileData, TempFileUploadConfig tempFileConfig)
         {
-            string FileName = fileData.FileName + "$^$" + fileData.ChunkNumber + "$^$" + fileData.UploadId;
-            FileResponse response = new FileResponse
+            string FileName = fileData.FileName + "$^$" + DateTime.Now.ToString("yyyyMMddHHmmss");
+            FileResponse response = new ()
             {
                 FileName = FileName
             };
@@ -32,14 +32,23 @@ namespace Claims.TempFileStorage
         /// <param name="fileData">The filedata which needs to be added to Temp RedisStorage</param>
         /// <param name="tempFileConfig">The tempFileConfig which needs to Connectionstring ,folder path </param>
         /// <returns>If the Insert is successful or not</returns>
-        public FileResponse Add(IFormFile fileData, TempFileUploadConfig tempFileConfig)
+        public FileResponse AddChunk(ChunkToUpload fileData, TempFileUploadConfig tempFileConfig)
         {
-            string FileName = fileData.FileName + "$^$" + DateTime.Now.ToString("yyyyMMddHHmmss");
-            FileResponse response = new FileResponse
+            string FileName = fileData.FileName + "$^$" + fileData.ChunkNumber + "$^$" + fileData.UploadId;
+            FileResponse response = new ()
             {
                 FileName = FileName
             };
             return response;
+        }
+        public FileDetail GetFile(string FileName, TempFileUploadConfig tempFileConfig)
+        {
+            throw new NotImplementedException();
+        }
+
+        public string GetUploadId(string fileName)
+        {
+            return Guid.NewGuid().ToString();
         }
 
         /// <summary>
@@ -51,29 +60,18 @@ namespace Claims.TempFileStorage
         public FileResponse MergeChunks(UploadComplete fileDetails, TempFileUploadConfig tempFileConfig)
         {
             string FileName = fileDetails.FileName + "$^$" + DateTime.Now.ToString("yyyyMMddHHmmss");
-            FileResponse response = new FileResponse
+            FileResponse response = new ()
             {
                 FileName = FileName
             };
             return response;
         }
-
-        public string GetUploadId(string fileName)
-        {
-           return Guid.NewGuid().ToString();
-        }
-
-        public FileDetail GetFile(string FileName, TempFileUploadConfig tempFileConfig)
-        {
-            throw new NotImplementedException();
-        }
-
-        public FileResponse RemoveFile(string fileName,string uploadId, TempFileUploadConfig tempFileConfig)
-        {
-            throw new NotImplementedException();
-        }
-
         public FileResponse MergeChunks(string uploadId, string fileName, TempFileUploadConfig tempFileConfig)
+        {
+            throw new NotImplementedException();
+        }
+
+        public FileResponse RemoveFile(string fileName, string uploadId, TempFileUploadConfig tempFileConfig)
         {
             throw new NotImplementedException();
         }
