@@ -5,6 +5,7 @@ namespace ClaimsAPI
     using Claims.Infrastructure;
     using Microsoft.AspNetCore.Builder;
     using Microsoft.AspNetCore.Hosting;
+    using Microsoft.AspNetCore.Http;
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.DependencyInjection;
     using Microsoft.Extensions.Hosting;
@@ -69,6 +70,7 @@ namespace ClaimsAPI
             app.UseRouting();
             app.UseAuthentication();
             app.UseAuthorization();
+            app.UsePathBase(new PathString("/claim"));
             app.UseEndpoints(endpoints =>
             {
                 endpoints.MapControllers();
