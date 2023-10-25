@@ -2,18 +2,83 @@
 // Copyright (c) PlaceholderCompany. All rights reserved.
 // </copyright>
 
-using Claims.Common;
-using Claims.Db;
-using Claims.Models;
-using Microsoft.AspNetCore.Http;
-using System;
-using System.Collections.Generic;
-using System.IO;
-
 namespace Claims.TempFileStorage
 {
+    using Claims.Common;
+    using Claims.Db;
+    using Claims.Models;
+    using Microsoft.AspNetCore.Http;
+    using System;
+    using System.Collections.Generic;
+    using System.IO;
+
     public class TempDatabaseStorage : ITempFileStorage
     {
+        /// <summary>
+        /// inserts the whole file into the Temp DatabaseStorage
+        /// </summary>
+        /// <param name="fileData">The filedata which needs to be added to Temp DatabaseStorage</param>
+        /// <param name="tempFileConfig">The tempFileConfig which needs to Connectionstring ,folder path </param>
+        /// <returns>If the Insert is successful or not</returns>
+        public FileResponse Add(IFormFile fileData, TempFileUploadConfig tempFileConfig)
+        {
+            FileResponse response = null;
+            int isSucessCount = 0;
+            string fileName;
+            using MemoryStream stream = new();
+            fileData.CopyTo(stream);
+            stream.Position = 0;
+            int chunckSize = 1000000; //1MB
+            int totalChunks = (int)(stream.Length / chunckSize);
+            Guid UploadId = Guid.NewGuid();
+            if (totalChunks > 1)
+            {
+                int rowId = 0;
+                totalChunks++;
+                for (int i = 0; i < totalChunks; i++)
+                {
+                    fileName = $"{fileData.FileName}$^${i}$^${UploadId}";
+                    long position = (i * (long)chunckSize);
+                    int toRead = (int)Math.Min(stream.Length - position, chunckSize);
+                    byte[] buffer = new byte[toRead];
+                    stream.Read(buffer, 0, buffer.Length);
+                    Dictionary<string, dynamic> dicParm = new()
+                    {
+                        ["ClientId"] = tempFileConfig.ClientId,
+                        ["TableName"] = "TEMP_CHUNK_STORAGE",
+                        ["FieldContentName"] = "FILE_CONTENT",
+                        ["FieldRowIDName"] = "ROW_ID",
+                        ["UploadId"] = UploadId.ToString(),
+                        ["FileName"] = fileName,
+                        ["ChunkNumber"] = i,
+                        ["ChunkSize"] = totalChunks
+                    };
+
+                    using var ms = new MemoryStream(buffer);
+                    using DbWriter objWriter = FileStorageCommon.AddChunksInDb(dicParm, tempFileConfig.ConnectionString);
+                    rowId = SaveFileDetail(tempFileConfig.ConnectionString, objWriter, ms, dicParm);
+                }
+                if (rowId > 0)
+                {
+                    isSucessCount = TempDbStroageProcess(fileData.FileName, UploadId, null, true, tempFileConfig);
+                }
+            }
+            else
+            {
+                isSucessCount = TempDbStroageProcess(fileData.FileName, UploadId, stream, false, tempFileConfig);
+            }
+            if (isSucessCount > 0)
+            {
+                response = new FileResponse
+                {
+                    FileName = fileData.FileName,
+                    UploadId = UploadId.ToString(),
+                    Success = true
+                };
+            }
+            return response;
+        }
+
         /// <summary>
         /// inserts the chunk into the Temp DatabaseStorage
         /// </summary>
@@ -24,122 +89,37 @@ namespace Claims.TempFileStorage
         {
             FileResponse response = null;
             int irowId;
-            string FileName = fileData.FileName + "$^$" + fileData.ChunkNumber + "$^$" + DateTime.Now.ToString("yyyyMMddHHmmss");
-            fileData.FileName = FileName;
-            Dictionary<string, dynamic> dicParm = new Dictionary<string, dynamic>();
-            dicParm["TableName"] = "TEMP_CHUNK_STORAGE";
-            dicParm["ClientId"] = tempFileConfig.ClientId;
-            dicParm["FieldContentName"] = "FILE_CONTENT";
-            dicParm["FieldRowIDName"] = "ROW_ID";
+            Dictionary<string, dynamic> dicParm = new ()
+            {
+                ["TableName"] = "TEMP_CHUNK_STORAGE",
+                ["ClientId"] = tempFileConfig.ClientId,
+                ["FieldContentName"] = "FILE_CONTENT",
+                ["FieldRowIDName"] = "ROW_ID",
+                ["UploadId"] = fileData.UploadId,
+                ["FileName"] = fileData.FileName,
+                ["ChunkNumber"] = fileData.ChunkNumber,
+                ["ChunkSize"] = fileData.ChunkSize
+            };
 
-            dicParm["UploadId"] = fileData.UploadId;
-            dicParm["FileName"] = FileName;
-            dicParm["ChunkNumber"] = fileData.ChunkNumber;
-            dicParm["ChunkSize"] = fileData.ChunkSize;
-            using (MemoryStream ms = new MemoryStream())
+            using (MemoryStream ms = new())
             {
                 fileData.File.CopyTo(ms);
                 ms.Position = 0;
-                using (DbWriter objWriter = FileStorageCommon.AddChunksInDb(dicParm, tempFileConfig.ConnectionString))
-                {
-                    irowId = SaveFileDetail(tempFileConfig.ConnectionString, objWriter, ms, dicParm);
-                }
+                using DbWriter objWriter = FileStorageCommon.AddChunksInDb(dicParm, tempFileConfig.ConnectionString);
+                irowId = SaveFileDetail(tempFileConfig.ConnectionString, objWriter, ms, dicParm);
             }
+
             if (irowId > 0)
             {
                 response = new FileResponse
                 {
-                    FileName = FileName,
+                    FileName = fileData.FileName,
                     UploadId = fileData.UploadId,
                     Success = true
                 };
             }
             return response;
         }
-
-        /// <summary>
-        /// inserts the whole file into the Temp DatabaseStorage
-        /// </summary>
-        /// <param name="fileData">The filedata which needs to be added to Temp DatabaseStorage</param>
-        /// <param name="tempFileConfig">The tempFileConfig which needs to Connectionstring ,folder path </param>
-        /// <returns>If the Insert is successful or not</returns>
-        public FileResponse Add(IFormFile fileData, TempFileUploadConfig tempFileConfig)
-        {
-            MemoryStream stream = null;
-            try
-            {
-                FileResponse response = null;
-                int isSucessCount = 0;
-                string FileName;
-                Dictionary<string, dynamic> dicParm = null;
-                stream = new MemoryStream();
-                fileData.CopyTo(stream);
-                stream.Position = 0;
-
-                int chunckSize = 1000000; //1MB
-                int totalChunks = (int)(stream.Length / chunckSize);
-                Guid UploadId = Guid.NewGuid();
-                if (totalChunks > 1)
-                {
-                    int rowId = 0;
-                    totalChunks++;
-                    for (int i = 0; i < totalChunks; i++)
-                    {
-                        FileName = fileData.FileName + "$^$" + i + "$^$" + UploadId;
-                        long position = (i * (long)chunckSize);
-                        int toRead = (int)Math.Min(stream.Length - position, chunckSize);
-                        byte[] buffer = new byte[toRead];
-                        stream.Read(buffer, 0, buffer.Length);
-                        dicParm = new Dictionary<string, dynamic>();
-                        dicParm["ClientId"] = tempFileConfig.ClientId;
-                        dicParm["TableName"]= "TEMP_CHUNK_STORAGE";
-                        dicParm["FieldContentName"] = "FILE_CONTENT";
-                        dicParm["FieldRowIDName"] = "ROW_ID";
-
-                        dicParm["UploadId"] = UploadId.ToString();
-                        dicParm["FileName"] = FileName;
-                        dicParm["ChunkNumber"] = i;
-                        dicParm["ChunkSize"] = totalChunks;
-                        using (var ms = new MemoryStream(buffer))
-                        {
-                            using (DbWriter objWriter = FileStorageCommon.AddChunksInDb(dicParm, tempFileConfig.ConnectionString))
-                            {
-                                rowId= SaveFileDetail(tempFileConfig.ConnectionString, objWriter, ms, dicParm);
-                            }
-                        }
-                    }
-                    if (rowId > 0)
-                    {
-                        isSucessCount= TempDbStroageProcess(fileData.FileName, UploadId, null, true, tempFileConfig);
-                    }
-                }
-                else
-                {
-                    isSucessCount= TempDbStroageProcess(fileData.FileName, UploadId, stream, false, tempFileConfig);
-                }
-                if (isSucessCount > 0)
-                {
-                    response = new FileResponse
-                    {
-                        FileName = fileData.FileName,
-                        UploadId = UploadId.ToString(),
-                        Success = true
-                    };
-                }
-                return response;
-            }
-           
-            finally
-            {
-                if (stream != null)
-                {
-                    stream.Close();
-                    stream.Dispose();
-                }
-            }
-
-        }
-
         /// <summary>
         /// Gte File for DB
         /// </summary>
@@ -150,15 +130,17 @@ namespace Claims.TempFileStorage
         {
             string TableName = "TEMP_DOCUMENT_STORAGE";
             string FileConentFieldName = "FILE_CONTENT";
-            FileDetail fileDetail = new FileDetail();
-            fileDetail.FileContent = new MemoryStream();
-            List<StreamedUploadDocumentType> FileContentList = new List<StreamedUploadDocumentType>();
+            FileDetail fileDetail = new ()
+            {
+                FileContent = new MemoryStream()
+            };
+            List<StreamedUploadDocumentType> FileContentList = new ();
             StreamedUploadDocumentType fileContent = FileStorageCommon.GetFilesFromDb(TableName, FileConentFieldName, FileName, tempFileConfig.ConnectionString);
 
             if (fileContent != null && fileContent.IsChunk)
             {
                 TableName = "TEMP_CHUNK_STORAGE";
-                FileContentList = FileStorageCommon.GetChunksFromDb(TableName,fileContent.UploadId, tempFileConfig.ConnectionString, tempFileConfig.ClientId);
+                FileContentList = FileStorageCommon.GetChunksFromDb(TableName, fileContent.UploadId, tempFileConfig.ConnectionString, tempFileConfig.ClientId);
             }
             else if (fileContent != null)
             {
@@ -166,31 +148,17 @@ namespace Claims.TempFileStorage
             }
             foreach (var strm in FileContentList)
             {
-                MemoryStream ms = new MemoryStream(strm.FileContents);
+                using MemoryStream ms = new (strm.FileContents);
                 ms.CopyTo(fileDetail.FileContent);
                 ms.Close();
             }
+
             fileDetail.FileContent.Position = 0;
             return fileDetail;
         }
-        private int TempDbStroageProcess(string fileName, Guid UploadId, MemoryStream stream, bool IsChunk, TempFileUploadConfig tempFileConfig)
+        public string GetUploadId(string fileName)
         {
-            int iRowId = 0;
-           string FileName = fileName + "$^$" + DateTime.Now.ToString("yyyyMMddHHmmss");
-            Dictionary<string, dynamic> dicParm = new Dictionary<string, dynamic>();
-            dicParm["ClientId"] = tempFileConfig.ClientId;
-            dicParm.Add("TableName", "TEMP_DOCUMENT_STORAGE");
-            dicParm.Add("FieldContentName", "FILE_CONTENT");
-            dicParm.Add("FieldRowIDName", "ROW_ID");
-
-            dicParm.Add("FileName", FileName);
-            dicParm.Add("UploadId", UploadId);
-            dicParm.Add("IsChunk", IsChunk);
-            using (DbWriter objWriter = FileStorageCommon.AddFileInDbStorage(dicParm, tempFileConfig.ConnectionString))
-            {
-                iRowId= SaveFileDetail(tempFileConfig.ConnectionString, objWriter, stream, dicParm);
-            }
-            return iRowId;
+            return Guid.NewGuid().ToString();
         }
 
         /// <summary>
@@ -201,59 +169,88 @@ namespace Claims.TempFileStorage
         /// <returns>If the Insert is successful or not</returns>
         public FileResponse MergeChunks(UploadComplete fileDetails, TempFileUploadConfig tempFileConfig)
         {
-            int iRowId;
-            FileResponse response= null;
+            int rowId;
+            FileResponse response = null;
             string connectionStr = tempFileConfig.ConnectionString;
-            string FileName = fileDetails.FileName + "$^$" + DateTime.Now.ToString("yyyyMMddHHmmss");
-            Dictionary<string, dynamic> parms = new Dictionary<string, dynamic>();
-            parms["ClientId"] = tempFileConfig.ClientId;
-            parms.Add("TableName", "TEMP_DOCUMENT_STORAGE");
-            parms.Add("FieldContentName", "FILE_CONTENT");
-            parms.Add("FieldRowIDName", "ROW_ID");
-            parms.Add("FileName", FileName);
-            parms.Add("UploadId", fileDetails.UploadId);
-            parms.Add("IsChunk", true);
+            Dictionary<string, dynamic> parms = new()
+            {
+                { "ClientId", tempFileConfig.ClientId },
+                { "TableName", "TEMP_DOCUMENT_STORAGE" },
+                { "FieldContentName", "FILE_CONTENT" },
+                { "FieldRowIDName", "ROW_ID" },
+                { "FileName", fileDetails.FileName },
+                { "UploadId", fileDetails.UploadId },
+                { "IsChunk", true }
+            };
 
             using (DbWriter objWriter = FileStorageCommon.AddFileInDbStorage(parms, tempFileConfig.ConnectionString))
             {
-                iRowId = SaveFileDetail(connectionStr, objWriter, null, parms);
+                rowId = SaveFileDetail(connectionStr, objWriter, null, parms);
             }
 
-            if (iRowId > 0)
+            if (rowId > 0)
             {
                 response = new FileResponse
                 {
-                    FileName = FileName,
+                    FileName = fileDetails.FileName,
                     UploadId = fileDetails.UploadId,
                     Success = true
-
                 };
             }
+
             return response;
         }
 
-        public string GetUploadId(string FileName, TempFileUploadConfig tempFileConfig)
+        public FileResponse MergeChunks(string uploadId, string fileName, TempFileUploadConfig tempFileConfig)
         {
-            return DateTime.Now.ToString("yyyyMMddHHmmssFFF");
+            int rowId;
+            FileResponse response = null;
+            string connectionStr = tempFileConfig.ConnectionString;
+            Dictionary<string, dynamic> parms = new()
+            {
+                { "TableName", "TEMP_DOCUMENT_STORAGE" },
+                { "FieldContentName", "FILE_CONTENT" },
+                { "FieldRowIDName", "ROW_ID" },
+                { "FileName",fileName },
+                { "UploadId",uploadId },
+                { "IsChunk", true }
+            };
+
+            using (DbWriter objWriter = FileStorageCommon.AddFileInDbStorage(parms, tempFileConfig.ConnectionString))
+            {
+                rowId = SaveFileDetail(connectionStr, objWriter, null, parms);
+            }
+
+            if (rowId > 0)
+            {
+                response = new FileResponse
+                {
+                    FileName = fileName,
+                    UploadId = uploadId,
+                    Success = true
+                };
+            }
+
+            return response;
         }
 
         /// <summary>
         /// RemoveFile form db
         /// </summary>
-        /// <param name="FileName">The FileName</param>
+        /// <param name="fileName">The FileName</param>
         /// <param name="tempFileConfig">The tempFileConfig which needs to Connectionstring ,folder path </param>
         /// <returns>FileResponse</returns>
-        public FileResponse RemoveFile(string FileName, TempFileUploadConfig tempFileConfig)
+        public FileResponse RemoveFile(string fileName, string uploadId, TempFileUploadConfig tempFileConfig)
         {
             string tabelName = "TEMP_DOCUMENT_STORAGE";
             String chunkTableName = "TEMP_CHUNK_STORAGE";
-            int ret= FileStorageCommon.RemoveFileFromDB(tabelName, chunkTableName,FileName, tempFileConfig.ConnectionString);
+            int ret = FileStorageCommon.RemoveFileFromDB(tabelName, chunkTableName, fileName, uploadId, tempFileConfig.ConnectionString);
             FileResponse response;
             if (ret > 0)
             {
                 response = new FileResponse
                 {
-                    FileName = FileName,
+                    FileName = fileName,
                     Success = true
                 };
             }
@@ -261,7 +258,7 @@ namespace Claims.TempFileStorage
             {
                 response = new FileResponse
                 {
-                    FileName = FileName,
+                    FileName = fileName,
                     Success = false
                 };
             }
@@ -280,7 +277,7 @@ namespace Claims.TempFileStorage
                 objWriter.Fields.Add(FieldRowIDName, iRowId);
                 objWriter.Execute();
                 if (mStream != null)
-                   FileStorageCommon.DBStorageforOracleWithMemStrm(iRowId, mStream, connectionStr, sTableName, FieldContentName, FieldRowIDName);
+                    FileStorageCommon.DBStorageforOracleWithMemStrm(iRowId, mStream, connectionStr, sTableName, FieldContentName, FieldRowIDName);
             }
             else
             {
@@ -291,8 +288,31 @@ namespace Claims.TempFileStorage
                 if (mStream != null)
                     FileStorageCommon.DBStorageforSQLWithMemStrm(iRowId, mStream, connectionStr, sTableName, FieldContentName, FieldRowIDName);
             }
+
             return iRowId;
         }
 
+        private static int TempDbStroageProcess(string fileName, Guid uploadId, MemoryStream stream, bool isChunk, TempFileUploadConfig tempFileConfig)
+        {
+            int rowId = 0;
+            string newFileName = $"{fileName}$^${DateTime.Now:yyyyMMddHHmmss}";
+            Dictionary<string, dynamic> dicParm = new ()
+            {
+                { "ClientId", tempFileConfig.ClientId },
+                { "TableName", "TEMP_DOCUMENT_STORAGE" },
+                { "FieldContentName", "FILE_CONTENT" },
+                { "FieldRowIDName", "ROW_ID" },
+                { "FileName", newFileName },
+                { "UploadId", uploadId },
+                { "IsChunk", isChunk }
+            };
+
+            using (DbWriter objWriter = FileStorageCommon.AddFileInDbStorage(dicParm, tempFileConfig.ConnectionString))
+            {
+                rowId = SaveFileDetail(tempFileConfig.ConnectionString, objWriter, stream, dicParm);
+            }
+
+            return rowId;
+        }
     }
 }

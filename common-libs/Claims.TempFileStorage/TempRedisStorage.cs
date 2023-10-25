@@ -58,9 +58,9 @@ namespace Claims.TempFileStorage
             return response;
         }
 
-        public string GetUploadId(string FileName, TempFileUploadConfig tempFileConfig)
+        public string GetUploadId(string fileName)
         {
-           return DateTime.Now.ToString("yyyyMMddHHmmssFFF");
+           return Guid.NewGuid().ToString();
         }
 
         public FileDetail GetFile(string FileName, TempFileUploadConfig tempFileConfig)
@@ -68,7 +68,12 @@ namespace Claims.TempFileStorage
             throw new NotImplementedException();
         }
 
-        public FileResponse RemoveFile(string FileName, TempFileUploadConfig tempFileConfig)
+        public FileResponse RemoveFile(string fileName,string uploadId, TempFileUploadConfig tempFileConfig)
+        {
+            throw new NotImplementedException();
+        }
+
+        public FileResponse MergeChunks(string uploadId, string fileName, TempFileUploadConfig tempFileConfig)
         {
             throw new NotImplementedException();
         }

@@ -2,9 +2,11 @@
 // Copyright (c) PlaceholderCompany. All rights reserved.
 // </copyright>
 
+using Claims.Common;
 using Claims.Models;
 using Microsoft.AspNetCore.Http;
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 
@@ -20,15 +22,16 @@ namespace Claims.TempFileStorage
         /// <returns>FileResponse</returns>
         public FileResponse AddChunk(ChunkToUpload fileData, TempFileUploadConfig tempFileConfig)
         {
-            string FileName = Path.GetFileNameWithoutExtension(fileData.FileName) + "$^$" + fileData.ChunkNumber + "$^$" + fileData.UploadId + Path.GetExtension(fileData.FileName);
-            FileResponse response = new FileResponse
+            string fileName = $"{Path.GetFileNameWithoutExtension(fileData.FileName)}$^${fileData.ChunkNumber}$^${fileData.UploadId}{Path.GetExtension(fileData.FileName)}";
+            FileResponse response = new ()
             {
-                FileName = FileName
+                FileName = fileName
             };
-            using (var fileStream = new FileStream(Path.Combine(tempFileConfig.UserLocalPath, FileName), FileMode.Create))
+            using (var fileStream = new FileStream(Path.Combine(tempFileConfig.UserLocalPath, fileName), FileMode.Create))
             {
                 fileData.File.CopyTo(fileStream);
             }
+
             return response;
         }
 
@@ -41,15 +44,17 @@ namespace Claims.TempFileStorage
         /// <returns>FileResponse</returns>
         public FileResponse Add(IFormFile fileData, TempFileUploadConfig tempFileConfig)
         {
-            string FileName = Path.GetFileNameWithoutExtension(fileData.FileName) + "$^$" + DateTime.Now.ToString("yyyyMMddHHmmss") + Path.GetExtension(fileData.FileName);
-            FileResponse response = new FileResponse
+            string fileName = $"{Path.GetFileNameWithoutExtension(fileData.FileName)}$^${DateTime.Now:yyyyMMddHHmmss}{Path.GetExtension(fileData.FileName)}";
+            FileResponse response = new ()
             {
-                FileName = FileName
+                FileName = fileName
             };
-            using (var fileStream = new FileStream(Path.Combine(tempFileConfig.UserLocalPath, fileData.FileName), FileMode.Create))
+
+            using (var fileStream = new FileStream(Path.Combine(tempFileConfig.UserLocalPath, fileName), FileMode.Create))
             {
                 fileData.CopyTo(fileStream);
             }
+            response.Success = true;
             return response;
         }
 
@@ -59,47 +64,73 @@ namespace Claims.TempFileStorage
         /// <param name="fileDetails">The filedata which needs to be added to Temp Storage</param>
         /// <param name="tempFileConfig">The tempFileConfig which needs to Connectionstring ,folder path </param>
         /// <returns>FileResponse</returns>
+        public FileResponse MergeChunks(string uploadId, string fileName, TempFileUploadConfig tempFileConfig)
+        {
+            FileStream outPutFile = null;
+
+            string finalMergeFileName = File.Exists(Path.Combine(tempFileConfig.UserLocalPath, fileName)) ? FileStorageCommon.RegenFileName(fileName) : fileName;
+
+            FileResponse response = new()
+            {
+                FileName = finalMergeFileName
+            };
+            
+            List<FileData> fileDetails = FileStorageCommon.GetChunkDetailsFromFileSystem(uploadId, tempFileConfig);
+
+            fileDetails.OrderBy(x => x.ChunkNumber).ToList().ForEach(chunk =>
+            {
+                Merge(ref outPutFile, chunk, finalMergeFileName, tempFileConfig);
+            });
+
+            outPutFile?.Close();
+            outPutFile?.Dispose();
+            return response;
+        }
+
+        
+
         public FileResponse MergeChunks(UploadComplete fileDetails, TempFileUploadConfig tempFileConfig)
         {
-             FileStream outPutFile = null;
-            string FinalMergeFileName = Path.GetFileNameWithoutExtension(fileDetails.FileName) + "$^$" + DateTime.Now.ToString("yyyyMMddHHmmss") + Path.GetExtension(fileDetails.FileName);
-            FileResponse response = new FileResponse
+            FileStream outPutFile = null;
+            string finalMergeFileName = $"{Path.GetFileNameWithoutExtension(fileDetails.FileName)}$^${DateTime.Now:yyyyMMddHHmmss}{Path.GetExtension(fileDetails.FileName)}";
+
+            FileResponse response = new()
             {
-                FileName = FinalMergeFileName
+                FileName = finalMergeFileName
             };
             fileDetails.FileChunks.OrderBy(x => x.ChunkNumber).ToList().ForEach(chunk =>
             {
-                Merge(ref outPutFile, chunk, FinalMergeFileName, tempFileConfig);
+                Merge(ref outPutFile, chunk, finalMergeFileName, tempFileConfig);
             });
-            if (outPutFile != null)
+
+
+            fileDetails.FileChunks.OrderBy(x => x.ChunkNumber).ToList().ForEach(chunk =>
             {
-                outPutFile.Close();
-            }
+                Merge(ref outPutFile, chunk, finalMergeFileName, tempFileConfig);
+            });
+
+            outPutFile?.Close();
+            outPutFile?.Dispose();
             return response;
         }
 
         private static void Merge(ref FileStream outPutFile, FileData chunk, string FileName, TempFileUploadConfig tempFileConfig)
         {
-            int bytesRead = 0;
-            
             byte[] buffer = new byte[1024];
-            if (outPutFile == null)
-            {
-                outPutFile = new FileStream(Path.Combine(tempFileConfig.UserLocalPath, FileName), FileMode.OpenOrCreate, FileAccess.Write);
-            }
-            FileStream inputTempFile = new FileStream(Path.Combine(tempFileConfig.UserLocalPath, chunk.FileName), FileMode.OpenOrCreate, FileAccess.Read);
+            outPutFile ??= new FileStream(Path.Combine(tempFileConfig.UserLocalPath, FileName), FileMode.OpenOrCreate, FileAccess.Write);
+            FileStream inputTempFile = new (Path.Combine(tempFileConfig.UserLocalPath, chunk.FileName), FileMode.OpenOrCreate, FileAccess.Read);
 
+            int bytesRead;
             while ((bytesRead = inputTempFile.Read(buffer, 0, 1024)) > 0)
             {
                 outPutFile.Write(buffer, 0, bytesRead);
             }
             inputTempFile.Close();
-            File.Delete(Path.Combine(tempFileConfig.UserLocalPath, chunk.FileName));
         }
 
-        public string GetUploadId(string FileName, TempFileUploadConfig tempFileConfig)
+        public string GetUploadId(string fileName)
         {
-            return DateTime.Now.ToString("yyyyMMddHHmmssFFF");
+            return Guid.NewGuid().ToString();
         }
 
         public FileDetail GetFile(string FileName, TempFileUploadConfig tempFileConfig)
@@ -107,7 +138,7 @@ namespace Claims.TempFileStorage
             throw new NotImplementedException();
         }
 
-        public FileResponse RemoveFile(string FileName, TempFileUploadConfig tempFileConfig)
+        public FileResponse RemoveFile(string fileName, string uploadId, TempFileUploadConfig tempFileConfig)
         {
             throw new NotImplementedException();
         }

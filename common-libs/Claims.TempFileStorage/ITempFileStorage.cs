@@ -27,15 +27,17 @@ namespace Claims.TempFileStorage
         /// </summary>
         FileResponse MergeChunks(UploadComplete fileDetails, TempFileUploadConfig tempFileConfig);
 
+        FileResponse MergeChunks(string uploadId, string fileName, TempFileUploadConfig tempFileConfig);
+
         /// <summary>
         /// Remove File
         /// </summary>
-        FileResponse RemoveFile(string FileName, TempFileUploadConfig tempFileConfig);
+        FileResponse RemoveFile(string fileName, string uploadId, TempFileUploadConfig tempFileConfig);
 
         /// <summary>
         /// Generate Upload Id which will be used to related multi part uploads
         /// </summary>
-        string GetUploadId(string  FileName, TempFileUploadConfig tempFileConfig);
+        string GetUploadId(string  fileName);
 
         /// <summary>
         /// Generate file byte array which will be used to file download
