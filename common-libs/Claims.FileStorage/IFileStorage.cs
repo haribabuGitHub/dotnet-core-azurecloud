@@ -1,22 +1,33 @@
-﻿using Claims.Models;
-
-namespace Claims.FileStorage
+﻿namespace Claims.FileStorage
 {
+    using Claims.Models;
+
     public interface IFileStorage
     {
         /// <summary>
-        /// Add File  in Permanent location
+        /// Adds the file.
         /// </summary>
-        FileResponse AddFile(string FileName, TempFileUploadConfig tempFileConfig, string GlobalDocPath);
+        /// <param name="fileName">Name of the file.</param>
+        /// <param name="tempFileConfig">The temporary file configuration.</param>
+        /// <param name="globalDocPath">The global document path.</param>
+        /// <returns></returns>
+        FileResponse AddFile(string fileName, string uploadId ,TempFileUploadConfig tempFileConfig, string globalDocPath);
 
         /// <summary>
-        /// Remove File
+        /// Removes the file.
         /// </summary>
-        FileResponse RemoveFile(string FileName, string GlobalDocPath);
+        /// <param name="fileName">Name of the file.</param>
+        /// <param name="globalDocPath">The global document path.</param>
+        /// <returns></returns>
+        FileResponse RemoveFile(string fileName, string globalDocPath);
 
         /// <summary>
-        /// Generate file byte array which will be used to file download
+        /// Gets the file.
         /// </summary>
-        FileDetail GetFile(string FileName, string GlobalDocPath, int ClientId);
+        /// <param name="fileName">Name of the file.</param>
+        /// <param name="globalDocPath">The global document path.</param>
+        /// <param name="clientId">The client identifier.</param>
+        /// <returns></returns>
+        FileDetail GetFile(string fileName, string globalDocPath, int clientId);
     }
 }

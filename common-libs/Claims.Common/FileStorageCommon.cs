@@ -1,39 +1,98 @@
-﻿using Claims.Db;
-using Claims.Models;
-using Oracle.ManagedDataAccess.Client;
-using Oracle.ManagedDataAccess.Types;
-using System;
-using System.Collections.Generic;
-using System.Data;
-using System.Data.SqlClient;
-using System.IO;
-using System.Text;
-using System.Text.RegularExpressions;
-
-namespace Claims.Common
+﻿namespace Claims.Common
 {
+    using Claims.Db;
+    using Claims.Models;
+    using Oracle.ManagedDataAccess.Client;
+    using Oracle.ManagedDataAccess.Types;
+    using System;
+    using System.Collections.Generic;
+    using System.Data;
+    using System.Data.SqlClient;
+    using System.IO;
+    using System.Linq;
+    using System.Text;
+    using System.Text.RegularExpressions;
+
     public static class FileStorageCommon
     {
+        public static string RegenFileName(string fileName)
+        {
+            string newFileName;
+            if (fileName.Contains('.'))
+            {
+                string[] nameSplit = fileName.Split('.');
+                newFileName = $"{string.Join("", nameSplit.Take(nameSplit.Length - 1))}{DateTime.Now:yyyyMMddHHmmss}.{nameSplit.Last()}";
+            }
+            else
+            {
+                newFileName = $"{fileName}{DateTime.Now:yyyyMMddHHmmss}";
+            }
+
+            return newFileName;
+        }
+
+        public static List<FileData> GetChunkDetailsFromFileSystem(string uploadId, TempFileUploadConfig tempFileConfig)
+        {
+            List<string> files = Directory.GetFiles(Path.Combine(tempFileConfig.UserLocalPath), $"*{uploadId}*").ToList();
+            List<FileData> fileDetails = new();
+            files.ForEach(file =>
+            {
+                string[] chunkDetails = file.Split("$^$");
+                FileData fileData = new()
+                {
+                    UploadId = uploadId,
+                    FileName = Path.GetFileName(file),
+                    ChunkNumber = Conversion.ConvertStrToInteger(chunkDetails[1])
+                };
+                fileDetails.Add(fileData);
+            });
+            return fileDetails;
+        }
+
         public static StreamedUploadDocumentType GetFilesFromDb(string tableName, string fileConentFieldName, string filename, string connectionStr)
         {
             string sSql;
-            StreamedUploadDocumentType FileContent = null;
+            StreamedUploadDocumentType fileContent = null;
 
-            sSql = "SELECT FILENAME," + fileConentFieldName + ",IS_CHUNK,UPLOAD_ID FROM " + tableName + " WHERE FILENAME = '" + filename + "'";
+            sSql = $"SELECT FILENAME, {fileConentFieldName}, IS_CHUNK, UPLOAD_ID FROM {tableName} WHERE FILENAME = '{filename}'";
             using (DbReader objRdr = DbFactory.GetDbReader(connectionStr, sSql))
             {
                 while (objRdr.Read())
                 {
-                    FileContent = new StreamedUploadDocumentType();
-                    FileContent.FileContents = objRdr.GetAllBytes(fileConentFieldName);
-                    FileContent.FileName = objRdr.GetString("FILENAME");
-                    FileContent.IsChunk = objRdr.GetBoolean("IS_CHUNK");
-                    FileContent.UploadId = objRdr.GetString("UPLOAD_ID");
+                    fileContent = new ()
+                    {
+                        FileContents = objRdr.GetAllBytes(fileConentFieldName),
+                        FileName = objRdr.GetString("FILENAME"),
+                        IsChunk = objRdr.GetBoolean("IS_CHUNK"),
+                        UploadId = objRdr.GetString("UPLOAD_ID")
+                    };
                 }
             }
 
-            return FileContent;
+            return fileContent;
+        }
 
+        public static StreamedUploadDocumentType GetFilesFromDbByUploadId(string tableName, string fileConentFieldName, string uploadId, string connectionStr)
+        {
+            string sSql;
+            StreamedUploadDocumentType fileContent = null;
+
+            sSql = $"SELECT FILENAME, {fileConentFieldName}, IS_CHUNK FROM {tableName} WHERE UPLOAD_ID = '{uploadId}'";
+            using (DbReader objRdr = DbFactory.GetDbReader(connectionStr, sSql))
+            {
+                if (objRdr.Read())
+                {
+                    fileContent = new()
+                    {
+                        FileContents = objRdr.GetAllBytes(fileConentFieldName),
+                        FileName = objRdr.GetString("FILENAME"),
+                        IsChunk = objRdr.GetBoolean("IS_CHUNK"),
+                        UploadId = uploadId
+                    };
+                }
+            }
+
+            return fileContent;
         }
 
         /// <summary>
@@ -44,21 +103,20 @@ namespace Claims.Common
         /// <returns>List of StreamedUploadDocumentType containing FileContents, FileName</returns>
         public static List<StreamedUploadDocumentType> GetChunksFromDb(string tableName, string uploadId, string connectionStr, int clientId)
         {
-            List<StreamedUploadDocumentType> fileDetails = null;
-            string sSql;
-            StreamedUploadDocumentType objImport = null;
-
-            sSql = "SELECT FILENAME,CHUNK_NUMBER, FILE_CONTENT,UPLOAD_ID FROM " + tableName + " WHERE UPLOAD_ID = '" + uploadId + "' ORDER BY CHUNK_NUMBER ASC";
-            fileDetails = new List<StreamedUploadDocumentType>();
+            string sSql = $"SELECT FILENAME,CHUNK_NUMBER, FILE_CONTENT,UPLOAD_ID FROM {tableName} WHERE UPLOAD_ID = '{uploadId}' ORDER BY CHUNK_NUMBER ASC";
+            List<StreamedUploadDocumentType> fileDetails = new ();
             using (DbReader objRdr = DbFactory.GetDbReader(connectionStr, sSql))
             {
                 while (objRdr.Read())
                 {
-                    objImport = new StreamedUploadDocumentType();
-                    objImport.FileName = objRdr["FILENAME"].ToString();
-                    objImport.FileContents = objRdr.GetAllBytes("FILE_CONTENT");
-                    objImport.UploadId = objRdr["UPLOAD_ID"].ToString();
-                    objImport.ChunkNumber = Conversion.ConvertObjToInt(objRdr["CHUNK_NUMBER"], clientId);
+                    StreamedUploadDocumentType objImport = new()
+                    {
+                        FileName = objRdr["FILENAME"].ToString(),
+                        FileContents = objRdr.GetAllBytes("FILE_CONTENT"),
+                        UploadId = objRdr["UPLOAD_ID"].ToString(),
+                        ChunkNumber = Conversion.ConvertObjToInt(objRdr["CHUNK_NUMBER"], clientId)
+                    };
+
                     fileDetails.Add(objImport);
                 }
             }
@@ -69,7 +127,6 @@ namespace Claims.Common
         public static DbWriter AddFileInDbStorage(Dictionary<string, dynamic> parm, string connectionStr)
         {
             DbWriter objWriter;
-
             objWriter = DbFactory.GetDbWriter(connectionStr);
             objWriter.Tables.Add(parm["TableName"]);
             objWriter.Fields.Add("FILENAME", parm["FileName"]);
@@ -77,6 +134,7 @@ namespace Claims.Common
             objWriter.Fields.Add("UPLOAD_ID", parm["UploadId"]);
             return objWriter;
         }
+
         public static DbWriter AddChunksInDb(Dictionary<string, dynamic> parm, string connectionStr)
         {
             DbWriter objWriter;
@@ -86,148 +144,122 @@ namespace Claims.Common
             objWriter.Fields.Add("CHUNK_NUMBER", parm["ChunkNumber"]);
             objWriter.Fields.Add("UPLOAD_ID", parm["UploadId"]);
             return objWriter;
-
         }
 
-        public static void DBStorageforOracleWithMemStrm(int iRowId, MemoryStream mStream, string sConnectionString, string sTableName, string FieldContentName, string FieldRowIDName)
+        public static void DBStorageforOracleWithMemStrm(int rowId, MemoryStream stream, string connectionString, string tableName, string fieldContentName, string fieldRowIDName)
         {
-            StringBuilder strDocDbCmd = new StringBuilder();
-            string strDbmsCmd = string.Empty;
-            string strDbmsParam = string.Empty;
-            string strDocDbParam = string.Empty;
-
-            strDbmsCmd = "DECLARE xx BLOB; BEGIN DBMS_LOB.CREATETEMPORARY(xx, false, 0); :TempBLOB := xx; END;";
-            strDbmsParam = "TempBLOB";
-            strDocDbParam = "TEXT_Lob";
-            strDocDbCmd.Append("UPDATE " + sTableName + " SET " + FieldContentName + "=:TEXT_Lob WHERE " + FieldRowIDName + "=");
-            strDocDbCmd.Append(iRowId);
-            string connString = TranslateConnectionStringToNative(sConnectionString);
-            OracleBlobWriter(mStream, connString, strDbmsCmd, strDbmsParam, strDocDbCmd.ToString(), strDocDbParam);
+            StringBuilder strDocDbCmd = new ();
+            string strDbmsCmd = "DECLARE xx BLOB; BEGIN DBMS_LOB.CREATETEMPORARY(xx, false, 0); :TempBLOB := xx; END;";
+            string strDbmsParam = "TempBLOB";
+            string strDocDbParam = "TEXT_Lob";
+            strDocDbCmd.Append($"UPDATE {tableName} SET {fieldContentName}=:TEXT_Lob WHERE {fieldRowIDName}=");
+            strDocDbCmd.Append(rowId);
+            string connString = TranslateConnectionStringToNative(connectionString);
+            OracleBlobWriter(stream, connString, strDbmsCmd, strDbmsParam, strDocDbCmd.ToString(), strDocDbParam);
         }
-        public static void DBStorageforSQLWithMemStrm(int iRowId, MemoryStream mStream, string sConnenctionString, string sTableName, string FieldContentName, string FieldRowIDName)
+
+        public static void DBStorageforSQLWithMemStrm(int rowId, MemoryStream stream, string connenctionString, string tableName, string fieldContentName, string fieldRowIDName)
         {
-            BinaryReader br = null;
-            SqlConnection sqlCon = null;
-            SqlCommand sqlCmd = null, cmdUploadBinary = null;
-            int BUFFER_LENGTH = 12768, Offset = 0;
+            int BUFFER_LENGTH = 12768;
             string sNewConnString;
-            Byte[] Buffer = null;
             SqlParameter OffsetParam, BytesParam;
-            try
+            using BinaryReader br = new(stream);
+            int offset = 0;
+            byte[] Buffer = br.ReadBytes(BUFFER_LENGTH);
+            sNewConnString = connenctionString[(connenctionString.IndexOf(';') + 1)..];
+            using SqlConnection sqlCon = new (sNewConnString);
+            using SqlCommand sqlCmd = new ($"SET NOCOUNT ON;UPDATE {tableName} SET {fieldContentName} = 0x0 WHERE {fieldRowIDName} ={rowId}", sqlCon)
             {
-                br = new System.IO.BinaryReader(mStream);
-                Offset = 0;
+                CommandTimeout = 6000
+            };
+            sqlCon.Open();
+            sqlCmd.ExecuteNonQuery();
 
+            using SqlCommand cmdUploadBinary = new ();
+            cmdUploadBinary.Connection = sqlCon;
+            cmdUploadBinary.CommandTimeout = 6000;
+            cmdUploadBinary.CommandText = $"UPDATE {tableName} SET {fieldContentName}.write(@Bytes,@Offset,{Buffer.Length}) WHERE {fieldRowIDName} ={rowId}";
+            OffsetParam = cmdUploadBinary.Parameters.Add("@Offset", SqlDbType.Int);
+            OffsetParam.Value = offset;
+            BytesParam = cmdUploadBinary.Parameters.Add("@Bytes", SqlDbType.Binary, BUFFER_LENGTH);
+            BytesParam.Value = Buffer;
+
+            while (Buffer.Length > 0)
+            {
+                cmdUploadBinary.ExecuteNonQuery();
+                offset += Buffer.Length;
+                OffsetParam.Value = offset;
                 Buffer = br.ReadBytes(BUFFER_LENGTH);
-
-
-                sNewConnString = sConnenctionString.Substring(sConnenctionString.IndexOf(';') + 1);
-                sqlCon = new SqlConnection(sNewConnString);
-
-                sqlCmd = new SqlCommand("SET NOCOUNT ON;UPDATE " + sTableName + " SET " + FieldContentName + " = 0x0 WHERE " + FieldRowIDName + " =" + iRowId, sqlCon);
-                sqlCmd.CommandTimeout = 6000;
-                sqlCon.Open();
-                sqlCmd.ExecuteNonQuery();
-                cmdUploadBinary = new SqlCommand();
-                cmdUploadBinary.Connection = sqlCon;
-                cmdUploadBinary.CommandTimeout = 6000;
-                cmdUploadBinary.CommandText = "UPDATE " + sTableName + " SET " + FieldContentName + ".write(@Bytes,@Offset," + Buffer.Length + ") WHERE " + FieldRowIDName + " =" + iRowId;
-
-
-                OffsetParam = cmdUploadBinary.Parameters.Add("@Offset", SqlDbType.Int);
-                OffsetParam.Value = Offset;
-                BytesParam = cmdUploadBinary.Parameters.Add("@Bytes", SqlDbType.Binary, BUFFER_LENGTH);
                 BytesParam.Value = Buffer;
-
-                while (Buffer.Length > 0)
-                {
-                    cmdUploadBinary.ExecuteNonQuery();
-                    Offset += Buffer.Length;
-                    OffsetParam.Value = Offset;
-                    Buffer = br.ReadBytes(BUFFER_LENGTH);
-                    BytesParam.Value = Buffer;
-                }
-            }
-            finally
-            {
-                sqlCon.Close();
-                br.Close();
-                cmdUploadBinary.Dispose();
-                sqlCmd.Dispose();
-                mStream.Close();
-
             }
         }
-        private static string TranslateConnectionStringToNative(string sConnectionString)
+
+        private static string TranslateConnectionStringToNative(string connectionString)
         {
-            string strParsedConnectionString = string.Empty, strProviderConnectionString = string.Empty;
-            strParsedConnectionString = RemoveNameValuePair(sConnectionString, "driver");
+            string strParsedConnectionString = RemoveNameValuePair(connectionString, "driver");
             string ORCL_REGEX = "(Server=(?<TNS_NAME>[^;]+);Dbq=(?<TNS_NAME>[^;]+);UID=(?<UID>[^;]+);PWD=(?<PWD>[^;]+);)|(DBQ=(?<TNS_NAME>[^;]+);UID=(?<UID>[^;]+);PWD=(?<PWD>[^;]+);)";
             string ORCL_REPLACE_REGEX = "Data Source=${TNS_NAME};User Id=${UID};Password=${PWD};";
-            strProviderConnectionString = Regex.Replace(strParsedConnectionString, ORCL_REGEX, ORCL_REPLACE_REGEX, RegexOptions.IgnoreCase);
+            string strProviderConnectionString = Regex.Replace(strParsedConnectionString, ORCL_REGEX, ORCL_REPLACE_REGEX, RegexOptions.IgnoreCase);
             return strProviderConnectionString;
         }
-        private static string RemoveNameValuePair(string sSource, string sItemName)
+
+        private static string RemoveNameValuePair(string source, string itemName)
         {
-            string[] sPairs = sSource.Split(';');
-            string[] sPair = null;
+            string[] sPairs = source.Split(';');
             for (int i = 0; i < sPairs.Length; i++)
             {
-                sPair = sPairs[i].Split('=');
-                if (sPair[0].Trim().Equals(sItemName, StringComparison.OrdinalIgnoreCase))
-                    return String.Join(";", sPairs, 0, i) + String.Join(";", sPairs, i + 1, ((sPairs.Length - i) - 1));
+                string[] sPair = sPairs[i].Split('=');
+                if (sPair[0].Trim().Equals(itemName, StringComparison.OrdinalIgnoreCase))
+                    return $"{string.Join(";", sPairs, 0, i)}{string.Join(";", sPairs, i + 1, sPairs.Length - i - 1)}";
             }
-            return sSource;
+
+            return source;
         }
+
         private static void OracleBlobWriter(Stream sourceStream, string connString, string declarationCmd, string declarationParameterName, string updateCmd, string updateParameterName)
         {
-            OracleConnection orclCon = null;
             OracleCommand orclCmd = null;
-            OracleBlob myLob = null;
-            OracleTransaction orclTrans = null;
-            String strSQL = string.Empty;
             int offset = 0;
-            byte[] b_Buffer = null;
             int BUFFER_LENGTH = 32768;
-            BinaryReader b_Reader = null;
             try
             {
-                b_Reader = new System.IO.BinaryReader(sourceStream);
-
-                orclCon = new OracleConnection(connString);
-
+                using BinaryReader b_Reader = new (sourceStream);
+                OracleConnection orclCon = new (connString);
                 using (orclCon)
                 {
                     orclCon.Open();
-                    orclTrans = orclCon.BeginTransaction();
+                    OracleTransaction orclTrans = orclCon.BeginTransaction();
                     orclCmd = orclCon.CreateCommand();
                     orclCmd.Transaction = orclTrans;
-                    strSQL = declarationCmd;
-                    OracleParameter parmData = new OracleParameter();
-                    parmData.Direction = ParameterDirection.Output;
-                    parmData.OracleDbType = OracleDbType.Blob;
-                    parmData.ParameterName = declarationParameterName;
+                    string strSQL = declarationCmd;
+                    OracleParameter parmData = new()
+                    {
+                        Direction = ParameterDirection.Output,
+                        OracleDbType = OracleDbType.Blob,
+                        ParameterName = declarationParameterName,
+                    };
                     orclCmd.Parameters.Add(parmData);
                     orclCmd.CommandText = strSQL;
                     orclCmd.ExecuteNonQuery();
 
-                    myLob = (OracleBlob)orclCmd.Parameters[0].Value;
-                    b_Buffer = b_Reader.ReadBytes(BUFFER_LENGTH);
+                    OracleBlob myLob = (OracleBlob)orclCmd.Parameters[0].Value;
+                    byte[] b_Buffer = b_Reader.ReadBytes(BUFFER_LENGTH);
                     while (b_Buffer.Length > 0)
                     {
                         myLob.Write(b_Buffer, offset, b_Buffer.Length);
-
                         b_Buffer = b_Reader.ReadBytes(BUFFER_LENGTH);
                     }
                     myLob.Write(b_Buffer, offset, b_Buffer.Length);
                     strSQL = updateCmd;
                     orclCmd = orclCon.CreateCommand();
                     orclCmd.Transaction = orclTrans;
-                    parmData = new OracleParameter();
-                    parmData.Direction = ParameterDirection.Input;
-                    parmData.OracleDbType = OracleDbType.Blob;
-                    parmData.ParameterName = updateParameterName;
-                    parmData.Value = myLob;
+                    parmData = new()
+                    {
+                        Direction = ParameterDirection.Input,
+                        OracleDbType = OracleDbType.Blob,
+                        ParameterName = updateParameterName,
+                        Value = myLob,
+                    };
                     orclCmd.Parameters.Add(parmData);
                     orclCmd.CommandText = strSQL;
                     orclCmd.ExecuteNonQuery();
@@ -236,10 +268,8 @@ namespace Claims.Common
             }
             finally
             {
-                b_Reader.Close();
                 sourceStream.Close();
                 orclCmd.Dispose();
-                orclCon.Close();
             }
         }
 
@@ -248,38 +278,72 @@ namespace Claims.Common
         /// <param name="FileName">The FileName</param>
         /// <param name="ConnectionStr"> which needs to Connectionstring ,folder path </param>
         /// <returns>retrun Count</returns>
-        public static int RemoveFileFromDB(string TableName, string ChunkTableName, string FileName, string ConnectionStr)
+        public static int RemoveFileFromDB(string tableName, string chunkTableName, string fileName, string uploadId, string connectionStr)
         {
-            string sSql;
             bool isChunk = false;
-            string uploadId = string.Empty;
             int ret;
-            Dictionary<string, object> dictParams = new Dictionary<string, object>();
-            dictParams.Add("filename", FileName);
-            sSql = string.Format("SELECT IS_CHUNK,UPLOAD_ID FROM " + TableName + " WHERE FILENAME ='{0}'", "~filename~");
-            using (DbReader objRdr = DbFactory.GetDbReader(ConnectionStr, sSql))
+            Dictionary<string, object> dictParams = new()
             {
-                while (objRdr.Read())
+                { "filename", fileName },
+                { "uploadId", uploadId }
+            };
+
+            string sql = $"SELECT IS_CHUNK,UPLOAD_ID FROM {tableName} WHERE FILENAME =~filename~ and Upload_ID = ~uploadId~";
+            using (DbReader objRdr = DbFactory.ExecuteReader(connectionStr, sql, dictParams))
+            {
+                if (objRdr.Read())
                 {
                     isChunk = objRdr.GetBoolean("IS_CHUNK");
-                    uploadId = objRdr.GetString("UPLOAD_ID");
                 }
             }
 
-
-            sSql = string.Format("DELETE FROM " + TableName + " WHERE FILENAME ={0}", "~filename~");
-            ret = DbFactory.ExecuteNonQuery(ConnectionStr, sSql, dictParams);
+            sql = $"DELETE FROM {tableName} WHERE FILENAME =~filename~ AND Upload_id = ~uploadId~";
+            ret = DbFactory.ExecuteNonQuery(connectionStr, sql, dictParams);
             if (isChunk)
             {
-                dictParams = new Dictionary<string, object>();
-                dictParams.Add("UploadId", uploadId);
-                sSql = string.Format("DELETE FROM " + ChunkTableName + " WHERE UPLOAD_ID ={0}", "~UploadId~");
-                ret = DbFactory.ExecuteNonQuery(ConnectionStr, sSql, dictParams);
+                dictParams = new ()
+                {
+                    { "UploadId", uploadId }
+                };
+                sql = $"DELETE FROM {chunkTableName} WHERE UPLOAD_ID = ~UploadId~";
+                ret = DbFactory.ExecuteNonQuery(connectionStr, sql, dictParams);
             }
 
             return ret;
         }
 
-     
+        public static int RemoveFileFromDB(string tableName, string chunkTableName, string fileName, string connectionStr)
+        {
+            bool isChunk = false;
+            string uploadId = string.Empty;
+            int ret;
+            Dictionary<string, object> dictParams = new()
+            {
+                { "filename", fileName },
+            };
+
+            string sql = $"SELECT IS_CHUNK,UPLOAD_ID FROM {tableName} WHERE FILENAME =~filename~";
+            using (DbReader objRdr = DbFactory.ExecuteReader(connectionStr, sql, dictParams))
+            {
+                if (objRdr.Read())
+                {
+                    isChunk = objRdr.GetBoolean("IS_CHUNK");
+                }
+            }
+
+            sql = $"DELETE FROM {tableName} WHERE FILENAME =~filename~ AND Upload_id = ~uploadId~";
+            ret = DbFactory.ExecuteNonQuery(connectionStr, sql, dictParams);
+            if (isChunk)
+            {
+                dictParams = new()
+                {
+                    { "UploadId", uploadId }
+                };
+                sql = $"DELETE FROM {chunkTableName} WHERE UPLOAD_ID = ~UploadId~";
+                ret = DbFactory.ExecuteNonQuery(connectionStr, sql, dictParams);
+            }
+
+            return ret;
+        }
     }
 }

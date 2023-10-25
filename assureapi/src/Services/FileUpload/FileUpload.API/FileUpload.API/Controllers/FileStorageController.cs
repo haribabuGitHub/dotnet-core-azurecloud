@@ -1,78 +1,72 @@
-﻿using Claims.FileStorage;
-using Claims.Models;
-using Claims.Security.Encryption;
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.Extensions.Primitives;
-using System.IO;
-using System;
-using Microsoft.Extensions.Configuration;
-using Claims.Security;
-using System.Net.Http;
-using System.Net;
-using System.Net.Http.Headers;
-
-namespace FileUpload.API.FileUpload.API.Controllers
+﻿namespace FileUpload.API.FileUpload.API.Controllers
 {
+    using System.IO;
+    using System;
+    using System.Net.Http;
+    using System.Net;
+    using System.Net.Http.Headers;
+    using Claims.FileStorage;
+    using Claims.Models;
+    using Claims.Security.Encryption;
+    using Microsoft.AspNetCore.Mvc;
+    using Microsoft.Extensions.Primitives;
+    using Microsoft.Extensions.Configuration;
+    using Claims.Security;
+
     /// <summary>
     /// FileStorageController.
     /// </summary>
+    [Route("[controller]")]
     [ApiController]
-    public class FileStorageController : ControllerBase
+    public class FilesController : ControllerBase
     {
-        private  IFileStorage fileStorage;
-        private readonly ConnectionStrings connectionStringKeys;
         private readonly IConfiguration configKeys;
+        private readonly ConnectionStrings connectionStringKeys;
+        /// <summary>
+        /// Auth Token.
+        /// </summary>
+        private string authToken;
+
+        private int? clientId;
+        /// <summary>
+        /// Data source Name.
+        /// </summary>
+        private string dsnName = string.Empty;
+
+        private TempFileUploadConfig tempfileConfig = null;
+        private UserLogin userLogin = null;
         /// <summary>
         /// User Name.
         /// </summary>
         private string userName = string.Empty;
 
         /// <summary>
-        /// Auth Token.
+        /// Initializes a new instance of the <see cref="UploadController"/> class.
         /// </summary>
-        private string authToken;
-
-        /// <summary>
-        /// Data source Name.
-        /// </summary>
-        private string dsnName = string.Empty;
-        private int? clientId;
-        private UserLogin userLogin = null;
-        private TempFileUploadConfig tempfileConfig = null;
-
-
-
-        /// <summary>
-        /// Gets userName.
-        /// </summary>
-        private string UserName
+        /// <param name="fileStorageProvider">fileStorageProvider.</param>
+        /// <param name="configuration">configuration.</param>
+        /// <param name="connectionStringProvider">connectionStringProvider.</param>
+        public FilesController(IConfiguration configuration, IConnectionStringProvider connectionStringProvider)
         {
-            get
-            {
-                if (string.IsNullOrEmpty(this.userName))
-                {
-                    this.Request.Headers.TryGetValue("userName", out StringValues value);
-                    this.userName = string.IsNullOrEmpty(value) ? string.Empty : value.ToString();
-                }
+            this.configKeys = configuration;
+            this.connectionStringKeys = connectionStringProvider.GetConnectionStrings();
 
-                return this.userName;
-            }
         }
 
         /// <summary>
-        /// Gets dSNName.
+        /// Gets AuthenticationToken.
         /// </summary>
-        private string DSNName
+        private string AuthenticationToken
         {
             get
             {
-                if (string.IsNullOrEmpty(this.dsnName))
+                if (string.IsNullOrEmpty(this.authToken))
                 {
-                    this.Request.Headers.TryGetValue("dsnName", out StringValues value);
-                    this.dsnName = string.IsNullOrEmpty(value) ? string.Empty : value.ToString();
+                    this.Request.Headers.TryGetValue("Authorization", out StringValues value);
+                    this.authToken = string.IsNullOrEmpty(value) ? string.Empty : value.ToString();
                 }
 
-                return this.dsnName;
+                return this.authToken;
             }
         }
 
@@ -100,44 +94,24 @@ namespace FileUpload.API.FileUpload.API.Controllers
             }
         }
 
-
         /// <summary>
-        /// Gets AuthenticationToken.
+        /// Gets data source name.
         /// </summary>
-        private string AuthenticationToken
+        private string DsnName
         {
             get
             {
-                if (string.IsNullOrEmpty(this.authToken))
+                if (string.IsNullOrEmpty(this.dsnName))
                 {
-                    this.Request.Headers.TryGetValue("Authorization", out StringValues value);
-                    this.authToken = string.IsNullOrEmpty(value) ? string.Empty : value.ToString();
+                    this.Request.Headers.TryGetValue("dsnName", out StringValues value);
+                    this.dsnName = string.IsNullOrEmpty(value) ? string.Empty : value.ToString();
                 }
 
-                return this.authToken;
+                return this.dsnName;
             }
         }
 
-        /// <summary>
-        /// Gets the userlogin.
-        /// </summary>
-        /// <value>
-        /// The user login.
-        /// </value>
-        private UserLogin UserLogin
-        {
-            get
-            {
-                if (this.userLogin is null)
-                {
-                    this.userLogin = new UserLogin(this.UserName, this.DSNName, this.ClientId, this.configKeys, this.connectionStringKeys, this.AuthenticationToken);
-                    this.fileStorage = FileStorageFactory.CreateInstance(userLogin);
-
-                }
-
-                return this.userLogin;
-            }
-        }
+        private IFileStorage FileStorage => FileStorageFactory.CreateInstance(this.UserLogin);
 
         /// <summary>
         /// Gets the TempFileConfig.
@@ -151,10 +125,13 @@ namespace FileUpload.API.FileUpload.API.Controllers
             {
                 if (this.tempfileConfig is null)
                 {
-                    tempfileConfig = new TempFileUploadConfig();
-                    tempfileConfig.ClientId = UserLogin.ClientId;
-                    tempfileConfig.ConnectionString = UserLogin.objRiskmasterDatabase.ConnectionString;
-                    tempfileConfig.UserLocalPath = Path.Combine(this.configKeys.GetValue<string>("BasePath"), "temp", "uploads");
+                    tempfileConfig = new TempFileUploadConfig
+                    {
+                        TempLocationType = this.configKeys.GetValue<string>("TempFileStorageMode"),
+                        ClientId = UserLogin.ClientId,
+                        ConnectionString = UserLogin.objRiskmasterDatabase.ConnectionString,
+                        UserLocalPath = Path.Combine(this.configKeys.GetValue<string>("BasePath"), "temp", "uploads")
+                    };
                 }
 
                 return this.tempfileConfig;
@@ -162,16 +139,79 @@ namespace FileUpload.API.FileUpload.API.Controllers
         }
 
         /// <summary>
-        /// Initializes a new instance of the <see cref="UploadController"/> class.
+        /// Gets the userlogin.
         /// </summary>
-        /// <param name="fileStorageProvider">fileStorageProvider.</param>
-        /// <param name="configuration">configuration.</param>
-        /// <param name="connectionStringProvider">connectionStringProvider.</param>
-        public FileStorageController(IConfiguration configuration, IConnectionStringProvider connectionStringProvider)
+        /// <value>
+        /// The user login.
+        /// </value>
+        private UserLogin UserLogin
         {
-            this.configKeys = configuration;
-            this.connectionStringKeys = connectionStringProvider.GetConnectionStrings();
-           
+            get
+            {
+                this.userLogin ??= new UserLogin(this.UserName, this.DsnName, this.ClientId, this.configKeys, this.connectionStringKeys, this.AuthenticationToken);
+                return this.userLogin;
+            }
+        }
+
+        /// <summary>
+        /// Gets userName.
+        /// </summary>
+        private string UserName
+        {
+            get
+            {
+                if (string.IsNullOrEmpty(this.userName))
+                {
+                    this.Request.Headers.TryGetValue("userName", out StringValues value);
+                    this.userName = string.IsNullOrEmpty(value) ? string.Empty : value.ToString();
+                }
+
+                return this.userName;
+            }
+        }
+        /// <summary>
+        /// DeleteFile .
+        /// </summary>
+        /// <param name="fileName">FileName.</param>
+        /// <returns></returns>
+        [HttpDelete]
+        [Route("{fileName}", Name = "DeleteFile")]
+        public IActionResult DeleteFile(string fileName)
+        {
+            string globalPath = UserLogin.objRiskmasterDatabase.GlobalDocPath;
+            return Ok(this.FileStorage.RemoveFile(fileName, globalPath));
+        }
+
+        /// <summary>
+        /// GetFile Complete.
+        /// </summary>
+        /// <param name="fileName">File Name.</param>
+        /// <returns></returns>
+        [Route("{fileName}", Name = "FileDeatil")]
+        [HttpGet]
+        public HttpResponseMessage FileDeatil(string fileName)
+        {
+            string globalPath = UserLogin.objRiskmasterDatabase.GlobalDocPath;
+            FileDetail fileData = this.FileStorage.GetFile(fileName, globalPath, TempFileConfig.ClientId);
+            if (fileData.FileContent.Length > 0)
+            {
+                string sFileContent = Convert.ToBase64String(fileData.FileContent.ToArray());
+                byte[] filebytes = Convert.FromBase64String(sFileContent);
+                HttpResponseMessage response = new(HttpStatusCode.OK)
+                {
+                    Content = new ByteArrayContent(filebytes)
+                };
+                response.Content.Headers.ContentType = new MediaTypeHeaderValue("application/octet-stream");
+                response.Content.Headers.ContentDisposition = new("none")
+                {
+                    FileName = fileName
+                };
+                return response;
+            }
+            else
+            {
+                return new HttpResponseMessage(HttpStatusCode.NotFound) { Content = new StringContent("File does not exists") };
+            }
         }
 
         /// <summary>
@@ -181,53 +221,17 @@ namespace FileUpload.API.FileUpload.API.Controllers
         /// <returns></returns>
         [Route("SaveFile", Name = "SavePermanentFile")]
         [HttpPost]
-        public IActionResult SavePermanentFile(string FileName)
-        {
-            string globalPath= UserLogin.objRiskmasterDatabase.GlobalDocPath;
-            return Ok(this.fileStorage.AddFile(FileName, TempFileConfig, globalPath));
-        }
-
-        /// <summary>
-        /// GetFile Complete.
-        /// </summary>
-        /// <param name="FileName">File Name.</param>
-        /// <returns></returns>
-        [Route("FileDeatil", Name = "FileDeatil")]
-        [HttpGet]
-        public HttpResponseMessage FileDeatil(string FileName)
+        public IActionResult SavePermanentFile(Data data)
         {
             string globalPath = UserLogin.objRiskmasterDatabase.GlobalDocPath;
-            HttpResponseMessage response;
-            FileDetail fileData = this.fileStorage.GetFile(FileName, globalPath, TempFileConfig.ClientId);
-            if (fileData.FileContent.Length > 0)
-            {
-                string sFileContent = Convert.ToBase64String(fileData.FileContent.ToArray());
-                byte[] filebytes = Convert.FromBase64String(sFileContent);
-                response = new HttpResponseMessage(HttpStatusCode.OK);
-                response.Content = new ByteArrayContent(filebytes);
-                response.Content.Headers.ContentType = new MediaTypeHeaderValue("application/octet-stream");
-                response.Content.Headers.ContentDisposition = new System.Net.Http.Headers.ContentDispositionHeaderValue("none");
-                response.Content.Headers.ContentDisposition.FileName = FileName;
-            }
-            else
-            {
-                return new HttpResponseMessage(HttpStatusCode.NotFound) { Content = new StringContent("File does not exists") };
-            }
-            return response;
-
+            return Ok(this.FileStorage.AddFile(data.FileName, data.UploadId, TempFileConfig, globalPath));
         }
+    }
 
-        /// <summary>
-        /// DeleteFile .
-        /// </summary>
-        /// <param name="FileName">FileName.</param>
-        /// <returns></returns>
-        [HttpDelete]
-        [Route("DeleteFile", Name = "DeleteFile")]
-        public IActionResult DeleteFile(string FileName)
-        {
-            string globalPath = UserLogin.objRiskmasterDatabase.GlobalDocPath;
-            return Ok(this.fileStorage.RemoveFile(FileName, globalPath));
-        }
+    public class Data
+    { 
+        public string FileName { get; set; }
+
+        public string UploadId { get; set; }
     }
 }

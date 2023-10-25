@@ -9,264 +9,230 @@ namespace Claims.FileStorage
 {
     public class DatabaseFileStorage : IFileStorage
     {
-        public FileDetail GetFile(string FileName, string GlobalDocPath, int ClientId)
-        {
-            string TableName = "DOCUMENT_STORAGE";
-            string FileConentFieldName = "DOC_BLOB";
-            FileDetail fileDetail = new FileDetail();
-            fileDetail.FileContent = new MemoryStream();
-            List<StreamedUploadDocumentType> FileContentList = new List<StreamedUploadDocumentType>();
-            StreamedUploadDocumentType fileContent = FileStorageCommon.GetFilesFromDb(TableName, FileConentFieldName, FileName, GlobalDocPath);
 
-            if (fileContent != null && fileContent.IsChunk)
-            {
-                TableName = "DOCUMENT_CHUNK_STORAGE";
-                FileContentList = FileStorageCommon.GetChunksFromDb(TableName, fileContent.UploadId, GlobalDocPath, ClientId);
-            }
-            else if (fileContent != null)
-            {
-                FileContentList.Add(fileContent);
-            }
-            foreach (var strm in FileContentList)
-            {
-                MemoryStream ms = new MemoryStream(strm.FileContents);
-                ms.CopyTo(fileDetail.FileContent);
-                ms.Close();
-            }
-            fileDetail.FileContent.Position = 0;
-            return fileDetail;
-        }
-
-        public FileResponse AddFile(string FileName, TempFileUploadConfig tempFileConfig, string GlobalDocPath)
+        /// <summary>
+        /// Adds the file.
+        /// </summary>
+        /// <param name="fileName">Name of the file.</param>
+        /// <param name="tempFileConfig">The temporary file configuration.</param>
+        /// <param name="globalDocPath">The global document path.</param>
+        /// <returns></returns>
+        /// <exception cref="Claims.ExceptionTypes.RMAppException"></exception>
+        public FileResponse AddFile(string fileName, string uploadId, TempFileUploadConfig tempFileConfig, string globalDocPath)
         {
-            int IsSuccessCount = 0;
-            FileResponse response  ;
             Dictionary<string, dynamic> dicParm;
+            int rowId = 0;
+            int IsSuccessCount = 0;
+            FileResponse response;
             string tempTableName = "TEMP_DOCUMENT_STORAGE";
-            string FileConentFieldName = "FILE_CONTENT";
-            bool isFileExists =  FileExists("DOCUMENT_STORAGE", FileName, GlobalDocPath);
-            if(isFileExists)
+            string fileConentFieldName = "FILE_CONTENT";
+            bool isFileExists = FileExists("DOCUMENT_STORAGE", fileName, globalDocPath);
+            if (isFileExists)
             {
-                throw new RMAppException(Globalization.GetString("FileStorageManager.FileExists.Error", tempFileConfig.ClientId));
+                fileName = FileStorageCommon.RegenFileName(fileName);
             }
-            StreamedUploadDocumentType fileContent = FileStorageCommon.GetFilesFromDb(tempTableName, FileConentFieldName, FileName, tempFileConfig.ConnectionString);
+
+            if (tempFileConfig.TempLocationType.Equals("FileSystem"))
+            {
+                return UploadChunksFromFileSystem(fileName, uploadId, tempFileConfig, globalDocPath);
+            }
+
+
+            StreamedUploadDocumentType fileContent = FileStorageCommon.GetFilesFromDbByUploadId(tempTableName, fileConentFieldName, uploadId, tempFileConfig.ConnectionString);
             if (fileContent != null && fileContent.IsChunk)
             {
-                int iRowId = 0;
                 dicParm = new Dictionary<string, dynamic>();
                 List<StreamedUploadDocumentType> FileContentList;
                 tempTableName = "TEMP_CHUNK_STORAGE";
-                FileContentList = FileStorageCommon.GetChunksFromDb(tempTableName,fileContent.UploadId, tempFileConfig.ConnectionString, tempFileConfig.ClientId);
+                FileContentList = FileStorageCommon.GetChunksFromDb(tempTableName, fileContent.UploadId, tempFileConfig.ConnectionString, tempFileConfig.ClientId);
                 foreach (var strm in FileContentList)
                 {
-                    MemoryStream ms = new MemoryStream(strm.FileContents);
+                    using MemoryStream ms = new(strm.FileContents);
                     dicParm["ClientId"] = tempFileConfig.ClientId;
                     dicParm["TableName"] = "DOCUMENT_CHUNK_STORAGE";
                     dicParm["FieldRowIDName"] = "ROW_ID";
                     dicParm["FieldContentName"] = "FILE_CONTENT";
                     dicParm["UploadId"] = strm.UploadId.ToString();
-                    dicParm["FileName"] = strm.FileName;
+                    dicParm["FileName"] = fileName;
                     dicParm["ChunkNumber"] = strm.ChunkNumber;
-
-                    using (DbWriter objWriter = FileStorageCommon.AddChunksInDb(dicParm, GlobalDocPath))
-                    {
-                        iRowId = SaveFileDetail(GlobalDocPath, objWriter, ms, dicParm);
-                    }
-
-                    ms.Close();
+                    using DbWriter objWriter = FileStorageCommon.AddChunksInDb(dicParm, globalDocPath);
+                    rowId = SaveFileDetail(globalDocPath, objWriter, ms, dicParm);
                 }
-                if(iRowId > 0)
+                if (rowId > 0)
                 {
                     dicParm.Add("IsChunk", true);
                     dicParm["TableName"] = "DOCUMENT_STORAGE";
                     dicParm["FieldContentName"] = "DOC_BLOB";
-                    dicParm["FieldRowIDName"]= "STORAGE_ID";
-                    dicParm["FileName"] = FileName;
-                    using (DbWriter objWriter = FileStorageCommon.AddFileInDbStorage(dicParm, GlobalDocPath))
-                    {
-                        objWriter.Fields.Add("STORE_TYPE", 0);
-                        IsSuccessCount = SaveFileDetail(GlobalDocPath, objWriter, null, dicParm);
-                    }
+                    dicParm["FieldRowIDName"] = "STORAGE_ID";
+                    dicParm["FileName"] = fileName;
+                    using DbWriter objWriter = FileStorageCommon.AddFileInDbStorage(dicParm, globalDocPath);
+                    objWriter.Fields.Add("STORE_TYPE", 0);
+                    IsSuccessCount = SaveFileDetail(globalDocPath, objWriter, null, dicParm);
                 }
+
+                
             }
             else if (fileContent != null)
             {
-                MemoryStream ms = new MemoryStream(fileContent.FileContents);
-                dicParm = new Dictionary<string, dynamic>();
-                dicParm["TableName"]= "DOCUMENT_STORAGE";
-                dicParm["ClientId"] = tempFileConfig.ClientId;
-                dicParm["FieldContentName"] ="DOC_BLOB";
-                dicParm.Add("FileName", FileName);
-                dicParm["UploadId"]= fileContent.UploadId;
-                dicParm["FieldRowIDName"]= "STORAGE_ID";
-                dicParm["IsChunk"]= false;
-                using (DbWriter objWriter = FileStorageCommon.AddFileInDbStorage(dicParm, GlobalDocPath))
+                using MemoryStream ms = new(fileContent.FileContents);
+                dicParm = new()
                 {
-                    objWriter.Fields.Add("STORE_TYPE", 0);
-                    IsSuccessCount = SaveFileDetail(GlobalDocPath, objWriter, ms, dicParm);
-                }
+                    { "TableName", "DOCUMENT_STORAGE" },
+                    { "ClientId", tempFileConfig.ClientId },
+                    { "FieldContentName", "DOC_BLOB" },
+                    { "FileName", fileName },
+                    { "UploadId", fileContent.UploadId },
+                    { "FieldRowIDName", "STORAGE_ID" },
+                    { "IsChunk", false }
+                };
+                using DbWriter objWriter = FileStorageCommon.AddFileInDbStorage(dicParm, globalDocPath);
+                objWriter.Fields.Add("STORE_TYPE", 0);
+                IsSuccessCount = SaveFileDetail(globalDocPath, objWriter, ms, dicParm);
             }
 
-            if(fileContent != null && IsSuccessCount > 0)
+            if (fileContent is not null && IsSuccessCount > 0)
             {
-                response = new FileResponse();
-                response.FileName = fileContent.FileName;
-                response.UploadId = fileContent.UploadId;
-                response.Success = true;
+                response = new()
+                {
+                    FileName = fileContent.FileName,
+                    UploadId = fileContent.UploadId,
+                    Success = true,
+                };
             }
             else
             {
-                response = new FileResponse();
-                response.Success = false;
+                response = new()
+                {
+                    Success = false,
+                };
             }
+
             return response;
         }
 
-        public FileResponse RemoveFile(string FileName, string GlobalDocPath)
+        private static FileResponse UploadChunksFromFileSystem(string fileName, string uploadId, TempFileUploadConfig tempFileConfig, string globalDocPath)
         {
-            string tabelName = "DOCUMENT_STORAGE";
-            String chunkTableName = "DOCUMENT_CHUNK_STORAGE";
-            int ret = FileStorageCommon.RemoveFileFromDB(tabelName, chunkTableName, FileName, GlobalDocPath);
+            Dictionary<string, dynamic> dicParm = new();
             FileResponse response;
-            if (ret > 0)
+            int rowId = default;
+            int IsSuccessCount = default;
+            List<FileData> fileDetails = FileStorageCommon.GetChunkDetailsFromFileSystem(uploadId, tempFileConfig);
+            fileDetails.ForEach(fileData =>
             {
-                response = new FileResponse
-                {
-                    FileName = FileName,
-                    Success = true
-                };
-            }
-            else
-            {
-                response = new FileResponse
-                {
-                    FileName = FileName,
-                    Success = false
-                };
-            }
-            return response;
-        }
+                using FileStream fs = File.OpenRead(Path.Combine(tempFileConfig.UserLocalPath, fileData.FileName));
+                using MemoryStream ms = new ();
+                fs.CopyTo(ms);
 
-        private static int SaveFileDetail(string connectionStr, DbWriter objWriter, MemoryStream? mStream, Dictionary<string, dynamic> parm)
-        {
-            string sTableName = parm["TableName"];
-            string FieldContentName = parm["FieldContentName"];
-            string FieldRowIDName = parm["FieldRowIDName"];
-            int ClientId = parm["ClientId"];
-            int iRowId = GetNextUID(sTableName, connectionStr, ClientId);
-            objWriter.Fields.Add(FieldRowIDName, iRowId);
-            objWriter.Execute();
-            if (DbFactory.GetDatabaseType(connectionStr) == eDatabaseType.DBMS_IS_ORACLE)
+                dicParm = new()
+                {
+                    ["TableName"] = "DOCUMENT_CHUNK_STORAGE",
+                    ["ClientId"] = tempFileConfig.ClientId,
+                    ["FieldContentName"] = "FILE_CONTENT",
+                    ["FieldRowIDName"] = "ROW_ID",
+                    ["UploadId"] = fileData.UploadId,
+                    ["FileName"] = fileName,
+                    ["ChunkNumber"] = fileData.ChunkNumber,
+                    ["ChunkSize"] = fileData.ChunkSize
+                };
+
+                ms.Position = 0;
+                using DbWriter objWriter = FileStorageCommon.AddChunksInDb(dicParm, globalDocPath);
+                rowId = SaveFileDetail(globalDocPath, objWriter, ms, dicParm);
+            });
+
+            if (rowId > 0)
             {
-                if (mStream != null)
-                    FileStorageCommon.DBStorageforOracleWithMemStrm(iRowId, mStream, connectionStr, sTableName, FieldContentName, FieldRowIDName);
+                dicParm.Add("IsChunk", true);
+                dicParm["TableName"] = "DOCUMENT_STORAGE";
+                dicParm["FieldContentName"] = "DOC_BLOB";
+                dicParm["FieldRowIDName"] = "STORAGE_ID";
+                dicParm["FileName"] = fileName;
+                using DbWriter objWriter = FileStorageCommon.AddFileInDbStorage(dicParm, globalDocPath);
+                objWriter.Fields.Add("STORE_TYPE", 0);
+                IsSuccessCount = SaveFileDetail(globalDocPath, objWriter, null, dicParm);
+            }
+
+            if (IsSuccessCount > 0)
+            {
+                response = new()
+                {
+                    FileName = fileName,
+                    UploadId = uploadId,
+                    Success = true,
+                };
             }
             else
             {
-                
-                if (mStream != null)
-                    FileStorageCommon.DBStorageforSQLWithMemStrm(iRowId, mStream, connectionStr, sTableName, FieldContentName, FieldRowIDName);
+                response = new()
+                {
+                    Success = false,
+                };
             }
-            return iRowId;
+
+            return response;
         }
 
         /// <summary>
-        ///	This method retrieves and increments the current unique ids counter for 
-        /// Document Storage table. 		
+        /// Gets the file.
         /// </summary>
-        /// <param name="p_sTableName">Document Storage table name</param>
-        /// <param name="m_sDestinationStoragePath">m_sDestinationStoragePath</param>
-        /// <param name="m_iClientId">m_iClientId</param>
-        /// <returns>Unique Storage Id</returns>
-        private static int GetNextUID(string p_sTableName, string m_sDestinationStoragePath,int m_iClientId)
+        /// <param name="fileName">Name of the file.</param>
+        /// <param name="globalDocPath">The global document path.</param>
+        /// <param name="clientId">The client identifier.</param>
+        /// <returns></returns>
+        public FileDetail GetFile(string fileName, string globalDocPath, int clientId)
         {
-            int iNextUID = 0;
-            int iRows = 0;
-            int iCollisionRetryCount = 0;
-            int iErrRetryCount = 0;
-            const int COLLISION_RETRY_COUNT = 1000;
-            const int ERROR_RETRY_COUNT = 5;
-            try
+            string tableName = "DOCUMENT_STORAGE";
+            string fileConentFieldName = "DOC_BLOB";
+            FileDetail fileDetail = new()
             {
-                ValidateDestinationStoragePath(m_sDestinationStoragePath, m_iClientId);
-                DbConnection objConn;
-                using (objConn = DbFactory.GetDbConnection(m_sDestinationStoragePath))
+                FileContent = new MemoryStream()
+            };
+
+            List<StreamedUploadDocumentType> fileContents = new();
+            StreamedUploadDocumentType fileContent = FileStorageCommon.GetFilesFromDb(tableName, fileConentFieldName, fileName, globalDocPath);
+
+            if (fileContent is not null)
+            {
+                if (fileContent.IsChunk)
                 {
-                    StringBuilder sbSql = new StringBuilder();
-                    do
-                    {
-                        if (objConn is not null && objConn.State != ConnectionState.Open)
-                        {
-                            objConn.Open();
-
-                            sbSql.Remove(0, sbSql.Length);
-                            sbSql.Append(" SELECT NEXT_UNIQUE_ID FROM DOCSTORE_IDS WHERE SYSTEM_TABLE_NAME = '" + p_sTableName + "'");
-
-                            using (DbReader objReader = objConn.ExecuteReader(sbSql.ToString()))
-                            {
-                                while (objReader.Read())
-                                {
-                                    iNextUID = Conversion.ConvertObjToInt(objReader.GetValue("NEXT_UNIQUE_ID"), m_iClientId);
-                                }
-                            }
-                            if (iNextUID == 0)
-                            {
-                                CheckiNextUID(m_iClientId, true, "FileStorageManager.GetNextUID.NoSuchTable");
-                            }
-                            int iOrigUID = iNextUID;
-                            iNextUID = IncrementNextUID(iOrigUID, iNextUID);
-
-                            Dictionary<string, dynamic> dictParm = new Dictionary<string, dynamic>();
-                            dictParm.Add("p_sTableName", p_sTableName);
-                            dictParm.Add("iNextUID", iNextUID);
-                            dictParm.Add("iOrigUID", iOrigUID);
-                            dictParm.Add("ERROR_RETRY_COUNT", ERROR_RETRY_COUNT);
-                            dictParm.Add("m_iClientId", m_iClientId);
-
-                            iRows = GetUpdateNextRowId(objConn, sbSql, dictParm, ref iErrRetryCount);
-                        }
-
-                        if (iRows == 1)
-                        {
-                            return iNextUID - 1;
-                        }
-                        else
-                            iCollisionRetryCount++;
-
-                    } while ((iErrRetryCount < ERROR_RETRY_COUNT) && (iCollisionRetryCount < COLLISION_RETRY_COUNT));
-                    CollisionTimeout(iCollisionRetryCount, COLLISION_RETRY_COUNT, m_iClientId);
-
-                    return 0;
+                    tableName = "DOCUMENT_CHUNK_STORAGE";
+                    fileContents = FileStorageCommon.GetChunksFromDb(tableName, fileContent.UploadId, globalDocPath, clientId);
+                }
+                else
+                {
+                    fileContents.Add(fileContent);
                 }
             }
-            catch (Exception p_objException)
+
+            fileContents.ForEach(strm =>
             {
-                    throw new RMAppException
-                    (Globalization.GetString("FileStorageManager.GetNextUID.Error", m_iClientId), p_objException);
-            }
+                using MemoryStream ms = new(strm.FileContents);
+                ms.CopyTo(fileDetail.FileContent);
+                ms.Close();
+            });
+
+            fileDetail.FileContent.Position = 0;
+            return fileDetail;
         }
 
-        private static int GetUpdateNextRowId(DbConnection objConn, StringBuilder sbSql, Dictionary<string, dynamic> dictParm, ref int iErrRetryCount)
+        /// <summary>
+        /// Removes the file.
+        /// </summary>
+        /// <param name="fileName">Name of the file.</param>
+        /// <param name="globalDocPath">The global document path.</param>
+        /// <returns></returns>
+        public FileResponse RemoveFile(string fileName, string globalDocPath)
         {
-            string p_sTableName = dictParm["p_sTableName"];
-            int iNextUID = dictParm["iNextUID"];
-            int iOrigUID = dictParm["iOrigUID"];
-            int ERROR_RETRY_COUNT = dictParm["ERROR_RETRY_COUNT"];
-            int m_iClientId = dictParm["m_iClientId"];
-
-            int iRows = 0;
-            try
+            string tabelName = "DOCUMENT_STORAGE";
+            string chunkTableName = "DOCUMENT_CHUNK_STORAGE";
+            int ret = FileStorageCommon.RemoveFileFromDB(tabelName, chunkTableName, fileName, globalDocPath);
+            FileResponse response = new()
             {
-                iRows = UpdateStorageNextUniqueId(objConn, p_sTableName, iNextUID, sbSql, iOrigUID);
-            }
-            catch (Exception p_objException)
-            {
-                iErrRetryCount++;
-                ErrorRetryCount(iErrRetryCount, ERROR_RETRY_COUNT, m_iClientId, p_objException);
-            }
+                FileName = fileName,
+                Success = ret > 0
+            };
 
-            return iRows;
-
+            return response;
         }
 
         /// <summary>
@@ -285,17 +251,13 @@ namespace Claims.FileStorage
         }
 
         /// <summary>
-        /// ValidateDestinationStoragePath.
+        /// Collisions the timeout.
         /// </summary>
-        private static void ValidateDestinationStoragePath(string m_sDestinationStoragePath,int m_iClientId)
-        {
-            if ((m_sDestinationStoragePath == null) || (m_sDestinationStoragePath.Trim() == ""))
-            {
-                throw new InvalidValueException
-                    (Globalization.GetString("FileStorageManager.DeleteFile.DestPathNotSpecified", m_iClientId));
-            }
-        }
-        private static void CollisionTimeout(int collisionRetryCount, int colRetryCnt,int m_iClientId)
+        /// <param name="collisionRetryCount">The collision retry count.</param>
+        /// <param name="colRetryCnt">The col retry count.</param>
+        /// <param name="m_iClientId">The m i client identifier.</param>
+        /// <exception cref="Claims.ExceptionTypes.RMAppException"></exception>
+        private static void CollisionTimeout(int collisionRetryCount, int colRetryCnt, int m_iClientId)
         {
             if (collisionRetryCount >= colRetryCnt)
             {
@@ -304,23 +266,15 @@ namespace Claims.FileStorage
             }
         }
 
-        
-        private static int IncrementNextUID(int iOrigUID, int iNextUID) => iOrigUID != default ? iNextUID + 1 : 2;
-
-        private static int UpdateStorageNextUniqueId(DbConnection objConn, string p_sTableName, int iNextUID, StringBuilder sbSql, int iOrigUID)
-        {
-            sbSql.Remove(0, sbSql.Length);
-            sbSql.Append("UPDATE DOCSTORE_IDS SET NEXT_UNIQUE_ID = " + iNextUID);
-            sbSql.Append(" WHERE SYSTEM_TABLE_NAME = '" + p_sTableName + "'");
-            if (iOrigUID != 0)
-            {
-                sbSql.Append(" AND NEXT_UNIQUE_ID = " + iOrigUID);
-            }
-
-            return objConn.ExecuteNonQuery(sbSql.ToString());
-        }
-
-        private static void ErrorRetryCount(int errRetryCount, int rtyCount,int m_iClientId, Exception p_objException)
+        /// <summary>
+        /// Errors the retry count.
+        /// </summary>
+        /// <param name="errRetryCount">The error retry count.</param>
+        /// <param name="rtyCount">The rty count.</param>
+        /// <param name="m_iClientId">The m i client identifier.</param>
+        /// <param name="p_objException">The p object exception.</param>
+        /// <exception cref="Claims.ExceptionTypes.RMAppException"></exception>
+        private static void ErrorRetryCount(int errRetryCount, int rtyCount, int m_iClientId, Exception p_objException)
         {
             if (errRetryCount >= rtyCount)
             {
@@ -329,35 +283,175 @@ namespace Claims.FileStorage
             }
         }
 
-        private static bool FileExists(string TableName, string p_sFileName, string m_sDestinationStoragePath)
+        /// <summary>
+        /// Files the exists.
+        /// </summary>
+        /// <param name="tableName">Name of the table.</param>
+        /// <param name="fileName">Name of the file.</param>
+        /// <param name="destinationStoragePath">The destination storage path.</param>
+        /// <returns>Is file exists.</returns>
+        private static bool FileExists(string tableName, string fileName, string destinationStoragePath)
         {
             bool bFileExist = false;
-                StringBuilder sbSql = new StringBuilder();
-                sbSql.Remove(0, sbSql.Length);
-                sbSql.Append("SELECT FILENAME FROM " + TableName + " WHERE ");
-                sbSql.Append(" UPPER(FILENAME) = UPPER('" + p_sFileName + "') ");
-                DbReader objReader;
-                using (objReader = DbFactory.GetDbReader(m_sDestinationStoragePath, sbSql.ToString()))
-                {
-                    bFileExist = CheckIfReader(objReader);
-                }
-                return bFileExist;
-            
-        }
-        /// <summary>
-        /// Check record.
-        /// </summary>
-        /// <param name="objReader">objReader.</param>
-        /// <returns></returns>
-        private static bool CheckIfReader(DbReader objReader)
-        {
-            if (objReader.Read())
+            StringBuilder sbSql = new();
+            sbSql.Append($"SELECT FILENAME FROM {tableName} WHERE UPPER(FILENAME) = UPPER('{fileName}') ");
+            using (DbReader objReader = DbFactory.GetDbReader(destinationStoragePath, sbSql.ToString()))
             {
-                return true;
+                bFileExist = objReader.Read();
             }
-            return false;
+
+            return bFileExist;
         }
 
+        /// <summary>
+        ///	This method retrieves and increments the current unique ids counter for 
+        /// Document Storage table. 		
+        /// </summary>
+        /// <param name="tableName">Document Storage table name</param>
+        /// <param name="destinationStoragePath">m_sDestinationStoragePath</param>
+        /// <param name="clientId">m_iClientId</param>
+        /// <returns>Unique Storage Id</returns>
+        private static int GetNextUID(string tableName, string destinationStoragePath, int clientId)
+        {
+            int nextUID = 0;
+            int rows = 0;
+            int collisionRetryCount = 0;
+            int errRetryCount = 0;
+            const int COLLISION_RETRY_COUNT = 1000;
+            const int ERROR_RETRY_COUNT = 5;
+            try
+            {
+                ValidateDestinationStoragePath(destinationStoragePath, clientId);
+                DbConnection connection;
+                using (connection = DbFactory.GetDbConnection(destinationStoragePath))
+                {
+                    StringBuilder query = new();
+                    do
+                    {
+                        if (connection is not null && connection.State != ConnectionState.Open)
+                        {
+                            connection.Open();
+                            query.Remove(0, query.Length);
+                            query.Append(" SELECT NEXT_UNIQUE_ID FROM DOCSTORE_IDS WHERE SYSTEM_TABLE_NAME = '" + tableName + "'");
+
+                            using (DbReader reader = connection.ExecuteReader(query.ToString()))
+                            {
+                                while (reader.Read())
+                                {
+                                    nextUID = Conversion.ConvertObjToInt(reader.GetValue("NEXT_UNIQUE_ID"), clientId);
+                                }
+                            }
+                            if (nextUID == 0)
+                            {
+                                CheckiNextUID(clientId, true, "FileStorageManager.GetNextUID.NoSuchTable");
+                            }
+
+                            int origUID = nextUID;
+                            nextUID = IncrementNextUID(origUID, nextUID);
+                            Dictionary<string, dynamic> dictParm = new()
+                            {
+                                { "p_sTableName", tableName },
+                                { "iNextUID", nextUID },
+                                { "iOrigUID", origUID },
+                                { "ERROR_RETRY_COUNT", ERROR_RETRY_COUNT },
+                                { "m_iClientId", clientId }
+                            };
+
+                            rows = GetUpdateNextRowId(connection, dictParm, ref errRetryCount);
+                        }
+
+                        if (rows == 1)
+                        {
+                            return nextUID - 1;
+                        }
+                        else
+                        {
+                            collisionRetryCount++;
+                        }
+
+                    } while ((errRetryCount < ERROR_RETRY_COUNT) && (collisionRetryCount < COLLISION_RETRY_COUNT));
+                    CollisionTimeout(collisionRetryCount, COLLISION_RETRY_COUNT, clientId);
+                    return 0;
+                }
+            }
+            catch (Exception exception)
+            {
+                throw new RMAppException
+                (Globalization.GetString("FileStorageManager.GetNextUID.Error", clientId), exception);
+            }
+        }
+
+        private static int GetUpdateNextRowId(DbConnection objConn, Dictionary<string, dynamic> dictParm, ref int errRetryCount)
+        {
+            string tableName = dictParm["p_sTableName"];
+            int nextUID = dictParm["iNextUID"];
+            int origUID = dictParm["iOrigUID"];
+            int ERROR_RETRY_COUNT = dictParm["ERROR_RETRY_COUNT"];
+            int clientId = dictParm["m_iClientId"];
+
+            int rows = 0;
+            try
+            {
+                rows = UpdateStorageNextUniqueId(objConn, tableName, nextUID, origUID);
+            }
+            catch (Exception p_objException)
+            {
+                errRetryCount++;
+                ErrorRetryCount(errRetryCount, ERROR_RETRY_COUNT, clientId, p_objException);
+            }
+
+            return rows;
+        }
+
+        private static int IncrementNextUID(int iOrigUID, int iNextUID) => iOrigUID != default ? iNextUID + 1 : 2;
+
+        private static int SaveFileDetail(string connectionStr, DbWriter writer, MemoryStream? stream, Dictionary<string, dynamic> parm)
+        {
+            string tableName = parm["TableName"];
+            string fieldContentName = parm["FieldContentName"];
+            string fieldRowIdName = parm["FieldRowIDName"];
+            int ClientId = parm["ClientId"];
+            int rowId = GetNextUID(tableName, connectionStr, ClientId);
+            writer.Fields.Add(fieldRowIdName, rowId);
+            writer.Execute();
+            if (stream != null)
+            {
+                if (DbFactory.GetDatabaseType(connectionStr) == eDatabaseType.DBMS_IS_ORACLE)
+                {
+                    FileStorageCommon.DBStorageforOracleWithMemStrm(rowId, stream, connectionStr, tableName, fieldContentName, fieldRowIdName);
+                }
+                else
+                {
+                    FileStorageCommon.DBStorageforSQLWithMemStrm(rowId, stream, connectionStr, tableName, fieldContentName, fieldRowIdName);
+                }
+            }
+
+            return rowId;
+        }
+
+        private static int UpdateStorageNextUniqueId(DbConnection connection, string tableName, int nextUID, int origUID)
+        {
+            StringBuilder stringBuilder = new();
+            stringBuilder.Append($"UPDATE DOCSTORE_IDS SET NEXT_UNIQUE_ID = {nextUID}");
+            stringBuilder.Append($" WHERE SYSTEM_TABLE_NAME = '{tableName}'");
+            if (origUID != 0)
+            {
+                stringBuilder.Append($" AND NEXT_UNIQUE_ID = {origUID}");
+            }
+
+            return connection.ExecuteNonQuery(stringBuilder.ToString());
+        }
+
+        /// <summary>
+        /// ValidateDestinationStoragePath.
+        /// </summary>
+        private static void ValidateDestinationStoragePath(string destinationStoragePath, int clientId)
+        {
+            if (string.IsNullOrWhiteSpace(destinationStoragePath))
+            {
+                throw new InvalidValueException
+                    (Globalization.GetString("FileStorageManager.DeleteFile.DestPathNotSpecified", clientId));
+            }
+        }
     }
-    
 }
