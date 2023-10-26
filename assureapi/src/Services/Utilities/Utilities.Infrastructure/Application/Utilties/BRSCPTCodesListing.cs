@@ -90,15 +90,11 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 		{	
 			string sSQL;
 			string sCPT="";
-			string sTableId;
 			DbConnection objCon;
 			XmlNode objNode;        
 			try
 			{
 				XMLDoc = p_objXmlDocument;			
-				objNode = p_objXmlDocument.SelectSingleNode("//control[@name='TableId']");
-				if(objNode!=null)
-					sTableId = objNode.InnerText ;
 				objNode = p_objXmlDocument.SelectSingleNode("//control[@name='CPTCode']");
 				if(objNode!=null)
 					sCPT = objNode.InnerText ;
