@@ -127,7 +127,7 @@
                 {
                     tempfileConfig = new TempFileUploadConfig
                     {
-                        TempLocationType = this.configKeys.GetValue<string>("TempFileStorageMode"),
+                        TempLocationType = this.configKeys.GetValue<string>("TempFileStorageMode") ?? "FileSystem",
                         ClientId = UserLogin.ClientId,
                         ConnectionString = UserLogin.objRiskmasterDatabase.ConnectionString,
                         UserLocalPath = Path.Combine(this.configKeys.GetValue<string>("BasePath"), "temp", "uploads")
