@@ -70,7 +70,7 @@ namespace ClaimsAPI
             app.UseRouting();
             app.UseAuthentication();
             app.UseAuthorization();
-            app.UsePathBase(new PathString("/claim"));
+            app.UsePathBase(new PathString("/claims"));
             app.UseEndpoints(endpoints =>
             {
                 endpoints.MapControllers();
