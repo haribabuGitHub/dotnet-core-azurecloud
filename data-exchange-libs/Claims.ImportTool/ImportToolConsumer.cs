@@ -189,7 +189,20 @@ namespace Claims.ImportTools
             {
 
                 TaskManagerLogsModel TaskManagerLogsModel;
-                if (File.Exists(Globals.appsettingsConfig.filedownloadpath + Path.DirectorySeparatorChar + Globals.ProcessLog + "_" + Globals.JobId + ".csv"))
+
+                if (File.Exists(Globals.FileName) && (Globals.FileName!=null))
+                {
+                    TaskManagerLogsModel = new TaskManagerLogsModel
+                    {
+                        FileExtension = System.IO.Path.GetExtension(Globals.FileName),
+                        FileName = System.IO.Path.GetFileNameWithoutExtension(Globals.FileName),
+                        JobId = Globals.JobId,
+                        FileContent = Convert.ToBase64String(File.ReadAllBytes(Globals.FileName))
+                    };
+                    listTaskManagerLogsModel.Add(TaskManagerLogsModel);
+                }
+                    
+                    if (File.Exists(Globals.appsettingsConfig.filedownloadpath + Path.DirectorySeparatorChar + Globals.ProcessLog + "_" + Globals.JobId + ".csv"))
                 {
                     TaskManagerLogsModel = new TaskManagerLogsModel
                     {
