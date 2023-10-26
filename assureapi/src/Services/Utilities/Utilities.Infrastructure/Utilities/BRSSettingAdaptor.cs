@@ -11,12 +11,12 @@
     using Claims.Common;
     using Claims.ExceptionTypes;
     using Claims.Settings;
-
-    class BRSSettingAdaptor : BusinessAdaptorBase
+ 
+    class BrsSettingAdaptor : BusinessAdaptorBase
     {
         private const string m_FieldDelimiter = "|";
 
-        public BRSSettingAdaptor()
+        public BrsSettingAdaptor()
         {
         }
 
@@ -30,6 +30,11 @@
         /// <returns></returns>
         public bool Get(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
         {
+            if (p_objXmlIn is null)
+            {
+                throw new ArgumentNullException(nameof(p_objXmlIn));
+            }
+
             try
             {
                 GetSettings(null, ref p_objXmlOut);
@@ -79,15 +84,12 @@
         /// <param name="p_objXmlout">XML DOM object return back</param>
         private void GetSettings(BrsSettings p_objBrsSetting, ref XmlDocument p_objXmlOut)
         {
-            if (p_objBrsSetting == null)
-            {
-                p_objBrsSetting = new BrsSettings(connectionString, base.ClientId);
-            }
+            p_objBrsSetting ??= new BrsSettings(connectionString, base.ClientId);
 
             XElement oXmlOut = XElement.Parse("<Settings/>");
             if (oXmlOut != null)
             {
-                RMConfigurator objRMConfig = new RMConfigurator(configKeys);
+                RMConfigurator objRMConfig = new (configKeys);
                 string sFilePath = RMConfigurator.CombineFilePath(objRMConfig.AppFilesPath, @"BRS\BRSFields.xml");
                 XElement oFieldsElement = XElement.Load(sFilePath);
                 IEnumerable<XElement> oFields = from el in oFieldsElement.Elements("control")
@@ -104,25 +106,25 @@
                 oXmlOut.Add(oKeepOnNextFields);
 
                 //RMWorld may use 1 to indicate true instead of -1
-                string sGenEOBCodeFlag = p_objBrsSetting.GenEOBCodeFlag != 0 ? "True" : "False";
+                bool sGenEOBCodeFlag = p_objBrsSetting.GenEOBCodeFlag != 0;
                 oXmlOut.Add(XElement.Parse(string.Format("<{0}>{1}</{0}>", "GenEOBCodeFlag", sGenEOBCodeFlag)));
 
-                string sDiscOnSchdFlag = p_objBrsSetting.DiscOnSchdFlag != 0 ? "True" : "False";
+                bool sDiscOnSchdFlag = p_objBrsSetting.DiscOnSchdFlag != 0 ;
                 oXmlOut.Add(XElement.Parse(string.Format("<{0}>{1}</{0}>", "DiscOnSchdFlag", sDiscOnSchdFlag)));
 
-                string sDiscOnBillFlag = p_objBrsSetting.DiscOnBillFlag != 0 ? "True" : "False";
+                bool sDiscOnBillFlag = p_objBrsSetting.DiscOnBillFlag != 0 ;
                 oXmlOut.Add(XElement.Parse(string.Format("<{0}>{1}</{0}>", "DiscOnBillFlag", sDiscOnBillFlag)));
 
-                string sDisc2ndSchdFlag = p_objBrsSetting.Disc2ndSchdFlag != 0 ? "True" : "False";
+                bool sDisc2ndSchdFlag = p_objBrsSetting.Disc2ndSchdFlag != 0 ;
                 oXmlOut.Add(XElement.Parse(string.Format("<{0}>{1}</{0}>", "Disc2ndSchdFlag", sDisc2ndSchdFlag)));
 
                 // preventing duplication of BRS splits:start                
-                string sDupSplitsFlag = p_objBrsSetting.DupSplitsFlag != 0 ? "True" : "False";
+                bool sDupSplitsFlag = p_objBrsSetting.DupSplitsFlag != 0 ;
                 oXmlOut.Add(XElement.Parse(string.Format("<{0}>{1}</{0}>", "DupSplitsFlag", sDupSplitsFlag)));
 
                 string sDupSplitsCriteria = p_objBrsSetting.DupSplitsCriteria.ToString();
 
-                XElement xDupSplitsCriteria = new XElement("DupSplitsCriteria");
+                XElement xDupSplitsCriteria = new("DupSplitsCriteria");
 
                 xDupSplitsCriteria = GetSettingsDupCriteria(sDupSplitsCriteria, xDupSplitsCriteria);
 
@@ -131,29 +133,26 @@
                 //preventing duplication of BRS splits:End
 
                 //This field is not used anywhere in the code, just leave here.
-                string sEOBMiPdf = p_objBrsSetting.EOBMiPdf != 0 ? "True" : "False";
+                bool sEOBMiPdf = p_objBrsSetting.EOBMiPdf != 0 ;
                 oXmlOut.Add(XElement.Parse(string.Format("<{0}>{1}</{0}>", "EOBMiPdf", sEOBMiPdf)));
             }
 
-            if (p_objXmlOut == null)
-            {
-                p_objXmlOut = new XmlDocument();
-            }
-            p_objXmlOut.LoadXml(oXmlOut.ToString());
+            p_objXmlOut ??= new XmlDocument();
+            p_objXmlOut.LoadXml(oXmlOut?.ToString());
         }
         private static XElement GetSettingsDupCriteria(string sDupSplitsCriteria, XElement xDupSplitsCriteria)
         {
 
             xDupSplitsCriteria.SetAttributeValue("value", sDupSplitsCriteria);
 
-            Hashtable objTable = new Hashtable();
-            objTable.Add("1", "1-From Date, To Date and Billing Code");
-
-            XElement objElement = null;
+            Hashtable objTable = new()
+            {
+                { "1", "1-From Date, To Date and Billing Code" }
+            };
             IDictionaryEnumerator objEnum = objTable.GetEnumerator();
             while (objEnum.MoveNext())
             {
-                objElement = new XElement("option");
+                XElement objElement = new("option");
                 objElement.SetAttributeValue("value", objEnum.Key.ToString());
                 objElement.Value = objEnum.Value.ToString();
                 xDupSplitsCriteria.Add(objElement);
@@ -171,13 +170,12 @@
         /// <returns></returns>
         public bool Save(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
         {
-            bool bSuccess = false;
             try
             {
                 XElement oXmlInput = XElement.Parse(p_objXmlIn.OuterXml);
-                BrsSettings oBrsSetting = new BrsSettings(connectionString, base.ClientId);
+                BrsSettings oBrsSetting = new(connectionString, base.ClientId);
 
-                XElement oKeepOnNext = oXmlInput.XPathSelectElement("//SelectedField");
+                XElement oKeepOnNext = oXmlInput.XPathSelectElement("//KeepOnNext");
                 if (oKeepOnNext != null)
                 {
                     oBrsSetting.KeepOnNext = oKeepOnNext.Value;
@@ -222,7 +220,7 @@
                 XAttribute oDupSplitsCriteria = oXmlInput.XPathSelectElement("//DupSplitsCriteria").Attribute("value");
                 if (oDupSplitsCriteria != null)
                 {
-                    oBrsSetting.DupSplitsCriteria = Conversion.CastToType<Int32>(oDupSplitsCriteria.Value, out bSuccess);
+                    oBrsSetting.DupSplitsCriteria = Conversion.CastToType<Int32>(oDupSplitsCriteria.Value, out bool bSuccess);
                 }
 
                 oBrsSetting.SaveSettings();
