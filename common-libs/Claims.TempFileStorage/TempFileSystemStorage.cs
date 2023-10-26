@@ -3,7 +3,6 @@
 // </copyright>
 
 using Claims.Common;
-using Claims.ExceptionTypes;
 using Claims.Models;
 using Microsoft.AspNetCore.Http;
 using System;
@@ -139,7 +138,7 @@ namespace Claims.TempFileStorage
         public FileResponse RemoveFile(string fileName, string uploadId, TempFileUploadConfig tempFileConfig)
         {
 
-            File.Delete(fileName);
+            File.Delete(Path.Combine(tempFileConfig.UserLocalPath, fileName));
             List<FileData> fileDetails = FileStorageCommon.GetChunkDetailsFromFileSystem(uploadId, tempFileConfig);
 
             fileDetails.ForEach(chunk =>
