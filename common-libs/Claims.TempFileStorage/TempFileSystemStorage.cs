@@ -3,6 +3,7 @@
 // </copyright>
 
 using Claims.Common;
+using Claims.ExceptionTypes;
 using Claims.Models;
 using Microsoft.AspNetCore.Http;
 using System;
@@ -14,6 +15,28 @@ namespace Claims.TempFileStorage
 {
     public class TempFileSystemStorage : ITempFileStorage
     {
+        /// <summary>
+        /// inserts the file to the Temp Storage
+        /// </summary>
+        /// <param name="fileData">The filedata which needs to be added to Temp Storage</param>
+        /// <param name="tempFileConfig">The tempFileConfig which needs to Connectionstring ,folder path </param>
+        /// <returns>FileResponse</returns>
+        public FileResponse Add(IFormFile fileData, TempFileUploadConfig tempFileConfig)
+        {
+            string fileName = $"{Path.GetFileNameWithoutExtension(fileData.FileName)}$^${DateTime.Now:yyyyMMddHHmmss}{Path.GetExtension(fileData.FileName)}";
+            FileResponse response = new()
+            {
+                FileName = fileName
+            };
+
+            using (var fileStream = new FileStream(Path.Combine(tempFileConfig.UserLocalPath, fileName), FileMode.Create))
+            {
+                fileData.CopyTo(fileStream);
+            }
+            response.Success = true;
+            return response;
+        }
+
         /// <summary>
         /// inserts the chunks to the Temp Storage
         /// </summary>
@@ -34,28 +57,14 @@ namespace Claims.TempFileStorage
 
             return response;
         }
-
-
-        /// <summary>
-        /// inserts the file to the Temp Storage
-        /// </summary>
-        /// <param name="fileData">The filedata which needs to be added to Temp Storage</param>
-        /// <param name="tempFileConfig">The tempFileConfig which needs to Connectionstring ,folder path </param>
-        /// <returns>FileResponse</returns>
-        public FileResponse Add(IFormFile fileData, TempFileUploadConfig tempFileConfig)
+        public FileDetail GetFile(string FileName, TempFileUploadConfig tempFileConfig)
         {
-            string fileName = $"{Path.GetFileNameWithoutExtension(fileData.FileName)}$^${DateTime.Now:yyyyMMddHHmmss}{Path.GetExtension(fileData.FileName)}";
-            FileResponse response = new ()
-            {
-                FileName = fileName
-            };
+            throw new NotImplementedException();
+        }
 
-            using (var fileStream = new FileStream(Path.Combine(tempFileConfig.UserLocalPath, fileName), FileMode.Create))
-            {
-                fileData.CopyTo(fileStream);
-            }
-            response.Success = true;
-            return response;
+        public string GetUploadId(string fileName)
+        {
+            return Guid.NewGuid().ToString();
         }
 
         /// <summary>
@@ -74,7 +83,7 @@ namespace Claims.TempFileStorage
             {
                 FileName = finalMergeFileName
             };
-            
+
             List<FileData> fileDetails = FileStorageCommon.GetChunkDetailsFromFileSystem(uploadId, tempFileConfig);
 
             fileDetails.OrderBy(x => x.ChunkNumber).ToList().ForEach(chunk =>
@@ -87,8 +96,13 @@ namespace Claims.TempFileStorage
             return response;
         }
 
-        
-
+        /// <summary>
+        /// merge chunks to temp location
+        /// </summary>
+        /// <param name="fileDetails"></param>
+        /// <param name="tempFileConfig"></param>
+        /// <returns></returns>
+        /// <exception cref="Claims.ExceptionTypes.RMAppException"></exception>
         public FileResponse MergeChunks(UploadComplete fileDetails, TempFileUploadConfig tempFileConfig)
         {
             FileStream outPutFile = null;
@@ -114,6 +128,32 @@ namespace Claims.TempFileStorage
             return response;
         }
 
+        /// <summary>
+        /// Remove File
+        /// </summary>
+        /// <param name="fileName"></param>
+        /// <param name="uploadId"></param>
+        /// <param name="tempFileConfig"></param>
+        /// <returns></returns>
+        /// <exception cref="Claims.ExceptionTypes.RMAppException"></exception>
+        public FileResponse RemoveFile(string fileName, string uploadId, TempFileUploadConfig tempFileConfig)
+        {
+
+            File.Delete(fileName);
+            List<FileData> fileDetails = FileStorageCommon.GetChunkDetailsFromFileSystem(uploadId, tempFileConfig);
+
+            fileDetails.ForEach(chunk =>
+            {
+                File.Delete(Path.Combine(tempFileConfig.UserLocalPath,chunk.FileName));
+            });
+
+            return new()
+            {
+                FileName = fileName,
+                UploadId = uploadId,
+            };
+        }
+
         private static void Merge(ref FileStream outPutFile, FileData chunk, string FileName, TempFileUploadConfig tempFileConfig)
         {
             byte[] buffer = new byte[1024];
@@ -126,21 +166,6 @@ namespace Claims.TempFileStorage
                 outPutFile.Write(buffer, 0, bytesRead);
             }
             inputTempFile.Close();
-        }
-
-        public string GetUploadId(string fileName)
-        {
-            return Guid.NewGuid().ToString();
-        }
-
-        public FileDetail GetFile(string FileName, TempFileUploadConfig tempFileConfig)
-        {
-            throw new NotImplementedException();
-        }
-
-        public FileResponse RemoveFile(string fileName, string uploadId, TempFileUploadConfig tempFileConfig)
-        {
-            throw new NotImplementedException();
         }
     }
 }
