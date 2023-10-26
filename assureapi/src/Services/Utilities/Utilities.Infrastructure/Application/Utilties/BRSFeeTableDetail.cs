@@ -1,23 +1,22 @@
 namespace Utilities.Infrastructure.UtilitiesAdaptor
 {
-    using System;
-    using System.Collections.Generic; 
-    using System.Data;
-    using System.Text;
-    using System.Xml;
     using Claims.Cache;
     using Claims.Common;
     using Claims.Db;
     using Claims.ExceptionTypes;
     using Claims.Models;
     using Microsoft.Extensions.Configuration;
+    using System;
+    using System.Collections.Generic;
+    using System.Data;
+    using System.Text;
+    using System.Xml;
     using Conversion = Claims.Common.Conversion;
-    using Utilities = Claims.Common.Utilities;
 
-	/// <summary>
-	///Purpose :   Shows the BRS Fee Table Detail form
-	/// </summary>
-	public class BrsFeeTableDetail : UtilitiesUIBase
+    /// <summary>
+    ///Purpose :   Shows the BRS Fee Table Detail form
+    /// </summary>
+    public class BrsFeeTableDetail : UtilitiesUIBase
 	{			
         private readonly int  m_iClientId = 0;
 		/// <summary>
@@ -97,8 +96,8 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 			int iFeeTableId=0;
 			int iEOBCodeId;
 			string sValue;
-            StringBuilder strSQL = new StringBuilder();
-            Dictionary<string, object> dictParams = new Dictionary<string, object>();
+            StringBuilder strSQL = new ();
+            Dictionary<string, object> dictParams = new ();
 			XmlNode  objNode;
 			XmlElement objNewElm;			
 			int j;
@@ -110,7 +109,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 					iFeeTableId = Conversion.ConvertStrToInteger(objNode.InnerText);  
 
 				objNode = p_objXmlDocument.SelectSingleNode("//control[@name='DbType']");
-				if (objNode != null && ((((XmlElement)objNode).GetAttribute("value") != "") ||
+				if (objNode != null && (((((XmlElement)objNode).GetAttribute("value") != "") && (((XmlElement)objNode).GetAttribute("value") != "-1")) ||
 						(((XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='FeeSchedule']")).GetAttribute("value") != "")))
 				{
 					FillODBCNames(p_objXmlDocument);
@@ -133,7 +132,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     objNode.AppendChild(objNewElm);
                 }
 
-                using (LocalCache objCache = new LocalCache(ConnectString, m_iClientId, localConfig, connectionStrings))
+                using (LocalCache objCache = new (ConnectString, m_iClientId, localConfig, connectionStrings))
                 {
 					iEOBCodeId = objCache.GetTableId("EOB_CODES");
 				}
@@ -206,21 +205,21 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 			string sUserTableName;
 			string sEobFormName;
 			string sEobCode;
-			DbConnection objCon=null;
+			DbConnection objCon;
 			DbTransaction objTran=null;
 			DbCommand objCommand;
 			XmlElement objElm;
 			XmlNode objNode;
 
-            StringBuilder strSQL = new StringBuilder();
-            Dictionary<string, object> dictParams = new Dictionary<string, object>();
+            StringBuilder strSQL = new ();
+            Dictionary<string, object> dictParams = new ();
 			try
 			{
 				objNode = p_objXmlDocument.SelectSingleNode("//control[@name='RowId']"); 
-				iFeeTableId = Conversion.ConvertStrToInteger(GetNodetext(objNode));
+				iFeeTableId = Conversion.ConvertStrToInteger(CommonFunctions.GetNodetext(objNode));
 
 				objNode = p_objXmlDocument.SelectSingleNode("//control[@name='UserTableName']"); 
-				sUserTableName  = GetNodetext(objNode);
+				sUserTableName  = CommonFunctions.GetNodetext(objNode);
 
 				objNode = p_objXmlDocument.SelectSingleNode("//control[@name='TableType']"); 
 				iTableType = Conversion.ConvertStrToInteger(GetNodeAttribute(objNode));
@@ -232,34 +231,34 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 				sFeeSchedule = GetNodeAttribute(objElm); 
 
 				objNode = p_objXmlDocument.SelectSingleNode("//control[@name='StartDt']");
-				string startDT = GetNodetext(objNode);
+				string startDT = CommonFunctions.GetNodetext(objNode);
                 XmlNode objNodeDTFormat = p_objXmlDocument.SelectSingleNode("//control[@name='hdLanguageCode']");
 				sStartDt = objNodeDTFormat != null ? Conversion.GetDate(Conversion.GetDateInServerFormat(startDT, objNodeDTFormat.InnerText, m_iClientId, localConfig, connectionStrings)) : Conversion.GetDate(startDT);
 
 
 				objNode = p_objXmlDocument.SelectSingleNode("//control[@name='EndDt']"); 
-				sEndDt = Conversion.GetDate (GetNodetext(objNode));
+				sEndDt = Conversion.GetDate (CommonFunctions.GetNodetext(objNode));
 
 				objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='UCRPerc']"); 
-				iUCRPerc= Conversion.ConvertStrToInteger(GetNodeAttribute(objElm));
+				iUCRPerc= Conversion.ConvertStrToInteger(CommonFunctions.GetNodetext(objElm));
 
 				objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='DefPerc']"); 
-				iDefPerc = Conversion.ConvertStrToInteger(GetNodetext(objElm));   
+				iDefPerc = Conversion.ConvertStrToInteger(CommonFunctions.GetNodetext(objElm));   
 
 				objNode = p_objXmlDocument.SelectSingleNode("//control[@name='EobFormName']"); 
-				sEobFormName = GetNodetext(objNode);
+				sEobFormName = CommonFunctions.GetNodetext(objNode);
 
 				objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='EobCode']"); 
-				sEobCode = GetNodeAttribute(objElm);
+				sEobCode = CommonFunctions.GetNodetext(objElm);
 
-				objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='state']"); 
-				iState = Conversion.ConvertStrToInteger(GetNodeAttributeCodeid(objElm));
+				objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='State']"); 
+				iState = Conversion.ConvertStrToInteger(CommonFunctions.GetNodetext(objElm));
 
 				objNode = p_objXmlDocument.SelectSingleNode("//control[@name='iCalculationType']"); 
-				iCalculationType =  Conversion.ConvertStrToInteger(GetNodetext(objNode));
+				iCalculationType =  Conversion.ConvertStrToInteger(CommonFunctions.GetNodetext(objNode));
 
-				objNode = p_objXmlDocument.SelectSingleNode("//control[@name='priority']"); 
-				iPriority =  Conversion.ConvertStrToInteger(GetNodetext(objNode));
+				objNode = p_objXmlDocument.SelectSingleNode("//control[@name='Priority']"); 
+				iPriority =  Conversion.ConvertStrToInteger(CommonFunctions.GetNodetext(objNode));
 
 				switch(iCalculationType)
 				{
@@ -315,10 +314,10 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 strSQL = new StringBuilder();
                 strSQL.Append("INSERT INTO FEE_TABLES (TABLE_ID,USER_TABLE_NAME,TABLE_TYPE,CALC_TYPE,");
                 strSQL.Append(" ODBC_NAME,START_DATE,END_DATE,STATE,PRIORITY,UCR_PERCENTILES,DEFAULT_PERCENTILE,");
-                strSQL.Append(" EOB_FORM,EOB_CODE_FILE) ");
+                strSQL.Append(" EOB_FORM,EOB_CODE_FILE,UPLOAD_STATUS) ");
                 strSQL.Append(string.Format(" VALUES({0}, {1}, {2}, {3},", "~TABLE_ID~", "~USER_TABLE_NAME~", "~TABLE_TYPE~", "~CALC_TYPE~"));
                 strSQL.Append(string.Format(" {0}, {1}, {2}, {3}, {4},", "~ODBC_NAME~", "~START_DATE~", "~END_DATE~", "~STATE~","~PRIORITY~"));
-                strSQL.Append(string.Format(" {0}, {1}, {2}, {3})", "~UCR_PERCENTILES~", "~DEFAULT_PERCENTILE~", "~EOB_FORM~", "~EOB_CODE_FILE~"));
+                strSQL.Append(string.Format(" {0}, {1}, {2}, {3},{4})", "~UCR_PERCENTILES~", "~DEFAULT_PERCENTILE~", "~EOB_FORM~", "~EOB_CODE_FILE~", "~UPLOAD_STATUS~"));
 
                 dictParams.Clear();
                 
@@ -334,6 +333,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 dictParams.Add("DEFAULT_PERCENTILE", iDefPerc);
                 dictParams.Add("EOB_FORM", sEobFormName);
                 dictParams.Add("EOB_CODE_FILE", sEobCode);
+                dictParams.Add("UPLOAD_STATUS", "3");
 
                 objCommand.CommandText = strSQL.ToString();
                 DbFactory.ExecuteNonQuery(objCommand, dictParams);
@@ -344,20 +344,8 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 			}
 			catch(Exception p_objEx)
 			{
-				if(objTran!=null)
-					objTran.Rollback();
+				objTran?.Rollback();
                 throw new RMAppException(Globalization.GetString("BRSFeeTableDetail.Save.Err", m_iClientId), p_objEx); 
-			}
-			finally
-			{
-				if(objTran!=null)
-				{
-					objTran.Dispose(); 
-				}
-				if(objCon!=null)
-				{
-					objCon.Dispose(); 
-				}
 			}
 		}
 
@@ -368,11 +356,11 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 		public void FillODBCNames(XmlDocument p_objXmlDoc)
 		{
 			XmlNode objNode;
-			DbReader objRdr=null;
+			DbReader objRdr;
 			string sValue;
 			string sSQL;
 			XmlElement objNewElm;
-			Dictionary<string, object> dictParams = new Dictionary<string, object>();
+			Dictionary<string, object> dictParams = new ();
 
 			try
 			{
@@ -406,13 +394,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 			{
                 throw new RMAppException(Globalization.GetString("BRSFeeTableDetail.FillODBCNames.Err", m_iClientId), p_objEx); 
 			}
-			finally
-			{
-				if(objRdr!=null)
-				{
-					objRdr.Dispose();
-				}
-			}
 		}
 
 		/// <summary>
@@ -423,7 +404,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 			string sSQL;
 			XmlNode objNod;
 			string sFeeSched;
-            Dictionary<string, object> dictParams = new Dictionary<string, object>();
+            Dictionary<string, object> dictParams = new ();
 			try
 			{
 				sFeeSched = ((XmlElement)p_objXmlDoc.SelectSingleNode("//control[@name='FeeSchedule']")).GetAttribute("value") ; 
@@ -448,32 +429,12 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 			}
 		}
 
-		private string GetNodetext(XmlNode xmlNode)
-		{
-			string innerText = string.Empty;
-			if (xmlNode != null)
-			{
-				innerText = xmlNode.InnerText;
-			}
-			return innerText;
-		}
-
-		private string GetNodeAttribute(XmlNode xmlNode)
+		private static string GetNodeAttribute(XmlNode xmlNode)
 		{
 			string innerText = string.Empty;
 			if (xmlNode != null)
 			{
 				innerText = ((XmlElement)xmlNode).GetAttribute("value");
-			}
-			return innerText;
-		}
-
-		private string GetNodeAttributeCodeid(XmlNode xmlNode)
-		{
-			string innerText = string.Empty;
-			if (xmlNode != null)
-			{
-				innerText = ((XmlElement)xmlNode).GetAttribute("codeid");
 			}
 			return innerText;
 		}

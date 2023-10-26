@@ -12,16 +12,8 @@ namespace Utilities.Infrastructure
     ///	This class is used to call the application layer component for RM Utilities
     ///	which implements the functionality to set the Per Diem's values .
     /// </summary>
-    public class BRSHospitalPerDiemValuesAdaptor : BusinessAdaptorBase
+    public class BrsHospitalPerDiemValuesAdaptor : BusinessAdaptorBase
     {
-        #region Constructor
-        /// <summary>
-        /// Default Constructor
-        /// </summary>
-        public BRSHospitalPerDiemValuesAdaptor() { }
-
-        #endregion
-
         #region Public Methods
 
         /// <summary>
@@ -35,10 +27,9 @@ namespace Utilities.Infrastructure
         /// <returns>True/False for success or failure of the function</returns>
         public bool Get(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
         {
-            BrsHospitalPerDiemValue objBRSHos = null; 			
             try
             {
-                objBRSHos = new BrsHospitalPerDiemValue(connectionString,base.ClientId, configKeys, connectionStringKeys);
+                BrsHospitalPerDiemValue objBRSHos = new (connectionString,base.ClientId, configKeys, connectionStringKeys);
                 p_objXmlOut = objBRSHos.Get(p_objXmlIn);
                 return true;
             }
@@ -67,10 +58,9 @@ namespace Utilities.Infrastructure
 
         public bool Save(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
         {
-            BrsHospitalPerDiemValue objBRSHos = null; 
             try
             {
-                objBRSHos = new BrsHospitalPerDiemValue(connectionString,base.ClientId, configKeys, connectionStringKeys);
+                BrsHospitalPerDiemValue objBRSHos = new (connectionString,base.ClientId, configKeys, connectionStringKeys);
                 p_objXmlOut = objBRSHos.Save(p_objXmlIn);
                 return true;
             }

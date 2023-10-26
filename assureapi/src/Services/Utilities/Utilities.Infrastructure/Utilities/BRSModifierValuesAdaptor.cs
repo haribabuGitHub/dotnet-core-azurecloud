@@ -12,16 +12,8 @@ namespace Utilities.Infrastructure
 	///	This class is used to call the application layer component for RM Utilities
 	///	which implements the functionality of BRS Modifier Values List.
 	/// </summary>
-	public class BRSModifierValuesAdaptor :  BusinessAdaptorBase
+	public class BrsModifierValuesAdaptor :  BusinessAdaptorBase
 	{
-		#region Constructor
-		/// <summary>
-		/// Default Constructor
-		/// </summary>
-		public BRSModifierValuesAdaptor(){}
-
-		#endregion
-
 		#region Public Methods
 
 		/// <summary>
@@ -35,10 +27,9 @@ namespace Utilities.Infrastructure
 		/// <returns>True/False for success or failure of the function</returns>
 		public bool Get(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
 		{
-			BRSModifierValues  objBRSMod=null; 			
 			try
 			{
-                objBRSMod = new BRSModifierValues(connectionString, base.ClientId, base.userLogin, configKeys, connectionStringKeys);
+                BrsModifierValues objBRSMod = new (connectionString, base.ClientId, base.userLogin, configKeys, connectionStringKeys);
 				p_objXmlOut=objBRSMod.Get(p_objXmlIn);
 				return true;
 			}

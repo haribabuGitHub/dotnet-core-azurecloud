@@ -17,8 +17,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 	/// </summary>
 	public class BrscptBasicCodeDetails : UtilitiesUIBase
 	{
-		private const int StartIndex = 5;
-
 		/// <summary>
 		/// String array for database fields mapping
 		/// </summary>
@@ -78,58 +76,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 			base.Initialize();
 		}		
 
-		
-		/// <summary>
-		/// Gets the CPT Codes details
-		/// </summary>
-		/// <param name="p_objXmlDocument">Input Xml document for structure</param>
-		/// <returns>Xml document with data</returns>
-		public XmlDocument Get(XmlDocument p_objXmlDocument)
-		{
-			string sCPTCode;
-			XmlNode objNode;
-			LocalCache objCache=null;
-			string sShortCode = "";
-			string sCodeDesc = ""; 
-			int iSpecCode;
-			XMLDoc = p_objXmlDocument;
-            try
-            {
-                objNode = p_objXmlDocument.SelectSingleNode("//control[@name='TableId']");
-                if (objNode != null)
-                    base.WhereClause = "TABLE_ID=" + objNode.InnerText;
-                base.Get( true );
-                sCPTCode = p_objXmlDocument.SelectSingleNode("//control[@name='CPTCode']").InnerText;
-                if (sCPTCode.Length > 5)
-                {
-                    p_objXmlDocument.SelectSingleNode("//control[@name='CPTCode']").InnerText = sCPTCode.Substring(0, StartIndex);
-					p_objXmlDocument.SelectSingleNode("//control[@name='CPTCodeSupp']").InnerText = sCPTCode.Substring(0, StartIndex) + " - " + sCPTCode[StartIndex..];
-                    objCache = new LocalCache(ConnectString, m_iClientId, localConfig, connectionStrings);
-					iSpecCode = objCache.GetCodeId(sCPTCode[StartIndex..^0], "SPECIALTY");
-                    if (iSpecCode > 0)
-                    {
-                        objNode = p_objXmlDocument.SelectSingleNode("//control[@name='SpecialityCode']");
-                        if (objNode != null)
-                        {
-                            ((XmlElement)objNode).SetAttribute("codeid", iSpecCode.ToString());
-                            objCache.GetCodeInfo(iSpecCode, ref sShortCode, ref sCodeDesc);
-                            objNode.InnerText = sShortCode + " " + sCodeDesc;
-                        }
-                    }
-                }
-                return XMLDoc;
-            }
-            catch(Exception ex)
-            {
-                throw new RMAppException(Globalization.GetString("BRSCPTBasicCodeDetails.Get.Error", m_iClientId), ex);
-            }
-            finally
-            {
-                if (objCache != null)
-                    objCache.Dispose();
-            }
-		}
-
 		/// <summary>
 		/// Saves the data for the form
 		/// </summary>
@@ -142,34 +88,34 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 			string sCPT;
 			string sSQL;
 			XmlNode objNode;
-			DbReader objRdr=null;
+			DbReader objRdr;
 			string sCodeDesc;
 			double dAmount;
 			string sRowId;
 			string sCPTCodeComp;
-			DbConnection objCn=null;
-			LocalCache objCache=null;
+			DbConnection objCn;
+			LocalCache objCache;
             string sBaseLangCode = RMConfigurationManager.GetAppSetting(localConfig, "RMABaseLangCodeWithCulture", p_objUserLogin.ClientId, p_objUserLogin.objUser.NlsCode, p_objUserLogin.AuthToken).ToString().Split('|')[0];
             int iLangCode = p_objUserLogin.objUser.NlsCode;
 			try
 			{
 				objNode = p_objXmlDocument.SelectSingleNode("//control[@name='RowId']");
-				sRowId= GetNodetext(objNode);
+				sRowId= CommonFunctions.GetNodetext(objNode);
 
 				objNode = p_objXmlDocument.SelectSingleNode("//control[@name='TableId']");
-				iTableId = Conversion.ConvertStrToInteger(GetNodetext(objNode));   
+				iTableId = Conversion.ConvertStrToInteger(CommonFunctions.GetNodetext(objNode));   
 				
 				objNode = p_objXmlDocument.SelectSingleNode("//control[@name='CPTCode']");
-				sCPT = GetNodetext(objNode);
+				sCPT = CommonFunctions.GetNodetext(objNode);
 
 				objNode = p_objXmlDocument.SelectSingleNode("//control[@name='CodeDesc']");
-				sCodeDesc = GetNodetext(objNode);
+				sCodeDesc = CommonFunctions.GetNodetext(objNode);
 
 				objNode = p_objXmlDocument.SelectSingleNode("//control[@name='Amount']");
-				dAmount = Conversion.ConvertStrToDouble(GetNodetext(objNode));
+				dAmount = Conversion.ConvertStrToDouble(CommonFunctions.GetNodetext(objNode));
 
-				objNode = p_objXmlDocument.SelectSingleNode("//control[@name='CPTCodeComp']");
-				sCPTCodeComp = GetNodetext(objNode);
+				objNode = p_objXmlDocument.SelectSingleNode("//control[@name='CptCodeComp']");
+				sCPTCodeComp = CommonFunctions.GetNodetext(objNode);
 
 				objNode = p_objXmlDocument.SelectSingleNode("//control[@name='SpecialityCode']");
 				if(objNode!=null)
@@ -215,34 +161,8 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 			{
                 throw new RMAppException(Globalization.GetString("BRSCPTBasicCodeDetails.Save.Err", m_iClientId), p_objEx);
 			}
-			finally
-			{
-                if (objRdr != null)
-                {
-                    objRdr.Close();
-                    objRdr.Dispose();
-                }
-				if(objCn!=null)
-				{
-					objCn.Dispose();
-					
-				}
-				if(objCache!=null)
-				{
-					objCache.Dispose();
-					
-				}              
-			}
 		}
 
-		public string GetNodetext(XmlNode xmlNode)
-		{
-			string innerText = string.Empty;	
-			if (xmlNode != null)
-			{
-				innerText= xmlNode.InnerText;
-			}
-			return innerText;
-		}
+		
 	}
 }

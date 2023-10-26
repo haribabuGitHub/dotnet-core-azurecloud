@@ -37,7 +37,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 		/// Connection String List property
 		/// </summary>
 	private	readonly ConnectionStrings connectionStrings;
-
 		
 		/// <summary>
 		/// Default constructor with connection string
@@ -52,7 +51,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 			connectionStrings = ConnectionStringKeys;
 			this.Initialize(); 
 		}
-
 		
 		/// <summary>
 		/// Initialize the variables and properties
@@ -64,49 +62,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 			base.InitFields(arrFields);
 			base.Initialize();
 		}
-
-		
-		/// <summary>
-		/// Ge the structure for a new record
-		/// </summary>
-		/// <param name="p_objXMLDocument">XML Doc</param>
-		/// <returns>Xmldocument with structure</returns>
-		public XmlDocument New(XmlDocument p_objXMLDocument)
-		{
-			try
-			{
-				return p_objXMLDocument; 
-			}
-			catch(Exception p_objEx)
-			{
-                throw new RMAppException(Globalization.GetString("BRSFactor.New.Err", m_iClientId), p_objEx);
-			}
-		}
-
-		
-		/// <summary>
-		/// Get the data for a particular id
-		/// </summary>
-		/// <param name="p_objXmlDocument">Input xml document</param>
-		/// <returns>xml data and structure</returns>
-		public XmlDocument Get(XmlDocument p_objXmlDocument)
-		{
-			XmlNode objNode;
-			try
-			{
-				XMLDoc = p_objXmlDocument;
-				objNode = p_objXmlDocument.SelectSingleNode("//control[@name='TableId']");
-				if(objNode!=null)
-					base.WhereClause = "TABLE_ID = " + objNode.InnerText;
-				base.Get();
-				return p_objXmlDocument;
-			}
-			catch(Exception p_objEx)
-			{
-                throw new RMAppException(Globalization.GetString("BRSFactor.Get.Err", m_iClientId), p_objEx);
-			}
-		}
-
 		
 		/// <summary>
 		/// Deletes a particular record
@@ -151,29 +106,29 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 			string sSQL;
 			string sShortCode;
 			double dFactor;
-			DbReader objRdr=null;
-			DbConnection objCn=null;
-			LocalCache objCache=null;
+			DbReader objRdr;
+			DbConnection objCn;
+			LocalCache objCache;
 			try
 			{
 				objNode = p_objXmlDocument.SelectSingleNode("//control[@name='RowId']");
-				sRowId= GetNodetext(objNode);
+				sRowId= CommonFunctions.GetNodetext(objNode);
 
 				objNode = p_objXmlDocument.SelectSingleNode("//control[@name='TableId']");
-				iTableId = Conversion.ConvertStrToInteger(GetNodetext(objNode));   
+				iTableId = Conversion.ConvertStrToInteger(CommonFunctions.GetNodetext(objNode));   
 				
 				objNode = p_objXmlDocument.SelectSingleNode("//control[@name='ClinicalCat']");
 				if(objNode!=null)
 					iClinicalCode = Conversion.ConvertStrToInteger(((XmlElement)objNode).GetAttribute("codeid"));
 
 				objNode = p_objXmlDocument.SelectSingleNode("//control[@name='StartCpt']");
-				sBegProc = GetNodetext(objNode); 
+				sBegProc = CommonFunctions.GetNodetext(objNode); 
 
 				objNode = p_objXmlDocument.SelectSingleNode("//control[@name='EndCpt']");
-				sEndProc = GetNodetext(objNode); 
+				sEndProc = CommonFunctions.GetNodetext(objNode); 
 
 				objNode = p_objXmlDocument.SelectSingleNode("//control[@name='ConvFact']");
-				dFactor = Conversion.ConvertStrToDouble(GetNodetext(objNode));
+				dFactor = Conversion.ConvertStrToDouble(CommonFunctions.GetNodetext(objNode));
 
                 objCache = new LocalCache(ConnectString, m_iClientId, localConfig, connectionStrings);
                 sShortCode= objCache.GetShortCode(iClinicalCode);
@@ -214,31 +169,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 			{
                 throw new RMAppException(Globalization.GetString("BRSFactor.Save.Err", m_iClientId), p_objEx);
 			}
-			finally
-			{
-				if(objRdr!=null)
-				{
-					objRdr.Dispose();
-				}
-				if(objCache!=null)
-				{
-					objCache.Dispose();
-				}
-                if (objCn != null)
-                {
-                    objCn.Dispose();
-                }
-                
-			}
-		}
-		public string GetNodetext(XmlNode xmlNode)
-		{
-			string innerText = string.Empty;
-			if (xmlNode != null)
-			{
-				innerText = xmlNode.InnerText;
-			}
-			return innerText;
 		}
 	}
 }

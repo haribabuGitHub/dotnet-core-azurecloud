@@ -13,35 +13,38 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 	/// <summary>
 	///Purpose :   BRS Factors List Form 
 	/// </summary>
-	public class BRSFactors :UtilitiesUIListBase
+	public class BrsFactors :UtilitiesUIListBase
 	{
-        private int m_iClientId = 0;
+        private readonly int m_iClientId = 0;
 
 		/// <summary>
 		/// String array for database fields mapping
 		/// </summary>
-		private string[,] arrFields = {
+		private readonly string[,] arrFields = {
 			{"RowId", "CLINICAL_CAT_CODE"},
 			{"ClinicalCatCode","CLINICAL_CAT_CODE"},
 			{"ClinicalCategory","CLINICAL_CAT_CODE"},
-			{"ConversionFact","FACTOR"}
+			{"ConversionFact","FACTOR"},
+			{"TableId","Table_ID"},
+			{"StartCpt","BEGPROC"},
+			{"EndCpt","ENDPROC"}
 									  };
 
 		/// <summary>
 		/// IConfiguration Service
 		/// </summary>
-		private IConfiguration localConfig;
+		private readonly IConfiguration localConfig;
 
 		/// <summary>
 		/// Connection String List property
 		/// </summary>
-		private ConnectionStrings connectionStrings;
+		private readonly ConnectionStrings connectionStrings;
 
 		/// <summary>
 		/// Default constructor with connection string
 		/// </summary>
 		/// <param name="p_sConnString">Connection String</param>
-		public BRSFactors(string p_sConnString, int p_iClientId, UserLogin p_UserLogin, IConfiguration configJson, ConnectionStrings ConnectionStringKeys) : base(p_sConnString, p_iClientId, p_UserLogin, configJson, ConnectionStringKeys)
+		public BrsFactors(string p_sConnString, int p_iClientId, UserLogin p_UserLogin, IConfiguration configJson, ConnectionStrings ConnectionStringKeys) : base(p_sConnString, p_iClientId, p_UserLogin, configJson, ConnectionStringKeys)
 		{
 			localConfig = configJson;
 			connectionStrings = ConnectionStringKeys;
@@ -70,9 +73,9 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 		/// <returns>xml data and structure</returns>
 		public XmlDocument Get(XmlDocument p_objXmlDocument)
 		{	
-			XmlNodeList objNodLst=null;
-			LocalCache objCache=null;
-			XmlNode objNode = null;
+			XmlNodeList objNodLst;
+			LocalCache objCache;
+			XmlNode objNode;
 			try
 			{
 				XMLDoc = p_objXmlDocument;
@@ -92,7 +95,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 				objNodLst = p_objXmlDocument.SelectNodes("//listrow//ClinicalCatCode");
 				foreach(XmlElement objElm in objNodLst)
 				{
-					objElm.ParentNode.LastChild.InnerText= sTableId + "|" + objElm.InnerText; 
+					objElm.ParentNode.LastChild.InnerText= objElm.InnerText; 
 					objElm.InnerText = objCache.GetShortCode(Conversion.ConvertStrToInteger(objElm.InnerText)); 
 				}
 
@@ -107,16 +110,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 			catch(Exception p_objEx)
 			{
                 throw new RMAppException(Globalization.GetString("BRSFactors.Get.Err", m_iClientId), p_objEx);
-			}
-			finally
-			{
-				objNodLst=null;
-				objNode = null;
-				if(objCache!=null)
-				{
-					objCache.Dispose();
-					objCache=null;
-				}
 			}
 		}
 	}

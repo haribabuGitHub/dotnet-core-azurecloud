@@ -12,26 +12,27 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 	/// <summary>
 	///Purpose :   CPT Codes Listing Form 
 	/// </summary>
-	public class BRSCPTCodesListing:UtilitiesUIListBase  
+	public class BrscptCodesListing:UtilitiesUIListBase  
 	{
 		/// <summary>
 		/// String array for database field mapping
 		/// </summary>
-		private string[,] arrFields = {
+		private readonly string[,] arrFields = {
 			{"RowId", "CPT"},
-			{"CPT","CPT"},
+			{"Cpt","CPT"},
 			{"Desc","CPT_DESC"},
-			{"Amount","AMOUNT"}
+			{"Amount","AMOUNT"},
+			{"SpecialityCodeId","SPECIALTY"}
 			};
 
-        private int m_iClientId = 0;
+        private readonly int m_iClientId = 0;
 
 		
 		/// <summary>
 		/// Default constructor
 		/// </summary>
 		/// <param name="p_sConnString">Connection String Parameter</param>
-		public BRSCPTCodesListing(string p_sConnString, int p_iClientId, UserLogin p_UserLogin, IConfiguration configJson, ConnectionStrings ConnectionStringKeys) : base(p_sConnString, p_iClientId, p_UserLogin, configJson, ConnectionStringKeys)
+		public BrscptCodesListing(string p_sConnString, int p_iClientId, UserLogin p_UserLogin, IConfiguration configJson, ConnectionStrings ConnectionStringKeys) : base(p_sConnString, p_iClientId, p_UserLogin, configJson, ConnectionStringKeys)
 		{
 			ConnectString = p_sConnString;
             m_iClientId = p_iClientId;
@@ -61,8 +62,8 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 		/// <returns>Xml document with data</returns>
 		public XmlDocument Get(XmlDocument p_objXmlDocument)
 		{	
-			XmlNode objNode = null;
-			XmlNodeList objNodLst=null;
+			XmlNode objNode;
+			XmlNodeList objNodLst;
 			try
 			{
 				XMLDoc = p_objXmlDocument;			
@@ -71,21 +72,12 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 				base.WhereClause  = "TABLE_ID =" + sTableId;
 				base.Get();
 				objNodLst = p_objXmlDocument.SelectNodes("//listrow//RowId");
-				foreach(XmlNode objNod in objNodLst)
-				{
-					objNod.InnerText = objNod.InnerText + "|" + sTableId;
-				}
 				p_objXmlDocument.SelectSingleNode("//RecordCount").InnerText=objNodLst.Count.ToString() ;
 				return p_objXmlDocument;
 			}
 			catch(Exception p_objEx)
 			{
                 throw new RMAppException(Globalization.GetString("BRSCPTCodesListing.Get.Err", m_iClientId), p_objEx); 
-			}
-			finally
-			{
-				objNode = null;
-                objNodLst = null;
 			}
 		}
 		
@@ -96,11 +88,11 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 		/// <returns>Returns the next record if any</returns>
 		public XmlDocument Delete(XmlDocument p_objXmlDocument)
 		{	
-			string sSQL="";
+			string sSQL;
 			string sCPT="";
-			string sTableId="";
-			DbConnection objCon=null;
-			XmlNode objNode = null;        
+			string sTableId;
+			DbConnection objCon;
+			XmlNode objNode;        
 			try
 			{
 				XMLDoc = p_objXmlDocument;			
@@ -110,7 +102,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 				objNode = p_objXmlDocument.SelectSingleNode("//control[@name='CPTCode']");
 				if(objNode!=null)
 					sCPT = objNode.InnerText ;
-				sSQL = "DELETE FROM WRCMP_CPT WHERE TABLE_ID =" + sTableId + " AND CPT = '" + sCPT + "'";			
+				sSQL = "DELETE FROM WRCMP_CPT WHERE CPT = '" + sCPT + "'";			
 				objCon = DbFactory.GetDbConnection(ConnectString);
 				objCon.Open(); 
 				objCon.ExecuteNonQuery(sSQL);
@@ -119,15 +111,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 			catch(Exception p_objEx)
 			{
                 throw new RMAppException(Globalization.GetString("BRSCPTCodesListing.Delete.Err", m_iClientId), p_objEx); 
-			}
-			finally
-			{
-				if(objCon!=null)
-				{
-					objCon.Dispose();
-					
-				}
-				objNode = null;
 			}
 		}
 	}

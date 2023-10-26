@@ -13,12 +13,12 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 	/// <summary>
 	///Purpose :   Shows the Modifier Value form
 	/// </summary>
-	public class BRSModifierValue:UtilitiesUIBase 
+	public class BrsModifierValue:UtilitiesUIBase 
 	{
 		/// <summary>
 		/// Private string array variable for database field mapping
 		/// </summary>
-		private string[,] arrFields = {
+		private readonly string[,] arrFields = {
 			{"RowId","MODIFIER_ROW_ID"},
 			{"ModifierCode","MODIFIER_CODE"},
 			{"StartCPT","START_CPT"},
@@ -28,13 +28,13 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 			{"TableId", "FEETABLE_ID"}
 									  };
 
-        private int m_iClientId = 0;
+        private readonly int m_iClientId = 0;
 
 		/// <summary>
 		/// Default constructor with connection string
 		/// </summary>
 		/// <param name="p_sConnString">Connection String</param>
-        public BRSModifierValue(string p_sConnString, int p_iClientId, IConfiguration configJson, ConnectionStrings ConnectionStringKeys)
+        public BrsModifierValue(string p_sConnString, int p_iClientId, IConfiguration configJson, ConnectionStrings ConnectionStringKeys)
             : base(p_sConnString, p_iClientId, configJson, ConnectionStringKeys)
 		{
             m_iClientId = p_iClientId;
@@ -52,23 +52,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 			KeyField = "MODIFIER_ROW_ID";
 			base.InitFields(arrFields);
 			base.Initialize();
-		}
-
-		/// <summary>
-		/// Ge the structure for a new record
-		/// </summary>
-		/// <param name="p_objXMLDocument">XML Doc</param>
-		/// <returns>Xmldocument with structure</returns>
-		public XmlDocument New(XmlDocument p_objXMLDocument)
-		{
-			try
-			{
-				return p_objXMLDocument; 
-			}
-			catch(Exception p_objEx)
-			{
-                throw new RMAppException(Globalization.GetString("BRSModifierValue.New.Err", m_iClientId), p_objEx);
-			}
 		}
 
 		/// <summary>
@@ -97,9 +80,8 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 		/// <returns>Saved data alogn with its xml structure</returns>
 		public XmlDocument Save(XmlDocument p_objXmlDocument)
 		{
-            
-            StringBuilder strSQL = new StringBuilder();
-            Dictionary<string, object> dictParams = new Dictionary<string, object>();
+            StringBuilder strSQL;
+            Dictionary<string, object> dictParams = new ();
 			int iTableId=0;
 			int iRowId=0;
 			int iModCod=0;
@@ -107,9 +89,8 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 			string sEndCpt="";
 			double dModVal=0;
 			double dMaxRlv=0;
-            XmlNode objNod=null;
-			DbReader objRdr=null;
-			DbConnection objCn=null;
+            XmlNode objNod;
+			DbReader objRdr;
             
 			try
 			{
@@ -141,9 +122,23 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 				if(objNod!=null)
 					dMaxRlv = Conversion.ConvertStrToDouble(objNod.InnerText);
 
-                if (iRowId == 0)
-                {
-                    
+				if (iRowId > 0)
+				{
+                    strSQL = new StringBuilder();
+                    strSQL.Append(string.Format("UPDATE BRS_MOD_VALUES SET MODIFIER_CODE = {0}, START_CPT = {1}", "~MODIFIER_CODE~", "~START_CPT~"));
+                    strSQL.Append(string.Format(", END_CPT = {0}, MODIFIER_VALUE = {1}", "~END_CPT~", "~MODIFIER_VALUE~"));
+                    strSQL.Append(string.Format(", MAX_RLV = {0} WHERE MODIFIER_ROW_ID = {1}", "~MAX_RLV~", "~MODIFIER_ROW_ID~"));
+
+                    dictParams.Clear();
+                    dictParams.Add("MODIFIER_CODE", iModCod);
+                    dictParams.Add("START_CPT", sStrtCpt);
+                    dictParams.Add("END_CPT", sEndCpt);
+                    dictParams.Add("MODIFIER_VALUE", dModVal);
+                    dictParams.Add("MAX_RLV", dMaxRlv);
+                    dictParams.Add("MODIFIER_ROW_ID", iRowId);
+                }
+				else 
+				{ 
                     strSQL = new StringBuilder();
                     strSQL.Append(string.Format("SELECT * FROM BRS_MOD_VALUES WHERE FEETABLE_ID = {0} ", "~FEETABLE_ID~"));
                     strSQL.Append(string.Format(" AND MODIFIER_CODE = {0} ", "~MODIFIER_CODE~"));
@@ -161,7 +156,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     {
                         throw new RMAppException(Globalization.GetString("BRSModifierValue.Save.DupErr", m_iClientId));
                     }
-
                     
                     strSQL = new StringBuilder();
                     strSQL.Append("INSERT INTO BRS_MOD_VALUES(MODIFIER_ROW_ID,FEETABLE_ID,MODIFIER_CODE,START_CPT,");
@@ -176,50 +170,13 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     dictParams.Add("END_CPT", sEndCpt);
                     dictParams.Add("MODIFIER_VALUE", dModVal);
                     dictParams.Add("MAX_RLV", dMaxRlv);
-
                 }
-                else
-                {
-                    strSQL = new StringBuilder();
-                    strSQL.Append(string.Format("UPDATE BRS_MOD_VALUES SET MODIFIER_CODE = {0}, START_CPT = {1}", "~MODIFIER_CODE~", "~START_CPT~"));
-                    strSQL.Append(string.Format(", END_CPT = {0}, MODIFIER_VALUE = {1}", "~END_CPT~", "~MODIFIER_VALUE~"));
-                    strSQL.Append(string.Format(", MAX_RLV = {0} WHERE MODIFIER_ROW_ID = {1}", "~MAX_RLV~", "~MODIFIER_ROW_ID~"));
-
-                    dictParams.Clear();
-                    dictParams.Add("MODIFIER_CODE", iModCod);
-                    dictParams.Add("START_CPT", sStrtCpt);
-                    dictParams.Add("END_CPT", sEndCpt);
-                    dictParams.Add("MODIFIER_VALUE", dModVal);
-                    dictParams.Add("MAX_RLV", dMaxRlv);
-                    dictParams.Add("MODIFIER_ROW_ID", iRowId);
-
-                }
-
-                
                 objRdr = DbFactory.ExecuteReader(ConnectString, strSQL.ToString(), dictParams);
 				return p_objXmlDocument;
-			}
-			catch(RMAppException objEx)
-			{
-				throw objEx; 
 			}
 			catch(Exception p_objEx)
 			{
                 throw new RMAppException(Globalization.GetString("BRSModifierValue.Save.Err", m_iClientId), p_objEx);
-			}
-			finally
-			{
-				objNod=null;
-				if(objCn!=null)
-				{
-					objCn.Dispose();
-					objCn=null;
-				}
-				if(objRdr!=null)
-				{
-					objRdr.Dispose();
-					objRdr=null;
-				}
 			}
 		}
 

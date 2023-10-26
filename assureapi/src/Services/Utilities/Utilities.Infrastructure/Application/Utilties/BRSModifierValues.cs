@@ -11,13 +11,13 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 	/// <summary>
 	///Purpose :   Shows the Modifier Values List form
 	/// </summary>
-	public class BRSModifierValues:UtilitiesUIListBase 
+	public class BrsModifierValues:UtilitiesUIListBase 
 	{
-        private int m_iClientId = 0;
+        private readonly int m_iClientId = 0;
 		/// <summary>
 		/// Private string variable for database field mapping
 		/// </summary>
-		private string[,] arrFields = {
+		private readonly string[,] arrFields = {
 			{"RowId", "MODIFIER_ROW_ID"},
 			{"ModifierCode","MODIFIER_CODE"},
 			{"StartCPT","START_CPT"},
@@ -27,25 +27,13 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 			};
 
 		/// <summary>
-		/// IConfiguration Service
-		/// </summary>
-		private IConfiguration configKeys;
-
-		/// <summary>
-		/// Connection String List property
-		/// </summary>
-		private ConnectionStrings connectionStrings;
-		
-		/// <summary>
 		/// Default constructor with connection string
 		/// </summary>
 		/// <param name="p_sConnString">Connection String</param>
-		public BRSModifierValues(string p_sConnString, int p_iClientId, UserLogin p_UserLogin, IConfiguration configJson, ConnectionStrings ConnectionStringKeys) : base(p_sConnString, p_iClientId, p_UserLogin, configJson, ConnectionStringKeys)
+		public BrsModifierValues(string p_sConnString, int p_iClientId, UserLogin p_UserLogin, IConfiguration configJson, ConnectionStrings ConnectionStringKeys) : base(p_sConnString, p_iClientId, p_UserLogin, configJson, ConnectionStringKeys)
 		{
             m_iClientId = p_iClientId;
 			base.ConnectString = p_sConnString;
-			configKeys = configJson;
-			connectionStrings = ConnectionStringKeys;
 			this.Initialize(); 
 		}
 
@@ -70,8 +58,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 		/// <returns>List data in the xml document format</returns>
 		public XmlDocument Get(XmlDocument p_objXmlDocument)
 		{
-            XmlNodeList objNodeLst = null;			
-			XmlNode objNode = null;
+			XmlNode objNode;
 			try
 			{
 				XMLDoc = p_objXmlDocument;
@@ -81,21 +68,11 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 base.dictParams.Add("sTableId", sTableId);
 				base.Get();
                 base.dictParams.Clear();
-				objNodeLst = p_objXmlDocument.SelectNodes("//listrow/ModifierCode");
-				foreach(XmlElement objElm in objNodeLst)
-				{
-                    objElm.InnerText = UTILITY.GetCode(objElm.InnerText, base.ConnectString, m_iClientId, configKeys, connectionStrings);    
-				}
 				return p_objXmlDocument;
 			}
 			catch(Exception p_objEx)
 			{
                 throw new RMAppException(Globalization.GetString("BRSModifierValues.Get.Err", m_iClientId), p_objEx);
-			}
-			finally
-			{
-				objNodeLst = null;			
-				objNode = null;
 			}
 		}
 	}

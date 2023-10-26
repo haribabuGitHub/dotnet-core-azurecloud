@@ -92,11 +92,15 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
             XmlNode objNode;
             XmlElement objNewElm;
-            DbReader objRdr = null;
+            DbReader objRdr;
             string sSQL;
-            LocalCache objCache = null;
+            LocalCache objCache;
             try
             {
+
+                XmlElement secondSave = p_objXmlDocument.SelectNodes("//control[@name='FeeSche']").Cast<XmlElement>().LastOrDefault();
+                secondSave?.SetAttribute("type", "combobox");
+
                 XMLDoc = p_objXmlDocument;
                 objNode = p_objXmlDocument.SelectSingleNode("//control[@name='TableId']");
                 string sTableId = objNode.InnerText;
@@ -124,24 +128,11 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             {
                 throw new RMAppException(Globalization.GetString("BRSHospitalPerDiemValue.Get.Err", m_iClientId), p_objEx);
             }
-            finally
-            {
-                if (objRdr != null)
-                {
-                    objRdr.Close();
-                    objRdr.Dispose();
-                }
-
-                if (objCache != null)
-                {
-                    objCache.Dispose();
-                }
-            }
         }
 
         public void ExtractExcelSheetValuesToDataTable(string xlsxFilePath, int flag)
         {
-            System.Data.DataTable dt = new System.Data.DataTable();
+            System.Data.DataTable dt = new ();
 
             using (SpreadsheetDocument spreadSheetDocument = SpreadsheetDocument.Open(xlsxFilePath, false))
             {
@@ -161,9 +152,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             if ((dt != null))
             {
                 DbWriter dbWriter;
-                LocalCache objCache = null;
-                try
-                {
+
                     if (flag == 1)
                     {
                         foreach (DataRow dr in dt.Rows)
@@ -187,18 +176,10 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                             dbWriter.Execute();
                         }
                     }
-                }
-                finally
-                {
-                    if (objCache != null)
-                    {
-                        objCache.Dispose();
-                    }
-                }
             }
         }
 
-        public string GetCellValue(SpreadsheetDocument document, Cell cell)
+        public static string GetCellValue(SpreadsheetDocument document, Cell cell)
         {
             SharedStringTablePart stringTablePart = document.WorkbookPart.SharedStringTablePart;
             if (cell.CellValue == null)
@@ -241,56 +222,55 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             double dBilledlessFeeSch;
             double dNotInFeeSch;
 
-            DbConnection objCon = null;
+            DbConnection objCon;
             DbTransaction objTran = null;
             DbCommand objCommand ;
             XmlNode objNode ;
-            DbReader objRdr = null;
             try
             {
                 objNode = p_objXmlDocument.SelectSingleNode("//control[@name='TableId']");
-                iTableId = Conversion.ConvertStrToInteger(GetNodetext(objNode));
+                iTableId = Conversion.ConvertStrToInteger(CommonFunctions.GetNodetext(objNode));
 
                 objNode = p_objXmlDocument.SelectSingleNode("//control[@name='ACPSurgicalStay']");
-                dACPSurgicalStay = Conversion.ConvertStrToDouble(GetNodetext(objNode));
+                dACPSurgicalStay = Conversion.ConvertStrToDouble(CommonFunctions.GetNodetext(objNode));
 
                 objNode = p_objXmlDocument.SelectSingleNode("//control[@name='ACPNonSurgicalStay']");
-                dACPNonSurgicalStay = Conversion.ConvertStrToDouble(GetNodetext(objNode));
+                dACPNonSurgicalStay = Conversion.ConvertStrToDouble(CommonFunctions.GetNodetext(objNode));
 
                 objNode = p_objXmlDocument.SelectSingleNode("//control[@name='TCSurgicalStay']");
-                dTCSurgicalStay = Conversion.ConvertStrToDouble(GetNodetext(objNode));
+                dTCSurgicalStay = Conversion.ConvertStrToDouble(CommonFunctions.GetNodetext(objNode));
 
                 objNode = p_objXmlDocument.SelectSingleNode("//control[@name='TCNonSurgicalStay']");
-                dTCNonSurgicalStay = Conversion.ConvertStrToDouble(GetNodetext(objNode));
+                dTCNonSurgicalStay = Conversion.ConvertStrToDouble(CommonFunctions.GetNodetext(objNode));
 
                 objNode = p_objXmlDocument.SelectSingleNode("//control[@name='StopLossAmt']");
-                dStopLossAmt = Conversion.ConvertStrToDouble(GetNodetext(objNode));
+                dStopLossAmt = Conversion.ConvertStrToDouble(CommonFunctions.GetNodetext(objNode));
 
                 objNode = p_objXmlDocument.SelectSingleNode("//control[@name='StopLossPer']");
-                dStopLossPer = Conversion.ConvertStrToDouble(GetNodetext(objNode));
+                dStopLossPer = Conversion.ConvertStrToDouble(CommonFunctions.GetNodetext(objNode));
 
                 objNode = p_objXmlDocument.SelectSingleNode("//control[@name='Rehab']");
-                dRehab = Conversion.ConvertStrToDouble(GetNodetext(objNode));
+                dRehab = Conversion.ConvertStrToDouble(CommonFunctions.GetNodetext(objNode));
 
                 objNode = p_objXmlDocument.SelectSingleNode("//control[@name='HospCarePer']");
-                dHospCarePer = Conversion.ConvertStrToDouble(GetNodetext(objNode));
+                dHospCarePer = Conversion.ConvertStrToDouble(CommonFunctions.GetNodetext(objNode));
 
                 objNode = p_objXmlDocument.SelectSingleNode("//control[@name='SchedSurgPer']");
-                dSchedSurgPer = Conversion.ConvertStrToDouble(GetNodetext(objNode));
+                dSchedSurgPer = Conversion.ConvertStrToDouble(CommonFunctions.GetNodetext(objNode));
 
                 objNode = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='BillFeeSch']");
-                dBillFeeSch = Conversion.ConvertStrToDouble(GetNodetext(objNode));
+                dBillFeeSch = Conversion.ConvertStrToDouble(CommonFunctions.GetNodetext(objNode));
 
                 objNode = p_objXmlDocument.SelectSingleNode("//control[@name='BilledlessFeeSch']");
-                dBilledlessFeeSch = Conversion.ConvertStrToDouble(GetNodetext(objNode));
+                dBilledlessFeeSch = Conversion.ConvertStrToDouble(CommonFunctions.GetNodetext(objNode));
 
                 objNode = p_objXmlDocument.SelectSingleNode("//control[@name='NotInFeeSch']");
-                dNotInFeeSch = Conversion.ConvertStrToDouble(GetNodetext(objNode));
+                dNotInFeeSch = Conversion.ConvertStrToDouble(CommonFunctions.GetNodetext(objNode));
 
                 objNode = p_objXmlDocument.SelectSingleNode("//control[@name='FeeSche']");
                 if (objNode != null)
                     iFeeSche = Conversion.ConvertStrToInteger(((XmlElement)objNode).GetAttribute("value"));
-                RMConfigurator objRMConfig = new RMConfigurator(localConfig);
+                RMConfigurator objRMConfig = new (localConfig);
                 string userDataPath = RMConfigurator.CombineFilePath(objRMConfig.UserDataPath, "BRSSourceFolder");
                 string pathCounty = "County.xlsx";
                 string pathCPT = "Cpt.xlsx";
@@ -349,31 +329,12 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             }
             catch (Exception p_objEx)
             {
-                if (objTran != null)
-                    objTran.Rollback();
+                objTran?.Rollback();
                 throw new RMAppException(Globalization.GetString("BRSHospitalPerDiemValue.Save.Err", m_iClientId), p_objEx);
-            }
-            finally
-            {
-                if (objTran != null)
-                {
-                    objTran.Dispose();
-                }
-                if (objRdr != null)
-                {
-                    objRdr.Close();
-                    objRdr.Dispose();
-                }
-                if (objCon != null)
-                {
-                    objCon.Dispose();
-                }
-
-
             }
         }
 
-        public DataTable FillDataTable(DataTable dt , IEnumerable<Row> rows , SpreadsheetDocument spreadSheetDocument)
+        public static DataTable FillDataTable(DataTable dt , IEnumerable<Row> rows , SpreadsheetDocument spreadSheetDocument)
         {
             int iCount = 0;
 
@@ -391,16 +352,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 iCount++;
             }
             return dt;
-        }
-
-        public string GetNodetext(XmlNode xmlNode)
-        {
-            string innerText = string.Empty;
-            if (xmlNode != null)
-            {
-                innerText = xmlNode.InnerText;
-            }
-            return innerText;
         }
     }
 }

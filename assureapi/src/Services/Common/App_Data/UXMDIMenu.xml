@@ -91,6 +91,7 @@
 			<item title="Supervisor Transfer" visible='True' active='True' sysName='RISKMASTERUX' sysModuleName='supervisorTransfer' href='/RiskmasterUX/claimtools/#/supervisortransfer'/>
 			<item title='Temporary Access Links List' visible='True' active='True' sysName='RISKMASTERUX' sysModuleName='temporaryaccesslinks' href='/RiskmasterUX/claims/#/temporaryaccess' pageid="340"/>
 			<item title="View Logged In Users" visible="True" active="True" sysName='UTILITIES' sysModuleName="loggedinuserlist" params="" href="/utilities/viewloggedinusers" pageid="699"/>
+			<item title='Fee Schedule' visible='True' active='True' sysName='UTILITIES' sysModuleName='feeschedule' href='/utilities/feeschedule'/>
 		</item>
 		<item title='Tools' iconName='settings_applications' visible='True' active='True' sysName='UTILITIES' href="" cssClass="">
 			<item title="Administrative Tracking" visible="True" active="True" sysName='UTILITIES' sysModuleName="AdministrativeTracking" params="" href="/utilities/admintables" pageid="192"/>
