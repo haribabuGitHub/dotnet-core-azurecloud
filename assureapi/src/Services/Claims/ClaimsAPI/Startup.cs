@@ -66,7 +66,7 @@ namespace ClaimsAPI
 
             app.UseMiddleware<ExceptionHandler>();
             app.UseCors();
-            app.UsePathBase(new PathString("/claims"));
+            app.UsePathBase(new PathString("/claim"));
             app.UseHttpsRedirection();
             app.UseRouting();
             app.UseAuthentication();

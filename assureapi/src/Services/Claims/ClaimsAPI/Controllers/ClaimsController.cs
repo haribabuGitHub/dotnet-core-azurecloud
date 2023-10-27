@@ -29,7 +29,7 @@
         /// <param name="configuration">The configuration.</param>
         /// <param name="connectionStringProvider">The connection string provider.</param>
         /// <param name="webHostEnvironment">The web host environment.</param>
-        public ClaimsController(IConfiguration configuration, IConnectionStringProvider connectionStringProvider, IWebHostEnvironment webHostEnvironment, ILogger logger)
+        public ClaimsController(IConfiguration configuration, IConnectionStringProvider connectionStringProvider, IWebHostEnvironment webHostEnvironment, ILogger<ClaimsController> logger)
         : base(configuration, connectionStringProvider, webHostEnvironment, logger)
         {
         }
