@@ -66,11 +66,11 @@ namespace ClaimsAPI
 
             app.UseMiddleware<ExceptionHandler>();
             app.UseCors();
+            app.UsePathBase(new PathString("/claim"));
             app.UseHttpsRedirection();
             app.UseRouting();
             app.UseAuthentication();
             app.UseAuthorization();
-            app.UsePathBase(new PathString("/claims"));
             app.UseEndpoints(endpoints =>
             {
                 endpoints.MapControllers();
