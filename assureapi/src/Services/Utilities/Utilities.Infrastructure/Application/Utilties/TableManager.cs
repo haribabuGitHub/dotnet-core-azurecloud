@@ -32,6 +32,8 @@ namespace Utilities.Infrastructure
         /// Connection String List property
         /// </summary>
         private readonly ConnectionStrings connectionStrings;
+        private string tcheck;
+        private int count;
 
         /// <summary>
         /// Initializes a new instance of the <see cref="TableManager"/> class.
@@ -499,9 +501,28 @@ namespace Utilities.Infrastructure
                         DbFactory.ExecuteNonQuery(objCmd, dictParams);
                         objCmd.Parameters.Clear();
 
+                        switch (objCon.DatabaseType)
+                        {
+                            case eDatabaseType.DBMS_IS_SQLSRVR:
+                                tcheck = string.Format("SELECT COUNT(*) FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_NAME= {0}", "~SUPP_TABLE_NAME~");
+                                break;
+                            case eDatabaseType.DBMS_IS_ORACLE:
+                                tcheck = string.Format("SELECT COUNT(*) FROM USER_TABLES WHERE TABLE_NAME= {0}", "~SUPP_TABLE_NAME~");
+                                break;
+                        }
+                        dictParams.Clear();
+                        dictParams.Add("SUPP_TABLE_NAME", systemTableName);
+                        object countResult = DbFactory.ExecuteScalar(this.connString, tcheck, dictParams);
+                        if (countResult != null && countResult != DBNull.Value)
+                        {
+                            count = Conversion.ConvertStrToInteger(countResult.ToString());
+                            if (count > 0)
+                            {
                         sqlCommand = "DROP TABLE " + systemTableName;
                         objCmd.CommandText = sqlCommand;
                         objCmd.ExecuteNonQuery();
+                            }
+                        }
 
                         objCmd.Transaction.Commit();
                         object objExecuteQuery = null;
