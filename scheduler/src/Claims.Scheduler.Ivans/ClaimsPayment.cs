@@ -1,14 +1,29 @@
-﻿namespace Claims.Scheduler.Ivans
+﻿using Newtonsoft.Json;
+
+namespace Claims.Scheduler.Ivans
 {
     internal class ClaimsPayment
     {
-        public string ? CheckNumber { get; set; }
-        public string ? ClaimsPartyReferenceIdentifier { get; set; }                
-        public Payee ? Payee { get; set; }
-        public string ? PaymentDesc { get; set; }
-        public string ? PaymentDt { get; set; }
-        public string ? PaymentTypeCd { get; set; }
-        public double ? TotalPaymentAmount { get; set; }
-        
+        [JsonProperty("checkNumber")]
+        public string? CheckNumber { get; set; }
+
+        [JsonProperty("claimsPartyReferenceIdentifier")]
+        public string? ClaimsPartyReferenceIdentifier { get; set; }
+
+        [JsonProperty("payee")]
+        public Payee? Payee { get; set; }
+
+        [JsonProperty("paymentDesc")]
+        public string? PaymentDesc { get; set; }
+
+        [JsonProperty("paymentDt")]
+        public string? PaymentDt { get; set; }
+
+        [JsonProperty("paymentTypeCd")]
+        public string? PaymentTypeCd { get; set; }
+
+        [JsonProperty("totalPaymentAmount")]
+        public double? TotalPaymentAmount { get; set; }
+
     }
 }

@@ -1,9 +1,14 @@
 ﻿
+using Newtonsoft.Json;
+
 namespace Claims.Scheduler.Ivans
 {
     internal class AdjusterParty
     {
-        public AdjusterPartyInfo ?  AdjusterPartyInfo { get; set; }
-        public GeneralPartyInfo ? GeneralPartyInfo { get; set; }
+        [JsonProperty("adjusterPartyInfo")]
+        public AdjusterPartyInfo? AdjusterPartyInfo { get; set; }
+
+        [JsonProperty("generalPartyInfo")]
+        public GeneralPartyInfo? GeneralPartyInfo { get; set; }
     }
 }

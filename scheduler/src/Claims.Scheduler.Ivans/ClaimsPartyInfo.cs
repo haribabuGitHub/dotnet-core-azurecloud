@@ -1,10 +1,19 @@
-﻿namespace Claims.Scheduler.Ivans
+﻿using Newtonsoft.Json;
+
+namespace Claims.Scheduler.Ivans
 {
     internal class ClaimsPartyInfo
     {
-        public int ? ClaimsPartyReferenceNumber { get; set; }
-        public string ? ClaimsPartyRoleCd { get; set; }
-        public string ? ReportedBy { get; set; }
-        public string ? ReportedDate { get; set; }
+        [JsonProperty("claimsPartyReferenceNumber")]
+        public string? ClaimsPartyReferenceNumber { get; set; }
+        [JsonProperty("claimsPartyRoleCd")]
+        public string? ClaimsPartyRoleCd { get; set; }
+
+        public ClaimsPartyInfo() 
+        {
+            this.ClaimsPartyReferenceNumber = "CLM-00000011_Claimant-1055709884-2058705279";
+            this.ClaimsPartyRoleCd = "CLM";
+            
+        }
     }
 }

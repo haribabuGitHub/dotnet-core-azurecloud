@@ -1,9 +1,13 @@
-﻿namespace Claims.Scheduler.Ivans
+﻿using Newtonsoft.Json;
+
+namespace Claims.Scheduler.Ivans
 {
     internal class ClaimsInjury
     {
-        public string ? BodyPartCd { get; set; }
-        public string ? InjuryNatureCd { get; set; }
-        
+        [JsonProperty("bodyPartCd")]
+        public string? BodyPartCd { get; set; }
+        [JsonProperty("injuryNatureCd")]
+        public string? InjuryNatureCd { get; set; }
+
     }
 }
