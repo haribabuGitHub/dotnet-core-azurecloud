@@ -89,7 +89,7 @@
                 lock (lockObject)
                 {
                     string mappingFilePath = RMConfigurator.CombineFilePath(new RMConfigurator(userLogin.Configuration).AppFilesPath, "TableMaintenance");
-                    supplementalGroupAssociation = XElement.Load(mappingFilePath + "\\RMSUPPGA.XML");
+                    supplementalGroupAssociation = XElement.Load(Path.Combine(mappingFilePath, "RMSUPPGA.XML"));
                 }
 
                 return supplementalGroupAssociation;
@@ -113,7 +113,7 @@
             {
                 XDocument document = XDocument.Parse(View.UXView);
                 refs = document.Descendants("control").ToList().FindAll(x => x.Attribute("ref") is not null && !string.IsNullOrEmpty(x.Attribute("ref").Value) && x.Attribute("ref").Value.EndsWith("DttmRcdLastUpd", StringComparison.InvariantCultureIgnoreCase)).Select(x => x.Attribute("ref").Value).ToList();
-                if (refs is not null && refs.Count > 0)
+                if (refs.Count > 0)
                 {
                     refs.ForEach(x =>
                     {
