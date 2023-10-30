@@ -1,0 +1,160 @@
+<?xml version="1.0" encoding="utf-8"?>
+<pages>
+  <page name="account" supptablename="ACCOUNT_SUPP" description="Funds Bank Account Supplemental" idfield="ACCOUNT.ACCOUNT_ID" />
+  <!--Added by Anu Tennyson for MITS 18230 STARTS-->
+  <!--<page name="claim" supptablename="CLAIM_SUPP" description="Claim Supplemental (GC/WC/VA)" idfield="CLAIM.CLAIM_ID">-->
+  <page name="claim" supptablename="CLAIM_SUPP" description="Claim Supplemental (GC/WC/VA/PC)" idfield="CLAIM.CLAIM_ID">
+    <!--Added by Anu Tennyson for MITS 18230 ENDS-->  
+    <field name="CLAIM.ACCIDENT_DESC_CODE" codetable="ACCIDENT_DESC_CODE" description="Vehicle Accident: Desc." servercontrolname="accidentdesccode" />
+    <field name="CLAIM.ACCIDENT_TYPE_CODE" codetable="ACCIDENT_TYPE" description="Vehicle Accident: Type" servercontrolname="accidenttypecode" />
+    <field name="CLAIM.CLAIM_STATUS_CODE" codetable="CLAIM_STATUS" description="Claim Status" servercontrolname="claimstatuscode" />
+    <field name="CLAIM.CLAIM_TYPE_CODE" codetable="CLAIM_TYPE" description="Claim Type" servercontrolname="claimtypecode" />
+    <field name="CLAIM.FILING_STATE_ID" codetable="STATES" description="Work. Comp.: Jurisdiction" servercontrolname="filingstateid,filingstateidtext" />
+   <field name="CLAIM.LINE_OF_BUS_CODE" codetable="LINE_OF_BUSINESS" description="Line of Business" servercontrolname="line_of_bus_code" />
+    <field name="CLAIM.METHOD_CLOSED_CODE" codetable="CLOSE_METHOD" description="Close Method" servercontrolname="methodclosedcode" />
+    <field name="CLAIM.SERVICE_CODE" codetable="SERVICE_CODE" description="Service Code" servercontrolname="servicecode" />
+    <field name="ENTITY.COST_CENTER_CODE" codetable="COST_CENTER" description="Work. Comp.: Employee Cost Center" servercontrolname="costcentercode" uxservercontrolname="empcostcentercode"/>
+    <field name="EVENT.CAUSE_CODE" codetable="CAUSE_CODE" description="Work. Comp.: Cause Code" servercontrolname="ev_causecode" />
+    <field name="EVENT.COUNTRY_CODE" codetable="COUNTRY" description="Event: Loc. Country" servercontrolname="ev_countrycode" />
+    <field name="ENTITY.COUNTRY_CODE" codetable="COUNTRY" description="Work. Comp.: Employee Country" servercontrolname="countrycode" uxservercontrolname="empcountrycode" />
+    <field name="ENTITY.EMAIL_TYPE_CODE" codetable="EMAIL_TYPE" description="Work. Comp.: Employee EMail Type" servercontrolname="emailtypecode" uxservercontrolname="empemailtypecode"  />
+    <field name="ENTITY.SEX_CODE" codetable="SEX_CODE" description="Work. Comp.: Employee Sex" servercontrolname="sexcode" uxservercontrolname="empsexcode" />
+    <field name="ENTITY.STATE_ID" codetable="STATES" description="Work. Comp.: Employee State" servercontrolname="stateid" uxservercontrolname="stateid" />
+    <field name="EVENT.DEPT_EID" codetable="DEPARTMENT" description="Department" servercontrolname="ev_depteid_cid" uxservercontrolname="ev_depteid"/>
+    <field name="EVENT.DEPT_EID(FACILITY)" codetable="FACILITY" description="Facility" servercontrolname="OH_FACILITY_EID" />
+    <field name="EVENT.DEPT_EID(LOCATION)" codetable="LOCATION" description="Location" servercontrolname="OH_LOCATION_EID" />
+    <field name="EVENT.DEPT_EID(DIVISION)" codetable="DIVISION" description="Division" servercontrolname="OH_DIVISION_EID" />
+    <field name="EVENT.DEPT_EID(REGION)" codetable="REGION" description="Region" servercontrolname="OH_REGION_EID" />
+    <field name="EVENT.DEPT_EID(OPERATION)" codetable="OPERATION" description="Operation" servercontrolname="OH_OPERATION_EID" />
+    <field name="EVENT.DEPT_EID(COMPANY)" codetable="COMPANY" description="Company" servercontrolname="OH_COMPANY_EID" />
+    <field name="EVENT.DEPT_EID(CLIENT)" codetable="CLIENT" description="Client" servercontrolname="OH_CLIENT_EID" />
+    <field name="EVENT.STATE_ID" codetable="STATES" description="Event: Loc. State" servercontrolname="ev_stateid" />
+  </page>
+  <page name="CLAIM_X_LIABILITYLOSS_SUPP" supptablename="CLAIM_X_LIABILITYLOSS_SUPP" description="Liability Loss Supplemental" idfield="CLAIM_X_LIABILITYLOSS_SUPP.ROW_ID">
+    <field name="CLAIM_X_LIABILITYLOSS.LIABILITY_TYPE_CODE" codetable="LIABILITY_TYPE" description="Liability Type" servercontrolname="liabilitytype" />
+  </page>
+  <page name="claim_accord_supp" supptablename="CLAIM_ACCORD_SUPP" description="Claim Accord Supplemental" idfield="CLAIM_ACCORD_SUPP.CLAIM_ID">
+    <field name="CLAIM.CLAIM_TYPE_CODE" codetable="CLAIM_TYPE" description="Claim Type" servercontrolname="claimtypecode" />
+  </page>
+  <page name="claim_adjuster" supptablename="CLAIM_ADJ_SUPP" description="Claim Adjuster Supplemental" idfield="CLAIM_ADJUSTER.ADJ_ROW_ID" />
+  <page name="claim_x_litigation" supptablename="LITIGATION_SUPP" description="Litigation Supplemental" idfield="CLAIM_X_LITIGATION.LITIGATION_ROW_ID">
+    <field name="ATTORNEY.COUNTRY_CODE" codetable="COUNTRY" description="Attorney's Country" servercontrolname="litattcountrycode" />
+    <field name="ATTORNEY.PARENT_EID" codetable="ATTORNEY_FIRMS" description="Attorney's Firm" servercontrolname="litattparenteid_cid" />
+    <field name="ATTORNEY.STATE_ID" codetable="STATES" description="Attorney's State" servercontrolname="litattstateid" />
+    <field name="CLAIM.LINE_OF_BUS_CODE" codetable="LINE_OF_BUSINESS" description="Line of Business" servercontrolname="lineofbusinesscode" />
+    <field name="CLAIM_X_LITIGATION.CO_ATTORNEY_EID" codetable="ATTORNEYS" description="Attorney" servercontrolname="litattentityid" />
+    <field name="CLAIM_X_LITIGATION.JUDGE_EID" codetable="JUDGES" description="Judge" servercontrolname="judgeentityid" />
+    <field name="CLAIM_X_LITIGATION.VENUE_STATE_ID" codetable="STATES" description="Venue State" servercontrolname="venuestateid" />
+    <field name="JUDGE.COUNTRY_CODE" codetable="COUNTRY" description="Judge's Country" servercontrolname="judgecountrycode" />
+    <field name="JUDGE.STATE_ID" codetable="STATES" description="Judge's State" servercontrolname="judgestateid" />
+  </page>
+  <page name="claimant" supptablename="CLAIMANT_SUPP" description="Claimant Supplemental" idfield="CLAIMANT.CLAIMANT_EID" />
+  <page name="defendant" supptablename="DEFENDANT_SUPP" description="Defendant Supplemental" idfield="DEFENDANT.DEFENDANT_ROW_ID" />
+  <page name="emp_x_dependent" supptablename="EMP_X_DEP_SUPP" description="Employee Dependent Supplemental" idfield="EMP_X_DEPENDENT.DEPENDENT_EID" />
+  <page name="entity" supptablename="EMP_SUPP" description="Employee Supplemental" idfield="ENTITY.ENTITY_ID">
+    <field name="ENTITY.COST_CENTER_CODE" codetable="COST_CENTER" description="Cost Center" servercontrolname="costcentercode" />
+    <field name="EMPLOYEE.DEPT_ASSIGNED_EID" codetable="DEPARTMENT" description="Department" servercontrolname="deptassignedeid_cid" />
+    <field name="ENTITY.EMAIL_TYPE_CODE" codetable="EMAIL_TYPE" description="EMail Type" servercontrolname="emailtypecode" />
+    <field name="ENTITY.COUNTRY_CODE" codetable="COUNTRY" description="Employee Country" servercontrolname="countrycode" />
+    <field name="EMPLOYEE.MARITAL_STAT_CODE" codetable="MARITAL_STATUS" description="Employee Marital Status" servercontrolname="maritalstatcode" />
+    <field name="ENTITY.SEX_CODE" codetable="SEX_CODE" description="Employee Sex" servercontrolname="sexcode" />
+    <field name="ENTITY.STATE_ID" codetable="STATES" description="Employee State" servercontrolname="stateid" />
+    <field name="EMPLOYEE.DRIVLIC_STATE" codetable="STATES" description="License Jurisdiction" servercontrolname="drivlicstate" />
+    <field name="EMPLOYEE.DRIVLIC_RSTRCTCODE" codetable="LIC_RESTRICTION" description="License Restrictions" servercontrolname="drivlicrstrctcode" />
+    <field name="EMPLOYEE.DRIVERSLICTYPECODE" codetable="LICENSE_TYPE_CODE" description="License Type" servercontrolname="driverslictypecode" />
+    <field name="EMPLOYEE.NCCI_CLASS_CODE" codetable="NCCI_CLASS_CODE" description="NCCI Class" servercontrolname="ncciclasscode" />
+    <field name="EMPLOYEE.PAY_TYPE_CODE" codetable="PAY_TYPES" description="Pay Type" servercontrolname="paytypecode" />
+    <field name="EMPLOYEE.POSITION_CODE" codetable="POSITIONS" description="Position Code" servercontrolname="positioncode" />
+    <field name="EMPLOYEE.SUPERVISOR_EID" codetable="EMPLOYEES" description="Supervisor" servercontrolname="supervisoreid_cid" />
+  </page>
+  <page name="entity" supptablename="ENTITY_SUPP" description="Entity Supplemental" idfield="ENTITY.ENTITY_ID">
+    <field name="ENTITY.ENTITY_TABLE_ID" codetable="ENTITY" description="Entity Table" servercontrolname="entitytableid,entitytableidtext" uxservercontrolname="entitytableid,entitytableidtext" />
+    <!-- Added by Zakir for RMA-17872 -->
+    <field name="ENTITY.ENTITY_TABLE_ID" codetable="ORGH" description="Org Hierarchy" servercontrolname="entitytableid,entitytableidtext" />
+	<field name="ENTITY.ENTITY_TABLE_ID" codetable="CUSTOMHIERARCHY" description="Custom Hierarchy" servercontrolname="entitytableid,entitytableidtext" />
+  </page>
+  <page name="entity_exposure" supptablename="ENT_EXPOSURE_SUPP" description="Entity Exposure Supplemental" idfield="ENTITY_EXPOSURE.EXPOSURE_ROW_ID" />
+  <page name="ev_x_concom_prod" supptablename="EV_CONCOM_SUPP" description="MEDWatch Concomitant Product Supplemental" idfield="EV_X_CONCOM_PROD.EV_CONCOM_ROW_ID" />
+  <page name="event" supptablename="EVENT_SUPP" description="Event Supplemental" idfield="EVENT.EVENT_ID">
+    <field name="ENTITY.COUNTRY_CODE" codetable="COUNTRY" description="Reporter's Country" servercontrolname="countrycode" />
+    <field name="ENTITY.STATE_ID" codetable="STATES" description="Reporter's State" servercontrolname="stateid" />
+    <field name="EVENT.CAUSE_CODE" codetable="CAUSE_CODE" description="Cause Code" servercontrolname="causecode" />
+    <field name="EVENT.COUNTRY_CODE" codetable="COUNTRY" description="Location Country" servercontrolname="countrycode" />
+    <field name="EVENT.DEPT_EID" codetable="DEPARTMENT" description="Department" servercontrolname="depteid_cid" uxservercontrolname="depteid" />
+    <field name="EVENT.DEPT_INVOLVED_EID" codetable="DEPARTMENT" description="Department Involved" servercontrolname="deptinvolvedeid_cid" uxservercontrolname="deptinvolvedeid"/>
+    <field name="EVENT.EVENT_IND_CODE" codetable="EVENT_INDICATOR" description="Event Indicator" servercontrolname="eventindcode" />
+    <field name="EVENT.EVENT_STATUS_CODE" codetable="EVENT_STATUS" description="Event Status" servercontrolname="eventstatuscode" />
+    <field name="EVENT.EVENT_TYPE_CODE" codetable="EVENT_TYPE" description="Event Type" servercontrolname="eventtypecode" />
+    <field name="EVENT.LOCATION_TYPE_CODE" codetable="LOCATION_TYPE" description="Location Type" servercontrolname="locationtypecode" />
+    <field name="EVENT.PRIMARY_LOC_CODE" codetable="PRIMARY_LOCATION" description="Primary Location" servercontrolname="primaryloccode" />
+    <field name="ENTITY.SEX_CODE" codetable="SEX_CODE" description="PI Sex" servercontrolname="sexcode" />
+    <field name="EVENT.STATE_ID" codetable="STATES" description="Location State" servercontrolname="stateid" />
+    <field name="EVENT_X_OUTCOME.OUTCOME_CODE" codetable="OUTCOME_CODE" description="Event Outcome" servercontrolname="outcomelist" />
+    <field name="EVENT_QM.MED_FILE_CODE" codetable="QM_MED_FILES" description="Med. File/Category" servercontrolname="medfilecode" />
+    <field name="EVENT_QM.MED_IND_CODE" codetable="QM_MED_INDICATORS" description="Med. Indicator" servercontrolname="medindcode" />
+  </page>
+  <page name="event_x_medw_test" supptablename="EV_MW_TEST_SUPP" description="MEDWatch Test Supplemental" idfield="EVENT_X_MEDW_TEST.EV_MW_TEST_ROW_ID" />
+  <page name="event_x_medwatch" supptablename="EVENT_X_MEDW_SUPP" description="MEDWatch Supplemental" idfield="EVENT_X_MEDWATCH.EVENT_ID" />
+  <page name="event_x_osha" supptablename="EVENT_X_OSHA_SUPP" description="OSHA Supplemental" idfield="EVENT_X_OSHA.EVENT_ID" />
+  <page name="expert" supptablename="EXPERT_SUPP" description="Expert Witness Supplemental" idfield="EXPERT.EXPERT_ROW_ID" />
+  <page name="fall_indicator" supptablename="FALL_IND_SUPP" description="Fall Indicator Supplemental" idfield="FALL_INDICATOR.EVENT_ID" />
+  <page name="funds" supptablename="FUNDS_SUPP" description="Funds Transaction Supplemental" idfield="FUNDS.TRANS_ID" />
+  <page name="person_involved" supptablename="PI_SUPP" description="Persons Involved Supplemental" idfield="PERSON_INVOLVED.PI_ROW_ID">
+    <field name="ENTITY.ENTITY_TABLE_ID" codetable="ENTITY" description="Other Person Type" servercontrolname="entitytableid,entitytableidtext" uxservercontrolname="entitytableid"/>
+    <field name="ENTITY.COUNTRY_CODE" codetable="COUNTRY" description="PI Country of Residence" servercontrolname="countrycode" />
+    <field name="ENTITY.SEX_CODE" codetable="SEX_CODE" description="PI Sex" servercontrolname="sexcode" />
+    <field name="ENTITY.STATE_ID" codetable="STATES" description="PI State of Residence" servercontrolname="empstateid" uxservercontrolname="stateid"/>
+    <field name="PERSON_INVOLVED.DEPT_ASSIGNED_EID" codetable="DEPARTMENT" description="PI/Employee Department" servercontrolname="deptassignedeid_cid" uxservercontrolname="deptassignedeid"/>
+    <field name="PERSON_INVOLVED.DISABILITY_CODE" codetable="DISABILITY_CODE" description="PI Disability" servercontrolname="empdisabilitycode" />
+    <field name="PERSON_INVOLVED.DRIVERSLICTYPECODE" codetable="LICENSE_TYPE_CODE" description="PI/Employee Drivers Lic. Type" servercontrolname="driverslictypecode" />
+    <field name="PERSON_INVOLVED.DRIVLIC_RSTRCTCODE" codetable="LIC_RESTRICTION" description="PI/Employee Drivers Lic. Restrictions" servercontrolname="drivlicrstrctcode" />
+    <field name="PERSON_INVOLVED.DRIVLIC_STATE" codetable="STATES" description="PI/Employee Drivers License State" servercontrolname="drivlicstate_codelookup" uxservercontrolname="drivlicstate" />
+    <field name="PERSON_INVOLVED.MARITAL_STAT_CODE" codetable="MARITAL_STATUS" description="PI Marital Status" servercontrolname="maritalstatcode" />
+    <field name="PERSON_INVOLVED.NCCI_CLASS_CODE" codetable="NCCI_CLASS_CODE" description="PI/Employee NCCI Class" servercontrolname="ncciclasscode" />
+    <field name="PERSON_INVOLVED.PI_TYPE_CODE" codetable="PERSON_INV_TYPE" description="Person Involved Type" servercontrolname="pitypecode" />
+    <field name="PERSON_INVOLVED.POSITION_CODE" codetable="POSITIONS" description="PI/Employee Job Position" servercontrolname="positioncode" />
+    <field name="PERSON_INVOLVED.PAY_TYPE_CODE" codetable="PAY_TYPES" description="PI/Employee Pay Type Code" servercontrolname="paytypecode" />
+    <field name="PERSON_INVOLVED.SUPERVISOR_EID" codetable="EMPLOYEES" description="PI/Employee Supervisor" servercontrolname="supervisoreid_cid" />
+  </page>
+  <page name="pi_x_dependent" supptablename="PI_X_DEP_SUPP" description="PI Dependent Supplemental" idfield="PI_X_DEPENDENT.DEPENDENT_EID" />
+  <page name="pi_x_procedure" supptablename="PI_X_PROC_SUPP" description="PI Patient Procedure Supplemental" idfield="PI_X_PROCEDURE.PI_PROC_ROW_ID" />
+  <page name="pi_x_restrict" supptablename="PI_X_RESTRCT_SUPP" description="PI Restricted Days Supplemental" idfield="PI_X_RESTRICT.PI_RESTRICT_ROW_ID" />
+  <page name="pi_x_work_loss" supptablename="PI_X_WRKLOSS_SUPP" description="PI Lost Days Supplemental" idfield="PI_X_WORK_LOSS.PI_WL_ROW_ID" />
+  <page name="policy" supptablename="POLICY_SUPP" description="Policy Supplemental" idfield="POLICY.POLICY_ID">
+    <field name="ENTITY.COUNTRY_CODE" codetable="COUNTRY" description="Insurer Country" servercontrolname="countrycode" />
+    <field name="ENTITY.STATE_ID" codetable="STATES" description="Insurer State" servercontrolname="empstateid" />
+    <field name="POLICY.INSURER_EID" codetable="INSURERS" description="Insurer" servercontrolname="insentityid" />
+    <field name="POLICY.POLICY_STATUS_CODE" codetable="POLICY_STATUS" description="Policy Status" servercontrolname="policystatuscode" />
+  </page>
+  <page name="policy_x_cvg_type" supptablename="CVG_TYPE_SUPP" description="Policy Coverage Supplemental" idfield="POLICY_X_CVG_TYPE.POLCVG_ROW_ID" />
+  <page name="unit_x_claim" supptablename="UNIT_X_CLAIM_SUPP" description="Unit Supplemental" idfield="UNIT_X_CLAIM.UNIT_ROW_ID" />
+  <page name="vehicle" supptablename="VEHICLE_SUPP" description="Vehicle Supplemental" idfield="VEHICLE.UNIT_ID">
+    <field name="VEHICLE.HOME_DEPT_EID" codetable="DEPARTMENT" description="Department" servercontrolname="homedepteid" />
+    <field name="VEHICLE.LEASING_CO_EID" codetable="LEASE_COMPANY" description="Leasing Company" servercontrolname="leasingcoeid_cid" />
+    <field name="VEHICLE.STATE_ROW_ID" codetable="STATES" description="Vehicle State" servercontrolname="staterowid" />
+    <field name="VEHICLE.UNIT_TYPE_CODE" codetable="UNIT_TYPE_CODE" description="Unit Type" servercontrolname="unittypecode" />
+  </page>
+  <!--Added by Anu Tennyson for MITS 18230 STARTS-->
+  <page name="propertyunit" supptablename="PROPERTY_UNIT_SUPP" description="Property Unit Supplemental" idfield="PROPERTY_UNIT.PROPERTY_ID">
+    <field name="PROPERTY_UNIT.STATE_ID" codetable="STATES" description="States" servercontrolname="stateid" />
+    <field name="PROPERTY_UNIT.TERRITORY_CODE" codetable="TERRITORY" description="Territory Code" servercontrolname="territorycode" />
+  </page>
+  <!--Added by Anu Tennyson for MITS 18230 ENDS-->
+  <page name="reservecurrent" supptablename="RESERVE_CURRENT_SUPP" description="Reserve Supplemental" idfield="RESERVE_CURRENT.RC_ROW_ID">  
+      <field name="RESERVE_CURRENT.RESERVE_CATEGORY" codetable="RESERVE_SUB_TYPE" description="Reserve Sub Type" servercontrolname="ctReserveSubType" uxservercontrolname="cmbSubReserveType" />
+  </page>
+   <page name="deductibledetail" supptablename="CLAIM_X_POL_DED_SUPP" description="Deductible Supplemental" idfield="CLAIM_X_POL_DED.CLM_X_POL_DED_ID">
+    <field name="CLAIM_X_POL_DED.DED_TYPE_CODE" codetable="DEDUCTIBLE_TYPE" description="Deductible Type" servercontrolname="deductibletype" />
+  </page>
+  <!--RMA-34983 - Start-->
+  <page name="diarydetails" supptablename="WPA_DIARY_ENTRY_SUPP" description="WPA Diary Supplemental" idfield="WPA_DIARY_ENTRY.ENTRY_ID">
+</page>
+<!--RMA-34983 - End-->
+<page name="medicalmanagement" supptablename="OHM_EMP_DRUG_ENCOUNTERS_SUPP" description="Medical Management Supplemental" idfield="OHM_EMP_DRUG_ENCOUNTERS.OHM_ENC_ROW_ID">
+    <field name="OHM_EMP_DRUG_ENCOUNTERS.ENC_TAB_TYPE_CODE" codetable="EHC_TAB_TYPE" description="Encounter Type" servercontrolname="enctabtypecode" />
+	<field name="OHM_EMP_DRUG_ENCOUNTERS.ENC_TYPE_CODE" codetable="ENCOUNTER TYPE" description="Encounter Type Description" servercontrolname="enctypecode" />
+  </page>
+  <page name="entityappointment" supptablename="EHC_APPOINTMENT_SUPP" description="Entity Appointment Supplemental" idfield="EHC_APPOINTMENT.APP_ID">
+    <field name="EHC_APPOINTMENT.APP_STATUS_CODE" codetable="EHC_APP_STATUS" description="Status" servercontrolname="status" />
+  </page>
+</pages>

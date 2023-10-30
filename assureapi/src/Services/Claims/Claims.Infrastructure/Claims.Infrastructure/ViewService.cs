@@ -33,7 +33,7 @@ namespace Claims.Infrastructure
             lock (lockObject)
             {
                 string mappingFilePath = RMConfigurator.CombineFilePath(new RMConfigurator(userLogin.Configuration).AppFilesPath, "TableMaintenance");
-                supplementalGroupAssociation = XElement.Load(mappingFilePath + "/RMSUPPGA.XML");
+                supplementalGroupAssociation = XElement.Load(Path.Combine(mappingFilePath, "RMSUPPGA.XML"));
             }
 
             return supplementalGroupAssociation;
