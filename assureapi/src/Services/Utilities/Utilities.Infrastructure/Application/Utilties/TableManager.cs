@@ -33,8 +33,7 @@ namespace Utilities.Infrastructure
         /// </summary>
         private readonly ConnectionStrings connectionStrings;
         private string tcheck;
-        private int count;
-
+        
         /// <summary>
         /// Initializes a new instance of the <see cref="TableManager"/> class.
         /// Default Connection String.
@@ -515,7 +514,7 @@ namespace Utilities.Infrastructure
                         object countResult = DbFactory.ExecuteScalar(this.connString, tcheck, dictParams);
                         if (countResult != null && countResult != DBNull.Value)
                         {
-                            count = Conversion.ConvertStrToInteger(countResult.ToString());
+                            int count = Conversion.ConvertStrToInteger(countResult.ToString());
                             if (count > 0)
                             {
                         sqlCommand = "DROP TABLE " + systemTableName;
