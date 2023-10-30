@@ -212,16 +212,19 @@
                 List<Root> RootList = new();
                 if (!string.IsNullOrEmpty(sSQLForClaims))
                 {
+                    
+                    Dictionary<string, int> dictParamns = new();
                     using DbReader objRdr = DbFactory.GetDbReader(oUserLogin.objRiskmasterDatabase.ConnectionString, sSQLForClaims[StartIndex..^6]);
 
                     while (objRdr.Read())
                     {
                         sbSQL.Clear();
                         iClaimId = objRdr.GetInt("CLAIM_ID");
+                        dictParamns.Add("CLAIM_ID", iClaimId);
 
-                        sbSQL.Append("SELECT C.CLAIM_NUMBER,C.DATE_OF_CLAIM,C.DTTM_RCD_ADDED,SC.SHORT_CODE AS CLAIM_STATUS_CODE, C.CLAIM_STATUS_CODE AS CLAIM_STATUS_CODE_ID FROM CLAIM C LEFT JOIN CODES_TEXT SC ON SC.CODE_ID=C.CLAIM_STATUS_CODE WHERE C.CLAIM_ID = " + iClaimId);
-
-                        using (DbReader objRdrNum = DbFactory.GetDbReader(oUserLogin.objRiskmasterDatabase.ConnectionString, Convert.ToString(sbSQL)))
+                        sbSQL.Append("SELECT C.CLAIM_NUMBER,C.DATE_OF_CLAIM,C.DTTM_RCD_ADDED,SC.SHORT_CODE AS CLAIM_STATUS_CODE, C.CLAIM_STATUS_CODE AS CLAIM_STATUS_CODE_ID FROM CLAIM C LEFT JOIN CODES_TEXT SC ON SC.CODE_ID=C.CLAIM_STATUS_CODE WHERE C.CLAIM_ID = ~CLAIM_ID~ ");
+                        
+                        using (DbReader objRdrNum = DbFactory.ExecuteReader(oUserLogin.objRiskmasterDatabase.ConnectionString, sbSQL.ToString(), dictParamns))
                         {
                             if (objRdrNum.Read())
                             {
@@ -539,7 +542,7 @@
             {
                 dictParamns.Add("CLAIM_ID", iClaimId);
 
-                sSQL.Append("SELECT ADJUSTER_EID FROM CLAIM_ADJUSTER WHERE CLAIM_ID = ~CLAIM_ID~ ");
+                sSQL.Append("SELECT ADJUSTER_EID FROM CLAIM_ADJUSTER WHERE CURRENT_ADJ_FLAG = -1 AND CLAIM_ID = ~CLAIM_ID~ ");
 
 
                 List<AdjusterPartyInfo> AdjusterPartiesInfoList = new();
