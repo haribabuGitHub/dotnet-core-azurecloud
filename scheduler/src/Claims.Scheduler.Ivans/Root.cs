@@ -46,11 +46,7 @@ namespace Claims.Scheduler.Ivans
 
 
         public Root()
-        {
-            Producer objPro = new(); 
-            this.CarrierId = "bFIwb3BQVnhSR0RkaHJhcVlIWXNwUT09";
-            this.ClaimsActivityCd = "ADJ";
-            this.Producer= objPro;
+        {          
             this.TransactionDt = (DateTime.Now).ToString("yyyy-MM-dd");
         }
 

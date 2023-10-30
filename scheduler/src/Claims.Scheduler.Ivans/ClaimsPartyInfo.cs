@@ -8,12 +8,6 @@ namespace Claims.Scheduler.Ivans
         public string? ClaimsPartyReferenceNumber { get; set; }
         [JsonProperty("claimsPartyRoleCd")]
         public string? ClaimsPartyRoleCd { get; set; }
-
-        public ClaimsPartyInfo() 
-        {
-            this.ClaimsPartyReferenceNumber = "CLM-00000011_Claimant-1055709884-2058705279";
-            this.ClaimsPartyRoleCd = "CLM";
-            
-        }
+       
     }
 }

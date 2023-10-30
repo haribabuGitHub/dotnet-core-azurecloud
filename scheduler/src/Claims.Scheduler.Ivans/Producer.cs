@@ -13,10 +13,5 @@ namespace Claims.Scheduler.Ivans
         [JsonProperty("contractcode")]
         public string? ContractCode { get; set; }
 
-        public Producer()
-        {
-            this.ContractCode = "ivans_test";
-            
-        }
     }
 }

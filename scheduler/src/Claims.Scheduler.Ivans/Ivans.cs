@@ -15,6 +15,7 @@
 
     public class Ivans
     {
+        private const int StartIndex = 1;
         private readonly Dictionary<string, string> parms;
         private readonly ILogger jobLogger;
         private readonly IConfiguration configKeys;
@@ -118,7 +119,7 @@
         /// <returns></returns>
         public static string GetActivityNoteType(List<Codes>? NoteTypeIds)
         {
-            StringBuilder ActivityNoteTypeIds = new StringBuilder();
+            StringBuilder ActivityNoteTypeIds = new();
             if (NoteTypeIds != null)
             {
                 for (int i = 0; i < NoteTypeIds.Count; i++)
@@ -211,67 +212,65 @@
                 List<Root> RootList = new();
                 if (!string.IsNullOrEmpty(sSQLForClaims))
                 {
-                    using (DbReader objRdr = DbFactory.GetDbReader(oUserLogin.objRiskmasterDatabase.ConnectionString, sSQLForClaims.Substring(1, sSQLForClaims.Length - 7)))
+                    using DbReader objRdr = DbFactory.GetDbReader(oUserLogin.objRiskmasterDatabase.ConnectionString, sSQLForClaims[StartIndex..^6]);
+
+                    while (objRdr.Read())
                     {
+                        sbSQL.Clear();
+                        iClaimId = objRdr.GetInt("CLAIM_ID");
 
-                        while (objRdr.Read())
+                        sbSQL.Append("SELECT C.CLAIM_NUMBER,C.DATE_OF_CLAIM,C.DTTM_RCD_ADDED,SC.SHORT_CODE AS CLAIM_STATUS_CODE, C.CLAIM_STATUS_CODE AS CLAIM_STATUS_CODE_ID FROM CLAIM C LEFT JOIN CODES_TEXT SC ON SC.CODE_ID=C.CLAIM_STATUS_CODE WHERE C.CLAIM_ID = " + iClaimId);
+
+                        using (DbReader objRdrNum = DbFactory.GetDbReader(oUserLogin.objRiskmasterDatabase.ConnectionString, Convert.ToString(sbSQL)))
                         {
-                            sbSQL.Clear();
-                            iClaimId = objRdr.GetInt("CLAIM_ID");
-
-                            sbSQL.Append("SELECT C.CLAIM_NUMBER,C.DATE_OF_CLAIM,C.DTTM_RCD_ADDED,SC.SHORT_CODE AS CLAIM_STATUS_CODE, C.CLAIM_STATUS_CODE AS CLAIM_STATUS_CODE_ID FROM CLAIM C LEFT JOIN CODES_TEXT SC ON SC.CODE_ID=C.CLAIM_STATUS_CODE WHERE C.CLAIM_ID = " + iClaimId);
-
-                            using (DbReader objRdrNum = DbFactory.GetDbReader(oUserLogin.objRiskmasterDatabase.ConnectionString, Convert.ToString(sbSQL)))
+                            if (objRdrNum.Read())
                             {
-                                if (objRdrNum.Read())
-                                {
 
-                                    sClaimNumber = objRdrNum.GetString("CLAIM_NUMBER");
-                                    sClaimStatusCd = GetIvansCode(GetIvansTableName("ClaimStatus"), objRdrNum.GetInt("CLAIM_STATUS_CODE_ID"));
-                                    DateTime ClaimDateRptd = Conversion.ToDate(objRdrNum.GetString("DTTM_RCD_ADDED"));
-                                    sClaimReportedDt = ClaimDateRptd.ToString("yyyy-MM-dd");
-                                    DateTime ClaimDate = Conversion.ToDate(objRdrNum.GetString("DATE_OF_CLAIM"));
-                                    sClaimDt = ClaimDate.ToString("yyyy-MM-dd");
-                                }
-                            }
-
-                            if (sClaimNumber != "")
-                            {
-                                Root objRoot = new();
-                                objRoot.ClaimNumber = sClaimNumber;
-                                objRoot.ClaimStatusCd = sClaimStatusCd;
-                                objRoot.ClaimReportedDt = sClaimReportedDt!=""? Convert.ToDateTime(sClaimReportedDt).ToString("yyyy-MM-dd") :"";                            
-                                objRoot.ClaimsStatusDt = GetClaimStatusDate(iClaimId);
-                                objRoot.ClaimsStatusDt= objRoot.ClaimsStatusDt != "" ? Convert.ToDateTime(objRoot.ClaimsStatusDt).ToString("yyyy-MM-dd") : "";
-                                objRoot.LossDt = sClaimDt;
-                                json.Append("Claim Executed, ");
-                                
-                                if (FromDate != null && iClaimId > 0)
-                                {
-                                    GetClaimant(oUserLogin, iClaimId, ref objRoot);
-                                    json.AppendLine("Claimant Executed, ");
-                                    
-                                    GetAdjuster(oUserLogin, iClaimId, ref objRoot);
-                                    json.AppendLine("Adjuster Executed, ");
-                                                                      
-
-                                    GetPolicyDetails(oUserLogin, iClaimId, ref objRoot);
-                                    json.AppendLine("Policy Details Executed, ");
-                                    
-                                    GetInsured(oUserLogin, iClaimId, ref objRoot);
-                                    json.AppendLine("Insured Executed, ");
-                                    
-                                    
-                                    GetClaimAddress(oUserLogin, iClaimId, ref objRoot);
-                                    json.AppendLine("Claim Address Executed, ");
-
-                                    RootList.Add(objRoot);
-
-                                }
+                                sClaimNumber = objRdrNum.GetString("CLAIM_NUMBER");
+                                sClaimStatusCd = GetIvansCode(GetIvansTableName("ClaimStatus"), objRdrNum.GetInt("CLAIM_STATUS_CODE_ID"));
+                                DateTime ClaimDateRptd = Conversion.ToDate(objRdrNum.GetString("DTTM_RCD_ADDED"));
+                                sClaimReportedDt = ClaimDateRptd.ToString("yyyy-MM-dd");
+                                DateTime ClaimDate = Conversion.ToDate(objRdrNum.GetString("DATE_OF_CLAIM"));
+                                sClaimDt = ClaimDate.ToString("yyyy-MM-dd");
                             }
                         }
 
+                        if (sClaimNumber != "")
+                        {
+                            Root objRoot = new()
+                            {
+                                ClaimNumber = sClaimNumber,
+                                ClaimStatusCd = sClaimStatusCd,
+                                ClaimReportedDt = sClaimReportedDt != "" ? Convert.ToDateTime(sClaimReportedDt).ToString("yyyy-MM-dd") : "",
+                                ClaimsStatusDt = GetClaimStatusDate(iClaimId)
+                            };
+                            objRoot.ClaimsStatusDt = objRoot.ClaimsStatusDt != "" ? Convert.ToDateTime(objRoot.ClaimsStatusDt).ToString("yyyy-MM-dd") : "";
+                            objRoot.LossDt = sClaimDt;
+                            json.Append("Claim Executed, ");
 
+                            if (FromDate != null && iClaimId > 0)
+                            {
+                                GetClaimant(oUserLogin, iClaimId, ref objRoot);
+                                json.AppendLine("Claimant Executed, ");
+
+                                GetAdjuster(oUserLogin, iClaimId, ref objRoot);
+                                json.AppendLine("Adjuster Executed, ");
+
+
+                                GetPolicyDetails(oUserLogin, iClaimId, ref objRoot);
+                                json.AppendLine("Policy Details Executed, ");
+
+                                GetInsured(oUserLogin, iClaimId, ref objRoot);
+                                json.AppendLine("Insured Executed, ");
+
+
+                                GetClaimAddress(oUserLogin, iClaimId, ref objRoot);
+                                json.AppendLine("Claim Address Executed, ");
+
+                                RootList.Add(objRoot);
+
+                            }
+                        }
                     }
                 }
                 objIvansJson.IvansRoot = RootList;
@@ -316,8 +315,8 @@
         private string GetFromDate(Dictionary<string, object> objConfig, string? DttmLastRun)
         {
 
-            StringBuilder sSQL = new StringBuilder();
-            Dictionary<string, int> dictParamns = new Dictionary<string, int>();
+            StringBuilder sSQL = new();
+            Dictionary<string, int> dictParamns = new();
             try
             {
                 dictParamns.Add("OPTIONSET_ID", iOptionSetId);
@@ -355,8 +354,8 @@
         private string GetClaimStatusDate(int iClaimId)
         {
             string sClaimStatusDate = string.Empty;
-            StringBuilder sSQL = new StringBuilder();
-            Dictionary<string, int> dictParamns = new Dictionary<string, int>();
+            StringBuilder sSQL = new();
+            Dictionary<string, int> dictParamns = new();
             string sClaimStatusDt = string.Empty;
             try
             {
@@ -453,64 +452,66 @@
         private void GetClaimant(UserLogin oUserLogin, int iClaimId, ref Root objRoot)
         {
             int iClaimantEid;
-            StringBuilder sSQL = new StringBuilder();
-            Dictionary<string, int> dictParamns = new Dictionary<string, int>();
+            StringBuilder sSQL = new();
+            Dictionary<string, int> dictParamns = new();
 
             try
             {
                 dictParamns.Add("CLAIM_ID", iClaimId);
                 sSQL.Append("SELECT CL.CLAIMANT_EID, E.EMAIL_ADDRESS, E.FIRST_NAME,E.LAST_NAME FROM CLAIMANT CL INNER JOIN ENTITY E ON E.ENTITY_ID = CL.CLAIMANT_EID  WHERE CL.CLAIM_ID = ~CLAIM_ID~ ");
 
-                List<ClaimantParty> claimantPartiesList = new List<ClaimantParty>();
+                List<ClaimantParty> claimantPartiesList = new();
 
 
-                using (DbReader objRdr = DbFactory.ExecuteReader(oUserLogin.objRiskmasterDatabase.ConnectionString, sSQL.ToString(), dictParamns))
+                using DbReader objRdr = DbFactory.ExecuteReader(oUserLogin.objRiskmasterDatabase.ConnectionString, sSQL.ToString(), dictParamns);
+
+                while (objRdr.Read())
                 {
-
-                    while (objRdr.Read())
+                    ClaimantParty claimantParties = new();
+                    ClaimsPartyInfo ClaimsPartyInfo = new();
+                    GeneralPartyInfo GeneralPartyInfo = new();
+                    sSQL.Clear();
+                    dictParamns.Clear();
+                    dictParamns.Add("CLAIM_ID", iClaimId);
+                    sSQL.Append("SELECT PI.PI_EID FROM CLAIM_X_POLICY CP INNER JOIN PERSON_INVOLVED PI ON PI.PARENT_ROW_ID=CP.POLICY_ID WHERE PI.PARENT_TABLE_NAME='POLICY' AND CP.CLAIM_ID = ~CLAIM_ID~ ");
+                    object objRdrEid = DbFactory.ExecuteScalar(oUserLogin.objRiskmasterDatabase.ConnectionString, sSQL.ToString(), dictParamns);
+                    if (objRdrEid != null)
                     {
-                        ClaimantParty claimantParties = new ClaimantParty();
-                        ClaimsPartyInfo ClaimsPartyInfo = new ClaimsPartyInfo();
-                        GeneralPartyInfo GeneralPartyInfo = new GeneralPartyInfo();
-                        sSQL.Clear();
-                        dictParamns.Clear();
-                        dictParamns.Add("CLAIM_ID", iClaimId);
-                        sSQL.Append("SELECT PI.PI_EID FROM CLAIM_X_POLICY CP INNER JOIN PERSON_INVOLVED PI ON PI.PARENT_ROW_ID=CP.POLICY_ID WHERE PI.PARENT_TABLE_NAME='POLICY' AND CP.CLAIM_ID = ~CLAIM_ID~ ");
-                        object objRdrEid = DbFactory.ExecuteScalar(oUserLogin.objRiskmasterDatabase.ConnectionString, sSQL.ToString(), dictParamns);
-                        if (objRdrEid != null)
-                        {
-                            ClaimsPartyInfo.ClaimsPartyReferenceNumber = Convert.ToString(objRdrEid);
-                        }
-
-                        sSQL.Clear();
-                        dictParamns.Clear();
-                        
-                        
-
-                        iClaimantEid = objRdr.GetInt("CLAIMANT_EID");
-
-                        GeneralPartyInfo.Address = GetAddresses(iClaimantEid, oUserLogin).FirstOrDefault();
-
-                        Communication Communication = new Communication();
-                        Communication.EmailAddress = objRdr.GetString("EMAIL_ADDRESS");
-                        Communication.PhoneInfo = GetPhoneInfo(iClaimantEid, oUserLogin);
-
-
-                        Name objName = new Name();
-                        objName.CommercialName = "";
-                        objName.PersonalFirst = objRdr.GetString("FIRST_NAME");
-                        objName.PersonalLast = objRdr.GetString("LAST_NAME");
-                        objName.PersonalOther = "";
-                        objName.CommercialName = objName.PersonalFirst + " " + objName.PersonalLast;
-                        claimantParties.ClaimsPartyInfo = ClaimsPartyInfo;
-
-                        GeneralPartyInfo.Communication = Communication;
-
-                        claimantParties.GeneralPartyInfo = GeneralPartyInfo;
-                        claimantParties.GeneralPartyInfo.CommercialName = objName.CommercialName;
-                        claimantPartiesList.Add(claimantParties);
-                        objRoot.ClaimantParties = claimantPartiesList;
+                        ClaimsPartyInfo.ClaimsPartyReferenceNumber = Convert.ToString(objRdrEid);
                     }
+
+                    sSQL.Clear();
+                    dictParamns.Clear();
+
+
+
+                    iClaimantEid = objRdr.GetInt("CLAIMANT_EID");
+
+                    GeneralPartyInfo.Address = GetAddresses(iClaimantEid, oUserLogin).FirstOrDefault();
+
+                    Communication Communication = new()
+                    {
+                        EmailAddress = objRdr.GetString("EMAIL_ADDRESS"),
+                        PhoneInfo = GetPhoneInfo(iClaimantEid, oUserLogin)
+                    };
+
+
+                    Name objName = new()
+                    {
+                        PersonalFirst = objRdr.GetString("FIRST_NAME"),
+                        PersonalLast = objRdr.GetString("LAST_NAME"),
+                        PersonalOther = ""
+                    };
+                    objName.CommercialName = $"{objName.PersonalFirst} {objName.PersonalLast}";
+
+                    claimantParties.ClaimsPartyInfo = ClaimsPartyInfo;
+
+                    GeneralPartyInfo.Communication = Communication;
+
+                    claimantParties.GeneralPartyInfo = GeneralPartyInfo;
+                    claimantParties.GeneralPartyInfo.CommercialName = objName.CommercialName;
+                    claimantPartiesList.Add(claimantParties);
+                    objRoot.ClaimantParties = claimantPartiesList;
                 }
             }
 
@@ -531,8 +532,8 @@
         /// <returns></returns>
         private void GetAdjuster(UserLogin oUserLogin, int iClaimId, ref Root objRoot)
         {
-            StringBuilder sSQL = new StringBuilder();
-            Dictionary<string, int> dictParamns = new Dictionary<string, int>();
+            StringBuilder sSQL = new();
+            Dictionary<string, int> dictParamns = new();
 
             try
             {
@@ -541,8 +542,8 @@
                 sSQL.Append("SELECT ADJUSTER_EID FROM CLAIM_ADJUSTER WHERE CLAIM_ID = ~CLAIM_ID~ ");
 
 
-                List<AdjusterPartyInfo> AdjusterPartiesInfoList = new List<AdjusterPartyInfo>();
-                List<AdjusterParty> adjusterPartiesList = new List<AdjusterParty>();
+                List<AdjusterPartyInfo> AdjusterPartiesInfoList = new();
+                List<AdjusterParty> adjusterPartiesList = new();
 
                 object objRdrr = DbFactory.ExecuteScalar(oUserLogin.objRiskmasterDatabase.ConnectionString, sSQL.ToString(), dictParamns);
                 if (objRdrr != null)
@@ -558,26 +559,30 @@
 
                         if (objRdr.Read())
                         {
-                            AdjusterParty adjusterParties = new AdjusterParty();
-                            AdjusterPartyInfo AdjusterPartyInfo = new AdjusterPartyInfo();
+                            AdjusterParty adjusterParties = new();
+                            AdjusterPartyInfo AdjusterPartyInfo = new();
                             int iAdjusterEid = objRdr.GetInt("ADJUSTER_EID");
                             AdjusterPartyInfo.AdjusterId = Convert.ToString(iAdjusterEid);
-                                                       
-                            GeneralPartyInfo GeneralPartyInfo = new GeneralPartyInfo();
-                                                        
-                            GeneralPartyInfo.Address = GetAddresses(iAdjusterEid, oUserLogin).FirstOrDefault();
 
-                            Communication Communication = new Communication();
-                            Communication.EmailAddress = objRdr.GetString("EMAIL_ADDRESS");
-                            Communication.PhoneInfo = GetPhoneInfo(iAdjusterEid, oUserLogin);
+                            GeneralPartyInfo GeneralPartyInfo = new()
+                            {
+                                Address = GetAddresses(iAdjusterEid, oUserLogin).FirstOrDefault()
+                            };
+
+                            Communication Communication = new()
+                            {
+                                EmailAddress = objRdr.GetString("EMAIL_ADDRESS"),
+                                PhoneInfo = GetPhoneInfo(iAdjusterEid, oUserLogin)
+                            };
 
 
-                            Name objName = new Name();
-                            objName.CommercialName = "";
-                            objName.PersonalFirst = objRdr.GetString("FIRST_NAME");
-                            objName.PersonalLast = objRdr.GetString("LAST_NAME");
-                            objName.PersonalOther = "";
-                            objName.CommercialName= objName.PersonalFirst+" "+ objName.PersonalLast;
+                            Name objName = new()
+                            {
+                                PersonalFirst = objRdr.GetString("FIRST_NAME"),
+                                PersonalLast = objRdr.GetString("LAST_NAME"),
+                                PersonalOther = ""
+                            };
+                            objName.CommercialName= $"{objName.PersonalFirst} {objName.PersonalLast}";
 
                             GeneralPartyInfo.Communication = Communication;
 
@@ -610,11 +615,11 @@
         /// <param name="objPayee"></param>
         private List<Address> GetAddresses(int EntityID, UserLogin oUserLogin)
         {
-            StringBuilder sSQL = new StringBuilder();
-            Dictionary<string, int> dictParamns = new Dictionary<string, int>();
+            StringBuilder sSQL = new();
+            Dictionary<string, int> dictParamns = new();
             string sStateCode = string.Empty;
             string sStateDesc = string.Empty;
-            LocalCache objCache = new LocalCache(oUserLogin.objRiskmasterDatabase.ConnectionString, this.iClientId, oUserLogin.Configuration, oUserLogin.ConnectionStrings);
+            LocalCache objCache = new(oUserLogin.objRiskmasterDatabase.ConnectionString, this.iClientId, oUserLogin.Configuration, oUserLogin.ConnectionStrings);
             List<Address> addressList = new();
             dictParamns.Add("ENTITY_ID", EntityID);
             sSQL.Append("Select A.CITY,A.ZIP_CODE,A.STATE_ID, A.ADDR1, A.ADDR2, A.ADDR3, A.ADDR4, A.COUNTRY_CODE from ADDRESS A inner Join ENTITY_X_ADDRESSES EA on  EA.ADDRESS_ID=A.ADDRESS_ID where EA.ENTITY_ID = ~ENTITY_ID~ ");
@@ -622,9 +627,11 @@
             {
                 if (objRdrAddress.Read())
                 {
-                    Address address = new Address();                   
-                    address.City = objRdrAddress.GetString("CITY");
-                    address.PostalCd = objRdrAddress.GetString("ZIP_CODE");
+                    Address address = new()
+                    {
+                        City = objRdrAddress.GetString("CITY"),
+                        PostalCd = objRdrAddress.GetString("ZIP_CODE")
+                    };
 
                     objCache.GetStateInfo(objRdrAddress.GetInt("STATE_ID"), ref sStateCode, ref sStateDesc);
                     address.State = sStateCode;
@@ -643,8 +650,8 @@
         /// <returns></returns>
         private  List<Phone> GetPhoneInfo(int EntityID, UserLogin oUserLogin)
         {
-            StringBuilder sSQL = new StringBuilder();
-            Dictionary<string, int> dictParamns = new Dictionary<string, int>();
+            StringBuilder sSQL = new();
+            Dictionary<string, int> dictParamns = new();
             List<Phone> PhoneInfoList = new();
 
             dictParamns.Add("ENTITY_ID", EntityID);
@@ -655,10 +662,11 @@
             {
                 if (objRdrPhone.Read())
                 {
-                    Phone phoneInfo = new();
-                    
-                    phoneInfo.PhoneType = GetIvansCode(GetIvansTableName("Phone"), objRdrPhone.GetInt("PHONE_CODE")); 
-                    phoneInfo.PhoneNumber = objRdrPhone.GetString("PHONE_NO");
+                    Phone phoneInfo = new()
+                    {
+                        PhoneType = GetIvansCode(GetIvansTableName("Phone"), objRdrPhone.GetInt("PHONE_CODE")),
+                        PhoneNumber = objRdrPhone.GetString("PHONE_NO")
+                    };
 
                     PhoneInfoList.Add(phoneInfo);
                 }
@@ -698,12 +706,12 @@
         private string GetIvansCode(string TableName, int RMCodeId)
         {
             string sIvansCode = string.Empty;
-            StringBuilder sSQL = new StringBuilder();
-            Dictionary<string, int> dictParamns = new Dictionary<string, int>();
+            StringBuilder sSQL = new();
+            Dictionary<string, int> dictParamns = new();
             try
             {
 
-                LocalCache objCache = new LocalCache(oUserLogin!.objRiskmasterDatabase.ConnectionString, this.iClientId, oUserLogin.Configuration, oUserLogin.ConnectionStrings);
+                LocalCache objCache = new(oUserLogin!.objRiskmasterDatabase.ConnectionString, this.iClientId, oUserLogin.Configuration, oUserLogin.ConnectionStrings);
                 dictParamns.Add("RMX_TABLE_ID", objCache.GetTableId(TableName));
                 dictParamns.Add("RMX_CODE_ID", RMCodeId);
 
@@ -733,11 +741,11 @@
         /// <param name="objRoot"></param>
         private void GetPolicyDetails(UserLogin oUserLogin, int iClaimId, ref Root objRoot)
         {
-            StringBuilder sSQL = new StringBuilder();
-            Dictionary<string, int> dictParamns = new Dictionary<string, int>();
+            StringBuilder sSQL = new();
+            Dictionary<string, int> dictParamns = new();
             try
             {
-                Policy policyDetail = new Policy();
+                Policy policyDetail = new();
 
                 dictParamns.Add("CLAIM_ID", iClaimId);
 
@@ -777,8 +785,8 @@
         /// <param name="objRoot"></param>
         private void GetInsured(UserLogin oUserLogin, int iClaimId, ref Root objRoot)
         {
-            StringBuilder sSQL = new StringBuilder();
-            Dictionary<string, int> dictParamns = new Dictionary<string, int>();
+            StringBuilder sSQL = new();
+            Dictionary<string, int> dictParamns = new();
 
             int iInsuredEid;
 
@@ -787,7 +795,7 @@
             {
 
 
-                Insured insured = new Insured();
+                Insured insured = new();
 
                 dictParamns.Add("CLAIM_ID", iClaimId);
 
@@ -800,16 +808,14 @@
                         iInsuredEid = objRdr.GetInt("INSURED_EID");
 
                         insured.Address = GetAddresses(iInsuredEid, oUserLogin).FirstOrDefault();
-                        Communication communication = new Communication();
-                        communication.EmailAddress = objRdr.GetString("EMAIL_ADDRESS");
-                        communication.PhoneInfo = GetPhoneInfo(iInsuredEid, oUserLogin);
-
-                        Name objName = new Name();
-                        objName.CommercialName = "";
-                        objName.PersonalFirst = objRdr.GetString("FIRST_NAME");
-                        objName.PersonalLast = objRdr.GetString("LAST_NAME");
-                        objName.PersonalOther = "";
-                        objName.CommercialName = objName.PersonalFirst + " " + objName.PersonalLast;
+                        
+                        Name objName = new ()
+                        {
+                            PersonalFirst = objRdr.GetString("FIRST_NAME"),
+                            PersonalLast = objRdr.GetString("LAST_NAME"),
+                            PersonalOther = ""
+                        };
+                        objName.CommercialName = $"{objName.PersonalFirst} {objName.PersonalLast}";
 
                         insured.CommercialName = objName.CommercialName;
                         
@@ -832,16 +838,16 @@
         
         private void GetClaimAddress(UserLogin oUserLogin, int iClaimId, ref Root objRoot)
         {
-            StringBuilder sSQL = new StringBuilder();
-            Dictionary<string, int> dictParamns = new Dictionary<string, int>();
+            StringBuilder sSQL = new();
+            Dictionary<string, int> dictParamns = new();
             string sStateCode = string.Empty;            
             string sStateDesc = string.Empty;
 
             try
             {
 
-                ClaimAddress claimAddress = new ClaimAddress();
-                LocalCache objCache = new LocalCache(oUserLogin.objRiskmasterDatabase.ConnectionString, this.iClientId, oUserLogin.Configuration, oUserLogin.ConnectionStrings);
+                ClaimAddress claimAddress = new();
+                LocalCache objCache = new(oUserLogin.objRiskmasterDatabase.ConnectionString, this.iClientId, oUserLogin.Configuration, oUserLogin.ConnectionStrings);
 
                 dictParamns.Add("CLAIM_ID", iClaimId);
 
