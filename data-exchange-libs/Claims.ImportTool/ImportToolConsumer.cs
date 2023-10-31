@@ -194,10 +194,10 @@ namespace Claims.ImportTools
                 {
                     TaskManagerLogsModel = new TaskManagerLogsModel
                     {
-                        FileExtension = System.IO.Path.GetExtension(Globals.FileName),
-                        FileName = System.IO.Path.GetFileNameWithoutExtension(Globals.FileName),
-                        JobId = Globals.JobId,
-                        FileContent = Convert.ToBase64String(File.ReadAllBytes(Globals.FileName))
+                    FileExtension = System.IO.Path.GetExtension(Globals.FileName).TrimStart('.'),
+                    FileName = System.IO.Path.GetFileNameWithoutExtension(Globals.FileName),
+                    JobId = Globals.JobId,
+                    FileContent = Convert.ToBase64String(File.ReadAllBytes(Globals.FileName))
                     };
                     listTaskManagerLogsModel.Add(TaskManagerLogsModel);
                 }
