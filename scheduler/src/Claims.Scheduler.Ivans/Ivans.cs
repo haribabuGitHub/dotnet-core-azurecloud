@@ -196,7 +196,7 @@
         public static string? GetDateOnly(string? date)
         {
 
-            string sDate = date != "" ? Convert.ToDateTime(date).ToString("yyyy-MM-dd") : "";
+            string sDate = !string.IsNullOrEmpty(date)  ? Convert.ToDateTime(date).ToString("yyyy-MM-dd") : "";
             return sDate;
         }
         /// <summary>
