@@ -189,6 +189,17 @@
 
         }
         /// <summary>
+        /// for format date as perJson
+        /// </summary>
+        /// <param name="date"></param>
+        /// <returns></returns>
+        public static string? GetDateOnly(string? date)
+        {
+
+            string sDate = date != "" ? Convert.ToDateTime(date).ToString("yyyy-MM-dd") : "";
+            return sDate;
+        }
+        /// <summary>
         /// GetIvansJson
         /// </summary>
         /// <param name="oUserLogin"></param>
@@ -244,10 +255,10 @@
                             {
                                 ClaimNumber = sClaimNumber,
                                 ClaimStatusCd = sClaimStatusCd,
-                                ClaimReportedDt = sClaimReportedDt != "" ? Convert.ToDateTime(sClaimReportedDt).ToString("yyyy-MM-dd") : "",
+                                ClaimReportedDt = GetDateOnly(sClaimReportedDt),
                                 ClaimsStatusDt = GetClaimStatusDate(iClaimId)
                             };
-                            objRoot.ClaimsStatusDt = objRoot.ClaimsStatusDt != "" ? Convert.ToDateTime(objRoot.ClaimsStatusDt).ToString("yyyy-MM-dd") : "";
+                            objRoot.ClaimsStatusDt = GetDateOnly(objRoot.ClaimsStatusDt );
                             objRoot.LossDt = sClaimDt;
                             json.Append("Claim Executed, ");
 
