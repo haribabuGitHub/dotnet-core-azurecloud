@@ -16,9 +16,11 @@ namespace Utilities.API.Helpers.PowerView
     using Claims.DataModel;
     using Claims.Db;
     using Claims.ExceptionTypes;
+    using Claims.Models;
     using Claims.Security;
     using Claims.Settings;
     using Microsoft.AspNetCore.Hosting;
+    using Microsoft.Extensions.Configuration;
     using Utilities.Application.Models.PowerView;
     using Utilities.Infrastructure.PowerView;
 
@@ -327,7 +329,8 @@ namespace Utilities.API.Helpers.PowerView
             DataModelFactory objDmf;
             if (string.IsNullOrEmpty(userLogin.LoginName) && string.IsNullOrEmpty(userLogin.Password) && !string.IsNullOrEmpty(userLogin.objRiskmasterDatabase.ConnectionString))
             {
-                objDmf = DataModelFactory.CreateDataModelFactory(userLogin.Configuration, userLogin.ConnectionStrings, userLogin.objRiskmasterDatabase.ConnectionString, userLogin.ClientId);
+                Tuple<IConfiguration, ConnectionStrings, string, int, IWebHostEnvironment> tupleParameter = Tuple.Create(userLogin.Configuration, userLogin.ConnectionStrings, userLogin.objRiskmasterDatabase.ConnectionString, userLogin.ClientId, userLogin.HostEnvironment);
+                objDmf = DataModelFactory.CreateDataModelFactory(tupleParameter);
             }
             else
             {
@@ -396,7 +399,8 @@ namespace Utilities.API.Helpers.PowerView
                 }
 
                 xmlDocument = new XmlDocument();
-                dataModelFactory = DataModelFactory.CreateDataModelFactory(userLogin.Configuration, userLogin.ConnectionStrings, userLogin.objRiskmasterDatabase.ConnectionString, userLogin.ClientId);
+                Tuple<IConfiguration, ConnectionStrings, string, int, IWebHostEnvironment> tupleParameter = Tuple.Create(userLogin.Configuration, userLogin.ConnectionStrings, userLogin.objRiskmasterDatabase.ConnectionString, userLogin.ClientId, userLogin.HostEnvironment);
+                dataModelFactory = DataModelFactory.CreateDataModelFactory(tupleParameter);
 
                 foreach (XmlNode item in p_objXMLDocument.SelectNodes("//section"))
                 {
@@ -471,7 +475,8 @@ namespace Utilities.API.Helpers.PowerView
                 }
 
                 xmlDocument = new XmlDocument();
-                dataModelFactory = DataModelFactory.CreateDataModelFactory(userLogin.Configuration, userLogin.ConnectionStrings, userLogin.objRiskmasterDatabase.ConnectionString);
+
+                dataModelFactory = DataModelFactory.CreateDataModelFactory(userLogin.Configuration, userLogin.ConnectionStrings, userLogin.objRiskmasterDatabase.ConnectionString, userLogin.HostEnvironment);
 
                 var sectionNodes = p_objXMLDocument.SelectNodes("//section");
 

@@ -5,6 +5,7 @@ using System.Xml;
 using System.Xml.Linq;
 using Claims.Db; //psetia2 JIRA-19729 -admintracking 
 using Claims.Cache;
+using Microsoft.AspNetCore.Hosting;
 //Created: 05.10.2004
 //Author: BSB
 namespace Claims.DataModel
@@ -53,6 +54,7 @@ namespace Claims.DataModel
         private string m_sAdminTrackTableName;
         private string m_sAdminTrackDisplayFld;
         private int m_WebLinkId;
+        private IWebHostEnvironment webHostEnvironment;
 
         internal SupplementalField CopyTo(SupplementalField objSupp)
         {
@@ -86,7 +88,7 @@ namespace Claims.DataModel
             objSupp.m_usergroups = this.UserGroups;
             objSupp.m_multiselect = this.Multiselect;
             objSupp.IsHtmlConfigurable = this.IsHtmlConfigurable;
-
+            objSupp.webHostEnvironment = this.webHostEnvironment;
             if (!objSupp.IsKeyValue)
                 objSupp.Visible = true;
             return objSupp;
