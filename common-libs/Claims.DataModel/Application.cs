@@ -187,22 +187,20 @@ namespace Claims.DataModel
         /// <summary>
         /// OVERLOADED: Class constructor
         /// </summary>
-        /// <param name="tupleParameter">Tuple Paramter.</param>
+        /// <param name="userLogin">UserLogin.</param>
         /// <param name="objFactory">instance of DataModelFactory</param>
         /// <param name="isDataCollection">boolean value for data collection</param>
         /// <param name="dataCollectionName">string containing the data collection name</param>
         /// <param name="isRequestFromApprover">boolean value for request from approver</param>
 #pragma warning disable S107 // Methods should not have too many parameters
-        internal Context(Tuple<IConfiguration, ConnectionStrings , string, int , IWebHostEnvironment> tupleParameter, DataModelFactory objFactory, bool isDataCollection = false, string dataCollectionName = "", bool isRequestFromApprover = false)
+        internal Context(UserLogin userLogin, DataModelFactory objFactory, bool isDataCollection, string dataCollectionName = "", bool isRequestFromApprover = false)
 #pragma warning restore S107 // Methods should not have too many parameters
         {
-			IConfiguration _configuration = tupleParameter.Item1;
-			ConnectionStrings _connectionStrings = tupleParameter.Item2;
-			string _strDbConnectionString = tupleParameter.Item3;
-			int _p_iClientId = tupleParameter.Item4;
-			IWebHostEnvironment _webHostEnvironment = tupleParameter.Item5;
-            this.configuration = _configuration;
-			this.connectionStrings = _connectionStrings;
+			string _strDbConnectionString = userLogin.objRiskmasterDatabase.ConnectionString;
+			int _p_iClientId = userLogin.ClientId;
+			IWebHostEnvironment _webHostEnvironment = userLogin.HostEnvironment;
+            this.configuration = userLogin.Configuration;
+			this.connectionStrings = userLogin.ConnectionStrings;
 			this.webHostEnvironment = _webHostEnvironment;
 			InitializeContext(_strDbConnectionString, objFactory, _p_iClientId, isDataCollection, dataCollectionName, isRequestFromApprover);
             m_objRMDB = new RiskmasterDatabase(_p_iClientId, connectionStrings)

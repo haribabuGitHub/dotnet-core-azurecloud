@@ -16,11 +16,9 @@ namespace Utilities.API.Helpers.PowerView
     using Claims.DataModel;
     using Claims.Db;
     using Claims.ExceptionTypes;
-    using Claims.Models;
     using Claims.Security;
     using Claims.Settings;
     using Microsoft.AspNetCore.Hosting;
-    using Microsoft.Extensions.Configuration;
     using Utilities.Application.Models.PowerView;
     using Utilities.Infrastructure.PowerView;
 
@@ -329,8 +327,7 @@ namespace Utilities.API.Helpers.PowerView
             DataModelFactory objDmf;
             if (string.IsNullOrEmpty(userLogin.LoginName) && string.IsNullOrEmpty(userLogin.Password) && !string.IsNullOrEmpty(userLogin.objRiskmasterDatabase.ConnectionString))
             {
-                Tuple<IConfiguration, ConnectionStrings, string, int, IWebHostEnvironment> tupleParameter = Tuple.Create(userLogin.Configuration, userLogin.ConnectionStrings, userLogin.objRiskmasterDatabase.ConnectionString, userLogin.ClientId, userLogin.HostEnvironment);
-                objDmf = DataModelFactory.CreateDataModelFactory(tupleParameter);
+                objDmf = DataModelFactory.CreateDataModelFactory(userLogin, false);
             }
             else
             {
@@ -399,8 +396,7 @@ namespace Utilities.API.Helpers.PowerView
                 }
 
                 xmlDocument = new XmlDocument();
-                Tuple<IConfiguration, ConnectionStrings, string, int, IWebHostEnvironment> tupleParameter = Tuple.Create(userLogin.Configuration, userLogin.ConnectionStrings, userLogin.objRiskmasterDatabase.ConnectionString, userLogin.ClientId, userLogin.HostEnvironment);
-                dataModelFactory = DataModelFactory.CreateDataModelFactory(tupleParameter);
+                dataModelFactory = DataModelFactory.CreateDataModelFactory(userLogin);
 
                 if (p_objXMLDocument != null)
                 {
@@ -464,7 +460,7 @@ namespace Utilities.API.Helpers.PowerView
 
                 xmlDocument = new XmlDocument();
 
-                dataModelFactory = DataModelFactory.CreateDataModelFactory(userLogin.Configuration, userLogin.ConnectionStrings, userLogin.objRiskmasterDatabase.ConnectionString, userLogin.HostEnvironment);
+                dataModelFactory = DataModelFactory.CreateDataModelFactory(userLogin);
 
                 if (p_objXMLDocument != null)
                 {
