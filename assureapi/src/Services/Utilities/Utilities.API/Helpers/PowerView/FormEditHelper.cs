@@ -296,7 +296,7 @@ namespace Utilities.API.Helpers.PowerView
             XmlNode objNod;
             XmlNode objGrpNod;
             XmlNode objNewDisp;
-            XmlElement objNewElm = null;
+            XmlElement objNewElm;
             XmlDocument objGrp = new XmlDocument();
             XmlDocument objXMLFormDoc = new XmlDocument();
             string strAdm;
@@ -327,7 +327,7 @@ namespace Utilities.API.Helpers.PowerView
             DataModelFactory objDmf;
             if (string.IsNullOrEmpty(userLogin.LoginName) && string.IsNullOrEmpty(userLogin.Password) && !string.IsNullOrEmpty(userLogin.objRiskmasterDatabase.ConnectionString))
             {
-                objDmf = DataModelFactory.CreateDataModelFactory(userLogin.Configuration, userLogin.ConnectionStrings, userLogin.objRiskmasterDatabase.ConnectionString, userLogin.ClientId);
+                objDmf = DataModelFactory.CreateDataModelFactory(userLogin, false);
             }
             else
             {
@@ -341,7 +341,7 @@ namespace Utilities.API.Helpers.PowerView
             objAdm.Dispose();
             objDmf.Dispose();
             XmlElement newGrp = objXMLFormDoc.CreateElement("group");
-            var grpAttributes = ((XmlElement)objGrp?.SelectSingleNode("//group"))?.Attributes;
+            var grpAttributes = ((XmlElement)objGrp.SelectSingleNode("//group"))?.Attributes;
 
             if (grpAttributes != null)
             {
@@ -351,27 +351,27 @@ namespace Utilities.API.Helpers.PowerView
                 }
             }
 
-            objXMLFormDoc?.SelectSingleNode("//form")?.AppendChild(newGrp);
-            newGrp.InnerXml = objGrp?.SelectSingleNode("//group")?.InnerXml ?? string.Empty;
-            objGrpNod = objXMLFormDoc?.SelectSingleNode("/form/group[@name='admgroup']");
-            objNod = objXMLFormDoc?.SelectSingleNode("//form/control[@name='recordid']");
-            if (objNod != null && objXMLFormDoc != null && objNewElm != null)
+            objXMLFormDoc.SelectSingleNode("//form")?.AppendChild(newGrp);
+            newGrp.InnerXml = objGrp.SelectSingleNode("//group")?.InnerXml ?? string.Empty;
+            objGrpNod = objXMLFormDoc.SelectSingleNode("/form/group[@name='admgroup']");
+            objNod = objXMLFormDoc.SelectSingleNode("//form/control[@name='recordid']");
+            if (objNod != null)
             {
                 objNewElm = CopyXMLElement((XmlElement)objNod, objXMLFormDoc);
                 objNewDisp = objXMLFormDoc.CreateElement("displaycolumn");
                 objNewDisp.AppendChild(objNewElm);
                 objGrpNod?.InsertBefore(objNewDisp, objGrpNod.FirstChild);
-                objNod?.ParentNode?.RemoveChild(objNod);
+                objNod.ParentNode?.RemoveChild(objNod);
             }
 
-            objNod = objXMLFormDoc?.SelectSingleNode("//form/control[@name='btnGoTo']");
-            if (objNod != null && objXMLFormDoc != null && objNewElm != null)
+            objNod = objXMLFormDoc.SelectSingleNode("//form/control[@name='btnGoTo']");
+            if (objNod != null)
             {
                 objNewElm = CopyXMLElement((XmlElement)objNod, objXMLFormDoc);
                 objNewDisp = objXMLFormDoc.CreateElement("displaycolumn");
                 objNewDisp.AppendChild(objNewElm);
                 objGrpNod?.InsertBefore(objNewDisp, objGrpNod.FirstChild);
-                objNod?.ParentNode?.RemoveChild(objNod);
+                objNod.ParentNode?.RemoveChild(objNod);
             }
 
             return objXMLFormDoc;
@@ -385,7 +385,7 @@ namespace Utilities.API.Helpers.PowerView
             XmlElement xmlElement;
             XmlDocument xmlDocument;
             string text2 = string.Empty;
-            string innerXml;
+            string innerXml = string.Empty;
             try
             {
                 text = ((XmlElement)p_objXMLDocument?.GetElementsByTagName("form")[0])?.GetAttribute("supp");
@@ -396,53 +396,41 @@ namespace Utilities.API.Helpers.PowerView
                 }
 
                 xmlDocument = new XmlDocument();
-                dataModelFactory = DataModelFactory.CreateDataModelFactory(userLogin.Configuration, userLogin.ConnectionStrings, userLogin.objRiskmasterDatabase.ConnectionString, userLogin.ClientId);
+                dataModelFactory = DataModelFactory.CreateDataModelFactory(userLogin);
 
-                foreach (XmlNode item in p_objXMLDocument.SelectNodes("//section"))
+                if (p_objXMLDocument != null)
                 {
-                    switch (((XmlElement)item).GetAttribute("name"))
+                    foreach (XmlNode item in p_objXMLDocument.SelectNodes("//section"))
                     {
-                        case "suppdata":
-                            supplementalObject = (Supplementals)dataModelFactory.GetDataModelObject("Supplementals", isLocked: false);
-                            supplementalObject.LOBForPowerView = text2;
-                            supplementalObject.TableName = text;
-                            break;
-                        case "jurisdata":
-                            supplementalObject = (Jurisdictionals)dataModelFactory.GetDataModelObject("Jurisdictionals", isLocked: false);
-                            break;
-                        case "acorddata":
-                            supplementalObject = (Acord)dataModelFactory.GetDataModelObject("Acord", isLocked: false);
-                            supplementalObject.TableName = "CLAIM_ACCORD_SUPP";
-                            break;
-                    }
-
-                    if (supplementalObject == null)
-                    {
-                        continue;
-                    }
-
-                    xmlDocument.LoadXml(supplementalObject.ViewXml.OuterXml);
-                    xmlElement = p_objXMLDocument.CreateElement("group");
-                    foreach (XmlAttribute attribute in xmlDocument.SelectSingleNode("//group").Attributes)
-                    {
-                        if (attribute.Value == "jurisgroup")
+                        switch (((XmlElement)item).GetAttribute("name"))
                         {
-                            attribute.Value = "pvjurisgroup";
+                            case "suppdata":
+                                supplementalObject = (Supplementals)dataModelFactory.GetDataModelObject("Supplementals", isLocked: false);
+                                supplementalObject.LOBForPowerView = text2;
+                                supplementalObject.TableName = text;
+                                break;
+                            case "jurisdata":
+                                supplementalObject = (Jurisdictionals)dataModelFactory.GetDataModelObject("Jurisdictionals", isLocked: false);
+                                break;
+                            case "acorddata":
+                                supplementalObject = (Acord)dataModelFactory.GetDataModelObject("Acord", isLocked: false);
+                                supplementalObject.TableName = "CLAIM_ACCORD_SUPP";
+                                break;
                         }
 
-                        xmlElement.SetAttribute(attribute.Name, attribute.Value);
-                    }
+                        if (supplementalObject == null)
+                        {
+                            continue;
+                        }
 
-                    if (text == "FUNDS_TRANS_SPLIT_SUPP" && !string.IsNullOrEmpty(xmlDocument.SelectSingleNode("//group").InnerXml))
-                    {
-                        innerXml = xmlDocument.SelectSingleNode("//group").InnerXml;
-                    }
-                    else
-                    {
-                        xmlElement.InnerXml = xmlDocument.SelectSingleNode("//group").InnerXml;
-                    }
+                        xmlDocument.LoadXml(supplementalObject.ViewXml.OuterXml);
+                        xmlElement = p_objXMLDocument.CreateElement("group");
+                        var groupNodes = xmlDocument?.SelectSingleNode("//group")?.Attributes;
+                        SetXmlElementFromGroupNodes(groupNodes, ref xmlElement);
+                        CheckFundsTransSplitSupp(ref text, ref xmlElement, ref innerXml, xmlDocument);
 
-                    p_objXMLDocument.SelectSingleNode("//form").InsertAfter(xmlElement, p_objXMLDocument.SelectSingleNode("//form/group[last()]"));
+                        p_objXMLDocument.SelectSingleNode("//form").InsertAfter(xmlElement, p_objXMLDocument.SelectSingleNode("//form/group[last()]"));
+                    }
                 }
             }
             finally
@@ -460,7 +448,7 @@ namespace Utilities.API.Helpers.PowerView
             XmlElement xmlElement;
             XmlDocument xmlDocument;
             string text2 = string.Empty;
-            string innerXml;
+            string innerXml = string.Empty;
             try
             {
                 text = ((XmlElement)p_objXMLDocument?.GetElementsByTagName("form")[0])?.GetAttribute("supp");
@@ -471,66 +459,77 @@ namespace Utilities.API.Helpers.PowerView
                 }
 
                 xmlDocument = new XmlDocument();
-                dataModelFactory = DataModelFactory.CreateDataModelFactory(userLogin.Configuration, userLogin.ConnectionStrings, userLogin.objRiskmasterDatabase.ConnectionString);
 
-                var sectionNodes = p_objXMLDocument.SelectNodes("//section");
+                dataModelFactory = DataModelFactory.CreateDataModelFactory(userLogin);
 
-                foreach (XmlNode item in sectionNodes)
+                if (p_objXMLDocument != null)
                 {
-                    switch (((XmlElement)item).GetAttribute("name"))
+                    var sectionNodes = p_objXMLDocument.SelectNodes("//section");
+                    foreach (XmlNode item in sectionNodes)
                     {
-                        case "suppdata":
-                            supplementalObject = (Supplementals)dataModelFactory.GetDataModelObject("Supplementals", isLocked: false);
-                            supplementalObject.PowerViewUpgrade = true;
-                            supplementalObject.LOBForPowerView = text2;
-                            supplementalObject.TableName = text;
-                            break;
-                        case "jurisdata":
-                            supplementalObject = (Jurisdictionals)dataModelFactory.GetDataModelObject("Jurisdictionals", isLocked: false);
-                            break;
-                        case "acorddata":
-                            supplementalObject = (Acord)dataModelFactory.GetDataModelObject("Acord", isLocked: false);
-                            supplementalObject.PowerViewUpgrade = true;
-                            supplementalObject.TableName = "CLAIM_ACCORD_SUPP";
-                            break;
-                    }
-
-                    if (supplementalObject == null)
-                    {
-                        continue;
-                    }
-
-                    xmlDocument?.LoadXml(supplementalObject.ViewXml.OuterXml);
-                    xmlElement = p_objXMLDocument?.CreateElement("group");
-
-                    var groupNodes = xmlDocument?.SelectSingleNode("//group")?.Attributes;
-
-                    foreach (XmlAttribute attribute in groupNodes)
-                    {
-                        if (attribute.Value == "jurisgroup")
+                        switch (((XmlElement)item).GetAttribute("name"))
                         {
-                            attribute.Value = "pvjurisgroup";
+                            case "suppdata":
+                                supplementalObject = (Supplementals)dataModelFactory.GetDataModelObject("Supplementals", isLocked: false);
+                                supplementalObject.PowerViewUpgrade = true;
+                                supplementalObject.LOBForPowerView = text2;
+                                supplementalObject.TableName = text;
+                                break;
+                            case "jurisdata":
+                                supplementalObject = (Jurisdictionals)dataModelFactory.GetDataModelObject("Jurisdictionals", isLocked: false);
+                                break;
+                            case "acorddata":
+                                supplementalObject = (Acord)dataModelFactory.GetDataModelObject("Acord", isLocked: false);
+                                supplementalObject.PowerViewUpgrade = true;
+                                supplementalObject.TableName = "CLAIM_ACCORD_SUPP";
+                                break;
                         }
 
-                        xmlElement.SetAttribute(attribute.Name, attribute.Value);
-                    }
+                        if (supplementalObject == null)
+                        {
+                            continue;
+                        }
 
-                    if (text == "FUNDS_TRANS_SPLIT_SUPP" && !string.IsNullOrEmpty(xmlDocument?.SelectSingleNode("//group")?.InnerXml))
-                    {
-                        innerXml = xmlDocument?.SelectSingleNode("//group")?.InnerXml;
-                    }
-                    else
-                    {
-                        xmlElement.InnerXml = xmlDocument.SelectSingleNode("//group").InnerXml ?? string.Empty;
-                    }
+                        xmlDocument?.LoadXml(supplementalObject.ViewXml.OuterXml);
+                        xmlElement = p_objXMLDocument?.CreateElement("group");
 
-                    p_objXMLDocument?.SelectSingleNode("//form")?.InsertAfter(xmlElement, p_objXMLDocument.SelectSingleNode("//form/group[last()]"));
+                        var groupNodes = xmlDocument?.SelectSingleNode("//group")?.Attributes;
+
+                        SetXmlElementFromGroupNodes(groupNodes, ref xmlElement);
+                        CheckFundsTransSplitSupp(ref text, ref xmlElement, ref innerXml, xmlDocument);
+                        p_objXMLDocument?.SelectSingleNode("//form")?.InsertAfter(xmlElement, p_objXMLDocument.SelectSingleNode("//form/group[last()]"));
+                    }
                 }
             }
             finally
             {
                 supplementalObject?.Dispose();
                 dataModelFactory?.Dispose();
+            }
+        }
+
+        private static void SetXmlElementFromGroupNodes(XmlAttributeCollection groupNodes, ref XmlElement xmlElement)
+        {
+            foreach (XmlAttribute attribute in groupNodes)
+            {
+                if (attribute.Value == "jurisgroup")
+                {
+                    attribute.Value = "pvjurisgroup";
+                }
+
+                xmlElement.SetAttribute(attribute.Name, attribute.Value);
+            }
+        }
+
+        private static void CheckFundsTransSplitSupp(ref string text, ref XmlElement xmlElement, ref string innerXml, XmlDocument xmlDocument)
+        {
+            if (text == "FUNDS_TRANS_SPLIT_SUPP" && !string.IsNullOrEmpty(xmlDocument?.SelectSingleNode("//group")?.InnerXml))
+            {
+                innerXml = xmlDocument.SelectSingleNode("//group")?.InnerXml;
+            }
+            else
+            {
+                xmlElement.InnerXml = xmlDocument?.SelectSingleNode("//group").InnerXml ?? string.Empty;
             }
         }
 
@@ -645,7 +644,7 @@ namespace Utilities.API.Helpers.PowerView
             int remChildCount = remNode.ChildNodes.Count;
             for (int i = 0; i < remChildCount; i++)
             {
-                XmlNode xmlNode = remNode?.ChildNodes[remChildIndex];
+                XmlNode xmlNode = remNode.ChildNodes[remChildIndex];
                 if (xmlNode != null && xmlNode.NodeType.Equals(XmlNodeType.Comment))
                 {
                     remChildIndex++;
@@ -851,10 +850,10 @@ namespace Utilities.API.Helpers.PowerView
 
                 if (isCaseMgt)
                 {
-                    oCM = objXMLForm.SelectSingleNode("//group[@name='employmentinfowocasemgmt']");
+                    oCM = objXMLForm?.SelectSingleNode("//group[@name='employmentinfowocasemgmt']");
                     oCM?.ParentNode?.RemoveChild(oCM);
 
-                    oCM = objXMLForm.SelectSingleNode("//group[@name='medicalinfo']");
+                    oCM = objXMLForm?.SelectSingleNode("//group[@name='medicalinfo']");
                     oCM?.ParentNode?.RemoveChild(oCM);
 
                     oCM = objXMLlstFields.SelectSingleNode("//group[@name='medicalinfo']");
@@ -865,37 +864,37 @@ namespace Utilities.API.Helpers.PowerView
                 }
                 else
                 {
-                    oCM = objXMLForm.SelectSingleNode("//group[@name='casemgt']");
+                    oCM = objXMLForm?.SelectSingleNode("//group[@name='casemgt']");
                     oCM?.ParentNode?.RemoveChild(oCM);
 
-                    oCM = objXMLForm.SelectSingleNode("//control[@name='empworkdaystarttime']");
+                    oCM = objXMLForm?.SelectSingleNode("//control[@name='empworkdaystarttime']");
                     oCM?.ParentNode?.RemoveChild(oCM);
 
-                    oCM = objXMLForm.SelectSingleNode("//control[@name='emplostconsciousness']");
+                    oCM = objXMLForm?.SelectSingleNode("//control[@name='emplostconsciousness']");
                     oCM?.ParentNode?.RemoveChild(oCM);
 
-                    oCM = objXMLForm.SelectSingleNode("//group[@name='employmentinfowocasemgmt']");
+                    oCM = objXMLForm?.SelectSingleNode("//group[@name='employmentinfowocasemgmt']");
                     oCM?.ParentNode?.RemoveChild(oCM);
 
-                    oCM = objXMLForm.SelectSingleNode("//control[@name='employeerestrictions3']");
+                    oCM = objXMLForm?.SelectSingleNode("//control[@name='employeerestrictions3']");
                     oCM?.ParentNode?.RemoveChild(oCM);
 
-                    oCM = objXMLForm.SelectSingleNode("//control[@name='employeeworkloss3']");
+                    oCM = objXMLForm?.SelectSingleNode("//control[@name='employeeworkloss3']");
                     oCM?.ParentNode?.RemoveChild(oCM);
 
-                    oCM = objXMLForm.SelectSingleNode("//group[@name='medicalinfo']//control[@name='casemanagerhist1']");
+                    oCM = objXMLForm?.SelectSingleNode("//group[@name='medicalinfo']//control[@name='casemanagerhist1']");
                     oCM?.ParentNode?.RemoveChild(oCM);
 
-                    oCM = objXMLForm.SelectSingleNode("//group[@name='medicalinfo']//control[@name='treatmentplan']");
+                    oCM = objXMLForm?.SelectSingleNode("//group[@name='medicalinfo']//control[@name='treatmentplan']");
                     oCM?.ParentNode?.RemoveChild(oCM);
 
-                    oCM = objXMLForm.SelectSingleNode("//group[@name='medicalinfo']//control[@name='medicalmgmtsavings']");
+                    oCM = objXMLForm?.SelectSingleNode("//group[@name='medicalinfo']//control[@name='medicalmgmtsavings']");
                     oCM?.ParentNode?.RemoveChild(oCM);
 
-                    oCM = objXMLForm.SelectSingleNode("//control[@name='emposharecordable']");
+                    oCM = objXMLForm?.SelectSingleNode("//control[@name='emposharecordable']");
                     oCM?.ParentNode?.RemoveChild(oCM);
 
-                    oCM = objXMLForm.SelectSingleNode("//control[@name='emposhaaccdesc']");
+                    oCM = objXMLForm?.SelectSingleNode("//control[@name='emposhaaccdesc']");
                     oCM?.ParentNode?.RemoveChild(oCM);
 
                     oCM = objXMLlstFields.SelectSingleNode("//group[@name='casemgt']");
@@ -944,11 +943,11 @@ namespace Utilities.API.Helpers.PowerView
                     oCM?.ParentNode?.RemoveChild(oCM);
                 }
 
-                oCM = objXMLForm.SelectSingleNode("form/group/displaycolumn/control/control[@name='leavemgmt1']");
+                oCM = objXMLForm?.SelectSingleNode("form/group/displaycolumn/control/control[@name='leavemgmt1']");
                 oCM?.ParentNode?.RemoveChild(oCM);
                 oCM = objXMLlstFields.SelectSingleNode("form/group/displaycolumn/control/control[@name='leavemgmt1']");
                 oCM?.ParentNode?.RemoveChild(oCM);
-                oCM = objXMLForm.SelectSingleNode("form/group/displaycolumn/control/control[@name='leavemgmt']");
+                oCM = objXMLForm?.SelectSingleNode("form/group/displaycolumn/control/control[@name='leavemgmt']");
                 oCM?.ParentNode?.RemoveChild(oCM);
                 oCM = objXMLlstFields?.SelectSingleNode("form/group/displaycolumn/control/control[@name='leavemgmt']");
                 oCM?.ParentNode?.RemoveChild(oCM);
@@ -975,9 +974,9 @@ namespace Utilities.API.Helpers.PowerView
                     objNode = objXMLForm?.SelectSingleNode("//control[@name='primarypolicyid']");
                     if (objNode != null)
                     {
-                        objAttribute = objXMLForm?.CreateAttribute("mandatory");
+                        objAttribute = objXMLForm.CreateAttribute("mandatory");
                         objAttribute.InnerText = "true";
-                        objNode?.Attributes?.Append(objAttribute);
+                        objNode.Attributes?.Append(objAttribute);
                     }
                 }
             }
@@ -1004,17 +1003,17 @@ namespace Utilities.API.Helpers.PowerView
                 objNode = objXMLForm?.SelectSingleNode("//control[@name='depteid']");
                 if (objNode != null)
                 {
-                    objAttribute = objXMLForm?.CreateAttribute("required");
+                    objAttribute = objXMLForm.CreateAttribute("required");
                     objAttribute.InnerText = "yes";
-                    objNode?.Attributes?.Append(objAttribute);
+                    objNode.Attributes?.Append(objAttribute);
                 }
 
                 objNode = objXMLForm?.SelectSingleNode("//control[@name='ev_depteid']");
                 if (objNode != null)
                 {
-                    objAttribute = objXMLForm?.CreateAttribute("required");
+                    objAttribute = objXMLForm.CreateAttribute("required");
                     objAttribute.InnerText ??= "yes";
-                    objNode?.Attributes?.Append(objAttribute);
+                    objNode.Attributes?.Append(objAttribute);
                 }
 
                 objNode = objXMLlstFields.SelectSingleNode("//control[@name='depteid']");
@@ -1099,7 +1098,7 @@ namespace Utilities.API.Helpers.PowerView
                 XmlNode uaddinfoNode = objXMLForm.SelectSingleNode("//group[@name='addressesinfo']");
                 uaddinfoNode?.ParentNode?.RemoveChild(uaddinfoNode);
 
-                XmlNode uentinfoNode = objXMLForm?.SelectSingleNode("//group[@name='entityidtypeinfo']");
+                XmlNode uentinfoNode = objXMLForm.SelectSingleNode("//group[@name='entityidtypeinfo']");
                 uentinfoNode?.ParentNode?.RemoveChild(uentinfoNode);
             }
 
@@ -1151,14 +1150,14 @@ namespace Utilities.API.Helpers.PowerView
 
                 StaffNodes(staffInfNode);
 
-                XmlNode eduNode = objNode.SelectSingleNode("//group[@name='education']");
+                XmlNode eduNode = objNode?.SelectSingleNode("//group[@name='education']");
                 string[] eduNodes = { "conteducation", "membership", "teachingexp" };
                 EditDropdownField(eduNodes, eduNode);
 
-                addinfoNode = objNode.SelectSingleNode("//group[@name='addressesinfo']");
+                addinfoNode = objNode?.SelectSingleNode("//group[@name='addressesinfo']");
                 addinfoNode?.ParentNode?.RemoveChild(addinfoNode);
 
-                entinfoNode = objNode.SelectSingleNode("//group[@name='entityidtypeinfo']");
+                entinfoNode = objNode?.SelectSingleNode("//group[@name='entityidtypeinfo']");
                 entinfoNode?.ParentNode?.RemoveChild(entinfoNode);
 
                 staffInfNode = objXMLForm.SelectSingleNode("//group[@name='staffinfo']");
@@ -1189,7 +1188,7 @@ namespace Utilities.API.Helpers.PowerView
                 var nodes = objXMLlstFields.SelectNodes("//*[@name='" + strDictResourceValues.ElementAt(i).Key + "']");
                 for (int j = 0; j < nodes.Count; j++)
                 {
-                    if (!string.IsNullOrEmpty(Conversion.ConvertObjToStr(objXMLlstFields?.SelectNodes("//*[@name='" + strDictResourceValues.ElementAt(i).Key + "']")[j].Attributes["title"])))
+                    if (!string.IsNullOrEmpty(Conversion.ConvertObjToStr(objXMLlstFields.SelectNodes("//*[@name='" + strDictResourceValues.ElementAt(i).Key + "']")[j].Attributes["title"])))
                     {
                         objXMLlstFields.SelectNodes("//*[@name='" + strDictResourceValues.ElementAt(i).Key + "']")[j].Attributes["title"].Value = strDictResourceValues.ElementAt(i).Value;
                     }
@@ -1338,15 +1337,15 @@ namespace Utilities.API.Helpers.PowerView
             {
                 objAttr = objXMLForm.CreateAttribute("mandatory");
                 objAttr.InnerText = "true";
-                objTempNode?.Attributes?.Append(objAttr);
+                objTempNode.Attributes?.Append(objAttr);
             }
 
-            objTempNode = objXMLForm?.SelectSingleNode("//control[@name='btnGoTo']");
+            objTempNode = objXMLForm.SelectSingleNode("//control[@name='btnGoTo']");
             if (objTempNode != null)
             {
                 objAttr = objXMLForm.CreateAttribute("mandatory");
                 objAttr.InnerText = "true";
-                objTempNode?.Attributes?.Append(objAttr);
+                objTempNode.Attributes?.Append(objAttr);
             }
         }
 
@@ -1535,7 +1534,7 @@ namespace Utilities.API.Helpers.PowerView
 
             if (frmName.Equals("policycoverage.xml"))
             {
-                entinfoNode = objNode.SelectSingleNode("//group[@name='limitinfo']");
+                entinfoNode = objNode?.SelectSingleNode("//group[@name='limitinfo']");
                 entinfoNode?.ParentNode?.RemoveChild(entinfoNode);
                 XmlNode uentinfoNode = objXMLForm.SelectSingleNode("//group[@name='limitinfo']");
                 uentinfoNode?.ParentNode?.RemoveChild(uentinfoNode);

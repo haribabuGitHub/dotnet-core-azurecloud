@@ -9,6 +9,7 @@ using System.Collections.Generic;
 using System.Data;
 using System.Text;
 using Claims.Cache;
+using System.IO;
 
 namespace Claims.DataModel
 {
@@ -339,7 +340,7 @@ namespace Claims.DataModel
         {
             if (objSupp.FieldType == (SupplementalFieldTypes)26 || objSupp.FieldType == (SupplementalFieldTypes)17)
             {
-                string path = new RMConfigurator(Context.Configuration).AppFilesPath + "/Supp/columns.xml";
+                string path = Path.Combine(this.Context.WebHostEnvironment.ContentRootPath, "App_Data", "Supp" ,"columns.xml");
                 objSupp.GridXML = new XmlDocument();
                 objSupp.GridXML.Load(path);
                 string SQL = "SELECT * FROM SUPP_GRID_DICT WHERE FIELD_ID = '" + objSupp.FieldId + "' AND DELETED_FLAG <> -1 ORDER BY GRID_DICT_ROW_ID ASC";
@@ -454,7 +455,7 @@ namespace Claims.DataModel
                         {
 
                             int colCount = 0;
-                            string path = new RMConfigurator(Context.Configuration).AppFilesPath + "/Supp/columns.xml";
+                            string path = Path.Combine(this.Context.WebHostEnvironment.ContentRootPath, "App_Data", "Supp", "columns.xml");
                             XmlElement objXMLElem = null;
                             XmlElement objXMLTitleElement = null;
                             XmlElement objXMLCellElement = null;
@@ -588,7 +589,7 @@ namespace Claims.DataModel
                         }
                         else
                         {
-                            string path = new RMConfigurator(this.Context.Configuration).AppFilesPath + "/Supp/columns.xml";
+                            string path = Path.Combine(this.Context.WebHostEnvironment.ContentRootPath, "App_Data", "Supp", "columns.xml");
                             XmlElement objXMLElem = null;
                             XmlNode objXMLFieldsNode = null;
                             XmlElement objXMLTitleElement = null;
@@ -1132,7 +1133,7 @@ namespace Claims.DataModel
                         if (recordId != 0)
                         {
                             int colCount = 0;
-                            string path = new RMConfigurator(Context.Configuration).AppFilesPath + "/Supp/columns.xml";
+                            string path = Path.Combine(this.Context.WebHostEnvironment.ContentRootPath, "App_Data", "Supp", "columns.xml");
                             XmlElement objXMLElem = null;
                             XmlElement objXMLTitleElement = null;
                             XmlElement objXMLCellElement = null;
@@ -1283,7 +1284,7 @@ namespace Claims.DataModel
                         }
                         else
                         {
-                            string path = new RMConfigurator(Context.Configuration).AppFilesPath + "/Supp/columns.xml";
+                            string path = Path.Combine(this.Context.WebHostEnvironment.ContentRootPath, "App_Data", "Supp", "columns.xml");
                             XmlElement objXMLElem = null;
                             XmlNode objXMLFieldsNode = null;
                             XmlElement objXMLTitleElement = null;

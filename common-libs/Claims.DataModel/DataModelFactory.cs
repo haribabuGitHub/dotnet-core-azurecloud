@@ -1,12 +1,9 @@
 ﻿using Claims.Common;
 using Claims.ExceptionTypes;
-using Claims.Models;
 using Claims.Security;
-using Microsoft.Extensions.Configuration;
 using System;
 using System.Collections;
 using System.Collections.Generic;
-using System.Diagnostics;
 using System.Reflection;
 
 namespace Claims.DataModel
@@ -136,15 +133,14 @@ namespace Claims.DataModel
         /// <summary>
         /// Internal default constructor
         /// </summary>
-        /// <param name="strDbConnString">string containing the database connection string</param>
-        /// <param name="p_iClientId">ClientId for Cloud Environment and 0 for Non Cloud environment</param>
+        /// <param name="userLogin">Userlogin.</param>
         /// <param name="isDataCollection">boolean value for data collection</param>
         /// <param name="dataCollectionName">string containing the data collection name</param>
         /// <param name="isRequestFromApprover">boolean value for request from approver</param>
-        internal DataModelFactory(IConfiguration configuration, ConnectionStrings connectionStrings, string strDbConnString, int p_iClientId, bool isDataCollection = false, string dataCollectionName = "", bool isRequestFromApprover = false)
+        internal DataModelFactory(UserLogin userLogin, bool isDataCollection, string dataCollectionName = "", bool isRequestFromApprover = false)
         {
             //Initialize instance values
-            m_context = new Context(configuration, connectionStrings, strDbConnString, this, p_iClientId, isDataCollection, dataCollectionName, isRequestFromApprover);
+            m_context = new Context(userLogin, this, isDataCollection, dataCollectionName, isRequestFromApprover);
         } // method: DataModelFactory 
 
         #endregion
@@ -153,11 +149,11 @@ namespace Claims.DataModel
         /// <summary>
         /// Scripting assembly overload for CreateDataModelFactory
         /// </summary>     
-        public static DataModelFactory CreateDataModelFactory(IConfiguration configuration, ConnectionStrings connectionStrings, string strDbConnString)
+        public static DataModelFactory CreateDataModelFactory(UserLogin userLogin)
         {
             if (CommonFunctions.CheckCallingStack("Riskmaster.Scripting"))
-            {
-                return CreateDataModelFactory(configuration, connectionStrings, strDbConnString, 0, false, "", false);
+            {                
+                return CreateDataModelFactory(userLogin, false, "", false);
             }
             else
                 throw new RMAppException("CreateDataModelFactory" + " - " + Globalization.GetString("CommonFunctions.ScriptingError", 0));
@@ -170,18 +166,17 @@ namespace Claims.DataModel
         /// by instantiating through default internal constructor
         /// rather than overloaded constructor
         /// </summary>
-        /// <param name="strDbConnString">string containing the database connection string</param>
-        /// <param name="p_iClientId">ClientId for Cloud Environment and 0 for Non Cloud environment</param>
+        /// <param name="userLogin">UserLogin.</param>
         /// <param name="isDataCollection">boolean value for data collection</param>
         /// <param name="dataCollectionName">string containing the data collection name</param>
         /// <param name="isRequestFromApprover">boolean value for request from approver</param>
         /// <returns>instance of the DataModelFactory class</returns>
         /// <remarks>Used by tools and utilities which do not need
         /// to perform authentication prior to instantiating DataModelFactory</remarks>
-        public static DataModelFactory CreateDataModelFactory(IConfiguration configuration, ConnectionStrings connectionStrings, string strDbConnString, int p_iClientId, bool isDataCollection = false, string dataCollectionName = "", bool isRequestFromApprover = false)
+        public static DataModelFactory CreateDataModelFactory(UserLogin userLogin, bool isDataCollection, string dataCollectionName = "", bool isRequestFromApprover = false)
         {
             //Initialize DataModelFactory with just a database connection string
-            DataModelFactory dmf = new DataModelFactory(configuration, connectionStrings, strDbConnString, p_iClientId, isDataCollection, dataCollectionName, isRequestFromApprover);
+            DataModelFactory dmf = new DataModelFactory(userLogin, isDataCollection, dataCollectionName, isRequestFromApprover);
 
             return dmf;
         } // method: CreateDataModelFatory
@@ -203,7 +198,7 @@ namespace Claims.DataModel
             if (!IsInitialized)
             {
                 UserLogin objUserLogin = new UserLogin(username, databaseName, p_iClientid, Context.Configuration, Context.ConnectionStrings);
-                m_context = new Context(objUserLogin, this, p_iClientid, isDataCollection, dataCollectionName, isRequestFromApprover);
+                m_context = new Context(objUserLogin, this, p_iClientid, objUserLogin.HostEnvironment, isDataCollection, dataCollectionName, isRequestFromApprover);
                 return true;
             }
             return false;
@@ -223,7 +218,7 @@ namespace Claims.DataModel
         {
             if (!IsInitialized && objUserLogin != null)
             {
-                m_context = new Context(objUserLogin, this, p_iClientId, isDataCollection, dataCollectionName, isRequestFromApprover);
+                m_context = new Context(objUserLogin, this, p_iClientId, objUserLogin.HostEnvironment, isDataCollection, dataCollectionName, isRequestFromApprover);
                 return true;
             }
             return false;

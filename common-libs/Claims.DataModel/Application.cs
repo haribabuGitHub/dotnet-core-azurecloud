@@ -30,6 +30,7 @@ using Claims.Models;
 using Claims.Scripting;
 using Claims.Security;
 using Claims.Settings;
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.Configuration;
 using System;
 using System.Collections;
@@ -139,7 +140,7 @@ namespace Claims.DataModel
         private readonly List<string> objPostCommitDataObjRefreshList = new List<string>();
         private readonly IConfiguration configuration;
 		private readonly ConnectionStrings connectionStrings;
-			 
+        private readonly IWebHostEnvironment webHostEnvironment;
 
         /// <summary>
         /// PostCommitDataObjRefreshList
@@ -181,29 +182,33 @@ namespace Claims.DataModel
 
         public IConfiguration Configuration => this.configuration;
 		public ConnectionStrings ConnectionStrings => this.connectionStrings;
+        public IWebHostEnvironment WebHostEnvironment => this.webHostEnvironment;
 
         /// <summary>
         /// OVERLOADED: Class constructor
         /// </summary>
-        /// <param name="strDbConnectionString">string containing the database connection string</param>
+        /// <param name="userLogin">UserLogin.</param>
         /// <param name="objFactory">instance of DataModelFactory</param>
-        /// <param name="p_iClientId">ClientId for Cloud Environment and 0 for Non Cloud environment</param>
         /// <param name="isDataCollection">boolean value for data collection</param>
         /// <param name="dataCollectionName">string containing the data collection name</param>
         /// <param name="isRequestFromApprover">boolean value for request from approver</param>
 #pragma warning disable S107 // Methods should not have too many parameters
-        internal Context(IConfiguration configuration, ConnectionStrings connectionStrings, string strDbConnectionString, DataModelFactory objFactory, int p_iClientId, bool isDataCollection = false, string dataCollectionName = "", bool isRequestFromApprover = false)
+        internal Context(UserLogin userLogin, DataModelFactory objFactory, bool isDataCollection, string dataCollectionName = "", bool isRequestFromApprover = false)
 #pragma warning restore S107 // Methods should not have too many parameters
         {
-			this.configuration = configuration;
-			this.connectionStrings = connectionStrings;
-			InitializeContext(strDbConnectionString, objFactory, p_iClientId, isDataCollection, dataCollectionName, isRequestFromApprover);
-            m_objRMDB = new RiskmasterDatabase(p_iClientId, connectionStrings)
+			string _strDbConnectionString = userLogin.objRiskmasterDatabase.ConnectionString;
+			int _p_iClientId = userLogin.ClientId;
+			IWebHostEnvironment _webHostEnvironment = userLogin.HostEnvironment;
+            this.configuration = userLogin.Configuration;
+			this.connectionStrings = userLogin.ConnectionStrings;
+			this.webHostEnvironment = _webHostEnvironment;
+			InitializeContext(_strDbConnectionString, objFactory, _p_iClientId, isDataCollection, dataCollectionName, isRequestFromApprover);
+            m_objRMDB = new RiskmasterDatabase(_p_iClientId, connectionStrings)
             {
-                ConnectionString = strDbConnectionString
+                ConnectionString = _strDbConnectionString
             };
-            m_LocalCache = new LocalCache(strDbConnectionString,p_iClientId, configuration, connectionStrings);
-			m_objSysParms = new SysParms(strDbConnectionString,p_iClientId, configuration, connectionStrings);
+            m_LocalCache = new LocalCache(_strDbConnectionString, _p_iClientId, configuration, connectionStrings);
+			m_objSysParms = new SysParms(_strDbConnectionString, _p_iClientId, configuration, connectionStrings);
 		} // constructor
 
 
@@ -214,14 +219,16 @@ namespace Claims.DataModel
         /// <param name="objUserLogin">instance of UserLogin class</param>
         /// <param name="objFactory">instance of current DataModelFactory class</param>
         /// <param name="p_iClientId">ClientId for Cloud Environment and 0 for Non Cloud environment</param>
+		/// <param name="webHostEnvironment">Web Host Environment.</param>
         /// <param name="isDataCollection">boolean value for data collection</param>
         /// <param name="dataCollectionName">string containing the data collection name</param>
         /// <param name="isRequestFromApprover">boolean value for request from approver</param>
-        internal Context(UserLogin objUserLogin, DataModelFactory objFactory, int p_iClientId, bool isDataCollection = false, string dataCollectionName = "", bool isRequestFromApprover = false)
+        internal Context(UserLogin objUserLogin, DataModelFactory objFactory, int p_iClientId,IWebHostEnvironment webHostEnvironment, bool isDataCollection = false, string dataCollectionName = "", bool isRequestFromApprover = false)
 		{
 			m_objUserLogin = objUserLogin;
 			this.configuration = objUserLogin.Configuration;
 			this.connectionStrings = objUserLogin.ConnectionStrings;
+			this.webHostEnvironment = webHostEnvironment;
 			m_objRMDB = objUserLogin.objRiskmasterDatabase;
 			InitializeContext(objUserLogin.objRiskmasterDatabase.ConnectionString, objFactory, p_iClientId, isDataCollection, dataCollectionName, isRequestFromApprover);
 		}//constructor

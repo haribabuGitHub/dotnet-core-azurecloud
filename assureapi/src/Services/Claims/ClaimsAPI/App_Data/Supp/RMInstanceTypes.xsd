@@ -1,0 +1,190 @@
+<?xml version="1.0" encoding="utf-8"?><!-- targetNamespace="http://www.riskmaster.com/wizard" -->
+<xs:schema  elementFormDefault="qualified" attributeFormDefault="unqualified" xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:rm="http://www.riskmaster.com/wizard">
+	<xs:attributeGroup name="RMInstanceAtts">
+		<xs:attribute name="required" type="xs:boolean" use="optional"/>
+		<xs:attribute name="removed" type="xs:string" use="optional"/>
+	</xs:attributeGroup>
+	<xs:attributeGroup name="RMLookupAtts">
+		<xs:attribute name="cancelledvalue" type="xs:string"/>
+		<xs:attribute name="creatable" type="xs:boolean"/>
+		<xs:attribute name="tablename" type="xs:string" use="required"/>
+		<xs:attribute name="codeid" type="xs:int" use="required"/>
+	</xs:attributeGroup>
+	<xs:attributeGroup name="RMLookupListAtts">
+		<xs:attribute name="cancelledvalue">
+			<xs:simpleType>
+				<xs:list itemType="xs:positiveInteger"/>
+			</xs:simpleType>
+		</xs:attribute>
+		<xs:attribute name="creatable" type="xs:boolean"/>
+		<xs:attribute name="tablename" type="xs:string" use="required"/>
+		<xs:attribute name="codeid" use="required">
+			<xs:simpleType>
+				<xs:list itemType="xs:positiveInteger"/>
+			</xs:simpleType>
+		</xs:attribute>
+	</xs:attributeGroup>
+	<xs:attributeGroup name="RMSuppAtts">
+		<xs:attribute name="caption" type="xs:string"/>
+		<xs:attribute name="visible" type="xs:boolean"/>
+		<xs:attribute name="format" type="xs:string"/>
+		<xs:attribute name="lookup" type="xs:string"/>
+		<xs:attribute name="fieldtype" type="xs:int"/>
+		<xs:attribute name="codefileid" type="xs:int"/>
+		<xs:attribute name="assocfield" type="xs:string"/>
+		<xs:attribute name="grpassocflag" type="xs:boolean"/>
+		<xs:attribute name="fieldid" type="xs:int"/>
+	</xs:attributeGroup>
+	<xs:complexType name="unspecified">
+		<xs:simpleContent>
+			<xs:extension base="xs:string">
+				<xs:attributeGroup ref="RMInstanceAtts"/>
+			</xs:extension>
+		</xs:simpleContent>
+	</xs:complexType>
+	<xs:complexType name="code">
+		<xs:simpleContent>
+			<xs:extension base="xs:string">
+				<xs:attributeGroup ref="RMInstanceAtts"/>
+				<xs:attributeGroup ref="RMLookupAtts"/>
+			</xs:extension>
+		</xs:simpleContent>
+	</xs:complexType>
+	<xs:complexType name="entity">
+		<xs:simpleContent>
+			<xs:extension base="xs:string">
+				<xs:attributeGroup ref="RMInstanceAtts"/>
+				<xs:attributeGroup ref="RMLookupAtts"/>
+			</xs:extension>
+		</xs:simpleContent>
+	</xs:complexType>
+	<xs:complexType name="orgh">
+		<xs:simpleContent>
+			<xs:extension base="xs:string">
+				<xs:attributeGroup ref="RMInstanceAtts"/>
+				<xs:attributeGroup ref="RMLookupAtts"/>
+				<xs:attribute name="instructions" type="xs:boolean" use="optional"/>
+				<xs:attribute name="orglevel" type="xs:int" use="optional"/>
+			</xs:extension>
+		</xs:simpleContent>
+	</xs:complexType>
+	<xs:complexType name="childlink">
+		<xs:simpleContent>
+			<xs:extension base="xs:string">
+				<xs:attributeGroup ref="RMInstanceAtts"/>
+				<xs:attribute name="defaultdetail" type="xs:string" use="required"/>
+				<xs:attribute name="cancelledvalue" type="xs:string"/>
+				<xs:attribute name="creatable" type="xs:boolean"/>
+			</xs:extension>
+		</xs:simpleContent>
+	</xs:complexType>
+	<xs:complexType name="codelist" mixed="true">
+	<xs:complexContent>
+			<xs:restriction base="xs:anyType">
+				<xs:sequence minOccurs="0" maxOccurs="unbounded">
+					<xs:element name="Item">
+						<xs:complexType>
+							<xs:simpleContent>
+								<xs:extension base="xs:string">
+									<xs:attribute name="value" type="xs:int" use="required"/>
+								</xs:extension>
+							</xs:simpleContent>
+						</xs:complexType>
+					</xs:element>
+				</xs:sequence>
+				<xs:attributeGroup ref="RMInstanceAtts"/>
+				<xs:attributeGroup ref="RMLookupListAtts"/>
+			</xs:restriction>
+		</xs:complexContent>	
+	</xs:complexType>
+	<xs:complexType name="entitylist" mixed="true">
+	<xs:complexContent>
+			<xs:restriction base="xs:anyType">
+				<xs:sequence minOccurs="0" maxOccurs="unbounded">
+					<xs:element name="Item">
+						<xs:complexType>
+							<xs:simpleContent>
+								<xs:extension base="xs:string">
+									<xs:attribute name="value" type="xs:int" use="required"/>
+								</xs:extension>
+							</xs:simpleContent>
+						</xs:complexType>
+					</xs:element>
+				</xs:sequence>
+				<xs:attributeGroup ref="RMInstanceAtts"/>
+				<xs:attributeGroup ref="RMLookupListAtts"/>
+			</xs:restriction>
+		</xs:complexContent>
+	</xs:complexType>
+	<xs:complexType name="simpleList-type" mixed="true">
+		<xs:complexContent>
+			<xs:restriction base="xs:anyType">
+				<xs:sequence minOccurs="0" maxOccurs="unbounded">
+					<xs:element name="Item">
+						<xs:complexType>
+							<xs:simpleContent>
+								<xs:extension base="xs:string">
+									<xs:attribute name="value" type="xs:int" use="required"/>
+								</xs:extension>
+							</xs:simpleContent>
+						</xs:complexType>
+					</xs:element>
+				</xs:sequence>
+				<xs:attributeGroup ref="RMInstanceAtts"/>
+				<xs:attributeGroup ref="RMLookupListAtts"/>
+			</xs:restriction>
+		</xs:complexContent>
+	</xs:complexType>
+	
+	<xs:element name="Supplementals" type="Supplementals-Type" />
+	<xs:complexType name="Supplementals-Type">
+		<xs:sequence>
+			<xs:any processContents="skip" minOccurs="0" maxOccurs="unbounded" />
+		</xs:sequence>
+		<xs:anyAttribute processContents="skip"/>
+	</xs:complexType>
+
+	<xs:element name="Acord" type="Acord-type" />
+	<xs:complexType name="Acord-type">
+		<xs:sequence>
+			<xs:any processContents="skip" minOccurs="0" maxOccurs="unbounded" />
+		</xs:sequence>
+		<xs:anyAttribute processContents="skip"/>
+	</xs:complexType>
+
+	<xs:element name="Jurisdictionals" type="Jurisdictionals-type" />
+	<xs:complexType name="Jurisdictionals-type">
+		<xs:sequence>
+			<xs:any processContents="skip" minOccurs="0" maxOccurs="unbounded" />
+		</xs:sequence>
+		<xs:anyAttribute processContents="skip"/>
+	</xs:complexType>
+
+	<xs:element name="ADMTable" type="ADMTable-type" />
+	<xs:complexType name="ADMTable-type">
+		<xs:sequence>
+			<xs:any processContents="skip" minOccurs="0" maxOccurs="unbounded" />
+		</xs:sequence>
+		<xs:anyAttribute processContents="skip"/>
+	</xs:complexType>
+
+	<xs:complexType name="supplementalfield-Type">
+		<xs:simpleContent>
+			<xs:extension base="xs:string">
+				<xs:attributeGroup ref="RMInstanceAtts"/>
+				<xs:attributeGroup ref="RMLookupAtts"/>
+				<xs:attributeGroup ref="RMSuppAtts"/>
+				<xs:anyAttribute namespace="##any" processContents="lax"/>
+			</xs:extension>
+		</xs:simpleContent>
+	</xs:complexType>
+
+	<xs:element name="Instance" >
+		<xs:complexType>
+			<xs:sequence>
+				<xs:any namespace="##targetNamespace" processContents="strict" minOccurs="0" maxOccurs="unbounded"/>
+			</xs:sequence>
+			<xs:attribute name="schema-version" type="xs:string" use="optional"/>
+		</xs:complexType>
+	</xs:element>
+</xs:schema>
