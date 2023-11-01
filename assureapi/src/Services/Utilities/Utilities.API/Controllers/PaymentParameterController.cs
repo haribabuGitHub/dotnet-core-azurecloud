@@ -95,10 +95,6 @@ namespace Utilities.API.Controllers
                 this.brsSettingsHelper.SaveAvailableBillPaymentFields(brsSettings, this.ClientId);
                 this.CallCWS("BrsSettingAdaptor.Save", null, out _, true, true, brsSettings, "brssettingssetup");
                 this.CallCWS("CheckOptionsAdaptor.Save", xmlTemplate, out _, true, true, objPaymentParameter);
-                if (this.Errors?.Count > 0)
-                {
-                    throw new RMAppException(this.Errors[0].ErrorDescription);
-                }
             }
             else
             {
