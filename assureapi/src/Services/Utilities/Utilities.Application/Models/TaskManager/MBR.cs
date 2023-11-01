@@ -498,6 +498,27 @@ namespace Utilities.Application.Models.TaskManager
         [ImportOptionsetProperty("SetEnclosureFlagforFeePayments")] // sbose34 changes for RMA-100727
         public bool EnclosureFlagForFeePayments { get; set; }
 
+        /// <summary>
+        /// Gets or sets check box.
+        /// </summary>
+        [OptionsetPropertyAttribute]
+        [ImportOptionsetProperty]
+        public bool ExcludeInvoiceNumber { get; set; }
+
+        /// <summary>
+        /// Gets or sets check box.
+        /// </summary>
+        [OptionsetPropertyAttribute]
+        [ImportOptionsetProperty]
+        public bool InlcudeVoidsInSearch { get; set; }
+
+        /// <summary>
+        /// Gets or sets check box.
+        /// </summary>
+        [OptionsetPropertyAttribute]
+        [ImportOptionsetProperty]
+        public bool UseServiceDateNotTransDate { get; set; }
+
         #endregion
 
         /// <summary>
