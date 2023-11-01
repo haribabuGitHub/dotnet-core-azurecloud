@@ -13,6 +13,8 @@ namespace Utilities.Application.Models
     /// </summary>
     public class PaymentParameter : ViewModel
     {
+        public BrsSettingsModel BrsSettings { get; set; }
+        public bool UseBrs { get; set; }
         /// <summary>
         /// Gets or sets a value indicating whether [RollUpChecks].
         /// </summary>

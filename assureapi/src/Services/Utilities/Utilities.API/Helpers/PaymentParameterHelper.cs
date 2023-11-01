@@ -16,6 +16,7 @@ namespace Utilities.API.Helpers
     using Claims.Models;
     using Claims.Security;
     using Claims.Security.Encryption;
+    using Claims.Settings;
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.Logging;
     using Newtonsoft.Json;
@@ -28,6 +29,20 @@ namespace Utilities.API.Helpers
     /// </summary>
     internal class PaymentParameterHelper
     {
+        /// <summary>
+        /// Loads Brs Settings Properties.
+        /// </summary>
+        /// <param name="userLogin">UserLogin instance.</param>
+        /// <param name="configKeys">AppSetting Configuration.</param>
+        /// <param name="connectionStringKeys">ConnectionString List.</param>
+        /// <returns>useBrs.</returns>
+        public static bool UseBrs(UserLogin userLogin, IConfiguration configKeys, ConnectionStrings connectionStringKeys)
+        {
+            SysSettings objSettings = new (userLogin.objRiskmasterDatabase.ConnectionString, userLogin.ClientId, configKeys, connectionStringKeys);
+            bool useBrs = Conversion.ConvertStrToBool(objSettings.RetrieveSystemSettings("USE_BRS"));
+            return useBrs;
+        }
+
         /// <summary>
         /// Loads Payment Parameter Properties.
         /// </summary>
@@ -120,6 +135,7 @@ namespace Utilities.API.Helpers
                 objPaymentParameter.OrderBankAccountList = this.GetOrderBankAcctList(((JToken)resourceData.First()).ToObject<IDictionary<string, object>>());
                 objPaymentParameter.FinancialKeyList = this.ParseFinancialKeys(objPaymentParameter.FinancialKeyList);
                 objPaymentParameter.PaymentNotificationList = this.GetPaymentNotification(objPaymentParameter.PaymentNotificationList);
+                objPaymentParameter.UseBrs = UseBrs(objUserLogin, configKeys, connectionStringKeys);
             }
             catch (Exception ex)
             {
