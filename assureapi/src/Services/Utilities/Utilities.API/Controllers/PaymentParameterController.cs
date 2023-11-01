@@ -14,6 +14,7 @@ namespace Utilities.API.Controllers
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Logging;
     using Utilities.API.Helpers;
+    using Utilities.Application;
     using Utilities.Application.Models;
 
     /// <summary>
@@ -24,6 +25,11 @@ namespace Utilities.API.Controllers
     public class PaymentParameterController : NonFdmBaseController
     {
         /// <summary>
+        /// brsSettingsHelper.
+        /// </summary>
+        private readonly IBrsSettingsHelper brsSettingsHelper;
+
+        /// <summary>
         /// logger.
         /// </summary>
         private readonly ILogger<PaymentParameterController> logger;
@@ -31,12 +37,18 @@ namespace Utilities.API.Controllers
         /// <summary>
         /// Initializes a new instance of the <see cref="PaymentParameterController"/> class.
         /// </summary>
+        /// <param name="brsSettingsHelper">brsSettingsHelper.</param>
         /// <param name="sharedServices">The shared services.</param>
         /// <param name="logger">Logger.</param>
         /// <param name="commonService">The commonService.</param>
-        public PaymentParameterController(ISharedServices sharedServices, ILogger<PaymentParameterController> logger, ICommonService commonService)
+        public PaymentParameterController(
+            IBrsSettingsHelper brsSettingsHelper,
+            ISharedServices sharedServices,
+            ILogger<PaymentParameterController> logger,
+            ICommonService commonService)
             : base(sharedServices, commonService)
         {
+            this.brsSettingsHelper = brsSettingsHelper;
             this.logger = logger;
         }
 
@@ -75,10 +87,24 @@ namespace Utilities.API.Controllers
         public IActionResult SavePaymentParameter([FromBody]PaymentParameter objPaymentParameter)
         {
             XElement xmlTemplate = null;
-            string sreturnValue = string.Empty;
-            PaymentParameterHelper objHelper = new PaymentParameterHelper();
+            PaymentParameterHelper objHelper = new ();
             objHelper.PreSavePaymentParameter(objPaymentParameter, this.UserLogin);
-            this.CallCWS("CheckOptionsAdaptor.Save", xmlTemplate, out sreturnValue, true, true, objPaymentParameter);
+            if (objPaymentParameter.UseBrs)
+            {
+                BrsSettingsModel brsSettings = objPaymentParameter.BrsSettings;
+                this.brsSettingsHelper.SaveAvailableBillPaymentFields(brsSettings, this.ClientId);
+                this.CallCWS("BrsSettingAdaptor.Save", null, out _, true, true, brsSettings, "brssettingssetup");
+                this.CallCWS("CheckOptionsAdaptor.Save", xmlTemplate, out _, true, true, objPaymentParameter);
+                if (this.Errors?.Count > 0)
+                {
+                    throw new RMAppException(this.Errors[0].ErrorDescription);
+                }
+            }
+            else
+            {
+                this.CallCWS("CheckOptionsAdaptor.Save", xmlTemplate, out _, true, true, objPaymentParameter);
+            }
+
             if (this.Errors.Count > 0)
             {
                 throw new RMAppException(this.Errors[0].ErrorDescription);
