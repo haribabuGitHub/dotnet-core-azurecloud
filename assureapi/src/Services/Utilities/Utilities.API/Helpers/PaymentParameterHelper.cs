@@ -21,6 +21,7 @@ namespace Utilities.API.Helpers
     using Microsoft.Extensions.Logging;
     using Newtonsoft.Json;
     using Newtonsoft.Json.Linq;
+    using Utilities.Application;
     using Utilities.Application.Models;
     using Conversion = Claims.Common.Conversion;
 
@@ -41,6 +42,17 @@ namespace Utilities.API.Helpers
             SysSettings objSettings = new (userLogin.objRiskmasterDatabase.ConnectionString, userLogin.ClientId, configKeys, connectionStringKeys);
             bool useBrs = Conversion.ConvertStrToBool(objSettings.RetrieveSystemSettings("USE_BRS"));
             return useBrs;
+        }
+
+        /// <summary>
+        /// Loads Brs Settings List Item Properties.
+        /// </summary>
+        /// <param name="sreturnvalue">sreturnvalue.</param>
+        /// <param name="brsSettings">brsSettings.</param>
+        /// <param name="brsSettingsHelper">brsSettingsHelper.</param>
+        public static void PaymentParamsBrsSettings(string sreturnvalue, BrsSettingsModel brsSettings, IBrsSettingsHelper brsSettingsHelper) 
+        {
+            brsSettingsHelper.LoadBillPayments(sreturnvalue, brsSettings);
         }
 
         /// <summary>

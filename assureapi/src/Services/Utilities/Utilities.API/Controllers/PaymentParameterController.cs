@@ -62,17 +62,19 @@ namespace Utilities.API.Controllers
         public IActionResult GetPaymentParameter()
         {
             XElement xmlTemplate = null;
-            string sreturnValue = string.Empty;
             PaymentParameter objPaymentParameter = new PaymentParameter();
             PaymentParameterHelper objHelper = new PaymentParameterHelper();
-            this.CallCWS("CheckOptionsAdaptor.Get", xmlTemplate, out sreturnValue, true, true, objPaymentParameter);
+            BrsSettingsModel brsSettingsModel = new ();
+            this.CallCWS("CheckOptionsAdaptor.Get", xmlTemplate, out _, true, true, objPaymentParameter);
+            this.CallCWS("BrsSettingAdaptor.Get", null, out string sreturnvalue, true, true, brsSettingsModel, "brssettingssetup");
+            PaymentParameterHelper.PaymentParamsBrsSettings(sreturnvalue, brsSettingsModel, this.brsSettingsHelper);
             if (this.Errors.Count > 0)
             {
                 throw new RMAppException(this.Errors[0].ErrorDescription);
             }
 
             objHelper.LoadPaymentParameter(objPaymentParameter, this.UserLogin, this.Configuration, this.ConnectionStrings, this.AuthenticationToken, this.logger);
-
+            objPaymentParameter.BrsSettings = brsSettingsModel;
             return new OkObjectResult(objPaymentParameter);
         }
 
