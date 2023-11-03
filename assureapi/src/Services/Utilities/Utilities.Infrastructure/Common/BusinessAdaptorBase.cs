@@ -4,6 +4,7 @@ namespace Utilities.Infrastructure.Common
     using System.Xml;
     using Claims.Models;
     using Claims.Security;
+    using Microsoft.AspNetCore.Hosting;
     using Microsoft.Extensions.Configuration;
 
     /// <summary>
@@ -41,6 +42,8 @@ namespace Utilities.Infrastructure.Common
         /// Connection String List property
         /// </summary>
         private ConnectionStrings m_ConnectionStringKeys;
+
+        private IWebHostEnvironment hostEnvironment;
 
         /// <summary>
         /// Default class constructor
@@ -128,6 +131,8 @@ namespace Utilities.Infrastructure.Common
             get { return m_ConfigKeys; }
         }
 
+        public IWebHostEnvironment HostEnvironment => hostEnvironment;
+
         public ConnectionStrings connectionStringKeys
         {
             get { return m_ConnectionStringKeys; }
@@ -152,6 +157,7 @@ namespace Utilities.Infrastructure.Common
                 m_LangCode = userLogin.objUser.NlsCode;
                 m_ConfigKeys = configJson;
                 m_ConnectionStringKeys = ConnectionStringKeys;
+                hostEnvironment = userLogin.HostEnvironment;
             }
         } 
     }

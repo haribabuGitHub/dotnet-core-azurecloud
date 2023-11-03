@@ -11,7 +11,8 @@
     using Claims.Common;
     using Claims.ExceptionTypes;
     using Claims.Settings;
- 
+    using System.IO;
+
     class BrsSettingAdaptor : BusinessAdaptorBase
     {
         private const string m_FieldDelimiter = "|";
@@ -89,8 +90,7 @@
             XElement oXmlOut = XElement.Parse("<Settings/>");
             if (oXmlOut != null)
             {
-                RMConfigurator objRMConfig = new (configKeys);
-                string sFilePath = RMConfigurator.CombineFilePath(objRMConfig.AppFilesPath, @"BRS\BRSFields.xml");
+                string sFilePath = Path.Combine(HostEnvironment.ContentRootPath, "App_Data", "BRS", "BRSFields.xml");
                 XElement oFieldsElement = XElement.Load(sFilePath);
                 IEnumerable<XElement> oFields = from el in oFieldsElement.Elements("control")
                                                 orderby (string)el.Attribute("title")
