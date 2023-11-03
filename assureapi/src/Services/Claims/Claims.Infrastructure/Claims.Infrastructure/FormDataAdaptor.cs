@@ -178,24 +178,30 @@ namespace Claims.Infrastructure
 
                 if (objFormBase is AdminTrackingForm objAdmForm)
                 {
-                    SetupAdminTrackingForm(objAdmForm);
+                    SetupAdminTrackingForm(objAdmForm, logger);
                 }
                 else if (objFormBase is DataEntryFormBase objDEForm)
                 {
-                    SetupDataEntryForm(objDEForm);
+                    SetupDataEntryForm(objDEForm, logger);
                 }
 
                 if (objFormBase is ListFormBase objListForm)
                 {
-                    SetupListForm(objListForm);
+                    SetupListForm(objListForm, logger);
                 }
 
                 UpdateZapatecGridData(objFormBase);
+                logger.LogInformation("Update the zapatec Grid Data method");
                 UpdateSysFormId(objFormBase, isNewForm);
+                logger.LogInformation("Update the sys form id method");
                 StoreRequestDataProperties(objFormBase);
+                logger.LogInformation("Update the store request data method");
                 SetReadOnlyNodesBasedOnPermission(objFormBase, isNewForm);
+                logger.LogInformation("Update Set Readonly Nodes Based on Permission method");
                 UpdateRequestDataNodes(objFormBase);
+                logger.LogInformation("Update Request Data Nodes method");
                 UpdateRequestDataErrorNode(objFormBase);
+                logger.LogInformation("Update Request Data Error method");
 
                 return true;
             }
@@ -551,7 +557,7 @@ namespace Claims.Infrastructure
                     }
                 }
 
-                targetProperty = typeDest?.GetProperty("UpdatedByUser");
+                targetProperty = typeDest.GetProperty("UpdatedByUser");
                 if (targetProperty != null)
                 {
                     this.requestData.SysExData.TryGetMember("ToolUpdatedByUser", out object outresult);
@@ -567,10 +573,10 @@ namespace Claims.Infrastructure
                 }
 
                 objForm.Data.DefaultDateTimeAndUser = !bDefaultDatetimeandUser;
-                targetProperty = typeDest?.GetProperty("DttmRcdLastUpd");
+                targetProperty = typeDest.GetProperty("DttmRcdLastUpd");
                 targetProperty?.SetValue(objForm.Data, Common.Conversion.ToDbDateTime(DateTime.Now), null);
 
-                targetProperty = typeDest?.GetProperty("DttmRcdAdded");
+                targetProperty = typeDest.GetProperty("DttmRcdAdded");
                 targetProperty?.SetValue(objForm.Data, Common.Conversion.ToDbDateTime(DateTime.Now), null);
             }
         }
@@ -600,7 +606,8 @@ namespace Claims.Infrastructure
         /// Navs the adm.
         /// </summary>
         /// <param name="objForm">The object form.</param>
-        private void NavAdm(AdminTrackingForm objForm)
+        /// <param name="logger"> logger.</param>
+        private void NavAdm(AdminTrackingForm objForm, ILogger logger)
         {
             ViewModel viewModel = this.requestData.ViewModel;
             object viewModelObject = viewModel as object;
@@ -643,14 +650,16 @@ namespace Claims.Infrastructure
             MapDataModelToDto.PopulateModelObject(objForm.AdmTable, ref viewModelObject, objForm.Adaptor.Factory, objForm.ClassName, hostEnvironment: HostEnvironment);
             objForm.Adaptor.requestData.SysExData.TrySetMember("SysFormIdName", objForm.AdmTable.SysUXFormIdName);
             objForm.Adaptor.requestData.ViewModel = viewModel;
+            logger.LogInformation("mapDataModelToDto executed from NavAdm");
         }
 
         /// <summary>
         /// Navs the data entry.
         /// </summary>
         /// <param name="objForm">The object form.</param>
+        /// <param name="logger"> logger.</param>
         /// <returns></returns>
-        private void NavDataEntry(DataEntryFormBase objForm)
+        private void NavDataEntry(DataEntryFormBase objForm, ILogger logger)
         {
             ViewModel viewModel = this.requestData.ViewModel;
             object viewModelObject = viewModel as object;
@@ -698,6 +707,7 @@ namespace Claims.Infrastructure
             (viewModelObject as ViewModel).Supplementals?.Clear();
 
             MapDataModelToDto.PopulateModelObject(objForm.Data, ref viewModelObject, objForm.Adaptor.Factory, objForm.ClassName, serializationConfig: this.requestData.SysSerializationConfig, optimisticLockFields: this.requestData.SysOptimisticLockfields, hostEnvironment: HostEnvironment);
+            logger.LogInformation("MapDataModelToDTO executed from NavDataEntry");
             objForm.Adaptor.requestData.SysExData.TrySetMember("SysFormIdName", objForm.Data.SysUXFormIdName);
             objForm.Adaptor.requestData.ViewModel = viewModel;
         }
@@ -706,12 +716,13 @@ namespace Claims.Infrastructure
         /// Navs the list.
         /// </summary>
         /// <param name="objListForm">The object list form.</param>
-        private void NavList(ListFormBase objListForm)
+        private void NavList(ListFormBase objListForm, ILogger logger)
         {
             ViewModel viewModel = this.requestData.ViewModel;
             object viewModelObject = viewModel as object;
             MapDataModelToDto.PopulateModelListObject(objListForm.DataList, ref viewModelObject, objListForm.Adaptor.Factory, serializationConfig: this.requestData.SysSerializationConfig, optimisticLockFields: this.requestData.SysOptimisticLockfields, hostEnvironment: HostEnvironment);
             objListForm.Adaptor.requestData.ViewModel = viewModel;
+            logger.LogInformation("Nav list method and map data model dto executed");
         }
 
         /// <summary>
@@ -933,29 +944,31 @@ namespace Claims.Infrastructure
         /// Setups the admin tracking form.
         /// </summary>
         /// <param name="objAdmForm">The object adm form.</param>
-        private void SetupAdminTrackingForm(AdminTrackingForm objAdmForm)
+        private void SetupAdminTrackingForm(AdminTrackingForm objAdmForm, ILogger logger)
         {
             objAdmForm.ClientId = base.ClientId;
-            NavAdm(objAdmForm);
+            NavAdm(objAdmForm, logger);
         }
 
         /// <summary>
         /// Setups the data entry form.
         /// </summary>
         /// <param name="objDEForm">The object de form.</param>
-        private void SetupDataEntryForm(DataEntryFormBase objDEForm)
+        /// <param name="logger">logger.</param>
+        private void SetupDataEntryForm(DataEntryFormBase objDEForm, ILogger logger)
         {
             objDEForm.ClientId = base.ClientId;
-            NavDataEntry(objDEForm);
+            NavDataEntry(objDEForm, logger);
         }
 
         /// <summary>
         /// Setups the list form.
         /// </summary>
         /// <param name="objListForm">The object list form.</param>
-        private void SetupListForm(ListFormBase objListForm)
+        /// <param name="logger">Logger.</param>
+        private void SetupListForm(ListFormBase objListForm, ILogger logger)
         {
-            NavList(objListForm);
+            NavList(objListForm, logger);
         }
 
         /// <summary>
