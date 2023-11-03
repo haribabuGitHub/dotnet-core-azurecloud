@@ -1212,7 +1212,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor{
                     oNode.SetAttribute("Name", "ImportTools");
                     ScheduleImportToolTask(xmlConfig, ArgsElement);
                     break;
-                case "1099-miscandnec":
+                case "1099miscnec":
                     oNode.SetAttribute("Name", "ExtractTool");
                     ScheduleExtractToolTask(xmlConfig, inXML, ArgsElement);
                     break;
