@@ -230,6 +230,7 @@
                     while (objRdr.Read())
                     {
                         sbSQL.Clear();
+                        dictParamns.Clear();
                         iClaimId = objRdr.GetInt("CLAIM_ID");
                         dictParamns.Add("CLAIM_ID", iClaimId);
 
