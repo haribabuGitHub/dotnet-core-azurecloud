@@ -18,7 +18,7 @@ namespace Claims.Scheduler.Ivans
         [JsonProperty("claimStatusCd")]
         public string? ClaimStatusCd { get; set; }
 
-        [JsonProperty("claimStatusDt")]
+        [JsonProperty("claimsStatusDt")]
         public string? ClaimsStatusDt { get; set; }
         [JsonProperty("claimReportedDt")]
         public string? ClaimReportedDt { get; set; }
