@@ -1,0 +1,99 @@
+<sections>
+	<section name="billingcodesearch">
+		<control name="billingcodelabel"/>
+		<control name="billingcodebtn"/>
+	</section>
+	<section name="billingcodefreeentry">
+		<control name="billingcode_cid"/>
+	</section>
+	<section name="phyPharmNDC">
+		<control name="phyPharmNDC_cid"/>
+		<control name="phyPharmNDC_Des"/>
+	</section>
+	<section name="pharmacy">
+		<control name="prescripno"/>
+		<control name="drugname"/>
+		<control name="prescripdate"/>
+	</section>
+	<section name="dental">
+		<control name="toothno"/>
+		<control name="surfacetext"/>
+	</section>
+	<section name="unitsbilled">
+		<control name="unitsbillednum"/>
+		<control name="unitsbilled"/>
+		<control name="unitsbilled"/>
+		<control name="unitsbilled"/>
+		<control name="unitsbilledtype"/>
+	</section>
+	<section name="invoice">
+		<control name="invoicedby"/>
+		<control name="invoicenumber"/>
+		<control name="invoicedate"/>
+	</section>
+	<section name="readonly">
+		<control name="dfromdate"/>
+		<control name="dtodate"/>
+		<control name="feescheddesc"/>
+		<control name="feescheddesc2"/>
+		<control name="zip"/>
+		<control name="billtype"/>
+		<control name="placeofservice"/>
+		<control name="typeofservice"/>
+		<control name="PhysicianLookUp" resubmit="true"/>
+		<control name="FLLicense" resubmit="true"/>
+		<control name="specialty_desc"/>
+		<control name="transtypecode"/>
+		<control name="modifierlist"/>
+		<control name="diagnosislist" resubmit="true"/>
+		<control name="RevenueCode" resubmit="true"/>
+		<control name="DenyLineItem" />
+		<control name="RefNo" resubmit="true"/>
+		<control name="glaccountcode"/>
+		<control name="billingcode"/>
+		<control name="billingcode_cid" />
+		<control name="phyPharmNDC_cid"/>
+		<control name="phyPharmNDC_Des"/>
+		<control name="percentile"/>
+		<control name="prescripno"/>
+		<control name="drugname"/>
+		<control name="prescripdate"/>
+		<control name="toothno"/>
+		<control name="surfacetext"/>
+		<control name="unitsbillednum"/>
+		<control name="unitsbilledctlgrp"/>
+		<control name="invoicedby"/>
+		<control name="invoicenumber"/>
+		<control name="invoicedate"/>
+		<control name="override1ba"/>
+		<control name="ovr_billedamount"/>
+		<control name="override1bad"/>
+		<control name="ovr_discbilledamount"/>
+		<control name="override1ca"/>
+		<control name="ovr_contractamount"/>
+		<control name="override1cad"/>
+		<control name="ovr_disccontractamount"/>
+		<control name="override1fs"/>
+		<control name="ovr_schedamount"/>
+		<control name="ovr_schedamountalt"/>
+		<control name="override1fsd"/>
+		<control name="ovr_discschedamount"/>
+		<control name="override1apd"/>
+		<control name="ovr_perdiemamount"/>
+		<control name="override1apdsl"/>
+		<control name="ovr_perdiemstoplossamount"/>
+		<control name="amountbilled"/>
+		<control name="amountallowed"/>
+		<control name="amountsaved"/>
+		<control name="amountreducedpercent"/>
+		<control name="amountreduced"/>
+		<control name="amounttopay"/>
+		<control name="eoblist" resubmit="true"/>
+		<control name="btnPrevious"/>
+		<control name="btnReturn" resubmit="true"/>
+		<control name="InpatientType"/>
+		<control name="OutpatientType"/>
+		<control name="County"/>
+		<control name="ScheduledType"/>
+	</section>
+</sections>

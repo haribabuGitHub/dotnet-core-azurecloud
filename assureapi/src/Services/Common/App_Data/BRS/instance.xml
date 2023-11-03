@@ -1,0 +1,176 @@
+	<option SplitType="BRSSplit" src="brs" dirty="true" ref="/Instance/UI/FormVariables/SysExData/FundsSplits/option">
+		<SplitType>BRSSplit</SplitType>
+		<feescheddesc/>
+		<feescheddesc2/>
+		<zip type="zip"/>
+		<billtype type="code" codeid="" codetable="BILLTYPE"/>
+		<placeofservice type="code" codeid="0" codetable="PLACE_OF_SERVICE"/>
+		<typeofservice type="code" codeid="0" codetable="TYPE_OF_SERVICE"/>
+		<PhysicianLookUp tableid="" type="physicianlookup" codeid="0" creatable="1"/>
+		<FLLicense type="text"/>
+		<specialty_desc/>
+		<TransTypeCode type="code" codeid="" codetable="TRANS_TYPES"/>
+		<modifierlist type="codelist" codeid="" codetable="MODIFIER_CODES"/>
+    <ScheduledType type="code" codeid="" codetable="SCHEDULED_TYPE"/>
+    <InpatientType type="combobox" codeid="" codetable="INPATIENT_TYPE"/>
+    <OutpatientType type="combobox" codeid="" codetable="OUTPATIENT_TYPE"/>
+    <County type="combobox"/>
+		<RevenueCode type="numeric"/>
+		<DenyLineItem type="numeric"/>
+		<diagnosislist type="codelist" codeid="" codetable="DIAGNOSIS_CODE"/>
+    	<diagnosislisticd10 type="codelist" codeid="" codetable="DIAGNOSIS_CODE_ICD10"/>
+		<RefNo type="numeric"/>
+		<glaccountcode type="combobox" codeid="0" codetable="GL_ACCOUNTS">
+			<option value="0"/>
+			<option value="2599">0002 - Intangible Assets</option>
+			<option value="2600">0003 - Fixed Property</option>
+			<option value="2601">0004 - Mobile Property</option>
+			<option value="2602">0005 - Work in Progress</option>
+			<option value="2603">0006 - Finished Goods</option>
+			<option value="2604">0007 - Raw Materials</option>
+			<option value="2605">0008 - Casualty Reserves</option>
+			<option value="1052">MN - Main Account</option>
+		</glaccountcode>
+		<billingcode_cid />
+		<billingcode type="text" codeid="0" />
+		<phyPharmNDC_cid type="text"/>
+		<phyPharmNDC_Des type="text"/>
+		<phyPharmNDC_SEC_cid type="text"/>
+		<phyPharmNDC_SEC_Des type="text"/>
+		<percentile type="combobox" codeid=""/>
+		<prescripno type="text"/>
+		<prescripcert type="code" codeid="" codetable="FL_CERTIFICATION"/>
+		<drugname type="text"/>
+		<prescripdate type="date"/>
+		<medquantity type="numeric"/>
+		<meddaysupply type="numeric"/>
+		<prescripind type="code" codeid="" codetable="FL_RX_IND"/>
+		<purchasedind type="code" codeid="" codetable="FL_PURCHASED_IND"/>
+		<dispensed type="code" codeid="" codetable="FL_DISPENSED"/>
+		<hcpcscode type="text"/>
+		<supplychargeflag type="text"/>
+		<usualcharge type="currency">0.00</usualcharge>
+		<toothno type="numeric">False</toothno>
+		<surfacetext type="text"/>
+		<unitsbillednum type="numeric">1</unitsbillednum>
+		<unitsbilledlabel type="textlabel">Billed Units:</unitsbilledlabel>
+		<unitsbilled type="radio" value="1" label="Units"/>
+		<unitsbilled type="radio" value="2" label="Minutes"/>
+		<unitsbilled type="radio" value="3" label="Other"/>
+		<unitsbilledtype type="hidden">1 1</unitsbilledtype>
+		<invoicedby type="text"/>
+		<invoicenumber type="text"/>
+		<invoicedate/>
+		<providername/>
+		<contr_startdate/>
+		<contr_enddate/>
+		<contr_comments/>
+		<contr_amount/>
+		<contr_firstrate/>
+		<contr_firstratechanged/>
+		<contr_secondrate/>
+		<contr_secondratechanged/>
+		<contr_lastrate/>
+		<contr_dpercentage/>
+		<contr_dpercentage2/>
+		<contr_dpercentagebill/>
+		<override1 type="radio" value="0" label="Billed Amount"/>
+		<ovr_billedamount/>
+		<override1 type="radio" value="1" label="Billed Amount with Discount"/>
+		<ovr_discbilledamount/>
+		<override1 type="radio" value="2" label="Contract Amount"/>
+		<ovr_contractamount/>
+		<override1 type="radio" value="3" label="Contract Amount with Discount"/>
+		<ovr_disccontractamount/>
+		<override1 type="radio" value="6" label="Fee Schedule"/>
+		<ovr_schedamount/>
+		<ovr_schedamountalt/>
+		<override1 type="radio" value="7" label="Fee Schedule with Discount"/>
+		<ovr_discschedamount/>
+		<override1 type="radio" value="4" label="Apply Per Diem"/>
+		<ovr_perdiemamount/>
+		<override1 type="radio" value="5" label="Apply Per Diem with Stop Loss"/>
+		<ovr_perdiemstoplossamount/>
+		<override type="hidden"/>
+		<amountbilled type="currency">0.00</amountbilled>
+		<amountallowed readonly="true" type="currency">0.00</amountallowed>
+		<amountsaved readonly="true" type="currency">0.00</amountsaved>
+		<amountreducedpercent type="textwithbuttonscript">0.00</amountreducedpercent>
+		<amountreduced type="currency">0.00</amountreduced>
+		<amounttopay type="currency">0.00</amounttopay>
+		<eoblist type="codelist" codeid="" codetable="EOB_CODES"/>
+		<folluplabel type="textlabel"/>
+		<sched_amt/>
+		<mode>edit</mode>
+		<resubmitmode/>
+		<step>3</step>
+		<substep>0</substep>
+		<idx>-1</idx>
+		<cmd/>
+		<transid/>
+		<SplitRowId>0</SplitRowId>
+		<claimid/>
+		<providereid/>
+		<FromDate/>
+		<ToDate/>
+		<calctype/>
+		<feesched type="combobox"/>
+		<feesched2/>
+		<stoplossflag/>
+		<feeschedused/>
+		<contractexists/>
+		<studyid/>
+		<revision/>
+		<statecode/>
+		<crc>1234567890</crc>
+		<lineofbusinesscode/>
+		<CreateNewSession>false</CreateNewSession>
+		<implements_split>-1</implements_split>
+		<Amount>0.00</Amount>
+		<invoiceamount>0.00</invoiceamount>
+		<ponumber/>
+		<ReserveTypeCode type="code" codeid="0" codetable="RESERVE_TYPE"/>
+		<missing/>
+		<param/>
+		<CmboSpecCds/>
+		<CmboSpecCdsAmount/>
+		<Specialty/>
+		<overrideoption>0</overrideoption>
+		<overrideamount/>
+    		<overrideperdiemamount/>
+    		<ovrperdiemstoplossamount/>
+    		<ovrschedamount/>
+		<iccpt/>
+		<specialtyshortcode/>
+		<procedurecase/>
+		<NextBillItem/>
+		<CurrentBillItemIndex>1</CurrentBillItemIndex>
+		<TotalBillItem>1</TotalBillItem>
+		<keeponnext/>
+		<AddCurrentBillItem/>
+		<SysFormName>billreviewsystem</SysFormName>
+		<hdAction/>
+		<selectedtab/>
+		<calculated/>
+    <UsePolicyUnitCoverage/>
+    <UseLossType/>
+    <UseReserveSubType/>
+    <CoverageId/>
+    <PolicyID value=""/>  
+    <CoverageTypeCode type="code" codeid="" tablename="COVERAGE_TYPE"/>
+    <UnitID value=""/>
+    <RCRowId/>
+    <IsFirstFinal value=""/>
+    <IsFirstFinalControlReradOnlyQueryString  value=""/>
+    <IsFirstFinalQueryString value=""/>
+    <hiddenReserveType value=""/>
+    <clm_entityid/>
+    <PolicyList/>
+    <UnitList/>
+    <ReserveSubTypeCode type="code" codeid="0" tablename="RESERVE_SUB_TYPE"/>
+    <LossTypeCode type="code" codeid="0" tablename="LOSS_CODES"/>
+    <CvgLossID />
+    <DisabilityCatCode type="code" codeid="0" tablename="DISABILITY_CATEGORY"/>
+    <DisabilityTypeCode type="code" codeid="0" tablename="DISABILITY_TYPE"/>
+	</option>
+

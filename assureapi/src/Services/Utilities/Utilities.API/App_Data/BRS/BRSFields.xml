@@ -1,0 +1,17 @@
+<controls>
+	<control name="FromDate" title="From Date"/>
+	<control name="ToDate" title="To Date"/>
+	<control name="feesched" title="Fee Table"/>
+	<control name="zip" title="Zip"/>
+	<control name="billtype" title="Bill Type"/>
+	<control name="placeofservice" title="Place of Service"/>
+	<control name="typeofservice" title="Type of Service"/>
+	<control name="PhysicianLookUp" title="Physician look-up"/>
+	<control name="FLLicense" title="FL License #"/>
+	<control name="TransTypeCode" title="Transaction Type"/>
+	<control name="diagnosislist" title="Diagnosis Code(s)"/>
+	<control name="eoblist" title="Explanation(s) of Benefits"/>
+	<control name="invoicedby" title="Invoiced By"/>
+	<control name="invoicenumber" title="Invoice Number"/>
+	<control name="invoicedate" title="Invoice Date"/>
+</controls>
