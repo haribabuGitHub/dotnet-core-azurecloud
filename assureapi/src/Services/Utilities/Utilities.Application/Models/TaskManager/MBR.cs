@@ -27,7 +27,7 @@ namespace Utilities.Application.Models.TaskManager
             this.ImportProvidersInvoiceNumber = false;
             this.ImportReason = false;
             this.IncludeSuffix = false;
-            this.Name = false;
+            this.Name = true;
             this.NewEntities = false;
             this.PerformVerification = false;
             this.QueuedPayments = false;
