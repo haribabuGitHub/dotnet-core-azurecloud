@@ -774,7 +774,8 @@ namespace Utilities.API.Helpers
                 httpClient.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
                 httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("bearer", authToken.Replace("bearer", string.Empty));
                 httpClient.DefaultRequestHeaders.Add("clientId", RMCryptography.EncryptString(clientId.ToString()));
-                var response = httpClient.DeleteAsync(configKeys.GetValue<string>("BaseUrl") + uri).Result;
+                string url = $"{(configKeys.GetValue<string>("RiskmasterAPI").EndsWith('/') ? configKeys.GetValue<string>("RiskmasterAPI") : $"{configKeys.GetValue<string>("RiskmasterAPI")}/")}{uri}";
+                var response = httpClient.DeleteAsync(url).Result;
             }
         }
 
