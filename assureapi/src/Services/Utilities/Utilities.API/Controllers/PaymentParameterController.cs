@@ -109,7 +109,7 @@ namespace Utilities.API.Controllers
             }
 
             objHelper.LoadPaymentParameter(objPaymentParameter, this.UserLogin, this.Configuration, this.ConnectionStrings, this.AuthenticationToken, this.logger);
-            new UtilitiesHelper().ClearSysSettings(this.UserLogin.ClientId, this.Configuration, this.AuthenticationToken, "riskmasterapi/syssettings/clear");
+            new UtilitiesHelper().ClearSysSettings(this.UserLogin.ClientId, this.Configuration, this.AuthenticationToken, "syssettings/clear");
             return new OkObjectResult(objPaymentParameter);
         }
 

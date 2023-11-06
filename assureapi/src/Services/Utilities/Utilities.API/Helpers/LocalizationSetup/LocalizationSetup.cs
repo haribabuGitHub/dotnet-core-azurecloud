@@ -518,7 +518,7 @@ namespace Utilities.API.Helpers.LocalizationSetup
                     objDoc.LoadXml(objResourceItem.ResourceValue.Trim());
                     objResourceItem.ResourceValue = objDoc.OuterXml;
                     objResourceHelper.SaveResources(objResourceItem, baseLangCode, connectionStringKeys.ViewDataSource, objUserLogin.LoginName, objUserLogin.ClientId);
-                    new UtilitiesHelper().ClearSysSettings(objUserLogin.ClientId, configKeys, authToken, "riskmasterapi/menuconfiguration/configurations/MDIChildScreen");
+                    new UtilitiesHelper().ClearSysSettings(objUserLogin.ClientId, configKeys, authToken, "menuconfiguration/configurations/MDIChildScreen");
                     break;
                 default:
                     string key;
@@ -540,12 +540,12 @@ namespace Utilities.API.Helpers.LocalizationSetup
                         localCache.RemoveAnyKeyFromCache(key);
                         if (!objResourceItem.PageId.Equals("GlobalMessages", StringComparison.InvariantCultureIgnoreCase))
                         {
-                            utilitiesHelper.ClearSysSettings(objUserLogin.ClientId, configKeys, authToken, "riskmasterapi/resources/pages/" + objResourceItem.PageId);
+                            utilitiesHelper.ClearSysSettings(objUserLogin.ClientId, configKeys, authToken, "resources/pages/" + objResourceItem.PageId);
                         }
                     }
 
-                    utilitiesHelper.ClearSysSettings(objUserLogin.ClientId, configKeys, authToken, "riskmasterapi/globalresources/" + objResourceItem.ResourceKey);
-                    utilitiesHelper.ClearSysSettings(objUserLogin.ClientId, configKeys, authToken, "riskmasterapi/menuconfiguration/configurations/MDIMenu");
+                    utilitiesHelper.ClearSysSettings(objUserLogin.ClientId, configKeys, authToken, "globalresources/" + objResourceItem.ResourceKey);
+                    utilitiesHelper.ClearSysSettings(objUserLogin.ClientId, configKeys, authToken, "menuconfiguration/configurations/MDIMenu");
                     break;
             }
 

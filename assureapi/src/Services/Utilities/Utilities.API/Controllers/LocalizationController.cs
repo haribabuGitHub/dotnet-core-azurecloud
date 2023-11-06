@@ -297,7 +297,7 @@ namespace UtilitiesAPI.Controllers
         public IActionResult SaveGlobalizationSettings([FromBody] LocalizationResource objLocalizationResource)
         {
             objLocalizationResource = this.localizationSetup.SaveGlobalConfigSettings(objLocalizationResource, this.UserLogin, this.Configuration, this.ConnectionStrings);
-            new UtilitiesHelper().ClearSysSettings(this.UserLogin.ClientId, this.Configuration, this.AuthenticationToken, "riskmasterapi/syssettings/clear");
+            new UtilitiesHelper().ClearSysSettings(this.UserLogin.ClientId, this.Configuration, this.AuthenticationToken, "syssettings/clear");
             return new OkObjectResult(objLocalizationResource);
         }
 
@@ -352,7 +352,7 @@ namespace UtilitiesAPI.Controllers
                 throw new RMAppException(this.Errors[0].ErrorDescription);
             }
 
-            new UtilitiesHelper().ClearSysSettings(this.UserLogin.ClientId, this.Configuration, this.AuthenticationToken, "riskmasterapi/menuconfiguration/configurations/CountryID");
+            new UtilitiesHelper().ClearSysSettings(this.UserLogin.ClientId, this.Configuration, this.AuthenticationToken, "menuconfiguration/configurations/CountryID");
             return this.Ok(objRegionalFormat);
         }
     }
