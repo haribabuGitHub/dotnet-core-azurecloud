@@ -19,7 +19,7 @@
         public bool ChkDupSplitsFlag { get; set; }
         [Mapping(rmARef = "/Instance/Document/Settings/DupSplitsCriteria", RowNodeName = "option")]
         public List<Dictionary<string, object>> DupSplitsCriteriaList { get; set; }
-        [Mapping(rmARef = "/Instance/Document/Settings/DupSplitsCriteria")]
+        [Mapping(rmARef = "/Instance/Document/Settings/DupSplitsCriteriaType")]
         public string DupSplitsCriteriaType { get; set; }
         [Mapping(rmARef = "/Instance/Document/Settings/KeepOnNext")]
         public string KeepOnNext { get; set; }

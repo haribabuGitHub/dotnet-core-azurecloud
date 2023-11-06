@@ -130,9 +130,7 @@
 
 
                 oXmlOut.Add(xDupSplitsCriteria);
-                //preventing duplication of BRS splits:End
-
-                //This field is not used anywhere in the code, just leave here.
+                oXmlOut.Add(XElement.Parse(string.Format("<{0}>{1}</{0}>", "DupSplitsCriteriaType", sDupSplitsCriteria)));
                 bool sEOBMiPdf = p_objBrsSetting.EOBMiPdf != 0 ;
                 oXmlOut.Add(XElement.Parse(string.Format("<{0}>{1}</{0}>", "EOBMiPdf", sEOBMiPdf)));
             }
@@ -217,10 +215,10 @@
                     oBrsSetting.DupSplitsFlag = Conversion.ConvertStrToInteger(oDupSplitsFlag.Value);
                 }
 
-                XAttribute oDupSplitsCriteria = oXmlInput.XPathSelectElement("//DupSplitsCriteria").Attribute("value");
+                XElement oDupSplitsCriteria = oXmlInput.XPathSelectElement("//DupSplitsCriteriaType");
                 if (oDupSplitsCriteria != null)
                 {
-                    oBrsSetting.DupSplitsCriteria = Conversion.CastToType<Int32>(oDupSplitsCriteria.Value, out bool bSuccess);
+                    oBrsSetting.DupSplitsCriteria = Conversion.ConvertStrToInteger(oDupSplitsCriteria.Value);
                 }
 
                 oBrsSetting.SaveSettings();
