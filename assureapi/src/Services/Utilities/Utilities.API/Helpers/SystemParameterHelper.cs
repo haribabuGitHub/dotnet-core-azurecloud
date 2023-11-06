@@ -137,7 +137,7 @@ namespace Utilities.API.Helpers
 
             try
             {
-                new UtilitiesHelper().ClearSysSettings(objUserLogin.ClientId, configKeys, authToken, "riskmasterapi/syssettings/clear");
+                new UtilitiesHelper().ClearSysSettings(objUserLogin.ClientId, configKeys, authToken, "syssettings/clear");
             }
             catch (Exception)
             {

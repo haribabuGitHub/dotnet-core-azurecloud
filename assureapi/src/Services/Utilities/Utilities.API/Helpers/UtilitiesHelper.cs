@@ -769,12 +769,12 @@ namespace Utilities.API.Helpers
         {
             using (var httpClient = new HttpClient())
             {
-                httpClient.BaseAddress = new Uri(configKeys.GetValue<string>("BaseUrl"));
                 httpClient.DefaultRequestHeaders.Accept.Clear();
                 httpClient.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
                 httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("bearer", authToken.Replace("bearer", string.Empty));
                 httpClient.DefaultRequestHeaders.Add("clientId", RMCryptography.EncryptString(clientId.ToString()));
-                var response = httpClient.DeleteAsync(uri).Result;
+                string url = $"{(configKeys.GetValue<string>("RiskmasterAPI").EndsWith('/') ? configKeys.GetValue<string>("RiskmasterAPI") : $"{configKeys.GetValue<string>("RiskmasterAPI")}/")}{uri}";
+                var response = httpClient.DeleteAsync(url).Result;
             }
         }
 
