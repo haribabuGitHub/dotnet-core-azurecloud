@@ -769,7 +769,6 @@ namespace Utilities.API.Helpers
         {
             using (var httpClient = new HttpClient())
             {
-                httpClient.BaseAddress = new Uri(configKeys.GetValue<string>("BaseUrl"));
                 httpClient.DefaultRequestHeaders.Accept.Clear();
                 httpClient.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
                 httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("bearer", authToken.Replace("bearer", string.Empty));
