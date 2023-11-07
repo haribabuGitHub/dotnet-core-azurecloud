@@ -216,7 +216,7 @@
                 string sClaimStatusCd = string.Empty;
                 string sClaimReportedDt = string.Empty;
                 string sClaimDt = string.Empty;
-                
+                string sEventDesc = string.Empty;
                 StringBuilder sbSQL = new();
                 json.AppendLine("Job Started, ");
                 int iClaimId;
@@ -234,7 +234,7 @@
                         iClaimId = objRdr.GetInt("CLAIM_ID");
                         dictParamns.Add("CLAIM_ID", iClaimId);
 
-                        sbSQL.Append("SELECT C.CLAIM_NUMBER,C.DATE_OF_CLAIM,C.DTTM_RCD_ADDED,SC.SHORT_CODE AS CLAIM_STATUS_CODE, C.CLAIM_STATUS_CODE AS CLAIM_STATUS_CODE_ID FROM CLAIM C LEFT JOIN CODES_TEXT SC ON SC.CODE_ID=C.CLAIM_STATUS_CODE WHERE C.CLAIM_ID = ~CLAIM_ID~ ");
+                        sbSQL.Append("SELECT C.CLAIM_NUMBER,C.DATE_OF_CLAIM,C.DTTM_RCD_ADDED,SC.SHORT_CODE AS CLAIM_STATUS_CODE, C.CLAIM_STATUS_CODE AS CLAIM_STATUS_CODE_ID, E.EVENT_DESCRIPTION  FROM CLAIM C LEFT JOIN EVENT E on E.EVENT_ID=c.EVENT_ID LEFT JOIN CODES_TEXT SC ON SC.CODE_ID=C.CLAIM_STATUS_CODE WHERE C.CLAIM_ID = ~CLAIM_ID~ ");
                         
                         using (DbReader objRdrNum = DbFactory.ExecuteReader(oUserLogin.objRiskmasterDatabase.ConnectionString, sbSQL.ToString(), dictParamns))
                         {
@@ -247,6 +247,7 @@
                                 sClaimReportedDt = ClaimDateRptd.ToString("yyyy-MM-dd");
                                 DateTime ClaimDate = Conversion.ToDate(objRdrNum.GetString("DATE_OF_CLAIM"));
                                 sClaimDt = ClaimDate.ToString("yyyy-MM-dd");
+                                sEventDesc= objRdrNum.GetString("EVENT_DESCRIPTION");
                             }
                         }
 
@@ -257,7 +258,8 @@
                                 ClaimNumber = sClaimNumber,
                                 ClaimStatusCd = sClaimStatusCd,
                                 ClaimReportedDt = GetDateOnly(sClaimReportedDt),
-                                ClaimsStatusDt = GetClaimStatusDate(iClaimId)
+                                ClaimsStatusDt = GetClaimStatusDate(iClaimId),
+                                IncidentDescription=sEventDesc
                             };
                             objRoot.ClaimsStatusDt = GetDateOnly(objRoot.ClaimsStatusDt );
                             objRoot.LossDt = sClaimDt;
@@ -473,7 +475,7 @@
             try
             {
                 dictParamns.Add("CLAIM_ID", iClaimId);
-                sSQL.Append("SELECT CL.CLAIMANT_EID, E.EMAIL_ADDRESS, E.FIRST_NAME,E.LAST_NAME FROM CLAIMANT CL INNER JOIN ENTITY E ON E.ENTITY_ID = CL.CLAIMANT_EID  WHERE CL.CLAIM_ID = ~CLAIM_ID~ ");
+                sSQL.Append("SELECT CL.CLAIMANT_EID, E.EMAIL_ADDRESS, E.FIRST_NAME,E.LAST_NAME, CL.CLAIMANT_TYPE_CODE FROM CLAIMANT CL INNER JOIN ENTITY E ON E.ENTITY_ID = CL.CLAIMANT_EID  WHERE CL.CLAIM_ID = ~CLAIM_ID~ ");
 
                 List<ClaimantParty> claimantPartiesList = new();
 
@@ -487,20 +489,13 @@
                     GeneralPartyInfo GeneralPartyInfo = new();
                     sSQL.Clear();
                     dictParamns.Clear();
-                    dictParamns.Add("CLAIM_ID", iClaimId);
-                    sSQL.Append("SELECT PI.PI_EID FROM CLAIM_X_POLICY CP INNER JOIN PERSON_INVOLVED PI ON PI.PARENT_ROW_ID=CP.POLICY_ID WHERE PI.PARENT_TABLE_NAME='POLICY' AND CP.CLAIM_ID = ~CLAIM_ID~ ");
-                    object objRdrEid = DbFactory.ExecuteScalar(oUserLogin.objRiskmasterDatabase.ConnectionString, sSQL.ToString(), dictParamns);
-                    if (objRdrEid != null)
-                    {
-                        ClaimsPartyInfo.ClaimsPartyReferenceNumber = Convert.ToString(objRdrEid);
-                    }
 
-                    sSQL.Clear();
-                    dictParamns.Clear();
 
 
 
                     iClaimantEid = objRdr.GetInt("CLAIMANT_EID");
+                    ClaimsPartyInfo.ClaimsPartyReferenceNumber = Convert.ToString(iClaimantEid);
+                    ClaimsPartyInfo.ClaimsPartyRoleCd = GetIvansCode(GetIvansTableName("entity"), objRdr.GetInt("CLAIMANT_TYPE_CODE"));                    
 
                     GeneralPartyInfo.Address = GetAddresses(iClaimantEid, oUserLogin).FirstOrDefault();
 
@@ -637,7 +632,7 @@
             LocalCache objCache = new(oUserLogin.objRiskmasterDatabase.ConnectionString, this.iClientId, oUserLogin.Configuration, oUserLogin.ConnectionStrings);
             List<Address> addressList = new();
             dictParamns.Add("ENTITY_ID", EntityID);
-            sSQL.Append("Select A.CITY,A.ZIP_CODE,A.STATE_ID, A.ADDR1, A.ADDR2, A.ADDR3, A.ADDR4, A.COUNTRY_CODE from ADDRESS A inner Join ENTITY_X_ADDRESSES EA on  EA.ADDRESS_ID=A.ADDRESS_ID where EA.ENTITY_ID = ~ENTITY_ID~ ");
+            sSQL.Append("Select A.CITY,A.ZIP_CODE,A.STATE_ID, A.ADDR1, A.ADDR2, A.ADDR3, A.ADDR4, A.COUNTRY_CODE from ADDRESS A inner Join ENTITY_X_ADDRESSES EA on  EA.ADDRESS_ID=A.ADDRESS_ID WHERE EA.PRIMARY_ADD_FLAG = -1 AND EA.ENTITY_ID = ~ENTITY_ID~ ");
             using (DbReader objRdrAddress = DbFactory.ExecuteReader(oUserLogin.objRiskmasterDatabase.ConnectionString, sSQL.ToString(), dictParamns))
             {
                 if (objRdrAddress.Read())
@@ -705,6 +700,7 @@
                     "claimstatus" => "IVANS_CLAIM_STATUS_TYPE_CODE",
                     "litigation" => "IVANS_LITIGATION_STATUS_TYPE_CODE",
                     "policy" => "IVANS_POLICY_CODE",
+                    "entity" => "IVANS_ENTITY_TYPE_CODE",
                     _ => "IVANS_CLAIM_ACTIVITY_TYPE_CODE",
                 };
                 return sSysTableName;
