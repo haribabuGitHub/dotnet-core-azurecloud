@@ -234,7 +234,7 @@
                         iClaimId = objRdr.GetInt("CLAIM_ID");
                         dictParamns.Add("CLAIM_ID", iClaimId);
 
-                        sbSQL.Append("SELECT C.CLAIM_NUMBER,C.DATE_OF_CLAIM,C.DTTM_RCD_ADDED,SC.SHORT_CODE AS CLAIM_STATUS_CODE, C.CLAIM_STATUS_CODE AS CLAIM_STATUS_CODE_ID, E.EVENT_DESCRIPTION  FROM CLAIM C LEFT JOIN EVENT E on E.EVENT_ID=c.EVENT_ID LEFT JOIN CODES_TEXT SC ON SC.CODE_ID=C.CLAIM_STATUS_CODE WHERE C.CLAIM_ID = ~CLAIM_ID~ ");
+                        sbSQL.Append("SELECT C.CLAIM_NUMBER,C.DATE_OF_CLAIM,C.DTTM_RCD_ADDED,SC.SHORT_CODE AS CLAIM_STATUS_CODE, C.CLAIM_STATUS_CODE AS CLAIM_STATUS_CODE_ID, E.EVENT_DESCRIPTION  FROM CLAIM C INNER JOIN EVENT E on E.EVENT_ID = C.EVENT_ID LEFT JOIN CODES_TEXT SC ON SC.CODE_ID = C.CLAIM_STATUS_CODE WHERE C.CLAIM_ID = ~CLAIM_ID~ ");
                         
                         using (DbReader objRdrNum = DbFactory.ExecuteReader(oUserLogin.objRiskmasterDatabase.ConnectionString, sbSQL.ToString(), dictParamns))
                         {
