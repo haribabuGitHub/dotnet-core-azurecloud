@@ -347,7 +347,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 				if (objNod is not null && !String.IsNullOrEmpty(objNod.InnerText))
 				{
 					sTableId = objNod.InnerText;
-
                 }
 
                 sSQL = "SELECT ODBC_NAME, DB_PATH, FEE_TABLES.CALC_TYPE FROM BRS_FEESCHD, FEE_TABLES WHERE TABLE_ID = " +
@@ -375,6 +374,8 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
 				if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
 				{
+                    DeleteTempTableData(sODBCFeeTable);
+
                     if (File.Exists(sFeeTablePath))
                         File.Delete(sFeeTablePath);
                 }
@@ -391,6 +392,18 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 				throw new RMAppException(Globalization.GetString("BRSFeeTable.Delete.Err", m_iClientId), p_objEx);
 			}
 		}
+
+        private void DeleteTempTableData(string feeTable)
+        {
+            string fileName = $"MDB_{feeTable}.zip";
+
+            Dictionary<string, object> dictParams = new()
+            {
+                { "fileName", fileName }
+            };
+            string sql = $"DELETE FROM TEMP_DOCUMENT_STORAGE WHERE FILENAME = ~fileName~";
+            DbFactory.ExecuteNonQuery(ConnectString, sql, dictParams);
+        }
 
         private void DeleteFeeScheduleTypeTable(int feeScheduleType, string feeScheduleName)
         {

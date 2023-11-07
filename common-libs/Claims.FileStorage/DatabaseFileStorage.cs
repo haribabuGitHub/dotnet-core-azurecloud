@@ -225,7 +225,7 @@ namespace Claims.FileStorage
         {
             string tabelName = "DOCUMENT_STORAGE";
             string chunkTableName = "DOCUMENT_CHUNK_STORAGE";
-            int ret = FileStorageCommon.RemoveFileFromDB(tabelName, chunkTableName, fileName, globalDocPath);
+            int ret = FileStorageCommon.RemoveFileFromDB(tabelName, chunkTableName, fileName, null, globalDocPath);
             FileResponse response = new()
             {
                 FileName = fileName,

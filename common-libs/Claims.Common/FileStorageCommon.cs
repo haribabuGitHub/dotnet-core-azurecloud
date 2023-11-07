@@ -282,13 +282,28 @@
         {
             bool isChunk = false;
             int ret;
-            Dictionary<string, object> dictParams = new()
-            {
-                { "filename", fileName },
-                { "uploadId", uploadId }
-            };
+            string sql = string.Empty;
+            Dictionary<string, object> dictParams = null;
 
-            string sql = $"SELECT IS_CHUNK,UPLOAD_ID FROM {tableName} WHERE FILENAME =~filename~ and Upload_ID = ~uploadId~";
+            if (!string.IsNullOrEmpty(uploadId))
+            {
+                 dictParams = new()
+                {
+                    { "uploadId", uploadId }
+                };
+
+                sql = $"SELECT IS_CHUNK,UPLOAD_ID FROM {tableName} WHERE Upload_ID = ~uploadId~";
+            }
+            else if(!string.IsNullOrEmpty(fileName))
+            {
+                dictParams = new()
+                {
+                     { "filename", fileName }
+                };
+
+                sql = $"SELECT IS_CHUNK,UPLOAD_ID FROM {tableName} WHERE FILENAME =~filename~";
+            }
+
             using (DbReader objRdr = DbFactory.ExecuteReader(connectionStr, sql, dictParams))
             {
                 if (objRdr.Read())
@@ -297,45 +312,11 @@
                 }
             }
 
-            sql = $"DELETE FROM {tableName} WHERE FILENAME =~filename~ AND Upload_id = ~uploadId~";
+            sql = $"DELETE FROM {tableName} WHERE Upload_id = ~uploadId~";
             ret = DbFactory.ExecuteNonQuery(connectionStr, sql, dictParams);
             if (isChunk)
             {
                 dictParams = new ()
-                {
-                    { "UploadId", uploadId }
-                };
-                sql = $"DELETE FROM {chunkTableName} WHERE UPLOAD_ID = ~UploadId~";
-                ret = DbFactory.ExecuteNonQuery(connectionStr, sql, dictParams);
-            }
-
-            return ret;
-        }
-
-        public static int RemoveFileFromDB(string tableName, string chunkTableName, string fileName, string connectionStr)
-        {
-            bool isChunk = false;
-            string uploadId = string.Empty;
-            int ret;
-            Dictionary<string, object> dictParams = new()
-            {
-                { "filename", fileName },
-            };
-
-            string sql = $"SELECT IS_CHUNK,UPLOAD_ID FROM {tableName} WHERE FILENAME =~filename~";
-            using (DbReader objRdr = DbFactory.ExecuteReader(connectionStr, sql, dictParams))
-            {
-                if (objRdr.Read())
-                {
-                    isChunk = objRdr.GetBoolean("IS_CHUNK");
-                }
-            }
-
-            sql = $"DELETE FROM {tableName} WHERE FILENAME =~filename~ AND Upload_id = ~uploadId~";
-            ret = DbFactory.ExecuteNonQuery(connectionStr, sql, dictParams);
-            if (isChunk)
-            {
-                dictParams = new()
                 {
                     { "UploadId", uploadId }
                 };
