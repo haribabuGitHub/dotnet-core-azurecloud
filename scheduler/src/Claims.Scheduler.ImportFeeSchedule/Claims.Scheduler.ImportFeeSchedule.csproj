@@ -5,9 +5,9 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="DbfDataReader" Version="0.8.0" />
-    <PackageReference Include="Microsoft.Office.Interop.Access.Dao" Version="15.0.4420.1018" />
-    <PackageReference Include="Microsoft.Office.Interop.Excel" Version="15.0.4795.1001" />
+    <PackageReference Include="DbfDataReader" Version="$(DbfDataReader)" />
+    <PackageReference Include="Microsoft.Office.Interop.Access.Dao" Version="$(MicrosoftOfficeInteropAccessDao)" />
+    <PackageReference Include="Microsoft.Office.Interop.Excel" Version="$(MicrosoftOfficeInteropExcel)" />
   </ItemGroup>
 
   <ItemGroup>
