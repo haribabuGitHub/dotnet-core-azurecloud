@@ -13,7 +13,7 @@
   <ItemGroup>
     <ProjectReference Include="..\Claims.Models\Claims.Models.csproj" />
     <ProjectReference Include="..\Claims.Security\Claims.Security.csproj" />
-    <PackageReference Include="AWSSDK.S3" Version="3.7.103.36" />
+    <PackageReference Include="AWSSDK.S3" Version="$(AWSSDKS3)" />
 	  <PackageReference Include="Microsoft.Extensions.Configuration.Binder" Version="$(MicrosoftExtensionsConfigurationBinder)" />
   </ItemGroup>
 

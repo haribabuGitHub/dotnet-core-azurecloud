@@ -83,6 +83,9 @@
     <OpenTelemetryExporterJaeger>1.5.1</OpenTelemetryExporterJaeger>
     <OpenTelemetryExporterOpenTelemetryProtocol>1.6.0</OpenTelemetryExporterOpenTelemetryProtocol>
     <OpenTelemetryExporterZipkin>1.6.0</OpenTelemetryExporterZipkin>
+    <DbfDataReader>0.8.0</DbfDataReader>
+    <MicrosoftOfficeInteropAccessDao>15.0.4420.1018</MicrosoftOfficeInteropAccessDao>
+    <MicrosoftOfficeInteropExcel>15.0.4795.1001</MicrosoftOfficeInteropExcel>
   </PropertyGroup>
   <PropertyGroup Label="Claims Package Versions">
     <ClaimsDbContext>7.0.0</ClaimsDbContext>
