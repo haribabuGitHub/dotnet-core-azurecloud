@@ -1385,7 +1385,6 @@ namespace Claims.Scheduler.ImportFeeSchedule
                 else
                 {
                     sOldFileName = m_sFeeSchedName;
-                    m_filename = sTargetDb[(sTargetDb.LastIndexOf("\\") + 1)..];
                     m_source = sTargetDb;
                 }
                 //end
@@ -2276,7 +2275,6 @@ namespace Claims.Scheduler.ImportFeeSchedule
                         if (sFileMissing != string.Empty)
                         {
                             string sFileMissingExp = "The fee tables " + sFileMissing + " is missing. Please upload all the files and try again. Please make sure you have uploaded all files needed for importing the fee schedule before clicking on the finish button.";
-                            sFileMissing = string.Empty;
                             throw new RMAppException(sFileMissingExp);
                         }
                         //abisht MITS 10623 END OF CHANGES
