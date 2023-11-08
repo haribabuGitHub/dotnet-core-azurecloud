@@ -157,7 +157,10 @@ namespace Utilities.Infrastructure.Common
                 m_LangCode = userLogin.objUser.NlsCode;
                 m_ConfigKeys = configJson;
                 m_ConnectionStringKeys = ConnectionStringKeys;
-                hostEnvironment = userLogin.HostEnvironment;
+                if (userLogin.HostEnvironment != null)
+                {
+                    hostEnvironment = userLogin.HostEnvironment;
+                }
             }
         } 
     }

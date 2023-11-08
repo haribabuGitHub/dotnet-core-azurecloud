@@ -72,6 +72,7 @@
     <PackageReference Include="Steeltoe.Extensions.Logging.DynamicLogger" Version="$(SteeltoeExtensionsLoggingDynamicLogger)" />
     <PackageReference Include="Steeltoe.Management.EndpointCore" Version="$(SteeltoeManagementEndpointCore)" />
     <PackageReference Include="Steeltoe.Management.TracingCore" Version="$(SteeltoeManagementTracingCore)" />
+	<PackageReference Include="Microsoft.VisualStudio.Azure.Containers.Tools.Targets" Version="$(MicrosoftVisualStudioAzureContainersToolsTargets)" />
     <PackageReference Include="StyleCop.Analyzers" Version="$(StyleCopAnalyzers)">
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>

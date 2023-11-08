@@ -124,7 +124,6 @@ namespace Claims.Security
         /// Views etc.</remarks>
         public UserLogin(string strUserName, string strDatabaseName, int p_iClientId, IConfiguration configuration, ConnectionStrings connectionStrings, IWebHostEnvironment hostEnvironment = null)
         {
-            this.hostEnvironment = hostEnvironment;
             this.connectionStrings = connectionStrings;
             this.configuration = configuration;
             securityConnectionString = this.connectionStrings.RMXSecurity;
@@ -144,6 +143,12 @@ namespace Claims.Security
             {
                 PopulateUserLoginData(strSQL.ToString());
             }
+
+            if (hostEnvironment != null)
+            {
+                this.hostEnvironment = hostEnvironment;
+            }
+
         } // constructor
 
         /// <summary>
