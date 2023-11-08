@@ -274,8 +274,8 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 string userDataPath = RMConfigurator.CombineFilePath(objRMConfig.UserDataPath, "BRSSourceFolder");
                 string pathCounty = "County.xlsx";
                 string pathCPT = "Cpt.xlsx";
-                string CountyFile = $" {userDataPath}\\{pathCounty}";
-                string CPTFile = $" {userDataPath}\\{pathCPT}";
+                string CountyFile = Path.Combine(userDataPath, pathCounty);
+                string CPTFile = Path.Combine(userDataPath, pathCPT);
 
                 if (File.Exists(CountyFile))
                 {

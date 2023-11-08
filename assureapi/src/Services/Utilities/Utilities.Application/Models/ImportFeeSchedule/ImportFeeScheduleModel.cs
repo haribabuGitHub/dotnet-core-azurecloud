@@ -146,5 +146,14 @@
         [Mapping(rmARef = "/Instance/Document/form/group/displaycolumn/control[@name ='Mods']")]
         public string Mods { get; set; }
 
+        /// <summary>
+        /// Gets or sets the UploadId identifier.
+        /// </summary>
+        /// <value>
+        /// The UploadId identifier.
+        /// </value>
+        [Mapping(rmARef = "/Instance/Document/form/group/displaycolumn/control[@name ='UploadId']")]
+        public string UploadId { get; set; }
+
     }
 }

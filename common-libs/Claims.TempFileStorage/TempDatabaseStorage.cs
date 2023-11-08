@@ -156,6 +156,7 @@ namespace Claims.TempFileStorage
             fileDetail.FileContent.Position = 0;
             return fileDetail;
         }
+
         public string GetUploadId(string fileName)
         {
             return Guid.NewGuid().ToString();

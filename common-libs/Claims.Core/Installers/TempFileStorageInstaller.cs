@@ -19,7 +19,7 @@ namespace Claims.Core.Installers
         internal static EFileStorageType FileStorageType(IConfiguration configData)
         {
             EFileStorageType enumFileStorageType;
-            string sFileStorageLocation = configData.GetValue<string>("TempFileStorageMode") ?? "FileSystem";
+            string sFileStorageLocation = configData.GetValue<string>("TempFileStorageMode") ?? "Database";
             enumFileStorageType = (EFileStorageType)Enum.Parse(typeof(EFileStorageType), sFileStorageLocation);
             return enumFileStorageType;
         }

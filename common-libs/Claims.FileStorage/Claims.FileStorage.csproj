@@ -3,7 +3,6 @@
   <PropertyGroup>
 	  <TargetFramework>$(NetCoreTargetVersion)</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
-    <Nullable>enable</Nullable>
     <CodeAnalysisRuleSet>..\..\assureapi\src\.sonarlint\cfmanagercsharp.ruleset</CodeAnalysisRuleSet>
   </PropertyGroup>
 
@@ -14,7 +13,7 @@
   <ItemGroup>
     <ProjectReference Include="..\Claims.Models\Claims.Models.csproj" />
     <ProjectReference Include="..\Claims.Security\Claims.Security.csproj" />
-    <ProjectReference Include="..\Claims.TempFileStorage\Claims.TempFileStorage.csproj" />
+    <PackageReference Include="AWSSDK.S3" Version="3.7.103.36" />
 	  <PackageReference Include="Microsoft.Extensions.Configuration.Binder" Version="$(MicrosoftExtensionsConfigurationBinder)" />
   </ItemGroup>
 

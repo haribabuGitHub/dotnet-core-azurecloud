@@ -8,12 +8,9 @@
     using CronExpressionDescriptor;
     using Microsoft.Extensions.Configuration;
     using System;
-    using System.Collections.Generic;
     using System.Collections.Specialized;
     using System.IO;
-    using System.IO.Compression;
     using System.Linq;
-    using System.Text.RegularExpressions;
     using System.Xml;
     using Utilities.Application.Models.ImportFeeSchedule;
 
@@ -102,17 +99,14 @@
         public XmlDocument UploadFeeScheduleFile()
         {
 
-            bool isXlsxFile;
+            bool isXlsxFile = false;
             string fileName = string.Empty;
-            string filePath = string.Empty;
-            int feeScheduleTableId = 0;
-            ITempFileInterface objFile;
+            int feeScheduleTableId;
             ImportFeeScheduleModel importFeeScheduleModel = new ();
             XmlElement objElm = (XmlElement)m_objXmlDoc.SelectSingleNode("//control[@name='filename']");
             if (objElm != null)
             {
                 fileName = objElm.InnerText;
-                filePath = Path.Combine(m_strBRSSourcePath, fileName);
             }
 
             objElm = (XmlElement)m_objXmlDoc.SelectSingleNode("//control[@name='Provider']");
@@ -143,30 +137,29 @@
             if (objElm != null)
                 importFeeScheduleModel.UploadStatus = objElm.InnerText;
 
-            objFile = TempFileStorageFactory.CreateInstance(StorageTypeEnumeration.TempStorageType.Database);
+            objElm = (XmlElement)m_objXmlDoc.SelectSingleNode("//control[@name='UploadId']");
+            if (objElm != null)
+                importFeeScheduleModel.UploadId = objElm.InnerText;
 
-            if (File.Exists(filePath))
+            if (!string.IsNullOrEmpty(fileName))
             {
-                byte[] bytes = File.ReadAllBytes(filePath);
-                using MemoryStream stream = new (bytes);
-                using ZipArchive archive = new (stream);
-                isXlsxFile = ExtractFiles(archive);
-               
-                feeScheduleTableId = CheckDuplicateRecord(importFeeScheduleModel, isXlsxFile);
-
-                Dictionary<string, string> parms = new()
+                string extension = fileName.Split('.').LastOrDefault();
+                if (extension != null && extension.Equals("xlsx"))
                 {
-                    { "filename", fileName },
-                    { "ConnString", m_sConnStr },
-                    { "ModuleName", "" }
-                };
-
-                FileStorageOutPut fileStorageOutPut = objFile.Add(parms, bytes);
-
-                if (fileStorageOutPut.RowId > 0)
-                {
-                    ScheduleTask(fileStorageOutPut.RowId, importFeeScheduleModel, feeScheduleTableId);
+                    isXlsxFile = true;
                 }
+            }
+
+            bool isUploadedFileExist = CheckTempTableFileByUplodId(importFeeScheduleModel.UploadId);
+
+            if (isUploadedFileExist)
+            {
+                feeScheduleTableId = CheckDuplicateRecord(importFeeScheduleModel, isXlsxFile);
+                ScheduleTask(importFeeScheduleModel, feeScheduleTableId);
+            }
+            else
+            {
+                throw new RMAppException(Globalization.GetString("BRSImportSchedule.ImportSchedule.UplodedFileNotfound", m_iClientId));
             }
 
             return m_objXmlDoc;
@@ -190,25 +183,17 @@
             return feeScheduleTableId;
         }
 
-        /// <summary>
-        /// ExtractFiles.
-        /// </summary>
-        /// <param name="archive">archive.</param>
-        /// <param name="subDir">subDir.</param>
-        private static bool ExtractFiles(ZipArchive archive)
+        private bool CheckTempTableFileByUplodId(string uploadId)
         {
-            bool isxlsxFile = false;
-            for (int i = 0; i < archive.Entries.Count; i++)
+            bool isUploadedFileExist = false;
+            using (DbReader objRdr = DbFactory.GetDbReader(m_sConnStr, "SELECT FILENAME, UPLOAD_ID FROM TEMP_DOCUMENT_STORAGE WHERE UPLOAD_ID='" + uploadId + "'"))
             {
-                ZipArchiveEntry entry = archive.Entries[i];
-                if (archive.Entries.Count == 1 && entry.Name != null && entry.Name.Contains(".xlsx"))
+                if (objRdr.Read() && !string.IsNullOrEmpty(objRdr.GetString("FILENAME")) && !string.IsNullOrEmpty(objRdr.GetString("UPLOAD_ID")))
                 {
-                    isxlsxFile = true;
-                    break;
+                    isUploadedFileExist = true;
                 }
             }
-
-            return isxlsxFile;
+            return isUploadedFileExist;
         }
 
         /// <summary>
@@ -227,7 +212,7 @@
             return iNextUid;
         }
 
-        private void ScheduleTask(int tempFileRowId, ImportFeeScheduleModel importFeeScheduleModel, int feeScheduleTableId)
+        private void ScheduleTask(ImportFeeScheduleModel importFeeScheduleModel, int feeScheduleTableId)
         {
             TaskManager objTaskManager;
             string sTMConnectionString;
@@ -294,8 +279,8 @@
                             + UserLogin.objRiskmasterDatabase.DataSourceName
                             + "</arg><arg type=\"loginname\" key=\"loginname\">"
                             + UserLogin.LoginName
-                            + "</arg><arg type=\"tempfilerowid\" key=\"tempfilerowid\">"
-                            + Conversion.ConvertObjToStr(tempFileRowId)
+                            + "</arg><arg type=\"uploadid\" key=\"uploadid\">"
+                            + importFeeScheduleModel.UploadId
                             + "</arg><arg type=\"importfeeSchedule\"  key=\"jobid\">0</arg>"
                             + "<arg type =\"clientid\" key=\"clientid\">"
                             + Conversion.ConvertObjToStr(UserLogin.ClientId)

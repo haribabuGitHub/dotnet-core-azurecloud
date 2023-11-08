@@ -72,13 +72,14 @@
 			<item title='Proceed Calculation Options' visible='True' active='True' sysName='RISKMASTERUX' sysModuleName='proceedcalcoptions' recordId='0' href='/RiskmasterUX/lifeClaim/#/proceedcalcoption' pageid="9224"/>
 			<item title="WC Transaction Mappings" visible="True" active="True" sysName='UTILITIES' sysModuleName="wctransactionmappings" params="" href="/utilities/workerscomptransmapping" pageid="996"/>
 			<item title='Work Loss/Restrictions Mapping' visible='True' active='True'  sysName='UTILITIES' sysModuleName='worklossrestrictions' href='/utilities/worklossrestrictions' pageid="295"/>
-			<item title='Fee Schedule' visible='True' active='True' sysName='RISKMASTERUX' sysModuleName='BRSFeeTable' recordId='0' href='UI/Utilities/Manager/BRS Setup/BRSFeeTable'/>
+			<item title='Fee Schedule (old)' visible='True' active='True' sysName='RISKMASTERUX' sysModuleName='BRSFeeTable' recordId='0' href='UI/Utilities/Manager/BRS Setup/BRSFeeTable'/>
 			<item title='Import Fee Schedule' visible='True' active='True' sysName='RISKMASTERUX' sysModuleName='BRSImportSchedule1' recordId='0' href='UI/Utilities/Manager/BRS Setup/BRSImportSchedule1'/>
 			<item title='Control Request' visible='True' active='True' sysName='RISKMASTERUX' sysModuleName='ControlRequest' recordId='0' href='UI/Funds/ControlRequest'/>
 			<item title='Fiscal Year Setup' visible='True' active='True' sysName='RISKMASTERUX' sysModuleName='FiscalYearSetup' recordId='0' href='UI/Utilities/Manager/FiscalYearSetup'/>
 			<item title='Transaction Type Change' visible='True' active='True' sysName='UTILITIES' sysModuleName='transactiontypechange' recordId='0' href='/utilities/transactiontypechange' pageid="389"/>
 			<item title='Reserve Worksheet' visible='True' active='True' sysName='RISKMASTERUX' sysModuleName='RSWCustomization' recordId='0' href='UI/Utilities/RSWSheetCustomization/RSWCustomization' params='?sClaimId=0'/>
 			<item title='Tax and Offset Mapping' visible="True" active="True" sysName='UTILITIES' sysModuleName="taxoffset" params="" href="/utilities/taxoffset" pageid="615"/>
+                        <item title='Fee Schedule' visible='True' active='True' sysName='UTILITIES' sysModuleName='feeschedule' href='/utilities/feeschedule'/>
 		</item>
 		<item title='Managers' iconName='supervised_user_circle' visible='True' active='True' sysName='UTILITIES' href="">
 			<item title="Adjuster Transfer" visible='True' active='True' sysName='RISKMASTERUX' sysModuleName='adjusterTransfer' href='/RiskmasterUX/claimtools/#/adjustertransfer'/>
