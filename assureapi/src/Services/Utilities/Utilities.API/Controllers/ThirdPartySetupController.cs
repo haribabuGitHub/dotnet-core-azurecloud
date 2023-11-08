@@ -114,7 +114,7 @@ namespace Claims.UtilitiesAPI.Controllers
 
         public IActionResult ThirdPartyInterfaces(TpaInterface tpaInterface)
         {
-            XmlDocument xmlTemplate = new XmlDocument();
+            XmlDocument xmlTemplate;
             XmlDocument xmlDocumentOut = new XmlDocument();
             BusinessAdaptorErrors businessAdaptorErrors = new BusinessAdaptorErrors(this.ClientId);
             try
@@ -200,7 +200,7 @@ namespace Claims.UtilitiesAPI.Controllers
             {
                 TPAProcessCodeMapping tPAProcessCodeMapping = new TPAProcessCodeMapping();
                 FormatThirdPartyMappings formatThirdPartyMappings = new FormatThirdPartyMappings();
-                UserLogin objUserLogin = new UserLogin(this.UserName, this.DSNName, this.ClientId, this.Configuration, this.ConnectionStrings);
+                UserLogin objUserLogin = new UserLogin(this.UserName, this.DSNName, this.ClientId, this.Configuration, this.ConnectionStrings, this.HostEnvironment);
                 TPSProcessCodeMappingAdaptor tPACodeMappingAdaptor = new TPSProcessCodeMappingAdaptor();
                 tPACodeMappingAdaptor.SetSecurityInfo(objUserLogin, this.ClientId, this.Configuration, this.ConnectionStrings);
                 this.processCodeMappingAdaptor = tPACodeMappingAdaptor;
@@ -249,7 +249,7 @@ namespace Claims.UtilitiesAPI.Controllers
             {
                 TPAProcessCodeMapping tPAProcessCodeMapping = new TPAProcessCodeMapping();
                 FormatThirdPartyMappings formatThirdPartyMappings = new FormatThirdPartyMappings();
-                UserLogin objUserLogin = new UserLogin(this.UserName, this.DSNName, this.ClientId, this.Configuration, this.ConnectionStrings);
+                UserLogin objUserLogin = new UserLogin(this.UserName, this.DSNName, this.ClientId, this.Configuration, this.ConnectionStrings, this.HostEnvironment);
                 TPSProcessCodeMappingAdaptor tPACodeMappingAdaptor = new TPSProcessCodeMappingAdaptor();
                 tPACodeMappingAdaptor.SetSecurityInfo(objUserLogin, this.ClientId, this.Configuration, this.ConnectionStrings);
                 this.processCodeMappingAdaptor = tPACodeMappingAdaptor;
@@ -292,7 +292,7 @@ namespace Claims.UtilitiesAPI.Controllers
             try
             {
                 FormatThirdPartyMappings formatThirdPartyMappings = new FormatThirdPartyMappings();
-                UserLogin objUserLogin = new UserLogin(this.UserName, this.DSNName, this.ClientId, this.Configuration, this.ConnectionStrings);
+                UserLogin objUserLogin = new UserLogin(this.UserName, this.DSNName, this.ClientId, this.Configuration, this.ConnectionStrings, this.HostEnvironment);
                 TPSProcessCodeMappingAdaptor tPACodeMappingAdaptor = new TPSProcessCodeMappingAdaptor();
                 tPACodeMappingAdaptor.SetSecurityInfo(objUserLogin, this.ClientId, this.Configuration, this.ConnectionStrings);
                 this.processCodeMappingAdaptor = tPACodeMappingAdaptor;
@@ -340,14 +340,14 @@ namespace Claims.UtilitiesAPI.Controllers
         [Route("tpa", Name = "ThirdPartyCodeMapping")]
         public IActionResult ThirdPartyCodeMapping()
         {
-            XmlDocument xmlTemplate = new XmlDocument();
+            XmlDocument xmlTemplate;
             XmlDocument xmlDocumentOut = new XmlDocument();
             FormatThirdPartyMappings formatThirdPartyMappings = new FormatThirdPartyMappings();
             BusinessAdaptorErrors businessAdaptorErrors = new BusinessAdaptorErrors(this.ClientId);
             ThirdPartyProcess thirdPartyProcess = new ThirdPartyProcess();
             try
             {
-                UserLogin objUserLogin = new UserLogin(this.UserName, this.DSNName, this.ClientId, this.Configuration, this.ConnectionStrings);
+                UserLogin objUserLogin = new UserLogin(this.UserName, this.DSNName, this.ClientId, this.Configuration, this.ConnectionStrings, this.HostEnvironment);
                 TPACodeMappingAdaptor tPACodeMappingAdaptor = new TPACodeMappingAdaptor();
                 tPACodeMappingAdaptor.SetSecurityInfo(objUserLogin, this.ClientId, this.Configuration, this.ConnectionStrings);
                 this.tPACodeMapping = tPACodeMappingAdaptor;
@@ -357,7 +357,7 @@ namespace Claims.UtilitiesAPI.Controllers
                 string sSelProcessType = string.Empty;
                 this.tPACodeMapping.GetProcessTypes(xmlTemplate, ref xmlDocumentOut, ref businessAdaptorErrors);
                 formatThirdPartyMappings.FormatProcessTypes(xmlDocumentOut, ref mappedCodesDetails);
-                thirdPartyProcess.ProcessNamesValue = mappedCodesDetails.ProcessNames.FirstOrDefault().Value;
+                thirdPartyProcess.ProcessNamesValue = ThirdPartySetupHelper.GetSpecificListValue(mappedCodesDetails.ProcessNames);
                 mappedCodesDetails.TPAImportNames = new List<ComboItems>();
                 if (string.Compare(thirdPartyProcess.ProcessNamesText, "TPA", true) == 0)
                 {
@@ -368,25 +368,25 @@ namespace Claims.UtilitiesAPI.Controllers
                     formatThirdPartyMappings.FormatTPASystem(xmlDocumentOut, ref mappedCodesDetails);
                     if (mappedCodesDetails.TPAImportNames != null && mappedCodesDetails.TPAImportNames.Count > 0)
                     {
-                        thirdPartyProcess.TPAImportNamesValue = mappedCodesDetails.TPAImportNames.FirstOrDefault().Value;
+                        thirdPartyProcess.TPAImportNamesValue = ThirdPartySetupHelper.GetSpecificListValue(mappedCodesDetails.TPAImportNames);
                     }
                     else
                     {
-                        thirdPartyProcess.TPAImportNamesValue = "";
+                        thirdPartyProcess.TPAImportNamesValue = string.Empty;
                     }
                 }
 
-                thirdPartyProcess.ProcessNamesText = mappedCodesDetails.ProcessNames.FirstOrDefault().Label;
+                thirdPartyProcess.ProcessNamesText = ThirdPartySetupHelper.GetSpecificListValue(mappedCodesDetails.ProcessNames);
                 xmlTemplate = ThirdPartySetupHelper.GetMessageTemplateForCodeTypes(thirdPartyProcess);
                 this.tPACodeMapping.Get(xmlTemplate, ref xmlDocumentOut, ref businessAdaptorErrors);
                 formatThirdPartyMappings.FormatCodeTypes(xmlDocumentOut, ref mappedCodesDetails);
                 if (mappedCodesDetails.CodeType != null && mappedCodesDetails.CodeType.Count > 0)
                 {
-                    thirdPartyProcess.CodeTypeValue = mappedCodesDetails.CodeType.FirstOrDefault().Value;
+                    thirdPartyProcess.CodeTypeValue = ThirdPartySetupHelper.GetSpecificListValue(mappedCodesDetails.CodeType);
                 }
                 else
                 {
-                    thirdPartyProcess.CodeTypeValue = "";
+                    thirdPartyProcess.CodeTypeValue = string.Empty;
                 }
 
                 xmlTemplate = ThirdPartySetupHelper.GetMessageTemplateForRMCodeTypes(thirdPartyProcess);
@@ -394,11 +394,11 @@ namespace Claims.UtilitiesAPI.Controllers
                 formatThirdPartyMappings.FormatRMCodeTypes(xmlDocumentOut, ref mappedCodesDetails);
                 if (mappedCodesDetails.RMCodeType != null && mappedCodesDetails.RMCodeType.Count > 0)
                 {
-                    thirdPartyProcess.RMCodeTypeValue = mappedCodesDetails.RMCodeType.FirstOrDefault().Value;
+                    thirdPartyProcess.RMCodeTypeValue = ThirdPartySetupHelper.GetSpecificListValue(mappedCodesDetails.RMCodeType);
                 }
                 else
                 {
-                    thirdPartyProcess.RMCodeTypeValue = "";
+                    thirdPartyProcess.RMCodeTypeValue = string.Empty;
                 }
 
                 xmlTemplate = ThirdPartySetupHelper.GetMessageTemplateForCodeDetails(thirdPartyProcess);
@@ -439,7 +439,7 @@ namespace Claims.UtilitiesAPI.Controllers
             MappedCodesDetails mappedCodesDetails = new MappedCodesDetails();
             try
             {
-                UserLogin objUserLogin = new UserLogin(this.UserName, this.DSNName, this.ClientId, this.Configuration, this.ConnectionStrings);
+                UserLogin objUserLogin = new UserLogin(this.UserName, this.DSNName, this.ClientId, this.Configuration, this.ConnectionStrings, this.HostEnvironment);
                 TPACodeMappingAdaptor tPACodeMappingAdaptor = new TPACodeMappingAdaptor();
                 tPACodeMappingAdaptor.SetSecurityInfo(objUserLogin, this.ClientId, this.Configuration, this.ConnectionStrings);
                 this.tPACodeMapping = tPACodeMappingAdaptor;
@@ -447,7 +447,7 @@ namespace Claims.UtilitiesAPI.Controllers
 
                 this.tPACodeMapping.GetProcessTypes(xmlTemplate, ref xmlDocumentOut, ref businessAdaptorErrors);
                 formatThirdPartyMappings.FormatProcessTypes(xmlDocumentOut, ref mappedCodesDetails);
-                thirdPartyProcess.ProcessNamesText = mappedCodesDetails.ProcessNames.FirstOrDefault(x => x.Value == processid.ToString()).Label;
+                thirdPartyProcess.ProcessNamesText = mappedCodesDetails.ProcessNames.Find(x => x.Value == processid.ToString()).Label;
                 mappedCodesDetails.TPAImportNames = new List<ComboItems>();
                 if (string.Compare(thirdPartyProcess.ProcessNamesText, "TPA", true) == 0)
                 {
@@ -458,11 +458,11 @@ namespace Claims.UtilitiesAPI.Controllers
                     formatThirdPartyMappings.FormatTPASystem(xmlDocumentOut, ref mappedCodesDetails);
                     if (mappedCodesDetails.TPAImportNames != null && mappedCodesDetails.TPAImportNames.Count > 0)
                     {
-                        thirdPartyProcess.TPAImportNamesValue = mappedCodesDetails.TPAImportNames.FirstOrDefault().Value;
+                        thirdPartyProcess.TPAImportNamesValue = ThirdPartySetupHelper.GetSpecificListValue(mappedCodesDetails.TPAImportNames);
                     }
                     else
                     {
-                        thirdPartyProcess.TPAImportNamesValue = "";
+                        thirdPartyProcess.TPAImportNamesValue = string.Empty;
                     }
                 }
 
@@ -472,11 +472,11 @@ namespace Claims.UtilitiesAPI.Controllers
                 formatThirdPartyMappings.FormatTPASystemCodesDetails(xmlDocumentOut, ref mappedCodesDetails);
                 if (mappedCodesDetails.CodeType != null && mappedCodesDetails.CodeType.Count > 0)
                 {
-                    thirdPartyProcess.CodeTypeValue = mappedCodesDetails.CodeType.FirstOrDefault().Value;
+                    thirdPartyProcess.CodeTypeValue = ThirdPartySetupHelper.GetSpecificListValue(mappedCodesDetails.CodeType);
                 }
                 else
                 {
-                    thirdPartyProcess.CodeTypeValue = "";
+                    thirdPartyProcess.CodeTypeValue = string.Empty;
                 }
 
                 xmlTemplate = ThirdPartySetupHelper.GetMessageTemplateForRMCodeTypes(thirdPartyProcess);
@@ -484,11 +484,11 @@ namespace Claims.UtilitiesAPI.Controllers
                 formatThirdPartyMappings.FormatRMCodeTypes(xmlDocumentOut, ref mappedCodesDetails);
                 if (mappedCodesDetails.RMCodeType != null && mappedCodesDetails.RMCodeType.Count > 0)
                 {
-                    thirdPartyProcess.RMCodeTypeValue = mappedCodesDetails.RMCodeType.FirstOrDefault().Value;
+                    thirdPartyProcess.RMCodeTypeValue = ThirdPartySetupHelper.GetSpecificListValue(mappedCodesDetails.RMCodeType);
                 }
                 else
                 {
-                    thirdPartyProcess.RMCodeTypeValue = "";
+                    thirdPartyProcess.RMCodeTypeValue = string.Empty;
                 }
 
                 xmlTemplate = ThirdPartySetupHelper.GetMessageTemplateForCodeDetails(thirdPartyProcess);
@@ -528,7 +528,7 @@ namespace Claims.UtilitiesAPI.Controllers
             MappedCodesDetails mappedCodesDetails = new MappedCodesDetails();
             try
             {
-                UserLogin objUserLogin = new UserLogin(this.UserName, this.DSNName, this.ClientId, this.Configuration, this.ConnectionStrings);
+                UserLogin objUserLogin = new UserLogin(this.UserName, this.DSNName, this.ClientId, this.Configuration, this.ConnectionStrings, this.HostEnvironment);
                 TPACodeMappingAdaptor tPACodeMappingAdaptor = new TPACodeMappingAdaptor();
                 tPACodeMappingAdaptor.SetSecurityInfo(objUserLogin, this.ClientId, this.Configuration, this.ConnectionStrings);
                 this.tPACodeMapping = tPACodeMappingAdaptor;
@@ -537,7 +537,7 @@ namespace Claims.UtilitiesAPI.Controllers
                 formatThirdPartyMappings.FormatProcessTypes(xmlDocumentOut, ref mappedCodesDetails);
 
                 mappedCodesDetails.IsTpaProcess = true;
-                thirdPartyProcess.ProcessNamesText = mappedCodesDetails.ProcessNames.FirstOrDefault(x => x.Value == processid.ToString()).Label;
+                thirdPartyProcess.ProcessNamesText = mappedCodesDetails.ProcessNames.Find(x => x.Value == processid.ToString()).Label;
                 xmlTemplate = ThirdPartySetupHelper.GetMessageTemplateForTPATypes();
                 string sSelTPAType = string.Empty;
                 bReturnStatus = this.tPACodeMapping.GetTPASystem(xmlTemplate, ref xmlDocumentOut, ref businessAdaptorErrors);
@@ -550,7 +550,7 @@ namespace Claims.UtilitiesAPI.Controllers
                 formatThirdPartyMappings.FormatTPASystemCodesDetails(xmlDocumentOut, ref mappedCodesDetails);
                 if (mappedCodesDetails.CodeType != null && mappedCodesDetails.CodeType.Count > 0)
                 {
-                    thirdPartyProcess.CodeTypeValue = mappedCodesDetails.CodeType.FirstOrDefault().Value;
+                    thirdPartyProcess.CodeTypeValue = ThirdPartySetupHelper.GetSpecificListValue(mappedCodesDetails.CodeType);
                 }
                 else
                 {
@@ -562,11 +562,11 @@ namespace Claims.UtilitiesAPI.Controllers
                 formatThirdPartyMappings.FormatRMCodeTypes(xmlDocumentOut, ref mappedCodesDetails);
                 if (mappedCodesDetails.RMCodeType != null && mappedCodesDetails.RMCodeType.Count > 0)
                 {
-                    thirdPartyProcess.RMCodeTypeValue = mappedCodesDetails.RMCodeType.FirstOrDefault().Value;
+                    thirdPartyProcess.RMCodeTypeValue = ThirdPartySetupHelper.GetSpecificListValue(mappedCodesDetails.RMCodeType);
                 }
                 else
                 {
-                    thirdPartyProcess.RMCodeTypeValue = "";
+                    thirdPartyProcess.RMCodeTypeValue = string.Empty;
                 }
 
                 xmlTemplate = ThirdPartySetupHelper.GetMessageTemplateForCodeDetails(thirdPartyProcess);
@@ -607,14 +607,14 @@ namespace Claims.UtilitiesAPI.Controllers
             MappedCodesDetails mappedCodesDetails = new MappedCodesDetails();
             try
             {
-                UserLogin objUserLogin = new UserLogin(this.UserName, this.DSNName, this.ClientId, this.Configuration, this.ConnectionStrings);
+                UserLogin objUserLogin = new UserLogin(this.UserName, this.DSNName, this.ClientId, this.Configuration, this.ConnectionStrings, this.HostEnvironment);
                 TPACodeMappingAdaptor tPACodeMappingAdaptor = new TPACodeMappingAdaptor();
                 tPACodeMappingAdaptor.SetSecurityInfo(objUserLogin, this.ClientId, this.Configuration, this.ConnectionStrings);
                 this.tPACodeMapping = tPACodeMappingAdaptor;
                 xmlTemplate = ThirdPartySetupHelper.GetMessageTemplateForProcessTypes();
                 this.tPACodeMapping.GetProcessTypes(xmlTemplate, ref xmlDocumentOut, ref businessAdaptorErrors);
                 formatThirdPartyMappings.FormatProcessTypes(xmlDocumentOut, ref mappedCodesDetails);
-                thirdPartyProcess.ProcessNamesText = mappedCodesDetails.ProcessNames.FirstOrDefault(x => x.Value == processid.ToString()).Label;
+                thirdPartyProcess.ProcessNamesText = mappedCodesDetails.ProcessNames.Find(x => x.Value == processid.ToString()).Label;
                 mappedCodesDetails.TPAImportNames = new List<ComboItems>();
                 if (string.Compare(thirdPartyProcess.ProcessNamesText, "TPA", true) == 0)
                 {
@@ -623,7 +623,7 @@ namespace Claims.UtilitiesAPI.Controllers
                     string sSelTPAType = string.Empty;
                     bReturnStatus = this.tPACodeMapping.GetTPASystem(xmlTemplate, ref xmlDocumentOut, ref businessAdaptorErrors);
                     formatThirdPartyMappings.FormatTPASystem(xmlDocumentOut, ref mappedCodesDetails);
-                    thirdPartyProcess.TPAImportNamesValue = tpavalue > 0 ? Convert.ToString(tpavalue) : "";
+                    thirdPartyProcess.TPAImportNamesValue = tpavalue > 0 ? Convert.ToString(tpavalue) : string.Empty;
                 }
 
                 thirdPartyProcess.ProcessNamesValue = processid.ToString();
@@ -637,11 +637,12 @@ namespace Claims.UtilitiesAPI.Controllers
                 formatThirdPartyMappings.FormatRMCodeTypes(xmlDocumentOut, ref mappedCodesDetails);
                 if (mappedCodesDetails.RMCodeType != null && mappedCodesDetails.RMCodeType.Count > 0)
                 {
-                    thirdPartyProcess.RMCodeTypeValue = mappedCodesDetails.RMCodeType.FirstOrDefault().Value;
+                    var rMCodeType = mappedCodesDetails.RMCodeType.FirstOrDefault();
+                    thirdPartyProcess.RMCodeTypeValue = rMCodeType != null ? rMCodeType.Value : string.Empty;
                 }
                 else
                 {
-                    thirdPartyProcess.RMCodeTypeValue = "";
+                    thirdPartyProcess.RMCodeTypeValue = string.Empty;
                 }
 
                 xmlTemplate = ThirdPartySetupHelper.GetMessageTemplateForCodeDetails(thirdPartyProcess);
@@ -683,14 +684,14 @@ namespace Claims.UtilitiesAPI.Controllers
             MappedCodesDetails mappedCodesDetails = new MappedCodesDetails();
             try
             {
-                UserLogin objUserLogin = new UserLogin(this.UserName, this.DSNName, this.ClientId, this.Configuration, this.ConnectionStrings);
+                UserLogin objUserLogin = new UserLogin(this.UserName, this.DSNName, this.ClientId, this.Configuration, this.ConnectionStrings, this.HostEnvironment);
                 TPACodeMappingAdaptor tPACodeMappingAdaptor = new TPACodeMappingAdaptor();
                 tPACodeMappingAdaptor.SetSecurityInfo(objUserLogin, this.ClientId, this.Configuration, this.ConnectionStrings);
                 this.tPACodeMapping = tPACodeMappingAdaptor;
                 xmlTemplate = ThirdPartySetupHelper.GetMessageTemplateForProcessTypes();
                 this.tPACodeMapping.GetProcessTypes(xmlTemplate, ref xmlDocumentOut, ref businessAdaptorErrors);
                 formatThirdPartyMappings.FormatProcessTypes(xmlDocumentOut, ref mappedCodesDetails);
-                thirdPartyProcess.ProcessNamesText = mappedCodesDetails.ProcessNames.FirstOrDefault(x => x.Value == processid.ToString()).Label;
+                thirdPartyProcess.ProcessNamesText = mappedCodesDetails.ProcessNames.Find(x => x.Value == processid.ToString()).Label;
                 mappedCodesDetails.TPAImportNames = new List<ComboItems>();
                 if (string.Compare(thirdPartyProcess.ProcessNamesText, "TPA", true) == 0)
                 {
@@ -699,7 +700,7 @@ namespace Claims.UtilitiesAPI.Controllers
                     string sSelTPAType = string.Empty;
                     bReturnStatus = this.tPACodeMapping.GetTPASystem(xmlTemplate, ref xmlDocumentOut, ref businessAdaptorErrors);
                     formatThirdPartyMappings.FormatTPASystem(xmlDocumentOut, ref mappedCodesDetails);
-                    thirdPartyProcess.TPAImportNamesValue = tpavalue > 0 ? Convert.ToString(tpavalue) : "";
+                    thirdPartyProcess.TPAImportNamesValue = tpavalue > 0 ? Convert.ToString(tpavalue) : string.Empty;
                 }
 
                 thirdPartyProcess.ProcessNamesValue = processid.ToString();
@@ -745,7 +746,7 @@ namespace Claims.UtilitiesAPI.Controllers
             BusinessAdaptorErrors businessAdaptorErrors = new BusinessAdaptorErrors(this.ClientId);
             try
             {
-                UserLogin objUserLogin = new UserLogin(this.UserName, this.DSNName, this.ClientId, this.Configuration, this.ConnectionStrings);
+                UserLogin objUserLogin = new UserLogin(this.UserName, this.DSNName, this.ClientId, this.Configuration, this.ConnectionStrings, this.HostEnvironment);
                 TPACodeMappingAdaptor tPACodeMappingAdaptor = new TPACodeMappingAdaptor();
                 tPACodeMappingAdaptor.SetSecurityInfo(objUserLogin, this.ClientId, this.Configuration, this.ConnectionStrings);
                 this.tPACodeMapping = tPACodeMappingAdaptor;
@@ -788,7 +789,7 @@ namespace Claims.UtilitiesAPI.Controllers
             {
                 bool returnStatus = false;
                 FormatThirdPartyMappings formatThirdPartyMappings = new FormatThirdPartyMappings();
-                UserLogin objUserLogin = new UserLogin(this.UserName, this.DSNName, this.ClientId, this.Configuration, this.ConnectionStrings);
+                UserLogin objUserLogin = new UserLogin(this.UserName, this.DSNName, this.ClientId, this.Configuration, this.ConnectionStrings, this.HostEnvironment);
                 TPACodeMappingAdaptor tPACodeMappingAdaptor = new TPACodeMappingAdaptor();
                 tPACodeMappingAdaptor.SetSecurityInfo(objUserLogin, this.ClientId, this.Configuration, this.ConnectionStrings);
                 this.tPACodeMapping = tPACodeMappingAdaptor;
