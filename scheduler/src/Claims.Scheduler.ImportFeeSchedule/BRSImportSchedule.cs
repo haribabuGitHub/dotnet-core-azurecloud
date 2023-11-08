@@ -157,14 +157,12 @@ namespace Claims.Scheduler.ImportFeeSchedule
 
                 if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
                 {
-                    UpdateIsLinux(false);
                     m_logger.LogInformation("Operating System: {OSPlatform.Windows}", OSPlatform.Windows);
                     ImportScheduleThreadForMDB(importFeeScheduleModel);
                     
                 }
                 else
                 {
-                    UpdateIsLinux(true);
                     ImportScheduleThread(importFeeScheduleModel);
                 }
 
@@ -2416,13 +2414,6 @@ namespace Claims.Scheduler.ImportFeeSchedule
             {
                File.Delete(path);
             }
-        }
-
-        private void UpdateIsLinux(bool isLinux)
-        {
-            int isLinuxValue = isLinux ? -1 : 0;
-            string sSQL = "UPDATE PARMS_NAME_VALUE SET STR_PARM_VALUE = " + isLinuxValue + " WHERE PARM_NAME = 'IS_LINUX'";
-            DbFactory.ExecuteNonQuery(m_sConnStr, sSQL);
         }
 
         #endregion

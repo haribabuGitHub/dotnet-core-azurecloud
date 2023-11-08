@@ -8,6 +8,7 @@ namespace Utilities.API.Controllers
     using System.Collections.Generic;
     using System.Linq;
     using System.Net;
+    using System.Runtime.InteropServices;
     using System.Threading.Tasks;
     using System.Xml.Linq;
     using Claims.Common;
@@ -186,6 +187,24 @@ namespace Utilities.API.Controllers
             catch (Exception ex)
             {
                 throw new RMAppException(ex.Message);
+            }
+        }
+
+        /// <summary>
+        /// Check OS Platform.
+        /// </summary>
+        /// <returns>OS Platform Name.</returns>
+        [HttpGet]
+        [Route("platform")]
+        public IActionResult CheckOSPlatform()
+        {
+            if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
+            {
+                return this.Ok("windows");
+            }
+            else
+            {
+                return this.Ok("linux");
             }
         }
 
