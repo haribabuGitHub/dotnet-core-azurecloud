@@ -84,9 +84,9 @@ namespace Utilities.Infrastructure.Application.Utilties.Helpers
                     return true;
                 }
             }
-            catch (RMAppException p_objRMExp)
+            catch (RMAppException)
             {
-                throw p_objRMExp;
+                throw;
             }
             catch (Exception p_objExp)
             {

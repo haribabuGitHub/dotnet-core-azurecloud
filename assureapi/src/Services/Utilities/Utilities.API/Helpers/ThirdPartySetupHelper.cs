@@ -5,9 +5,12 @@
 namespace Utilities.API.Helpers
 {
     using System;
+    using System.Collections.Generic;
+    using System.Linq;
     using System.Text;
     using System.Xml;
     using System.Xml.Linq;
+    using Utilities.Application.Models.Common;
     using Utilities.Application.Models.ThirdPartySetup;
 
     /// <summary>
@@ -275,7 +278,7 @@ namespace Utilities.API.Helpers
         {
             StringBuilder xml = new StringBuilder();
             string tpaType = string.Empty;
-            tpaType = !string.IsNullOrEmpty(thirdPartyProcess.TPAImportNamesValue) ? thirdPartyProcess.TPAImportNamesValue : "";
+            tpaType = !string.IsNullOrEmpty(thirdPartyProcess.TPAImportNamesValue) ? thirdPartyProcess.TPAImportNamesValue : string.Empty;
             string processType = thirdPartyProcess.ProcessNamesText;
             XmlDocument xmlNodeDoc = new XmlDocument();
             xml.Append("<Message>");
@@ -408,6 +411,17 @@ namespace Utilities.API.Helpers
             }
 
             return xmlNodeDoc;
+        }
+
+        /// <summary>
+        /// GetSpecificListValue.
+        /// </summary>
+        /// <param name="listComboItems">listComboItems.</param>
+        /// <returns>string.</returns>
+        internal static string GetSpecificListValue(List<ComboItems> listComboItems)
+        {
+            var comoboItem = listComboItems.FirstOrDefault();
+            return comoboItem != null ? comoboItem.Value : string.Empty;
         }
     }
 }
