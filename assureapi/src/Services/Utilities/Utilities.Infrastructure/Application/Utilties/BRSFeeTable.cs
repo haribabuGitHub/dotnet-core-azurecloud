@@ -217,6 +217,16 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     }
 
                     string jobType = string.Empty;
+
+                    if ((string.IsNullOrEmpty(feeScheduleList.feeScheduleList[i].UploadStatus) || feeScheduleList.feeScheduleList[i].UploadStatus.Equals("0")) && RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
+                    {
+                        feeScheduleList.feeScheduleList[i].UploadStatus = "3";
+                    }
+                    else if ((string.IsNullOrEmpty(feeScheduleList.feeScheduleList[i].UploadStatus) || feeScheduleList.feeScheduleList[i].UploadStatus.Equals("0")) && RuntimeInformation.IsOSPlatform(OSPlatform.Linux))
+                    {
+                        feeScheduleList.feeScheduleList[i].UploadStatus = "11";
+                    }
+                    
                     string jobStatus = GetJobStatus(feeScheduleList.feeScheduleList[i].UploadStatus);
 
                     GetStatus(jobStatus, out jobType);
