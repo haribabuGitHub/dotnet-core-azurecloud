@@ -173,7 +173,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 				}
 
 				for (int i= 0; i< feeScheduleList.feeScheduleList.Count; i++)
-				{
+                {
                     using LocalCache objCache = new (ConnectString, m_iClientId, objUserLogin.Configuration, objUserLogin.ConnectionStrings);
                     string shortCode = string.Empty;
                     string stateName = string.Empty;
@@ -218,15 +218,8 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
                     string jobType = string.Empty;
 
-                    if ((string.IsNullOrEmpty(feeScheduleList.feeScheduleList[i].UploadStatus) || feeScheduleList.feeScheduleList[i].UploadStatus.Equals("0")) && RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
-                    {
-                        feeScheduleList.feeScheduleList[i].UploadStatus = "3";
-                    }
-                    else if ((string.IsNullOrEmpty(feeScheduleList.feeScheduleList[i].UploadStatus) || feeScheduleList.feeScheduleList[i].UploadStatus.Equals("0")) && RuntimeInformation.IsOSPlatform(OSPlatform.Linux))
-                    {
-                        feeScheduleList.feeScheduleList[i].UploadStatus = "11";
-                    }
-                    
+                    SetUploadStatus (feeScheduleList, i);
+
                     string jobStatus = GetJobStatus(feeScheduleList.feeScheduleList[i].UploadStatus);
 
                     GetStatus(jobStatus, out jobType);
@@ -249,13 +242,28 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     feeScheduleList.feeScheduleList[i].UcrPercList = ucrList;
                 }
 
-				return feeScheduleList;
+                return feeScheduleList;
 			}
 			catch (Exception p_objEx)
 			{
 				throw new RMAppException(Globalization.GetString("BRSFeeTable.Get.Err", m_iClientId), p_objEx);
 			}
 		}
+
+        private static void SetUploadStatus(FeeScheduleList feeScheduleList, int i)
+        {
+            if (string.IsNullOrEmpty(feeScheduleList.feeScheduleList[i].UploadStatus) || feeScheduleList.feeScheduleList[i].UploadStatus.Equals("0"))
+            {
+                if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
+                {
+                    feeScheduleList.feeScheduleList[i].UploadStatus = "3";
+                }
+                else if (RuntimeInformation.IsOSPlatform(OSPlatform.Linux))
+                {
+                    feeScheduleList.feeScheduleList[i].UploadStatus = "11";
+                }
+            }
+        }
 
         public string GetJobStatus(string uploadStateId)
         {
