@@ -7,7 +7,6 @@
     using Claims.Db;
     using Claims.ExceptionTypes;
     using Claims.Security;
-    using Microsoft.AspNetCore.Identity;
     using Microsoft.Extensions.Configuration;
     using System;
     using System.Data;
