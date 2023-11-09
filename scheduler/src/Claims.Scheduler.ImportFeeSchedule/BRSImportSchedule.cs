@@ -79,7 +79,7 @@ namespace Claims.Scheduler.ImportFeeSchedule
             localConfig = p_userLogin.Configuration;
             connectionStrings = p_userLogin.ConnectionStrings;
             m_logger.LogInformation("middle constructor BrsImportSchedule");
-            bCloudDeployed = p_userLogin.Configuration.GetValue<bool>("CloudDeployed");
+            bCloudDeployed = false;
             m_sConnStr = p_userLogin.objRiskmasterDatabase.ConnectionString;
             if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
             {
