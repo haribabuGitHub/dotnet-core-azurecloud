@@ -510,7 +510,7 @@ namespace Utilities.Application.Models.TaskManager
         /// </summary>
         [OptionsetPropertyAttribute]
         [ImportOptionsetProperty]
-        public bool InlcudeVoidsInSearch { get; set; }
+        public bool IncludeVoidsInSearch { get; set; } 
 
         /// <summary>
         /// Gets or sets check box.
