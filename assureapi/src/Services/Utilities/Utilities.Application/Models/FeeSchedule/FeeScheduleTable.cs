@@ -187,6 +187,8 @@ namespace Utilities.Application.Models.FeeSchedule
 
         public string UploadStatus { get; set; }
 
+        public EntityStatus Entity { get; set; }
+
         public string JobId { get; set; }
 
         public JobStatusOption Status { get; set; }
