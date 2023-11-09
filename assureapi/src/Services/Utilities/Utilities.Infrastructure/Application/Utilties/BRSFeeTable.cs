@@ -230,6 +230,12 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                         Type = jobType
                     };
 
+                    EntityStatus entityStatus = new()
+                    {
+                        State = jobStatus
+                    };
+
+                    feeScheduleList.feeScheduleList[i].Entity = entityStatus;
                     feeScheduleList.feeScheduleList[i].Status = jobStatusOption;
                     feeScheduleList.feeScheduleList[i].StateCode = codes;
                     feeScheduleList.feeScheduleList[i].FeeSchedule = feeScheduleList.feeScheduleList[i].OdbcName;
