@@ -119,7 +119,7 @@ namespace Claims.UtilitiesAPI.Controllers
             BusinessAdaptorErrors businessAdaptorErrors = new BusinessAdaptorErrors(this.ClientId);
             try
             {
-                UserLogin objUserLogin = new UserLogin(this.UserName, this.DSNName, this.ClientId, this.Configuration, this.ConnectionStrings);
+                UserLogin objUserLogin = new UserLogin(this.UserName, this.DSNName, this.ClientId, this.Configuration, this.ConnectionStrings, this.HostEnvironment);
                 TPACodeMappingAdaptor tPACodeMappingAdaptor = new TPACodeMappingAdaptor();
                 tPACodeMappingAdaptor.SetSecurityInfo(objUserLogin, this.ClientId, this.Configuration, this.ConnectionStrings);
                 this.tPACodeMapping = tPACodeMappingAdaptor;
@@ -159,7 +159,7 @@ namespace Claims.UtilitiesAPI.Controllers
             BusinessAdaptorErrors businessAdaptorErrors = new BusinessAdaptorErrors(this.ClientId);
             try
             {
-                UserLogin objUserLogin = new UserLogin(this.UserName, this.DSNName, this.ClientId, this.Configuration, this.ConnectionStrings);
+                UserLogin objUserLogin = new UserLogin(this.UserName, this.DSNName, this.ClientId, this.Configuration, this.ConnectionStrings, this.HostEnvironment);
                 TPACodeMappingAdaptor tPACodeMappingAdaptor = new TPACodeMappingAdaptor();
                 tPACodeMappingAdaptor.SetSecurityInfo(objUserLogin, this.ClientId, this.Configuration, this.ConnectionStrings);
                 this.tPACodeMapping = tPACodeMappingAdaptor;
