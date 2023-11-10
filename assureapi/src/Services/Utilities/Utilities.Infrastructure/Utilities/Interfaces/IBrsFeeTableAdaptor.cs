@@ -11,15 +11,16 @@ namespace Utilities.Infrastructure
 	/// </summary>
 	public interface IBrsFeeTableAdaptor
     {
-		/// <summary>
-		/// This method is a wrapper to Riskmaster.Application.RMUtilities.BRSFeeTable.Get() method.
-		/// </summary>
-		/// <param name="p_objXmlIn">Input XML document</param>
-		/// <param name="feeScheduleList">feeScheduleList</param>
-		/// <param name="p_objErrOut">Collection of Errors/Messages</param>
-		/// <param name="objUserLogin"> User Login</param>
-		/// <returns>True/False for success or failure of the function</returns>
-		public bool Get(XmlDocument p_objXmlIn, ref FeeScheduleList feeScheduleList, ref BusinessAdaptorErrors p_objErrOut, UserLogin objUserLogin);
+        /// <summary>
+        /// This method is a wrapper to Riskmaster.Application.RMUtilities.BRSFeeTable.Get() method.
+        /// </summary>
+        /// <param name="p_objXmlIn">Input XML document</param>
+        /// <param name="feeScheduleList">feeScheduleList</param>
+        /// <param name="p_objErrOut">Collection of Errors/Messages</param>
+        /// <param name="objUserLogin"> User Login</param>
+        /// <param name="lookupSearchFilter"> lookupSearchFilter</param>
+        /// <returns>True/False for success or failure of the function</returns>
+        public bool Get(XmlDocument p_objXmlIn, ref FeeScheduleList feeScheduleList, ref BusinessAdaptorErrors p_objErrOut, UserLogin objUserLogin, string lookupSearchFilter);
 
 		/// <summary>
 		/// This method is a wrapper to BRSFeeTable.GetMdbList() method.

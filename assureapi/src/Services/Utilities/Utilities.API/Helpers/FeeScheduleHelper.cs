@@ -6,11 +6,14 @@
 namespace Utilities.API.Helpers
 {
     using System;
+    using System.Collections.Generic;
+    using System.Linq;
     using System.Text;
     using System.Xml;
     using System.Xml.Linq;
     using Claims.Cache;
     using Claims.Common;
+    using Claims.Db;
     using Claims.ExceptionTypes;
     using Claims.Models;
     using Claims.Security;
@@ -343,14 +346,15 @@ namespace Utilities.API.Helpers
         /// </summary>
         /// <param name="objUserLogin">The objUserLogin.</param>
         /// <param name="brsFeeTableAdaptor">The brsFeeTableAdaptor.</param>
+        /// <param name="lookupSearchFilter">The lookupSearchFilter.</param>
         /// <returns>Fee Schedule List.</returns>
-        internal static FeeScheduleList GetFeeScheduleList(UserLogin objUserLogin, IBrsFeeTableAdaptor brsFeeTableAdaptor)
+        internal static FeeScheduleList GetFeeScheduleList(UserLogin objUserLogin, IBrsFeeTableAdaptor brsFeeTableAdaptor, string lookupSearchFilter)
         {
             FeeScheduleList feeScheduleList = new ();
             XmlDocument xmlTemplate;
             xmlTemplate = InputXMLDoc();
             BusinessAdaptorErrors businessAdaptorErrors = new (objUserLogin.ClientId);
-            brsFeeTableAdaptor.Get(xmlTemplate, ref feeScheduleList, ref businessAdaptorErrors, objUserLogin);
+            brsFeeTableAdaptor.Get(xmlTemplate, ref feeScheduleList, ref businessAdaptorErrors, objUserLogin, lookupSearchFilter);
             if (businessAdaptorErrors.Count > 0)
             {
                 throw new RMAppException(businessAdaptorErrors[0].oException.InnerException.Message);
@@ -565,6 +569,27 @@ namespace Utilities.API.Helpers
         }
 
         /// <summary>
+        /// Get Lookup Filter.
+        /// </summary>
+        /// <param name="requestParams">requestParams.</param>
+        /// <param name="userLogin">userLogin.</param>
+        /// <returns>string filterExpression.</returns>
+        internal static string GetLookupFilter(Dictionary<string, string> requestParams, UserLogin userLogin)
+        {
+            string filterString = "userTableName,calcType,startDate,status";
+            List<string> filterColumns;
+            filterColumns = filterString.Split(",").ToList();
+            int count = 0;
+            string filterExpression = string.Empty;
+            foreach (var filterPair in filterColumns)
+            {
+                ProcessFilter(requestParams, userLogin, ref count, ref filterExpression, filterPair);
+            }
+
+            return filterExpression;
+        }
+
+        /// <summary>
         /// GetFeeScheduleTypeName .
         /// </summary>
         /// <param name="feeScheduleTypeId">The feeScheduleTypeId.</param>
@@ -695,6 +720,97 @@ namespace Utilities.API.Helpers
 
             xmlNodeDoc = ReturnXmlDocument(strXml);
             return xmlNodeDoc;
+        }
+
+        /// <summary>
+        /// ProcessFilter.
+        /// </summary>
+        /// <param name="requestParams">requestParams.</param>
+        /// <param name="userLogin">userLogin.</param>
+        /// <param name="count">count.</param>
+        /// <param name="filterExpression">filterExpression.</param>
+        /// <param name="filterPair">filterPair.</param>
+        private static void ProcessFilter(Dictionary<string, string> requestParams, UserLogin userLogin, ref int count, ref string filterExpression, string filterPair)
+        {
+            if (requestParams.Any(x => x.Key.ToLower() == filterPair.ToLower()))
+            {
+                string key = requestParams.FirstOrDefault(x => x.Key.ToLower() == filterPair.ToLower()).Key;
+                string value = requestParams.FirstOrDefault(x => x.Key.ToLower() == filterPair.ToLower()).Value;
+                if (count > 0 && !string.IsNullOrEmpty(key) && !string.IsNullOrEmpty(value))
+                {
+                    filterExpression = filterExpression.ToUpper() + " AND ";
+                }
+
+                if (!string.IsNullOrEmpty(key) && !string.IsNullOrEmpty(value))
+                {
+                    switch (key.ToLower())
+                    {
+                        case "usertablename":
+                            key = "USER_TABLE_NAME";
+                            break;
+                        case "calctype":
+                            key = "CALC_TYPE";
+                            value = GetFeeScheduleTypeIdByName(value);
+                            break;
+                        case "startdt":
+                            key = "START_DATE";
+                            break;
+                        case "uploadstatus":
+                            key = "UPLOAD_STATUS";
+                            break;
+                    }
+
+                    key = SetKeyForOracle(userLogin, key);
+                    filterExpression = string.Format("{0} {1} LIKE '%{2}%'", filterExpression.ToUpper(), key.ToUpper(), value.ToUpper());
+                }
+
+                count++;
+            }
+        }
+
+        private static string SetKeyForOracle(UserLogin userLogin, string key)
+        {
+            if (DbFactory.IsOracleDatabase(userLogin.objRiskmasterDatabase.ConnectionString))
+            {
+                key = $"UPPER({key})";
+            }
+
+            return key;
+        }
+
+        private static string GetFeeScheduleTypeIdByName(string name)
+        {
+            Dictionary<string, int> dicBRSDatabaseType = new (StringComparer.OrdinalIgnoreCase)
+                    {
+                        { "UCR 1994 (old)", 0 },
+                        { "UCR 1995 to Present", 1 },
+                        { "Workers' Compensation 1999 (old)", 2 },
+                        { "Outpatient Style", 3 },
+                        { "HCPCS Style", 4 },
+                        { "Anesthesia", 7 },
+                        { "Dental UCR-1995 Style", 8 },
+                        { "Ohio Workers' Comp 1996 (old)", 9 },
+                        { "Ohio Wrks' Comp 1997", 10 },
+                        { "St. Anthony for Nevada", 11 },
+                        { "Basic User Entered Schedule", 12 },
+                        { "Workers' Compensation 2000", 13 },
+                        { "Extended BRS Schedule", 14 },
+                        { "Free Entry Pharmacy *", 15 },
+                        { "Free Entry Hospital *", 16 },
+                        { "Generic Free Entry *", 17 },
+                        { "Free Entry Dental *", 18 },
+                        { "OWCP Fee Schedule", 19 },
+                        { "Florida Only Hospital", 20 },
+                    };
+
+            if (!dicBRSDatabaseType.TryGetValue(name, out int value))
+            {
+                return name;
+            }
+            else
+            {
+                return Conversion.ConvertObjToStr(value);
+            }
         }
     }
 }
