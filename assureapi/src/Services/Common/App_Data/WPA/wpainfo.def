@@ -51,6 +51,7 @@
   ID=1
   Name=X Days From Event Date
   Type=Duration
+  Recurrflag=False
   Min=1
   Max=999999
   Default=10
@@ -64,6 +65,7 @@
   ID=2
   Name=X Days From Date Reported
   Type=Duration
+  Recurrflag=False
   Min=1
   Max=999999
   Default=10
@@ -77,6 +79,7 @@
   ID=3
   Name=X Days From Claim Date
   Type=Duration
+  Recurrflag=False
   Min=1
   Max=999999
   Default=10
@@ -89,6 +92,7 @@
   ID=4
   Name=X Days From Date Closed
   Type=Duration
+  Recurrflag=False
   Min=1
   Max=999999
   Default=10
@@ -101,6 +105,7 @@
   ID=11
   Name=X Days From Date Added
   Type=Duration
+  Recurrflag=False
   Min=1
   Max=999999
   Default=10
@@ -113,6 +118,7 @@
   ID=12
   Name=X Days From Date Last Updated
   Type=Duration
+  Recurrflag=False
   Min=1
   Max=999999
   Default=10
@@ -125,6 +131,7 @@
   ID=16
   Name=X Days From Suit Date
   Type=Duration
+  Recurrflag=False
   Min=1
   Max=999999
   Default=10
@@ -138,6 +145,7 @@
   ID=17
   Name=X Days Before Court Date
   Type=Duration
+  Recurrflag=False
   Min=1
   Max=999999
   Default=10
@@ -153,6 +161,7 @@
   ID=5
   Name=Adjuster(s)
   Type=List
+  Recurrflag=True
   Table=Entity
   SQLFill=SELECT FIRST_NAME, LAST_NAME, ENTITY_ID FROM ENTITY WHERE ENTITY_TABLE_ID = 1047 AND DELETED_FLAG = 0
   SQLFrom=CLAIM_ADJUSTER
@@ -161,6 +170,7 @@
   ID=6
   Name=Line(s) of Business
   Type=List
+  Recurrflag=True
   Table=Code
   SQLFill=SELECT CODES_TEXT.CODE_DESC,CODES.CODE_ID FROM CODES,CODES_TEXT WHERE CODES.TABLE_ID = 1027 AND CODES_TEXT.CODE_ID = CODES.CODE_ID AND CODES.DELETED_FLAG = 0
   SQLWhere={CLAIM.LINE_OF_BUS_CODE IN ([OPTION])}
@@ -168,6 +178,7 @@
   ID=7
   Name=Claim Type(s)
   Type=List
+  Recurrflag=True
   Table=Code
   SQLFill=SELECT CODES_TEXT.CODE_DESC,CODES.CODE_ID FROM CODES,CODES_TEXT WHERE CODES.TABLE_ID = 1023 AND CODES_TEXT.CODE_ID = CODES.CODE_ID AND CODES.DELETED_FLAG = 0
   SQLWhere={CLAIM_TYPE_CODE IN ([OPTION])}
@@ -175,6 +186,7 @@
   ID=8
   Name=Claim Status(s)
   Type=List
+  Recurrflag=True
   Table=Code
 //Start:Added by igupta3 for MITS24448 Date:08/03/2013
   SQLFill=SELECT CODES_TEXT.CODE_DESC,CODES.CODE_ID FROM CODES,CODES_TEXT WHERE CODES.TABLE_ID = 1002 AND CODES.DELETED_FLAG = 0 AND CODES_TEXT.CODE_ID = CODES.CODE_ID
@@ -184,6 +196,7 @@
   ID=9
   Name=State(s)
   Type=List
+  Recurrflag=True
   Table=State
   SQLFill=SELECT STATE_NAME, STATE_ROW_ID FROM STATES WHERE DELETED_FLAG = 0
   SQLWhere={FILING_STATE_ID IN ([OPTION])}
@@ -191,6 +204,7 @@
   ID=10
   Name=Policy(s)
   Type=List
+  Recurrflag=True
   Table=Policy
   SQLFill=SELECT POLICY.POLICY_NAME, POLICY.POLICY_ID FROM POLICY, CODES WHERE CODES.TABLE_ID = 1051 AND CODES.CODE_ID = POLICY.POLICY_STATUS_CODE AND (CODES.CODE_ID = 212 OR CODES.RELATED_CODE_ID = 212)
   SQLWhere={PRIMARY_POLICY_ID IN ([OPTION])}
@@ -198,6 +212,7 @@
   ID=13
   Name=No Financial Activity for X Days
   Type=Duration
+  Recurrflag=False
   Min=1
   Max=999999
   Default=180
@@ -210,6 +225,7 @@
   ID=14
   Name=% of Reserve Usage
   Type=Text
+  Recurrflag=True
   Min=0
   Max=100
   Default=50
@@ -220,6 +236,7 @@
   ProcMsg=Recalculating Lost Work Days...
   Name=X Lost Work Days
   Type=Duration
+  Recurrflag=False
   Min=1
   Max=999999
   Default=30
@@ -229,6 +246,7 @@
   ID=18
   Name=Reserves Not Set
   Type=List
+  Recurrflag=True
   Table=Code
   SQLFill=SELECT CODES_TEXT.CODE_DESC,CODES.CODE_ID FROM CODES,CODES_TEXT WHERE CODES.TABLE_ID = 1095 AND CODES_TEXT.CODE_ID = CODES.CODE_ID AND CODES.DELETED_FLAG = 0
   SQLWhere={NOT EXISTS (SELECT * FROM RESERVE_CURRENT WHERE RESERVE_CURRENT.CLAIM_ID = CLAIM.CLAIM_ID AND RESERVE_CURRENT.RESERVE_TYPE_CODE IN ([OPTION]) AND RESERVE_CURRENT.RESERVE_AMOUNT <> 0)}
@@ -236,6 +254,7 @@
   ID=19
   Name=X Days From Date Last Worked
   Type=Duration
+  Recurrflag=False
   Min=1
   Max=999999
   Default=10
@@ -249,6 +268,7 @@
   ID=20
   Name=X Days From First Restricted Duty Date
   Type=Duration
+  Recurrflag=False
   Min=1
   Max=999999
   Default=10
@@ -262,6 +282,7 @@
   ID=21
   Name=Department(s)
   Type=List
+  Recurrflag=True
   Table=Entity
   SQLFill=SELECT FIRST_NAME, LAST_NAME, ENTITY_ID FROM ENTITY WHERE ENTITY_TABLE_ID = 1012 AND DELETED_FLAG = 0
   SQLFrom=EVENT
@@ -270,6 +291,7 @@
   ID=22
   Name=Body Part(s)
   Type=List
+  Recurrflag=True
   Table=Codes_text
   SQLFill=SELECT CODES_TEXT.CODE_DESC,CODES.CODE_ID FROM CODES,CODES_TEXT WHERE CODES.TABLE_ID=1021 AND CODES_TEXT.CODE_ID=CODES.CODE_ID AND CODES.DELETED_FLAG = 0
   SQLFrom=PERSON_INVOLVED,PI_X_BODY_PART,CLAIMANT
@@ -278,6 +300,7 @@
   ID=23
   Name=Injury Type(s)
   Type=List
+  Recurrflag=True
   Table=Codes_text
   SQLFill=SELECT CODES_TEXT.CODE_DESC,CODES.CODE_ID FROM CODES,CODES_TEXT WHERE CODES.TABLE_ID=1026 AND CODES_TEXT.CODE_ID=CODES.CODE_ID AND CODES.DELETED_FLAG=0
   SQLFrom=PERSON_INVOLVED,PI_X_INJURY,CLAIMANT
@@ -286,6 +309,7 @@
   ID=24
   Name=Treatment Code(s)
   Type=List
+  Recurrflag=True
   Table=Codes_text
   SQLFill=SELECT CODES_TEXT.CODE_DESC,CODES.CODE_ID FROM CODES,CODES_TEXT WHERE CODES.TABLE_ID=1170 AND CODES_TEXT.CODE_ID=CODES.CODE_ID AND CODES.DELETED_FLAG=0
   SQLFrom=PERSON_INVOLVED,PI_X_TREATMENT,CLAIMANT
@@ -294,6 +318,7 @@
   ID=25
   Name=No Diaries for last X Days for open claims
   Type=Duration
+  Recurrflag=False
   Min=1
   Max=999999
   Default=10
@@ -309,6 +334,7 @@
   ID=26
   Name=No Diaries for X Days fm claim Date for open claims
   Type=Duration
+  Recurrflag=False
   Min=1
   Max=999999
   Default=10
@@ -322,6 +348,7 @@
   ID=27
   Name=Total restricted Days
   Type=Duration
+  Recurrflag=True
   Min=1
   Max=999999
   Default=10
@@ -335,6 +362,7 @@
   ID=28
   Name=X Days fm date claim status changed
   Type=Duration
+  Recurrflag=False
   Min=1
   Max=999999
   Default=10
@@ -348,6 +376,7 @@
   ID=29
   Name=X Days From Est. RTW Date
   Type=Duration
+  Recurrflag=False
   Min=1
   Max=999999
   Default=10
@@ -362,6 +391,7 @@
   ID=30
   Name=X Days After SOL Date
   Type=Duration
+  Recurrflag=False
   Min=1
   Max=999999
   Default=10
@@ -392,6 +422,7 @@
   ID=31
   Name=X Days From Disability Start Date
   Type=Duration
+  Recurrflag=False
   Min=1
   Max=999999
   Default=10
@@ -404,6 +435,7 @@
   ID=32
   Name=Benefit Disability Type(s)
   Type=List
+  Recurrflag=True
   Table=Code
   SQLFill=SELECT CODES_TEXT.CODE_DESC,CODES.CODE_ID FROM CODES,CODES_TEXT WHERE CODES.TABLE_ID IN(SELECT TABLE_ID FROM GLOSSARY WHERE SYSTEM_TABLE_NAME='BENEFIT_DIS_TYPE') AND CODES_TEXT.CODE_ID = CODES.CODE_ID AND CODES.DELETED_FLAG=0
   SQLWhere={DIS_TYPE_CODE IN ([OPTION])}
@@ -411,6 +443,7 @@
   ID=33
   Name=Disability Plan(s) in Effect
   Type=List
+  Recurrflag=True
   Table=DISABILITY_PLAN
   SQLFill=SELECT DISABILITY_PLAN.PLAN_NAME, DISABILITY_PLAN.PLAN_ID FROM DISABILITY_PLAN, CODES WHERE CODES.TABLE_ID IN(SELECT TABLE_ID FROM GLOSSARY WHERE SYSTEM_TABLE_NAME='PLAN_STATUS') AND CODES.CODE_ID = DISABILITY_PLAN.PLAN_STATUS_CODE AND CODES.SHORT_CODE = 'I' AND CODES.DELETED_FLAG=0
   SQLWhere={PLAN_ID IN ([OPTION])}
@@ -418,6 +451,7 @@
   ID=34
   Name=Disability Class(es)
   Type=List
+  Recurrflag=True
   Table=DISABILITY_CLASS
   SQLFill=SELECT DISABILITY_CLASS.CLASS_NAME, DISABILITY_CLASS.CLASS_ROW_ID FROM DISABILITY_CLASS
   SQLWhere={CLASS_ROW_ID IN ([OPTION])}
@@ -425,6 +459,7 @@
   ID=35
   Name=X Days From Pay Period Start Date
   Type=Duration
+  Recurrflag=False
   Min=1
   Max=999999
   Default=10
@@ -438,6 +473,7 @@
   ID=36
   Name=X Days From Benefits Start Date
   Type=Duration
+  Recurrflag=False
   Min=1
   Max=999999
   Default=10
@@ -450,6 +486,7 @@
   ID=37
   Name=X Days Before Disability End Date
   Type=Duration
+  Recurrflag=False
   Min=1
   Max=999999
   Default=10
@@ -462,6 +499,7 @@
   ID=38
   Name=X Days Before Benefits Through Date
   Type=Duration
+  Recurrflag=False
   Min=1
   Max=999999
   Default=10
@@ -474,6 +512,7 @@
   ID=39
   Name=X Days Before Est. RTW Date
   Type=Duration
+  Recurrflag=False
   Min=1
   Max=999999
   Default=10
@@ -487,6 +526,7 @@
   ID=40
   Name=Facility(ies)
   Type=List
+  Recurrflag=True
   Table=Entity
   SQLFill=SELECT FIRST_NAME, LAST_NAME, ENTITY_ID FROM ENTITY WHERE ENTITY_TABLE_ID = 1011 AND DELETED_FLAG=0
   SQLFrom=EVENT
@@ -494,6 +534,7 @@
  [Filter]
   ID=41
   Name=Location(s)
+  Recurrflag=True
   Type=List
   Table=Entity
   SQLFill=SELECT FIRST_NAME, LAST_NAME, ENTITY_ID FROM ENTITY WHERE ENTITY_TABLE_ID = 1010 AND DELETED_FLAG=0
@@ -503,6 +544,7 @@
   ID=42
   Name=Division(s)
   Type=List
+  Recurrflag=True
   Table=Entity
   SQLFill=SELECT FIRST_NAME, LAST_NAME, ENTITY_ID FROM ENTITY WHERE ENTITY_TABLE_ID = 1009 AND DELETED_FLAG=0
   SQLFrom=EVENT
@@ -511,6 +553,7 @@
   ID=43
   Name=Region(s)
   Type=List
+  Recurrflag=True
   Table=Entity
   SQLFill=SELECT FIRST_NAME, LAST_NAME, ENTITY_ID FROM ENTITY WHERE ENTITY_TABLE_ID = 1008 AND DELETED_FLAG=0
   SQLFrom=EVENT
@@ -519,6 +562,7 @@
   ID=44
   Name=Operation(s)
   Type=List
+  Recurrflag=True
   Table=Entity
   SQLFill=SELECT FIRST_NAME, LAST_NAME, ENTITY_ID FROM ENTITY WHERE ENTITY_TABLE_ID = 1007 AND DELETED_FLAG=0
   SQLFrom=EVENT
@@ -527,6 +571,7 @@
   ID=45
   Name=Company(ies)
   Type=List
+  Recurrflag=True
   Table=Entity
   SQLFill=SELECT FIRST_NAME, LAST_NAME, ENTITY_ID FROM ENTITY WHERE ENTITY_TABLE_ID = 1006 AND DELETED_FLAG=0
   SQLFrom=EVENT
@@ -535,6 +580,7 @@
   ID=46
   Name=Client(s)
   Type=List
+  Recurrflag=True
   Table=Entity
   SQLFill=SELECT FIRST_NAME, LAST_NAME, ENTITY_ID FROM ENTITY WHERE ENTITY_TABLE_ID = 1005 AND DELETED_FLAG=0
   SQLFrom=EVENT
@@ -544,6 +590,7 @@
   ID=47
   Name=X Days fm last Adjuster Text entered
   Type=Duration
+  Recurrflag=False
   Min=1
   Max=999999
   Default=10
@@ -557,6 +604,7 @@
   ID=48
   Name=No Adj Text entered for X Days
   Type=Duration
+  Recurrflag=False
   Min=1
   Max=999999
   Default=10
@@ -572,6 +620,7 @@
   ID=49
   Name=X Days fm Renewal Date
   Type=Duration
+  Recurrflag=False
   Min=1
   Max=999999
   Default=10
@@ -586,6 +635,7 @@
   ID=50
   Name=X Days fm Reminder Sent Date
   Type=Duration
+  Recurrflag=False
   Min=1
   Max=999999
   Default=10
@@ -600,6 +650,7 @@
   ID=51
   Name=X Days fm Received Date
   Type=Duration
+  Recurrflag=False
   Min=1
   Max=999999
   Default=10
@@ -614,6 +665,7 @@
   ID=52
   Name=X Days fm Review Date
   Type=Duration
+  Recurrflag=False
   Min=1
   Max=999999
   Default=10
@@ -628,6 +680,7 @@
   ID=53
   Name=X Days fm Start Date
   Type=Duration
+  Recurrflag=False
   Min=1
   Max=999999
   Default=10
@@ -642,6 +695,7 @@
   ID=54
   Name=X Days fm End Date
   Type=Duration
+  Recurrflag=False
   Min=1
   Max=999999
   Default=10
@@ -656,6 +710,7 @@
   ID=55
   Name=Leave Status
   Type=List
+  Recurrflag=True
   Table=Code
   SQLFill=SELECT CODES_TEXT.CODE_DESC,CODES.CODE_ID FROM CODES,CODES_TEXT WHERE CODES.TABLE_ID = 1880 AND CODES_TEXT.CODE_ID = CODES.CODE_ID AND CODES.DELETED_FLAG=0
   SQLFrom=CLAIM_LEAVE
@@ -665,6 +720,7 @@
   ID=56
   Name=Eligibility Status
   Type=List
+  Recurrflag=True
   Table=Code
   SQLFill=SELECT CODES_TEXT.CODE_DESC,CODES.CODE_ID FROM CODES,CODES_TEXT WHERE CODES.TABLE_ID = 1883 AND CODES_TEXT.CODE_ID = CODES.CODE_ID AND CODES.DELETED_FLAG=0
   SQLFrom=CLAIM_LEAVE
@@ -674,6 +730,7 @@
   ID=57
   Name=Hours Available
   Type=Text
+  Recurrflag=True
   SQLFrom=CLAIM_LEAVE 
   SQLWhere={CLAIM_LEAVE.CLAIM_ID = CLAIM.CLAIM_ID AND HOURS_AVAIL >= [OPTION]}
 //ngupta20 03/21/2007 End of Changes
@@ -682,6 +739,7 @@
  ID=58
  Name= same policy within x years of the claim.
  Type = Duration
+ Recurrflag=False
  Default= 3
  SQLFrom=CLAIM_X_POLICY cp,(select POLICY_ID, claim.claim_id,DATE_OF_CLAIM from CLAIM_X_POLICY,CLAIM where CLAIM_X_POLICY.CLAIM_ID=CLAIM.CLAIM_ID and POLICY_ID in (SELECT (CASE WHEN count(CLAIM_X_POLICY.POLICY_ID) > 1 THEN CLAIM_X_POLICY.POLICY_ID END) from CLAIM,CLAIM_X_POLICY where CLAIM_X_POLICY.CLAIM_ID = CLAIM.CLAIM_ID group by POLICY_ID)) BaseClaim
  SQLWhere={cp.CLAIM_ID = claim.CLAIM_ID and claim.claim_id <> baseclaim.CLAIM_ID and cp.POLICY_ID = BaseClaim.POLICY_ID and DATEDIFF(YYYY,BaseClaim.DATE_OF_CLAIM,CLAIM.DATE_OF_CLAIM)- CASE WHEN((MONTH(CLAIM.DATE_OF_CLAIM)*100+DAY(CLAIM.DATE_OF_CLAIM)) < (CONVERT(int,SUBSTRING(BaseClaim.DATE_OF_CLAIM,5,2)+SUBSTRING(BaseClaim.DATE_OF_CLAIM,7,2))))THEN 1 ELSE 0 END <=[OPTION] }
@@ -691,6 +749,7 @@
   //vkhurana3 : MITS 31600
   ID=59
   Type = Duration
+  Recurrflag=False
   Default= 3
   Name= same VIN within x years of the claim.
   SQLFrom=unit_x_claim uc,(select unit_ID, claim.claim_id,DATE_OF_CLAIM from unit_x_claim,CLAIM where unit_x_claim.CLAIM_ID=CLAIM.CLAIM_ID and unit_id in (SELECT (CASE WHEN count(unit_x_claim.unit_ID) > 1 THEN unit_x_claim.unit_ID END) from CLAIM,unit_x_claim where unit_x_claim.CLAIM_ID = CLAIM.CLAIM_ID group by unit_id)) BaseClaim
@@ -702,6 +761,7 @@
   ID=60
   Name= Driver Type
   Type=List
+  Recurrflag=True
   Table=Code
   SQLFill=SELECT CODES_TEXT.CODE_DESC,CODES.CODE_ID FROM CODES,CODES_TEXT WHERE CODES.TABLE_ID = (SELECT TABLE_ID FROM GLOSSARY WHERE SYSTEM_TABLE_NAME = 'DRIVER_TYPE') AND CODES_TEXT.CODE_ID = CODES.CODE_ID AND CODES.DELETED_FLAG=0
   SQLFrom=EVENT,PERSON_INVOLVED,DRIVER
@@ -712,6 +772,7 @@
   //vkhurana3 : MITS 31600
   ID=61
   Type = Duration
+  Recurrflag=False
   Default= 30
   Name= Event date within x days of Effective date.
   SQLFrom=event, claim_x_policy, policy 
@@ -722,6 +783,7 @@
  [Filter]
   ID=62
   Type = Duration
+  Recurrflag=False
   Default= 10
   Name= Policy change within x days prior to the date of loss.
   SQLFrom=(SELECT DISTINCT (CASE WHEN STR_PARM_VALUE in (-1,1) THEN e.DATE_OF_EVENT ELSE c.DATE_OF_CLAIM END) DATE_OF_LOSS, c.CLAIM_ID,cp.POLICY_ID,pa.CHANGE_EFF_DATE from PARMS_NAME_VALUE,CLAIM c, EVENT e,CLAIM_X_POLICY cp,POLICY_X_AMENDHIST pa where c.EVENT_ID=e.EVENT_ID and  PARM_NAME='POLICY_CVG_TYPE' and cp.CLAIM_ID=c.CLAIM_ID and cp.POLICY_ID=pa.POLICY_ID) AmendHist
@@ -734,6 +796,7 @@
   ID=63
   Name=X Days Before SOL Date
   Type=Duration
+  Recurrflag=False
   Min=1
   Max=999999
   Default=10
@@ -751,6 +814,7 @@
   Min=1
   Max=999999
   Default= 10
+  Recurrflag=True
   Name= X Days from notes last updated
   SQLFrom=CLAIM_PRG_NOTE
   SQLWhere={CLAIM.CLAIM_ID = CLAIM_PRG_NOTE.CLAIM_ID AND DATEDIFF(dd,SUBSTRING(ISNULL(CLAIM_PRG_NOTE.DTTM_RCD_LAST_UPD,[DTG_TODAY]),5,2)+'/'+SUBSTRING(ISNULL(CLAIM_PRG_NOTE.DTTM_RCD_LAST_UPD,[DTG_TODAY]),7,2)+'/'+SUBSTRING(ISNULL(CLAIM_PRG_NOTE.DTTM_RCD_LAST_UPD,[DTG_TODAY]),1,4),[TODAY]) >= [OPTION] AND CLAIM_PRG_NOTE.DTTM_RCD_LAST_UPD IN (SELECT MAX(CLAIM_PRG_NOTE.DTTM_RCD_LAST_UPD) FROM CLAIM_PRG_NOTE, CLAIM WHERE CLAIM_PRG_NOTE.CLAIM_ID = CLAIM.CLAIM_ID GROUP BY CLAIM_PRG_NOTE.CLAIM_ID)}
@@ -764,6 +828,7 @@
   ID=65
   Name=X Days From Information Requested Date
   Type=Duration
+  Recurrflag=False
   Min=1
   Max=999999
   Default=10
@@ -776,6 +841,7 @@
   ID=66
   Name=Cause of Death
   Type=List
+  Recurrflag=False
   Table=Code
   SQLFill=SELECT CODES_TEXT.CODE_DESC,CODES.CODE_ID FROM CODES,CODES_TEXT WHERE CODES.TABLE_ID = (SELECT TABLE_ID FROM GLOSSARY WHERE  SYSTEM_TABLE_NAME='CAUSE_DEATH') AND CODES_TEXT.CODE_ID = CODES.CODE_ID AND CODES.DELETED_FLAG = 0
   SQLWhere={CLAIM_TYPE_CODE IN ([OPTION])}
@@ -785,6 +851,7 @@
   ID=67
   Name= Policy LOB(s)
   Type=List
+  Recurrflag=False
   Table=Code
   SQLFill=SELECT CODES_TEXT.CODE_DESC,CODES.CODE_ID FROM CODES,CODES_TEXT WHERE CODES.TABLE_ID IN (SELECT TABLE_ID FROM GLOSSARY WHERE SYSTEM_TABLE_NAME='POLICY_CLAIM_LOB') AND CODES_TEXT.CODE_ID = CODES.CODE_ID AND CODES.DELETED_FLAG = 0
   SQLWhere={CLAIM.POLICY_LOB_CODE IN ([OPTION])}

@@ -94,6 +94,13 @@ namespace Utilities.Application.Models.AutoDiary
         /// Gets or sets Mode.
         /// </summary>
         public string Mode { get; set; }
+
+        /// <summary>
+        /// Gets or sets recurrflag.
+        /// </summary>
+        [XmlAttribute(AttributeName = "recurrflag")]
+        public string recurrflag { get; set; }
+
     }
 
 

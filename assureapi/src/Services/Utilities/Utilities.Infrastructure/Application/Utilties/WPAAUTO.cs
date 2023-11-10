@@ -24,6 +24,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         public string SQLFrom;
         public string SQLWhere;
 
+        public String Recurrautodiaryflag;
         public string Database;
     }
 
@@ -91,6 +92,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         public int Escalate_Highest_Level;
         public int Security_Mgmt_Relationship;
         public int ExportEmail;
+        internal bool RecurringDiary;
     }
 
     /// <summary>

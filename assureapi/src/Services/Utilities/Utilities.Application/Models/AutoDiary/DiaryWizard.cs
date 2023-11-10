@@ -182,6 +182,11 @@ namespace Utilities.Application.Models.AutoDiary
         /// </summary>
         [XmlIgnore]
         public WorkActivities AutoDiaryWorkActivityList { get; set; }
+        /// <summary>
+        /// Gets or sets Recurringflag.
+        /// </summary>
+        [XmlElement(ElementName = "Recurringflag")]
+        public bool RecurringDiary { get; set; }
     }
 
 
