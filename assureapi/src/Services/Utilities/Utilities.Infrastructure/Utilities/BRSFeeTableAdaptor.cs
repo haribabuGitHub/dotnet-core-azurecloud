@@ -25,12 +25,12 @@ namespace Utilities.Infrastructure
 		/// <param name="feeScheduleList">feeScheduleList</param>
 		/// <param name="p_objErrOut">Collection of Errors/Messages</param>
 		/// <returns>True/False for success or failure of the function</returns>
-		public bool Get(XmlDocument p_objXmlIn, ref FeeScheduleList feeScheduleList, ref BusinessAdaptorErrors p_objErrOut, UserLogin objUserLogin)
+		public bool Get(XmlDocument p_objXmlIn, ref FeeScheduleList feeScheduleList, ref BusinessAdaptorErrors p_objErrOut, UserLogin objUserLogin, string lookupSearchFilter)
 		{
 			try
 			{
 				BrsFeeTable objBRSFee = new (objUserLogin.objRiskmasterDatabase.ConnectionString, objUserLogin.ClientId, objUserLogin, objUserLogin.Configuration, objUserLogin.ConnectionStrings);
-				feeScheduleList = objBRSFee.Get(p_objXmlIn, objUserLogin);
+				feeScheduleList = objBRSFee.Get(p_objXmlIn, objUserLogin, lookupSearchFilter);
 				return true;
 			}
 			catch(RMAppException p_objException)

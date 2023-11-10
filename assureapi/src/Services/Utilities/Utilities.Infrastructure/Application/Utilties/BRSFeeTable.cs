@@ -98,7 +98,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 		/// </summary>
 		/// <param name="p_objXmlDocument">Input xml document with structure</param>
 		/// <returns>Xml document with data and structure</returns>
-		public FeeScheduleList Get(XmlDocument p_objXmlDocument, UserLogin objUserLogin)
+		public FeeScheduleList Get(XmlDocument p_objXmlDocument, UserLogin objUserLogin, string lookupSearchFilter)
 		{
             XmlNodeList objNodLst;
 			FeeScheduleList feeScheduleList = new ();
@@ -109,7 +109,16 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 			try
 			{
 				XMLDoc = p_objXmlDocument;
-				base.WhereClause = "TABLE_ID > 0";
+
+                if (!string.IsNullOrEmpty(lookupSearchFilter))
+                {
+                    base.WhereClause = $"TABLE_ID > 0 AND {lookupSearchFilter}";
+                }
+                else
+                {
+                    base.WhereClause = "TABLE_ID > 0";
+                }
+
 				base.Get();
 				objNodLst = p_objXmlDocument.SelectNodes("//listrow//CalcType");
 				foreach (XmlElement objElm in objNodLst)

@@ -64,7 +64,8 @@ namespace Utilities.API.Controllers
         public IActionResult GetFeeScheduleList()
         {
             FeeScheduleMapping feeScheduleMapping = new ();
-            FeeScheduleList feeScheduleListResponse = FeeScheduleHelper.GetFeeScheduleList(this.UserLogin, this.brsFeeTableAdaptor);
+            string lookupSearchFilter = FeeScheduleHelper.GetLookupFilter(CommonFunctions.GetQueryStrings(this.Request), this.UserLogin);
+            FeeScheduleList feeScheduleListResponse = FeeScheduleHelper.GetFeeScheduleList(this.UserLogin, this.brsFeeTableAdaptor, lookupSearchFilter);
 
             if (feeScheduleListResponse != null)
             {
