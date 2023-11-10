@@ -13,6 +13,7 @@ using System.Xml;
 using Claims.Models;
 using Microsoft.AspNetCore.Hosting;
 
+
 namespace Utilities.Infrastructure.UtilitiesAdaptor
 {
     /// <summary>
@@ -112,7 +113,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             public int iSendCreate;
             public int iSendUpdate;
             public int iSendAdj;
-
+            public int iRecurringdays;
             public int iSendAdjSupervisor;
 
             public int iSendNotifyDys;
@@ -133,6 +134,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             public string sInstruct;
             public string sProcDt;
             public string sSendSupName;
+           
         }
 
         private static void GetEscalateHighestLevel(InfoSetting objInfoSet, XmlElement objElm)
@@ -202,6 +204,11 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 {
                     objElm.SetAttribute("selectedid", objInfoSet.Priority.ToString());
                 }
+                objElm = (XmlElement)p_objXmlDoc.SelectSingleNode("//Recurringflag");
+                if (objElm != null)
+                {
+                    objElm.InnerText=objInfoSet.RecurringDiary.ToString().ToLower();
+                }
 
                 objElm = (XmlElement)p_objXmlDoc.SelectSingleNode("//DefIndex");
                 if (objElm != null)
@@ -248,6 +255,8 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 objNewElm.SetAttribute("templateid", objInfoDef.FilterDef[iCtr].TemplateId.ToString());
                 objNewElm.SetAttribute("id", objInfoDef.FilterDef[iCtr].ID.ToString());
                 objNewElm.SetAttribute("name", objInfoDef.FilterDef[iCtr].Name);
+                if(objInfoDef.FilterDef[iCtr].Recurrautodiaryflag!=null)
+                { objNewElm.SetAttribute("recurrflag", objInfoDef.FilterDef[iCtr].Recurrautodiaryflag); }
                 objNewElm.SetAttribute("SQLFill", objInfoDef.FilterDef[iCtr].SQLFill);
                 objNewElm.SetAttribute("FilterType", objInfoDef.FilterDef[iCtr].FilterType.ToString());
                 if (objInfoDef.FilterDef[iCtr].DefValue != null)
@@ -698,6 +707,12 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 objElm = (XmlElement)p_objXmlDoc.SelectSingleNode("//DiaryName");
                 if (objElm != null)
                     multiparameters.sAutoName = objElm.InnerText;
+                objElm = (XmlElement)p_objXmlDoc.SelectSingleNode("//Recurringflag");
+                if (objElm != null && objElm.InnerText=="True")
+                {
+                    multiparameters.iRecurringdays = 1;
+                }
+                    
 
                 objElm = (XmlElement)p_objXmlDoc.SelectSingleNode("//DiaryTemplate");
                 if (objElm != null)
@@ -713,7 +728,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 objElm = (XmlElement)p_objXmlDoc.SelectSingleNode("//Escalate_Highestlevel");
                 if (objElm != null)
                     multiparameters.iEscalate_Highestlevel = Conversion.ConvertStrToInteger(objElm.InnerText);
-
+                
 
                 objElm = (XmlElement)p_objXmlDoc.SelectSingleNode("//NoOfDays");
                 if (objElm != null)
@@ -763,7 +778,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 iSendAdj = 0,
 
                 iSendAdjSupervisor = 0,
-
+                iRecurringdays = 0,
                 iSendNotifyDys = 0,
                 iRouteDays = 0,
                 iPriority = 0,
@@ -779,6 +794,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 iEscalate_Highestlevel = 0,
                 sAutoName = "",
                 sDefName = "",
+                
                 sInstruct = "",
                 sProcDt = "",
                 sSendSupName = ""
@@ -844,8 +860,8 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     objCommand.ExecuteNonQuery();
                     foreach (XmlNode objNod in objNodLst)
                     {
-                        objCommand.CommandText = "INSERT INTO WPA_AUTO_FILTER(AUTO_ID,FILTER_INDEX,FILTER_DATA) VALUES(" +
-                             multiparameters.iRowId + "," + ((XmlElement)objNod).GetAttribute("id") + ",'" + ((XmlElement)objNod).GetAttribute("data") + "')";
+                        objCommand.CommandText = "INSERT INTO WPA_AUTO_FILTER(AUTO_ID,RECURRING_FLAG,FILTER_INDEX,FILTER_DATA) VALUES(" +
+                             multiparameters.iRowId + "," + multiparameters.iRecurringdays + ","+((XmlElement)objNod).GetAttribute("id") + ",'" + ((XmlElement)objNod).GetAttribute("data") + "')";
                         objCommand.ExecuteNonQuery();
                     }
 
@@ -984,6 +1000,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         private void LoadInfoSet(XmlDocument p_objXml, int p_ID, IWebHostEnvironment hosting)
         {
             int iFilter = 0;
+            int Recurrflag = 0;
 
             try
             {
@@ -999,7 +1016,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                         objInfoSet.SendCreate = objRdr.GetInt16("SEND_CREATED");
                         objInfoSet.SendUpdate = objRdr.GetInt16("SEND_UPDATED");
                         objInfoSet.SendAdj = objRdr.GetInt16("SEND_ADJUSTER");
-
+                        
                         objInfoSet.SendAdjSupervisor = objRdr.GetInt16("SEND_ADJUSTER_SUPERVISOR");
                         objInfoSet.NotifyDays = objRdr.GetInt32("NOTIFICATION_DAYS");
                         objInfoSet.RouteDays = objRdr.GetInt32("ROUTE_DAYS");
@@ -1028,11 +1045,12 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                         {
                             objInfoSet.FilterSet[iFilter].Number = objRdr.GetInt32("FILTER_INDEX");
                             objInfoSet.FilterSet[iFilter].Data = objRdr.GetString("FILTER_DATA");
+                             Recurrflag = objRdr.GetInt32("RECURRING_FLAG");
                             iFilter += 1;
                         }
                     }
                 }
-
+                objInfoSet.RecurringDiary = Recurrflag == 1 ? true : false;
                 objInfoSet.NumFilters = iFilter;
                 StringBuilder activitieNames = new StringBuilder();
                 using (DbReader objRdr = DbFactory.GetDbReader(m_sConnStr, "SELECT * FROM WPA_AUTO_ACT WHERE AUTO_ID = " + p_ID))
@@ -1342,6 +1360,9 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
                 case "NAME":
                     objInfoDef.FilterDef[multiparam.iFilterNum].Name = sValue;
+                    break;
+                case "RECURRFLAG":
+                    objInfoDef.FilterDef[multiparam.iFilterNum].Recurrautodiaryflag = sValue;
                     break;
                 case "ID":
                     SwitchID(ref multiparam, sValue, objNewTmplate, objTmplate, p_ID);

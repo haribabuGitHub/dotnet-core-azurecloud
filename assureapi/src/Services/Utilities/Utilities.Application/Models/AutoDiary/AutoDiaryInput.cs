@@ -54,6 +54,11 @@ namespace Utilities.Application.Models.AutoDiary
         public int PriorityLevel { get; set; }
 
         /// <summary>
+        /// Gets or sets ReccuringDiary flag.
+        /// </summary>
+        public bool RecurringDiary { get; set; }
+
+        /// <summary>
         /// Gets or sets Defination Id.
         /// </summary>
         public int DefinationId { get; set; }

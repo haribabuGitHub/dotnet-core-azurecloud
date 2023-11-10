@@ -28,6 +28,7 @@ namespace Utilities.API.Helpers.AutoDiary
                       <DiaryDate></DiaryDate>
                       <NoOfDays></NoOfDays>
                       <PriorityLevel selectedid=''></PriorityLevel>
+                      <Recurringflag></Recurringflag>
                       <DefIndex></DefIndex>
                       <Filters>
                         <AvlFilters></AvlFilters>
@@ -285,6 +286,8 @@ namespace Utilities.API.Helpers.AutoDiary
 
                 SetInnerText(filterDiariesNode, "filtername", level.Name);
 
+                SetInnerText(filterDiariesNode, "recurrflag", level.recurrflag);
+
                 SetInnerText(filterDiariesNode, "SQLFill", level.SQLFill);
 
                 SetInnerText(filterDiariesNode, "FilterType", level.FilterType.ToString());
@@ -371,6 +374,7 @@ namespace Utilities.API.Helpers.AutoDiary
                 objNewElm.SetAttribute("id", autoDiaryInput.SelectedFiltersList[iCtr].Id.ToString());
                 objNewElm.SetAttribute("templateid", autoDiaryInput.SelectedFiltersList[iCtr].Templateid.ToString());
                 objNewElm.SetAttribute("name", autoDiaryInput.SelectedFiltersList[iCtr].Name.ToString());
+                objNewElm.SetAttribute("recuurflag", autoDiaryInput.SelectedFiltersList[iCtr].recurrflag != null ? autoDiaryInput.SelectedFiltersList[iCtr].recurrflag : string.Empty);
                 objNewElm.SetAttribute("number", autoDiaryInput.SelectedFiltersList[iCtr].Data != null ? autoDiaryInput.SelectedFiltersList[iCtr].Data.ToString() : string.Empty);
                 objNewElm.SetAttribute("data", autoDiaryInput.SelectedFiltersList[iCtr].Data != null ? autoDiaryInput.SelectedFiltersList[iCtr].Data.ToString() : string.Empty);
                 objNewElm.SetAttribute("SQLFill", autoDiaryInput.SelectedFiltersList[iCtr].SQLFill.ToString());
@@ -407,6 +411,8 @@ namespace Utilities.API.Helpers.AutoDiary
                 SetInnerText(diaryWizardNode, "NoOfDays", autoDiaryInput.DueDays.ToString());
 
                 SetAttributes(diaryWizardNode, "PriorityLevel", "selectedid", autoDiaryInput.PriorityLevel.ToString());
+
+                SetInnerText(diaryWizardNode, "Recurringflag", autoDiaryInput.RecurringDiary.ToString());
 
                 SetInnerText(diaryWizardNode, "DefIndex", autoDiaryInput.DefinationIndex.ToString());
             }
