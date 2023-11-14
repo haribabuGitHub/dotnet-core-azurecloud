@@ -131,7 +131,15 @@
             objWriter.Tables.Add(parm["TableName"]);
             objWriter.Fields.Add("FILENAME", parm["FileName"]);
             objWriter.Fields.Add("IS_CHUNK", parm["IsChunk"]);
-            objWriter.Fields.Add("UPLOAD_ID", parm["UploadId"]);
+            if (DbFactory.GetDatabaseType(connectionStr) == eDatabaseType.DBMS_IS_ORACLE)
+            {
+                objWriter.Fields.Add("UPLOAD_ID", Conversion.ConvertObjToStr(parm["UploadId"]));
+            }
+            else
+            {
+                objWriter.Fields.Add("UPLOAD_ID", parm["UploadId"]);
+            }
+               
             return objWriter;
         }
 
@@ -142,7 +150,14 @@
             objWriter.Tables.Add(parm["TableName"]);
             objWriter.Fields.Add("FILENAME", parm["FileName"]);
             objWriter.Fields.Add("CHUNK_NUMBER", parm["ChunkNumber"]);
-            objWriter.Fields.Add("UPLOAD_ID", parm["UploadId"]);
+            if (DbFactory.GetDatabaseType(connectionStr) == eDatabaseType.DBMS_IS_ORACLE)
+            {
+                objWriter.Fields.Add("UPLOAD_ID", Conversion.ConvertObjToStr(parm["UploadId"]));
+            }
+            else
+            {
+                objWriter.Fields.Add("UPLOAD_ID", parm["UploadId"]);
+            }
             return objWriter;
         }
 
