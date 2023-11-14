@@ -222,9 +222,10 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         {
             XmlElement objElm = null;
             objElm = (XmlElement)p_objXmlDoc.SelectSingleNode("//DiaryName");
-            if (objElm != null)
-                objElm.InnerText = objInfoSet.Name;
-
+                if (objElm != null)
+                { 
+                objElm.InnerText = objInfoSet.Name; 
+                }
                 objElm = (XmlElement)p_objXmlDoc.SelectSingleNode("//PriorityLevel");
                 if (objElm != null)
                 {
@@ -235,14 +236,16 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 {
                     objElm.InnerText=objInfoSet.RecurringDiary.ToString().ToLower();
                 }
-
                 objElm = (XmlElement)p_objXmlDoc.SelectSingleNode("//DefIndex");
                 if (objElm != null)
-                    objElm.InnerText = objInfoSet.Index.ToString();
-
-                objElm = (XmlElement)p_objXmlDoc.SelectSingleNode("//NoOfDays");
+                {
+                objElm.InnerText = objInfoSet.Index.ToString();
+                }
+                 objElm = (XmlElement)p_objXmlDoc.SelectSingleNode("//NoOfDays");
                 if (objElm != null)
-                    objElm.InnerText = objInfoSet.iDueDays.ToString();
+                {
+                 objElm.InnerText = objInfoSet.iDueDays.ToString();
+                }
 
                 objElm = (XmlElement)p_objXmlDoc.SelectSingleNode("//Security_Mgmt_Relationship");
                 if (objElm != null)
