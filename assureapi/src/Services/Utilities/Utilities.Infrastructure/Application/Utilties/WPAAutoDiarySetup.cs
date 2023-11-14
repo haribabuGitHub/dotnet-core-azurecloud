@@ -195,9 +195,35 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     objElm.SetAttribute("selected", "1");
                 }
 
-                objElm = (XmlElement)p_objXmlDoc.SelectSingleNode("//DiaryName");
+                Getxmlvalue(p_objXmlDoc);
+
+                objElm = (XmlElement)p_objXmlDoc.SelectSingleNode("//Escalate_Highestlevel");
                 if (objElm != null)
-                    objElm.InnerText = objInfoSet.Name;
+                {
+                    GetEscalateHighestLevel(objInfoSet, objElm);
+                }
+
+                CreateElementone(iDefId, ref p_objXmlDoc);
+
+                return p_objXmlDoc;
+            }
+            catch (RMAppException)
+            {
+                throw;
+            }
+            catch (Exception p_objEx)
+            {
+                throw new RMAppException(Globalization.GetString("WPAAutoDiarySetup.Get.Error", m_iClientId), p_objEx);
+            }
+
+        }
+
+        private void Getxmlvalue(XmlDocument p_objXmlDoc)
+        {
+            XmlElement objElm = null;
+            objElm = (XmlElement)p_objXmlDoc.SelectSingleNode("//DiaryName");
+            if (objElm != null)
+                objElm.InnerText = objInfoSet.Name;
 
                 objElm = (XmlElement)p_objXmlDoc.SelectSingleNode("//PriorityLevel");
                 if (objElm != null)
@@ -225,24 +251,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
                 }
 
-                objElm = (XmlElement)p_objXmlDoc.SelectSingleNode("//Escalate_Highestlevel");
-                if (objElm != null)
-                {
-                    GetEscalateHighestLevel(objInfoSet, objElm);
-                }
-
-                CreateElementone(iDefId, ref p_objXmlDoc);
-
-                return p_objXmlDoc;
-            }
-            catch (RMAppException)
-            {
-                throw;
-            }
-            catch (Exception p_objEx)
-            {
-                throw new RMAppException(Globalization.GetString("WPAAutoDiarySetup.Get.Error", m_iClientId), p_objEx);
-            }
 
         }
 
@@ -1050,7 +1058,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                         }
                     }
                 }
-                objInfoSet.RecurringDiary = Recurrflag == 1 ? true : false;
+                objInfoSet.RecurringDiary = Recurrflag == 1 ;
                 objInfoSet.NumFilters = iFilter;
                 StringBuilder activitieNames = new StringBuilder();
                 using (DbReader objRdr = DbFactory.GetDbReader(m_sConnStr, "SELECT * FROM WPA_AUTO_ACT WHERE AUTO_ID = " + p_ID))
