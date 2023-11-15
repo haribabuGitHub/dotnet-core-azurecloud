@@ -17,6 +17,7 @@ namespace Utilities.API.Controllers
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
     using Utilities.API.Helpers;
+    using Utilities.Application.Models;
     using Utilities.Application.Models.Common;
     using Utilities.Application.Models.FeeSchedule;
     using Utilities.Application.Models.ImportFeeSchedule;
@@ -70,10 +71,22 @@ namespace Utilities.API.Controllers
             if (feeScheduleListResponse != null)
             {
                 feeScheduleMapping.Embedded = feeScheduleListResponse;
-                feeScheduleMapping.Options = this.CreateAccessLinks("feeschedule");
             }
 
             return this.Ok(feeScheduleMapping);
+        }
+
+        /// <summary>
+        /// Gets Permissions.
+        /// </summary>
+        /// <returns>Permission Links.</returns>
+        [Route("permissions", Name = "feeschedule_permissions")]
+        [HttpGet]
+        [ModuleAuthorize(permissionType: "view")]
+        public IActionResult GetPermissions()
+        {
+            Options options = this.CreateAccessLinks("feeschedule");
+            return this.Ok(options);
         }
 
         /// <summary>
@@ -115,7 +128,7 @@ namespace Utilities.API.Controllers
         /// </summary>
         /// <param name="feeSchedule">The feeSchedule.</param>
         /// <returns>List of Controls Value.</returns>
-        [Route("", Name = "savefeeschedule")]
+        [Route("", Name = "feeschedule_update")]
         [HttpPost]
         [ModuleAuthorize(permissionType: "update", smsFunctionName: "feeschedule")]
         public IActionResult SaveFeeSchedule([FromBody] FeeScheduleTable feeSchedule)
