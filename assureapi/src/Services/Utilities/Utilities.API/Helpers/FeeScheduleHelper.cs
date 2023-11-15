@@ -576,7 +576,7 @@ namespace Utilities.API.Helpers
         /// <returns>string filterExpression.</returns>
         internal static string GetLookupFilter(Dictionary<string, string> requestParams, UserLogin userLogin)
         {
-            string filterString = "userTableName,calcType,startDate,status";
+            string filterString = "userTableName,calcType,startDate";
             List<string> filterColumns;
             filterColumns = filterString.Split(",").ToList();
             int count = 0;
@@ -752,16 +752,20 @@ namespace Utilities.API.Helpers
                             key = "CALC_TYPE";
                             value = GetFeeScheduleTypeIdByName(value);
                             break;
-                        case "startdt":
+                        case "startdate":
                             key = "START_DATE";
-                            break;
-                        case "uploadstatus":
-                            key = "UPLOAD_STATUS";
                             break;
                     }
 
-                    key = SetKeyForOracle(userLogin, key);
-                    filterExpression = string.Format("{0} {1} LIKE '%{2}%'", filterExpression.ToUpper(), key.ToUpper(), value.ToUpper());
+                    if (key.Equals("START_DATE", StringComparison.InvariantCultureIgnoreCase))
+                    {
+                        filterExpression = string.Format("{0} {1} LIKE '%{2}%'", filterExpression.ToUpper(), key.ToUpper(), Conversion.GetDate(Conversion.GetDateInServerFormat(value, userLogin.objUser.NlsCode.ToString(), userLogin.ClientId, userLogin.Configuration, userLogin.ConnectionStrings)).ToUpper());
+                    }
+                    else
+                    {
+                        key = SetKeyForOracle(userLogin, key);
+                        filterExpression = string.Format("{0} {1} LIKE '%{2}%'", filterExpression.ToUpper(), key.ToUpper(), value.ToUpper());
+                    }
                 }
 
                 count++;
