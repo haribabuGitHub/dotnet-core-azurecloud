@@ -284,6 +284,7 @@
                                 GetClaimAddress(oUserLogin, iClaimId, ref objRoot);
                                 json.AppendLine("Claim Address Executed, ");
 
+                                PostDataToIvans(objRoot);
                                 RootList.Add(objRoot);
 
                             }
@@ -302,6 +303,97 @@
 
             return Convert.ToString(json)!;
         }
+        /// <summary>
+        /// PostDataToIvan
+        /// </summary>
+        /// <param name="objRoot"></param>
+        /// <returns></returns>
+        private void PostDataToIvans(Root objRoot)
+        {
+
+            try
+            {
+
+                string json = JsonConvert.SerializeObject(objRoot);
+
+                HttpClient client = new();
+                HttpContent contentPost = new StringContent(json, Encoding.UTF8, "application/json");
+                HttpResponseMessage response;
+
+                string URL = GetIvansMSSettings("IMICROSERVICE_URL");
+                if (string.IsNullOrEmpty(URL))
+                {
+
+                    this.jobLogger.LogError("Exception Details {Message}", "Ivans Microservice url not found");
+
+                }
+                else
+                {
+                    response = client.PostAsync(URL, contentPost).Result;
+
+                    if (response.IsSuccessStatusCode)
+                    {
+
+                        this.jobLogger.LogError("Claim Details sent to Ivans for this claim number {Message}", objRoot.ClaimNumber);
+
+
+                    }
+                    else
+                    {
+                        this.jobLogger.LogError("Exception Details {Message}", response.ReasonPhrase);
+
+                        this.jobLogger.LogError("Claim Details  not sent to Ivans for this claim number {Message}", objRoot.ClaimNumber);
+
+
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+
+                this.jobLogger.LogError("Exception Details {Message}", ex.Message);
+                throw;
+            }
+        }
+        /// <summary>
+        /// GetIvansMSSettings
+        /// </summary>
+        /// <param name="sParameterName"></param>
+        /// <returns></returns>
+        private string GetIvansMSSettings(string sParameterName)
+        {
+            string sRes = string.Empty;
+            try
+            {
+                StringBuilder sSQL = new();
+                Dictionary<string, string> dictParamns = new()
+                {
+                    { "PARM_NAME", sParameterName }
+                };
+
+                sSQL.Append("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME = ~PARM_NAME~ ");
+
+                object objRdr = DbFactory.ExecuteScalar(oUserLogin!.objRiskmasterDatabase.ConnectionString, sSQL.ToString(), dictParamns);
+
+                if (objRdr != null)
+                {
+                    sRes = Conversion.ConvertObjToStr(objRdr);
+                }
+
+            }
+            catch (Exception ex)
+            {
+
+                this.jobLogger.LogError("Exception Details {Message}", ex.Message);
+                throw;
+            }
+            return sRes!;
+
+        }
+
+
+
+
         /// <summary>
         /// GetAllClaimsAccordingNodes
         /// </summary>
@@ -352,7 +444,7 @@
                 {
                     DttmLastRun = Conversion.ConvertObjToStr(objRdr);
                 }
-               
+
 
             }
             catch (Exception ex)
