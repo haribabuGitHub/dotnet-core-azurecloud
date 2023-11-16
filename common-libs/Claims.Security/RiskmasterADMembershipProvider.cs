@@ -8,8 +8,6 @@
     using Claims.ExceptionTypes;
     using Claims.Models;
     using Claims.Security.Encryption;
-    using Microsoft.AspNetCore.Authentication;
-    using MongoDB.Bson.IO;
     using Riskmaster.Security.Authentication;
 
     /// <summary>
@@ -117,7 +115,6 @@
         /// <returns></returns>
         private static bool AuthenticateUsingPrincipalcontext(string domain, string userName, string password, bool useSSL)
         {
-            bool bValid = default;
             ContextOptions options = default; //rkulavil: RMA-72335
             try
             {
@@ -131,7 +128,7 @@
                 }
 
                 using PrincipalContext ctx = new PrincipalContext(System.DirectoryServices.AccountManagement.ContextType.Domain, domain, null, options);
-                bValid = ctx.ValidateCredentials(userName, password, options);
+                return ctx.ValidateCredentials(userName, password, options);
             }
             catch (Exception exception)
             {
@@ -145,7 +142,8 @@
                     throw new RMAppException(exception.StackTrace);
                 }
             }
-            return bValid;
+
+            return false;
         }
 
         public override bool ChangePasswordQuestionAndAnswer(string username, string password, string newPasswordQuestion, string newPasswordAnswer)
