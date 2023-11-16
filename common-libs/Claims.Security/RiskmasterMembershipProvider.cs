@@ -1,10 +1,9 @@
-﻿using Claims.Db;
-using Claims.Security.Encryption;
-using System;
-using System.Collections.Generic;
-
-namespace Claims.Security.Authentication
+﻿namespace Claims.Security.Authentication
 {
+    using Claims.Db;
+    using Claims.Security.Encryption;
+    using System;
+    using System.Collections.Generic;
     public class RiskmasterMembershipProvider : CustomMembershipProvider
     {
         /// <summary>
@@ -22,6 +21,24 @@ namespace Claims.Security.Authentication
         /// Gets and sets the Application Name for the Membership Provider
         /// </summary>
         public override string ApplicationName { get; set; } = "RiskmasterMembershipProvider";
+
+        public override bool EnablePasswordReset => throw new NotImplementedException();
+
+        public override bool EnablePasswordRetrieval => throw new NotImplementedException();
+
+        public override int MaxInvalidPasswordAttempts => throw new NotImplementedException();
+
+        public override int MinRequiredNonAlphanumericCharacters => throw new NotImplementedException();
+
+        public override int MinRequiredPasswordLength => throw new NotImplementedException();
+
+        public override int PasswordAttemptWindow => throw new NotImplementedException();
+
+        public override string PasswordStrengthRegularExpression => throw new NotImplementedException();
+
+        public override bool RequiresQuestionAndAnswer => throw new NotImplementedException();
+
+        public override bool RequiresUniqueEmail => throw new NotImplementedException();
 
         public override string GetUserNameByEmail(string email)
         {
@@ -71,7 +88,6 @@ namespace Claims.Security.Authentication
 
         /// <summary>
         /// Validates that a user is an admin of the Security Database
-        /// Created by : Raman Bhatia
         /// </summary>
         /// <param name="username"></param>
         /// <param name="password"></param>
@@ -79,23 +95,17 @@ namespace Claims.Security.Authentication
         public override bool ValidateSMSUser(string username, string password)
         {
             string strResult = string.Empty;
-
             Dictionary<string, string> dictParams = new Dictionary<string, string>();
 
-            //Encrypt the password
             string strEncPassword = RMCryptography.EncryptString(password);
             dictParams.Add("UID1", username);
             dictParams.Add("PWD1", strEncPassword);
 
-            //Execute the query to authenticate the user
-            using (DbReader dbReader = DbFactory.ExecuteReader(this.ConnectionString, AuthenticationRepository.VerifySMSUser(), dictParams))
+            using DbReader dbReader = DbFactory.ExecuteReader(this.ConnectionString, AuthenticationRepository.VerifySMSUser(), dictParams);
+            if (dbReader.Read())
             {
-                //Verify that the DbReader has rows/records
-                if (dbReader.Read())
-                {
-                    strResult = dbReader.GetInt("USER_ID").ToString();
-                } // if 
-            }//using
+                strResult = dbReader.GetInt("USER_ID").ToString();
+            }
 
             bool blnIsValidSMSUser = Int32.TryParse(strResult, out int intUserID);
             UtilityFunctions.AuditUserLogins(this.ConnectionString, username, strEncPassword, intUserID, blnIsValidSMSUser);
@@ -136,66 +146,5 @@ namespace Claims.Security.Authentication
         {
             throw new NotImplementedException();
         }
-
-        #region IMembershipProviderExtensions Members
-
-
-
-        public override string ConnectionStringName
-        {
-            get
-            {
-                throw new NotImplementedException();
-            }
-            set
-            {
-                throw new NotImplementedException();
-            }
-        }
-
-        public override string ConnectionUsername
-        {
-            get
-            {
-                throw new NotImplementedException();
-            }
-            set
-            {
-                throw new NotImplementedException();
-            }
-        }
-
-        public override string ConnectionPassword
-        {
-            get
-            {
-                throw new NotImplementedException();
-            }
-            set
-            {
-                throw new NotImplementedException();
-            }
-        }
-
-        public override bool EnablePasswordReset => throw new NotImplementedException();
-
-        public override bool EnablePasswordRetrieval => throw new NotImplementedException();
-
-        public override int MaxInvalidPasswordAttempts => throw new NotImplementedException();
-
-        public override int MinRequiredNonAlphanumericCharacters => throw new NotImplementedException();
-
-        public override int MinRequiredPasswordLength => throw new NotImplementedException();
-
-        public override int PasswordAttemptWindow => throw new NotImplementedException();
-
-        public override string PasswordStrengthRegularExpression => throw new NotImplementedException();
-
-        public override bool RequiresQuestionAndAnswer => throw new NotImplementedException();
-
-        public override bool RequiresUniqueEmail => throw new NotImplementedException();
-
-        #endregion
-
-    }//class RiskmasterMembershipProvider
+    }
 }

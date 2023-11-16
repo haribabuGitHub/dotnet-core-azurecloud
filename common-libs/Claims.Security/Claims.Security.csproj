@@ -16,6 +16,7 @@
     <PackageReference Include="Microsoft.AspNetCore.Owin" Version="$(MicrosoftAspNetCoreOwin)" />
     <PackageReference Include="Portable.BouncyCastle" Version="$(PortableBouncyCastle)" />
     <PackageReference Include="System.IdentityModel.Tokens.Jwt" Version="$(SystemIdentityModelTokensJwt)" />
+    <PackageReference Include="System.DirectoryServices.AccountManagement" Version="$(SystemDirectoryServicesAccountManagement)" />
   </ItemGroup>
 
   <ItemGroup>

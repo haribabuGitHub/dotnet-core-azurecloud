@@ -544,7 +544,7 @@ namespace ClaimsAPI
                 {
                     if (VerifySsoGuid(authentication.UserName, authentication.Guid))
                     {
-                        authentication.IsAuthenticated = MembershipProviderFactory.SingleSignOnUser(this.SecurityConnectionString, authentication.UserName, authentication.ClientId);
+                        authentication.IsAuthenticated = MembershipProviderFactory.SingleSignOnUser(this.SecurityConnectionString, authentication.UserName);
                     }
                     else
                     {
@@ -554,7 +554,7 @@ namespace ClaimsAPI
                 }
                 else
                 {
-                    authentication.IsAuthenticated = MembershipProviderFactory.AuthenticateUser(this.SecurityConnectionString, authentication.UserName, authentication.Password, out strMessage, authentication.ClientId);
+                    authentication.IsAuthenticated = MembershipProviderFactory.AuthenticateUser(this.SecurityConnectionString, authentication.UserName, authentication.Password, out strMessage, authentication.ClientId, this.connectionStrings);
                 }
 
 
@@ -673,7 +673,7 @@ namespace ClaimsAPI
             {
                 string strDecodedUserName = string.Empty;
                 strDecodedUserName = WebUtility.HtmlDecode(authentication.UserName);
-                authentication.IsAuthenticated = MembershipProviderFactory.SingleSignOnUser(this.SecurityConnectionString, strDecodedUserName, authentication.ClientId);
+                authentication.IsAuthenticated = MembershipProviderFactory.SingleSignOnUser(this.SecurityConnectionString, strDecodedUserName);
             }
             catch (Exception ex)
             {
