@@ -1,14 +1,7 @@
-﻿using System.Runtime.Serialization;
-namespace Claims.Security.Authentication
+﻿namespace Claims.Security.Authentication
 {
-    [DataContract]
     public abstract class CustomMembershipProvider : IMembershipProvider, IMembershipProviderExtensions, ISsoProvider
     {
-
-
-        #region IMembershipProviderExtensions Members
-
-
         public virtual string ConnectionStringName
         {
             get;
@@ -27,63 +20,47 @@ namespace Claims.Security.Authentication
             set;
         }
 
-        #endregion
-
-        #region ISSOProvider Members
-
-        [DataMember]
         public string AdminPwd
         {
             get;
             set;
         }
 
-        [DataMember]
         public string AdminUserName
         {
             get;
             set;
         }
 
-        [DataMember]
         public string ConnectionString
         {
             get;
             set;
         }
 
-        [DataMember]
         public string ConnectionType
         {
             get;
             set;
         }
 
-        [DataMember]
         public string HostName
         {
             get;
             set;
         }
 
-        [DataMember]
         public bool IsEnabled
         {
             get;
             set;
         }
 
-        [DataMember]
         public int ProviderID
         {
             get;
             set;
         }
-
-        #endregion
-
-        #region IMembershipProvider Members
-
 
         public abstract string ApplicationName
         {
@@ -153,13 +130,10 @@ namespace Claims.Security.Authentication
 
         public abstract string ResetPassword(string username, string answer);
 
-
         public abstract bool UnlockUser(string userName);
 
         public abstract bool ValidateUser(string username, string password);
 
         public abstract bool ValidateSMSUser(string username, string password);
-
-        #endregion
     }
 }

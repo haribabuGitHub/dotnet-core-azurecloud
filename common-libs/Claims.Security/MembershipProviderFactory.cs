@@ -1,5 +1,6 @@
 ﻿using Claims.Db;
 using Claims.ExceptionTypes;
+using Claims.Models;
 using Claims.Security.Encryption;
 using System;
 using System.Collections.Generic;
@@ -8,24 +9,30 @@ namespace Claims.Security.Authentication
 {
     public static class MembershipProviderFactory
     {
-        private const string strRMDBProvider = "Riskmaster";
+        private const string strRMADProvider = "Active Directory", strRMLDAPProvider = "LDAP", strRMDBProvider = "Riskmaster";
 
-        public static bool SingleSignOnUser(string strSecurityConnString, string strUserName, int p_iClientId)
+        public static bool SingleSignOnUser(string strSecurityConnString, string strUserName)
         {
             return RiskmasterMembershipUser.IsValidRiskmasterUser(strSecurityConnString, strUserName, out _);
         }
 
-        internal static CustomMembershipProvider CreateMembershipProvider(string strProviderConnString)
+        public static CustomMembershipProvider CreateMembershipProvider(string strSecurityConnString, ConnectionStrings connectinStrings)
         {
-            return new RiskmasterMembershipProvider(strProviderConnString);
+            string strProviderConnString = GetMembershipProvider(strSecurityConnString, out string strMembershipProviderName);
+
+            Dictionary<string, string> dictMembershipProviderAttributes = PopulateMembershipProviderAttributes(strSecurityConnString, strMembershipProviderName);
+
+            CustomMembershipProvider membProvider = CreateMembershipProvider(strMembershipProviderName, strProviderConnString, dictMembershipProviderAttributes, connectinStrings);
+
+            return membProvider;
         }
 
-        public static bool AuthenticateUser(string strSecurityConnString, string strUserName, string strPassword, out string strMessage, int p_iClientId)
+        public static bool AuthenticateUser(string strSecurityConnString, string strUserName, string strPassword, out string strMessage, int p_iClientId, ConnectionStrings connectinStrings)
         {
             strMessage = string.Empty;
             const string RISKMASTER_MEMBERSHIP_PROVIDER = "RiskmasterMembershipProvider";
 
-            CustomMembershipProvider membProvider = CreateMembershipProvider(strSecurityConnString);
+            CustomMembershipProvider membProvider = CreateMembershipProvider(strSecurityConnString, connectinStrings);
 
 
             bool blnIsAuthenticated;
@@ -49,6 +56,28 @@ namespace Claims.Security.Authentication
 
             return blnIsAuthenticated;
         }
+
+        /// <summary>
+        /// Factory method implementation to obtain a handle
+        /// to the specified Membership Provider required for authentication
+        /// </summary>
+        /// <param name="strMembershipProviderName">string containing the name of the MembershipProvider to be instantiated</param>
+        /// <param name="strProviderConnString">string containing the connection string for the specified Membership Provider</param>
+        /// <param name="dictMembershipProviderAttributes">generic string dictionary collection containing all of the relevant 
+        /// user attribute mappings required for a particular membership authentication provider</param>
+        /// <returns>CustomMembershipProvider</returns>
+        internal static CustomMembershipProvider CreateMembershipProvider(string strMembershipProviderName, string strProviderConnString,
+            Dictionary<string, string> dictMembershipProviderAttributes, ConnectionStrings connectinStrings)
+        {
+            CustomMembershipProvider objMembProvider = strMembershipProviderName switch
+            {
+                strRMADProvider => new RiskmasterADMembershipProvider(strProviderConnString, connectinStrings),
+                strRMLDAPProvider => new RiskmasterLdapMembershipProvider(strProviderConnString, dictMembershipProviderAttributes["USER_ATTRIBUTE_MAPPING"], dictMembershipProviderAttributes["ADMIN_UID"], dictMembershipProviderAttributes["ADMIN_PWD"]),
+                strRMDBProvider => new RiskmasterMembershipProvider(strProviderConnString),
+                _ => new RiskmasterMembershipProvider(strProviderConnString),
+            };
+            return objMembProvider;
+        } // method: CreateMembershipProvider
 
         internal static string GetMembershipProvider(string strSecurityConnString, out string strMembershipProviderName)
         {
