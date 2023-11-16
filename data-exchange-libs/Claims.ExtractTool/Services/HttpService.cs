@@ -32,6 +32,7 @@ namespace Claims.ExtractTool.Services
         protected async Task<T> Post<T>(string uri, object data, ExtractToolHttpHeaders headers = null)
         {
             string sJsonString = JsonConvert.SerializeObject(data);
+            _logService.AddProcessLog("search request : " + sJsonString);
             using var message = new HttpRequestMessage();
             message.Method = HttpMethod.Post;
             message.RequestUri = new Uri(uri);
@@ -67,6 +68,7 @@ namespace Claims.ExtractTool.Services
                 while (header.MoveNext())
                 {
                     message.Headers.Add(header.Current.Key, header.Current.Value);
+                    _logService.AddProcessLog("header key :" + header.Current.Key + ", Header Value : " + header.Current.Value);
                 }
             }
             HttpClient client = _httpClientFactory.CreateClient();
