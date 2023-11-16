@@ -1197,6 +1197,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor{
                 case "mmsea":
                 case "ppy":
                 case "pus":
+                case "hr_interface":
                     if (SubTaskValue.ToUpper() == "EXTRACT")
                     {
                         oNode.SetAttribute("Name", "ExtractTool");

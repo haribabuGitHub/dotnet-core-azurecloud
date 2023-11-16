@@ -126,6 +126,8 @@ namespace ImportTools.Models
         public string PreImportApiCall { get; set; }
         public string PreImportApiCallHTTPMethod { get; set; }
         public string PreImportApiCallUrl { get; set; }
+		public string DynamicPreImportApiCallUpdate { get; set; }
+		public string DynamicLengthFieldsSupport { get; set; }
 
         public string HeaderIdentifier { get; set; }
         public string LineItemIdentifier { get; set; }

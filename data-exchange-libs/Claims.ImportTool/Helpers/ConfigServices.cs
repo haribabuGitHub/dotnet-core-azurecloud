@@ -64,6 +64,7 @@ namespace ImportTools.Helpers
                         case "ACCOUNT_NUMBER_LENGTH_13":
                         case "QUERY":
                         case "CLAIM":
+                        case "TEXT":
                             return serviceProvider.GetService<ProcessText>(); 
                         case "XML":
                             return serviceProvider.GetService<ProcessXml>();

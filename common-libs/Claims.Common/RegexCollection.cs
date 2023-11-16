@@ -24,6 +24,12 @@ namespace Claims.Common
 
         [GeneratedRegex("^(?<start>.*){(?<driver>Oracle.*)}(?<end>.*)$")]
         public static partial Regex CheckOracleDb();
+		
+        [GeneratedRegex("(?i)^(?:y|a|l|p|s)$")]
+        public static partial Regex BoolForActiveFlag();//Pranav
+
+        [GeneratedRegex("(?i)^(?:y|f)$")]
+        public static partial Regex BoolForFullTimeFlag();//Pranav
     }
 
 }

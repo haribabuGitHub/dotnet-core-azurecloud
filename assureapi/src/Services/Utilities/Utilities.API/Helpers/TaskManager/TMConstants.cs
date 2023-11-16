@@ -102,5 +102,10 @@ namespace Utilities.API.Helpers.TaskManager
         /// PUS Constant.
         /// </summary>
         public const string PUSTaskNameConst = "Payment Update System";
+		
+		/// <summary>
+        /// HRConst Constant.
+        /// </summary>
+        public const string HRConst = "HR_INTERFACE";
     }
 }

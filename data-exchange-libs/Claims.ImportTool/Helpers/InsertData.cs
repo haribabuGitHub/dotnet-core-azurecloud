@@ -424,26 +424,32 @@ namespace ImportTools.Helpers
 
         private bool PreImportApiCall(ImportToolDataModel importToolDataModel, Globals Globals)
         {
-            CommonService Common = new CommonService();
+            dynamic inputobject = importToolDataModel.InputObject;
 
-            string sURL = CommonService.GetBaseAddress(Globals) + Path.AltDirectorySeparatorChar +
-                RmAApi.GetAPIUrl(importToolDataModel.InputObject, Globals.Metadata.PreImportApiCallUrl);
-            string sresponse = Common.CallAPI(sURL, Globals.Metadata.PreImportApiCallHTTPMethod, null, Globals).Result;
-            bool response = false;
-            if (!string.IsNullOrEmpty(sresponse))
+            if(string.IsNullOrEmpty(Globals.Metadata.DynamicPreImportApiCallUpdate) || (Globals.Metadata.DynamicPreImportApiCallUpdate == "true" && inputobject.preApiCall == "true"))
             {
+                CommonService Common = new CommonService();
 
-                if (!LogErrorForPreImportApiCall(sresponse, importToolDataModel, Globals))
+                string sURL = CommonService.GetBaseAddress(Globals) + Path.AltDirectorySeparatorChar +
+                    RmAApi.GetAPIUrl(importToolDataModel.InputObject, Globals.Metadata.PreImportApiCallUrl);
+                string sresponse = Common.CallAPI(sURL, Globals.Metadata.PreImportApiCallHTTPMethod, null, Globals).Result;
+                bool response = false;
+                if (!string.IsNullOrEmpty(sresponse))
                 {
-                    importToolDataModel.PreImportApiObject = JsonConvert.DeserializeObject<ExpandoObject>(sresponse);
-                    response = true;
+
+                    if (!LogErrorForPreImportApiCall(sresponse, importToolDataModel, Globals))
+                    {
+                        importToolDataModel.PreImportApiObject = JsonConvert.DeserializeObject<ExpandoObject>(sresponse);
+                        response = true;
+                    }
+                    return response;
                 }
-                return response;
+                else
+                {
+                    return false;
+                }
             }
-            else
-            {
-                return false;
-            }
+            return true;
 
         }
         public void ImportErrorWarningLogging(Globals Globals,ImportToolDataModel importToolDataModel)
