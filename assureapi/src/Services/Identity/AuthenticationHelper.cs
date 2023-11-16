@@ -191,23 +191,19 @@ namespace ClaimsAPI
         /// <param name="xml">xml.</param>
         private static void UpdateUserPrefXML(string connstring, long userID, string xml)
         {
-            using (DbConnection objConn = DbFactory.GetDbConnection(connstring))
-            {
-                objConn.Open();
-                using (DbCommand objCommand = objConn.CreateCommand())
-                {
-                    string sQL = "UPDATE USER_PREF_XML SET PREF_XML=~PXML~ WHERE USER_ID=" + userID;
-                    objCommand.Parameters.Clear();
-                    DbParameter objParam = objCommand.CreateParameter();
-                    objParam.Direction = ParameterDirection.Input;
-                    objParam.Value = xml;
-                    objParam.ParameterName = "PXML";
-                    objParam.SourceColumn = "PREF_XML";
-                    objCommand.Parameters.Add(objParam);
-                    objCommand.CommandText = sQL;
-                    objCommand.ExecuteNonQuery();
-                }
-            }
+            using DbConnection objConn = DbFactory.GetDbConnection(connstring);
+            objConn.Open();
+            using DbCommand objCommand = objConn.CreateCommand();
+            string sQL = "UPDATE USER_PREF_XML SET PREF_XML=~PXML~ WHERE USER_ID=" + userID;
+            objCommand.Parameters.Clear();
+            DbParameter objParam = objCommand.CreateParameter();
+            objParam.Direction = ParameterDirection.Input;
+            objParam.Value = xml;
+            objParam.ParameterName = "PXML";
+            objParam.SourceColumn = "PREF_XML";
+            objCommand.Parameters.Add(objParam);
+            objCommand.CommandText = sQL;
+            objCommand.ExecuteNonQuery();
         }
 
         /// <summary>
@@ -218,23 +214,19 @@ namespace ClaimsAPI
         /// <param name="userID">userID.</param>
         private static void InsertUserPrefXML(string connstring, string xml, long userID)
         {
-            using (DbConnection objConn = DbFactory.GetDbConnection(connstring))
-            {
-                objConn.Open();
-                using (DbCommand objCommand = objConn.CreateCommand())
-                {
-                    string sQL = "INSERT INTO USER_PREF_XML(USER_ID,PREF_XML) VALUES(" + userID + ", ~PXML~)";
-                    objCommand.Parameters.Clear();
-                    DbParameter objParam = objCommand.CreateParameter();
-                    objParam.Direction = ParameterDirection.Input;
-                    objParam.Value = xml;
-                    objParam.ParameterName = "PXML";
-                    objParam.SourceColumn = "PREF_XML";
-                    objCommand.Parameters.Add(objParam);
-                    objCommand.CommandText = sQL;
-                    objCommand.ExecuteNonQuery();
-                }
-            }
+            using DbConnection objConn = DbFactory.GetDbConnection(connstring);
+            objConn.Open();
+            using DbCommand objCommand = objConn.CreateCommand();
+            string sQL = "INSERT INTO USER_PREF_XML(USER_ID,PREF_XML) VALUES(" + userID + ", ~PXML~)";
+            objCommand.Parameters.Clear();
+            DbParameter objParam = objCommand.CreateParameter();
+            objParam.Direction = ParameterDirection.Input;
+            objParam.Value = xml;
+            objParam.ParameterName = "PXML";
+            objParam.SourceColumn = "PREF_XML";
+            objCommand.Parameters.Add(objParam);
+            objCommand.CommandText = sQL;
+            objCommand.ExecuteNonQuery();
         }
 
         /// <summary>
@@ -453,10 +445,9 @@ namespace ClaimsAPI
                 {
                     StringBuilder strSQL = new StringBuilder();
                     int userId = 0;
-                    int groupId = 0;
 
                     UserLogin objUserLogin = new UserLogin(authentication.UserName, authentication.DsnName, authentication.ClientId, this.configuration, this.connectionStrings);
-                    userId = objUserLogin.GetUserIdAndGroupId(authentication.UserName, authentication.DsnName, out groupId);
+                    userId = objUserLogin.GetUserIdAndGroupId(authentication.UserName, authentication.DsnName, out int groupId);
 
                     strSQL.Append("SELECT NET_VIEWS.VIEW_NAME,NET_VIEWS.VIEW_ID ");
                     strSQL.Append("FROM NET_VIEWS_MEMBERS,NET_VIEWS ");
@@ -471,7 +462,7 @@ namespace ClaimsAPI
                     Dictionary<string, object> paramenters = new Dictionary<string, object>
                 {
                     { "USERID", userId },
-                    { "GROUPID", groupId },
+                    { "GROUPID", 0 },
                     { "DSNID", authentication.DsnId }
                 };
                     View view;
@@ -488,7 +479,7 @@ namespace ClaimsAPI
                         }
                     }
 
-                    if (!views.Count.Equals(default(int)))
+                    if (!views.Count.Equals(default))
                     {
                         view = views.Find(x => x.ViewId.Equals(GetSelectedView(authentication.AuthenticationId, authentication.DsnId)));
                         if (view is not null)
@@ -507,7 +498,7 @@ namespace ClaimsAPI
 
         private int? GetSelectedView(int userId, int dsnId)
         {
-            int? selectedViewId = default(int?);
+            int? selectedViewId = default;
             StringBuilder query = new StringBuilder();
             Dictionary<string, object> queryParamenters = new Dictionary<string, object>();
             query.Append("SELECT CONFIG_VALUE FROM USER_PREFERENCES JOIN CONFIGURATION ON CONFIGURATION.CONFIG_ID = USER_PREFERENCES.CONFIG_ID")
@@ -616,7 +607,7 @@ namespace ClaimsAPI
                         }
                     }
 
-                    if (!dataSources.Count.Equals(default(int)))
+                    if (!dataSources.Count.Equals(default))
                     {
                         dataSource = dataSources.Find(x => x.DataSourceId.Equals(GetSelectedDsn(authentication.AuthenticationId)));
                         if (dataSource is not null)
@@ -636,7 +627,7 @@ namespace ClaimsAPI
 
         private int GetSelectedDsn(int userId)
         {
-            int selectedDSNId = default(int);
+            int selectedDSNId = default;
             StringBuilder query = new StringBuilder();
             Dictionary<string, object> queryParamenters = new Dictionary<string, object>();
             query.Append("SELECT CONFIG_VALUE FROM USER_PREFERENCES JOIN CONFIGURATION ON CONFIGURATION.CONFIG_ID = USER_PREFERENCES.CONFIG_ID")
@@ -702,11 +693,9 @@ namespace ClaimsAPI
 
         private static void GetDecryptedCredentialsFromHeader(HttpRequest request, out string userName, out string password)
         {
-            string decryptedAuthorization;
-            string authorization;
-            GetHeaderValue(request, "Authorization", out authorization);
+            GetHeaderValue(request, "Authorization", out string authorization);
             authorization = authorization.Replace("basic ", "");
-            decryptedAuthorization = ASCIIEncoding.ASCII.GetString(Convert.FromBase64String(authorization));
+            string decryptedAuthorization = ASCIIEncoding.ASCII.GetString(Convert.FromBase64String(authorization));
             userName = System.Text.Encoding.UTF8.GetString(Convert.FromBase64String(decryptedAuthorization.Split(':')[0]));
             password = RMCryptography.DecryptString(decryptedAuthorization.Split(':')[1]);
         }
@@ -726,10 +715,8 @@ namespace ClaimsAPI
                 string strSQL = "SELECT USER_NAME FROM SSO_GUID WHERE USER_NAME=~USERNAME~ AND GUID = ~GUID~";
                 dictParams.Add("USERNAME", UserName);
                 dictParams.Add("GUID", Guid);
-                using (DbReader reader = DbFactory.ExecuteReader(this.SecurityConnectionString, strSQL.ToString(), dictParams))
-                {
-                    return reader.Read();
-                }
+                using DbReader reader = DbFactory.ExecuteReader(this.SecurityConnectionString, strSQL.ToString(), dictParams);
+                return reader.Read();
             }
             catch (Exception ex)
             {
@@ -745,7 +732,7 @@ namespace ClaimsAPI
         /// <returns>Returns the config key value.</returns>
         private static object GetConfigKeyValue(string connectionString, string key)
         {
-            object value = default(object);
+            object value = default;
             using (DbReader dbReader = DbFactory.ExecuteReader(connectionString, $"SELECT VALUE FROM CONFIG_KEYS WHERE NAME = '{key}'"))
             {
                 if (dbReader.Read())
