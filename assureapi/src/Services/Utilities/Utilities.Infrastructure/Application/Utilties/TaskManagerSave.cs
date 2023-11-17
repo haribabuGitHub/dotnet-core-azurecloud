@@ -128,7 +128,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             {
                 objXmlDoc.DocumentElement.RemoveChild(objXmlDoc.SelectSingleNode("//Args"));
 
-                SetArgsNodeXml(xmlDocument, ref scheduleDetails, ref objXmlDoc, ref objTmpElement, ref objArgElement);
+                SetArgsNodeXMLForDAJobs(xmlDocument, ref scheduleDetails, ref objXmlDoc, ref objTmpElement, ref objArgElement);
             }
             if (xmlDocument.SelectSingleNode("//IsDataIntegratorTask").InnerText != "-1")
             {

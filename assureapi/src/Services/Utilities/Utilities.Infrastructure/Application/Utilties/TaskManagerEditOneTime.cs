@@ -979,7 +979,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor{
             bool isDataIntegratorJob = CheckDataIntegratorCondition(xmlDocument);
             if (isDataIntegratorJob)
             {
-                this.SetArgsNodeXml(xmlDocument,ref scheduleDetails,ref xmlDoc,ref objTmpElement,ref objArgElement);
+                this.SetArgsNodeXMLForDAJobs(xmlDocument,ref scheduleDetails,ref xmlDoc,ref objTmpElement,ref objArgElement);
             }
             else if (xmlDocument.SelectSingleNode("//TaskNameLabel").InnerText == TASK_DateValidation)
             {
@@ -1209,7 +1209,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor{
         /// <param name="xmlDoc">The object XML document.</param>
         /// <param name="objTmpElement">The object temporary element.</param>
         /// <param name="objArgElement">The object argument element.</param>
-        private void SetArgsNodeXml(XmlDocument xmlDocument, ref ScheduleDetails scheduleDetails, ref XmlDocument xmlDoc, ref XmlElement objTmpElement, ref XmlElement objArgElement)
+        private void SetArgsNodeXMLForDAJobs(XmlDocument xmlDocument, ref ScheduleDetails scheduleDetails, ref XmlDocument xmlDoc, ref XmlElement objTmpElement, ref XmlElement objArgElement)
         {
             int optionsetId = Conversion.ConvertStrToInteger(xmlDocument.SelectSingleNode("//OptionsetId").InnerText);
             scheduleDetails.OptionsetId = optionsetId;
