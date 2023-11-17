@@ -16,6 +16,7 @@ namespace Utilities.API.Controllers
     using Claims.Settings;
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
+    using Microsoft.Extensions.Logging;
     using Microsoft.Extensions.Primitives;
     using Utilities.API.Helpers;
     using Utilities.Application.Models;
@@ -30,6 +31,11 @@ namespace Utilities.API.Controllers
     public class GeneralSystemParameterController : NonFdmBaseController
     {
         /// <summary>
+        /// logger.
+        /// </summary>
+        private readonly ILogger<GeneralSystemParameterController> logger;
+
+        /// <summary>
         /// The claimLetterSetup interface.
         /// </summary>
         private readonly IClaimLetterSetup claimletter;
@@ -40,10 +46,12 @@ namespace Utilities.API.Controllers
         /// <param name="claimLetterSetup">The claimLetterSetup.</param>
         /// <param name="sharedServices">The shared services.</param>
         /// <param name="commonService">The common service.</param>
-        public GeneralSystemParameterController(IClaimLetterSetup claimLetterSetup, ISharedServices sharedServices, ICommonService commonService)
+        /// <param name="logger">The logger.</param>
+        public GeneralSystemParameterController(IClaimLetterSetup claimLetterSetup, ISharedServices sharedServices, ILogger<GeneralSystemParameterController> logger, ICommonService commonService)
             : base(sharedServices, commonService)
         {
             this.claimletter = claimLetterSetup ?? throw new ArgumentNullException(nameof(claimLetterSetup));
+            this.logger = logger;
         }
 
         /// <summary>
@@ -259,6 +267,7 @@ namespace Utilities.API.Controllers
         public IActionResult ClearGroupCache(int datasourceId, int groupId)
         {
             string key = $"FUNC_ID_{datasourceId}_{groupId}";
+            this.logger.LogInformation("{key}", key);
             LocalCache localCache = new LocalCache(this.UserLogin.objRiskmasterDatabase.ConnectionString, this.UserLogin.ClientId, this.Configuration, this.ConnectionStrings);
             return this.Ok(localCache.RemoveSmsKeyFromCache(key));
         }
