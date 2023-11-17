@@ -979,29 +979,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor{
             bool isDataIntegratorJob = CheckDataIntegratorCondition(xmlDocument);
             if (isDataIntegratorJob)
             {
-                int optionsetId = Conversion.ConvertStrToInteger(xmlDocument.SelectSingleNode("//OptionsetId").InnerText);
-                scheduleDetails.OptionsetId = optionsetId;
-                objTmpElement = xmlDoc.CreateElement("Args");
-                xmlDoc.DocumentElement.AppendChild(objTmpElement);
-
-                objArgElement = xmlDoc.CreateElement("arg");
-                objArgElement.SetAttribute("type", "di");
-                objArgElement.SetAttribute("key", "jobid");
-                objArgElement.InnerText = "jobid";
-                objTmpElement.AppendChild(objArgElement);
-
-                objArgElement = xmlDoc.CreateElement("arg");
-                objArgElement.SetAttribute("key", "optionsetid");
-                objArgElement.InnerText = xmlDocument.SelectSingleNode("//OptionsetId").InnerText;
-                objTmpElement.AppendChild(objArgElement);
-
-                objArgElement = xmlDoc.CreateElement("arg");
-                objArgElement.SetAttribute("type", "clientid");
-                objArgElement.SetAttribute("key", "clientid");
-                objArgElement.InnerText = Convert.ToString(this.clientId);
-                objTmpElement.AppendChild(objArgElement);
-                SetImportExtractTasks(xmlDocument, xmlDoc, objTmpElement);
-                scheduleDetails.Config = xmlDoc.OuterXml;
+                this.SetArgsNodeXml(xmlDocument,ref scheduleDetails,ref xmlDoc,ref objTmpElement,ref objArgElement);
             }
             else if (xmlDocument.SelectSingleNode("//TaskNameLabel").InnerText == TASK_DateValidation)
             {
@@ -1221,6 +1199,41 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor{
                     ScheduleIvansToolTask(xmlConfig, inXML, ArgsElement);
                     break;
             }
+        }
+
+        /// <summary>
+        /// Sets the Args xml node for TM config.
+        /// </summary>
+        /// <param name="xmlDocument">The XML document.</param>
+        /// <param name="scheduleDetails">The object schedule.</param>
+        /// <param name="xmlDoc">The object XML document.</param>
+        /// <param name="objTmpElement">The object temporary element.</param>
+        /// <param name="objArgElement">The object argument element.</param>
+        private void SetArgsNodeXml(XmlDocument xmlDocument, ref ScheduleDetails scheduleDetails, ref XmlDocument xmlDoc, ref XmlElement objTmpElement, ref XmlElement objArgElement)
+        {
+            int optionsetId = Conversion.ConvertStrToInteger(xmlDocument.SelectSingleNode("//OptionsetId").InnerText);
+            scheduleDetails.OptionsetId = optionsetId;
+            objTmpElement = xmlDoc.CreateElement("Args");
+            xmlDoc.DocumentElement.AppendChild(objTmpElement);
+
+            objArgElement = xmlDoc.CreateElement("arg");
+            objArgElement.SetAttribute("type", "di");
+            objArgElement.SetAttribute("key", "jobid");
+            objArgElement.InnerText = "jobid";
+            objTmpElement.AppendChild(objArgElement);
+
+            objArgElement = xmlDoc.CreateElement("arg");
+            objArgElement.SetAttribute("key", "optionsetid");
+            objArgElement.InnerText = xmlDocument.SelectSingleNode("//OptionsetId").InnerText;
+            objTmpElement.AppendChild(objArgElement);
+
+            objArgElement = xmlDoc.CreateElement("arg");
+            objArgElement.SetAttribute("type", "clientid");
+            objArgElement.SetAttribute("key", "clientid");
+            objArgElement.InnerText = Convert.ToString(this.clientId);
+            objTmpElement.AppendChild(objArgElement);
+            SetImportExtractTasks(xmlDocument, xmlDoc, objTmpElement);
+            scheduleDetails.Config = xmlDoc.OuterXml;
         }
     }
 }

@@ -123,6 +123,13 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
         private void SetXMLData(ref XmlDocument xmlDocument, ref ScheduleDetails scheduleDetails, ref string[] arguments, string languageCode, ref XmlElement objArgElement, ref XmlElement objTmpElement, ref XmlDocument objXmlDoc)
         {
+            bool isDataIntegratorJob = CheckDataIntegratorCondition(xmlDocument);
+            if (isDataIntegratorJob)
+            {
+                objXmlDoc.DocumentElement.RemoveChild(objXmlDoc.SelectSingleNode("//Args"));
+
+                SetArgsNodeXml(xmlDocument, ref scheduleDetails, ref objXmlDoc, ref objTmpElement, ref objArgElement);
+            }
             if (xmlDocument.SelectSingleNode("//IsDataIntegratorTask").InnerText != "-1")
             {
                 this.ModifyData(ref xmlDocument, ref scheduleDetails, ref arguments, languageCode, ref objArgElement, ref objTmpElement, ref objXmlDoc);
