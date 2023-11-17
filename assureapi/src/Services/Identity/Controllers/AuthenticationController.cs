@@ -17,6 +17,7 @@ namespace ClaimsAPI.Controllers
     using Claims.Common;
     using Claims.Cache;
     using Claims.Security;
+    using Microsoft.Extensions.Logging;
 
     /// <summary>
     /// AuthenticationController class.
@@ -37,16 +38,22 @@ namespace ClaimsAPI.Controllers
         private string userName;
 
         /// <summary>
+        /// logger.
+        /// </summary>
+        private readonly ILogger<AuthenticationController> logger;
+
+        /// <summary>
         /// AuthenticationController class constructor.
         /// </summary>
         /// <param name="configuration">configuration.</param>
         /// <param name="connectionStringProvider">connectionStringProvider.</param>
-        public AuthenticationController(IConfiguration configuration, IConnectionStringProvider connectionStringProvider, ISharedServices sharedServices)
+        public AuthenticationController(IConfiguration configuration, IConnectionStringProvider connectionStringProvider, ISharedServices sharedServices, ILogger<AuthenticationController> logger)
         {
             this.configuration = configuration;
             this.connectionStrings = connectionStringProvider.GetConnectionStrings();
             this.sharedServices = sharedServices;
             this.Helper = new AuthenticationHelper(this.configuration, this.connectionStrings);
+            this.logger = logger;
         }
 
         private string AuthenticationToken
@@ -142,6 +149,7 @@ namespace ClaimsAPI.Controllers
         public IActionResult ClearGroupCache(int dataSourceId, int groupId)
         {
             string key = $"FUNC_ID_{dataSourceId}_{groupId}";
+            this.logger.LogInformation("{key}", key);
             LocalCache localCache = new LocalCache(this.UserLogin.objRiskmasterDatabase.ConnectionString, this.UserLogin.ClientId, this.configuration, this.connectionStrings);
             return this.Ok(localCache.RemoveSmsKeyFromCache(key));
         }

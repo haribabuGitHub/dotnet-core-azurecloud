@@ -83,6 +83,7 @@ namespace ClaimsAPI
             app.UseMiddleware<ExceptionHandler>();
             app.UseCors();
             app.UseHttpsRedirection();
+            app.UseSerilogRequestLogging();
             //New Change for including Identity
             app.UsePathBase(new PathString("/identity"));
             app.UseRouting();
