@@ -345,6 +345,23 @@ namespace Utilities.API.Controllers.Taskmanager
                                         return this.Ok(scheduler);
                                     }
 
+                                case "hr_interface":
+                                    {
+                                        int optionSetId = 0;
+                                        taskTypeText = taskManagerHelper.GetTaskNameForSchedulerXML(taskTypeText, subTaskType);
+                                        viewXmlDoc.LoadXml(taskManagerHelper.GetXmlSchedulerTask(taskTypeText, this.UserLogin));
+                                        XDocument document = XDocument.Parse(viewXmlDoc.InnerXml);
+                                        JobsImplementation obj2 = new JobsImplementation(document);
+                                        xsltArgs.AddExtensionObject("urn:UXImpl", obj2);
+                                        HRInterfaceHelper hrHelper = new HRInterfaceHelper();
+                                        HRInterface hr = hrHelper.GetHrData(optionSetId, this.UserLogin, subTaskType, configName);
+                                        DataIntegratorScheduler<HRInterface> scheduler = new DataIntegratorScheduler<HRInterface>(hr);
+                                        scheduler.Models.Options.Links = this.UpdateLinks("hr_interface");
+                                        this.XslJsonTransform.Transform(document.CreateReader(), xsltArgs, sw);
+                                        scheduler.View = Newtonsoft.Json.JsonConvert.DeserializeObject(Convert.ToString(sw).Replace("$$^^$$,", string.Empty));
+                                        return this.Ok(scheduler);
+                                    }
+
                                 case "customimport":
                                     {
                                         int optionSetId = 0;
