@@ -143,8 +143,8 @@
                     {
                         string dbFileName = objDbReader.GetString("FILENAME");
 
-                        string fileName = dbFileName.Split('$').FirstOrDefault();
-                        string folderName = fileName?.Split('.').FirstOrDefault() + "_" + tempUploadId;
+                        string fileName = $"{dbFileName.Split("$^$").FirstOrDefault()}{Path.GetExtension(dbFileName)}";
+                        string folderName = $"{fileName.Split(".").FirstOrDefault()}_{tempUploadId}";
 
                         bool isXlsx = CheckXlsxFile(fileName);
 
@@ -158,7 +158,7 @@
                             if (!Directory.Exists(subDir))
                             {
                                 CreateDirectoryAndExtactFile(subDir, fileName, isXlsx, fileDetail);
-                                BrsImportSchedule brsImportSchedule = new(this.userlogin, folderName, this.logger);
+                                BrsImportSchedule brsImportSchedule = new (this.userlogin, folderName, this.logger);
                                 brsImportSchedule.ImportSchedule(importFeeScheduleModel);
                                 DeleteTempTableData(tempUploadId);
                                 logger.LogInformation("Temp Data Deleted Successfully");

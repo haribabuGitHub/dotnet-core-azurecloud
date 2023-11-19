@@ -37,7 +37,7 @@ namespace Claims.TempFileStorage
                 totalChunks++;
                 for (int i = 0; i < totalChunks; i++)
                 {
-                    fileName = $"{fileData.FileName}$^${i}$^${UploadId}";
+                    fileName = $"{Path.GetFileNameWithoutExtension(fileData.FileName)}$^${i}$^${UploadId}{Path.GetExtension(fileData.FileName)}";
                     long position = (i * (long)chunckSize);
                     int toRead = (int)Math.Min(stream.Length - position, chunckSize);
                     byte[] buffer = new byte[toRead];
@@ -296,7 +296,7 @@ namespace Claims.TempFileStorage
         private static int TempDbStroageProcess(string fileName, Guid uploadId, MemoryStream stream, bool isChunk, TempFileUploadConfig tempFileConfig)
         {
             int rowId = 0;
-            string newFileName = $"{fileName}$^${DateTime.Now:yyyyMMddHHmmss}";
+            string newFileName = $"{Path.GetFileNameWithoutExtension(fileName)}$^${uploadId}{Path.GetExtension(fileName)}";
             Dictionary<string, dynamic> dicParm = new ()
             {
                 { "ClientId", tempFileConfig.ClientId },

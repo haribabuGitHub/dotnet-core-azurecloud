@@ -5,14 +5,17 @@
     using Claims.ExceptionTypes;
     using Claims.Models;
     using Claims.Security;
+    using Claims.TempFileStorage;
     using CronExpressionDescriptor;
     using Microsoft.Extensions.Configuration;
     using System;
+    using System.Collections.Generic;
     using System.Collections.Specialized;
     using System.IO;
     using System.Linq;
     using System.Xml;
     using Utilities.Application.Models.ImportFeeSchedule;
+    using static Claims.Models.Enums;
 
 
     /// <summary>    
@@ -102,7 +105,7 @@
             bool isXlsxFile = false;
             string fileName = string.Empty;
             int feeScheduleTableId;
-            ImportFeeScheduleModel importFeeScheduleModel = new ();
+            ImportFeeScheduleModel importFeeScheduleModel = new();
             XmlElement objElm = (XmlElement)m_objXmlDoc.SelectSingleNode("//control[@name='filename']");
             if (objElm != null)
             {
@@ -150,6 +153,7 @@
                 }
             }
 
+            UploadFileSystemToTempTable(fileName, importFeeScheduleModel);
             bool isUploadedFileExist = CheckTempTableFileByUplodId(importFeeScheduleModel.UploadId);
 
             if (isUploadedFileExist)
@@ -163,6 +167,59 @@
             }
 
             return m_objXmlDoc;
+        }
+
+        /// <summary>
+        /// DeleteFiles
+        /// Function to delete files that are present in the BRSSourceFolderPath.
+        /// </summary>
+        public void DeleteFiles()
+        {
+            //Start by mbegum6 for RMA-48909
+            string sSQL;
+            if (bCloudDeployed)
+            {
+                sSQL = "DELETE FROM  TEMP_DOCUMENT_STORAGE WHERE FILENAME LIKE '%.DBF'";
+                DbFactory.ExecuteNonQuery(m_sConnStr, sSQL);
+            }
+
+            foreach (var fileReturned in Directory.GetFiles(m_strBRSSourcePath).Where(fileReturned => File.Exists(fileReturned)))
+            {
+                File.Delete(fileReturned);
+            }
+        }
+
+        private void UploadFileSystemToTempTable(string fileName, ImportFeeScheduleModel importFeeScheduleModel)
+        {
+            string sFileStorageLocation = this.UserLogin.Configuration.GetValue<string>("TempFileStorageMode");
+            EFileStorageType enumFileStorageType = (EFileStorageType)Enum.Parse(typeof(EFileStorageType), sFileStorageLocation);
+
+            if (EFileStorageType.FileSystem == enumFileStorageType)
+            {
+                TempFileUploadConfig tempFileConfig = new()
+                {
+                    ClientId = UserLogin.ClientId,
+                    ConnectionString = UserLogin.objRiskmasterDatabase.ConnectionString,
+                    UserLocalPath = Path.Combine(this.UserLogin.Configuration.GetValue<string>("BasePath"), "temp", "uploads")
+                };
+
+                if (!Directory.Exists(tempFileConfig.UserLocalPath))
+                    Directory.CreateDirectory("uploads");
+
+                List<string> files = Directory.GetFiles(Path.Combine(tempFileConfig.UserLocalPath), $"*{importFeeScheduleModel.UploadId}*").ToList();
+                if (files.Count > 1)
+                {
+                    TempFileSystemStorage.UploadChunksFromFileSystem(fileName, importFeeScheduleModel.UploadId, tempFileConfig, m_sConnStr);
+                }
+                else
+                {
+                    using FileStream fs = File.OpenRead(Path.Combine(tempFileConfig.UserLocalPath, fileName));
+                    using MemoryStream ms = new();
+                    fs.CopyTo(ms);
+                    ms.Position = 0;
+                    TempFileSystemStorage.UploadWholeFromFileSystem(fileName, importFeeScheduleModel.UploadId, ms, false, tempFileConfig);
+                }
+            }
         }
 
         private int CheckDuplicateRecord(ImportFeeScheduleModel importFeeScheduleModel, bool isxlsxFile)
@@ -359,25 +416,7 @@
             }
         }
 
-        /// <summary>
-        /// DeleteFiles
-        /// Function to delete files that are present in the BRSSourceFolderPath.
-        /// </summary>
-        public void DeleteFiles()
-        {
-            //Start by mbegum6 for RMA-48909
-            string sSQL;
-            if (bCloudDeployed)
-            {
-                sSQL = "DELETE FROM  TEMP_DOCUMENT_STORAGE WHERE FILENAME LIKE '%.DBF'";
-                DbFactory.ExecuteNonQuery(m_sConnStr, sSQL);
-            }
-
-            foreach (var fileReturned in Directory.GetFiles(m_strBRSSourcePath).Where(fileReturned => File.Exists(fileReturned)))
-            {
-                File.Delete(fileReturned);
-            }
-        }
+        
 
     }
 }
