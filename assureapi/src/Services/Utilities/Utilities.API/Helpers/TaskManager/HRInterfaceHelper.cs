@@ -39,7 +39,7 @@ namespace Utilities.API.Helpers.TaskManager
                 {
                     hr = JsonConvert.DeserializeObject<HRInterface>(optionSet.ConfigJson);
                     hr.OptionSetName = optionSet.OptionSetName;
-                    hr.TaskManager.SubTaskType = subTaskType;
+                    hr.TaskManager.SubTaskType = optionSet.SubTaskNameId;
                 }
                 catch (Exception)
                 {
@@ -54,6 +54,11 @@ namespace Utilities.API.Helpers.TaskManager
 
                     // else do nothing as we are just trying to populate the object from saved config. if it fails deserialization, means the saved config is not valid as of now
                 }
+            }
+
+            if (string.IsNullOrEmpty(subTaskType))
+            {
+                subTaskType = hr.TaskManager.SubTaskType;
             }
 
             if (subTaskType.ToUpper() == TMConstants.SubTaskImport)
