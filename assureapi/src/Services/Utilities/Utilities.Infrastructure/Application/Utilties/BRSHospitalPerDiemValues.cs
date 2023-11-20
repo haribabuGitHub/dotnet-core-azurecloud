@@ -16,6 +16,9 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
     using DocumentFormat.OpenXml.Spreadsheet;
     using Microsoft.Extensions.Configuration;
     using RMConfigurator = Claims.Common.RMConfigurator;
+    using System.IO.Compression;
+    using Claims.TempFileStorage;
+    using static Claims.Models.Enums;
 
     /// <summary>
     ///Purpose :   Shows the Per Diem's Value form
@@ -221,6 +224,10 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             double dBillFeeSch;
             double dBilledlessFeeSch;
             double dNotInFeeSch;
+            string uploadIdCounty;
+            string uploadIdCpt;
+            string fileNameCounty;
+            string fileNameCpt;
 
             DbConnection objCon;
             DbTransaction objTran = null;
@@ -267,11 +274,29 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 objNode = p_objXmlDocument.SelectSingleNode("//control[@name='NotInFeeSch']");
                 dNotInFeeSch = Conversion.ConvertStrToDouble(CommonFunctions.GetNodetext(objNode));
 
+                objNode = p_objXmlDocument.SelectSingleNode("//control[@name='UploadIdCounty']");
+                uploadIdCounty = CommonFunctions.GetNodetext(objNode);
+
+                objNode = p_objXmlDocument.SelectSingleNode("//control[@name='UploadIdCpt']");
+                uploadIdCpt = CommonFunctions.GetNodetext(objNode);
+
+                objNode = p_objXmlDocument.SelectSingleNode("//control[@name='FileNameCounty']");
+                fileNameCounty = CommonFunctions.GetNodetext(objNode);
+
+                objNode = p_objXmlDocument.SelectSingleNode("//control[@name='FileNameCpt']");
+                fileNameCpt = CommonFunctions.GetNodetext(objNode);
+
                 objNode = p_objXmlDocument.SelectSingleNode("//control[@name='FeeSche']");
                 if (objNode != null)
                     iFeeSche = Conversion.ConvertStrToInteger(((XmlElement)objNode).GetAttribute("value"));
+
+                UploadFileSystemToTempTable(fileNameCounty, uploadIdCounty);
+                UploadFileSystemToTempTable(fileNameCpt, uploadIdCpt);
+
                 RMConfigurator objRMConfig = new (localConfig);
                 string userDataPath = RMConfigurator.CombineFilePath(objRMConfig.UserDataPath, "BRSSourceFolder");
+                ExtractExcelFileFromTempTable(uploadIdCounty, userDataPath);
+                ExtractExcelFileFromTempTable(uploadIdCpt, userDataPath);
                 string pathCounty = "County.xlsx";
                 string pathCPT = "Cpt.xlsx";
                 string CountyFile = Path.Combine(userDataPath, pathCounty);
@@ -352,6 +377,136 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 iCount++;
             }
             return dt;
+        }
+
+        private void ExtractExcelFileFromTempTable(string uploadId, string sorucePath)
+        {
+            TempFileUploadConfig tempFileConfig = new()
+            {
+                ConnectionString = ConnectString,
+                ClientId = m_iClientId
+            };
+            FileDetail fileDetail = GetFileByUploadId(uploadId, tempFileConfig);
+            using DbReader objDbReader = DbFactory.GetDbReader(ConnectString, "SELECT ROW_ID, FILE_CONTENT, FILENAME FROM TEMP_DOCUMENT_STORAGE WHERE UPLOAD_ID= '" + uploadId + "'");
+
+            if (objDbReader != null && fileDetail.FileContent != null)
+            {
+                while (objDbReader.Read())
+                {
+                    string dbFileName = objDbReader.GetString("FILENAME");
+                    string fileName = $"{dbFileName.Split("$^$").FirstOrDefault()}{Path.GetExtension(dbFileName)}";
+                    bool isXlsx = CheckXlsxFile(fileName);
+                    if (!Directory.Exists(sorucePath))
+                        Directory.CreateDirectory(sorucePath);
+                    if (Directory.Exists(sorucePath))
+                    {
+                        ExtactFile(sorucePath, fileName, isXlsx, fileDetail);
+                        FileStorageCommon.RemoveFileFromDB("TEMP_DOCUMENT_STORAGE", "TEMP_CHUNK_STORAGE", null, uploadId, ConnectString);
+                    }
+                }
+            }
+        }
+
+        private static FileDetail GetFileByUploadId(string uploadId, TempFileUploadConfig tempFileConfig)
+        {
+            string TableName = "TEMP_DOCUMENT_STORAGE";
+            string FileConentFieldName = "FILE_CONTENT";
+            FileDetail fileDetail = new()
+            {
+                FileContent = new MemoryStream()
+            };
+            List<StreamedUploadDocumentType> FileContentList = new();
+            StreamedUploadDocumentType fileContent = FileStorageCommon.GetFilesFromDbByUploadId(TableName, FileConentFieldName, uploadId, tempFileConfig.ConnectionString);
+
+            if (fileContent != null && fileContent.IsChunk)
+            {
+                TableName = "TEMP_CHUNK_STORAGE";
+                FileContentList = FileStorageCommon.GetChunksFromDb(TableName, fileContent.UploadId, tempFileConfig.ConnectionString, tempFileConfig.ClientId);
+            }
+            else if (fileContent != null)
+            {
+                FileContentList.Add(fileContent);
+            }
+            foreach (var strm in FileContentList)
+            {
+                using MemoryStream ms = new(strm.FileContents);
+                ms.CopyTo(fileDetail.FileContent);
+                ms.Close();
+            }
+
+            fileDetail.FileContent.Position = 0;
+            return fileDetail;
+        }
+
+        private static bool CheckXlsxFile(string fileName)
+        {
+            bool isXlsx = false;
+            if (!String.IsNullOrEmpty(fileName))
+            {
+                string extension = fileName.Split('.').LastOrDefault();
+                if (extension != null && extension.Equals("xlsx"))
+                {
+                    isXlsx = true;
+                }
+            }
+            return isXlsx;
+        }
+
+        private static void ExtactFile(string sourcePath, string fileName, bool isXlsx, FileDetail fileDetail)
+        {
+            if (isXlsx)
+            {
+                File.WriteAllBytes(Path.Combine(sourcePath, fileName), fileDetail.FileContent.ToArray());
+            }
+            else
+            {
+                using ZipArchive archive = new(fileDetail.FileContent);
+                ExtractZipFiles(archive, sourcePath);
+            }
+        }
+
+        private static void ExtractZipFiles(ZipArchive archive, string subDir)
+        {
+            foreach (ZipArchiveEntry entry in archive.Entries)
+            {
+                if (entry.Name != null)
+                {
+                    entry.ExtractToFile(Path.Combine(subDir, entry.Name));
+                }
+            }
+        }
+
+        private void UploadFileSystemToTempTable(string fileName,string uploadId)
+        {
+            string sFileStorageLocation = this.localConfig.GetValue<string>("TempFileStorageMode");
+            EFileStorageType enumFileStorageType = (EFileStorageType)Enum.Parse(typeof(EFileStorageType), sFileStorageLocation);
+
+            if (EFileStorageType.FileSystem == enumFileStorageType)
+            {
+                TempFileUploadConfig tempFileConfig = new()
+                {
+                    ClientId = m_iClientId,
+                    ConnectionString = ConnectString,
+                    UserLocalPath = Path.Combine(this.localConfig.GetValue<string>("BasePath"), "temp", "uploads")
+                };
+
+                if (!Directory.Exists(tempFileConfig.UserLocalPath))
+                    Directory.CreateDirectory("uploads");
+
+                List<string> files = Directory.GetFiles(Path.Combine(tempFileConfig.UserLocalPath), $"*{uploadId}*").ToList();
+                if (files.Count > 1)
+                {
+                    TempFileSystemStorage.UploadChunksFromFileSystem(fileName, uploadId, tempFileConfig, ConnectString);
+                }
+                else
+                {
+                    using FileStream fs = File.OpenRead(Path.Combine(tempFileConfig.UserLocalPath, fileName));
+                    using MemoryStream ms = new();
+                    fs.CopyTo(ms);
+                    ms.Position = 0;
+                    TempFileSystemStorage.UploadWholeFromFileSystem(fileName, uploadId, ms, false, tempFileConfig);
+                }
+            }
         }
     }
 }

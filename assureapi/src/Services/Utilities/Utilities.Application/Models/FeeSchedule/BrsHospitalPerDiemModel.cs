@@ -160,6 +160,42 @@ namespace Utilities.Application.Models.FeeSchedule
         [Mapping(rmARef = "/Instance/Document/form/group/displaycolumn/control[@name ='BilledlessFeeSch']")]
         public string BilledlessFeeSch { get; set; }
 
+        /// <summary>
+        /// Gets or sets the UploadIdCounty identifier.
+        /// </summary>
+        /// <value>
+        /// The UploadIdCounty identifier.
+        /// </value>
+        [Mapping(rmARef = "/Instance/Document/form/group/displaycolumn/control[@name ='UploadIdCounty']")]
+        public string UploadIdCounty { get; set; }
+
+        /// <summary>
+        /// Gets or sets the UploadIdCpt identifier.
+        /// </summary>
+        /// <value>
+        /// The UploadIdCpt identifier.
+        /// </value>
+        [Mapping(rmARef = "/Instance/Document/form/group/displaycolumn/control[@name ='UploadIdCpt']")]
+        public string UploadIdCpt { get; set; }
+
+        /// <summary>
+        /// Gets or sets the FileNameCpt identifier.
+        /// </summary>
+        /// <value>
+        /// The FileNameCpt identifier.
+        /// </value>
+        [Mapping(rmARef = "/Instance/Document/form/group/displaycolumn/control[@name ='FileNameCpt']")]
+        public string FileNameCpt { get; set; }
+
+        /// <summary>
+        /// Gets or sets the FileNameCounty identifier.
+        /// </summary>
+        /// <value>
+        /// The FileNameCounty identifier.
+        /// </value>
+        [Mapping(rmARef = "/Instance/Document/form/group/displaycolumn/control[@name ='FileNameCounty']")]
+        public string FileNameCounty { get; set; }
+
         public List<ComboItems> FeeScheduleList { get; set; }
     }
 }
