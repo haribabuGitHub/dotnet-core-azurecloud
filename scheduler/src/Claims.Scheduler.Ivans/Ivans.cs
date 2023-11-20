@@ -11,6 +11,7 @@
     using Newtonsoft.Json;
     using System;
     using System.Collections.Generic;    
+    using System.ComponentModel;
     using System.Text;
 
     public class Ivans
@@ -200,6 +201,24 @@
             return sDate;
         }
         /// <summary>
+        /// ClaimActivityCd
+        /// </summary>
+        public enum ClaimActivityCd
+        {
+            [Description("adjustParties")]
+            ADJ,
+            [Description("claimPayments")]
+            PMT,
+            [Description("reserveAdjustment")]
+            RES,
+            [Description("claimantParties")]
+            CLI,
+            [Description("claimantParties")]
+            CLS,
+            [Description("claimantParties")]
+            CLN
+        }
+        /// <summary>
         /// GetIvansJson
         /// </summary>
         /// <param name="oUserLogin"></param>
@@ -256,6 +275,7 @@
                             Root objRoot = new()
                             {
                                 ClaimNumber = sClaimNumber,
+                                ClaimsActivityCd = ClaimActivityCd.CLI.ToString(),
                                 ClaimStatusCd = sClaimStatusCd,
                                 ClaimReportedDt = GetDateOnly(sClaimReportedDt),
                                 ClaimsStatusDt = GetClaimStatusDate(iClaimId),
@@ -587,7 +607,7 @@
 
                     iClaimantEid = objRdr.GetInt("CLAIMANT_EID");
                     ClaimsPartyInfo.ClaimsPartyReferenceNumber = Convert.ToString(iClaimantEid);
-                    ClaimsPartyInfo.ClaimsPartyRoleCd = GetIvansCode(GetIvansTableName("entity"), objRdr.GetInt("CLAIMANT_TYPE_CODE"));                    
+                    ClaimsPartyInfo.ClaimsPartyRoleCd = GetIvansCode(GetIvansTableName("claimspartyrolecd"), objRdr.GetInt("CLAIMANT_TYPE_CODE"));
 
                     GeneralPartyInfo.Address = GetAddresses(iClaimantEid, oUserLogin).FirstOrDefault();
 
@@ -793,6 +813,9 @@
                     "litigation" => "IVANS_LITIGATION_STATUS_TYPE_CODE",
                     "policy" => "IVANS_POLICY_CODE",
                     "entity" => "IVANS_ENTITY_TYPE_CODE",
+                    "policylob" => "IVANS_POL_LOB_CODE",
+                    "policynaiccd" => "IVANS_POL_NAIC_CODE",
+                    "claimspartyrolecd" => "IVANS_CLM_PARTY_ROLE",
                     _ => "IVANS_CLAIM_ACTIVITY_TYPE_CODE",
                 };
                 return sSysTableName;
@@ -863,9 +886,9 @@
                         policyDetail.EffectiveDt = effectiveDate.ToString("yyyy-MM-dd");
                         DateTime expirationDate = Conversion.ToDate(objRdr.GetString("EXPIRATION_DATE"));
                         policyDetail.ExpirationDt = expirationDate.ToString("yyyy-MM-dd");
-                        policyDetail.LobCd = GetIvansCode(GetIvansTableName("policy"), objRdr.GetInt("POLICY_LOB_CODE"));
+                        policyDetail.LobCd = GetIvansCode(GetIvansTableName("policylob"), objRdr.GetInt("POLICY_LOB_CODE"));
 
-                        policyDetail.NaicCd = "";
+                        policyDetail.NaicCd = GetIvansCode(GetIvansTableName("policylob"), objRdr.GetInt("POLICY_LOB_CODE")); 
                         policyDetail.PolicyNumber = objRdr.GetString("POLICY_NUMBER");
 
                     }
