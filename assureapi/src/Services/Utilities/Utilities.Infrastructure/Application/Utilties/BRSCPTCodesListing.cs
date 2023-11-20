@@ -22,10 +22,19 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 			{"Cpt","CPT"},
 			{"Desc","CPT_DESC"},
 			{"Amount","AMOUNT"},
-			{"SpecialityCodeId","SPECIALTY"}
-			};
+			{"SpecialityCodeId","SPECIALTY"},
+            {"ProfComp", "PROF_COMPONENT"},
+            {"FollowUp", "FOLLUP"},
+            {"Strrd", "STARRED"},
+            {"AsstAtSurgery", "ASSISTSURG"},
+            {"AnsthValUnit", "ANESTHESIA_VU"},
+            {"AnsthByRep", "ANES_BR"},
+            {"ByRep", "BYREPORT"},
+            {"AnsthNotAppl", "ANES_NA"},
+            };
 
-        private readonly int m_iClientId = 0;
+
+private readonly int m_iClientId = 0;
 
 		
 		/// <summary>
