@@ -681,70 +681,62 @@
 
             try
             {
-                dictParamns.Add("CLAIM_ID", iClaimId);
-
-                sSQL.Append("SELECT ADJUSTER_EID FROM CLAIM_ADJUSTER WHERE  CLAIM_ID = ~CLAIM_ID~ ");
 
 
                 List<AdjusterPartyInfo> AdjusterPartiesInfoList = new();
                 List<AdjusterParty> adjusterPartiesList = new();
 
-                DbReader objRdrr = DbFactory.ExecuteReader(oUserLogin.objRiskmasterDatabase.ConnectionString, sSQL.ToString(), dictParamns);
-                if (objRdrr != null)
+
+                sSQL.Clear();
+                dictParamns.Clear();
+
+                dictParamns.Add("CLAIM_ID", iClaimId);
+                
+                sSQL.Append("SELECT CA.ADJUSTER_EID,CA.DTTM_RCD_LAST_UPD,E.EMAIL_ADDRESS,E.FIRST_NAME,E.LAST_NAME  FROM CLAIM_ADJUSTER CA   INNER JOIN ENTITY E ON E.ENTITY_ID=CA.ADJUSTER_EID   WHERE CA.CLAIM_ID = ~CLAIM_ID~ ");
+                using (DbReader objRdr = DbFactory.ExecuteReader(oUserLogin.objRiskmasterDatabase.ConnectionString, sSQL.ToString(), dictParamns))
                 {
-                    while (objRdrr.Read())
+
+                    while(objRdr.Read())
                     {
-                        sSQL.Clear();
-                        dictParamns.Clear();
+                        AdjusterParty adjusterParties = new();
+                        AdjusterPartyInfo AdjusterPartyInfo = new();
+                        int iAdjusterEid = objRdr.GetInt("ADJUSTER_EID");
+                        AdjusterPartyInfo.AdjusterId = Convert.ToString(iAdjusterEid);
 
-                        dictParamns.Add("CLAIM_ID", iClaimId);
-                        dictParamns.Add("ADJUSTER_EID", objRdrr.GetInt("ADJUSTER_EID"));
-                        sSQL.Append("SELECT CA.ADJUSTER_EID,CA.DTTM_RCD_LAST_UPD,E.EMAIL_ADDRESS,E.FIRST_NAME,E.LAST_NAME  FROM CLAIM_ADJUSTER CA   INNER JOIN ENTITY E ON E.ENTITY_ID=CA.ADJUSTER_EID   WHERE CA.CLAIM_ID = ~CLAIM_ID~  AND  CA.ADJUSTER_EID = ~ADJUSTER_EID~ ");
-                        using (DbReader objRdr = DbFactory.ExecuteReader(oUserLogin.objRiskmasterDatabase.ConnectionString, sSQL.ToString(), dictParamns))
+                        GeneralPartyInfo GeneralPartyInfo = new()
                         {
+                            Address = GetAddresses(iAdjusterEid, oUserLogin).FirstOrDefault()
+                        };
 
-                            if (objRdr.Read())
-                            {
-                                AdjusterParty adjusterParties = new();
-                                AdjusterPartyInfo AdjusterPartyInfo = new();
-                                int iAdjusterEid = objRdr.GetInt("ADJUSTER_EID");
-                                AdjusterPartyInfo.AdjusterId = Convert.ToString(iAdjusterEid);
-
-                                GeneralPartyInfo GeneralPartyInfo = new()
-                                {
-                                    Address = GetAddresses(iAdjusterEid, oUserLogin).FirstOrDefault()
-                                };
-
-                                Communication Communication = new()
-                                {
-                                    EmailAddress = objRdr.GetString("EMAIL_ADDRESS"),
-                                    PhoneInfo = GetPhoneInfo(iAdjusterEid, oUserLogin)
-                                };
+                        Communication Communication = new()
+                        {
+                            EmailAddress = objRdr.GetString("EMAIL_ADDRESS"),
+                            PhoneInfo = GetPhoneInfo(iAdjusterEid, oUserLogin)
+                        };
 
 
-                                Name objName = new()
-                                {
-                                    PersonalFirst = objRdr.GetString("FIRST_NAME"),
-                                    PersonalLast = objRdr.GetString("LAST_NAME"),
-                                    PersonalOther = ""
-                                };
-                                objName.CommercialName = $"{objName.PersonalFirst} {objName.PersonalLast}";
+                        Name objName = new()
+                        {
+                            PersonalFirst = objRdr.GetString("FIRST_NAME"),
+                            PersonalLast = objRdr.GetString("LAST_NAME"),
+                            PersonalOther = ""
+                        };
+                        objName.CommercialName = $"{objName.PersonalFirst} {objName.PersonalLast}";
 
-                                GeneralPartyInfo.Communication = Communication;
+                        GeneralPartyInfo.Communication = Communication;
 
-                                adjusterParties.GeneralPartyInfo = GeneralPartyInfo;
-                                adjusterParties.GeneralPartyInfo.CommercialName = objName.CommercialName;
+                        adjusterParties.GeneralPartyInfo = GeneralPartyInfo;
+                        adjusterParties.GeneralPartyInfo.CommercialName = objName.CommercialName;
 
-                                adjusterParties.AdjusterPartyInfo = AdjusterPartyInfo;
-                                AdjusterPartiesInfoList.Add(AdjusterPartyInfo);
-                                adjusterPartiesList.Add(adjusterParties);
+                        adjusterParties.AdjusterPartyInfo = AdjusterPartyInfo;
+                        AdjusterPartiesInfoList.Add(AdjusterPartyInfo);
+                        adjusterPartiesList.Add(adjusterParties);
 
 
-                            }
-                        }
-                        objRoot.AdjusterParties = adjusterPartiesList;
                     }
                 }
+                objRoot.AdjusterParties = adjusterPartiesList;
+
 
             }
             catch (Exception ex)
@@ -753,7 +745,7 @@
                 throw;
             }
         }
-        
+
         /// <summary>
         /// GetAddresses.
         /// </summary>
