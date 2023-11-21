@@ -315,7 +315,7 @@
                                 GetClaimAddress(oUserLogin, iClaimId, ref objRoot);
                                 json.AppendLine("Claim Address Executed, ");
 
-                                PostClaimData(objRoot);
+                                PostDataToIvans(objRoot);
                                 RootList.Add(objRoot);
 
                             }
@@ -335,15 +335,7 @@
             return Convert.ToString(json)!;
         }
 
-        /// <summary>
-        /// PostClaimData
-        /// </summary>
-        /// <param name="objRoot"></param>
-        private void PostClaimData(Root objRoot)
-        {
-
-            PostDataToIvans(objRoot);
-        }
+      
 
         /// <summary>
         /// PostDataToIvan
