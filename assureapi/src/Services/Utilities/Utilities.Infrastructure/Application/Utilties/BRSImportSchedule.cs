@@ -307,12 +307,13 @@
                         throw new RMAppException(Globalization.GetString("LossCodeMapping.NotFound.Task", m_iClientId));
                     }
                 }
+
                 objSchedule.TaskTypeId = iTypeId;
                 objSchedule.IntervalTypeId = 0;
                 objSchedule.Interval = 0;
                 objSchedule.TrigDirectory = "";
                 objSchedule.FinalRunDTTM = "";
-                objSchedule.TaskName = "Import Fee Schedule";
+                objSchedule.TaskName = UTILITY.BRSDatabaseType.TryGetValue(Conversion.ConvertObjToInt(importFeeScheduleModel.FeeScheduleType, m_iClientId) , out string feeScheduleTypeName) ? feeScheduleTypeName : "Import Fee Schedule";
                 objSchedule.Mon = 0;
                 objSchedule.Tue = 0;
                 objSchedule.Wed = 0;
