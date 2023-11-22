@@ -290,13 +290,20 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 if (objNode != null)
                     iFeeSche = Conversion.ConvertStrToInteger(((XmlElement)objNode).GetAttribute("value"));
 
-                UploadFileSystemToTempTable(fileNameCounty, uploadIdCounty);
-                UploadFileSystemToTempTable(fileNameCpt, uploadIdCpt);
-
-                RMConfigurator objRMConfig = new (localConfig);
+                RMConfigurator objRMConfig = new(localConfig);
                 string userDataPath = RMConfigurator.CombineFilePath(objRMConfig.UserDataPath, "BRSSourceFolder");
-                ExtractExcelFileFromTempTable(uploadIdCounty, userDataPath);
-                ExtractExcelFileFromTempTable(uploadIdCpt, userDataPath);
+                if (!string.IsNullOrEmpty(uploadIdCounty) && !string.IsNullOrEmpty(fileNameCounty))
+                {
+                    UploadFileSystemToTempTable(fileNameCounty, uploadIdCounty);
+                    ExtractExcelFileFromTempTable(uploadIdCounty, userDataPath);
+                }
+
+                if (!string.IsNullOrEmpty(uploadIdCpt) && !string.IsNullOrEmpty(fileNameCpt))
+                {
+                    UploadFileSystemToTempTable(fileNameCpt, uploadIdCpt);
+                    ExtractExcelFileFromTempTable(uploadIdCpt, userDataPath);
+                }
+              
                 string pathCounty = "County.xlsx";
                 string pathCPT = "Cpt.xlsx";
                 string CountyFile = Path.Combine(userDataPath, pathCounty);
