@@ -149,7 +149,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 				}
 
 				List<ComboItems> dbTypeList = new ();
-				foreach (KeyValuePair<int, string> kvp in UTILITY.BRSDatabaseType)
+				foreach (KeyValuePair<int, string> kvp in UTILITY.BRSDatabaseType.OrderBy(i => i.Value))
 				{
 					dbTypeList.Add(new ComboItems { Value = kvp.Key.ToString(), Label = kvp.Value });
 				}
