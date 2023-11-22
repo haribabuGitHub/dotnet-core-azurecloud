@@ -9,6 +9,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
     using System;
     using System.Collections.Generic;
     using System.Data;
+    using System.Linq;
     using System.Text;
     using System.Xml;
     using Conversion = Claims.Common.Conversion;
@@ -124,7 +125,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 				objNewElm.SetAttribute("value", "-1");
 				objNewElm.InnerText = " ";
 				objNode.AppendChild(objNewElm);
-                foreach (KeyValuePair<int, string> kvp in UTILITY.BRSDatabaseType)
+                foreach (KeyValuePair<int, string> kvp in UTILITY.BRSDatabaseType.OrderBy(i => i.Value))
                 {
                     objNewElm = p_objXmlDocument.CreateElement("option");
                     objNewElm.SetAttribute("value", kvp.Key.ToString());
