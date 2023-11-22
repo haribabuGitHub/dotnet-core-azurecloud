@@ -15,8 +15,6 @@ namespace FileUpload.API
     using Microsoft.AspNetCore.Http;
     using Microsoft.Extensions.Logging;
     using Serilog;
-    using Utilities.Application;
-    using NetCore.AutoRegisterDi;
 
     public class Startup
     {
@@ -39,8 +37,7 @@ namespace FileUpload.API
         // For more information on how to configure your application, visit https://go.microsoft.com/fwlink/?LinkID=398940
         public void ConfigureServices(IServiceCollection services)
         {
-            services.RegisterServices(this.Configuration)
-            .IgnoreThisInterface<IBusinessAdaptor>();
+            services.RegisterServices(this.Configuration);
         }
 
         // This method gets called by the runtime. Use this method to configure the HTTP request pipeline.

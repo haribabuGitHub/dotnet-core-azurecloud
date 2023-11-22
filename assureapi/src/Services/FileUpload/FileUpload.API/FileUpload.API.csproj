@@ -22,7 +22,6 @@
     <ProjectReference Include="..\..\..\..\..\common-libs\Claims.FileStorage\Claims.FileStorage.csproj" />
     <ProjectReference Include="..\..\..\..\..\common-libs\Claims.Models\Claims.Models.csproj" />
     <ProjectReference Include="..\..\..\..\..\common-libs\Claims.Security\Claims.Security.csproj" />
-    <ProjectReference Include="..\..\Utilities\Utilities.Application\Utilities.Application.csproj" />
   </ItemGroup>
   <ItemGroup>
     <None Update="appsettings.json">
