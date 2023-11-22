@@ -3,6 +3,10 @@
   <PropertyGroup>
     <TargetFramework>$(NetCoreTargetVersion)</TargetFramework>
     <CodeAnalysisRuleSet>FileUpload.API.ruleset</CodeAnalysisRuleSet>
+    <EnableDefaultContentItems>false</EnableDefaultContentItems>
+    <DockerfileContext>..\..\..</DockerfileContext>
+    <DockerComposeProjectPath>..\..\docker-compose.dcproj</DockerComposeProjectPath>
+    <DockerDefaultTargetOS>Linux</DockerDefaultTargetOS>
   </PropertyGroup>
 
   <ItemGroup>
@@ -11,11 +15,24 @@
 
   <ItemGroup>
     <PackageReference Include="NJsonSchema" Version="$(NJsonSchema)" />
+    <PackageReference Include="Microsoft.VisualStudio.Azure.Containers.Tools.Targets" Version="$(MicrosoftVisualStudioAzureContainersToolsTargets)" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\..\..\..\common-libs\Claims.Core\Claims.Core.csproj" />
     <ProjectReference Include="..\..\..\..\..\common-libs\Claims.FileStorage\Claims.FileStorage.csproj" />
     <ProjectReference Include="..\..\..\..\..\common-libs\Claims.Models\Claims.Models.csproj" />
     <ProjectReference Include="..\..\..\..\..\common-libs\Claims.Security\Claims.Security.csproj" />
+    <ProjectReference Include="..\..\Utilities\Utilities.Application\Utilities.Application.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Update="appsettings.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Update="loggingsettings.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Update="Properties\launchSettings.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
   </ItemGroup>
 </Project>
