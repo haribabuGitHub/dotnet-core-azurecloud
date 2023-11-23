@@ -352,7 +352,7 @@
 
                 HttpClient client = new();
                 HttpContent contentPost = new StringContent(json, Encoding.UTF8, "application/json");
-                HttpResponseMessage response;
+                HttpResponseMessage? response;
 
                 string URL = GetIvansMSSettings("IMICROSERVICE_URL");
                 if (string.IsNullOrEmpty(URL))
@@ -374,10 +374,18 @@
                     }
                     else
                     {
-                        this.jobLogger.LogError("Exception Details {Message}", response.ReasonPhrase);
 
                         this.jobLogger.LogError("Claim Details  not sent to Ivans for this claim number {Message}", objRoot.ClaimNumber);
+                        if (response != null && response.Content != null)
+                        {
+                            Task<string> errorMessage = response.Content.ReadAsStringAsync();
 
+                            if (!string.IsNullOrEmpty(Convert.ToString(errorMessage)) && !string.IsNullOrEmpty(errorMessage.Result))
+                            {
+                                dynamic error = JsonConvert.DeserializeObject(value: errorMessage.Result) ?? "Unknown error occurred";                                
+                                this.jobLogger.LogError("Validation Details {Message}", $"{Convert.ToString(error?.title)} {Convert.ToString(error?.errors)}");
+                            }        
+                        }
 
                     }
                 }
