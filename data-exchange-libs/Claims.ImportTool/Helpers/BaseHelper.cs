@@ -753,13 +753,80 @@ namespace ImportTools.Helpers
         }
 
         //DataTable column creation
-        public static void ColumnCreation(List<MappingConfigField> RawConfig, DataTable DataTable)
+        public static void ColumnCreation(List<MappingConfigField> RawConfig, DataTable DataTable,Globals Globals)
         {
             RawConfig.ForEach(config =>
             {
-                DataTable.Columns.Add(config.SourceFieldName);
+                if (config.DynamicSupplemental != "true")
+                {
+                    DataTable.Columns.Add(config.SourceFieldName);
+                }
+                //support for dynamic supplemental logic - start
+                else
+                {
+                    DynamicSupplementalColumnCreation(config, Globals,DataTable);
+                }
+                //support for dynamic supplemental logic - end
             });
         }
+
+        //support for dynamic supplemental logic - start
+
+        public static void DynamicSupplementalColumnCreation(MappingConfigField config,Globals Globals,DataTable DataTable)
+        {
+            if (Globals.DynamicSupplementals == null)
+            {
+                ReadingDynamicSupplementals(Globals);
+            }
+            Globals.DynamicSupplementals.ForEach(field =>
+            {
+               if (config.SourceFieldName.Equals(field.SourceFieldName))
+               {
+                   config.IsList = "true";
+                   config.Fieldlink = field.Fieldlink;
+                   config.PropertyName = field.Fieldlink.ToString();
+                   config.SuppTableName = field.SuppTableName;
+                   config.Type = field.Type;
+                   config.Format = field.Format;
+                   config.Required = field.Required;
+                   config.ParentProperty = field.ParentProperty;
+                   DataTable.Columns.Add(config.SourceFieldName);
+               }
+            });
+        }
+
+        public static void ReadingDynamicSupplementals(Globals Globals)
+        {
+            if (Globals.Metadata.DynamicSupplementalFields == "true")
+            {
+                ConfigurationBuilder oConfigurationBuilder;
+                oConfigurationBuilder = new ConfigurationBuilder();
+                oConfigurationBuilder.AddJsonFile(Globals.OptionSetFile, false, true);
+                IConfiguration optionset_oConfig = oConfigurationBuilder.Build();
+                var supplemnetalssection = optionset_oConfig.GetSection("Supplementals");
+                Globals.DynamicSupplementals = supplemnetalssection.Get<List<MappingConfigField>>();
+                ConstructParentPropertyDynamicSupplementals(Globals);
+            }
+        }
+
+        public static List<MappingConfigField> ConstructParentPropertyDynamicSupplementals(Globals Globals)
+        {
+            Globals.DynamicSupplementals.ForEach(field =>
+            {
+                if (field.SuppTableName.Equals(Globals.SupplementalMappingType))
+                {
+                    field.ParentProperty = "supplementals";
+                    
+                }
+                else
+                {
+                    field.ParentProperty = string.Empty;
+                    //to do for event. Need to check in API side for event supplemental from claim creation
+                }
+            });
+            return Globals.DynamicSupplementals;
+        }
+        //support for dynamic supplemental logic - end
 
         //Creation of InputObject for API calling
         public static IDictionary<string, dynamic> CreateInputObject(List<MappingConfigField> RawConfig, DataRow row, Globals Globals)

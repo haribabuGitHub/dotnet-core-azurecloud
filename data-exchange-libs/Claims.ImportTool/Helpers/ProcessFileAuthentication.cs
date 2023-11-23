@@ -39,12 +39,12 @@ namespace Claims.ImportTools.Helpers
             //Header Columns Creation
             if (Globals.HeaderRawConfig != null)
             {
-                BaseHelper.ColumnCreation(Globals.HeaderRawConfig, DataTableHeader);
+                BaseHelper.ColumnCreation(Globals.HeaderRawConfig, DataTableHeader,Globals);
             }
             if (Globals.TrailerRawConfig != null)
             {
                 //Trailer Columns Creation
-                BaseHelper.ColumnCreation(Globals.TrailerRawConfig, DataTableTrailer);
+                BaseHelper.ColumnCreation(Globals.TrailerRawConfig, DataTableTrailer, Globals);
             }
 
             //Header Section
@@ -228,7 +228,7 @@ namespace Claims.ImportTools.Helpers
             }
             else
             {
-                BaseHelper.ColumnCreation(Globals.RawConfig, DataTableDetails);
+                BaseHelper.ColumnCreation(Globals.RawConfig, DataTableDetails, Globals);
                 //Get Details record from import file
                 textdata = ProcessFileAuthentication.GetDetailsRecord(Globals);
                     foreach (var item in textdata)

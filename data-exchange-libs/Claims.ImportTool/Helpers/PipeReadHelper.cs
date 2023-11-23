@@ -189,7 +189,7 @@ namespace ImportTools.Helpers
                 }
                 else
                 {
-                    BaseHelper.ColumnCreation(Globals.RawConfig, DataTableH);
+                    BaseHelper.ColumnCreation(Globals.RawConfig, DataTableH,Globals);
                 }
 
                 while (!EndOfStream)
