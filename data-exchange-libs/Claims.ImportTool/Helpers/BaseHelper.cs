@@ -757,48 +757,38 @@ namespace ImportTools.Helpers
         {
             RawConfig.ForEach(config =>
             {
-                if (config.DynamicSupplemental != "true")
-                {
-                    DataTable.Columns.Add(config.SourceFieldName);
-                }
-                //support for dynamic supplemental logic - start
-                else
-                {
-                    DynamicSupplementalColumnCreation(config, Globals,DataTable);
-                }
-                //support for dynamic supplemental logic - end
+                DataTable.Columns.Add(config.SourceFieldName);
+                
+                UpdateConfigDynamicSupplemental(config, Globals); // to update the supplemental config
             });
         }
 
         //support for dynamic supplemental logic - start
 
-        public static void DynamicSupplementalColumnCreation(MappingConfigField config,Globals Globals,DataTable DataTable)
+        public static void UpdateConfigDynamicSupplemental(MappingConfigField config,Globals Globals)
         {
-            if (Globals.DynamicSupplementals == null)
+            if (Globals.DynamicSupplementals.Count == 0)
             {
                 ReadingDynamicSupplementals(Globals);
             }
-            Globals.DynamicSupplementals.ForEach(field =>
+            MappingConfigField field = Globals.DynamicSupplementals.SingleOrDefault(data => data.SourceFieldName.Equals(config.SourceFieldName));
             {
-               if (config.SourceFieldName.Equals(field.SourceFieldName))
-               {
-                   config.IsList = "true";
-                   config.Fieldlink = field.Fieldlink;
-                   config.PropertyName = field.Fieldlink.ToString();
-                   config.SuppTableName = field.SuppTableName;
-                   config.Type = field.Type;
-                   config.Format = field.Format;
-                   config.Required = field.Required;
-                   config.ParentProperty = field.ParentProperty;
-                   DataTable.Columns.Add(config.SourceFieldName);
-               }
-            });
+                if (field != null)
+                {
+                    config.IsList = "true";
+                    config.Fieldlink = field.Fieldlink;
+                    config.PropertyName = field.Fieldlink.ToString();
+                    config.SuppTableName = field.SuppTableName;
+                    config.Type = field.Type;
+                    config.Format = field.Format;
+                    config.Required = field.Required;
+                    config.ParentProperty = field.ParentProperty;
+                }
+            };
         }
 
         public static void ReadingDynamicSupplementals(Globals Globals)
         {
-            if (Globals.Metadata.DynamicSupplementalFields == "true")
-            {
                 ConfigurationBuilder oConfigurationBuilder;
                 oConfigurationBuilder = new ConfigurationBuilder();
                 oConfigurationBuilder.AddJsonFile(Globals.OptionSetFile, false, true);
@@ -806,11 +796,12 @@ namespace ImportTools.Helpers
                 var supplemnetalssection = optionset_oConfig.GetSection("Supplementals");
                 Globals.DynamicSupplementals = supplemnetalssection.Get<List<MappingConfigField>>();
                 ConstructParentPropertyDynamicSupplementals(Globals);
-            }
         }
 
         public static List<MappingConfigField> ConstructParentPropertyDynamicSupplementals(Globals Globals)
         {
+            Globals.DynamicSupplementals??= new List<MappingConfigField>();
+
             Globals.DynamicSupplementals.ForEach(field =>
             {
                 if (field.SuppTableName.Equals(Globals.SupplementalMappingType))

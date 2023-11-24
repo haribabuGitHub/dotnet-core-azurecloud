@@ -66,7 +66,7 @@ namespace ImportTools.Models
         public List<MappingConfigField> HeaderRawConfig { get; set; }
         public List<MappingConfigField> TrailerRawConfig { get; set; }
 
-        public List<MappingConfigField> DynamicSupplementals { get; set; }
+        public List<MappingConfigField> DynamicSupplementals { get; set; } = new List<MappingConfigField>();
         //sbose34 added for RMA-RMA-99987 -end
 
         public bool ImportTaskSpecific { get; set; }

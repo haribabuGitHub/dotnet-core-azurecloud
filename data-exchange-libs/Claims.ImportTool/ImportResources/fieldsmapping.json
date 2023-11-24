@@ -5979,7 +5979,7 @@
               "PreImportApiCallHTTPMethod": "GET",
               "SourceErrorField": "TRANS_ID",
               "SourceErrorValue": "transId",
-              "DynamicSupplementalFields": "true"
+              "SupplementalValidation": "true"
             },
             "Fields": [
               {
@@ -6055,188 +6055,142 @@
                 "Type": "string"
               },
               {
-                "SourceFieldName": "FUNDS_SUPP_1",
-                "DynamicSupplemental": "true"
+                "SourceFieldName": "FUNDS_SUPP_1"
               },
               {
-                "SourceFieldName": "FUNDS_SUPP_2",
-                "DynamicSupplemental": "true"
+                "SourceFieldName": "FUNDS_SUPP_2"
               },
               {
-                "SourceFieldName": "FUNDS_SUPP_3",
-                "DynamicSupplemental": "true"
+                "SourceFieldName": "FUNDS_SUPP_3"
               },
               {
-                "SourceFieldName": "FUNDS_SUPP_4",
-                "DynamicSupplemental": "true"
+                "SourceFieldName": "FUNDS_SUPP_4"
               },
               {
-                "SourceFieldName": "FUNDS_SUPP_5",
-                "DynamicSupplemental": "true"
+                "SourceFieldName": "FUNDS_SUPP_5"
               },
               {
-                "SourceFieldName": "FUNDS_SUPP_6",
-                "DynamicSupplemental": "true"
+                "SourceFieldName": "FUNDS_SUPP_6"
               },
               {
-                "SourceFieldName": "FUNDS_SUPP_7",
-                "DynamicSupplemental": "true"
+                "SourceFieldName": "FUNDS_SUPP_7"
               },
               {
-                "SourceFieldName": "FUNDS_SUPP_8",
-                "DynamicSupplemental": "true"
+                "SourceFieldName": "FUNDS_SUPP_8"
               },
               {
-                "SourceFieldName": "FUNDS_SUPP_9",
-                "DynamicSupplemental": "true"
+                "SourceFieldName": "FUNDS_SUPP_9"
               },
               {
-                "SourceFieldName": "FUNDS_SUPP_10",
-                "DynamicSupplemental": "true"
+                "SourceFieldName": "FUNDS_SUPP_10"
               },
               {
-                "SourceFieldName": "FUNDS_SUPP_11",
-                "DynamicSupplemental": "true"
+                "SourceFieldName": "FUNDS_SUPP_11"
               },
               {
-                "SourceFieldName": "FUNDS_SUPP_12",
-                "DynamicSupplemental": "true"
+                "SourceFieldName": "FUNDS_SUPP_12"
               },
               {
-                "SourceFieldName": "FUNDS_SUPP_13",
-                "DynamicSupplemental": "true"
+                "SourceFieldName": "FUNDS_SUPP_13"
               },
               {
-                "SourceFieldName": "FUNDS_SUPP_14",
-                "DynamicSupplemental": "true"
+                "SourceFieldName": "FUNDS_SUPP_14"
               },
               {
-                "SourceFieldName": "FUNDS_SUPP_15",
-                "DynamicSupplemental": "true"
+                "SourceFieldName": "FUNDS_SUPP_15"
               },
               {
-                "SourceFieldName": "FUNDS_SUPP_16",
-                "DynamicSupplemental": "true"
+                "SourceFieldName": "FUNDS_SUPP_16"
               },
               {
-                "SourceFieldName": "FUNDS_SUPP_17",
-                "DynamicSupplemental": "true"
+                "SourceFieldName": "FUNDS_SUPP_17"
               },
               {
-                "SourceFieldName": "FUNDS_SUPP_18",
-                "DynamicSupplemental": "true"
+                "SourceFieldName": "FUNDS_SUPP_18"
               },
               {
-                "SourceFieldName": "FUNDS_SUPP_19",
-                "DynamicSupplemental": "true"
+                "SourceFieldName": "FUNDS_SUPP_19"
               },
               {
-                "SourceFieldName": "FUNDS_SUPP_20",
-                "DynamicSupplemental": "true"
+                "SourceFieldName": "FUNDS_SUPP_20"
               },
               {
-                "SourceFieldName": "FUNDS_SUPP_21",
-                "DynamicSupplemental": "true"
+                "SourceFieldName": "FUNDS_SUPP_21"
               },
               {
-                "SourceFieldName": "FUNDS_SUPP_22",
-                "DynamicSupplemental": "true"
+                "SourceFieldName": "FUNDS_SUPP_22"
               },
               {
-                "SourceFieldName": "FUNDS_SUPP_23",
-                "DynamicSupplemental": "true"
+                "SourceFieldName": "FUNDS_SUPP_23"
               },
               {
-                "SourceFieldName": "FUNDS_SUPP_24",
-                "DynamicSupplemental": "true"
+                "SourceFieldName": "FUNDS_SUPP_24"
               },
               {
-                "SourceFieldName": "FUNDS_SUPP_25",
-                "DynamicSupplemental": "true"
+                "SourceFieldName": "FUNDS_SUPP_25"
               },
               {
-                "SourceFieldName": "FUNDS_SUPP_26",
-                "DynamicSupplemental": "true"
+                "SourceFieldName": "FUNDS_SUPP_26"
               },
               {
-                "SourceFieldName": "FUNDS_SUPP_27",
-                "DynamicSupplemental": "true"
+                "SourceFieldName": "FUNDS_SUPP_27"
               },
               {
-                "SourceFieldName": "FUNDS_SUPP_28",
-                "DynamicSupplemental": "true"
+                "SourceFieldName": "FUNDS_SUPP_28"
               },
               {
-                "SourceFieldName": "FUNDS_SUPP_29",
-                "DynamicSupplemental": "true"
+                "SourceFieldName": "FUNDS_SUPP_29"
               },
               {
-                "SourceFieldName": "FUNDS_SUPP_30",
-                "DynamicSupplemental": "true"
+                "SourceFieldName": "FUNDS_SUPP_30"
               },
               {
-                "SourceFieldName": "FUNDS_SUPP_31",
-                "DynamicSupplemental": "true"
+                "SourceFieldName": "FUNDS_SUPP_31"
               },
               {
-                "SourceFieldName": "FUNDS_SUPP_32",
-                "DynamicSupplemental": "true"
+                "SourceFieldName": "FUNDS_SUPP_32"
               },
               {
-                "SourceFieldName": "FUNDS_SUPP_33",
-                "DynamicSupplemental": "true"
+                "SourceFieldName": "FUNDS_SUPP_33"
               },
               {
-                "SourceFieldName": "FUNDS_SUPP_34",
-                "DynamicSupplemental": "true"
+                "SourceFieldName": "FUNDS_SUPP_34"
               },
               {
-                "SourceFieldName": "FUNDS_SUPP_35",
-                "DynamicSupplemental": "true"
+                "SourceFieldName": "FUNDS_SUPP_35"
               },
               {
-                "SourceFieldName": "FUNDS_SUPP_36",
-                "DynamicSupplemental": "true"
+                "SourceFieldName": "FUNDS_SUPP_36"
               },
               {
-                "SourceFieldName": "FUNDS_SUPP_37",
-                "DynamicSupplemental": "true"
+                "SourceFieldName": "FUNDS_SUPP_37"
               },
               {
-                "SourceFieldName": "FUNDS_SUPP_38",
-                "DynamicSupplemental": "true"
+                "SourceFieldName": "FUNDS_SUPP_38"
               },
               {
-                "SourceFieldName": "FUNDS_SUPP_39",
-                "DynamicSupplemental": "true"
+                "SourceFieldName": "FUNDS_SUPP_39"
               },
               {
-                "SourceFieldName": "FUNDS_SUPP_40",
-                "DynamicSupplemental": "true"
+                "SourceFieldName": "FUNDS_SUPP_40"
               },
               {
-                "SourceFieldName": "FUNDS_SUPP_41",
-                "DynamicSupplemental": "true"
+                "SourceFieldName": "FUNDS_SUPP_41"
               },
               {
-                "SourceFieldName": "FUNDS_SUPP_42",
-                "DynamicSupplemental": "true"
+                "SourceFieldName": "FUNDS_SUPP_42"
               },
               {
-                "SourceFieldName": "FUNDS_SUPP_43",
-                "DynamicSupplemental": "true"
+                "SourceFieldName": "FUNDS_SUPP_43"
               },
               {
-                "SourceFieldName": "FUNDS_SUPP_44",
-                "DynamicSupplemental": "true"
+                "SourceFieldName": "FUNDS_SUPP_44"
               },
               {
-                "SourceFieldName": "FUNDS_SUPP_45",
-                "DynamicSupplemental": "true"
+                "SourceFieldName": "FUNDS_SUPP_45"
               },
               {
-                "SourceFieldName": "FUNDS_SUPP_46",
-                "DynamicSupplemental": "true"
+                "SourceFieldName": "FUNDS_SUPP_46"
               }
             ]
           },

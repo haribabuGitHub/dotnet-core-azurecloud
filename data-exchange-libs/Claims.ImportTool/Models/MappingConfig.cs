@@ -104,12 +104,6 @@ namespace ImportTools.Models
         /// </summary>
         public string SuppTableName { get; set; }
 
-        /// <summary>
-        /// Gets or sets whether the supplemental fields are dynamic or not in fieldsmapping place holder
-        /// </summary>
-        public string DynamicSupplemental { get; set; }
-
-
     }
     public class MappingConfigMetadataContent
     {
@@ -154,7 +148,7 @@ namespace ImportTools.Models
         /// <summary>
         /// Gets or sets whether the supplemental fields are dynamic or not in metadata
         /// </summary>
-        public string DynamicSupplementalFields { get; set; }
+        public string SupplementalValidation { get; set; }
     }
     public class HeaderMappingConfigMedataContent
     {
