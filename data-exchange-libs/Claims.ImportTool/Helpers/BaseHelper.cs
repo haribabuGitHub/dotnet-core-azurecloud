@@ -755,21 +755,24 @@ namespace ImportTools.Helpers
         //DataTable column creation
         public static void ColumnCreation(List<MappingConfigField> RawConfig, DataTable DataTable,Globals Globals)
         {
+            bool firstiteration = true;
             RawConfig.ForEach(config =>
             {
                 DataTable.Columns.Add(config.SourceFieldName);
-                
-                UpdateConfigDynamicSupplemental(config, Globals); // to update the supplemental config
+
+             firstiteration = UpdateConfigDynamicSupplemental(config, Globals,firstiteration); // to update the supplemental config
             });
         }
 
         //support for dynamic supplemental logic - start
 
-        public static void UpdateConfigDynamicSupplemental(MappingConfigField config,Globals Globals)
+        public static bool UpdateConfigDynamicSupplemental(MappingConfigField config, Globals Globals,bool firstiteration)
         {
-            if (Globals.DynamicSupplementals.Count == 0)
+            
+            if (Globals.DynamicSupplementals.Count == 0 && firstiteration)
             {
                 ReadingDynamicSupplementals(Globals);
+                firstiteration= false;
             }
             MappingConfigField field = Globals.DynamicSupplementals.SingleOrDefault(data => data.SourceFieldName.Equals(config.SourceFieldName));
             {
@@ -785,6 +788,7 @@ namespace ImportTools.Helpers
                     config.ParentProperty = field.ParentProperty;
                 }
             };
+            return firstiteration;
         }
 
         public static void ReadingDynamicSupplementals(Globals Globals)
