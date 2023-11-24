@@ -775,20 +775,25 @@ namespace ImportTools.Helpers
                 firstiteration= false;
             }
             MappingConfigField field = Globals.DynamicSupplementals.SingleOrDefault(data => data.SourceFieldName.Equals(config.SourceFieldName));
-            {
-                if (field != null)
-                {
-                    config.IsList = "true";
-                    config.Fieldlink = field.Fieldlink;
-                    config.PropertyName = field.Fieldlink.ToString();
-                    config.SuppTableName = field.SuppTableName;
-                    config.Type = field.Type;
-                    config.Format = field.Format;
-                    config.Required = field.Required;
-                    config.ParentProperty = field.ParentProperty;
-                }
-            };
+            
+            SetConfigProperty(field, config);
+
             return firstiteration;
+        }
+
+        public static void SetConfigProperty(MappingConfigField field,MappingConfigField config)
+        {
+            if (field != null)
+            {
+                config.IsList = "true";
+                config.Fieldlink = field.Fieldlink;
+                config.PropertyName = field.Fieldlink.ToString();
+                config.SuppTableName = field.SuppTableName;
+                config.Type = field.Type;
+                config.Format = field.Format;
+                config.Required = field.Required;
+                config.ParentProperty = field.ParentProperty;
+            }
         }
 
         public static void ReadingDynamicSupplementals(Globals Globals)
