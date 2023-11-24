@@ -321,6 +321,7 @@ namespace Claims.ImportTools
                 Globals.ExcludedProcessorCount = ImportToolsOptionset.ExcludedProcessorCount;
                 Globals.OptionsetName = ImportToolsOptionset.OptionsetName;
                 Globals.PerformDataVerification = ImportToolsOptionset.PerformDataVerification;
+                Globals.SupplementalMappingType = ImportToolsOptionset.SupplementalMappingType; //added  for supplementals
                 //psable added for RMA-102437
                 
                 Globals.DiaryNotificationToAdj = ImportToolsOptionset.DiaryNotificationToAdj;

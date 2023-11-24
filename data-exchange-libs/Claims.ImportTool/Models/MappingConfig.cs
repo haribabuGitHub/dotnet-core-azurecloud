@@ -99,6 +99,10 @@ namespace ImportTools.Models
         /// </summary>
         public string Dateconversion { get; set; }
 
+        /// <summary>
+        /// Gets or sets for SuppTableName for dynamic supplemental fields
+        /// </summary>
+        public string SuppTableName { get; set; }
 
     }
     public class MappingConfigMetadataContent
@@ -140,6 +144,11 @@ namespace ImportTools.Models
 
         public string AdvancedHeaderTrailerAuthentication { get; set; }
 		public char Seperator { get; set; }
+
+        /// <summary>
+        /// Gets or sets whether the supplemental fields are dynamic or not in metadata
+        /// </summary>
+        public string SupplementalValidation { get; set; }
     }
     public class HeaderMappingConfigMedataContent
     {
