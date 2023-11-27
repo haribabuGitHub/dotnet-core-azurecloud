@@ -32,7 +32,7 @@ namespace Claims.ExtractTool.Services
         protected async Task<T> Post<T>(string uri, object data, ExtractToolHttpHeaders headers = null)
         {
             string sJsonString = JsonConvert.SerializeObject(data);
-            using var message = new HttpRequestMessage();
+			using var message = new HttpRequestMessage();
             message.Method = HttpMethod.Post;
             message.RequestUri = new Uri(uri);
             message.Content = new StringContent(sJsonString, Encoding.UTF8, "application/json");            

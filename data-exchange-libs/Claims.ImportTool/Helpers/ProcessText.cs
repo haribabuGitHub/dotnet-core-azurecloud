@@ -44,7 +44,7 @@ namespace ImportTools.Helpers
             }
             else
             {
-                BaseHelper.ColumnCreation(Globals.RawConfig, DataTable);
+                BaseHelper.ColumnCreation(Globals.RawConfig, DataTable,Globals);
                 using (StreamReader reader = new StreamReader(Globals.FileName))
                 {
 

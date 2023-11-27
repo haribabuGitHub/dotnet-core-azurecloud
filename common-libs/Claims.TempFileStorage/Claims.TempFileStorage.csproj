@@ -25,6 +25,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Claims.Common\Claims.Common.csproj" />
+    <ProjectReference Include="..\Claims.FileStorage\Claims.FileStorage.csproj" />
     <ProjectReference Include="..\Claims.Models\Claims.Models.csproj" />
   </ItemGroup>
 

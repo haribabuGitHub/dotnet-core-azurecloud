@@ -1,0 +1,26 @@
+{
+  "sort": [
+    "_score",
+    {
+      "_id": {
+        "order": "asc"
+      }
+    }
+  ],
+  "_source": {
+    "excludes": [ "DocumentContent" ]
+  },
+  "terminate_after": 100,
+  "query": {
+    "query_string": {
+      "query": "#QUERY_INPUT#"
+    }
+  },
+  "highlight": {
+    "number_of_fragments": 2,
+    "fragment_size": 500,
+    "fields": {
+      "DocumentContent": {}
+    }
+  }
+}

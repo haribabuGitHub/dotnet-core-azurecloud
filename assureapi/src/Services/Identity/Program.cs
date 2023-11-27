@@ -3,6 +3,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Hosting;
 using Steeltoe.Management.Endpoint;
 using Microsoft.Extensions.Logging;
+using Serilog;
 
 namespace ClaimsAPI
 {
@@ -13,10 +14,16 @@ namespace ClaimsAPI
             var configuration = new ConfigurationBuilder()
                 .AddJsonFile("loggingsettings.json")
                 .Build();
+
+            Log.Logger = new LoggerConfiguration()
+                .ReadFrom.Configuration(configuration)
+                .CreateLogger();
+
             CreateHostBuilder(args, configuration).Build().Run();
         }
         public static IHostBuilder CreateHostBuilder(string[] args, IConfiguration configuration) =>
             Host.CreateDefaultBuilder(args)
+            .UseSerilog()
             .UseDefaultServiceProvider((context, options) => { options.ValidateScopes = true; })
                 .ConfigureWebHostDefaults(webBuilder =>
                 {

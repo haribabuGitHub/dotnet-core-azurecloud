@@ -13,6 +13,7 @@ namespace FileUpload.API.Controllers
     using Claims.Security;
     using Claims.Security.Encryption;
     using Claims.TempFileStorage;
+    using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Http;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Configuration;
@@ -279,6 +280,19 @@ namespace FileUpload.API.Controllers
         public IActionResult MergeChunks([FromBody] MergeComplete filedetails)
         {
             return Ok(this.tempFileStorage.MergeChunks(filedetails.UploadId, filedetails.FileName, TempFileConfig));
+        }
+
+        // <summary>
+        /// Test route for platform.
+        /// </summary>
+        /// <returns>Test route for platform testing.</returns>
+        [HttpGet]
+        [Route("fileUpload")]
+        [AllowAnonymous]
+        public IActionResult FileUploadTest()
+        {
+            string success = "Connected With File Upload Services master";
+            return new OkObjectResult(success);
         }
     }
 

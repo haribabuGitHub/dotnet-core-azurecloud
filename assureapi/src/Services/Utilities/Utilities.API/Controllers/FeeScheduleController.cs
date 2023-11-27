@@ -454,7 +454,7 @@ namespace Utilities.API.Controllers
         {
             BasicCptCodeMapping basicCptCodeMapping = new ();
             BasicCptCodeList basicCptCodeListResponse = new ();
-            XElement xmlTemplate = FeeScheduleHelper.InputXMLDocForBasicCptCode(tableid);
+            XElement xmlTemplate = FeeScheduleHelper.InputXMLDocForCptCodes(tableid);
             this.CallCWS("BrscptCodesListingAdaptor.Get", xmlTemplate, out string data, false, false, basicCptCodeListResponse);
             if (this.Errors.Count > 0)
             {

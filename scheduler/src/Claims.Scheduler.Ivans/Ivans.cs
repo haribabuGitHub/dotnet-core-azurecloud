@@ -11,6 +11,7 @@
     using Newtonsoft.Json;
     using System;
     using System.Collections.Generic;    
+    using System.ComponentModel;
     using System.Text;
 
     public class Ivans
@@ -200,6 +201,35 @@
             return sDate;
         }
         /// <summary>
+        /// ClaimActivityCd
+        /// </summary>
+        public enum ClaimActivityCd
+        {
+            [Description("adjustParties")]
+            ADJ,
+            [Description("claimPayments")]
+            PMT,
+            [Description("reserveAdjustment")]
+            RES,
+            [Description("claimantParties")]
+            CLI,
+            [Description("claimantParties")]
+            CLS,
+            [Description("claimantParties")]
+            CLN
+        }
+        /// <summary>
+        /// ClaimsPartyRoleCd
+        /// </summary>
+        public enum ClaimsPartyRoleCd
+        {
+            [Description("claimant")]
+            CLM,
+            [Description("reportedBy")]
+            ReptBy,
+            
+        }
+        /// <summary>
         /// GetIvansJson
         /// </summary>
         /// <param name="oUserLogin"></param>
@@ -256,6 +286,7 @@
                             Root objRoot = new()
                             {
                                 ClaimNumber = sClaimNumber,
+                                ClaimsActivityCd = ClaimActivityCd.CLI.ToString(),
                                 ClaimStatusCd = sClaimStatusCd,
                                 ClaimReportedDt = GetDateOnly(sClaimReportedDt),
                                 ClaimsStatusDt = GetClaimStatusDate(iClaimId),
@@ -303,6 +334,9 @@
 
             return Convert.ToString(json)!;
         }
+
+      
+
         /// <summary>
         /// PostDataToIvan
         /// </summary>
@@ -318,7 +352,7 @@
 
                 HttpClient client = new();
                 HttpContent contentPost = new StringContent(json, Encoding.UTF8, "application/json");
-                HttpResponseMessage response;
+                HttpResponseMessage? response;
 
                 string URL = GetIvansMSSettings("IMICROSERVICE_URL");
                 if (string.IsNullOrEmpty(URL))
@@ -340,10 +374,18 @@
                     }
                     else
                     {
-                        this.jobLogger.LogError("Exception Details {Message}", response.ReasonPhrase);
 
                         this.jobLogger.LogError("Claim Details  not sent to Ivans for this claim number {Message}", objRoot.ClaimNumber);
+                        if (response != null && response.Content != null)
+                        {
+                            Task<string> errorMessage = response.Content.ReadAsStringAsync();
 
+                            if (!string.IsNullOrEmpty(Convert.ToString(errorMessage)) && !string.IsNullOrEmpty(errorMessage.Result))
+                            {
+                                dynamic error = JsonConvert.DeserializeObject(value: errorMessage.Result) ?? "Unknown error occurred";                                
+                                this.jobLogger.LogError("Validation Details {Message}", $"{Convert.ToString(error?.title)} {Convert.ToString(error?.errors)}");
+                            }        
+                        }
 
                     }
                 }
@@ -587,7 +629,7 @@
 
                     iClaimantEid = objRdr.GetInt("CLAIMANT_EID");
                     ClaimsPartyInfo.ClaimsPartyReferenceNumber = Convert.ToString(iClaimantEid);
-                    ClaimsPartyInfo.ClaimsPartyRoleCd = GetIvansCode(GetIvansTableName("entity"), objRdr.GetInt("CLAIMANT_TYPE_CODE"));                    
+                    ClaimsPartyInfo.ClaimsPartyRoleCd = ClaimsPartyRoleCd.CLM.ToString();
 
                     GeneralPartyInfo.Address = GetAddresses(iClaimantEid, oUserLogin).FirstOrDefault();
 
@@ -639,67 +681,62 @@
 
             try
             {
-                dictParamns.Add("CLAIM_ID", iClaimId);
-
-                sSQL.Append("SELECT ADJUSTER_EID FROM CLAIM_ADJUSTER WHERE CURRENT_ADJ_FLAG = -1 AND CLAIM_ID = ~CLAIM_ID~ ");
 
 
                 List<AdjusterPartyInfo> AdjusterPartiesInfoList = new();
                 List<AdjusterParty> adjusterPartiesList = new();
 
-                object objRdrr = DbFactory.ExecuteScalar(oUserLogin.objRiskmasterDatabase.ConnectionString, sSQL.ToString(), dictParamns);
-                if (objRdrr != null)
+
+                sSQL.Clear();
+                dictParamns.Clear();
+
+                dictParamns.Add("CLAIM_ID", iClaimId);
+                
+                sSQL.Append("SELECT CA.ADJUSTER_EID,CA.DTTM_RCD_LAST_UPD,E.EMAIL_ADDRESS,E.FIRST_NAME,E.LAST_NAME  FROM CLAIM_ADJUSTER CA   INNER JOIN ENTITY E ON E.ENTITY_ID=CA.ADJUSTER_EID   WHERE CA.CLAIM_ID = ~CLAIM_ID~ ");
+                using (DbReader objRdr = DbFactory.ExecuteReader(oUserLogin.objRiskmasterDatabase.ConnectionString, sSQL.ToString(), dictParamns))
                 {
-                    sSQL.Clear();
-                    dictParamns.Clear();
 
-                    dictParamns.Add("CLAIM_ID", iClaimId);
-                    dictParamns.Add("ADJUSTER_EID", Convert.ToInt32(objRdrr));
-                    sSQL.Append("SELECT CA.ADJUSTER_EID,CA.DTTM_RCD_LAST_UPD,E.EMAIL_ADDRESS,E.FIRST_NAME,E.LAST_NAME  FROM CLAIM_ADJUSTER CA   INNER JOIN ENTITY E ON E.ENTITY_ID=CA.ADJUSTER_EID   WHERE CA.CLAIM_ID = ~CLAIM_ID~ AND CA.CURRENT_ADJ_FLAG = -1 AND  CA.ADJUSTER_EID = ~ADJUSTER_EID~ ");
-                    using (DbReader objRdr = DbFactory.ExecuteReader(oUserLogin.objRiskmasterDatabase.ConnectionString, sSQL.ToString(), dictParamns))
+                    while(objRdr.Read())
                     {
+                        AdjusterParty adjusterParties = new();
+                        AdjusterPartyInfo AdjusterPartyInfo = new();
+                        int iAdjusterEid = objRdr.GetInt("ADJUSTER_EID");
+                        AdjusterPartyInfo.AdjusterId = Convert.ToString(iAdjusterEid);
 
-                        if (objRdr.Read())
+                        GeneralPartyInfo GeneralPartyInfo = new()
                         {
-                            AdjusterParty adjusterParties = new();
-                            AdjusterPartyInfo AdjusterPartyInfo = new();
-                            int iAdjusterEid = objRdr.GetInt("ADJUSTER_EID");
-                            AdjusterPartyInfo.AdjusterId = Convert.ToString(iAdjusterEid);
+                            Address = GetAddresses(iAdjusterEid, oUserLogin).FirstOrDefault()
+                        };
 
-                            GeneralPartyInfo GeneralPartyInfo = new()
-                            {
-                                Address = GetAddresses(iAdjusterEid, oUserLogin).FirstOrDefault()
-                            };
-
-                            Communication Communication = new()
-                            {
-                                EmailAddress = objRdr.GetString("EMAIL_ADDRESS"),
-                                PhoneInfo = GetPhoneInfo(iAdjusterEid, oUserLogin)
-                            };
+                        Communication Communication = new()
+                        {
+                            EmailAddress = objRdr.GetString("EMAIL_ADDRESS"),
+                            PhoneInfo = GetPhoneInfo(iAdjusterEid, oUserLogin)
+                        };
 
 
-                            Name objName = new()
-                            {
-                                PersonalFirst = objRdr.GetString("FIRST_NAME"),
-                                PersonalLast = objRdr.GetString("LAST_NAME"),
-                                PersonalOther = ""
-                            };
-                            objName.CommercialName= $"{objName.PersonalFirst} {objName.PersonalLast}";
+                        Name objName = new()
+                        {
+                            PersonalFirst = objRdr.GetString("FIRST_NAME"),
+                            PersonalLast = objRdr.GetString("LAST_NAME"),
+                            PersonalOther = ""
+                        };
+                        objName.CommercialName = $"{objName.PersonalFirst} {objName.PersonalLast}";
 
-                            GeneralPartyInfo.Communication = Communication;
+                        GeneralPartyInfo.Communication = Communication;
 
-                            adjusterParties.GeneralPartyInfo = GeneralPartyInfo;
-                            adjusterParties.GeneralPartyInfo.CommercialName = objName.CommercialName;
+                        adjusterParties.GeneralPartyInfo = GeneralPartyInfo;
+                        adjusterParties.GeneralPartyInfo.CommercialName = objName.CommercialName;
 
-                            adjusterParties.AdjusterPartyInfo = AdjusterPartyInfo;
-                            AdjusterPartiesInfoList.Add(AdjusterPartyInfo);
-                            adjusterPartiesList.Add(adjusterParties);
+                        adjusterParties.AdjusterPartyInfo = AdjusterPartyInfo;
+                        AdjusterPartiesInfoList.Add(AdjusterPartyInfo);
+                        adjusterPartiesList.Add(adjusterParties);
 
 
-                        }
                     }
-                    objRoot.AdjusterParties = adjusterPartiesList;
                 }
+                objRoot.AdjusterParties = adjusterPartiesList;
+
 
             }
             catch (Exception ex)
@@ -708,7 +745,7 @@
                 throw;
             }
         }
-        
+
         /// <summary>
         /// GetAddresses.
         /// </summary>
@@ -793,6 +830,9 @@
                     "litigation" => "IVANS_LITIGATION_STATUS_TYPE_CODE",
                     "policy" => "IVANS_POLICY_CODE",
                     "entity" => "IVANS_ENTITY_TYPE_CODE",
+                    "policylob" => "IVANS_POL_LOB_CODE",
+                    "policynaiccd" => "IVANS_POL_NAIC_CODE",
+                    "claimspartyrolecd" => "IVANS_CLM_PARTY_ROLE",
                     _ => "IVANS_CLAIM_ACTIVITY_TYPE_CODE",
                 };
                 return sSysTableName;
@@ -863,9 +903,9 @@
                         policyDetail.EffectiveDt = effectiveDate.ToString("yyyy-MM-dd");
                         DateTime expirationDate = Conversion.ToDate(objRdr.GetString("EXPIRATION_DATE"));
                         policyDetail.ExpirationDt = expirationDate.ToString("yyyy-MM-dd");
-                        policyDetail.LobCd = GetIvansCode(GetIvansTableName("policy"), objRdr.GetInt("POLICY_LOB_CODE"));
+                        policyDetail.LobCd = GetIvansCode(GetIvansTableName("policylob"), objRdr.GetInt("POLICY_LOB_CODE"));
 
-                        policyDetail.NaicCd = "";
+                        policyDetail.NaicCd = GetIvansCode(GetIvansTableName("policylob"), objRdr.GetInt("POLICY_LOB_CODE")); 
                         policyDetail.PolicyNumber = objRdr.GetString("POLICY_NUMBER");
 
                     }

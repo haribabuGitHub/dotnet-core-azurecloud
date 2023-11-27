@@ -129,7 +129,7 @@ namespace Utilities.API.Helpers
         /// </summary>
         /// <param name="tableId">tableId.</param>
         /// <returns>Message Template.</returns>
-        public static XElement InputXMLDocForBasicCptCode(int tableId)
+        public static XElement InputXMLDocForCptCodes(int tableId)
         {
             XElement element;
             string strXml = @"
@@ -150,6 +150,14 @@ namespace Utilities.API.Helpers
                         <Cpt>Cpt</Cpt> 
                         <Desc>Description</Desc> 
                         <Amount>Amount</Amount> 
+                        <ProfComp>ProfComp</ProfComp> 
+                        <FollowUp>FollowUp</FollowUp> 
+                        <Strrd>-Strrd</Strrd> 
+                        <AsstAtSurgery>AsstAtSurgery</AsstAtSurgery> 
+                        <AnsthValUnit>AnsthValUnit</AnsthValUnit> 
+                        <AnsthByRep>AnsthByRep</AnsthByRep> 
+                        <ByRep>ByRep</ByRep> 
+                        <AnsthNotAppl>AnsthNotAppl</AnsthNotAppl>
                         <RowId>Row Id</RowId> 
                         </listhead>
                         </BRSCPTCodesListingList>
