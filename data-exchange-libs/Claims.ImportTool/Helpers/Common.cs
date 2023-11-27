@@ -14,6 +14,7 @@ using System.Net.Http;
 using System.Net.Sockets;
 using System.Text;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 
 namespace ImportTools.Helpers
@@ -560,9 +561,7 @@ namespace ImportTools.Helpers
             switch (config.Type.ToUpper())
             {
                 case "BOOL":
-                case "BOOLACTIVEFLAG":
-                case "BOOLFULLTIMEFLAG":
-                    propertyvalue = BoolPropertyCheck(spropertyvalue, config.Type);
+                    propertyvalue = BoolPropertyCheck(spropertyvalue, config );
                     break;
                 case "DOUBLE":
                     propertyvalue = 0;
@@ -974,50 +973,16 @@ namespace ImportTools.Helpers
             return propertyvalue;
         }
 
-        public static bool BoolPropertyCheck(string spropertyvalue, string configType)//Pranav
+        public static bool BoolPropertyCheck(string spropertyvalue, MappingConfigField config)
         {
-            bool propertyvalue = false;
-            switch(configType.ToUpper())
+            string positiveCriteria = string.IsNullOrEmpty(config.PositiveCriteria) ? "-1|y" : config.PositiveCriteria;
+
+            if (Regex.IsMatch(spropertyvalue, "(?i)^(?:" + positiveCriteria + ")$"))
             {
-                case "BOOL":
-                    if (RegexCollection.Bool().IsMatch(spropertyvalue))
-                    {
-                        propertyvalue = true;
-                    }
-                    else
-                    {
-                        propertyvalue = false;
-                    }
-                    break;
-
-                case "BOOLACTIVEFLAG":
-                    if (RegexCollection.BoolForActiveFlag().IsMatch(spropertyvalue))
-                    {
-                        propertyvalue = true;
-                    }
-                    else
-                    {
-                        propertyvalue = false;
-                    }
-                    break;
-
-                case "BOOLFULLTIMEFLAG":
-                    if (RegexCollection.BoolForFullTimeFlag().IsMatch(spropertyvalue))
-                    {
-                        propertyvalue = true;
-                    }
-                    else
-                    {
-                        propertyvalue = false;
-                    }
-                    break;
-
-                default:
-                    propertyvalue = false;
-                    break;
+               return true;
             }
             
-            return propertyvalue;
+            return false;
         }
     }
 }
