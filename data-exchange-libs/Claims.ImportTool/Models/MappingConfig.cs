@@ -100,10 +100,14 @@ namespace ImportTools.Models
         public string Dateconversion { get; set; }
 
         /// <summary>
+        /// Gets or sets for SuppTableName for dynamic supplemental fields
+        /// </summary>
+        public string SuppTableName { get; set; }
+
+        /// <summary>
         /// Gets or sets the PositiveCriteria for a boolean to become true.
         /// </summary>
         public string PositiveCriteria { get; set; }
-
 
     }
     public class MappingConfigMetadataContent
@@ -118,7 +122,7 @@ namespace ImportTools.Models
         public string sURL { get; set; }
         public string HTTPMethods { get; set; }
 
-        public string Keyname { get; set;}
+        public string Keyname { get; set; }
         //sbose34 added for BEAKON
         public string XPath { get; set; }
 
@@ -144,7 +148,12 @@ namespace ImportTools.Models
         public string APICategory { get; set; }
 
         public string AdvancedHeaderTrailerAuthentication { get; set; }
-		public char Seperator { get; set; }
+        public char Seperator { get; set; }
+
+        /// <summary>
+        /// Gets or sets whether the supplemental fields are dynamic or not in metadata
+        /// </summary>
+        public string SupplementalValidation { get; set; }
     }
     public class HeaderMappingConfigMedataContent
     {
