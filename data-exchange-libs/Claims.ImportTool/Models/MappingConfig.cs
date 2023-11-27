@@ -99,6 +99,11 @@ namespace ImportTools.Models
         /// </summary>
         public string Dateconversion { get; set; }
 
+        /// <summary>
+        /// Gets or sets the PositiveCriteria for a boolean to become true.
+        /// </summary>
+        public string PositiveCriteria { get; set; }
+
 
     }
     public class MappingConfigMetadataContent
@@ -126,8 +131,6 @@ namespace ImportTools.Models
         public string PreImportApiCall { get; set; }
         public string PreImportApiCallHTTPMethod { get; set; }
         public string PreImportApiCallUrl { get; set; }
-		public string DynamicPreImportApiCallUpdate { get; set; }
-		public string DynamicLengthFieldsSupport { get; set; }
 
         public string HeaderIdentifier { get; set; }
         public string LineItemIdentifier { get; set; }

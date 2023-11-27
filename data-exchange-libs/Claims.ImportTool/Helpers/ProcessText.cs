@@ -55,7 +55,6 @@ namespace ImportTools.Helpers
                         {
                             continue;
                         }
-
                         row.Clear();
                         DataTable.Rows.Add(dr);
                         IDictionary<string, dynamic> RowObj;
@@ -77,16 +76,22 @@ namespace ImportTools.Helpers
 
         public bool ReadImportFile(Globals Globals, FileRow row, DataRow dr, int RecordNumber)//Pranav
         {
-            bool IsValid = true;
-            if (Globals.Metadata.DynamicLengthFieldsSupport != "true")
+            bool isRecordValid;
+            int count = Globals.RawConfig.Count;
+            BaseHelper.CalculateConfigLength(Globals);
+            int rowLength = Convert.ToInt32(Globals.RawConfig[count - 1].Length);
+
+            if (rowLength != 0 && row.LineText.Length == rowLength)
             {
                 CreateDataRow(Globals, row, dr);
+                isRecordValid = true;
             }
             else
             {
-                IsValid = CreateDatarowForDynamiclength(Globals, row, dr, RecordNumber);
+                _Logger.WriteLoginStaging("Record No: " + RecordNumber + " of the import file was not imported. Length of the input line " + row.LineText.Length + " does not match the length of the record setup.", Globals.ValidationErrors, "", Globals, "Record Number", RecordNumber.ToString());
+                isRecordValid = false;
             }
-            return IsValid;
+            return isRecordValid;
         }
 
         public static void CreateDataRow(Globals Globals, FileRow row, DataRow dr)
@@ -100,7 +105,7 @@ namespace ImportTools.Helpers
                         {
                             value = String.Empty;
                             int start = pos;
-                            while (pos < Convert.ToInt32(config.Length) && row.LineText[pos] != Convert.ToInt32(config.Length))
+                            while (pos < Convert.ToInt32(config.Length))
                             {
                                 pos++;
                                 value = row.LineText.Substring(start, pos - start);
@@ -113,49 +118,9 @@ namespace ImportTools.Helpers
                             {
                                 row.Add(value);
                             }
-                            dr[rows] = value;
+                            dr[rows] = value.Trim();
                             rows++;
                         });
-        }
-
-        public bool CreateDatarowForDynamiclength(Globals Globals, FileRow row, DataRow dr, int RecordNumber)
-        {
-            int pos = 0;
-            int rows = 0;
-            string value = "";
-            bool IsValid = false;
-
-            if (Convert.ToInt32(((IDictionary<string, object>)Globals.ImportToolsOptionset)["FileLength"]) == row.LineText.Length)
-            {
-                Globals.RawConfig.ForEach(
-                        config =>
-                        {
-                            value = string.Empty;
-                            int start = pos;
-                            pos += Convert.ToInt32(((IDictionary<string, object>)Globals.ImportToolsOptionset)[config.Fieldlink]);
-                            value = row.LineText.Substring(start, pos - start).Trim();
-                            if (rows < row.Count)
-                            {
-                                row[rows] = value;
-                            }
-                            else
-                            {
-                                row.Add(value);
-                            }
-                            dr[rows] = value;
-                            rows++;
-                        });
-                IsValid = true;
-            }
-            else
-            {
-
-                _Logger.WriteLoginStaging("Record No: " + RecordNumber + " of the import file was not uploaded! Length of the input line " + row.LineText.Length + " does not match the length of the record setup " + Convert.ToInt32(((IDictionary<string, object>)Globals.ImportToolsOptionset)["FileLength"]), Globals.ValidationErrors, "", Globals, "Record Number", RecordNumber.ToString());
-
-            }
-
-            return IsValid;
-
         }
     }
 }

@@ -6137,11 +6137,9 @@
           "EMPLOYEE": {
             "Metadata": {
               "sURL": "Employees",
-              "DynamicLengthFieldsSupport": "true",
               "HTTPMethods": "{httpMethod}",
               "Keyname": "employeeNumber",
               "PreImportApiCall": "true",
-              "DynamicPreImportApiCallUpdate": "true",
               "PreImportApiCallUrl": "employees/{employeeEid}",
               "PreImportApiCallHTTPMethod": "GET",
               "SourceErrorField": "EMPLOYEE_NUMBER",
@@ -6154,7 +6152,6 @@
                 "Type": "codes",
                 "CodesTable": "COST_CENTER"
               },
-
               {
                 "SourceFieldName": "TAX_ID",
                 "Fieldlink": "SSN",
@@ -6217,9 +6214,9 @@
                 "CodesTable": "STATE"
               },
               {
-                  "SourceFieldName": "ZIP_CODE",
-                  "Fieldlink": "ZipCode",
-                  "Type": "string"
+                "SourceFieldName": "ZIP_CODE",
+                "Fieldlink": "ZipCode",
+                "Type": "string"
               },
               {
                 "SourceFieldName": "NCCI_CLASS_CODE",
@@ -6270,12 +6267,14 @@
               {
                 "SourceFieldName": "ACTIVE_FLAG",
                 "Fieldlink": "ActiveFlag",
-                "Type": "boolActiveFlag"
+                "Type": "bool",
+                "PositiveCriteria": "y|a|l|p|s"
               },
               {
                 "SourceFieldName": "FULL_TIME_FLAG",
                 "Fieldlink": "FullTimeFlag",
-                "Type": "boolFullTimeFlag"
+                "Type": "bool",
+                "PositiveCriteria": "y|f"
               },
               {
                 "SourceFieldName": "EXEMPT_FLAG",
@@ -11225,10 +11224,6 @@
           {
             "FieldName": "HTTPMethod",
             "propertyname": "HTTPMethod"
-          },
-          {
-            "FieldName": "PreApiCall",
-            "propertyname": "PreApiCall"
           },
           {
             "FieldName": "employeeEid",

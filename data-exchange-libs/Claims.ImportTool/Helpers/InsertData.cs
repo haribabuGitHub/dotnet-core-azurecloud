@@ -7,6 +7,7 @@ using System;
 using System.Collections.Generic;
 using System.Dynamic;
 using System.IO;
+using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 
 namespace ImportTools.Helpers
@@ -424,14 +425,14 @@ namespace ImportTools.Helpers
 
         private bool PreImportApiCall(ImportToolDataModel importToolDataModel, Globals Globals)
         {
-            dynamic inputobject = importToolDataModel.InputObject;
+            string url = RmAApi.GetAPIUrl(importToolDataModel.InputObject, Globals.Metadata.PreImportApiCallUrl);
+            string pattern = @"[{,}]";
 
-            if(string.IsNullOrEmpty(Globals.Metadata.DynamicPreImportApiCallUpdate) || (Globals.Metadata.DynamicPreImportApiCallUpdate == "true" && inputobject.preApiCall == "true"))
+            if (!Regex.IsMatch(url, pattern))
             {
                 CommonService Common = new CommonService();
 
-                string sURL = CommonService.GetBaseAddress(Globals) + Path.AltDirectorySeparatorChar +
-                    RmAApi.GetAPIUrl(importToolDataModel.InputObject, Globals.Metadata.PreImportApiCallUrl);
+                string sURL = CommonService.GetBaseAddress(Globals) + Path.AltDirectorySeparatorChar + url;
                 string sresponse = Common.CallAPI(sURL, Globals.Metadata.PreImportApiCallHTTPMethod, null, Globals).Result;
                 bool response = false;
                 if (!string.IsNullOrEmpty(sresponse))
@@ -497,5 +498,6 @@ namespace ImportTools.Helpers
 
             return isError;
         }
+
     }
 }
