@@ -46,34 +46,52 @@ namespace ImportTools.Helpers
             {
                 BaseHelper.ColumnCreation(Globals.RawConfig, DataTable,Globals);
                 using (StreamReader reader = new StreamReader(Globals.FileName))
-                    {
-                        
-                        while ((row.LineText = reader.ReadLine()) != null)
-                        {
-                            i++;
-                            if (Globals.HeaderRawConfig != null && i == 1)
-                            {
-                                continue;
-                            }
+                {
 
-                            CreateDataRow(Globals,row, dr);
-                            row.Clear();
-                            DataTable.Rows.Add(dr);
-                            IDictionary<string, dynamic> RowObj;
-                            RowObj = BaseHelper.CreateInputObject(Globals.RawConfig, dr, Globals);
-                            objBasehelp.InsertfileDataintoStaging(RowObj as ExpandoObject, RowObj["RequiredFields"], Globals, RowObj["Sourceobject"]);
-                            DataTable.Rows.Clear();
-                            if (i > Globals.Detailscount && Globals.Detailscount != -1)
-                            {
-                                break;
-                            }
+                    while ((row.LineText = reader.ReadLine()) != null)
+                    {
+                        i++;
+                        if ((Globals.HeaderRawConfig != null && i == 1) || !ReadImportFile(Globals, row, dr, i))
+                        {
+                            continue;
                         }
+                        row.Clear();
+                        DataTable.Rows.Add(dr);
+                        IDictionary<string, dynamic> RowObj;
+                        RowObj = BaseHelper.CreateInputObject(Globals.RawConfig, dr, Globals);
+                        objBasehelp.InsertfileDataintoStaging(RowObj as ExpandoObject, RowObj["RequiredFields"], Globals, RowObj["Sourceobject"]);
+                        DataTable.Rows.Clear();
+                        if (i > Globals.Detailscount && Globals.Detailscount != -1)
+                        {
+                            break;
+                        }
+                    }
 
                     }
                 
                 DataTable.Clear();
             }
             return result;
+        }
+
+        public bool ReadImportFile(Globals Globals, FileRow row, DataRow dr, int RecordNumber)//Pranav
+        {
+            bool isRecordValid;
+            int count = Globals.RawConfig.Count;
+            BaseHelper.CalculateConfigLength(Globals);
+            int rowLength = Convert.ToInt32(Globals.RawConfig[count - 1].Length);
+
+            if (rowLength != 0 && row.LineText.Length == rowLength)
+            {
+                CreateDataRow(Globals, row, dr);
+                isRecordValid = true;
+            }
+            else
+            {
+                _Logger.WriteLoginStaging("Record No: " + RecordNumber + " of the import file was not imported. Length of the input line " + row.LineText.Length + " does not match the length of the record setup.", Globals.ValidationErrors, "", Globals, "Record Number", RecordNumber.ToString());
+                isRecordValid = false;
+            }
+            return isRecordValid;
         }
 
         public static void CreateDataRow(Globals Globals, FileRow row, DataRow dr)
@@ -87,7 +105,7 @@ namespace ImportTools.Helpers
                         {
                             value = String.Empty;
                             int start = pos;
-                            while (pos < Convert.ToInt32(config.Length) && row.LineText[pos] != Convert.ToInt32(config.Length))
+                            while (pos < Convert.ToInt32(config.Length))
                             {
                                 pos++;
                                 value = row.LineText.Substring(start, pos - start);
@@ -100,10 +118,9 @@ namespace ImportTools.Helpers
                             {
                                 row.Add(value);
                             }
-                            dr[rows] = value;
+                            dr[rows] = value.Trim();
                             rows++;
                         });
         }
-       
     }
 }

@@ -830,6 +830,7 @@ namespace Utilities.API.Helpers.TaskManager
                 case "mbr":
                 case "mmsea":
                 case "positivepay":
+                case "hr_interface":
                     {
                         if (reader.GetString("SUB_TASK_NAME_ID").ToUpper() == TMConstants.SubTaskImport && objSettings.EnableImportTool)
                         {
@@ -1161,7 +1162,7 @@ namespace Utilities.API.Helpers.TaskManager
         private bool IsDAJob(string taskName)
         {
             taskName = taskName.Replace(" ", string.Empty);
-            List<string> daJobsTaskNames = new List<string>() { "mbr", "positivepay", "customimport", "1099-miscandnec", "mmsea", "pus" };
+            List<string> daJobsTaskNames = new List<string>() { "mbr", "positivepay", "customimport", "1099-miscandnec", "mmsea", "pus", "hr_interface" };
             return daJobsTaskNames.IndexOf(taskName.ToLower()) >= 0;
         }
     }

@@ -560,14 +560,9 @@ namespace ImportTools.Helpers
             switch (config.Type.ToUpper())
             {
                 case "BOOL":
-                    if (RegexCollection.Bool().IsMatch(spropertyvalue))
-                    {
-                        propertyvalue = true;
-                    }
-                    else
-                    {
-                        propertyvalue = false;
-                    }
+                case "BOOLACTIVEFLAG":
+                case "BOOLFULLTIMEFLAG":
+                    propertyvalue = BoolPropertyCheck(spropertyvalue, config.Type);
                     break;
                 case "DOUBLE":
                     propertyvalue = 0;
@@ -979,5 +974,50 @@ namespace ImportTools.Helpers
             return propertyvalue;
         }
 
+        public static bool BoolPropertyCheck(string spropertyvalue, string configType)//Pranav
+        {
+            bool propertyvalue = false;
+            switch(configType.ToUpper())
+            {
+                case "BOOL":
+                    if (RegexCollection.Bool().IsMatch(spropertyvalue))
+                    {
+                        propertyvalue = true;
+                    }
+                    else
+                    {
+                        propertyvalue = false;
+                    }
+                    break;
+
+                case "BOOLACTIVEFLAG":
+                    if (RegexCollection.BoolForActiveFlag().IsMatch(spropertyvalue))
+                    {
+                        propertyvalue = true;
+                    }
+                    else
+                    {
+                        propertyvalue = false;
+                    }
+                    break;
+
+                case "BOOLFULLTIMEFLAG":
+                    if (RegexCollection.BoolForFullTimeFlag().IsMatch(spropertyvalue))
+                    {
+                        propertyvalue = true;
+                    }
+                    else
+                    {
+                        propertyvalue = false;
+                    }
+                    break;
+
+                default:
+                    propertyvalue = false;
+                    break;
+            }
+            
+            return propertyvalue;
+        }
     }
 }

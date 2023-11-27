@@ -874,5 +874,22 @@ namespace ImportTools.Helpers
                 throw;
             }
         }
+
+        public static void CalculateConfigLength(Globals Globals)
+        {
+            int count = 0;
+
+                Globals.RawConfig.ForEach(
+                config =>
+                {
+                    if (config.Length == null)
+                    {
+                        count += Convert.ToInt32(((IDictionary<string, object>)Globals.ImportToolsOptionset)[config.Fieldlink]);
+                    }
+
+                    config.Length = Convert.ToString(count);
+                });
+
+        }
     }
 }
