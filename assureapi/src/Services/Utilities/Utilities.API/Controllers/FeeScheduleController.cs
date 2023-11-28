@@ -116,10 +116,8 @@ namespace Utilities.API.Controllers
             Control eobCodeControl = oResponse?.SelectSingleNode("//control[@name='EobCode']")?.OuterXml?.DeserializeXML<Control>();
 
             dbTypeControl?.Options.ForEach(a => feeSchedule.DbTypeList.Add(new ComboItems { Label = a.Text, Value = a.Value }));
-            feeSchedule.DbTypeList.RemoveAll(item => item.Label == null);
             feeScheduleControl?.Options.ForEach(a => feeSchedule.FeeScheduleList.Add(new ComboItems { Label = a.Text, Value = a.Value }));
             ucrPercControl?.Options.ForEach(a => feeSchedule.UcrPercList.Add(new ComboItems { Label = a.Text, Value = a.Value }));
-            feeSchedule.UcrPercList.RemoveAll(item => item.Label == null);
             eobCodeControl?.Options.ForEach(a => feeSchedule.EobCodeList.Add(new ComboItems { Label = a.Text, Value = a.Value }));
 
             return this.Ok(feeSchedule);

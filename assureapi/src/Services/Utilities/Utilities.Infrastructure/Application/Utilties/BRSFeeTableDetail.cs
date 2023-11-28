@@ -121,11 +121,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 					base.Get();
 
 				objNode = p_objXmlDocument.SelectSingleNode("//control[@name='DbType']"); 
-				objNewElm = p_objXmlDocument.CreateElement("option");
-				objNewElm.SetAttribute("value", "-1");
-				objNewElm.InnerText = " ";
-				objNode.AppendChild(objNewElm);
-                foreach (KeyValuePair<int, string> kvp in UTILITY.BRSDatabaseType.OrderBy(i => i.Value))
+				foreach (KeyValuePair<int, string> kvp in UTILITY.BRSDatabaseType.OrderBy(i => i.Value))
                 {
                     objNewElm = p_objXmlDocument.CreateElement("option");
                     objNewElm.SetAttribute("value", kvp.Key.ToString());
@@ -158,10 +154,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 				objNode = p_objXmlDocument.SelectSingleNode("//control[@name='UCRPerc']");
 				sValue = objNode.InnerText;  
 
-				objNewElm = XMLDoc.CreateElement("option");
-				objNewElm.SetAttribute("value", "0");
-				objNewElm.InnerText = "";
-				objNode.AppendChild(objNewElm);
+			
 
 				for(int i = 0;i< arrUCR.GetLength(0);i++)
 				{
