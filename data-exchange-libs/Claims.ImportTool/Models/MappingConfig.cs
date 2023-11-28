@@ -109,6 +109,11 @@ namespace ImportTools.Models
         /// </summary>
         public string PositiveCriteria { get; set; }
 
+        /// <summary>
+        /// Gets or sets for Databasefieldsize for dynamic supplemental fields from supp dictionary
+        /// </summary>
+        public int DataBaseFieldSize { get; set; } = 0;
+
     }
     public class MappingConfigMetadataContent
     {
@@ -150,10 +155,6 @@ namespace ImportTools.Models
         public string AdvancedHeaderTrailerAuthentication { get; set; }
         public char Seperator { get; set; }
 
-        /// <summary>
-        /// Gets or sets whether the supplemental fields are dynamic or not in metadata
-        /// </summary>
-        public string SupplementalValidation { get; set; }
     }
     public class HeaderMappingConfigMedataContent
     {
