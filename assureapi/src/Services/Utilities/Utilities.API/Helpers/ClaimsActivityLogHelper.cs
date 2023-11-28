@@ -36,7 +36,7 @@ namespace Utilities.API.Helpers
             List<ClaimsActivityLogTable> claimsActivityLogTables = this.GetClaimsActivityLogTables(userLogin);
             try
             {
-                sql.Append("SELECT LOG_ID, TABLE_ID, OPERATION_CODE, ACTIVITY_TYPE_CODE, LOG_TEXT, LOG_TEXT_HTMLCOMMENTS ,READY_FOR_EXTRACT FROM CLAIM_ACT_LOG_DEF ORDER BY LOG_ID ASC");
+                sql.Append("SELECT LOG_ID, TABLE_ID, OPERATION_CODE, ACTIVITY_TYPE_CODE, LOG_TEXT, LOG_TEXT_HTMLCOMMENTS, READY_FOR_EXTRACT FROM CLAIM_ACT_LOG_DEF ORDER BY LOG_ID ASC");
                 using DbReader rd = DbFactory.ExecuteReader(userLogin.objRiskmasterDatabase.ConnectionString, sql.ToString());
                 while (rd.Read())
                 {
