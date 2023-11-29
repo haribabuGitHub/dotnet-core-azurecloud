@@ -32,6 +32,11 @@ namespace Claims.TempFileStorage
                 UploadId= UploadId.ToString()
             };
 
+            if (!Directory.Exists(tempFileConfig.UserLocalPath))
+            {
+                Directory.CreateDirectory(tempFileConfig.UserLocalPath);
+            }
+
             using (var fileStream = new FileStream(Path.Combine(tempFileConfig.UserLocalPath, fileName), FileMode.Create))
             {
                 fileData.CopyTo(fileStream);
