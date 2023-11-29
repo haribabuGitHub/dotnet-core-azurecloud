@@ -2099,7 +2099,7 @@
                 "Fieldlink": "dateOfCheck",
                 "Type": "date",
                 "Required": "true",
-                "format": "MMddYY",
+                "format": "MMddyy",
                 "Length": "41"
               },
               {
@@ -2147,7 +2147,7 @@
                 "Fieldlink": "dateOfCheck",
                 "Type": "date",
                 "Required": "true",
-                "format": "MMddYY",
+                "format": "MMddyy",
                 "Length": "29"
               },
               {
