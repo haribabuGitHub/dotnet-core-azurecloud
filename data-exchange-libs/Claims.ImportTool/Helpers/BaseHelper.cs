@@ -793,6 +793,7 @@ namespace ImportTools.Helpers
                 config.Format = field.Format;
                 config.Required = field.Required;
                 config.ParentProperty = field.ParentProperty;
+                config.DataBaseFieldSize = field.DataBaseFieldSize;
             }
         }
 
@@ -875,20 +876,31 @@ namespace ImportTools.Helpers
             }
         }
 
-        public static void CalculateConfigLength(Globals Globals)
+        public static int CalculateConfigLength(Globals Globals)
         {
             int count = 0;
-
-                Globals.RawConfig.ForEach(
+            bool success = false;
+            int MaxLength = 0;
+            Globals.RawConfig.ForEach(
                 config =>
                 {
                     if (config.Length == null)
                     {
-                        count += Convert.ToInt32(((IDictionary<string, object>)Globals.ImportToolsOptionset)[config.Fieldlink]);
+                        success = ((IDictionary<string, object>)Globals.ImportToolsOptionset).TryGetValue(config.Fieldlink, out object obj);
+                        if (success)
+                        {
+                            count += Conversion.ConvertObjToInt(obj, Convert.ToInt32(Globals.ClientId));
+                            config.Length = Convert.ToString(count);
+                        }
+                        
                     }
-
-                    config.Length = Convert.ToString(count);
+                if (config.Length != null && Convert.ToInt32(config.Length) > MaxLength)
+                {
+                        MaxLength = Convert.ToInt32(config.Length);
+                }
+                    
                 });
+            return MaxLength;
 
         }
     }

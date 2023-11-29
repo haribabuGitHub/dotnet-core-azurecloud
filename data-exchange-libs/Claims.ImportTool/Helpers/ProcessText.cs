@@ -77,9 +77,7 @@ namespace ImportTools.Helpers
         public bool ReadImportFile(Globals Globals, FileRow row, DataRow dr, int RecordNumber)//Pranav
         {
             bool isRecordValid;
-            int count = Globals.RawConfig.Count;
-            BaseHelper.CalculateConfigLength(Globals);
-            int rowLength = Convert.ToInt32(Globals.RawConfig[count - 1].Length);
+            int rowLength = BaseHelper.CalculateConfigLength(Globals);
 
             if (rowLength != 0 && row.LineText.Length == rowLength)
             {

@@ -3,6 +3,7 @@ using Claims.ImportTools.Models;
 using Claims.Security.Encryption;
 using ImportTools.Interfaces;
 using ImportTools.Models;
+using Microsoft.VisualBasic;
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
@@ -615,7 +616,7 @@ namespace ImportTools.Helpers
                     supptypetext.fieldName = config.PropertyName;
                     supptypetext.fieldType = config.Type;
                     supptypetext.supptablename = config.SuppTableName;
-                    supptypetext.value = spropertyvalue;
+                    supptypetext.value = ValidateText(spropertyvalue,config,requiredfieldvalidation,supptypetext);
                     propertyvalue = supptypetext;
                     break;
                 case "SUPPTYPECODE":
@@ -646,7 +647,7 @@ namespace ImportTools.Helpers
                     number.fieldName = config.PropertyName;
                     number.fieldType = config.Type;
                     number.supptablename = config.SuppTableName;
-                    number.value = spropertyvalue;
+                    number.value = ValidateNumber(spropertyvalue,requiredfieldvalidation,number);
                     propertyvalue = number;
                     break;
                 case "SUPPTYPECURRENCY":
@@ -833,6 +834,25 @@ namespace ImportTools.Helpers
                     break;
             }
             return propertyvalue;
+        }
+
+        public static dynamic ValidateNumber(string spropertyvalue, List<string> requiredfieldvalidation,dynamic number)
+        {
+            if (!Information.IsNumeric(spropertyvalue))
+            {
+                requiredfieldvalidation.Add("Value provided for Supplemental Field in import file " + number.fieldName + " must be an " + number.fieldType + ".");
+            }
+            return spropertyvalue;
+        }
+
+        public static dynamic ValidateText(string spropertyvalue,MappingConfigField config, List<string> requiredfieldvalidation, dynamic supptypetext)
+        {
+            if (config.DataBaseFieldSize != 0 && spropertyvalue.Length > config.DataBaseFieldSize)
+            {
+              requiredfieldvalidation.Add("Length of the value of import file should be less than the given size of the column in Supplemental Field Data.");
+            }
+            
+            return spropertyvalue;
         }
          //sbose34 added for entitylookupid
         public static void SetEntityLookupId(dynamic entity, string spropertyvalue)
