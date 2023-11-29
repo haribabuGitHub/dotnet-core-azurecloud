@@ -13,6 +13,7 @@
     using System.Collections.Specialized;
     using System.IO;
     using System.Linq;
+    using System.Runtime.InteropServices;
     using System.Xml;
     using Utilities.Application.Models.ImportFeeSchedule;
     using static Claims.Models.Enums;
@@ -56,9 +57,6 @@
 		private readonly bool bCloudDeployed = false;
 		public readonly string m_sConnStr;
 		private readonly bool bIsSucess = false;
-		private readonly string m_sUserName;
-		private readonly string m_sDataSource;
-		public string InpPath { get; set; }
 		public string StrBRSSourcePath => m_strBRSSourcePath;
 		public string StrBRSTargetPath => m_strBRSTargetPath;
 		public XmlDocument ObjXmlDoc => m_objXmlDoc;
@@ -67,10 +65,6 @@
 		public ConnectionStrings ConnectionStrings => connectionStrings;
 		public bool BCloudDeployed => bCloudDeployed;
 		public bool BIsSucess => bIsSucess;
-		public string SUserName => m_sUserName;
-
-		public string SDataSource => m_sDataSource;
-
         public UserLogin UserLogin { get; set; }
 
 
@@ -91,17 +85,11 @@
             m_strBRSSourcePath = RMConfigurator.CombineFilePath(objRMConfig.UserDataPath, "BRSSourceFolder");
             m_strBRSTargetPath = RMConfigurator.CombineFilePath(objRMConfig.UserDataPath, "BRSTargetFolder");
             m_iClientId = p_userLogin.ClientId;
-            m_RMUtilSettings = RMConfigurationManager.GetNameValueSectionSettings("RMUtilities", m_sConnStr, m_iClientId, p_userLogin.Configuration, p_userLogin.objUser.NlsCode, p_userLogin.AuthToken);
-            NameValueCollection m_BRSSettings = RMConfigurationManager.GetNameValueSectionSettings("BillingReviewSystem", m_sConnStr, m_iClientId, p_userLogin.Configuration, p_userLogin.objUser.NlsCode, p_userLogin.AuthToken);
-            InpPath = m_BRSSettings["ImportFeeSchedulePath"];
-            m_sUserName = p_userLogin.LoginName;
-            m_sDataSource = p_userLogin.objRiskmasterDatabase.DataSourceName;
             UserLogin = p_userLogin;
         }
 
         public XmlDocument UploadFeeScheduleFile()
         {
-
             bool isXlsxFile = false;
             string fileName = string.Empty;
             int feeScheduleTableId;
@@ -154,6 +142,7 @@
             }
 
             UploadFileSystemToTempTable(fileName, importFeeScheduleModel);
+            
             bool isUploadedFileExist = CheckTempTableFileByUplodId(importFeeScheduleModel.UploadId);
 
             if (isUploadedFileExist)
@@ -191,33 +180,33 @@
 
         private void UploadFileSystemToTempTable(string fileName, ImportFeeScheduleModel importFeeScheduleModel)
         {
-            string sFileStorageLocation = this.UserLogin.Configuration.GetValue<string>("TempFileStorageMode");
-            EFileStorageType enumFileStorageType = (EFileStorageType)Enum.Parse(typeof(EFileStorageType), sFileStorageLocation);
-
-            if (EFileStorageType.FileSystem == enumFileStorageType)
+            if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
             {
-                TempFileUploadConfig tempFileConfig = new()
-                {
-                    ClientId = UserLogin.ClientId,
-                    ConnectionString = UserLogin.objRiskmasterDatabase.ConnectionString,
-                    UserLocalPath = Path.Combine(this.UserLogin.Configuration.GetValue<string>("BasePath"), "temp", "uploads")
-                };
+                string sFileStorageLocation = this.UserLogin.Configuration.GetValue<string>("TempFileStorageMode");
+                EFileStorageType enumFileStorageType = (EFileStorageType)Enum.Parse(typeof(EFileStorageType), sFileStorageLocation);
 
-                if (!Directory.Exists(tempFileConfig.UserLocalPath))
-                    Directory.CreateDirectory("uploads");
+                if (EFileStorageType.FileSystem == enumFileStorageType)
+                {
+                    TempFileUploadConfig tempFileConfig = new()
+                    {
+                        ClientId = UserLogin.ClientId,
+                        ConnectionString = UserLogin.objRiskmasterDatabase.ConnectionString,
+                        UserLocalPath = Path.Combine(this.UserLogin.Configuration.GetValue<string>("BasePath"), "temp", "uploads")
+                    };
 
-                List<string> files = Directory.GetFiles(Path.Combine(tempFileConfig.UserLocalPath), $"*{importFeeScheduleModel.UploadId}*").ToList();
-                if (files.Count > 1)
-                {
-                    TempFileSystemStorage.UploadChunksFromFileSystem(fileName, importFeeScheduleModel.UploadId, tempFileConfig, m_sConnStr);
-                }
-                else
-                {
-                    using FileStream fs = File.OpenRead(Path.Combine(tempFileConfig.UserLocalPath, fileName));
-                    using MemoryStream ms = new();
-                    fs.CopyTo(ms);
-                    ms.Position = 0;
-                    TempFileSystemStorage.UploadWholeFromFileSystem(fileName, importFeeScheduleModel.UploadId, ms, false, tempFileConfig);
+                    List<string> files = Directory.GetFiles(Path.Combine(tempFileConfig.UserLocalPath), $"*{importFeeScheduleModel.UploadId}*").ToList();
+                    if (files.Count > 1)
+                    {
+                        TempFileSystemStorage.UploadChunksFromFileSystem(fileName, importFeeScheduleModel.UploadId, tempFileConfig, m_sConnStr);
+                    }
+                    else
+                    {
+                        using FileStream fs = File.OpenRead(Path.Combine(tempFileConfig.UserLocalPath, fileName));
+                        using MemoryStream ms = new();
+                        fs.CopyTo(ms);
+                        ms.Position = 0;
+                        TempFileSystemStorage.UploadWholeFromFileSystem(fileName, importFeeScheduleModel.UploadId, ms, false, tempFileConfig);
+                    }
                 }
             }
         }
@@ -401,9 +390,12 @@
                     objSchedule.CronDescription = ExpressionDescriptor.GetDescription(cronExpression);
 
                     objTaskManager.SaveSettings(objSchedule);
-                    foreach (var fileReturned in Directory.GetFiles(m_strBRSSourcePath).Where(fileReturned => File.Exists(fileReturned)))
+                    if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
                     {
-                        File.Delete(fileReturned);
+                        foreach (var fileReturned in Directory.GetFiles(m_strBRSSourcePath).Where(fileReturned => File.Exists(fileReturned)))
+                        {
+                            File.Delete(fileReturned);
+                        }
                     }
                 }
             }
