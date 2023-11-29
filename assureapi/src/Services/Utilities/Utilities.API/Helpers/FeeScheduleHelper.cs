@@ -769,6 +769,11 @@ namespace Utilities.API.Helpers
                     {
                         filterExpression = string.Format("{0} {1} LIKE '%{2}%'", filterExpression.ToUpper(), key.ToUpper(), Conversion.GetDate(Conversion.GetDateInServerFormat(value, userLogin.objUser.NlsCode.ToString(), userLogin.ClientId, userLogin.Configuration, userLogin.ConnectionStrings)).ToUpper());
                     }
+                    else if (key.Equals("CALC_TYPE", StringComparison.InvariantCultureIgnoreCase))
+                    {
+                        key = SetKeyForOracle(userLogin, key);
+                        filterExpression = string.Format("{0} {1} IN ({2})", filterExpression.ToUpper(), key.ToUpper(), value.ToUpper());
+                    }
                     else
                     {
                         key = SetKeyForOracle(userLogin, key);
@@ -815,14 +820,7 @@ namespace Utilities.API.Helpers
                         { "Florida Only Hospital", 20 },
                     };
 
-            if (!dicBRSDatabaseType.TryGetValue(name, out int value))
-            {
-                return name;
-            }
-            else
-            {
-                return Conversion.ConvertObjToStr(value);
-            }
+            return string.Join(',', dicBRSDatabaseType.Where(x => x.Key.ToLower().Contains(name.ToLower())).Select(x => x.Value));
         }
     }
 }
