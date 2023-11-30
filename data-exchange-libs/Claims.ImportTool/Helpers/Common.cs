@@ -924,7 +924,7 @@ namespace ImportTools.Helpers
                     case "yyyyMMdd":
                         propertyvalue = Dateconversioncheck(spropertyvalue, config, propertyvalue);
                         break;
-                    case "MMddYY":
+                    case "MMddyy":
                         propertyvalue = spropertyvalue.Substring(0, 2) + "/" + spropertyvalue.Substring(2, 2) + "/" + spropertyvalue.Substring(4, 2);
                     break;
 

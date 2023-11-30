@@ -799,13 +799,13 @@ namespace ImportTools.Helpers
 
         public static void ReadingDynamicSupplementals(Globals Globals)
         {
-                ConfigurationBuilder oConfigurationBuilder;
-                oConfigurationBuilder = new ConfigurationBuilder();
-                oConfigurationBuilder.AddJsonFile(Globals.OptionSetFile, false, true);
-                IConfiguration optionset_oConfig = oConfigurationBuilder.Build();
-                var supplemnetalssection = optionset_oConfig.GetSection("Supplementals");
-                Globals.DynamicSupplementals = supplemnetalssection.Get<List<MappingConfigField>>();
-                ConstructParentPropertyDynamicSupplementals(Globals);
+            var optionset_config = (IDictionary<string,dynamic>)Globals.ImportToolsOptionset;
+            bool success = optionset_config.TryGetValue("Supplementals", out dynamic supplementalssection);
+            if (success)
+            {
+                Globals.DynamicSupplementals = JsonConvert.DeserializeObject<List<MappingConfigField>>(JsonConvert.SerializeObject(supplementalssection));
+            }
+            ConstructParentPropertyDynamicSupplementals(Globals);
         }
 
         public static List<MappingConfigField> ConstructParentPropertyDynamicSupplementals(Globals Globals)
