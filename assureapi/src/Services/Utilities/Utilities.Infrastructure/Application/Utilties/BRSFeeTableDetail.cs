@@ -47,10 +47,10 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 		/// </summary>
 	private	readonly string[] arrUCR = 
 			{
-			"Standard(50,60,70,75,80,85,90,95)",
-			"Expanded(25,30,40,50,60,70,80,90)",
-			"Combined(25,30,40,50,60,70,75,80,85,90,95)"
-			};
+            "Combined(25,30,40,50,60,70,75,80,85,90,95)",
+            "Expanded(25,30,40,50,60,70,80,90)",
+            "Standard(50,60,70,75,80,85,90,95)"
+            };
 
 		/// <summary>
 		/// IConfiguration Service
