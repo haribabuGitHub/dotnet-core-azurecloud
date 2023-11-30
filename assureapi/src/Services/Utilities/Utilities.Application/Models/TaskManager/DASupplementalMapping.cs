@@ -21,7 +21,7 @@ namespace Utilities.Application.Models.TaskManager
         /// <summary>
         /// Gets or sets the Map Flag
         /// </summary>
-        public int MapFlag { get; set; }
+        public bool MapFlag { get; set; }
 
         /// <summary>
         /// Gets or sets the Field Type
@@ -35,18 +35,18 @@ namespace Utilities.Application.Models.TaskManager
 
         /// <summary>
         /// Gets or sets the Mapped Field
-        /// </summary>
+        /// </summary>]
         public string MappedField { get; set; }
 
         /// <summary>
         /// Gets or sets the Null Flag
         /// </summary>
-        public int NullFlag { get; set; }
+        public bool NullFlag { get; set; }
 
         /// <summary>
         /// Gets or sets the Validate Flag
         /// </summary>
-        public int ValidateFlag { get; set; }
+        public bool ValidateFlag { get; set; }
 
         /// <summary>
         /// Gets or sets the Code Table

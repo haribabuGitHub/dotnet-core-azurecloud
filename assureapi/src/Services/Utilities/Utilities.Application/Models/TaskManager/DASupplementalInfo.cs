@@ -28,5 +28,10 @@ namespace Utilities.Application.Models.TaskManager
         /// Gets or sets the supplemental Mapping
         /// </summary>
         public List<DASupplementalMapping> SuppMapping { get; set; }
+
+        /// <summary>
+        /// Gets or sets SuppTypeList.
+        /// </summary>
+        public List<SubTaskType> SuppTypeList { get; set; } = new List<SubTaskType>();
     }
 }

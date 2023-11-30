@@ -27,5 +27,10 @@ namespace Utilities.Application.Models.TaskManager
 
         public ExtractOptionSetCollection ExtractToolOptionSetCollection { get; set; }
 
+        /// <summary>
+        /// Gets or sets the Supplemntal User Config JSON
+        /// </summary>
+        public string SuppUserConfigJson { get; set; }
+
     }
 }

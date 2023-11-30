@@ -29,21 +29,21 @@ namespace Utilities.API.Helpers.TaskManager
     {
         private readonly Dictionary<string, string> dictSuppGlossary = new Dictionary<string, string>
         {
-            { "claim", "ALLOW_CLAIM_MAP" },
+            //{ "claim", "ALLOW_CLAIM_MAP" },
             { "payment", "ALLOW_PAY_MAP" },
-            { "event", "ALLOW_EVENT_MAP" },
-            { "plan", "ALLOW_PLAN_MAP" },
-            { "medwatch", "ALLOW_MEDWATCH_MAP" },
+            //{ "event", "ALLOW_EVENT_MAP" },
+            //{ "plan", "ALLOW_PLAN_MAP" },
+            //{ "medwatch", "ALLOW_MEDWATCH_MAP" },
         };
 
 
         private readonly Dictionary<string, string> dictSuppTables = new Dictionary<string, string>
         {
-            { "claim", "DDS_CLAIM_USR_SUPP_MAP" },
+            //{ "claim", "DDS_CLAIM_USR_SUPP_MAP" },
             { "payment", "DDS_PAYMENT_USR_SUPP_MAP" },
-            { "event", "DDS_EVENT_USR_SUPP_MAP" },
-            { "plan", "DDS_STD_PLAN_USR_SUPP_MAP" },
-            { "medwatch", "DDS_MEDWATCH_USR_SUPP_MAP" },
+            //{ "event", "DDS_EVENT_USR_SUPP_MAP" },
+            //{ "plan", "DDS_STD_PLAN_USR_SUPP_MAP" },
+            //{ "medwatch", "DDS_MEDWATCH_USR_SUPP_MAP" },
         };
 
         /// <summary>
@@ -115,13 +115,13 @@ namespace Utilities.API.Helpers.TaskManager
 
             if (iOptionsetId > 0)
             {
-                sql.Append(@"SELECT TASK_TYPE,SUB_TASK_ID,DSNID,CONFIG_JSON,OPTIONSET_NAME,'" + configName + "' AS CONFIG_NAME FROM TM_OPTIONSET ");
+                sql.Append(@"SELECT TASK_TYPE,SUB_TASK_ID,DSNID,CONFIG_JSON,OPTIONSET_NAME,'" + configName + "' AS CONFIG_NAME, SUPP_USER_CONFIG FROM TM_OPTIONSET ");
                 sql.AppendFormat("WHERE OPTIONSET_ID = {0} AND DSNID={1} ", iOptionsetId, dsnId);
             }
             else
             {
                 int taskTypeId = this.GetTaskandSubTaskId(taskTypeText, subTaskType, out int subTaskId);
-                sql.AppendFormat(@"SELECT TASK_TYPE_ID AS TASK_TYPE,SUB_TASK_ID,DSNID,CONFIG_JSON, '' AS OPTIONSET_NAME, CONFIG_NAME FROM DATA_INTEGRATOR_CONFIG WHERE TASK_TYPE_ID = {0} AND SUB_TASK_ID = {1}  ", taskTypeId, subTaskId);
+                sql.AppendFormat(@"SELECT TASK_TYPE_ID AS TASK_TYPE,SUB_TASK_ID,DSNID,CONFIG_JSON, '' AS OPTIONSET_NAME, CONFIG_NAME,SUPP_USER_CONFIG FROM DATA_INTEGRATOR_CONFIG WHERE TASK_TYPE_ID = {0} AND SUB_TASK_ID = {1}  ", taskTypeId, subTaskId);
                 if (!string.IsNullOrEmpty(configName))
                 {
                     sql.AppendFormat(@" AND CONFIG_NAME = '{0}'", configName);
@@ -145,6 +145,7 @@ namespace Utilities.API.Helpers.TaskManager
                 if (reader.Read())
                 {
                     optionSet.ConfigJson = Conversion.ConvertObjToStr(reader.GetValue("CONFIG_JSON"));
+                    optionSet.SuppUserConfigJson = Conversion.ConvertObjToStr(reader.GetValue("SUPP_USER_CONFIG"));
                     optionSet.TaskTypeId = Conversion.CastToType<int>(Conversion.ConvertObjToStr(reader.GetValue("TASK_TYPE")), out _);
                     optionSet.SubTaskTypeId = Conversion.CastToType<int>(Conversion.ConvertObjToStr(reader.GetValue("SUB_TASK_ID")), out _);
                     if (string.IsNullOrEmpty(subTaskType))
@@ -157,9 +158,12 @@ namespace Utilities.API.Helpers.TaskManager
                     {
                         optionSet.OptionSetName = Conversion.ConvertObjToStr(reader.GetValue("OPTIONSET_NAME"));
                     }
-                }
-            }
 
+                    optionSet.SuppUserConfigJson = Conversion.ConvertObjToStr(reader.GetValue("SUPP_USER_CONFIG"));
+                }
+
+            }
+            optionSet.SuppUserConfigJson = JsonConvert.SerializeObject(this.GetSupplementalInfo(1, this.objUser));
             return optionSet;
         }
 
@@ -677,10 +681,23 @@ namespace Utilities.API.Helpers.TaskManager
                     SuppMapView = this.GetSuppTables(kvp.Value, objUser),
                     SuppViewFields = this.GetSupplementalFields(kvp.Value, objUser),
                     SuppMapping = this.GetSuppMappings(p_iConfigId, kvp.Key, objUser),
+                    SuppTypeList = this.GetSuppTypeList(),
                 });
             }
 
             return suppInfo;
+        }
+
+        private List<SubTaskType> GetSuppTypeList()
+        {
+            List<SubTaskType> lstItem = new List<SubTaskType>();
+            SubTaskType objItem = new SubTaskType
+            {
+                Value = "0",
+                Label = "Payment Supplemntal",
+            };
+            lstItem.Add(objItem);
+            return lstItem;
         }
 
         /// <summary>
@@ -706,8 +723,9 @@ namespace Utilities.API.Helpers.TaskManager
             Dictionary<string, object> dictParam = new Dictionary<string, object>();
             if (this.CheckIfEntryExists("DATA_INTEGRATOR_CONFIG", this.objUser.ConnectionStrings.TaskManagerDataSource, configWhereClause.ToString()))
             {
-                string sqlins = "UPDATE DATA_INTEGRATOR_CONFIG SET CONFIG_JSON = ~CONFIG_JSON~  WHERE TASK_TYPE_ID =  ~TASK_TYPE_ID~  AND SUB_TASK_ID = ~SUB_TASK_ID~ AND DSNID=~DSNID~ AND CONFIG_NAME = ~CONFIG_NAME~ ";
+                string sqlins = "UPDATE DATA_INTEGRATOR_CONFIG SET CONFIG_JSON = ~CONFIG_JSON~, SUPP_USER_CONFIG = ~SUPP_USER_CONFIG~  WHERE TASK_TYPE_ID =  ~TASK_TYPE_ID~  AND SUB_TASK_ID = ~SUB_TASK_ID~ AND DSNID=~DSNID~ AND CONFIG_NAME = ~CONFIG_NAME~ ";
                 dictParam.Add("CONFIG_JSON", tMModel.OptionSetJson);
+                dictParam.Add("SUPP_USER_CONFIG", tMModel.SuppUserConfigJson);
                 dictParam.Add("TASK_TYPE_ID", tMModel.TaskTypeId);
                 dictParam.Add("SUB_TASK_ID", tMModel.SubTaskTypeId);
                 dictParam.Add("DSNID", this.objUser.objRiskmasterDatabase.DataSourceId);
@@ -716,7 +734,7 @@ namespace Utilities.API.Helpers.TaskManager
             }
             else
             {
-                string sqlins = "INSERT INTO DATA_INTEGRATOR_CONFIG (CONFIG_ID,CONFIG_NAME,TASK_TYPE_ID, SUB_TASK_ID, USERID, CONFIG_JSON,IS_DELETED,DSNID)  VALUES(~CONFIG_ID~, ~CONFIG_NAME~, ~TASK_TYPE_ID~, ~SUB_TASK_TYPE_ID~, ~USERID~, ~CONFIG_JSON~,~IS_DELETED~,~DSNID~)";
+                string sqlins = "INSERT INTO DATA_INTEGRATOR_CONFIG (CONFIG_ID,CONFIG_NAME,TASK_TYPE_ID, SUB_TASK_ID, USERID, CONFIG_JSON,IS_DELETED,DSNID, SUPP_USER_CONFIG)  VALUES(~CONFIG_ID~, ~CONFIG_NAME~, ~TASK_TYPE_ID~, ~SUB_TASK_TYPE_ID~, ~USERID~, ~CONFIG_JSON~,~IS_DELETED~,~DSNID~,~SUPP_USER_CONFIG~)";
                 string sqlmaxid = "(Select(MAX(CONFIG_ID) + 1) FROM DATA_INTEGRATOR_CONFIG)";
 
                 int maxid = Conversion.CastToType<int>(Conversion.ConvertObjToStr(DbFactory.ExecuteScalar(this.objUser.ConnectionStrings.TaskManagerDataSource, sqlmaxid)), out _);
@@ -733,6 +751,7 @@ namespace Utilities.API.Helpers.TaskManager
                 dictParam.Add("CONFIG_JSON", tMModel.OptionSetJson);
                 dictParam.Add("IS_DELETED", 0);
                 dictParam.Add("DSNID", this.objUser.objRiskmasterDatabase.DataSourceId);
+                dictParam.Add("SUPP_USER_CONFIG", tMModel.SuppUserConfigJson);
                 DbFactory.ExecuteNonQuery(this.objUser.ConnectionStrings.TaskManagerDataSource, sqlins, dictParam);
             }
         }
@@ -844,7 +863,7 @@ namespace Utilities.API.Helpers.TaskManager
             string sql = string.Empty;
             List<DASupplementalTables> listSuppTables = new List<DASupplementalTables>();
 
-            sql = "SELECT DISTINCT TABLE_ID,SYSTEM_TABLE_NAME FROM DDS_SUPP_GLOSSARY WHERE " + tableName + " ='Y'";
+            sql = "SELECT DISTINCT TABLE_ID,SYSTEM_TABLE_NAME FROM DDS_SUPP_GLOSSARY WHERE " + tableName + " ='Y' AND MODULE_NAME='PUS'";
 
             using (DbReader reader = DbFactory.ExecuteReader(objUser.objRiskmasterDatabase.ConnectionString, sql))
             {
@@ -933,14 +952,14 @@ namespace Utilities.API.Helpers.TaskManager
                             {
                                 FieldNum = string.Empty,
                                 UserFieldName = "User_Field_" + ((char)uniCode).ToString(),
-                                MapFlag = 0,
+                                MapFlag = false,
                                 FieldType = 0,
-                                MappedTable = string.Empty,
+                                MappedTable = "FUNDS_SUPP", //string.Empty,
                                 MappedField = string.Empty,
-                                NullFlag = 0,
-                                ValidateFlag = 0,
+                                NullFlag = false,
+                                ValidateFlag = false,
                                 CodeTableId = 0,
-                            });
+                            }) ;
 
                             uniCode++;
                         }
@@ -950,12 +969,12 @@ namespace Utilities.API.Helpers.TaskManager
                     {
                         FieldNum = Conversion.ConvertObjToStr(reader.GetValue("FIELD_NUM")),
                         UserFieldName = Conversion.ConvertObjToStr(reader.GetValue("USER_FIELD_NAME")),
-                        MapFlag = Conversion.ConvertObjToInt(reader.GetValue("MAP_FLAG"), objUser.ClientId),
+                        MapFlag = Conversion.ConvertObjToBool(reader.GetValue("MAP_FLAG"), objUser.ClientId),
                         FieldType = Conversion.ConvertObjToInt(reader.GetValue("FIELD_TYPE"), objUser.ClientId),
-                        MappedTable = Conversion.ConvertObjToStr(reader.GetValue("MAPPED_TABLE")),
+                        MappedTable = "FUNDS_SUPP",// Conversion.ConvertObjToStr(reader.GetValue("MAPPED_TABLE")),
                         MappedField = Conversion.ConvertObjToStr(reader.GetValue("MAPPED_FIELD")),
-                        NullFlag = Conversion.ConvertObjToInt(reader.GetValue("NULL_FLAG"), objUser.ClientId),
-                        ValidateFlag = Conversion.ConvertObjToInt(reader.GetValue("VALIDATE_FLAG"), objUser.ClientId),
+                        NullFlag = Conversion.ConvertObjToBool(reader.GetValue("NULL_FLAG"), objUser.ClientId),
+                        ValidateFlag = Conversion.ConvertObjToBool(reader.GetValue("VALIDATE_FLAG"), objUser.ClientId),
                         CodeTableId = Conversion.ConvertObjToInt(reader.GetValue("CODE_TABLE_ID"), objUser.ClientId),
                     });
 
@@ -969,12 +988,12 @@ namespace Utilities.API.Helpers.TaskManager
                 {
                     FieldNum = string.Empty,
                     UserFieldName = "User_Field_" + ((char)uniCode).ToString(),
-                    MapFlag = 0,
+                    MapFlag = false,
                     FieldType = 0,
-                    MappedTable = string.Empty,
+                    MappedTable = "FUNDS_SUPP",//string.Empty,
                     MappedField = string.Empty,
-                    NullFlag = 0,
-                    ValidateFlag = 0,
+                    NullFlag = false,
+                    ValidateFlag = false,
                     CodeTableId = 0,
                 });
 
