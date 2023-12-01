@@ -28,6 +28,7 @@
         private readonly ConnectionStrings connectionStringKeys;
         UserLogin? oUserLogin;
 
+        private string GlobalString(string resourceKey) => $" {Globalization.GetString(resourceKey, iClientId, oUserLogin?.objUser.NlsCode.ToString())} ";
 
         public Ivans(Dictionary<string, string> parms, IConfiguration configuration, ConnectionStrings connectionStrings, Microsoft.Extensions.Logging.ILogger logger)
         {
@@ -366,7 +367,8 @@
                 if (string.IsNullOrEmpty(URL))
                 {
 
-                    this.jobLogger.LogError("Exception Details {Message}", "Ivans Microservice url not found");
+                    string? Message = GlobalString("Claims.Scheduler.Ivans.MSUrlNotFound");
+                    this.jobLogger.LogError("{Title}", Message);                    
 
                 }
                 else
@@ -379,7 +381,8 @@
                     }
                     else 
                     {
-                        this.jobLogger.LogError("Exception Details {Message}", "Ivans Microservice is not responding.");
+                        string? Message = GlobalString("Claims.Scheduler.Ivans.BlankResponse");
+                        this.jobLogger.LogError("{Title}", Message );
                     }
 
 
@@ -387,8 +390,8 @@
             }
             catch (Exception ex)
             {
-
-                this.jobLogger.LogError("Exception Details {Message}", ex.Message);
+                string? Message = GlobalString("Claims.Scheduler.Ivans.ExceptionDetails");
+                this.jobLogger.LogError("{Title}{ExceptionDetails}", Message, ex.Message);                
                 throw;
             }
         }
@@ -403,28 +406,31 @@
                 if (response!.IsSuccessStatusCode)
                 {
                     Task<string> ResponseMessage = response.Content.ReadAsStringAsync();
-                    dynamic res = JsonConvert.DeserializeObject(value: ResponseMessage.Result) ?? "Unknown error occurred";
+                    dynamic res = JsonConvert.DeserializeObject(value: ResponseMessage.Result) ?? GlobalString("Claims.Scheduler.Ivans.UnknownError");
                     string TranscationID = string.Empty;
                     if (res != null)
                     {
                         TranscationID = (string)res.SelectToken("$._embedded.ivansAPSResult.transactionId");
 
                     }
-                    this.jobLogger.LogError("Claim Details sent to Ivans for this claim number {Message} and transcation id {TranscationID}", objRoot.ClaimNumber, TranscationID);
+                    string? Message = GlobalString("Claims.Scheduler.Ivans.SentSuccessful");
+                    this.jobLogger.LogError("{Title}{Description}{TranscationID}", Message, objRoot.ClaimNumber, TranscationID);
 
 
                 }
                 else
                 {
-                    this.jobLogger.LogError("Claim Details  not sent to Ivans for this claim number {Message}", objRoot.ClaimNumber);
+                    string? Message = GlobalString("Claims.Scheduler.Ivans.FailedToSend");
+                    this.jobLogger.LogError("{Title}{Description}", Message, objRoot.ClaimNumber);
                     if (response != null && response.Content != null)
                     {
                         Task<string> errorMessage = response.Content.ReadAsStringAsync();
 
                         if (!string.IsNullOrEmpty(Convert.ToString(errorMessage)) && !string.IsNullOrEmpty(errorMessage.Result))
                         {
-                            dynamic error = JsonConvert.DeserializeObject(value: errorMessage.Result) ?? "Unknown error occurred";
-                            this.jobLogger.LogError("Validation error details {Message}", $"{"-"} {Convert.ToString(error?.errors)}");
+                            dynamic error = JsonConvert.DeserializeObject(value: errorMessage.Result) ?? GlobalString("Claims.Scheduler.Ivans.UnknownError");                             
+                            Message = GlobalString("Claims.Scheduler.Ivans.ValidationDetails");
+                            this.jobLogger.LogError("{Title}{Description}", Message, $"{"-"} {Convert.ToString(error?.errors)}");
                         }
 
                     }
@@ -433,8 +439,8 @@
             }
             catch (Exception ex)
             {
-
-                this.jobLogger.LogError("Exception Details {Message}", ex.Message);
+                string? Message = GlobalString("Claims.Scheduler.Ivans.ExceptionDetails");
+                this.jobLogger.LogError("{Title}{Description}", Message, ex.Message);
                 throw; 
             }
            
