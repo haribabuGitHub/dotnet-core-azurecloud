@@ -840,7 +840,7 @@ namespace ImportTools.Helpers
         {
             if (!Information.IsNumeric(spropertyvalue))
             {
-                requiredfieldvalidation.Add("Value provided for Supplemental Field in import file " + number.fieldName + " must be an " + number.fieldType + ".");
+                requiredfieldvalidation.Add("Value provided for " + number.fieldName + " in import file must be a number.");
             }
             return spropertyvalue;
         }
@@ -849,7 +849,7 @@ namespace ImportTools.Helpers
         {
             if (config.DataBaseFieldSize != 0 && spropertyvalue.Length > config.DataBaseFieldSize)
             {
-              requiredfieldvalidation.Add("Length of the value of import file should be less than the given size of the column in Supplemental Field Data.");
+              requiredfieldvalidation.Add("Length provided for the value of " + supptypetext.fieldName +" in import file should be less than the given size of the column in Supplemental Field Data.");
             }
             
             return spropertyvalue;
@@ -904,7 +904,7 @@ namespace ImportTools.Helpers
             
             if (!string.IsNullOrEmpty(spropertyvalue.Trim()) && !DateTime.TryParseExact(spropertyvalue, "HHmmss", CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out temp))
             {
-                requiredfieldvalidation.Add("Time format invalid for column " + config.SourceFieldName);
+                requiredfieldvalidation.Add("Time format invalid for column " + config.Fieldlink);
             }
 
         }
@@ -917,7 +917,7 @@ namespace ImportTools.Helpers
             { 
                 if (!DateTime.TryParseExact(spropertyvalue, config.Format, CultureInfo.InvariantCulture, DateTimeStyles.None, out temp))
                 {
-                    requiredfieldvalidation.Add("Date format invalid for column " + config.SourceFieldName);
+                    requiredfieldvalidation.Add("Date format invalid for column " + config.Fieldlink);
                 }
                 switch (config.Format)
                 {
