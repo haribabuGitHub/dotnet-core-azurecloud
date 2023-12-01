@@ -240,7 +240,7 @@ namespace Utilities.API.Helpers
             try
             {
                 sqlQuery.Append("UPDATE CLAIM_ACT_LOG_DEF SET TABLE_ID = ~tableid~, OPERATION_CODE = ~operationcode~, ACTIVITY_TYPE_CODE = ~activiytypecode~ " +
-                    ", UPDATED_BY_USER =~updatedbyuser~, DTTM_RCD_UPDATED =~dttmrcdupdated~, LOG_TEXT = ~logtext~, LOG_TEXT_HTMLCOMMENTS = ~logtexthtml~, READY_FOR_EXTRACT = ~readyforextract~ " +
+                    ", UPDATED_BY_USER = ~updatedbyuser~, DTTM_RCD_UPDATED = ~dttmrcdupdated~, LOG_TEXT = ~logtext~, LOG_TEXT_HTMLCOMMENTS = ~logtexthtml~, READY_FOR_EXTRACT = ~readyforextract~ " +
                     "WHERE LOG_ID = ~logid~");
 
                 string username = userLogin.LoginName;
@@ -252,9 +252,9 @@ namespace Utilities.API.Helpers
                 dictParams.Add("updatedbyuser", username);
                 dictParams.Add("dttmrcdupdated", dttmrc);
                 dictParams.Add("logtext", claimsActivityLog.LogText?.Replace("'", "''"));
-                dictParams.Add("logtexthtml", claimsActivityLog.LogTextHtmlComments?.Replace("'", "''"));
-                dictParams.Add("logid", logId);
+                dictParams.Add("logtexthtml", claimsActivityLog.LogTextHtmlComments?.Replace("'", "''"));                
                 dictParams.Add("readyforextract", claimsActivityLog.ReadyForExtract);
+                dictParams.Add("logid", logId);
 
                 DbFactory.ExecuteNonQuery(userLogin.objRiskmasterDatabase.ConnectionString, sqlQuery.ToString(), dictParams);
             }
