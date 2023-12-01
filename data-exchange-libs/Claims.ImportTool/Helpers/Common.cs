@@ -904,7 +904,7 @@ namespace ImportTools.Helpers
             
             if (!string.IsNullOrEmpty(spropertyvalue.Trim()) && !DateTime.TryParseExact(spropertyvalue, "HHmmss", CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out temp))
             {
-                requiredfieldvalidation.Add("Time format invalid for column " + config.Fieldlink);
+                requiredfieldvalidation.Add("Time format invalid for column " + config.SourceFieldName);
             }
 
         }
@@ -917,7 +917,7 @@ namespace ImportTools.Helpers
             { 
                 if (!DateTime.TryParseExact(spropertyvalue, config.Format, CultureInfo.InvariantCulture, DateTimeStyles.None, out temp))
                 {
-                    requiredfieldvalidation.Add("Date format invalid for column " + config.Fieldlink);
+                    requiredfieldvalidation.Add("Date format invalid for column " + config.SourceFieldName);
                 }
                 switch (config.Format)
                 {
