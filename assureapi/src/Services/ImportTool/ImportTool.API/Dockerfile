@@ -32,4 +32,4 @@ FROM base AS final
 WORKDIR /app
 COPY --from=publish /app/publish .
 COPY ["assureapi/src/riskmaster", "riskmaster/"]
-ENTRYPOINT ["dotnet", "Claims.API.dll"]
+ENTRYPOINT ["dotnet", "ImportTool.API.dll"]
