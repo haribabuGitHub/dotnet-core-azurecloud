@@ -146,11 +146,8 @@ namespace Claims.Scheduler.ImportFeeSchedule
                     }
                 }
 
-                
-
                 if (!isxlsxFile)
                 {
-                   
                     sSourcePath = m_strBRSSourcePath;
                     ValdiateAndDeleteFiles(importFeeScheduleModel.FeeScheduleType, sSourcePath);
                 }
@@ -159,7 +156,7 @@ namespace Claims.Scheduler.ImportFeeSchedule
                 {
                     m_logger.LogInformation("Operating System: {OSPlatform.Windows}", OSPlatform.Windows);
                     ImportScheduleThreadForMDB(importFeeScheduleModel);
-                    
+
                 }
                 else
                 {
@@ -1588,7 +1585,7 @@ namespace Claims.Scheduler.ImportFeeSchedule
                     iNoOfFiles = objDI.GetFiles("*.dbf").Length;
                     break;
                 case 2://OWCP fee sched enhancement
-                    iNoOfFiles = objDI.GetFiles("*.xlsx").Length;
+                    iNoOfFiles = objDI.GetFiles("*.xls").Length;
                     break;
             }
 

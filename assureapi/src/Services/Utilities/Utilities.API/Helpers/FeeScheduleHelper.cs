@@ -7,8 +7,10 @@ namespace Utilities.API.Helpers
 {
     using System;
     using System.Collections.Generic;
+    using System.IO;
     using System.Linq;
     using System.Text;
+    using System.Threading.Tasks;
     using System.Xml;
     using System.Xml.Linq;
     using Claims.Cache;
@@ -19,6 +21,8 @@ namespace Utilities.API.Helpers
     using Claims.Security;
     using Claims.Security.Encryption;
     using Claims.Settings;
+    using Claims.TempFileStorage;
+    using Microsoft.AspNetCore.Http;
     using Utilities.Application.Models.FeeSchedule;
     using Utilities.Application.Models.ImportFeeSchedule;
     using Utilities.Infrastructure;
@@ -400,6 +404,7 @@ namespace Utilities.API.Helpers
         internal static bool ScheduleTask(UserLogin objUserLogin, ImportFeeScheduleModel importFeeScheduleModel, bool isValidToken, IBrsFeeTableAdaptor brsFeeTableAdaptor)
         {
             BusinessAdaptorErrors businessAdaptorErrors = new (objUserLogin.ClientId);
+            UploadFileInTempTable(importFeeScheduleModel, objUserLogin);
             bool result = brsFeeTableAdaptor.ScheduleTask(objUserLogin, importFeeScheduleModel, ref businessAdaptorErrors, isValidToken);
             if (businessAdaptorErrors.Count > 0)
             {
@@ -821,6 +826,90 @@ namespace Utilities.API.Helpers
                     };
 
             return string.Join(',', dicBRSDatabaseType.Where(x => x.Key.ToLower().Contains(name.ToLower())).Select(x => x.Value));
+        }
+
+        private static void UploadFileInTempTable(ImportFeeScheduleModel importFeeScheduleModel, UserLogin userLogin)
+        {
+            List<ChunkToUpload> chunkToUploadList = SplitFile(importFeeScheduleModel, userLogin);
+
+            Parallel.ForEach(chunkToUploadList, file =>
+            {
+                UploadFile(file, userLogin);
+            });
+        }
+
+        private static List<ChunkToUpload> SplitFile(ImportFeeScheduleModel importFeeScheduleModel, UserLogin userLogin)
+        {
+            int maxFileSizeMB = 1;
+            string fileName = importFeeScheduleModel.FeeScheduleName;
+            string uploadId = Guid.NewGuid().ToString();
+
+            List<ChunkToUpload> chunkToUploadList = new ();
+
+            importFeeScheduleModel.UploadId = uploadId;
+            RMConfigurator objRMConfig = new (userLogin.Configuration);
+            string targetBrsPath = Path.Combine(objRMConfig.BasePath, "userdata", "BRSTargetFolder");
+
+            // set the size of file chunk we are going to split into
+            int bufferChunkSize = maxFileSizeMB * (1024 * 1024);
+
+            // set a buffer size and an array to store the buffer data as we read it
+            const int READBUFFER_SIZE = 1024;
+            byte[] fsBuffer = new byte[READBUFFER_SIZE];
+
+            // open the file to read it into chunks
+            using (FileStream fs = new (Path.Combine(targetBrsPath, fileName + ".mdb"), FileMode.Open, FileAccess.Read, FileShare.Read))
+            {
+                int chunkNumber = 0;
+
+                // scan through the file, and each time we get enough data to fill a chunk, write out that file
+                while (fs.Position < fs.Length)
+                {
+                    ChunkToUpload chunk = new ()
+                    {
+                        ChunkSize = bufferChunkSize,
+                        ChunkNumber = chunkNumber,
+                        UploadId = uploadId,
+                    };
+
+                    string chunkName = $"{Path.GetFileNameWithoutExtension(fileName)}$^${chunkNumber}$^${uploadId}.mdb";
+                    string filePartName = Path.Combine(targetBrsPath, chunkName);
+                    chunk.FileName = chunkName;
+                    chunk.ChunkName = filePartName;
+                    using (FileStream filePart = new (filePartName, FileMode.Create))
+                    {
+                        int bytesRemaining = bufferChunkSize;
+                        int bytesRead = 0;
+                        while (bytesRemaining > 0 && (bytesRead = fs.Read(fsBuffer, 0, Math.Min(bytesRemaining, READBUFFER_SIZE))) > 0)
+                        {
+                            filePart.Write(fsBuffer, 0, bytesRead);
+                            bytesRemaining -= bytesRead;
+                        }
+                    }
+
+                    chunkToUploadList.Add(chunk);
+                    chunkNumber++;
+                }
+            }
+
+            return chunkToUploadList;
+        }
+
+        private static void UploadFile(ChunkToUpload chunk, UserLogin userLogin)
+        {
+            byte[] fileByteArray = File.ReadAllBytes(chunk.ChunkName);
+            MemoryStream ms = new (fileByteArray);
+            FormFile formFile = new (ms, 0, fileByteArray.Length, chunk.FileName, chunk.FileName);
+            chunk.File = formFile;
+
+            TempFileUploadConfig tempFileUploadConfig = new ()
+            {
+                ConnectionString = userLogin.objRiskmasterDatabase.ConnectionString,
+                ClientId = userLogin.ClientId,
+            };
+
+            TempDatabaseStorage tempDatabaseStorage = new ();
+            tempDatabaseStorage.AddChunk(chunk, tempFileUploadConfig);
         }
     }
 }
