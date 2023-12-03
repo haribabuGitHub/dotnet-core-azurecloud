@@ -373,6 +373,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 			string sODBCFeeTable = "";
             string sFeeTablePath = "";
             int feeScheduleType = 0;
+            int uploadStatus = 0;
 			XmlElement objNod;
 			try
 			{
@@ -383,7 +384,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 					sTableId = objNod.InnerText;
                 }
 
-                sSQL = "SELECT ODBC_NAME, DB_PATH, FEE_TABLES.CALC_TYPE FROM BRS_FEESCHD, FEE_TABLES WHERE TABLE_ID = " +
+                sSQL = "SELECT ODBC_NAME, DB_PATH, FEE_TABLES.CALC_TYPE, UPLOAD_STATUS FROM BRS_FEESCHD, FEE_TABLES WHERE TABLE_ID = " +
                       sTableId + " AND ODBC_NAME = FEESCHD_NAME";
 
 				using (DbReader objRdr = DbFactory.GetDbReader(ConnectString, sSQL))
@@ -393,6 +394,8 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 						sODBCFeeTable = objRdr.GetString("ODBC_NAME");
                         feeScheduleType = objRdr.GetInt32("CALC_TYPE");
                         sFeeTablePath = objRdr.GetString("DB_PATH");
+                        uploadStatus = objRdr.GetInt32("UPLOAD_STATUS");
+
                     }
 				}
                
@@ -415,7 +418,10 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 }
 				else
 				{
-                    DeleteFeeScheduleTypeTable(feeScheduleType, sODBCFeeTable);
+                    if (uploadStatus == 3)
+                    {
+                        DeleteFeeScheduleTypeTable(feeScheduleType, sODBCFeeTable);
+                    }
                 }
 				
 
@@ -443,7 +449,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         {
 			try
 			{
-                string tableList = String.Empty;
+                string tableList = string.Empty;
                 bool isAllowDeleted = false;
 
                 switch (feeScheduleType)
@@ -481,6 +487,9 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                         tableList = "CODE_RVU_CF_" + feeScheduleName + ", GPCI_BY_ZIP_" + feeScheduleName + ", MODS_" + feeScheduleName;
                         isAllowDeleted = true;
                         break;
+                    default:
+                        isAllowDeleted = false;
+                        break;
                 }
 
                 if (isAllowDeleted)
@@ -495,8 +504,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             {
                 throw new RMAppException("DeleteFeeScheduleTypeTable");
             }
-
-
         }
 
 		public bool CheckAllFeeScheduleStatusCompleted()
@@ -509,7 +516,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         public static bool ScheduleTask(UserLogin userLogin, ImportFeeScheduleModel importFeeScheduleModel, bool isValidToken)
         {
             Infrastructure.UtilitiesAdaptor.TaskManager objTaskManager;
-            string mdbToXlsxUrl = string.Format(userLogin.Configuration.GetValue<string>("ExportFeeSchduleAPIUrl")) + "ExportFeeSchedule";
+            string mdbToXlsxUrl = string.Format(userLogin.Configuration.GetValue<string>("ExportFeeSchduleAPIUrl"));
             string sTMConnectionString;
             int tempFileRowId = 0;
             try
@@ -607,6 +614,9 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                             + "</arg>"
                             + "<arg type =\"feeschtableid\" key=\"feeschtableid\">"
                             + feeSchTableId
+                            + "</arg>"
+                            + "<arg type=\"uploadid\" key=\"uploadid\">"
+                            + importFeeScheduleModel.UploadId
                             + "</arg>"
                             + "</Args></Task>";
 
