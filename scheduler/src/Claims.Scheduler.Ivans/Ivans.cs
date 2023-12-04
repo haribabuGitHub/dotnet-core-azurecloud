@@ -411,7 +411,7 @@
                 if (response!.IsSuccessStatusCode)
                 {
                     Task<string> ResponseMessage = response.Content.ReadAsStringAsync();
-                    dynamic res = JsonConvert.DeserializeObject(value: ResponseMessage.Result) ?? GlobalString("Claims.Scheduler.Ivans.UnknownError");
+                    dynamic ?res = JsonConvert.DeserializeObject(value: ResponseMessage.Result) ;
                     string TranscationID = string.Empty;
                     if (res != null)
                     {
@@ -433,7 +433,7 @@
 
                         if (!string.IsNullOrEmpty(Convert.ToString(errorMessage)) && !string.IsNullOrEmpty(errorMessage.Result))
                         {
-                            dynamic error = JsonConvert.DeserializeObject(value: errorMessage.Result) ?? GlobalString("Claims.Scheduler.Ivans.UnknownError");                             
+                            dynamic ?error = JsonConvert.DeserializeObject(value: errorMessage.Result);
                             Message = GlobalString("Claims.Scheduler.Ivans.ValidationDetails");
                             this.jobLogger.LogError("{Title}{Description}", Message, $"{"-"} {Convert.ToString(error?.errors)}");
                         }
@@ -1038,7 +1038,7 @@
                         claimAddress.PostalCd = objRdrEve.GetString("ZIP_CODE");
                         objCache.GetStateInfo(objRdrEve.GetInt("STATE_ID"), ref sStateCode, ref sStateDesc);
                         claimAddress.State = sStateCode;
-                        claimAddress.Addr1 = objRdrEve.GetString("ADDR1") + " " + objRdrEve.GetString("ADDR2") + " " + objRdrEve.GetString("ADDR3") + " " + objRdrEve.GetString("ADDR4");
+                        claimAddress.Addr1 = $"{objRdrEve.GetString("ADDR1")} {objRdrEve.GetString("ADDR2")} {objRdrEve.GetString("ADDR3")} {objRdrEve.GetString("ADDR4")}";
                         int CountryCode = objCache.GetCountryCodeForState(objRdrEve.GetInt("STATE_ID"));
                         claimAddress.Country = objCache.GetShortCode(CountryCode);
 
