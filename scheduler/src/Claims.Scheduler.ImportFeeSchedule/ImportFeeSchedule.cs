@@ -100,6 +100,7 @@
 
             if (this.isValidToken && !string.IsNullOrEmpty(mdbToXlsxUrl))
             {
+                logger.LogInformation("Call Fee Schedule Conversion, Token is : {isValidToken} and MiddlwareApi : {mdbToXlsxUrl} ", isValidToken, mdbToXlsxUrl);
                 if (Directory.Exists(m_strBRSSourcePath))
                 {
                     foreach (var fileReturned in Directory.GetFiles(m_strBRSSourcePath).Where(fileReturned => File.Exists(fileReturned)))
@@ -125,6 +126,8 @@
 
         private void CallMiddleWareApiForConvertMdbToXlsx(ImportFeeScheduleModel importFeeScheduleModel, string brsClaimScheduleFolder, List<StreamedUploadDocumentType> streamedUploadDocumentTypesList)
         {
+            logger.LogInformation("CallMiddleWareApiForConvertMdbToXlsx");
+            
             if (streamedUploadDocumentTypesList != null && streamedUploadDocumentTypesList.Count > 0)
             {
                 bool requestStatusChunk = true;
@@ -148,6 +151,8 @@
                             FileContent = Convert.ToBase64String(strm.FileContents)
                         };
 
+                        int ChunkNumber = strm.ChunkNumber;
+
                         HttpClient client = new();
                         using HttpRequestMessage request = new();
                         request.Method = HttpMethod.Post;
@@ -159,6 +164,7 @@
                         HttpResponseMessage response = client.SendAsync(request).GetAwaiter().GetResult();
                         if (response.IsSuccessStatusCode && response.Content != null)
                         {
+                            logger.LogInformation("Call MiddleWareApi exportFeeSchedule/uploadChunk ,  ChunkNumber: {ChunkNumber}  requestStatusChunk : {requestStatusChunk}", ChunkNumber, requestStatusChunk); 
                             requestStatusChunk = true;
                             successResponseCount++;
                         }
@@ -206,6 +212,8 @@
 
         private void ExportChunkFromMiddleWareSaveInTempTable(ImportFeeScheduleModel importFeeScheduleModel, string brsClaimScheduleFolder, ExportChunkDetail exportChunkDetail)
         {
+
+            logger.LogInformation("ExportChunkFromMiddleWareSaveInTempTable");
             bool requestStatusGetChunkFromMiddleware = false;
             int totalChunkFile = exportChunkDetail.ChunkCount;
             string uploadId = exportChunkDetail.UploadID;
@@ -221,6 +229,8 @@
                     ChunkNumber = chunkNumber,
                 };
 
+                logger.LogInformation("ExportChunkFromMiddleWareSaveInTempTable  chunkFileName : {chunkFileName}", chunkFileName);
+
                 HttpClient client = new();
                 using HttpRequestMessage requestExport = new();
                 requestExport.Method = HttpMethod.Post;
@@ -233,7 +243,12 @@
                 if (xlsxResponse.IsSuccessStatusCode && xlsxResponse.Content != null)
                 {
                     ChunkFileDetail chunkFileDetailResponse = JsonConvert.DeserializeObject<ChunkFileDetail>(xlsxResponse.Content.ReadAsStringAsync().Result);
+
+                    string fileNameTest = chunkFileDetailResponse.FileName;
+
+                    logger.LogInformation("ExportChunkFromMiddleWareSaveInTempTable  chunkFileDetailResponse : {fileNameTest}", fileNameTest);
                     UploadFileInTempTable(chunkFileDetailResponse, this.userlogin);
+                    logger.LogInformation("save in Temp Chunk table");
 
                     requestStatusGetChunkFromMiddleware = true;
                 }
@@ -252,6 +267,7 @@
                 };
                 string basefileName = $"{this.feeScheduleName}.xlsx";
                 TempDatabaseStorage.TempDbStroageProcess(basefileName, Guid.Parse(uploadId), null, true, tempFileUploadConfig);
+                logger.LogInformation("save in Temp Storage table");
                 GetFileFromDatabase(uploadId, importFeeScheduleModel, brsClaimScheduleFolder);
             }
 
@@ -259,6 +275,7 @@
 
         private void CallMergeChunkMiddleWareApi(List<StreamedUploadDocumentType> streamedUploadDocumentTypesList, ref bool requestStatusMerge, int successResponseCount)
         {
+            logger.LogInformation("CallMergeChunkMiddleWareApi");
             if (successResponseCount.Equals(streamedUploadDocumentTypesList.Count))
             {
                 ChunkFileDetail chunkFileDetail = new()
@@ -267,6 +284,8 @@
                     FileName = $"{this.feeScheduleName}.mdb",
                     FileStorageFolder = "TargetFolder",
                 };
+
+                logger.LogInformation("CallMergeChunkMiddleWareApi  tempUploadId: {this.tempUploadId} ", this.tempUploadId);
 
                 HttpClient clientMerge = new();
                 using HttpRequestMessage requestMerge = new();
@@ -280,6 +299,8 @@
                 if (response.IsSuccessStatusCode && response.Content != null)
                 {
                     requestStatusMerge = true;
+                    logger.LogInformation("Call MiddleWareApi exportFeeSchedule/mergeChunk ,  successResponseCount: {successResponseCount}  requestStatusMerge : {requestStatusMerge}", successResponseCount, requestStatusMerge);
+                   
                 }
                 else if (!response.StatusCode.Equals(200))
                 {
@@ -288,9 +309,11 @@
             }
         }
 
-        private static void UploadFileInTempTable(ChunkFileDetail chunkFileDetail , UserLogin userLogin)
+        private void UploadFileInTempTable(ChunkFileDetail chunkFileDetail , UserLogin userLogin)
         {
-            ChunkToUpload chunk = new()
+            logger.LogInformation("call UploadFileInTempTable");
+
+           ChunkToUpload chunk = new()
             {
                 FileName = chunkFileDetail.FileName,
                 UploadId = chunkFileDetail.UploadId,
@@ -367,12 +390,19 @@
 
         private void ExtractFiles(ZipArchive archive, string subDir)
         {
+            logger.LogInformation("Call Extract Files");
+            logger.LogInformation("Sub Directory: {subDir}", subDir);
             foreach (ZipArchiveEntry entry in archive.Entries)
             {
+                string fileName = entry.Name;
+
+                logger.LogInformation("Call Extract File Name: {fileName}", fileName);
                 if (entry.Name != null)
                 {
+                    logger.LogInformation("Befor call ExtractToFile functions");
                     entry.ExtractToFile(Path.Combine(subDir, entry.Name));
-                    logger.LogInformation("file", entry.Name);
+                    logger.LogInformation("After call ExtractToFile functions");
+                    logger.LogInformation("Successfully Extract file: {fileName}", fileName);
                 }
             }
         }
@@ -441,7 +471,7 @@
         {
 
             Directory.CreateDirectory(subDir);
-            logger.LogInformation("File Name", fileName);
+            logger.LogInformation("File Name : {fileName}", fileName);
 
             if (isXlsx)
             {

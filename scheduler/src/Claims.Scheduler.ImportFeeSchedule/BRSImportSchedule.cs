@@ -538,7 +538,7 @@ namespace Claims.Scheduler.ImportFeeSchedule
             return stateModel;
         }
 
-        public static void ExtractExcelSheetValues(string xlsxFilePath, string m_sConnStr, string feeScheduleName)
+        public void ExtractExcelSheetValues(string xlsxFilePath, string m_sConnStr, string feeScheduleName)
         {
             using SpreadsheetDocument spreadSheetDocument = SpreadsheetDocument.Open(xlsxFilePath, false);
             IEnumerable<Sheet> sheets = spreadSheetDocument.WorkbookPart.Workbook.GetFirstChild<DocumentFormat.OpenXml.Spreadsheet.Sheets>().Elements<Sheet>();
@@ -552,6 +552,9 @@ namespace Claims.Scheduler.ImportFeeSchedule
                 DbCommand command = dbConnection.CreateCommand();
 
                 string relationshipId = sheet?.Id?.Value;
+
+                string sheetNameTem = sheet?.Name;
+                m_logger.LogInformation("Import WC 2000 Sheet Name: {sheetNameTem}", sheetNameTem);
 
                 if (!string.IsNullOrEmpty(relationshipId))
                 {
@@ -574,6 +577,8 @@ namespace Claims.Scheduler.ImportFeeSchedule
 
                         command.CommandText = sSQL + string.Join(',', values) + ")";
                         command.ExecuteNonQuery();
+
+                        m_logger.LogInformation("Import WC 2000 SQL Query: {sSQL}", sSQL);
                     }
                 }
             }
@@ -2057,22 +2062,24 @@ namespace Claims.Scheduler.ImportFeeSchedule
                     TableName = "CODE_RVU_CF"
                 };
 
-                ImportExcelFileForMDB(objDesDb, importOwcpModel, 1,
-                    "CPT,STATUS,MODIFIER,MOD_LEVEL,WORK_RVU,NF_PE_RVU,PE_RVU,MPE_RVU,CF,END_DATE,[DESC]", 1, 13, 11);
+                ImportExcelFileForMDB(objDesDb, importOwcpModel, 1, "CPT,STATUS,MODIFIER,MOD_LEVEL,WORK_RVU,NF_PE_RVU,PE_RVU,MPE_RVU,CF,END_DATE,[DESC]", 1, 13, 11);
+                
                 importOwcpModel = new ImportOwcpModel
                 {
                     SourceDb = p_sSourceDb,
                     SourceFile = sGPCIname,
                     TableName = "GPCI_BY_ZIP"
                 };
-                ImportExcelFileForMDB(objDesDb, importOwcpModel, 1,
-                    "ZIP,STATE,MSA,WORK_GPCI,PE_GPCI,ME_GPCI,MSA_NAME", 1, 8, 7);
+
+               ImportExcelFileForMDB(objDesDb, importOwcpModel, 1, "ZIP,STATE,MSA,WORK_GPCI,PE_GPCI,ME_GPCI,MSA_NAME", 1, 8, 7);
+
                 importOwcpModel = new ImportOwcpModel
                 {
                     SourceDb = p_sSourceDb,
                     SourceFile = sModsname,
                     TableName = "MODS"
                 };
+
                 ImportExcelFileForMDB(objDesDb, importOwcpModel, 1, "MOD_LEVEL,MODIFIER,MULTIPLIER", 1, 9, 3);
 
                 objDesDb.Execute("CREATE INDEX INDEX_ONE ON CODE_RVU_CF(CPT)", DatabaseTypeEnum.dbDecrypt);
