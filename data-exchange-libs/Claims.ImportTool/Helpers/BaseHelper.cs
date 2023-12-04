@@ -776,12 +776,12 @@ namespace ImportTools.Helpers
             }
             MappingConfigField field = Globals.DynamicSupplementals.SingleOrDefault(data => data.SourceFieldName.Equals(config.SourceFieldName));
             
-            SetConfigProperty(field, config);
+            SetConfigProperty(field, config,Globals);
 
             return firstiteration;
         }
 
-        public static void SetConfigProperty(MappingConfigField field,MappingConfigField config)
+        public static void SetConfigProperty(MappingConfigField field,MappingConfigField config,Globals Globals)
         {
             if (field != null)
             {
@@ -794,6 +794,7 @@ namespace ImportTools.Helpers
                 config.Required = field.Required;
                 config.ParentProperty = field.ParentProperty;
                 config.DataBaseFieldSize = field.DataBaseFieldSize;
+                config.Delimeter = Globals.Metadata.MultiCodeSeperator;
             }
         }
 
