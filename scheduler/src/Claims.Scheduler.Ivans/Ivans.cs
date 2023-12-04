@@ -327,13 +327,9 @@
 
                                 RootList.Add(objRoot);
 
-
-
-
-
+                                }
                             }
                         }
-                    }
                      
                 }
                 objIvansJson.IvansRoot = RootList;
