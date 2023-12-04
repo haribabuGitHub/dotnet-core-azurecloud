@@ -614,13 +614,7 @@
             sSql.Append("SELECT CLAIM_ID ");
             sSql.Append("FROM CLAIM_ACTIVITY_LOG WHERE ACTIVITY_TYPE_CODE IN ");
             sSql.Append("( ");
-            sSql.Append("SELECT ACTIVITY_TYPE_CODE FROM CLAIM_ACT_LOG_DEF where Ready_For_Extract = -1 and TABLE_ID IN ");
-            sSql.Append("( ");
-            sSql.Append("SELECT TABLE_ID FROM GLOSSARY WHERE SYSTEM_TABLE_NAME IN ");
-            sSql.Append("( ");
-            sSql.Append("'CLAIM', 'CLAIMANT', 'ADJUSTERS', 'FUNDS', 'RESERVE_CURRENT', 'WPA_DIARY_ENTRY', 'NOTE_TYPE_CODE' ");
-            sSql.Append(')');
-            sSql.Append(')');
+            sSql.Append("SELECT ACTIVITY_TYPE_CODE FROM CLAIM_ACT_LOG_DEF where Ready_For_Extract = -1 ");           
             sSql.Append(')');
             sSql.Append("AND DTTM_RCD_ADDED > '" + fromDate + "' GROUP BY CLAIM_ID");
 
