@@ -259,8 +259,12 @@
                 {
 
                     Dictionary<string, int> dictParamns = new();
-                    using DbReader objRdr = DbFactory.GetDbReader(oUserLogin.objRiskmasterDatabase.ConnectionString, sSQLForClaims);
-
+                    Dictionary<string, string> dictParamnsClaims = new()
+                {
+                    { "DTTM_RCD_ADDED", FromDate }
+                };
+                    using DbReader objRdr = DbFactory.ExecuteReader(oUserLogin.objRiskmasterDatabase.ConnectionString, sSQLForClaims, dictParamnsClaims);
+                     
                     while (objRdr.Read())
                     {
                         sbSQL.Clear();
@@ -330,6 +334,7 @@
                             }
                         }
                     }
+                     
                 }
                 objIvansJson.IvansRoot = RootList;
 
@@ -602,13 +607,13 @@
             if (FromDate != null)
             {
                 
-                sSQL = GetClaimsFromActivityLogsetup(FromDate);
+                sSQL = GetClaimsFromActivityLogsetup();
                 jsonForIvans = GetIvansJson(oUserLogin, sSQL.ToString(), FromDate, ref objIvansJson);
             }
             return Convert.ToString(jsonForIvans);
         }
 
-        private static StringBuilder GetClaimsFromActivityLogsetup(string fromDate)
+        private static StringBuilder GetClaimsFromActivityLogsetup()
         {
             StringBuilder sSql = new();
             sSql.Append("SELECT CLAIM_ID ");
@@ -616,7 +621,7 @@
             sSql.Append("( ");
             sSql.Append("SELECT ACTIVITY_TYPE_CODE FROM CLAIM_ACT_LOG_DEF where Ready_For_Extract = -1 ");           
             sSql.Append(')');
-            sSql.Append("AND DTTM_RCD_ADDED > '" + fromDate + "' GROUP BY CLAIM_ID");
+            sSql.Append("AND DTTM_RCD_ADDED > '~DTTM_RCD_ADDED~' GROUP BY CLAIM_ID");
 
             return sSql;
         }
