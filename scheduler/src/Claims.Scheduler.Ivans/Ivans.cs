@@ -16,7 +16,7 @@
 
     public class Ivans
     {
-        private const int StartIndex = 1;
+        
         private readonly Dictionary<string, string> parms;
         private readonly ILogger jobLogger;
         private readonly IConfiguration configKeys;
@@ -28,6 +28,7 @@
         private readonly ConnectionStrings connectionStringKeys;
         UserLogin? oUserLogin;
 
+        private string GlobalString(string resourceKey) => $" {Globalization.GetString(resourceKey, iClientId, oUserLogin?.objUser.NlsCode.ToString())} ";
 
         public Ivans(Dictionary<string, string> parms, IConfiguration configuration, ConnectionStrings connectionStrings, Microsoft.Extensions.Logging.ILogger logger)
         {
@@ -35,6 +36,7 @@
             this.jobLogger = logger;
             this.connectionStringKeys = connectionStrings;
             this.configKeys = configuration;
+
         }
 
         /// <summary>
@@ -71,7 +73,8 @@
             }
 
             if (oUserLogin != null)
-            {                
+            {
+
                 IvansJson objIvansJson = new();
                 string JsonResponse = IvansMain(oUserLogin, iOptionSetId, connectionStringKeys.TaskManagerDataSource, ref objIvansJson);
                 if (JsonResponse == null || JsonResponse == "")
@@ -197,7 +200,7 @@
         public static string? GetDateOnly(string? date)
         {
 
-            string sDate = !string.IsNullOrEmpty(date)  ? Convert.ToDateTime(date).ToString("yyyy-MM-dd") : "";
+            string sDate = !string.IsNullOrEmpty(date) ? Convert.ToDateTime(date).ToString("yyyy-MM-dd") : "";
             return sDate;
         }
         /// <summary>
@@ -227,7 +230,7 @@
             CLM,
             [Description("reportedBy")]
             ReptBy,
-            
+
         }
         /// <summary>
         /// GetIvansJson
@@ -247,16 +250,21 @@
                 string sClaimReportedDt = string.Empty;
                 string sClaimDt = string.Empty;
                 string sEventDesc = string.Empty;
+
                 StringBuilder sbSQL = new();
                 json.AppendLine("Job Started, ");
                 int iClaimId;
                 List<Root> RootList = new();
                 if (!string.IsNullOrEmpty(sSQLForClaims))
                 {
-                    
-                    Dictionary<string, int> dictParamns = new();
-                    using DbReader objRdr = DbFactory.GetDbReader(oUserLogin.objRiskmasterDatabase.ConnectionString, sSQLForClaims[StartIndex..^6]);
 
+                    Dictionary<string, int> dictParamns = new();
+                    Dictionary<string, string> dictParamnsClaims = new()
+                {
+                    { "DTTM_RCD_ADDED", FromDate }
+                };
+                    using DbReader objRdr = DbFactory.ExecuteReader(oUserLogin.objRiskmasterDatabase.ConnectionString, sSQLForClaims, dictParamnsClaims);
+                     
                     while (objRdr.Read())
                     {
                         sbSQL.Clear();
@@ -265,7 +273,7 @@
                         dictParamns.Add("CLAIM_ID", iClaimId);
 
                         sbSQL.Append("SELECT C.CLAIM_NUMBER,C.DATE_OF_CLAIM,C.DTTM_RCD_ADDED,SC.SHORT_CODE AS CLAIM_STATUS_CODE, C.CLAIM_STATUS_CODE AS CLAIM_STATUS_CODE_ID, E.EVENT_DESCRIPTION  FROM CLAIM C INNER JOIN EVENT E on E.EVENT_ID = C.EVENT_ID LEFT JOIN CODES_TEXT SC ON SC.CODE_ID = C.CLAIM_STATUS_CODE WHERE C.CLAIM_ID = ~CLAIM_ID~ ");
-                        
+
                         using (DbReader objRdrNum = DbFactory.ExecuteReader(oUserLogin.objRiskmasterDatabase.ConnectionString, sbSQL.ToString(), dictParamns))
                         {
                             if (objRdrNum.Read())
@@ -277,7 +285,7 @@
                                 sClaimReportedDt = ClaimDateRptd.ToString("yyyy-MM-dd");
                                 DateTime ClaimDate = Conversion.ToDate(objRdrNum.GetString("DATE_OF_CLAIM"));
                                 sClaimDt = ClaimDate.ToString("yyyy-MM-dd");
-                                sEventDesc= objRdrNum.GetString("EVENT_DESCRIPTION");
+                                sEventDesc = objRdrNum.GetString("EVENT_DESCRIPTION");
                             }
                         }
 
@@ -290,9 +298,9 @@
                                 ClaimStatusCd = sClaimStatusCd,
                                 ClaimReportedDt = GetDateOnly(sClaimReportedDt),
                                 ClaimsStatusDt = GetClaimStatusDate(iClaimId),
-                                IncidentDescription=sEventDesc
+                                IncidentDescription = sEventDesc
                             };
-                            objRoot.ClaimsStatusDt = GetDateOnly(objRoot.ClaimsStatusDt );
+                            objRoot.ClaimsStatusDt = GetDateOnly(objRoot.ClaimsStatusDt);
                             objRoot.LossDt = sClaimDt;
                             json.Append("Claim Executed, ");
 
@@ -316,11 +324,13 @@
                                 json.AppendLine("Claim Address Executed, ");
 
                                 PostDataToIvans(objRoot);
+
                                 RootList.Add(objRoot);
 
+                                }
                             }
                         }
-                    }
+                     
                 }
                 objIvansJson.IvansRoot = RootList;
 
@@ -335,7 +345,7 @@
             return Convert.ToString(json)!;
         }
 
-      
+
 
         /// <summary>
         /// PostDataToIvan
@@ -358,45 +368,86 @@
                 if (string.IsNullOrEmpty(URL))
                 {
 
-                    this.jobLogger.LogError("Exception Details {Message}", "Ivans Microservice url not found");
+                    string? Message = GlobalString("Claims.Scheduler.Ivans.MSUrlNotFound");
+                    this.jobLogger.LogError("{Title}", Message);                    
 
                 }
                 else
                 {
+
                     response = client.PostAsync(URL, contentPost).Result;
-
-                    if (response.IsSuccessStatusCode)
+                    if (response != null)
                     {
-
-                        this.jobLogger.LogError("Claim Details sent to Ivans for this claim number {Message}", objRoot.ClaimNumber);
-
-
+                        ProcessResponse(response, objRoot);
                     }
-                    else
+                    else 
                     {
-
-                        this.jobLogger.LogError("Claim Details  not sent to Ivans for this claim number {Message}", objRoot.ClaimNumber);
-                        if (response != null && response.Content != null)
-                        {
-                            Task<string> errorMessage = response.Content.ReadAsStringAsync();
-
-                            if (!string.IsNullOrEmpty(Convert.ToString(errorMessage)) && !string.IsNullOrEmpty(errorMessage.Result))
-                            {
-                                dynamic error = JsonConvert.DeserializeObject(value: errorMessage.Result) ?? "Unknown error occurred";                                
-                                this.jobLogger.LogError("Validation Details {Message}", $"{Convert.ToString(error?.title)} {Convert.ToString(error?.errors)}");
-                            }        
-                        }
-
+                        string? Message = GlobalString("Claims.Scheduler.Ivans.BlankResponse");
+                        this.jobLogger.LogError("{Title}", Message );
                     }
+
+
                 }
             }
             catch (Exception ex)
             {
-
-                this.jobLogger.LogError("Exception Details {Message}", ex.Message);
+                string? Message = GlobalString("Claims.Scheduler.Ivans.ExceptionDetails");
+                this.jobLogger.LogError("{Title}{ExceptionDetails}", Message, ex.Message);                
                 throw;
             }
         }
+        /// <summary>
+        /// Process Response
+        /// </summary>
+        /// <param name="response"></param>
+        private void ProcessResponse(HttpResponseMessage? response, Root objRoot) 
+        {
+            try
+            {
+                if (response!.IsSuccessStatusCode)
+                {
+                    Task<string> ResponseMessage = response.Content.ReadAsStringAsync();
+                    dynamic ?res = JsonConvert.DeserializeObject(value: ResponseMessage.Result) ;
+                    string TranscationID = string.Empty;
+                    if (res != null)
+                    {
+                        TranscationID = (string)res.SelectToken("$._embedded.ivansAPSResult.transactionId");
+
+                    }
+                    string? Message = GlobalString("Claims.Scheduler.Ivans.SentSuccessful");
+                    this.jobLogger.LogError("{Title}{Description}{TranscationID}", Message, objRoot.ClaimNumber, TranscationID);
+
+
+                }
+                else
+                {
+                    string? Message = GlobalString("Claims.Scheduler.Ivans.FailedToSend");
+                    this.jobLogger.LogError("{Title}{Description}", Message, objRoot.ClaimNumber);
+                    if (response != null && response.Content != null)
+                    {
+                        Task<string> errorMessage = response.Content.ReadAsStringAsync();
+
+                        if (!string.IsNullOrEmpty(Convert.ToString(errorMessage)) && !string.IsNullOrEmpty(errorMessage.Result))
+                        {
+                            dynamic ?error = JsonConvert.DeserializeObject(value: errorMessage.Result);
+                            Message = GlobalString("Claims.Scheduler.Ivans.ValidationDetails");
+                            this.jobLogger.LogError("{Title}{Description}", Message, $"{"-"} {Convert.ToString(error?.errors)}");
+                        }
+
+                    }
+
+                }
+            }
+            catch (Exception ex)
+            {
+                string? Message = GlobalString("Claims.Scheduler.Ivans.ExceptionDetails");
+                this.jobLogger.LogError("{Title}{Description}", Message, ex.Message);
+                throw; 
+            }
+           
+
+        }
+
         /// <summary>
         /// GetIvansMSSettings
         /// </summary>
@@ -431,30 +482,6 @@
             }
             return sRes!;
 
-        }
-
-
-
-
-        /// <summary>
-        /// GetAllClaimsAccordingNodes
-        /// </summary>
-        /// <param name="ActivityIds"></param>
-        /// <param name="objConfig"></param>
-        /// <param name="FromDate"></param>
-        /// <returns></returns>
-        private static string GetAllClaimsAccordingNodes(List<Codes> ActivityIds, Dictionary<string, object> objConfig, string FromDate)
-        {
-            StringBuilder sSQLClaimsNodes = new();
-            if (ActivityIds != null)
-            {
-                for (int iCounter = 0; iCounter < ActivityIds.Count; iCounter++)
-                {
-                    Codes? item = ActivityIds[iCounter];
-                    sSQLClaimsNodes.Append(GetAllClaimIds(objConfig, item, FromDate));
-                }
-            }
-            return sSQLClaimsNodes.ToString();
         }
 
         /// <summary>
@@ -540,7 +567,7 @@
                 this.jobLogger.LogError("Exception Details {Message}", ex.Message);
 
             }
-            
+
             return sClaimStatusDt;
         }
 
@@ -563,7 +590,7 @@
             Dictionary<string, object>? objConfig = new();
 
             sConfigJson = GetConfigJson(sSQL, sConfigJson, TaskManagerDataSource, iOptionSetId);
-            
+
             if (!string.IsNullOrEmpty(sConfigJson))
             {
                 objConfig = JsonConvert.DeserializeObject<Dictionary<string, object>>(sConfigJson);
@@ -575,20 +602,24 @@
             }
             if (FromDate != null)
             {
-                if (objConfig != null && objConfig.TryGetValue("ActivityIds", out object? valueActivityIds))
-                {
-                    
-                    string? sActivityIds = JsonConvert.SerializeObject(valueActivityIds);
-                    List<Codes>? ActivityIds = JsonConvert.DeserializeObject<List<Codes>>(sActivityIds);
-                    sSQL.Clear();
-                    
-                    sSQL.Append(GetAllClaimsAccordingNodes(ActivityIds!, objConfig, FromDate));
-                    
-                }
-
+                
+                sSQL = GetClaimsFromActivityLogsetup();
                 jsonForIvans = GetIvansJson(oUserLogin, sSQL.ToString(), FromDate, ref objIvansJson);
             }
             return Convert.ToString(jsonForIvans);
+        }
+
+        private static StringBuilder GetClaimsFromActivityLogsetup()
+        {
+            StringBuilder sSql = new();
+            sSql.Append("SELECT CLAIM_ID ");
+            sSql.Append("FROM CLAIM_ACTIVITY_LOG WHERE ACTIVITY_TYPE_CODE IN ");
+            sSql.Append("( ");
+            sSql.Append("SELECT ACTIVITY_TYPE_CODE FROM CLAIM_ACT_LOG_DEF where Ready_For_Extract = -1 ");           
+            sSql.Append(')');
+            sSql.Append("AND DTTM_RCD_ADDED > '~DTTM_RCD_ADDED~' GROUP BY CLAIM_ID");
+
+            return sSql;
         }
 
         #region IvansJsonMethods
@@ -623,7 +654,6 @@
                     GeneralPartyInfo GeneralPartyInfo = new();
                     sSQL.Clear();
                     dictParamns.Clear();
-
 
 
 
@@ -691,12 +721,12 @@
                 dictParamns.Clear();
 
                 dictParamns.Add("CLAIM_ID", iClaimId);
-                
+
                 sSQL.Append("SELECT CA.ADJUSTER_EID,CA.DTTM_RCD_LAST_UPD,E.EMAIL_ADDRESS,E.FIRST_NAME,E.LAST_NAME  FROM CLAIM_ADJUSTER CA   INNER JOIN ENTITY E ON E.ENTITY_ID=CA.ADJUSTER_EID   WHERE CA.CLAIM_ID = ~CLAIM_ID~ ");
                 using (DbReader objRdr = DbFactory.ExecuteReader(oUserLogin.objRiskmasterDatabase.ConnectionString, sSQL.ToString(), dictParamns))
                 {
 
-                    while(objRdr.Read())
+                    while (objRdr.Read())
                     {
                         AdjusterParty adjusterParties = new();
                         AdjusterPartyInfo AdjusterPartyInfo = new();
@@ -787,14 +817,14 @@
         /// <param name="EntityID"></param>
         /// <param name="oUserLogin"></param>
         /// <returns></returns>
-        private  List<Phone> GetPhoneInfo(int EntityID, UserLogin oUserLogin)
+        private List<Phone> GetPhoneInfo(int EntityID, UserLogin oUserLogin)
         {
             StringBuilder sSQL = new();
             Dictionary<string, int> dictParamns = new();
             List<Phone> PhoneInfoList = new();
 
             dictParamns.Add("ENTITY_ID", EntityID);
-            
+
             sSQL.Append("SELECT PHONE_NO, CT.CODE_DESC AS PHONE_TYPE,P.PHONE_CODE from ADDRESS_X_PHONEINFO P  LEFT JOIN CODES_TEXT CT on CT.CODE_ID=P.PHONE_CODE WHERE ENTITY_ID = ~ENTITY_ID~ ");
 
             using (DbReader objRdrPhone = DbFactory.ExecuteReader(oUserLogin.objRiskmasterDatabase.ConnectionString, sSQL.ToString(), dictParamns))
@@ -875,7 +905,7 @@
             return sIvansCode;
 
         }
-       
+
         /// <summary>
         /// GetPolicyDetails.
         /// </summary>
@@ -905,7 +935,7 @@
                         policyDetail.ExpirationDt = expirationDate.ToString("yyyy-MM-dd");
                         policyDetail.LobCd = GetIvansCode(GetIvansTableName("policylob"), objRdr.GetInt("POLICY_LOB_CODE"));
 
-                        policyDetail.NaicCd = GetIvansCode(GetIvansTableName("policylob"), objRdr.GetInt("POLICY_LOB_CODE")); 
+                        policyDetail.NaicCd = GetIvansCode(GetIvansTableName("policylob"), objRdr.GetInt("POLICY_LOB_CODE"));
                         policyDetail.PolicyNumber = objRdr.GetString("POLICY_NUMBER");
 
                     }
@@ -951,8 +981,8 @@
                         iInsuredEid = objRdr.GetInt("INSURED_EID");
 
                         insured.Address = GetAddresses(iInsuredEid, oUserLogin).FirstOrDefault();
-                        
-                        Name objName = new ()
+
+                        Name objName = new()
                         {
                             PersonalFirst = objRdr.GetString("FIRST_NAME"),
                             PersonalLast = objRdr.GetString("LAST_NAME"),
@@ -961,7 +991,7 @@
                         objName.CommercialName = $"{objName.PersonalFirst} {objName.PersonalLast}";
 
                         insured.CommercialName = objName.CommercialName;
-                        
+
                     }
                 }
 
@@ -978,12 +1008,12 @@
 
         }
 
-        
+
         private void GetClaimAddress(UserLogin oUserLogin, int iClaimId, ref Root objRoot)
         {
             StringBuilder sSQL = new();
             Dictionary<string, int> dictParamns = new();
-            string sStateCode = string.Empty;            
+            string sStateCode = string.Empty;
             string sStateDesc = string.Empty;
 
             try
@@ -1002,17 +1032,17 @@
 
                         claimAddress.City = objRdrEve.GetString("CITY");
                         claimAddress.PostalCd = objRdrEve.GetString("ZIP_CODE");
-                        objCache.GetStateInfo(objRdrEve.GetInt("STATE_ID"), ref sStateCode, ref sStateDesc);                        
+                        objCache.GetStateInfo(objRdrEve.GetInt("STATE_ID"), ref sStateCode, ref sStateDesc);
                         claimAddress.State = sStateCode;
-                        claimAddress.Addr1 = objRdrEve.GetString("ADDR1") + " " + objRdrEve.GetString("ADDR2") + " " + objRdrEve.GetString("ADDR3") + " " + objRdrEve.GetString("ADDR4");
-                        int CountryCode= objCache.GetCountryCodeForState(objRdrEve.GetInt("STATE_ID"));
+                        claimAddress.Addr1 = $"{objRdrEve.GetString("ADDR1")} {objRdrEve.GetString("ADDR2")} {objRdrEve.GetString("ADDR3")} {objRdrEve.GetString("ADDR4")}";
+                        int CountryCode = objCache.GetCountryCodeForState(objRdrEve.GetInt("STATE_ID"));
                         claimAddress.Country = objCache.GetShortCode(CountryCode);
 
 
                     }
                 }
                 objRoot.ClaimAddress = claimAddress;
-                
+
 
             }
             catch (Exception ex)
