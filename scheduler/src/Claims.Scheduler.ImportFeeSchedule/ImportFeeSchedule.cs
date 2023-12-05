@@ -493,10 +493,26 @@
             }
             else
             {
-                using ZipArchive archive = new(fileDetail.FileContent);
-                logger.LogInformation("Unzip files");
-                ExtractFiles(archive, subDir);
-                logger.LogInformation("Files Unzip successfully");
+                
+                ZipArchive archive = null;
+                try
+                {
+                    archive = new(fileDetail.FileContent);
+                    logger.LogInformation("Unzip files");
+                    ExtractFiles(archive, subDir);
+                    logger.LogInformation("Files Unzip successfully");
+
+                }
+                catch (Exception)
+                {
+
+                    throw;
+                }
+                finally
+                {
+                    archive?.Dispose();
+                }
+               
             }
         }
 
