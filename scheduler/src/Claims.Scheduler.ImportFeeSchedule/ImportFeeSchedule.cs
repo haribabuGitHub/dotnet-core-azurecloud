@@ -392,6 +392,11 @@
         {
             logger.LogInformation("Call Extract Files");
             logger.LogInformation("Sub Directory: {subDir}", subDir);
+
+            bool isSubDir = Directory.Exists(subDir);
+
+            logger.LogInformation("Sub Directory Exist : {isSubDir}", isSubDir);
+
             try
             {
                 if(archive.Entries != null) {
@@ -502,11 +507,6 @@
                     ExtractFiles(archive, subDir);
                     logger.LogInformation("Files Unzip successfully");
 
-                }
-                catch (Exception)
-                {
-
-                    throw;
                 }
                 finally
                 {
