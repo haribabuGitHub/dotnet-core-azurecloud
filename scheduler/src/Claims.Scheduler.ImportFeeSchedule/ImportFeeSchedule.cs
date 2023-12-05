@@ -503,11 +503,6 @@
                     logger.LogInformation("Files Unzip successfully");
 
                 }
-                catch (Exception)
-                {
-
-                    throw;
-                }
                 finally
                 {
                     archive?.Dispose();
