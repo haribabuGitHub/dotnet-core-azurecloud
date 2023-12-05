@@ -18,10 +18,11 @@ namespace ClaimsAPI.Controllers
     using Claims.Cache;
     using Claims.Security;
     using Microsoft.Extensions.Logging;
+	using Claims.ExceptionTypes;
 
-    /// <summary>
-    /// AuthenticationController class.
-    /// </summary>
+	/// <summary>
+	/// AuthenticationController class.
+	/// </summary>
     [Route("[controller]")]
     [ApiController]
     [Authorize]
@@ -316,5 +317,31 @@ namespace ClaimsAPI.Controllers
             string userPreferenceZone = Helper.SaveUserPreferenceZone(authentication, zoneName);
             return Ok(userPreferenceZone);
         }
-    }
+
+		/// <summary>
+		/// Gets the image.
+		/// </summary>
+		/// <returns></returns>
+		[HttpGet]
+		[Route("image")]
+		[AllowAnonymous]
+		public IActionResult GetImage()
+		{
+			try
+			{
+				Authentication authentication = new Authentication();
+				AuthenticationHelper.GetPasswordAndGUID(authentication, this.Request);
+				authentication.UserName = this.UserName;
+				authentication.DsnName = this.DsnName;
+				authentication.UseCognitoAuthenticated = this.configuration.GetValue<bool>("UseCognitoAuthentication");
+				object jsonData = null;
+				jsonData = Helper.GetImage(this.UserLogin.UserId, authentication);
+				return Ok(jsonData);
+			}
+			catch (Exception ex)
+			{
+				throw new RMAppException(ex.Message);
+			}
+		}
+	}
 }
