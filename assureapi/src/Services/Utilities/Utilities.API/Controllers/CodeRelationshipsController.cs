@@ -4,6 +4,7 @@
 
 namespace Utilities.API.Controllers
 {
+    using System.Threading.Tasks;
     using System.Xml.Linq;
     using Claims.Cache;
     using Claims.Core;
@@ -40,18 +41,16 @@ namespace Utilities.API.Controllers
         public IActionResult GetRelationshipSubType()
         {
             XElement xmlTemplate = null;
-            CodeRelationships objCodeRelationships = new CodeRelationships();
-            CodeRelationshipsHelper objCodeRelationshipsHelper = new CodeRelationshipsHelper();
-            string sreturnValue;
-            this.CallCWS("CodeRelationshipsAdaptor.Get", xmlTemplate, out sreturnValue, true, true, objCodeRelationships);
+            CodeRelationships objCodeRelationships = new ();
+            this.CallCWS("CodeRelationshipsAdaptor.Get", xmlTemplate, out string sreturnValue, true, true, objCodeRelationships);
             if (this.Errors.Count > 0)
             {
                 throw new RMAppException(this.Errors[0].ErrorDescription);
             }
 
-            using (LocalCache objCache = new LocalCache(this.UserLogin.objRiskmasterDatabase.ConnectionString, this.ClientId, this.Configuration, this.ConnectionStrings))
+            using (LocalCache objCache = new (this.UserLogin.objRiskmasterDatabase.ConnectionString, this.ClientId, this.Configuration, this.ConnectionStrings))
             {
-                objCodeRelationshipsHelper.LoadCodeRelationships(objCodeRelationships, objCache, sreturnValue);
+                CodeRelationshipsHelper.LoadCodeRelationships(objCodeRelationships, objCache, sreturnValue);
             }
 
             return new OkObjectResult(objCodeRelationships);
@@ -67,18 +66,19 @@ namespace Utilities.API.Controllers
         public IActionResult GetRelationshipSubType([FromRoute] int relatioshiptypeid)
         {
             XElement xmlTemplate = null;
-            CodeRelationships objCodeRelationships = new CodeRelationships();
-            CodeRelationshipsHelper objCodeRelationshipsHelper = new CodeRelationshipsHelper();
-            objCodeRelationships.RelationshipType = relatioshiptypeid;
+            CodeRelationships objCodeRelationships = new ()
+            {
+                RelationshipType = relatioshiptypeid,
+            };
             this.CallCWS("CodeRelationshipsAdaptor.Get", xmlTemplate, out string sreturnValue, true, true, objCodeRelationships);
             if (this.Errors.Count > 0)
             {
                 throw new RMAppException(this.Errors[0].ErrorDescription);
             }
 
-            using (LocalCache objCache = new LocalCache(this.UserLogin.objRiskmasterDatabase.ConnectionString, this.ClientId, this.Configuration, this.ConnectionStrings))
+            using (LocalCache objCache = new (this.UserLogin.objRiskmasterDatabase.ConnectionString, this.ClientId, this.Configuration, this.ConnectionStrings))
             {
-                objCodeRelationshipsHelper.LoadCodeRelationships(objCodeRelationships, objCache, sreturnValue);
+                CodeRelationshipsHelper.LoadCodeRelationships(objCodeRelationships, objCache, sreturnValue);
             }
 
             return new OkObjectResult(objCodeRelationships);
@@ -95,19 +95,20 @@ namespace Utilities.API.Controllers
         public IActionResult GetCodeListTypes([FromRoute] int relatioshiptypeid, [FromRoute] int relatioshipsubtypeid)
         {
             XElement xmlTemplate = null;
-            CodeRelationships objCodeRelationships = new CodeRelationships();
-            CodeRelationshipsHelper objCodeRelationshipsHelper = new CodeRelationshipsHelper();
-            objCodeRelationships.RelationshipType = relatioshiptypeid;
-            objCodeRelationships.RelationshipSubType = relatioshipsubtypeid;
+            CodeRelationships objCodeRelationships = new ()
+            {
+                RelationshipType = relatioshiptypeid,
+                RelationshipSubType = relatioshipsubtypeid,
+            };
             this.CallCWS("CodeRelationshipsAdaptor.GetSubData", xmlTemplate, out string sreturnValue, true, true, objCodeRelationships);
             if (this.Errors.Count > 0)
             {
                 throw new RMAppException(this.Errors[0].ErrorDescription);
             }
 
-            using (LocalCache objCache = new LocalCache(this.UserLogin.objRiskmasterDatabase.ConnectionString, this.ClientId, this.Configuration, this.ConnectionStrings))
+            using (LocalCache objCache = new (this.UserLogin.objRiskmasterDatabase.ConnectionString, this.ClientId, this.Configuration, this.ConnectionStrings))
             {
-                objCodeRelationshipsHelper.LoadCodeRelationships(objCodeRelationships, objCache, sreturnValue);
+                CodeRelationshipsHelper.LoadCodeRelationships(objCodeRelationships, objCache, sreturnValue);
             }
 
             return new OkObjectResult(objCodeRelationships);
@@ -125,20 +126,21 @@ namespace Utilities.API.Controllers
         public IActionResult GetAvailableComponents([FromRoute] int relatioshiptypeid, [FromRoute] int relatioshipsubtypeid, [FromRoute] int codeid)
         {
             XElement xmlTemplate = null;
-            CodeRelationships objCodeRelationships = new CodeRelationships();
-            CodeRelationshipsHelper objCodeRelationshipsHelper = new CodeRelationshipsHelper();
-            objCodeRelationships.RelationshipType = relatioshiptypeid;
-            objCodeRelationships.RelationshipSubType = relatioshipsubtypeid;
-            objCodeRelationships.SelectedClaimTypeCode = codeid;
+            CodeRelationships objCodeRelationships = new ()
+            {
+                RelationshipType = relatioshiptypeid,
+                RelationshipSubType = relatioshipsubtypeid,
+                SelectedClaimTypeCode = codeid,
+            };
             this.CallCWS("CodeRelationshipsAdaptor.GetRelatedLossComponents", xmlTemplate, out string sreturnValue, true, true, objCodeRelationships);
             if (this.Errors.Count > 0)
             {
                 throw new RMAppException(this.Errors[0].ErrorDescription);
             }
 
-            using (LocalCache objCache = new LocalCache(this.UserLogin.objRiskmasterDatabase.ConnectionString, this.ClientId, this.Configuration, this.ConnectionStrings))
+            using (LocalCache objCache = new (this.UserLogin.objRiskmasterDatabase.ConnectionString, this.ClientId, this.Configuration, this.ConnectionStrings))
             {
-                objCodeRelationshipsHelper.LoadCodeRelationships(objCodeRelationships, objCache, sreturnValue);
+                CodeRelationshipsHelper.LoadCodeRelationships(objCodeRelationships, objCache, sreturnValue);
             }
 
             return new OkObjectResult(objCodeRelationships);
@@ -152,26 +154,25 @@ namespace Utilities.API.Controllers
         [Route("", Name = "coderelationships_update")]
         [HttpPost]
         [ModuleAuthorize(permissionType: "update")]
-        public IActionResult SaveCodeRelationships(CodeRelationships objCodeRelationships)
+        public async Task<IActionResult> SaveCodeRelationships(CodeRelationships objCodeRelationships)
         {
             XElement xmlTemplate = null;
-            CodeRelationshipsHelper objCodeRelationshipsHelper = new CodeRelationshipsHelper();
-            objCodeRelationshipsHelper.PreSaveCodeRelationships(objCodeRelationships);
+            CodeRelationshipsHelper.PreSaveCodeRelationships(objCodeRelationships);
             this.CallCWS("CodeRelationshipsAdaptor.Save", xmlTemplate, out string sreturnValue, true, true, objCodeRelationships);
             if (this.Errors.Count > 0)
             {
                 throw new RMAppException(this.Errors[0].ErrorDescription);
             }
 
-            objCodeRelationshipsHelper.ClearPICache(sreturnValue, this.ClientId, this.Configuration, this.Request);
-            var codeRelInput = objCodeRelationshipsHelper.SetCodeRelationInput(objCodeRelationships);
+            await CodeRelationshipsHelper.ClearPICache(sreturnValue, this.ClientId, this.Configuration, this.Request);
+            var codeRelInput = CodeRelationshipsHelper.SetCodeRelationInput(objCodeRelationships);
             this.CallCWS("CodeRelationshipsAdaptor.GetRelatedLossComponents", xmlTemplate, out sreturnValue, true, true, codeRelInput);
-            using (LocalCache objCache = new LocalCache(this.UserLogin.objRiskmasterDatabase.ConnectionString, this.ClientId, this.Configuration, this.ConnectionStrings))
+            using (LocalCache objCache = new (this.UserLogin.objRiskmasterDatabase.ConnectionString, this.ClientId, this.Configuration, this.ConnectionStrings))
             {
-                objCodeRelationshipsHelper.LoadCodeRelationships(objCodeRelationships, objCache, sreturnValue);
+                CodeRelationshipsHelper.LoadCodeRelationships(objCodeRelationships, objCache, sreturnValue);
             }
 
-            return new OkObjectResult(objCodeRelationships);
+            return this.Ok(objCodeRelationships);
         }
     }
 }
