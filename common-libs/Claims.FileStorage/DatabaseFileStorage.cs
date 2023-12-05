@@ -70,7 +70,7 @@ namespace Claims.FileStorage
                     IsSuccessCount = SaveFileDetail(globalDocPath, objWriter, null, dicParm);
                 }
 
-                
+
             }
             else if (fileContent != null)
             {
@@ -114,13 +114,11 @@ namespace Claims.FileStorage
         {
             Dictionary<string, dynamic> dicParm = new();
             FileResponse response;
-            int rowId = default;
-            int IsSuccessCount = default;
             List<FileData> fileDetails = FileStorageCommon.GetChunkDetailsFromFileSystem(uploadId, tempFileConfig);
             fileDetails.ForEach(fileData =>
             {
                 using FileStream fs = File.OpenRead(Path.Combine(tempFileConfig.UserLocalPath, fileData.FileName));
-                using MemoryStream ms = new ();
+                using MemoryStream ms = new();
                 fs.CopyTo(ms);
 
                 dicParm = new()
@@ -137,22 +135,19 @@ namespace Claims.FileStorage
 
                 ms.Position = 0;
                 using DbWriter objWriter = FileStorageCommon.AddChunksInDb(dicParm, globalDocPath);
-                rowId = SaveFileDetail(globalDocPath, objWriter, ms, dicParm);
+                SaveFileDetail(globalDocPath, objWriter, ms, dicParm);
             });
 
-            if (rowId > 0)
-            {
-                dicParm.Add("IsChunk", true);
-                dicParm["TableName"] = "DOCUMENT_STORAGE";
-                dicParm["FieldContentName"] = "DOC_BLOB";
-                dicParm["FieldRowIDName"] = "STORAGE_ID";
-                dicParm["FileName"] = fileName;
-                using DbWriter objWriter = FileStorageCommon.AddFileInDbStorage(dicParm, globalDocPath);
-                objWriter.Fields.Add("STORE_TYPE", 0);
-                IsSuccessCount = SaveFileDetail(globalDocPath, objWriter, null, dicParm);
-            }
+            dicParm.Add("IsChunk", true);
+            dicParm["TableName"] = "DOCUMENT_STORAGE";
+            dicParm["FieldContentName"] = "DOC_BLOB";
+            dicParm["FieldRowIDName"] = "STORAGE_ID";
+            dicParm["FileName"] = fileName;
+            using DbWriter objWriter = FileStorageCommon.AddFileInDbStorage(dicParm, globalDocPath);
+            objWriter.Fields.Add("STORE_TYPE", 0);
+            int isSuccessCount = SaveFileDetail(globalDocPath, objWriter, null, dicParm);
 
-            if (IsSuccessCount > 0)
+            if (isSuccessCount > 0)
             {
                 response = new()
                 {
@@ -405,17 +400,18 @@ namespace Claims.FileStorage
 
         private static int IncrementNextUID(int iOrigUID, int iNextUID) => iOrigUID != default ? iNextUID + 1 : 2;
 
-        private static int SaveFileDetail(string connectionStr, DbWriter writer, MemoryStream? stream, Dictionary<string, dynamic> parm)
+        private static int SaveFileDetail(string connectionStr, DbWriter writer, MemoryStream stream, Dictionary<string, dynamic> parm)
         {
             string tableName = parm["TableName"];
             string fieldContentName = parm["FieldContentName"];
             string fieldRowIdName = parm["FieldRowIDName"];
             int ClientId = parm["ClientId"];
-            int rowId = GetNextUID(tableName, connectionStr, ClientId);
+            int rowId = 0;
             writer.Fields.Add(fieldRowIdName, rowId);
             writer.Execute();
             if (stream != null)
             {
+                rowId = GetNextUID(tableName, connectionStr, ClientId);
                 if (DbFactory.GetDatabaseType(connectionStr) == eDatabaseType.DBMS_IS_ORACLE)
                 {
                     FileStorageCommon.DBStorageforOracleWithMemStrm(rowId, stream, connectionStr, tableName, fieldContentName, fieldRowIdName);
