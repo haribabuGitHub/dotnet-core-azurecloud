@@ -392,19 +392,32 @@
         {
             logger.LogInformation("Call Extract Files");
             logger.LogInformation("Sub Directory: {subDir}", subDir);
-            foreach (ZipArchiveEntry entry in archive.Entries)
+            try
             {
-                string fileName = entry.Name;
+                if(archive.Entries != null) {
+                    logger.LogInformation("archive.Entries  not null");
+                }
 
-                logger.LogInformation("Call Extract File Name: {fileName}", fileName);
-                if (entry.Name != null)
+                foreach (ZipArchiveEntry entry in archive.Entries)
                 {
-                    logger.LogInformation("Befor call ExtractToFile functions");
-                    entry.ExtractToFile(Path.Combine(subDir, entry.Name));
-                    logger.LogInformation("After call ExtractToFile functions");
-                    logger.LogInformation("Successfully Extract file: {fileName}", fileName);
+                    string fileName = entry.Name;
+
+                    logger.LogInformation("Call Extract File Name: {fileName}", fileName);
+                    if (entry.Name != null)
+                    {
+                        logger.LogInformation("Befor call ExtractToFile functions");
+                        entry.ExtractToFile(Path.Combine(subDir, entry.Name));
+                        logger.LogInformation("After call ExtractToFile functions");
+                        logger.LogInformation("Successfully Extract file: {fileName}", fileName);
+                    }
                 }
             }
+            catch (Exception ex )
+            {
+                logger.LogError("error : {ex}", ex.Message);
+                logger.LogError("error : {ex}", ex.StackTrace);
+            }
+            
         }
 
         private void DeleteTempTableData(string tempUploadId)
