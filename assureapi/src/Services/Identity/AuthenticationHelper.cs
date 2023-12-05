@@ -793,8 +793,9 @@ namespace ClaimsAPI
 			if (!(authentication.IsAuthenticated || authentication.UseCognitoAuthenticated))
 			{
 				throw new RMAppException("User Not Authenticated");
-			};
-			object jsonData = null;
+			}
+
+			object jsonData;
 			jsonData = DbFactory.ExecuteScalar(connectionStrings.RMXSecurity, $"SELECT PROFILE_IMAGE from USER_TABLE Where USER_ID={userId}");
 			if (jsonData != null)
 			{
