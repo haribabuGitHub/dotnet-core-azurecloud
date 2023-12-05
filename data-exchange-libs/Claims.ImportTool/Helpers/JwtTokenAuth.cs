@@ -38,6 +38,13 @@ namespace ImportTools.Helpers
                     string sJsonString = JsonSerializer.Serialize(thirdPartyAuthentication);
                     client.DefaultRequestHeaders.Add("clientId", RMCryptography.EncryptString(Globals.ClientId.ToString()));//clientid cryptography
                     HttpResponseMessage response = client.PostAsync(sUrl, new StringContent(sJsonString, Encoding.UTF8, "application/json")).Result;
+                    string responseString = response.Content.ReadAsStringAsync().Result;
+                    if (responseString.ToLower().Contains("unauthorized"))
+                    {
+                        Exception exception = new Exception(Globalization.GetString("Claims.Scheduler.ImportTool.ErrorUpdatingJWT", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()));
+                        LoggingProcess.ProcessLogger(exception.Message, (int)LoggingProcess.LogType.Error, Globals);
+                        throw exception;
+                    }
                     jwt = JsonSerializer.Deserialize<string>(response.Content.ReadAsStringAsync().Result);
                     if (string.IsNullOrEmpty(jwt))
                     {
