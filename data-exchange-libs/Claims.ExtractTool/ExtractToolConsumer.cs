@@ -117,7 +117,7 @@ namespace Claims.ExtractTool
             exceptionInfo.ClassName = frame.GetMethod().DeclaringType.FullName;
             exceptionInfo.MethodName = frame.GetMethod().Name;
             exceptionInfo.LineNumber = frame.GetFileLineNumber();
-            exceptionInfo.ExceptionMessage = string.Format(exception.Message + "{0} {1} {2}", exceptionInfo.ClassName, exceptionInfo.MethodName, exceptionInfo.LineNumber);
+            exceptionInfo.ExceptionMessage = string.Format("Error occured in " + "Class Name: {0}, Method Name: {1},Line Number: {2}", exceptionInfo.ClassName, exceptionInfo.MethodName, exceptionInfo.LineNumber + " Error message: " + exception.Message);
             return exceptionInfo.ExceptionMessage;
         }
 
