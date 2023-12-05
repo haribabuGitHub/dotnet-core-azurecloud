@@ -114,6 +114,11 @@ namespace ImportTools.Models
         /// </summary>
         public int DataBaseFieldSize { get; set; } = 0;
 
+        /// <summary>
+        /// Gets or sets for key true by default for dynamic supplemental fields
+        /// </summary>
+        public bool DynamicSupplemental { get; set; }
+
     }
     public class MappingConfigMetadataContent
     {
