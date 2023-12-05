@@ -140,7 +140,7 @@
                 string tableName = objNode.InnerText;
                 objNode = objXmlDocument.SelectSingleNode("//control[@name='AvlFieldsList']");
 
-                string sqlCommand = string.Format("SELECT * FROM {0} WHERE 1 = 2", tableName);
+                string sqlCommand = $"SELECT * FROM {tableName} WHERE 1 = 2" ;
                 using (DbReader reader = DbFactory.GetDbReader(this.connString, sqlCommand))
                 {
                     for (int i = 0; i < reader.FieldCount; i++)
