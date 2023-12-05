@@ -1,6 +1,8 @@
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Hosting;
+using Steeltoe.Management.Endpoint;
+using Microsoft.Extensions.Logging;
 using Serilog;
 using System;
 
@@ -21,7 +23,7 @@ namespace ImportTool.API
             try
             {
                 Log.Information("The Import Tool application starting up.");
-                CreateHostBuilder(args).Build().Run();
+                CreateHostBuilder(args, configuration).Build().Run();
             }
             catch (Exception ex)
             {
@@ -38,11 +40,14 @@ namespace ImportTool.API
         /// </summary>
         /// <param name="args">The arguments.</param>
         /// <returns>the IHostBuilder.</returns>
-        public static IHostBuilder CreateHostBuilder(string[] args) =>
+        public static IHostBuilder CreateHostBuilder(string[] args, IConfiguration configuration) =>
             Host.CreateDefaultBuilder(args)
+            .UseSerilog()
+                .UseDefaultServiceProvider((context, options) => { options.ValidateScopes = true; })
                 .ConfigureWebHostDefaults(webBuilder =>
                 {
-                    webBuilder.UseStartup<Startup>();
-                });
+                    webBuilder.UseStartup<Startup>().UseConfiguration(configuration);
+                }).ConfigureLogging((hostBuilderContext, logging) => { logging.ClearProviders(); })
+            .AddHealthActuator().AddInfoActuator().AddLoggersActuator().AddMetricsActuator();
     }
 }
