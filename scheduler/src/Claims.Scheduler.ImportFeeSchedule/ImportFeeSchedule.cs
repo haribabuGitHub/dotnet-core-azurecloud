@@ -411,7 +411,7 @@
                     if (entry.Name != null)
                     {
                         logger.LogInformation("Befor call ExtractToFile functions");
-                        entry.ExtractToFile(Path.Combine(subDir, entry.Name));
+                        entry.ExtractToFile(Path.Combine(subDir, entry.Name.ToUpper()));
                         logger.LogInformation("After call ExtractToFile functions");
                         logger.LogInformation("Successfully Extract file: {fileName}", fileName);
                     }
