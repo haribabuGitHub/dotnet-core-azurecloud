@@ -411,7 +411,7 @@
                     if (entry.Name != null)
                     {
                         logger.LogInformation("Befor call ExtractToFile functions");
-                        entry.ExtractToFile(Path.Combine(subDir, entry.Name));
+                        entry.ExtractToFile(Path.Combine(subDir, entry.Name.ToUpper()));
                         logger.LogInformation("After call ExtractToFile functions");
                         logger.LogInformation("Successfully Extract file: {fileName}", fileName);
                     }
@@ -493,7 +493,7 @@
 
             if (isXlsx)
             {
-                File.WriteAllBytes(Path.Combine(subDir, fileName), fileDetail.FileContent.ToArray());
+                File.WriteAllBytes(Path.Combine(subDir, fileName.ToUpper()), fileDetail.FileContent.ToArray());
                 logger.LogInformation("xlsx file created successfully");
             }
             else
