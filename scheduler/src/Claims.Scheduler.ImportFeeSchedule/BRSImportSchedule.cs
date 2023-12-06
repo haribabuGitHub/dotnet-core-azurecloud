@@ -211,6 +211,9 @@ namespace Claims.Scheduler.ImportFeeSchedule
                     }
                     else
                     {
+                        bool IsDirExist = Directory.Exists(sSourcePath);
+                        m_logger.LogInformation("sSourcePath  is exist : {IsDirExist}", IsDirExist);
+
                         IsWRKMASFileMissing(sSourcePath, "WRKMAS.DBF");
                     }
                     break;
@@ -225,10 +228,20 @@ namespace Claims.Scheduler.ImportFeeSchedule
 
         private void IsWRKMASFileMissing(string path, string fileName)
         {
+            string filePath = Path.Combine(path, fileName);
+
+            m_logger.LogInformation("WRKMASFile Path : {filePath}", filePath);
+
             if (!File.Exists(Path.Combine(path, fileName)))
             {
+                bool isFileExist = File.Exists(Path.Combine(path, fileName));
+
+                m_logger.LogInformation("IsWRKMASFile  is exist : {isFileExist}", isFileExist);
+
                 throw new RMAppException(Globalization.GetString("BRSImportSchedule.ImportSchedule.MissingWrkMas", m_iClientId));
             }
+
+            m_logger.LogInformation("{fileName} File exist", fileName);
         }
 
         private void ImportScheduleThread(ImportFeeScheduleModel importFeeScheduleModel)
