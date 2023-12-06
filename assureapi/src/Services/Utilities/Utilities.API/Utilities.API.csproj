@@ -86,6 +86,7 @@
     <ProjectReference Include="..\..\..\..\..\common-libs\Claims.Common\Claims.Common.csproj" />
     <ProjectReference Include="..\..\..\..\..\common-libs\Claims.Models\Claims.Models.csproj" />
     <ProjectReference Include="..\..\..\..\..\common-libs\Claims.Security\Claims.Security.csproj" />
+    <ProjectReference Include="..\..\..\..\..\data-exchange-libs\Claims.ImportTool\Claims.ImportTools.csproj" />
     <ProjectReference Include="..\Utilities.Application\Utilities.Application.csproj" />
     <ProjectReference Include="..\Utilities.Infrastructure\Utilities.Infrastructure.csproj" />
   </ItemGroup>

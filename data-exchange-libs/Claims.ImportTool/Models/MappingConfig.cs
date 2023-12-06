@@ -4,6 +4,11 @@ namespace ImportTools.Models
     public class MappingConfigField
     {
         /// <summary>
+        /// Gets or sets the Map Flag.
+        /// </summary>
+        public bool MapFlag { get; set; }
+
+        /// <summary>
         /// Gets or sets FieldName.
         /// </summary>
         public string SuppFieldName { get; set; }
@@ -91,7 +96,7 @@ namespace ImportTools.Models
         /// <summary>
         /// Gets or sets Delimeter of Supplemental Fields.
         /// </summary>
-        public string Delimeter { get; set; }
+        public char Delimeter { get; set; }
 
         //sbose34 added for date converion 
         /// <summary>
@@ -99,6 +104,25 @@ namespace ImportTools.Models
         /// </summary>
         public string Dateconversion { get; set; }
 
+        /// <summary>
+        /// Gets or sets for SuppTableName for dynamic supplemental fields
+        /// </summary>
+        public string SuppTableName { get; set; }
+
+        /// <summary>
+        /// Gets or sets the PositiveCriteria for a boolean to become true.
+        /// </summary>
+        public string PositiveCriteria { get; set; }
+
+        /// <summary>
+        /// Gets or sets for Databasefieldsize for dynamic supplemental fields from supp dictionary
+        /// </summary>
+        public int DataBaseFieldSize { get; set; } = 0;
+
+        /// <summary>
+        /// Gets or sets for key true by default for dynamic supplemental fields
+        /// </summary>
+        public bool DynamicSupplemental { get; set; }
 
     }
     public class MappingConfigMetadataContent
@@ -113,7 +137,7 @@ namespace ImportTools.Models
         public string sURL { get; set; }
         public string HTTPMethods { get; set; }
 
-        public string Keyname { get; set;}
+        public string Keyname { get; set; }
         //sbose34 added for BEAKON
         public string XPath { get; set; }
 
@@ -139,7 +163,10 @@ namespace ImportTools.Models
         public string APICategory { get; set; }
 
         public string AdvancedHeaderTrailerAuthentication { get; set; }
-		public char Seperator { get; set; }
+        public char Seperator { get; set; }
+
+        public char MultiCodeSeperator { get; set; } // denotes the seprator for multiplecode look up for dynamic supplementals
+
     }
     public class HeaderMappingConfigMedataContent
     {

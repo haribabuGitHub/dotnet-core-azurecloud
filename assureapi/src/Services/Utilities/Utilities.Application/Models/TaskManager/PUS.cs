@@ -97,7 +97,7 @@ namespace Utilities.Application.Models.TaskManager
         //[ImportOptionsetPropertyAttribute]
         //public List<DASupplementConfig> Supplementals { get; set; }
 
-        public List<DASupplementalInfo> SupplementalsInfo { get; set; }
+        public DASupplementals DynamicSupplementals { get; set; }
 
     }
 }

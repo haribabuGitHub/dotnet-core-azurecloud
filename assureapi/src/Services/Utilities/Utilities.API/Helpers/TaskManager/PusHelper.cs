@@ -40,7 +40,7 @@ namespace Utilities.API.Helpers.TaskManager
                     pus = JsonConvert.DeserializeObject<Pus>(optionSet.ConfigJson);
                     pus.OptionSetName = optionSet.OptionSetName;
                     pus.TaskManager.SubTaskType = TMConstants.SubTaskImport;
-                    pus.SupplementalsInfo = JsonConvert.DeserializeObject<List<DASupplementalInfo>>(optionSet.SuppUserConfigJson);
+                    //pus.SupplementalsInfo = JsonConvert.DeserializeObject<List<DASupplementalInfo>>(optionSet.SuppUserConfigJson);
                 }
                 catch (Exception)
                 {
@@ -56,13 +56,24 @@ namespace Utilities.API.Helpers.TaskManager
                     // else do nothing as we are just trying to populate the object from saved config. if it fails deserialization, means the saved config is not valid as of now
                 }
             }
-            else if(optionSet != null && !string.IsNullOrEmpty(optionSet.SuppUserConfigJson))
-            {
-                pus.TaskManager.SubTaskType = TMConstants.SubTaskImport;
-                pus.SupplementalsInfo = JsonConvert.DeserializeObject<List<DASupplementalInfo>>(optionSet.SuppUserConfigJson);
-            }
+
 
             BindImportData(pus, userLogin);
+
+            if (optionSet != null)
+            {
+                pus.TaskManager.SubTaskType = TMConstants.SubTaskImport;
+                DASupplementalsInfoRequest suppReq = new DASupplementalsInfoRequest();
+                suppReq.ConfigId = optionSet.ConfigId;
+                suppReq.TaskTypeId = optionSet.TaskTypeId;
+                suppReq.SubTaskId = optionSet.SubTaskTypeId;
+                suppReq.TaskTypeText = TMConstants.PUSConst;
+                suppReq.FileFormat = "CSV";
+                suppReq.ImportType = string.IsNullOrEmpty(pus.ImportType) ? "Payment" : pus.ImportType;
+                suppReq.UserLogin = userLogin;
+                //pus.DynamicSupplementals = JsonConvert.DeserializeObject<DASupplementals>(optionSet.SuppUserConfigJson);
+                pus.DynamicSupplementals = helper.GetSupplementalInfo(suppReq);
+            }
 
             return pus;
         }

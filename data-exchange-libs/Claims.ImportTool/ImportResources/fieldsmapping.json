@@ -1582,7 +1582,7 @@
               {
                 "SourceFieldName": "HEADER.PT_PROV_LAST_NAME",
                 "Fieldlink": "lastName",
-                
+
                 "Type": "string",
                 "Required": "true"
               },
@@ -2099,7 +2099,7 @@
                 "Fieldlink": "dateOfCheck",
                 "Type": "date",
                 "Required": "true",
-                "format": "MMddYY",
+                "format": "MMddyy",
                 "Length": "41"
               },
               {
@@ -2147,7 +2147,7 @@
                 "Fieldlink": "dateOfCheck",
                 "Type": "date",
                 "Required": "true",
-                "format": "MMddYY",
+                "format": "MMddyy",
                 "Length": "29"
               },
               {
@@ -6052,6 +6052,190 @@
                 "SourceFieldName": "ZIP_CODE",
                 "Fieldlink": "zipCode",
                 "Type": "string"
+              },
+              {
+                "SourceFieldName": "FUNDS_SUPP_1",
+                "DynamicSupplemental": true
+              },
+              {
+                "SourceFieldName": "FUNDS_SUPP_2",
+                "DynamicSupplemental": true
+              },
+              {
+                "SourceFieldName": "FUNDS_SUPP_3",
+                "DynamicSupplemental": true
+              },
+              {
+                "SourceFieldName": "FUNDS_SUPP_4",
+                "DynamicSupplemental": true
+              },
+              {
+                "SourceFieldName": "FUNDS_SUPP_5",
+                "DynamicSupplemental": true
+              },
+              {
+                "SourceFieldName": "FUNDS_SUPP_6",
+                "DynamicSupplemental": true
+              },
+              {
+                "SourceFieldName": "FUNDS_SUPP_7",
+                "DynamicSupplemental": true
+              },
+              {
+                "SourceFieldName": "FUNDS_SUPP_8",
+                "DynamicSupplemental": true
+              },
+              {
+                "SourceFieldName": "FUNDS_SUPP_9",
+                "DynamicSupplemental": true
+              },
+              {
+                "SourceFieldName": "FUNDS_SUPP_10",
+                "DynamicSupplemental": true
+              },
+              {
+                "SourceFieldName": "FUNDS_SUPP_11",
+                "DynamicSupplemental": true
+              },
+              {
+                "SourceFieldName": "FUNDS_SUPP_12",
+                "DynamicSupplemental": true
+              },
+              {
+                "SourceFieldName": "FUNDS_SUPP_13",
+                "DynamicSupplemental": true
+              },
+              {
+                "SourceFieldName": "FUNDS_SUPP_14",
+                "DynamicSupplemental": true
+              },
+              {
+                "SourceFieldName": "FUNDS_SUPP_15",
+                "DynamicSupplemental": true
+              },
+              {
+                "SourceFieldName": "FUNDS_SUPP_16",
+                "DynamicSupplemental": true
+              },
+              {
+                "SourceFieldName": "FUNDS_SUPP_17",
+                "DynamicSupplemental": true
+              },
+              {
+                "SourceFieldName": "FUNDS_SUPP_18",
+                "DynamicSupplemental": true
+              },
+              {
+                "SourceFieldName": "FUNDS_SUPP_19",
+                "DynamicSupplemental": true
+              },
+              {
+                "SourceFieldName": "FUNDS_SUPP_20",
+                "DynamicSupplemental": true
+              },
+              {
+                "SourceFieldName": "FUNDS_SUPP_21",
+                "DynamicSupplemental": true
+              },
+              {
+                "SourceFieldName": "FUNDS_SUPP_22",
+                "DynamicSupplemental": true
+              },
+              {
+                "SourceFieldName": "FUNDS_SUPP_23",
+                "DynamicSupplemental": true
+              },
+              {
+                "SourceFieldName": "FUNDS_SUPP_24",
+                "DynamicSupplemental": true
+              },
+              {
+                "SourceFieldName": "FUNDS_SUPP_25",
+                "DynamicSupplemental": true
+              },
+              {
+                "SourceFieldName": "FUNDS_SUPP_26",
+                "DynamicSupplemental": true
+              },
+              {
+                "SourceFieldName": "FUNDS_SUPP_27",
+                "DynamicSupplemental": true
+              },
+              {
+                "SourceFieldName": "FUNDS_SUPP_28",
+                "DynamicSupplemental": true
+              },
+              {
+                "SourceFieldName": "FUNDS_SUPP_29",
+                "DynamicSupplemental": true
+              },
+              {
+                "SourceFieldName": "FUNDS_SUPP_30",
+                "DynamicSupplemental": true
+              },
+              {
+                "SourceFieldName": "FUNDS_SUPP_31",
+                "DynamicSupplemental": true
+              },
+              {
+                "SourceFieldName": "FUNDS_SUPP_32",
+                "DynamicSupplemental": true
+              },
+              {
+                "SourceFieldName": "FUNDS_SUPP_33",
+                "DynamicSupplemental": true
+              },
+              {
+                "SourceFieldName": "FUNDS_SUPP_34",
+                "DynamicSupplemental": true
+              },
+              {
+                "SourceFieldName": "FUNDS_SUPP_35",
+                "DynamicSupplemental": true
+              },
+              {
+                "SourceFieldName": "FUNDS_SUPP_36",
+                "DynamicSupplemental": true
+              },
+              {
+                "SourceFieldName": "FUNDS_SUPP_37",
+                "DynamicSupplemental": true
+              },
+              {
+                "SourceFieldName": "FUNDS_SUPP_38",
+                "DynamicSupplemental": true
+              },
+              {
+                "SourceFieldName": "FUNDS_SUPP_39",
+                "DynamicSupplemental": true
+              },
+              {
+                "SourceFieldName": "FUNDS_SUPP_40",
+                "DynamicSupplemental": true
+              },
+              {
+                "SourceFieldName": "FUNDS_SUPP_41",
+                "DynamicSupplemental": true
+              },
+              {
+                "SourceFieldName": "FUNDS_SUPP_42",
+                "DynamicSupplemental": true
+              },
+              {
+                "SourceFieldName": "FUNDS_SUPP_43",
+                "DynamicSupplemental": true
+              },
+              {
+                "SourceFieldName": "FUNDS_SUPP_44",
+                "DynamicSupplemental": true
+              },
+              {
+                "SourceFieldName": "FUNDS_SUPP_45",
+                "DynamicSupplemental": true
+              },
+              {
+                "SourceFieldName": "FUNDS_SUPP_46",
+                "DynamicSupplemental": true
               }
             ]
           },
@@ -6126,6 +6310,239 @@
                 "SourceFieldName": "PO_NUMBER",
                 "Fieldlink": "poNumber",
                 //"IsList": "true",
+                "Type": "string"
+              }
+            ]
+          }
+        }
+      },
+      "HR_INTERFACE": {
+        "TEXT": {
+          "EMPLOYEE": {
+            "Metadata": {
+              "sURL": "Employees",
+              "HTTPMethods": "{httpMethod}",
+              "Keyname": "employeeNumber",
+              "PreImportApiCall": "true",
+              "PreImportApiCallUrl": "employees/{employeeEid}",
+              "PreImportApiCallHTTPMethod": "GET",
+              "SourceErrorField": "EMPLOYEE_NUMBER",
+              "SourceErrorValue": "employeeNumber"
+            },
+            "Fields": [
+              {
+                "SourceFieldName": "COST_CENTER_CODE",
+                "Fieldlink": "CostCenterCode",
+                "Type": "codes",
+                "CodesTable": "COST_CENTER"
+              },
+              {
+                "SourceFieldName": "TAX_ID",
+                "Fieldlink": "SSN",
+                "Type": "string",
+                "Required": "true"
+              },
+              {
+                "SourceFieldName": "FILLER",
+                "Fieldlink": "FillerSize",
+                "Type": "string"
+              },
+              {
+                "SourceFieldName": "DATE_HIRED",
+                "Fieldlink": "HireDate",
+                "Type": "date",
+                "format": "yyyyMMdd"
+              },
+              {
+                "SourceFieldName": "BIRTH_DATE",
+                "Fieldlink": "BirthDate",
+                "Type": "date",
+                "format": "yyyyMMdd"
+              },
+              {
+                "SourceFieldName": "SEX",
+                "Fieldlink": "Sex",
+                "Type": "codes",
+                "CodesTable": "SEX_CODE"
+              },
+              {
+                "SourceFieldName": "MARITAL_STAT_CODE",
+                "Fieldlink": "MaritalStatus",
+                "Type": "codes",
+                "CodesTable": "MARITAL_STATUS"
+              },
+              {
+                "SourceFieldName": "HOME_PHONE",
+                "Fieldlink": "Phone",
+                "Type": "string"
+              },
+              {
+                "SourceFieldName": "ADDRESS",
+                "Fieldlink": "Addr1",
+                "Type": "string"
+              },
+              {
+                "SourceFieldName": "ADDRESS2",
+                "Fieldlink": "Addr2",
+                "Type": "string"
+              },
+              {
+                "SourceFieldName": "CITY",
+                "Fieldlink": "City",
+                "Type": "string"
+              },
+              {
+                "Fieldlink": "State",
+                "SourceFieldName": "STATE",
+                "Type": "codes",
+                "CodesTable": "STATE"
+              },
+              {
+                "SourceFieldName": "ZIP_CODE",
+                "Fieldlink": "ZipCode",
+                "Type": "string"
+              },
+              {
+                "SourceFieldName": "NCCI_CLASS_CODE",
+                "Fieldlink": "NcciClassCode",
+                "Type": "codes",
+                "CodesTable": "NCCI_CLASS_CODE"
+              },
+              {
+                "SourceFieldName": "DEPARTMENT_ABBREV",
+                "Fieldlink": "DepartmentAbbrev",
+                "Type": "codes",
+                "CodesTable": "DEPARTMENT",
+                "Required": "true"
+              },
+              {
+                "SourceFieldName": "COUNTY",
+                "Fieldlink": "County",
+                "Type": "string"
+              },
+              {
+                "SourceFieldName": "COUNTRY",
+                "Fieldlink": "Country",
+                "Type": "codes",
+                "CodesTable": "COUNTRY"
+              },
+              {
+                "SourceFieldName": "WORK_PHONE",
+                "Fieldlink": "WorkPhone",
+                "Type": "string"
+              },
+              {
+                "SourceFieldName": "FAX_NUMBER",
+                "Fieldlink": "FaxNumber",
+                "Type": "string"
+              },
+              {
+                "SourceFieldName": "TERMINATION_DATE",
+                "Fieldlink": "TerminationDate",
+                "Type": "date",
+                "format": "yyyyMMdd"
+              },
+              {
+                "SourceFieldName": "PAY_TYPE_CODE",
+                "Fieldlink": "PayTypeCode",
+                "Type": "codes",
+                "CodesTable": "PAY_TYPES"
+              },
+              {
+                "SourceFieldName": "ACTIVE_FLAG",
+                "Fieldlink": "ActiveFlag",
+                "Type": "bool",
+                "PositiveCriteria": "y|a|l|p|s"
+              },
+              {
+                "SourceFieldName": "FULL_TIME_FLAG",
+                "Fieldlink": "FullTimeFlag",
+                "Type": "bool",
+                "PositiveCriteria": "y|f"
+              },
+              {
+                "SourceFieldName": "EXEMPT_FLAG",
+                "Fieldlink": "ExemptFlag",
+                "Type": "bool"
+              },
+              {
+                "SourceFieldName": "EMPLOYEE_NUMBER",
+                "Fieldlink": "EmpNumber",
+                "Required": "true",
+                "Type": "string"
+              },
+              {
+                "SourceFieldName": "POSITION_CODE",
+                "Fieldlink": "PositionCode",
+                "Type": "codes",
+                "CodesTable": "POSITIONS"
+              },
+              {
+                "SourceFieldName": "EMAIL_ADDRESS",
+                "Fieldlink": "Email",
+                "Type": "string"
+              },
+              {
+                "SourceFieldName": "FIRST_NAME",
+                "Fieldlink": "FirstName",
+                "Type": "string"
+              },
+              {
+                "SourceFieldName": "MIDDLE_NAME",
+                "Fieldlink": "MiddleName",
+                "Type": "string"
+              },
+              {
+                "SourceFieldName": "LAST_NAME",
+                "Fieldlink": "LastName",
+                "Type": "string",
+                "Required": "true"
+              },
+              {
+                "SourceFieldName": "ALSO_KNOWN_AS",
+                "Fieldlink": "AKAs",
+                "Type": "string"
+              },
+              {
+                "SourceFieldName": "HOURLY_RATE",
+                "Fieldlink": "HourlyRate",
+                "Type": "string"
+              },
+              {
+                "SourceFieldName": "WEEKLY_RATE",
+                "Fieldlink": "WeeklyRate",
+                "Type": "string"
+              },
+              {
+                "SourceFieldName": "SUPERVISOR_FIRST_NAME",
+                "Fieldlink": "SupFirstName",
+                "Type": "string"
+              },
+              {
+                "SourceFieldName": "SUPERVISOR_LAST_NAME",
+                "Fieldlink": "SupLastName",
+                "Type": "string"
+              },
+              {
+                "SourceFieldName": "JOB_CLASS_CODE",
+                "Fieldlink": "JobClass",
+                "Type": "codes",
+                "CodesTable": "JOB_CLASS"
+              },
+              {
+                "SourceFieldName": "DRIVERS_LIC_NO",
+                "Fieldlink": "DriverLicNo",
+                "Type": "string"
+              },
+              {
+                "SourceFieldName": "SUPERVISOR_EMPLOYEE_NUMBER",
+                "Fieldlink": "SupEmpNumber",
+                "Type": "string"
+              },
+
+              {
+                "SourceFieldName": "SUPERVISOR_TAX_ID",
+                "Fieldlink": "SupTaxId",
                 "Type": "string"
               }
             ]
@@ -7822,7 +8239,7 @@
             "FieldName": "submittedActionType",
             "propertyname": "submittedActionType"
           },
-          
+
           {
 
             "FieldName": "submittedInjuredPartySSN",
@@ -10696,7 +11113,7 @@
             "propertyname": "entityMMSEARowId"
           }
           // sbose34 added for RMA-102503-end
-          
+
         ]
       },
       "Payment": {
@@ -10794,8 +11211,211 @@
             "propertyname": "poNumber"
           }
         ]
+      },
+      "EMPLOYEE": {
+        "Fields": [
+          {
+            "FieldName": "CostCenterCode",
+            "propertyname": "costCenterCode",
+            "parentproperty": "employeeEntity"
+          },
+          {
+            "FieldName": "SSN",
+            "propertyname": "taxId",
+            "parentproperty": "employeeEntity"
+          },
+          {
+            "FieldName": "HireDate",
+            "propertyname": "dateHired"
+          },
+          {
+            "FieldName": "FillerSize",
+            "propertyname": "fillerSize"
+          },
+          {
+            "FieldName": "BirthDate",
+            "propertyname": "birthDate",
+            "parentproperty": "employeeEntity"
+          },
+          {
+            "FieldName": "Sex",
+            "propertyname": "sexCode",
+            "parentproperty": "employeeEntity"
+
+          },
+          {
+            "FieldName": "MaritalStatus",
+            "propertyname": "maritalStatCode"
+          },
+          {
+
+            "FieldName": "Phone",
+            "propertyname": "phone2",
+            "parentproperty": "employeeEntity"
+          },
+          {
+
+            "FieldName": "Addr1",
+            "propertyname": "addr1",
+            "parentproperty": "employeeEntity"
+          },
+          {
+            "FieldName": "Addr2",
+            "propertyname": "addr2",
+            "parentproperty": "employeeEntity"
+          },
+          {
+
+            "FieldName": "City",
+            "propertyname": "city",
+            "parentproperty": "employeeEntity"
+          },
+          {
+
+            "FieldName": "State",
+            "propertyname": "stateId",
+            "parentproperty": "employeeEntity"
+          },
+          {
+            "FieldName": "ZipCode",
+            "propertyname": "zipCode",
+            "parentproperty": "employeeEntity"
+          },
+          {
+            "FieldName": "NcciClassCode",
+            "propertyname": "ncciClassCode"
+          },
+          {
+            "FieldName": "DepartmentAbbrev",
+            "propertyname": "deptAssignedEid"
+          },
+          {
+
+            "FieldName": "County",
+            "propertyname": "county",
+            "parentproperty": "employeeEntity"
+          },
+          {
+            "FieldName": "Country",
+            "propertyname": "countryCode",
+            "parentproperty": "employeeEntity"
+          },
+          {
+
+            "FieldName": "WorkPhone",
+            "propertyname": "phone1",
+            "parentproperty": "employeeEntity"
+          },
+          {
+
+            "FieldName": "FaxNumber",
+            "propertyname": "faxNumber",
+            "parentproperty": "employeeEntity"
+          },
+          {
+            "FieldName": "TerminationDate",
+            "propertyname": "termDate"
+          },
+          {
+            "FieldName": "PayTypeCode",
+            "propertyname": "payTypeCode"
+          },
+          {
+            "FieldName": "ActiveFlag",
+            "propertyname": "activeFlag"
+          },
+          {
+            "FieldName": "FullTimeFlag",
+            "propertyname": "fullTimeFlag"
+          },
+          {
+            "FieldName": "ExemptFlag",
+            "propertyname": "exemptStatusFlag"
+          },
+          {
+            "FieldName": "EmpNumber",
+            "propertyname": "employeeNumber"
+          },
+          {
+            "FieldName": "PositionCode",
+            "propertyname": "positionCode"
+          },
+          {
+            "FieldName": "Email",
+            "propertyname": "emailAddress",
+            "parentproperty": "employeeEntity"
+          },
+          {
+            "FieldName": "FirstName",
+            "propertyname": "firstName",
+            "parentproperty": "employeeEntity"
+          },
+          {
+
+            "FieldName": "MiddleName",
+            "propertyname": "middleName",
+            "parentproperty": "employeeEntity"
+          },
+          {
+            "FieldName": "LastName",
+            "propertyname": "lastName",
+            "parentproperty": "employeeEntity"
+          },
+          {
+
+            "FieldName": "AKAs",
+            "propertyname": "alsoKnownAs",
+            "parentproperty": "employeeEntity"
+          },
+          {
+            "FieldName": "HourlyRate",
+            "propertyname": "hourlyRate"
+          },
+          {
+            "FieldName": "WeeklyRate",
+            "propertyname": "weeklyRate"
+          },
+          {
+
+            "FieldName": "SupFirstName",
+            "propertyname": "supervisorFirstName"
+          },
+          {
+
+            "FieldName": "SupLastName",
+            "propertyname": "supervisorLastName"
+          },
+          {
+            "FieldName": "JobClass",
+            "propertyname": "jobClassCode"
+          },
+          {
+            "FieldName": "DriverLicNo",
+            "propertyname": "driversLicNo"
+          },
+          {
+            "FieldName": "SupEmpNumber",
+            "propertyname": "supervisorEmployeeNumber"
+          },
+          {
+            "FieldName": "SupTaxId",
+            "propertyname": "supervisorTaxID"
+          },
+          {
+            "FieldName": "supervisorEid",
+            "propertyname": "supervisorEid"
+          },
+          {
+            "FieldName": "HTTPMethod",
+            "propertyname": "HTTPMethod"
+          },
+          {
+            "FieldName": "employeeEid",
+            "propertyname": "employeeEid"
+          }
+        ]
       }
-      
+
     }
   }
 }

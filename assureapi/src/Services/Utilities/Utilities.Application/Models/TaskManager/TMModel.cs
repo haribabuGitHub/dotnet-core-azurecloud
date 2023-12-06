@@ -55,7 +55,7 @@ namespace Utilities.Application.Models.TaskManager
         /// <summary>
         /// Gets or sets the Config Id
         /// </summary>
-        public string ConfigId { get; set; }
+        public int ConfigId { get; set; }
 
         /// <summary>
         /// Gets or sets the Config Name

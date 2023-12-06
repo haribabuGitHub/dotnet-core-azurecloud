@@ -21,25 +21,39 @@ namespace Utilities.API.Helpers.TaskManager
     using Quartz;
     using Utilities.Application.Models.TaskManager;
     using Claims.ExtractTool.Models;
+    using DocumentFormat.OpenXml.Office2016.Drawing.ChartDrawing;
+    using Utilities.Application.Models.NcciStates;
+    using Newtonsoft.Json.Linq;
+    using System.IO;
+    using ImportTools.Models;
+    using Claims.DataModel;
+    using Codes = Claims.Models.Codes;
 
     /// <summary>
     /// Import-Extract Task Helper class.
     /// </summary>
     public class ImportExtractHelper
     {
+
+        //private readonly Dictionary<string, string> dictSuppCat = new Dictionary<string, string>
+        //{
+        //    { "dds", "claim,payment,event,plan,medwatch" },
+        //    { "pus", "payment" },
+        //};
+
         private readonly Dictionary<string, string> dictSuppGlossary = new Dictionary<string, string>
         {
-            //{ "claim", "ALLOW_CLAIM_MAP" },
+            { "claim", "ALLOW_CLAIM_MAP" },
             { "payment", "ALLOW_PAY_MAP" },
-            //{ "event", "ALLOW_EVENT_MAP" },
-            //{ "plan", "ALLOW_PLAN_MAP" },
-            //{ "medwatch", "ALLOW_MEDWATCH_MAP" },
+            { "event", "ALLOW_EVENT_MAP" },
+            { "plan", "ALLOW_PLAN_MAP" },
+            { "medwatch", "ALLOW_MEDWATCH_MAP" },
         };
 
 
         private readonly Dictionary<string, string> dictSuppTables = new Dictionary<string, string>
         {
-            //{ "claim", "DDS_CLAIM_USR_SUPP_MAP" },
+            //{ "claim", "DDS_CLAIM_USR_SUPP_MAP" }, DA_USER_SUPP_MAP (cat_id)
             { "payment", "DDS_PAYMENT_USR_SUPP_MAP" },
             //{ "event", "DDS_EVENT_USR_SUPP_MAP" },
             //{ "plan", "DDS_STD_PLAN_USR_SUPP_MAP" },
@@ -138,6 +152,8 @@ namespace Utilities.API.Helpers.TaskManager
                 }
 
                 sql.Append(" ORDER BY CONFIG_ID DESC ");
+                optionSet.TaskTypeId = taskTypeId;
+                optionSet.SubTaskTypeId = subTaskId;
             }
 
             using (DbReader reader = DbFactory.ExecuteReader(this.objUser.ConnectionStrings.TaskManagerDataSource, sql.ToString()))
@@ -145,7 +161,7 @@ namespace Utilities.API.Helpers.TaskManager
                 if (reader.Read())
                 {
                     optionSet.ConfigJson = Conversion.ConvertObjToStr(reader.GetValue("CONFIG_JSON"));
-                    optionSet.SuppUserConfigJson = Conversion.ConvertObjToStr(reader.GetValue("SUPP_USER_CONFIG"));
+                    //optionSet.SuppUserConfigJson = Conversion.ConvertObjToStr(reader.GetValue("SUPP_USER_CONFIG"));
                     optionSet.TaskTypeId = Conversion.CastToType<int>(Conversion.ConvertObjToStr(reader.GetValue("TASK_TYPE")), out _);
                     optionSet.SubTaskTypeId = Conversion.CastToType<int>(Conversion.ConvertObjToStr(reader.GetValue("SUB_TASK_ID")), out _);
                     if (string.IsNullOrEmpty(subTaskType))
@@ -159,11 +175,14 @@ namespace Utilities.API.Helpers.TaskManager
                         optionSet.OptionSetName = Conversion.ConvertObjToStr(reader.GetValue("OPTIONSET_NAME"));
                     }
 
-                    optionSet.SuppUserConfigJson = Conversion.ConvertObjToStr(reader.GetValue("SUPP_USER_CONFIG"));
-                }
+                    int iconfigId = Conversion.CastToType<int>(Conversion.ConvertObjToStr(reader.GetValue("CONFIG_ID")), out _);
+                    optionSet.ConfigId = string.IsNullOrEmpty(iconfigId.ToString()) ? 0 : iconfigId;
 
+                    //optionSet.SuppUserConfigJson = Conversion.ConvertObjToStr(reader.GetValue("SUPP_USER_CONFIG"));
+                    //optionSet.SuppUserConfigJson = JsonConvert.SerializeObject(this.GetSupplementalInfo(Convert.ToInt32(optionSet.ConfigId), optionSet.TaskTypeId, optionSet.SubTaskTypeId, taskTypeText, this.objUser));
+                }
             }
-            optionSet.SuppUserConfigJson = JsonConvert.SerializeObject(this.GetSupplementalInfo(1, this.objUser));
+
             return optionSet;
         }
 
@@ -570,7 +589,7 @@ namespace Utilities.API.Helpers.TaskManager
                     ImportOptionsetPropertyAttribute authAttr = attr as ImportOptionsetPropertyAttribute;
                     if ((authAttr != null) && (!string.IsNullOrEmpty(authAttr.JsonProertyName)))
                     {
-                      propName = authAttr.JsonProertyName;
+                        propName = authAttr.JsonProertyName;
                     }
                 }
 
@@ -669,23 +688,130 @@ namespace Utilities.API.Helpers.TaskManager
         /// Gets the Supplemental Mappings and View
         /// </summary>
         /// <returns></returns>
-        public List<DASupplementalInfo> GetSupplementalInfo(int p_iConfigId, UserLogin objUser)
+        //public List<DASupplementalInfo> GetSupplementalInfo_old(int p_iConfigId, UserLogin objUser)
+        //{
+        //    List<DASupplementalInfo> suppInfo = new List<DASupplementalInfo>();
+
+        //    foreach (KeyValuePair<string, string> kvp in this.dictSuppGlossary)
+        //    {
+        //        suppInfo.Add(new DASupplementalInfo
+        //        {
+        //            SuppTable = kvp.Key,
+        //            SuppMapView = this.GetSuppTables(kvp.Value, objUser),
+        //            SuppViewFields = this.GetSupplementalFields(kvp.Value, objUser),
+        //            SuppMapping = this.GetSuppMappings(p_iConfigId, kvp.Key, objUser),
+        //            SuppTypeList = this.GetSuppCategoriesForModule("PUS", objUser),
+        //        });
+        //    }
+
+        //    return suppInfo;
+        //}
+
+        //public List<DASupplementalInfo> GetSupplementalInfo(int p_iConfigId, int taskTypeId, int subTaskId, string taskTypeText, UserLogin objUser)
+        public DASupplementals GetSupplementalInfo(DASupplementalsInfoRequest suppInfoReq)
         {
-            List<DASupplementalInfo> suppInfo = new List<DASupplementalInfo>();
+            DASupplementals daSupplementals = new DASupplementals();
+            List<DASupplementalInfo> lstSuppInfo = new List<DASupplementalInfo>();
+            daSupplementals.SupplementalsInfo = lstSuppInfo;
+            daSupplementals.SuppCategoryList = this.GetSuppCategoriesForModule(suppInfoReq.TaskTypeId, suppInfoReq.SubTaskId, suppInfoReq.UserLogin);
 
-            foreach (KeyValuePair<string, string> kvp in this.dictSuppGlossary)
+            daSupplementals.SuppCategoryList.ForEach(suppCat =>
             {
-                suppInfo.Add(new DASupplementalInfo
-                {
-                    SuppTable = kvp.Key,
-                    SuppMapView = this.GetSuppTables(kvp.Value, objUser),
-                    SuppViewFields = this.GetSupplementalFields(kvp.Value, objUser),
-                    SuppMapping = this.GetSuppMappings(p_iConfigId, kvp.Key, objUser),
-                    SuppTypeList = this.GetSuppTypeList(),
-                });
-            }
+                DASupplementalInfo suppInfo = new DASupplementalInfo();
+                suppInfo.SuppCatId = suppCat.SuppCateId;
+                suppInfo.SuppMapView = this.GetSuppTables(suppCat.SuppCateId, suppInfoReq.TaskTypeId, suppInfoReq.SubTaskId, suppInfoReq.UserLogin);
+                suppInfo.SuppViewFields = this.GetSupplementalFields(suppInfo.SuppMapView, suppInfoReq.UserLogin);
+                suppInfo.SuppMapping = this.GetSupplementalMapping(suppInfoReq);
+                lstSuppInfo.Add(suppInfo);
+            });
 
-            return suppInfo;
+            return daSupplementals;
+        }
+
+        private List<ImportTools.Models.MappingConfigField> GetSupplementalMapping(DASupplementalsInfoRequest suppInfoReq)
+        {
+            List<ImportTools.Models.MappingConfigField> lstAllSuppFields = this.ReadDynamicSuppFieldsFromFieldMapping(suppInfoReq);
+            List<ImportTools.Models.MappingConfigField> lstUserMappedSuppFields = this.GetUserDefinedDynamicSuppFieldsMapping(suppInfoReq);
+            lstUserMappedSuppFields.ForEach(userMapSupField =>
+            {
+                ImportTools.Models.MappingConfigField suppField = lstAllSuppFields.FirstOrDefault(x => x.SourceFieldName == userMapSupField.SourceFieldName && x.SuppTableName == userMapSupField.SuppTableName);
+                if (suppField != null)
+                {
+                    this.DeepCopy(userMapSupField, suppField);
+                }
+            });
+            return lstAllSuppFields;
+        }
+
+        public List<ImportTools.Models.MappingConfigField> ReadDynamicSuppFieldsFromFieldMapping(DASupplementalsInfoRequest suppInfoReq)
+        {
+            JObject json = JObject.Parse(File.ReadAllText(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "ImportResources", "fieldsmapping.json")));
+
+            var section = json.SelectToken("Mapping").SelectToken("Tools").SelectToken("['PUS']").SelectToken("CSV").SelectToken("Payment").SelectToken("['Fields']").Children();
+            var metadata_section = json.SelectToken("Mapping").SelectToken("Tools").SelectToken("['PUS']").SelectToken("['CSV']").SelectToken("['Payment']").SelectToken("['Fields']").Children();
+            var metadata_section1 = json.SelectToken("Mapping").SelectToken("Tools").SelectToken("['PUS']").SelectToken("CSV").SelectToken("Payment").SelectToken("Fields").Children();
+
+            JArray jArr = JArray.FromObject(section);
+            List<ImportTools.Models.MappingConfigField> lstSuppFields = jArr.ToObject<List<ImportTools.Models.MappingConfigField>>();
+
+            var section1 = json.SelectToken("Mapping").SelectToken("Tools").SelectToken("['" + suppInfoReq.TaskTypeText + "']").SelectToken(suppInfoReq.FileFormat).SelectToken(suppInfoReq.ImportType).SelectToken("['Fields']").Children();
+            JArray jArr1 = JArray.FromObject(section1);
+            List<ImportTools.Models.MappingConfigField> lstSuppFields1 = jArr1.ToObject<List<ImportTools.Models.MappingConfigField>>();
+
+
+            List<ImportTools.Models.MappingConfigField> lstDynamicSuppFields = new List<ImportTools.Models.MappingConfigField>();
+            var lstDSupp = lstSuppFields1.Where(x => x.DynamicSupplemental);
+            if (lstDSupp != null)
+            {
+                lstDynamicSuppFields = lstDSupp.ToList();
+            }
+            return lstDynamicSuppFields;
+        }
+
+        public List<ImportTools.Models.MappingConfigField> GetUserDefinedDynamicSuppFieldsMapping(DASupplementalsInfoRequest suppInfoReq)
+        {
+            StringBuilder sql = new StringBuilder();
+            List<ImportTools.Models.MappingConfigField> lstSuppMapp = new List<ImportTools.Models.MappingConfigField>();
+            Dictionary<string, int> dictParams = new Dictionary<string, int>
+            {
+                { "CONFIG_ID", suppInfoReq.ConfigId },
+                { "USER_ID", suppInfoReq.UserLogin.UserId },
+                { "TASK_TYPE_ID", suppInfoReq.TaskTypeId },
+                { "SUB_TASK_ID", suppInfoReq.SubTaskId },
+            };
+
+            sql.Append("SELECT FIELD_NUM, USER_FIELD_NAME, MAP_FLAG, FIELD_TYPE, MAPPED_TABLE, MAPPED_FIELD, NULL_FLAG, VALIDATE_FLAG, CODE_TABLE_ID ");
+            sql.Append(" FROM DA_USER_SUPP_MAP WHERE CONFIG_ID = ~CONFIG_ID~ AND USER_ID = ~USER_ID~ AND TASK_TYPE_ID= ~TASK_TYPE_ID~ AND SUB_TASK_ID = ~SUB_TASK_ID~ ");
+            using (DbReader reader = DbFactory.ExecuteReader(suppInfoReq.UserLogin.ConnectionStrings.TaskManagerDataSource, sql.ToString(), dictParams))
+            {
+                while (reader.Read())
+                {
+                    ImportTools.Models.MappingConfigField suppMap = new ImportTools.Models.MappingConfigField()
+                    {
+                        SourceFieldName = reader.GetString("USER_FIELD_NAME"),
+                        MapFlag = Conversion.ConvertObjToBool(reader.GetValue("MAP_FLAG"), suppInfoReq.UserLogin.ClientId),
+                        Type = reader.GetString("FIELD_TYPE"),
+                        SuppTableName = reader.GetString("MAPPED_TABLE"),
+                        Fieldlink = reader.GetString("MAPPED_FIELD"),
+                        Required = Conversion.ConvertObjToBool(reader.GetValue("NULL_FLAG"), suppInfoReq.UserLogin.ClientId),
+                    };
+                    lstSuppMapp.Add(suppMap);
+                }
+            }
+            return lstSuppMapp;
+        }
+
+        public void DeepCopy(object src, object dest)
+        {
+            var srcprops = src.GetType().GetProperties();
+            foreach (var prop in srcprops)
+            {
+                var destprop = dest.GetType().GetProperties().FirstOrDefault(x => x.Name == prop.Name);
+                if (destprop != null)
+                {
+                    destprop.SetValue(dest, prop.GetValue(src));
+                }
+            }
         }
 
         private List<SubTaskType> GetSuppTypeList()
@@ -858,14 +984,20 @@ namespace Utilities.API.Helpers.TaskManager
         /// </summary>
         /// <param name="tableName">Table Name.</param>
         /// <returns>List of Supplemental Tables.</returns>
-        private List<DASupplementalTables> GetSuppTables(string tableName, UserLogin objUser)
+
+        private List<DASupplementalTables> GetSuppTables(int catId, int taskTypeId, int subTaskId, UserLogin objUser)
         {
             string sql = string.Empty;
             List<DASupplementalTables> listSuppTables = new List<DASupplementalTables>();
+            Dictionary<string, int> dictParams = new Dictionary<string, int>
+            {
+                { "CAT_ID", catId },
+                { "TASK_TYPE_ID", taskTypeId },
+                { "SUB_TASK_ID", subTaskId },
+            };
+            sql = "SELECT DISTINCT TABLE_ID,SYSTEM_TABLE_NAME  FROM DA_SUPP_GLOSSARY WHERE CAT_ID= ~CAT_ID~ AND TASK_TYPE_ID = ~TASK_TYPE_ID~ AND SUB_TASK_ID = ~SUB_TASK_ID~";
 
-            sql = "SELECT DISTINCT TABLE_ID,SYSTEM_TABLE_NAME FROM DDS_SUPP_GLOSSARY WHERE " + tableName + " ='Y' AND MODULE_NAME='PUS'";
-
-            using (DbReader reader = DbFactory.ExecuteReader(objUser.objRiskmasterDatabase.ConnectionString, sql))
+            using (DbReader reader = DbFactory.ExecuteReader(objUser.ConnectionStrings.TaskManagerDataSource, sql, dictParams))
             {
                 while (reader.Read())
                 {
@@ -881,32 +1013,23 @@ namespace Utilities.API.Helpers.TaskManager
         }
 
         /// <summary>
-        /// Gets the list of Supplemental Fields
+        /// Gets the list of supp fields for given supp tables for a supp category.
         /// </summary>
-        /// <param name="columnName">Column Name</param>
-        /// <returns>List of Supplemental Fields</returns>
-        private List<DASupplementalFields> GetSupplementalFields(string columnName, UserLogin objUser)
+        /// <param name="lstSuppTables"></param>
+        /// <param name="objUser"></param>
+        /// <returns></returns>
+        private List<DASupplementalFields> GetSupplementalFields(List<DASupplementalTables> lstSuppTables, UserLogin objUser)
         {
-            string sql = string.Empty;
-            List<string> lstTables = new List<string>();
+            StringBuilder sql = new StringBuilder();
+            Dictionary<string, string> dictParams;
             List<DASupplementalFields> lstSuppFields = new List<DASupplementalFields>();
-
-            sql = "SELECT DISTINCT SYSTEM_TABLE_NAME FROM DDS_SUPP_GLOSSARY WHERE " + columnName + " ='Y'";
-
-            using (DbReader reader = DbFactory.ExecuteReader(objUser.objRiskmasterDatabase.ConnectionString, sql))
+            lstSuppTables.ForEach(suppTable =>
             {
-                while (reader.Read())
-                {
-                    lstTables.Add(Conversion.ConvertObjToStr(reader.GetValue(0)));
-                }
-            }
-
-            foreach (string tableName in lstTables)
-            {
-                sql = "SELECT DISTINCT UPPER(SD.SYS_FIELD_NAME) AS FIELD_NAME, SD.FIELD_ID FROM SUPP_DICTIONARY SD WHERE SD.SUPP_TABLE_NAME = '" + tableName;
-                sql += "' AND SD.FIELD_TYPE NOT IN (7, 20, 31, 10, 25, 12, 22, 13) AND SD.DELETE_FLAG = 0";
-
-                using (DbReader reader = DbFactory.ExecuteReader(objUser.objRiskmasterDatabase.ConnectionString, sql))
+                dictParams = new Dictionary<string, string> { { "SUPP_TABLE_NAME", suppTable.SystemTableName }, };
+                sql.Append("SELECT DISTINCT UPPER(SD.SYS_FIELD_NAME) AS FIELD_NAME, SD.FIELD_ID FROM SUPP_DICTIONARY SD ");
+                sql.Append(" WHERE SD.SUPP_TABLE_NAME = ~SUPP_TABLE_NAME~ ");
+                sql.Append(" AND SD.FIELD_TYPE NOT IN (7, 20, 31, 10, 25, 12, 22, 13) AND SD.DELETE_FLAG = 0 ");
+                using (DbReader reader = DbFactory.ExecuteReader(objUser.objRiskmasterDatabase.ConnectionString, sql.ToString(), dictParams))
                 {
                     while (reader.Read())
                     {
@@ -914,93 +1037,241 @@ namespace Utilities.API.Helpers.TaskManager
                         {
                             FieldId = Conversion.ConvertObjToInt(reader.GetValue("FIELD_ID"), objUser.ClientId),
                             FieldName = Conversion.ConvertObjToStr(reader.GetValue("FIELD_NAME")),
-                            SuppTableName = tableName,
+                            SuppTableName = suppTable.SystemTableName,
                         });
                     }
                 }
-            }
+            });
 
             return lstSuppFields;
         }
 
-        /// <summary>
-        /// Retrieves the List of Supplemental Mappings Saved
-        /// </summary>
-        /// <param name="ConfigId"></param>
-        /// <param name="tableName"></param>
-        /// <returns></returns>
-        private List<DASupplementalMapping> GetSuppMappings(int ConfigId, string tableName, UserLogin objUser)
+
+
+        //private List<DASupplementalTables> GetSuppTables(string tableName, UserLogin objUser)
+        //{
+        //    string sql = string.Empty;
+        //    List<DASupplementalTables> listSuppTables = new List<DASupplementalTables>();
+
+        //    sql = "SELECT DISTINCT TABLE_ID,SYSTEM_TABLE_NAME FROM DDS_SUPP_GLOSSARY WHERE " + tableName + " ='Y' AND MODULE_NAME='PUS'";
+
+        //    using (DbReader reader = DbFactory.ExecuteReader(objUser.objRiskmasterDatabase.ConnectionString, sql))
+        //    {
+        //        while (reader.Read())
+        //        {
+        //            listSuppTables.Add(new DASupplementalTables
+        //            {
+        //                TableId = Conversion.ConvertObjToInt(reader.GetValue("TABLE_ID"), objUser.ClientId),
+        //                SystemTableName = Conversion.ConvertObjToStr(reader.GetValue("SYSTEM_TABLE_NAME")),
+        //            });
+        //        }
+        //    }
+
+        //    return listSuppTables;
+        //}
+
+        ///// <summary>
+        ///// Gets the list of Supplemental Fields
+        ///// </summary>
+        ///// <param name="columnName">Column Name</param>
+        ///// <returns>List of Supplemental Fields</returns>
+        //private List<DASupplementalFields> GetSupplementalFields(string columnName, UserLogin objUser)
+        //{
+        //    string sql = string.Empty;
+        //    List<string> lstTables = new List<string>();
+        //    List<DASupplementalFields> lstSuppFields = new List<DASupplementalFields>();
+
+        //    sql = "SELECT DISTINCT SYSTEM_TABLE_NAME FROM DDS_SUPP_GLOSSARY WHERE " + columnName + " ='Y'";
+
+        //    using (DbReader reader = DbFactory.ExecuteReader(objUser.objRiskmasterDatabase.ConnectionString, sql))
+        //    {
+        //        while (reader.Read())
+        //        {
+        //            lstTables.Add(Conversion.ConvertObjToStr(reader.GetValue(0)));
+        //        }
+        //    }
+
+        //    foreach (string tableName in lstTables)
+        //    {
+        //        sql = "SELECT DISTINCT UPPER(SD.SYS_FIELD_NAME) AS FIELD_NAME, SD.FIELD_ID FROM SUPP_DICTIONARY SD WHERE SD.SUPP_TABLE_NAME = '" + tableName;
+        //        sql += "' AND SD.FIELD_TYPE NOT IN (7, 20, 31, 10, 25, 12, 22, 13) AND SD.DELETE_FLAG = 0";
+
+        //        using (DbReader reader = DbFactory.ExecuteReader(objUser.objRiskmasterDatabase.ConnectionString, sql))
+        //        {
+        //            while (reader.Read())
+        //            {
+        //                lstSuppFields.Add(new DASupplementalFields
+        //                {
+        //                    FieldId = Conversion.ConvertObjToInt(reader.GetValue("FIELD_ID"), objUser.ClientId),
+        //                    FieldName = Conversion.ConvertObjToStr(reader.GetValue("FIELD_NAME")),
+        //                    SuppTableName = tableName,
+        //                });
+        //            }
+        //        }
+        //    }
+
+        //    return lstSuppFields;
+        //}
+
+        ///// <summary>
+        ///// Retrieves the List of Supplemental Mappings Saved
+        ///// </summary>
+        ///// <param name="ConfigId"></param>
+        ///// <param name="tableName"></param>
+        ///// <returns></returns>
+        //private List<DASupplementalMapping> GetSuppMappings(int ConfigId, string tableName, UserLogin objUser)
+        //{
+        //    string sql = string.Empty;
+        //    List<DASupplementalMapping> suppMapp = new List<DASupplementalMapping>();
+        //    int uniCode = 65;
+
+        //    sql = "SELECT FIELD_NUM, USER_FIELD_NAME, MAP_FLAG, FIELD_TYPE, MAPPED_TABLE, MAPPED_FIELD, NULL_FLAG, VALIDATE_FLAG, CODE_TABLE_ID ";
+        //    sql += "FROM " + this.dictSuppTables[tableName] + " WHERE CONFIG_ID = " + ConfigId + " AND USER_ID = " + objUser.objUser.UserId;
+
+        //    using (DbReader reader = DbFactory.ExecuteReader(objUser.objRiskmasterDatabase.ConnectionString, sql))
+        //    {
+        //        while (reader.Read())
+        //        {
+        //            string suppFieldChar = Conversion.ConvertObjToStr(reader.GetValue("USER_FIELD_NAME"));
+        //            suppFieldChar = suppFieldChar[suppFieldChar.Length - 1].ToString().ToUpper();
+        //            if (suppFieldChar != ((char)uniCode).ToString().ToUpper())
+        //            {
+        //                while (uniCode < Convert.ToInt32(Encoding.ASCII.GetBytes(suppFieldChar)[0]))
+        //                {
+        //                    suppMapp.Add(new DASupplementalMapping
+        //                    {
+        //                        FieldNum = string.Empty,
+        //                        UserFieldName = "User_Field_" + ((char)uniCode).ToString(),
+        //                        MapFlag = false,
+        //                        FieldType = 0,
+        //                        MappedTable = "FUNDS_SUPP", //string.Empty,
+        //                        MappedField = string.Empty,
+        //                        NullFlag = false,
+        //                        ValidateFlag = false,
+        //                        CodeTableId = 0,
+        //                    }) ;
+
+        //                    uniCode++;
+        //                }
+        //            }
+
+        //            suppMapp.Add(new DASupplementalMapping
+        //            {
+        //                FieldNum = Conversion.ConvertObjToStr(reader.GetValue("FIELD_NUM")),
+        //                UserFieldName = Conversion.ConvertObjToStr(reader.GetValue("USER_FIELD_NAME")),
+        //                MapFlag = Conversion.ConvertObjToBool(reader.GetValue("MAP_FLAG"), objUser.ClientId),
+        //                FieldType = Conversion.ConvertObjToInt(reader.GetValue("FIELD_TYPE"), objUser.ClientId),
+        //                MappedTable = "FUNDS_SUPP",// Conversion.ConvertObjToStr(reader.GetValue("MAPPED_TABLE")),
+        //                MappedField = Conversion.ConvertObjToStr(reader.GetValue("MAPPED_FIELD")),
+        //                NullFlag = Conversion.ConvertObjToBool(reader.GetValue("NULL_FLAG"), objUser.ClientId),
+        //                ValidateFlag = Conversion.ConvertObjToBool(reader.GetValue("VALIDATE_FLAG"), objUser.ClientId),
+        //                CodeTableId = Conversion.ConvertObjToInt(reader.GetValue("CODE_TABLE_ID"), objUser.ClientId),
+        //            });
+
+        //            uniCode++;
+        //        }
+        //    }
+
+        //    while (uniCode <= 90)
+        //    {
+        //        suppMapp.Add(new DASupplementalMapping
+        //        {
+        //            FieldNum = string.Empty,
+        //            UserFieldName = "User_Field_" + ((char)uniCode).ToString(),
+        //            MapFlag = false,
+        //            FieldType = 0,
+        //            MappedTable = "FUNDS_SUPP",//string.Empty,
+        //            MappedField = string.Empty,
+        //            NullFlag = false,
+        //            ValidateFlag = false,
+        //            CodeTableId = 0,
+        //        });
+
+        //        uniCode++;
+        //    }
+
+        //    return suppMapp;
+        //}
+
+        //private List<SubTaskType> GetSuppCategoriesForModule(string moduleName, UserLogin objUser)
+        //{
+        //    string sql = string.Empty;
+        //    List<SubTaskType> lstItem = new List<SubTaskType>();
+        //    SubTaskType objItem;
+
+        //    Dictionary<string, string> dictSuppCat = this.GetSuppCategories(objUser);
+
+        //    sql = "SELECT DISTINCT SYSTEM_TABLE_NAME FROM DDS_SUPP_GLOSSARY WHERE MODULE_NAME = '" + moduleName + "'";
+        //    string suppTable;
+        //    int i = 1;
+        //    using (DbReader reader = DbFactory.ExecuteReader(objUser.objRiskmasterDatabase.ConnectionString, sql))
+        //    {
+        //        while (reader.Read())
+        //        {
+        //            suppTable = Conversion.ConvertObjToStr(reader.GetValue("SUPP_TABLE_NAME"));
+        //            if (dictSuppCat != null)
+        //            {
+        //                dictSuppCat.TryGetValue(suppTable, out string suppCateName);
+        //                objItem = new SubTaskType
+        //                {
+        //                    Value = i++.ToString(),
+        //                    Label = suppCateName,
+        //                };
+        //                lstItem.Add(objItem);
+        //            }
+        //        }
+        //    }
+
+        //    return lstItem;
+        //}
+
+        private List<DASuppCategory> GetSuppCategoriesForModule(int taskTypeId, int subTaskId, UserLogin objUser)
+        {
+            StringBuilder sql = new StringBuilder();
+            List<DASuppCategory> lstItem = new List<DASuppCategory>();
+            DASuppCategory objItem;
+            Dictionary<string, int> dictParams = new Dictionary<string, int>
+            {
+                { "TASK_TYPE_ID", taskTypeId },
+                { "SUB_TASK_ID", subTaskId },
+            };
+            sql.Append("SELECT DISTINCT DA_SUPP_CATEGORY.CAT_ID, DA_SUPP_CATEGORY.CATEGORY_NAME FROM DA_SUPP_GLOSSARY ");
+            sql.Append("INNER JOIN DA_SUPP_CATEGORY ON DA_SUPP_GLOSSARY.CAT_ID = DA_SUPP_CATEGORY.CAT_ID ");
+            sql.Append("WHERE DA_SUPP_GLOSSARY.TASK_TYPE_ID = ~TASK_TYPE_ID~ AND DA_SUPP_GLOSSARY.SUB_TASK_ID = ~SUB_TASK_ID~");
+            int index = 0;
+            using (DbReader reader = DbFactory.ExecuteReader(objUser.ConnectionStrings.TaskManagerDataSource, sql.ToString(), dictParams))
+            {
+                while (reader.Read())
+                {
+                    objItem = new DASuppCategory
+                    {
+                        SuppCateId = Conversion.CastToType<int>(Conversion.ConvertObjToStr(reader.GetValue("CAT_ID")), out _),
+                        Value = index++,
+                        Label = reader.GetString("CATEGORY_NAME"),
+                    };
+                    lstItem.Add(objItem);
+                }
+            }
+
+            return lstItem;
+        }
+
+        private Dictionary<string, string> GetSuppCategories(UserLogin objUser)
         {
             string sql = string.Empty;
-            List<DASupplementalMapping> suppMapp = new List<DASupplementalMapping>();
-            int uniCode = 65;
+            Dictionary<string, string> dictSuppCat = new Dictionary<string, string>();
+            List<DASupplementalTables> listSuppTables = new List<DASupplementalTables>();
 
-            sql = "SELECT FIELD_NUM, USER_FIELD_NAME, MAP_FLAG, FIELD_TYPE, MAPPED_TABLE, MAPPED_FIELD, NULL_FLAG, VALIDATE_FLAG, CODE_TABLE_ID ";
-            sql += "FROM " + this.dictSuppTables[tableName] + " WHERE CONFIG_ID = " + ConfigId + " AND USER_ID = " + objUser.objUser.UserId;
+            sql = "SELECT * FROM DA_SUPP_CATEGORY";
 
             using (DbReader reader = DbFactory.ExecuteReader(objUser.objRiskmasterDatabase.ConnectionString, sql))
             {
                 while (reader.Read())
                 {
-                    string suppFieldChar = Conversion.ConvertObjToStr(reader.GetValue("USER_FIELD_NAME"));
-                    suppFieldChar = suppFieldChar[suppFieldChar.Length - 1].ToString().ToUpper();
-                    if (suppFieldChar != ((char)uniCode).ToString().ToUpper())
-                    {
-                        while (uniCode < Convert.ToInt32(Encoding.ASCII.GetBytes(suppFieldChar)[0]))
-                        {
-                            suppMapp.Add(new DASupplementalMapping
-                            {
-                                FieldNum = string.Empty,
-                                UserFieldName = "User_Field_" + ((char)uniCode).ToString(),
-                                MapFlag = false,
-                                FieldType = 0,
-                                MappedTable = "FUNDS_SUPP", //string.Empty,
-                                MappedField = string.Empty,
-                                NullFlag = false,
-                                ValidateFlag = false,
-                                CodeTableId = 0,
-                            }) ;
-
-                            uniCode++;
-                        }
-                    }
-
-                    suppMapp.Add(new DASupplementalMapping
-                    {
-                        FieldNum = Conversion.ConvertObjToStr(reader.GetValue("FIELD_NUM")),
-                        UserFieldName = Conversion.ConvertObjToStr(reader.GetValue("USER_FIELD_NAME")),
-                        MapFlag = Conversion.ConvertObjToBool(reader.GetValue("MAP_FLAG"), objUser.ClientId),
-                        FieldType = Conversion.ConvertObjToInt(reader.GetValue("FIELD_TYPE"), objUser.ClientId),
-                        MappedTable = "FUNDS_SUPP",// Conversion.ConvertObjToStr(reader.GetValue("MAPPED_TABLE")),
-                        MappedField = Conversion.ConvertObjToStr(reader.GetValue("MAPPED_FIELD")),
-                        NullFlag = Conversion.ConvertObjToBool(reader.GetValue("NULL_FLAG"), objUser.ClientId),
-                        ValidateFlag = Conversion.ConvertObjToBool(reader.GetValue("VALIDATE_FLAG"), objUser.ClientId),
-                        CodeTableId = Conversion.ConvertObjToInt(reader.GetValue("CODE_TABLE_ID"), objUser.ClientId),
-                    });
-
-                    uniCode++;
+                    dictSuppCat.Add(Conversion.ConvertObjToStr(reader.GetValue("SUPP_TABLE_NAME")), Conversion.ConvertObjToStr(reader.GetValue("CATEGORY_NAME")));
                 }
             }
-
-            while (uniCode <= 90)
-            {
-                suppMapp.Add(new DASupplementalMapping
-                {
-                    FieldNum = string.Empty,
-                    UserFieldName = "User_Field_" + ((char)uniCode).ToString(),
-                    MapFlag = false,
-                    FieldType = 0,
-                    MappedTable = "FUNDS_SUPP",//string.Empty,
-                    MappedField = string.Empty,
-                    NullFlag = false,
-                    ValidateFlag = false,
-                    CodeTableId = 0,
-                });
-
-                uniCode++;
-            }
-
-            return suppMapp;
+            return dictSuppCat;
         }
     }
 }
