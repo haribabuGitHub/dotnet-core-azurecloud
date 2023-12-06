@@ -329,7 +329,10 @@ namespace ClaimsAPI.Controllers
 		{
 			try
 			{
-				Authentication authentication = new Authentication();
+				Authentication authentication = new Authentication
+				{
+					IsSAMLSSOEnabled = this.Request.Query.TryGetValue("IsSSOEnable", out StringValues IsSSOEnable) && Convert.ToBoolean(IsSSOEnable.ToString())
+				};
 				AuthenticationHelper.GetPasswordAndGUID(authentication, this.Request);
 				authentication.UserName = this.UserName;
 				authentication.DsnName = this.DsnName;
