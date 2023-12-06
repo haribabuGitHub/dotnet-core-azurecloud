@@ -493,7 +493,7 @@
 
             if (isXlsx)
             {
-                File.WriteAllBytes(Path.Combine(subDir, fileName), fileDetail.FileContent.ToArray());
+                File.WriteAllBytes(Path.Combine(subDir, fileName.ToUpper()), fileDetail.FileContent.ToArray());
                 logger.LogInformation("xlsx file created successfully");
             }
             else
