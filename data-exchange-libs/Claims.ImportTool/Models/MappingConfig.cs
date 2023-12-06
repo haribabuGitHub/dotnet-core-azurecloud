@@ -182,3 +182,4 @@ namespace ImportTools.Models
         public string PropertyName { get; set; }
         public string ParentProperty { get; set; }
     }
+}
