@@ -160,7 +160,10 @@ namespace ImportTools.Models
         public string AdvancedHeaderTrailerAuthentication { get; set; }
         public char Seperator { get; set; }
 
-        public string MultiCodeSeperator { get; set; } // denotes the seprator for multiplecode look up for dynamic  
+        public string MultiCodeSeperator { get; set; } // denotes the seprator for multiplecode look up for dynamic
+        
+        public string GenericValidation { get; set; } // added for API calling for custom validation which are generic in nature
+
     }
     public class HeaderMappingConfigMedataContent
     {
