@@ -525,6 +525,31 @@ namespace ImportTools.Helpers
         {
             CommonService Common = null;
             Common = new CommonService();
+            List<string> ErrorsList = new List<string>();
+            if (Globals.Metadata.GenericValidation == "true")
+            {
+                string url = Globals.appsettingsConfig.claimsApiUrl + Path.AltDirectorySeparatorChar + "importtool/validation";
+                string result = Common.CallAPI(url, "POST", importToolDataModel, Globals).Result;
+                
+                if (!string.IsNullOrEmpty(result))
+                {
+                    ImportToolDataModel response = Newtonsoft.Json.JsonConvert.DeserializeObject<ImportToolDataModel>(result);
+                    importToolDataModel.InputObject = response.InputObject;
+                    IDictionary<string,dynamic> Errors = (IDictionary<string,dynamic>)response.InputObject;
+                    foreach (string error in Errors["RequiredFields"])
+                    {
+                        ErrorsList.Add(error);
+                    }
+                    if(ErrorsList.Count>0)
+                    {
+                        importToolDataModel.Errors.Add(Globals.ValidationErrors, ErrorsList);
+                        importToolDataModel.ClaimsRefId = "0";
+                        _Logger.LogValidationErrorsinStaging(importToolDataModel, Globals);
+                        _DbLayer.ReplaceCollection(importToolDataModel, Globals);
+                        ErrorsList.Clear();
+                    }
+                }
+            }
             string sURL = Globals.appsettingsConfig.rmAApiUrl + Path.AltDirectorySeparatorChar + "ImportToolValidation";
             string sresponse = Common.CallAPI(sURL, "POST", importToolDataModel, Globals).Result;
             RmAApi rmAApi = new RmAApi();

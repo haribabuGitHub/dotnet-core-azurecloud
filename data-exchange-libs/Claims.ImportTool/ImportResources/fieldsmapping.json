@@ -5978,7 +5978,8 @@
               "PreImportApiCallUrl": "transaction/{transId}",
               "PreImportApiCallHTTPMethod": "GET",
               "SourceErrorField": "TRANS_ID",
-              "SourceErrorValue": "transId"
+              "SourceErrorValue": "transId",
+              "GenericValidation": "true"
             },
             "Fields": [
               {
