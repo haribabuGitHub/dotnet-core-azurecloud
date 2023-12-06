@@ -198,17 +198,17 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     switch (feeScheduleList.feeScheduleList[i].DbType)
                     {
                         case "12":
-                            feeScheduleList.feeScheduleList[i].ActionTitle = "Basic Table";
+                            feeScheduleList.feeScheduleList[i].ActionTitle = GetResourcseName("'lblBasicTable'");
                             feeScheduleList.feeScheduleList[i].IsActionEnable = true;
                             break;
                         case "14":
-                            feeScheduleList.feeScheduleList[i].ActionTitle = "Modifier Values";
+                            feeScheduleList.feeScheduleList[i].ActionTitle = GetResourcseName("'lblModifierVal'");
                             feeScheduleList.feeScheduleList[i].IsActionEnable = true;
-                            feeScheduleList.feeScheduleList[i].ExtendedTitle = "Extended Table";
+                            feeScheduleList.feeScheduleList[i].ActionTitle = GetResourcseName("'lblExtendedTable'");
                             feeScheduleList.feeScheduleList[i].IsExtendedTable = true;
                             break;
                         case "15":
-                            feeScheduleList.feeScheduleList[i].ActionTitle = "Factor";
+                            feeScheduleList.feeScheduleList[i].ActionTitle = GetResourcseName("'lblFactor'");
                             feeScheduleList.feeScheduleList[i].IsActionEnable = true;
                             break;
                         case "16":
@@ -216,11 +216,11 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                             feeScheduleList.feeScheduleList[i].IsActionEnable = false;
                             break;
                         case "20":
-                            feeScheduleList.feeScheduleList[i].ActionTitle = "Per Diem";
+                            feeScheduleList.feeScheduleList[i].ActionTitle = GetResourcseName("'lblperdiem'");
                             feeScheduleList.feeScheduleList[i].IsActionEnable = true;
                             break;
                         default:
-                            feeScheduleList.feeScheduleList[i].ActionTitle = "Modifier Values";
+                            feeScheduleList.feeScheduleList[i].ActionTitle = GetResourcseName("'lblModifierVal'");
                             feeScheduleList.feeScheduleList[i].IsActionEnable = true;
                             break;
                     }
@@ -643,6 +643,13 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             }
 
             return true;
+        }
+
+        public string GetResourcseName(string resource)
+        {
+            string sql = string.Format("SELECT RESOURCE_VALUE from LOCAL_RESOURCE where RESOURCE_KEY = {0} ", resource);
+            string value = Conversion.ConvertObjToStr(DbFactory.ExecuteScalar(this.connectionStrings.ViewDataSource, sql));
+            return value;
         }
     }
 }
