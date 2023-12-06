@@ -681,7 +681,7 @@ namespace ImportTools.Helpers
                     dynamic freetext = new ExpandoObject();
                     freetext.caption = config.Caption;
                     freetext.fieldName = config.PropertyName;
-                    freetext.fieldtype = config.Type;
+                    freetext.fieldType = config.Type;
                     freetext.supptablename = config.SuppTableName;
                     freetext.value = spropertyvalue;
                     propertyvalue = freetext;

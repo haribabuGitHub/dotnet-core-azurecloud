@@ -42,7 +42,7 @@ namespace ImportTool.Infrastructure.Application
         public static ValidateDataModel DataValidation(ValidateDataModel data, UserLogin userLogin, IConfiguration configKeys, ConnectionStrings connectionStringKeys)
         {
             // to do // in future may we require to handle normal generic field validation as well
-            if (data.InputObject["supplementals"].Count > 0)
+            if (data.InputObject.ContainsKey("supplementals"))
             {
                data = ValidateSupplementals(data,userLogin,configKeys,connectionStringKeys);
             }
