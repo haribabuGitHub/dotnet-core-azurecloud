@@ -73,16 +73,6 @@ namespace Utilities.API.Helpers
         private const int BILLINGSYSTEMSETUPFUNCID = 1201100;
 
         /// <summary>
-        /// BRS Fee Schedule.
-        /// </summary>
-        private const int BRSFEESCHEDULEFNCID = 1202300;
-
-        /// <summary>
-        /// BRS Import Fee Schedule.
-        /// </summary>
-        private const int BRSIMPORTFEESCHEDULEFNCID = 1202400;
-
-        /// <summary>
         /// BRS Setting.
         /// </summary>
         private const int BRSSETTINGFNCID = 1202200;
