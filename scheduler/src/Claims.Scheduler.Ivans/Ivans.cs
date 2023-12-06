@@ -36,6 +36,7 @@
             this.jobLogger = logger;
             this.connectionStringKeys = connectionStrings;
             this.configKeys = configuration;
+            jobLogger.LogInformation("Temp Log {Message}", "Job Execution Started");
 
         }
 
@@ -58,6 +59,7 @@
         /// <exception cref="RMAppException"></exception>
         public string Execute()
         {
+            jobLogger.LogInformation("Temp Log {Message}", "Under Execution Method");
             int argCount = (this.parms == null) ? 0 : this.parms.Count;
             int languageCode;
             string Response;
@@ -71,7 +73,7 @@
                     throw new RMAppException(Globalization.GetString("Claims.Scheduler.Ivans.AuthenticationFailure", iClientId, languageCode.ToString()));
                 }
             }
-
+            jobLogger.LogInformation("Temp Log {Message}", "Settings Found ");
             if (oUserLogin != null)
             {
 
@@ -263,6 +265,7 @@
                 {
                     { "DTTM_RCD_ADDED", FromDate }
                 };
+                    jobLogger.LogInformation("Temp Log before Execution for all claims {sSQL}{Fromdate}", sSQLForClaims, FromDate);
                     using DbReader objRdr = DbFactory.ExecuteReader(oUserLogin.objRiskmasterDatabase.ConnectionString, sSQLForClaims, dictParamnsClaims);
                      
                     while (objRdr.Read())
@@ -273,12 +276,12 @@
                         dictParamns.Add("CLAIM_ID", iClaimId);
 
                         sbSQL.Append("SELECT C.CLAIM_NUMBER,C.DATE_OF_CLAIM,C.DTTM_RCD_ADDED,SC.SHORT_CODE AS CLAIM_STATUS_CODE, C.CLAIM_STATUS_CODE AS CLAIM_STATUS_CODE_ID, E.EVENT_DESCRIPTION  FROM CLAIM C INNER JOIN EVENT E on E.EVENT_ID = C.EVENT_ID LEFT JOIN CODES_TEXT SC ON SC.CODE_ID = C.CLAIM_STATUS_CODE WHERE C.CLAIM_ID = ~CLAIM_ID~ ");
-
+                        jobLogger.LogInformation("Temp Log claim id found {ssql}{claimid}", sbSQL, iClaimId);
                         using (DbReader objRdrNum = DbFactory.ExecuteReader(oUserLogin.objRiskmasterDatabase.ConnectionString, sbSQL.ToString(), dictParamns))
                         {
                             if (objRdrNum.Read())
                             {
-
+                                jobLogger.LogInformation("Temp Log claim details found {claimNumber}", sClaimNumber);
                                 sClaimNumber = objRdrNum.GetString("CLAIM_NUMBER");
                                 sClaimStatusCd = GetIvansCode(GetIvansTableName("ClaimStatus"), objRdrNum.GetInt("CLAIM_STATUS_CODE_ID"));
                                 DateTime ClaimDateRptd = Conversion.ToDate(objRdrNum.GetString("DTTM_RCD_ADDED"));
@@ -309,19 +312,23 @@
                                 GetClaimant(oUserLogin, iClaimId, ref objRoot);
                                 json.AppendLine("Claimant Executed, ");
 
+                                    jobLogger.LogInformation("Temp Log {message}", json.ToString());
                                 GetAdjuster(oUserLogin, iClaimId, ref objRoot);
                                 json.AppendLine("Adjuster Executed, ");
+                                    jobLogger.LogInformation("Temp Log {message}", json.ToString());
 
 
                                 GetPolicyDetails(oUserLogin, iClaimId, ref objRoot);
                                 json.AppendLine("Policy Details Executed, ");
 
+                                    jobLogger.LogInformation("Temp Log {message}", json.ToString());
                                 GetInsured(oUserLogin, iClaimId, ref objRoot);
                                 json.AppendLine("Insured Executed, ");
 
-
+                                    jobLogger.LogInformation("Temp Log {message}", json.ToString());
                                 GetClaimAddress(oUserLogin, iClaimId, ref objRoot);
                                 json.AppendLine("Claim Address Executed, ");
+                                    jobLogger.LogInformation("Temp Log {message}", json.ToString());
 
                                 PostDataToIvans(objRoot);
 
@@ -357,6 +364,7 @@
 
             try
             {
+                jobLogger.LogInformation("Temp Log {message}", "Data Posting Started");
 
                 string json = JsonConvert.SerializeObject(objRoot);
 
@@ -374,10 +382,11 @@
                 }
                 else
                 {
-
+                    jobLogger.LogInformation("Temp Log {message}", "Data Posting Started with url");
                     response = client.PostAsync(URL, contentPost).Result;
                     if (response != null)
                     {
+                        jobLogger.LogInformation("Temp Log {message}", "Response received");
                         ProcessResponse(response, objRoot);
                     }
                     else 
@@ -406,11 +415,13 @@
             {
                 if (response!.IsSuccessStatusCode)
                 {
+                    jobLogger.LogInformation("Temp Log {message}", "Successfull response ");
                     Task<string> ResponseMessage = response.Content.ReadAsStringAsync();
                     dynamic ?res = JsonConvert.DeserializeObject(value: ResponseMessage.Result) ;
                     string TranscationID = string.Empty;
                     if (res != null)
                     {
+                        jobLogger.LogInformation("Temp Log {message}", "TransID Found ");
                         TranscationID = (string)res.SelectToken("$._embedded.ivansAPSResult.transactionId");
 
                     }
@@ -602,8 +613,9 @@
             }
             if (FromDate != null)
             {
-                
+                jobLogger.LogInformation("Temp Log From Date {FromDate}",  FromDate);
                 sSQL = GetClaimsFromActivityLogsetup();
+                jobLogger.LogInformation("Temp Log sSQL for all claims {sSQL}", sSQL);
                 jsonForIvans = GetIvansJson(oUserLogin, sSQL.ToString(), FromDate, ref objIvansJson);
             }
             return Convert.ToString(jsonForIvans);
