@@ -61,6 +61,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             };
 
 		readonly int m_iClientId = 0;
+        readonly IConfiguration configKeys;
 
         /// <summary>
         /// Connection String List property
@@ -76,7 +77,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 			ConnectString = p_sConnString;
 			m_iClientId = p_iClientId;
 			connectionStrings = ConnectionStringKeys;
-
+            configKeys = configJson;
             this.Initialize();
 		}
 
@@ -199,17 +200,17 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     switch (feeScheduleList.feeScheduleList[i].DbType)
                     {
                         case "12":
-                            feeScheduleList.feeScheduleList[i].ActionTitle = "Basic Table";
+                            feeScheduleList.feeScheduleList[i].ActionTitle = CommonFunctions.FilterBusinessMessage(Globalization.GetLocalResourceString("lblBasicTable",2, "682", m_iClientId), configKeys);
                             feeScheduleList.feeScheduleList[i].IsActionEnable = true;
                             break;
                         case "14":
-                            feeScheduleList.feeScheduleList[i].ActionTitle = "Modifier Values";
+                            feeScheduleList.feeScheduleList[i].ActionTitle = CommonFunctions.FilterBusinessMessage(Globalization.GetLocalResourceString("lblModifierVal", 2, "682", m_iClientId), configKeys);
                             feeScheduleList.feeScheduleList[i].IsActionEnable = true;
-                            feeScheduleList.feeScheduleList[i].ExtendedTitle = "Extended Table";
+                            feeScheduleList.feeScheduleList[i].ActionTitle = CommonFunctions.FilterBusinessMessage(Globalization.GetLocalResourceString("lblExtendedTable", 2, "682", m_iClientId), configKeys);
                             feeScheduleList.feeScheduleList[i].IsExtendedTable = true;
                             break;
                         case "15":
-                            feeScheduleList.feeScheduleList[i].ActionTitle = "Factor";
+                            feeScheduleList.feeScheduleList[i].ActionTitle = CommonFunctions.FilterBusinessMessage(Globalization.GetLocalResourceString("lblFactor", 2, "682", m_iClientId), configKeys);
                             feeScheduleList.feeScheduleList[i].IsActionEnable = true;
                             break;
                         case "16":
@@ -217,11 +218,11 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                             feeScheduleList.feeScheduleList[i].IsActionEnable = false;
                             break;
                         case "20":
-                            feeScheduleList.feeScheduleList[i].ActionTitle = "Per Diem";
+                            feeScheduleList.feeScheduleList[i].ActionTitle = CommonFunctions.FilterBusinessMessage(Globalization.GetLocalResourceString("lblperdiem", 2, "682", m_iClientId), configKeys);
                             feeScheduleList.feeScheduleList[i].IsActionEnable = true;
                             break;
                         default:
-                            feeScheduleList.feeScheduleList[i].ActionTitle = "Modifier Values";
+                            feeScheduleList.feeScheduleList[i].ActionTitle = CommonFunctions.FilterBusinessMessage(Globalization.GetLocalResourceString("lblModifierVal", 2, "682", m_iClientId), configKeys);
                             feeScheduleList.feeScheduleList[i].IsActionEnable = true;
                             break;
                     }
@@ -655,5 +656,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
             return true;
         }
+
     }
 }
