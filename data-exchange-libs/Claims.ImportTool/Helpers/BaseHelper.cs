@@ -406,6 +406,8 @@ namespace ImportTools.Helpers
                 var fieldmappingsection = m_oConfig.GetSection("Mapping").GetSection("FieldMapping").GetSection(Globals.ImportType).GetSection("Fields");
                 List<FieldMapping> lstFieldMapping = fieldmappingsection.Get<List<FieldMapping>>();
 
+                Globals.FieldsMapping = lstFieldMapping;
+
                 //sbose34 added for RMA-99987 -start
                 var headersection = m_oConfig.GetSection("Mapping").GetSection("Tools").GetSection(Globals.ImportTaskType).GetSection(Globals.FileFormat).GetSection(Globals.ImportType).GetSection("Header").GetSection("Fields");
                 Globals.HeaderRawConfig = headersection.Get<List<MappingConfigField>>();
@@ -592,7 +594,7 @@ namespace ImportTools.Helpers
                     TaskType = Globals.ImportTaskType,
                     ImportType = Globals.ImportType,
                     ValidationDone = false,
-                    FieldsmappingPath = Globals.FieldMappingfile
+                    FieldsMapping = Globals.FieldsMapping
                 };
                 details.Optionset = new Optionset
                 {

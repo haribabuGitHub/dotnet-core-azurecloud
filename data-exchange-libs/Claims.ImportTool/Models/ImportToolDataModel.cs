@@ -147,12 +147,13 @@ namespace ImportTools.Models
         public bool Revalidate { get; set; } //= true
         public List<MappingConfigField> Sourceobject { get; set; }
         public bool DataVerification { get; set; }
-        public string FieldsmappingPath { get; set; }
 
         //sbose34 added for HeaderTrailer File Processing -RMA-99987
         public IDictionary<string, dynamic> HeaderJson { get; set; }
         public IDictionary<string, dynamic> TrailerJson { get; set; }
         public List<IDictionary<string, dynamic>> DetailsJson { get; set; }
         public int DetailsCount { get; set; }
+
+        public List<FieldMapping> FieldsMapping { get; set; }
     }
 }
