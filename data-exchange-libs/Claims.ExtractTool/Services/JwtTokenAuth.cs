@@ -64,9 +64,7 @@ namespace Claims.ExtractTool.Services
                 StringBuilder sb = new StringBuilder();
                 string error = Globalization.GetString("Claims.Scheduler.ExtractTool.ErrorFetchingJWT", Convert.ToInt32(RMCryptography.DecryptString(jwtParms.ClientId)), jwtParms.LanguageCode);
                 sb.AppendLine(error);
-                string log = sb.ToString();
                 sb.AppendLine(ex.Message);
-                logger.LogError("{log}",log);
                 Exception exception = new Exception(sb.ToString());
                 throw exception;
             }

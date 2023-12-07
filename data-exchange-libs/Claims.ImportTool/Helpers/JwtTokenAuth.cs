@@ -42,7 +42,6 @@ namespace ImportTools.Helpers
                     if (responseString.ToLower().Contains("unauthorized"))
                     {
                         Exception exception = new Exception(Globalization.GetString("Claims.Scheduler.ImportTool.ErrorUpdatingJWT", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()));
-                        LoggingProcess.ProcessLogger(exception.Message, (int)LoggingProcess.LogType.Error, Globals);
                         throw exception;
                     }
                     jwt = JsonSerializer.Deserialize<string>(response.Content.ReadAsStringAsync().Result);
@@ -50,7 +49,6 @@ namespace ImportTools.Helpers
                     {
 
                         Exception exception = new Exception(Globalization.GetString("Claims.Scheduler.ImportTool.rmAUXToolsError", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()));
-                        LoggingProcess.ProcessLogger(exception.Message, (int)LoggingProcess.LogType.Error, Globals);
                         throw exception;
                     }
                 }
@@ -59,9 +57,9 @@ namespace ImportTools.Helpers
             }
             catch (Exception ex)
             {
-
-                LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.ImportTool.JWTError", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()) + ex.Message, (int)LoggingProcess.LogType.Error, Globals);
-                throw;
+                string error = Globalization.GetString("Claims.Scheduler.ImportTool.JWTError", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()) + ex.Message;
+                Exception exception = new Exception(error);
+                throw exception;
             }
         }
     }
