@@ -261,13 +261,9 @@
                 {
 
                     Dictionary<string, int> dictParamns = new();
-                    Dictionary<string, string> dictParamnsClaims = new()
-                {
-                    { "DTTM_RCD_ADDED", FromDate }
-                };
-                    jobLogger.LogInformation("Temp Log before Execution for all claims {sSQL}{Fromdate}", sSQLForClaims, FromDate);
-                    using DbReader objRdr = DbFactory.ExecuteReader(oUserLogin.objRiskmasterDatabase.ConnectionString, sSQLForClaims, dictParamnsClaims);
-                     
+
+                    jobLogger.LogInformation("Temp Log before Execution for all claims {sSQL}", sSQLForClaims);
+                    using DbReader objRdr = DbFactory.ExecuteReader(oUserLogin.objRiskmasterDatabase.ConnectionString, sSQLForClaims);
                     while (objRdr.Read())
                     {
                         sbSQL.Clear();
@@ -614,22 +610,22 @@
             if (FromDate != null)
             {
                 jobLogger.LogInformation("Temp Log From Date {FromDate}",  FromDate);
-                sSQL = GetClaimsFromActivityLogsetup();
+                sSQL = GetClaimsFromActivityLogsetup(FromDate);
                 jobLogger.LogInformation("Temp Log sSQL for all claims {sSQL}", sSQL);
                 jsonForIvans = GetIvansJson(oUserLogin, sSQL.ToString(), FromDate, ref objIvansJson);
             }
             return Convert.ToString(jsonForIvans);
         }
 
-        private static StringBuilder GetClaimsFromActivityLogsetup()
+        private static StringBuilder GetClaimsFromActivityLogsetup(string ?sFromDate)
         {
             StringBuilder sSql = new();
             sSql.Append("SELECT CLAIM_ID ");
             sSql.Append("FROM CLAIM_ACTIVITY_LOG WHERE ACTIVITY_TYPE_CODE IN ");
             sSql.Append("( ");
             sSql.Append("SELECT ACTIVITY_TYPE_CODE FROM CLAIM_ACT_LOG_DEF where Ready_For_Extract = -1 ");           
-            sSql.Append(')');
-            sSql.Append("AND DTTM_RCD_ADDED > '~DTTM_RCD_ADDED~' GROUP BY CLAIM_ID");
+            sSql.Append(") ");            
+            sSql.Append(String.Format(@"AND DTTM_RCD_ADDED > '{0}' GROUP BY CLAIM_ID", sFromDate));
 
             return sSql;
         }
