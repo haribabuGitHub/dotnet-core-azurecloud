@@ -13,7 +13,6 @@
     using System.Collections.Specialized;
     using System.IO;
     using System.Linq;
-    using System.Runtime.InteropServices;
     using System.Xml;
     using Utilities.Application.Models.ImportFeeSchedule;
     using static Claims.Models.Enums;
@@ -57,6 +56,7 @@
 		private readonly bool bCloudDeployed = false;
 		public readonly string m_sConnStr;
 		private readonly bool bIsSucess = false;
+        private readonly bool isLinux;
 		public string StrBRSSourcePath => m_strBRSSourcePath;
 		public string StrBRSTargetPath => m_strBRSTargetPath;
 		public XmlDocument ObjXmlDoc => m_objXmlDoc;
@@ -86,6 +86,7 @@
             m_strBRSTargetPath = RMConfigurator.CombineFilePath(objRMConfig.UserDataPath, "BRSTargetFolder");
             m_iClientId = p_userLogin.ClientId;
             UserLogin = p_userLogin;
+            isLinux = Conversion.ConvertStrToBool(RMConfigurationManager.GetAppSetting(this.UserLogin.Configuration, "UseFeeScheduleLinux", this.UserLogin.ClientId, this.UserLogin.objUser.NlsCode, this.UserLogin.AuthToken));
         }
 
         public XmlDocument UploadFeeScheduleFile()
@@ -180,7 +181,7 @@
 
         private void UploadFileSystemToTempTable(string fileName, ImportFeeScheduleModel importFeeScheduleModel)
         {
-            if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
+            if (!isLinux)
             {
                 string sFileStorageLocation = this.UserLogin.Configuration.GetValue<string>("TempFileStorageMode");
                 EFileStorageType enumFileStorageType = (EFileStorageType)Enum.Parse(typeof(EFileStorageType), sFileStorageLocation);
@@ -390,7 +391,8 @@
                     objSchedule.CronDescription = ExpressionDescriptor.GetDescription(cronExpression);
 
                     objTaskManager.SaveSettings(objSchedule);
-                    if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
+                    
+                    if (!isLinux)
                     {
                         foreach (var fileReturned in Directory.GetFiles(m_strBRSSourcePath).Where(fileReturned => File.Exists(fileReturned)))
                         {

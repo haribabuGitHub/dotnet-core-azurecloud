@@ -20,6 +20,7 @@ using System.IO.Compression;
 using System.Linq;
 using System.Runtime.InteropServices;
 using System.Text;
+using System.Text.RegularExpressions;
 using Field = Microsoft.Office.Interop.Access.Dao.Field;
 
 namespace Claims.Scheduler.ImportFeeSchedule
@@ -53,6 +54,7 @@ namespace Claims.Scheduler.ImportFeeSchedule
         public readonly string m_sConnStr;
         private readonly string m_sUserName;
         private readonly string m_sDataSource;
+        private readonly bool isLinux;
         public string StrBRSTargetPath => m_strBRSTargetPath;
         public UserLogin UserLogin { get; set; }
         private readonly ILogger m_logger;
@@ -71,13 +73,16 @@ namespace Claims.Scheduler.ImportFeeSchedule
         public BrsImportSchedule(UserLogin p_userLogin, string folderName, ILogger logger)
         {
             this.m_logger = logger;
+            this.UserLogin = p_userLogin;
             m_logger.LogInformation("start constructor BrsImportSchedule");
             localConfig = p_userLogin.Configuration;
             connectionStrings = p_userLogin.ConnectionStrings;
             m_logger.LogInformation("middle constructor BrsImportSchedule");
             bCloudDeployed = false;
             m_sConnStr = p_userLogin.objRiskmasterDatabase.ConnectionString;
-            if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
+            isLinux = Conversion.ConvertStrToBool(RMConfigurationManager.GetAppkeys("UseFeeScheduleLinux", m_sConnStr, this.UserLogin.ClientId, this.UserLogin.Configuration));
+           
+            if (!isLinux)
             {
                 m_logger.LogError("windows constructor BrsImportSchedule");
                 _DBEngine m_objdbEng = new DBEngineClass();
@@ -93,7 +98,6 @@ namespace Claims.Scheduler.ImportFeeSchedule
             m_iClientId = p_userLogin.ClientId;
             m_sUserName = p_userLogin.LoginName;
             m_sDataSource = p_userLogin.objRiskmasterDatabase.DataSourceName;
-            this.UserLogin = p_userLogin;
             this.m_logger = logger;
             m_logger.LogError("end constructor BrsImportSchedule");
         }
@@ -148,15 +152,16 @@ namespace Claims.Scheduler.ImportFeeSchedule
                     ValdiateAndDeleteFiles(importFeeScheduleModel.FeeScheduleType, sSourcePath);
                 }
 
-                if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
+                if (isLinux)
                 {
-                    m_logger.LogInformation("Operating System: {OSPlatform.Windows}", OSPlatform.Windows);
-                    ImportScheduleThreadForMDB(importFeeScheduleModel);
+                    m_logger.LogInformation("Operating System Linux: {isLinux}", isLinux);
+                    ImportScheduleThread(importFeeScheduleModel);
 
                 }
                 else
                 {
-                    ImportScheduleThread(importFeeScheduleModel);
+                    m_logger.LogInformation("Operating System: {OSPlatform.Windows}", OSPlatform.Windows);
+                    ImportScheduleThreadForMDB(importFeeScheduleModel);
                 }
 
                 importFeeScheduleModel.StatusMessage = "1";
@@ -2077,7 +2082,7 @@ namespace Claims.Scheduler.ImportFeeSchedule
                 Database objDesDb = m_objWs.OpenDatabase(p_sTargetDb, false, false, "");
                 m_objWs.OpenDatabase(p_sSourceDb, 0, true, "dBASE IV;");
                 objDesDb.Execute("CREATE TABLE CODE_RVU_CF (CPT TEXT(5),STATUS TEXT(1),MODIFIER TEXT(2)," +
-                    "MOD_LEVEL TEXT(2), WORK_RVU FLOAT, NF_PE_RVU FLOAT, PE_RVU FLOAT, MPE_RVU FLOAT, " +
+                    "MOD_LEVEL TEXT(2),WORK_RVU FLOAT, NF_PE_RVU FLOAT, PE_RVU FLOAT, MPE_RVU FLOAT," +
                     "CF FLOAT, END_DATE TEXT(10) ,[DESC] TEXT(100))", DatabaseTypeEnum.dbDecrypt);
                 objDesDb.Execute("CREATE TABLE GPCI_BY_ZIP (ZIP TEXT(5),STATE TEXT(2),MSA TEXT(5)," +
                     "WORK_GPCI FLOAT,PE_GPCI FLOAT,ME_GPCI FLOAT,MSA_NAME TEXT(50))",
@@ -2378,9 +2383,9 @@ namespace Claims.Scheduler.ImportFeeSchedule
         {
             try
             {
-                StringBuilder sSQL = new ();
-                StringBuilder sTmp = new ();
-                StringBuilder sValues = new ();
+                StringBuilder sSQL = new();
+                StringBuilder sValues = new();
+                DataTable dataTable = new();
                 string fileName = Path.Combine(importOwcpModel.SourceDb, importOwcpModel.SourceFile);
 
                 using SpreadsheetDocument spreadSheetDocument = SpreadsheetDocument.Open(fileName, false);
@@ -2391,34 +2396,76 @@ namespace Claims.Scheduler.ImportFeeSchedule
                 SheetData sheetData = workSheet.GetFirstChild<SheetData>();
                 IEnumerable<Row> rows = sheetData.Descendants<Row>();
 
-                foreach (Row row in rows.Skip(p_iStartRow - 1)) //this will also include your header row...
+
+                for (int iCol = 0; iCol < p_iEndCol; iCol++)
                 {
-                    sSQL.Remove(0, sSQL.Length);
-                    sValues.Remove(0, sValues.Length);
-                    sSQL.Append("INSERT INTO " + importOwcpModel.TableName + " (" + p_sFieldLst + ")" + " VALUES (");
-                    for (int iCol = 0; iCol < p_iEndCol; iCol++)
-                    {
-                        sTmp.Remove(0, sTmp.Length);
-                        string cellValue = GetCellValue(spreadSheetDocument, row.Descendants<Cell>().ElementAt(iCol));
-                        if (!string.IsNullOrEmpty(cellValue))
-                            sTmp.Append(cellValue);
-                        sTmp = sTmp.Replace("'", "''");
-
-                        if (iCol != (p_iStartCol-1))
-                            sValues.Append(" ,");
-
-                        if (Conversion.ConvertStrToInteger(sTmp.ToString()).ToString() == sTmp.ToString())
-                            sValues.Append(sTmp);
-                        else
-                            sValues.Append("'" + sTmp + "'");
-                    }
-                    sSQL.Append(sValues + ")");
-                    p_objTargetDb.Execute(sSQL.ToString(), DatabaseTypeEnum.dbDecrypt);
+                    dataTable.Columns.Add("Col" + iCol);
                 }
+
+                foreach (Row row in rows.Skip(p_iStartRow - 1))
+                {
+                    DataRow dataRow = dataTable.NewRow();
+
+                    int columnIndex = 0;
+
+                    foreach (Cell cell in row.Descendants<Cell>())
+                    {
+                        if (columnIndex < p_iEndCol)
+                        {
+                            int cellColumnIndex = (int)GetColumnIndexFromName(GetColumnName(cell.CellReference));
+                            columnIndex = SetEmptyCell(dataRow, columnIndex, cellColumnIndex);
+                            dataRow[columnIndex] = GetCellValue(spreadSheetDocument, cell);
+                            columnIndex++;
+                        }
+                    }
+                    dataTable.Rows.Add(dataRow);
+                }
+
+                SaveDatatableToAccessDB(p_objTargetDb, importOwcpModel, p_sFieldLst, p_iStartCol, sSQL, sValues, dataTable);
             }
             catch (Exception p_objEx)
             {
                 throw new RMAppException(Globalization.GetString("BRSImportSchedule.ImportExcelFile.ImportErr", m_iClientId), p_objEx);
+            }
+        }
+
+        private static int SetEmptyCell(DataRow dataRow, int columnIndex, int cellColumnIndex)
+        {
+            if (columnIndex < cellColumnIndex)
+            {
+                do
+                {
+                    dataRow[columnIndex] = "";
+                    columnIndex++;
+                }
+                while (columnIndex < cellColumnIndex);
+            }
+
+            return columnIndex;
+        }
+
+        private static void SaveDatatableToAccessDB(Database p_objTargetDb, ImportOwcpModel importOwcpModel, string p_sFieldLst, int p_iStartCol, StringBuilder sSQL, StringBuilder sValues, DataTable dataTable)
+        {
+            if (dataTable != null && dataTable.Rows.Count > 0)
+            {
+                foreach (DataRow row in dataTable.Rows)
+                {
+                    sSQL.Remove(0, sSQL.Length);
+                    sValues.Remove(0, sValues.Length);
+                    sSQL.Append("INSERT INTO " + importOwcpModel.TableName + " (" + p_sFieldLst + ")" + " VALUES (");
+                    for (int col = 0; col < row.ItemArray.Length; col++)
+                    {
+                        string cellValue = Conversion.ConvertObjToStr(row[col]);
+
+                        if (col != (p_iStartCol - 1))
+                            sValues.Append(" ,");
+
+                        sValues.Append("'" + cellValue + "'");
+                    }
+
+                    sSQL.Append(sValues + ")");
+                    p_objTargetDb.Execute(sSQL.ToString(), DatabaseTypeEnum.dbDecrypt);
+                }
             }
         }
 
@@ -2438,6 +2485,58 @@ namespace Claims.Scheduler.ImportFeeSchedule
             {
                 File.Delete(path);
             }
+        }
+
+        #endregion
+
+        #region OpenXml Read Blank cell Data
+
+        private static readonly List<char> letters = new () { 'A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M', 'N', 'O', 'P', 'Q', 'R', 'S', 'T', 'U', 'V', 'W', 'X', 'Y', 'Z', ' ' };
+
+        public static string GetColumnName(string cellReference)
+        {
+            Match match = RegexCollection.CellReference().Match(cellReference);
+            return match.Value;
+        }
+
+        public static int? GetColumnIndexFromName(string columnName)
+        {
+            int? columnIndex = null;
+
+            string[] colLetters = RegexCollection.SplitColumn().Split(columnName);
+            colLetters = colLetters.Where(s => !string.IsNullOrEmpty(s)).ToArray();
+
+            if (colLetters.Length <= 2)
+            {
+                int index = 0;
+                foreach (string col in colLetters)
+                {
+                    List<char> col1 = colLetters[index].ToCharArray()?.ToList();
+                    int? indexValue = letters?.IndexOf(col1.ElementAtOrDefault(index));
+                    columnIndex = GetColumnIndex(columnIndex, colLetters, index, indexValue);
+
+                    index++;
+                }
+            }
+
+            return columnIndex;
+        }
+
+        private static int? GetColumnIndex(int? columnIndex, string[] colLetters, int index, int? indexValue)
+        {
+            if (indexValue != -1)
+            {
+                if (index == 0 && colLetters.Length == 2)
+                {
+                    columnIndex = columnIndex == null ? (indexValue + 1) * 26 : columnIndex + ((indexValue + 1) * 26);
+                }
+                else
+                {
+                    columnIndex = columnIndex == null ? indexValue : columnIndex + indexValue;
+                }
+            }
+
+            return columnIndex;
         }
 
         #endregion
