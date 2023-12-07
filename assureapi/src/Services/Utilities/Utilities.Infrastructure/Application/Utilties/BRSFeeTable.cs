@@ -206,7 +206,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                         case "14":
                             feeScheduleList.feeScheduleList[i].ActionTitle = CommonFunctions.FilterBusinessMessage(Globalization.GetLocalResourceString("lblModifierVal", 2, "682", m_iClientId), configKeys);
                             feeScheduleList.feeScheduleList[i].IsActionEnable = true;
-                            feeScheduleList.feeScheduleList[i].ActionTitle = CommonFunctions.FilterBusinessMessage(Globalization.GetLocalResourceString("lblExtendedTable", 2, "682", m_iClientId), configKeys);
+                            feeScheduleList.feeScheduleList[i].ExtendedTitle = CommonFunctions.FilterBusinessMessage(Globalization.GetLocalResourceString("lblExtendedTable", 2, "682", m_iClientId), configKeys);
                             feeScheduleList.feeScheduleList[i].IsExtendedTable = true;
                             break;
                         case "15":
