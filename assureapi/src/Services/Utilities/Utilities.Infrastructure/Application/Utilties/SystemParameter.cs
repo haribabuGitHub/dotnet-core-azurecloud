@@ -434,7 +434,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 { "FrancoPwd", "FRANCO_PWD" }
                 ,
                 {"UseIvans", "USE_IVANS"}, //Ivans start               
-                {"TpIdentifier", "IVANS_TP_Identifier"},
+                {"TpIdentifier", "IVANS_TP_IDENTIFIER"},
                 {"IvansMicroserviceUrl", "IMICROSERVICE_URL"},
                 { "ExecSummaryinOfflineMode", "EXECSUMMARY_OFFLINE" },
                 { "ExecSummaryNotesThreshold", "EXECSUMM_NOTE_LIMIT" },
