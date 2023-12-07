@@ -433,11 +433,8 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 {"FrancoUser", "FRANCO_USER" },
                 { "FrancoPwd", "FRANCO_PWD" }
                 ,
-                {"UseIvans", "USE_IVANS"}, //Ivans start
-                {"IvansAuthToken", "IVANS_AUTH_TOKEN"},
-                {"IvansCarrierID", "IVANS_CARRIER_ID"},
-                {"IvansPassword", "IVANS_PASSWORD"},
-                {"IvansUrl", "IVANS_URL"},
+                {"UseIvans", "USE_IVANS"}, //Ivans start               
+                {"TpIdentifier", "IVANS_TP_Identifier"},
                 {"IvansMicroserviceUrl", "IMICROSERVICE_URL"},
                 { "ExecSummaryinOfflineMode", "EXECSUMMARY_OFFLINE" },
                 { "ExecSummaryNotesThreshold", "EXECSUMM_NOTE_LIMIT" },

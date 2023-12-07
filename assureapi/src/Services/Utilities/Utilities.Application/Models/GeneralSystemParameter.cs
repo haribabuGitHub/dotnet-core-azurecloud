@@ -3665,34 +3665,7 @@ namespace Utilities.Application.Models
         /// <summary>
         /// UseIvansActivationCode
         /// </summary>
-        public string UseIvansActivationCode { get; set; }
-
-        /// <summary>
-        /// Gets or sets the IvansAuthToken.
-        /// </summary>
-        /// <value>
-        /// IvansAuthToken.
-        /// </value>
-        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='IvansAuthToken']")]
-        public string IvansAuthToken { get; set; }
-
-        /// <summary>
-        /// Gets or sets the IvansCarrierID.
-        /// </summary>
-        /// <value>
-        /// IvansCarrierID.
-        /// </value>
-        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='IvansCarrierID']")]
-        public string IvansCarrierID { get; set; }
-
-        /// <summary>
-        /// Gets or sets the IvansPassword.
-        /// </summary>
-        /// <value>
-        /// IvansPassword.
-        /// </value>
-        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='IvansPassword']")]
-        public string IvansPassword { get; set; }
+        public string UseIvansActivationCode { get; set; }    
 
         /// <summary>
         /// Gets or sets the IvansUrl.
@@ -3700,8 +3673,8 @@ namespace Utilities.Application.Models
         /// <value>
         /// IvansUrl.
         /// </value>
-        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='IvansUrl']")]
-        public string IvansUrl { get; set; }
+        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='TpIdentifier']")]
+        public string TpIdentifier { get; set; }
 
         /// <summary>
         /// Gets or sets the IvansMicroserviceUrl.
