@@ -111,5 +111,7 @@ namespace ImportTools.Models
 
         public string SupplementalMappingType { get; set; }
 
+        public List<FieldMapping> FieldsMapping { get; set; }
+
     }
 }
