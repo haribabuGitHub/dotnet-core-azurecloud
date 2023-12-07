@@ -264,7 +264,6 @@
 
                     jobLogger.LogInformation("Temp Log before Execution for all claims {sSQL}", sSQLForClaims);
                     using DbReader objRdr = DbFactory.ExecuteReader(oUserLogin.objRiskmasterDatabase.ConnectionString, sSQLForClaims);
-                     
                     while (objRdr.Read())
                     {
                         sbSQL.Clear();
