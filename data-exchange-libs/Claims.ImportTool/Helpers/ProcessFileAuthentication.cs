@@ -148,7 +148,7 @@ namespace Claims.ImportTools.Helpers
                 DetailsJson= DetailsJson,
                 FileFormat = Globals.FileFormat,
                 ImportType = Globals.ImportType,
-                FieldsmappingPath = Globals.FieldMappingfile,
+                FieldsMapping = Globals.FieldsMapping,
                 TaskType = Globals.ImportTaskType
             };
             Json.Optionset = new Optionset
