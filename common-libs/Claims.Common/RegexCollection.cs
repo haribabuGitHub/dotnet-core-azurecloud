@@ -22,6 +22,14 @@ namespace Claims.Common
         [GeneratedRegex("^(?<start>.*){(?<driver>Oracle.*)}(?<end>.*)$")]
         public static partial Regex CheckOracleDb();
 
+        [GeneratedRegex("[A-Za-z]+")]
+        public static partial Regex CellReference();
+
+        [GeneratedRegex("([A-Z]+)")]
+        public static partial Regex SplitColumn();
+
+       
+
     }
 
 }

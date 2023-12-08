@@ -10,7 +10,6 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using System.Runtime.InteropServices;
 using System.Text;
 using System.Xml;
 using Utilities.Application.Models.Common;
@@ -67,6 +66,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// Connection String List property
         /// </summary>
         private readonly ConnectionStrings connectionStrings;
+        private readonly bool isLinux;
 
         /// <summary>
         /// Default constructor with connection string
@@ -78,6 +78,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 			m_iClientId = p_iClientId;
 			connectionStrings = ConnectionStringKeys;
             configKeys = configJson;
+            isLinux = Conversion.ConvertStrToBool(RMConfigurationManager.GetAppSetting(p_UserLogin.Configuration, "UseFeeScheduleLinux", p_UserLogin.ClientId, p_UserLogin.objUser.NlsCode, p_UserLogin.AuthToken));
             this.Initialize();
 		}
 
@@ -267,18 +268,11 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 			}
 		}
 
-        private static void SetUploadStatus(FeeScheduleList feeScheduleList, int i)
+        private void SetUploadStatus(FeeScheduleList feeScheduleList, int i)
         {
             if (string.IsNullOrEmpty(feeScheduleList.feeScheduleList[i].UploadStatus) || feeScheduleList.feeScheduleList[i].UploadStatus.Equals("0"))
             {
-                if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
-                {
-                    feeScheduleList.feeScheduleList[i].UploadStatus = "3";
-                }
-                else if (RuntimeInformation.IsOSPlatform(OSPlatform.Linux))
-                {
-                    feeScheduleList.feeScheduleList[i].UploadStatus = "11";
-                }
+                feeScheduleList.feeScheduleList[i].UploadStatus = isLinux ? "11" : "3";
             }
         }
 
@@ -410,7 +404,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 					objCon.ExecuteNonQuery(sSQL);
 				}
 
-				if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
+				if (!isLinux)
 				{
                     DeleteTempTableData(sODBCFeeTable);
 
@@ -424,9 +418,8 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                         DeleteFeeScheduleTypeTable(feeScheduleType, sODBCFeeTable);
                     }
                 }
-				
 
-                    return p_objXmlDoc;
+                return p_objXmlDoc;
 			}
 			catch (Exception p_objEx)
 			{
