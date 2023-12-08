@@ -510,7 +510,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         public static bool ScheduleTask(UserLogin userLogin, ImportFeeScheduleModel importFeeScheduleModel, bool isValidToken)
         {
             Infrastructure.UtilitiesAdaptor.TaskManager objTaskManager;
-            string mdbToXlsxUrl = string.Format(userLogin.Configuration.GetValue<string>("ExportFeeSchduleAPIUrl"));
+            string mdbToXlsxUrl = RMConfigurationManager.GetAppSetting(userLogin.Configuration, "ExportFeeSchduleUrl", userLogin.ClientId, userLogin.objUser.NlsCode, userLogin.AuthToken);
             string sTMConnectionString;
             int tempFileRowId = 0;
             try

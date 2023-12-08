@@ -593,8 +593,6 @@ namespace Claims.Scheduler.ImportFeeSchedule
 
                         command.CommandText = sSQL + string.Join(',', values) + ")";
                         command.ExecuteNonQuery();
-
-                        m_logger.LogInformation("Import WC 2000 SQL Query: {sSQL}", sSQL);
                     }
                 }
             }
