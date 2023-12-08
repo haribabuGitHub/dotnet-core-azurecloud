@@ -29,19 +29,21 @@ namespace ImportTools.Helpers
         {
             _DbLayer = DbLayer;
             _Logger = Logger;
-            if (bReadFile)
+            try
             {
-                Globals.RawConfig = new List<MappingConfigField>();
-                Globals.Metadata = new MappingConfigMetadataContent();
-                ReadConfig(Globals);
-                switch (Globals.FileLocationType.ToUpper())
+                if (bReadFile)
                 {
-                    case "SHAREDPATH":
-                        DownloadFileFromSharedPath(Globals.FileLocation, Globals);
-                        break;
-                    case "SFTP":
-                        if (Globals.FileLocation.Split("--").Length < 4)
-                        {
+                    Globals.RawConfig = new List<MappingConfigField>();
+                    Globals.Metadata = new MappingConfigMetadataContent();
+                    ReadConfig(Globals);
+                    switch (Globals.FileLocationType.ToUpper())
+                    {
+                        case "SHAREDPATH":
+                            DownloadFileFromSharedPath(Globals.FileLocation, Globals);
+                            break;
+                        case "SFTP":
+                            if (Globals.FileLocation.Split("--").Length < 4)
+                            {
 
                             Exception exception = new Exception(Globalization.GetString("Claims.Scheduler.ImportTool.SFTPError", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()));
 
@@ -78,7 +80,15 @@ namespace ImportTools.Helpers
                     LoggingProcess.ProcessLogger(exception.Message, (int)LoggingProcess.LogType.Error, Globals);
                     throw exception;
                 }
+                }
             }
+            catch (Exception ex)
+            {
+                LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.ImportTool.Exception", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()) + ex.Message, (int)LoggingProcess.LogType.Error, Globals);
+                throw;
+            }
+
+           
         }
 
         //sbose34 added a paramter Globals class 
@@ -178,9 +188,10 @@ namespace ImportTools.Helpers
         //sbose34 added a parameter of Globals class object
         private void DownloadfileFromSFTP(string host, string username, string password, string SourceFolderPath, Globals Globals)
         {
-            using var sftp = new SftpClient(host, username, password);
+            SftpClient sftp = null;
             try
             {
+                sftp = new SftpClient(host, username, password);
                 sftp.Connect();
                 DownloadDirectory(sftp, SourceFolderPath, Globals.appsettingsConfig.filedownloadpath, Globals);
             }
@@ -193,7 +204,11 @@ namespace ImportTools.Helpers
             }
             finally
             {
-                sftp.Disconnect();
+                if (sftp != null)
+                {
+                    sftp.Disconnect();
+                    sftp.Dispose(); 
+                }
             }
         }
         //sbose34 added a paramter Globals class 
