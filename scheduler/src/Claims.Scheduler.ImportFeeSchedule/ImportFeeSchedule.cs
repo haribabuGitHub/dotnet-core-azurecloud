@@ -156,7 +156,7 @@
                         HttpClient client = new();
                         using HttpRequestMessage request = new();
                         request.Method = HttpMethod.Post;
-                        request.RequestUri = new Uri(this.mdbToXlsxUrl + "exportFeeSchedule/uploadChunk");
+                        request.RequestUri = new Uri(this.mdbToXlsxUrl + "/exportFeeSchedule/uploadChunk");
                         request.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
                         var requestContent = Newtonsoft.Json.JsonConvert.SerializeObject(chunkFileDetail);
                         request.Content = new StringContent(requestContent, Encoding.UTF8, "application/json");
@@ -193,7 +193,7 @@
                 HttpClient clientMdbToXls = new();
                 using HttpRequestMessage request = new();
                 request.Method = HttpMethod.Post;
-                request.RequestUri = new Uri(this.mdbToXlsxUrl + "exportFeeSchedule");
+                request.RequestUri = new Uri(this.mdbToXlsxUrl + "/exportFeeSchedule");
                 request.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
                 var requestContent = Newtonsoft.Json.JsonConvert.SerializeObject(importFileModel);
                 request.Content = new StringContent(requestContent, Encoding.UTF8, "application/json");
@@ -234,7 +234,7 @@
                 HttpClient client = new();
                 using HttpRequestMessage requestExport = new();
                 requestExport.Method = HttpMethod.Post;
-                requestExport.RequestUri = new Uri(this.mdbToXlsxUrl + "exportFeeSchedule/exportChunk");
+                requestExport.RequestUri = new Uri(this.mdbToXlsxUrl + "/exportFeeSchedule/exportChunk");
                 requestExport.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
                 var requestCont = Newtonsoft.Json.JsonConvert.SerializeObject(chunkFileDetail);
                 requestExport.Content = new StringContent(requestCont, Encoding.UTF8, "application/json");
@@ -290,7 +290,7 @@
                 HttpClient clientMerge = new();
                 using HttpRequestMessage requestMerge = new();
                 requestMerge.Method = HttpMethod.Post;
-                requestMerge.RequestUri = new Uri(this.mdbToXlsxUrl + "exportFeeSchedule/mergeChunk");
+                requestMerge.RequestUri = new Uri(this.mdbToXlsxUrl + "/exportFeeSchedule/mergeChunk");
                 requestMerge.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
                 var requestContent = Newtonsoft.Json.JsonConvert.SerializeObject(chunkFileDetail);
                 requestMerge.Content = new StringContent(requestContent, Encoding.UTF8, "application/json");
