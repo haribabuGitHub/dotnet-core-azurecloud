@@ -546,7 +546,7 @@ namespace ImportTools.Helpers
 
         }
         //sbose34 converts the method from static to non static
-        public object GetPropertyValue(string spropertyvalue, MappingConfigField config, List<string> requiredfieldvalidation)
+        public object GetPropertyValue(string spropertyvalue, MappingConfigField config, List<string> requiredfieldvalidation,Globals Globals)
         {
             object propertyvalue = null;
 
@@ -596,7 +596,7 @@ namespace ImportTools.Helpers
                     break;
                 case "DATE":
 
-                    propertyvalue = ValidateDate(spropertyvalue, config, requiredfieldvalidation, propertyvalue);
+                    propertyvalue = ValidateDate(spropertyvalue, config, requiredfieldvalidation, propertyvalue,Globals);
                     break;
 
                 //sbose34 added for supplemental fields
@@ -638,7 +638,7 @@ namespace ImportTools.Helpers
                     date.fieldType = config.Type;
                     date.format = config.Format;
                     date.supptablename = config.SuppTableName;
-                    date.value = ValidateDate(spropertyvalue, config, requiredfieldvalidation, propertyvalue);
+                    date.value = ValidateDate(spropertyvalue, config, requiredfieldvalidation, propertyvalue,Globals);
                     propertyvalue = date;
                     break;
                 case "SUPPTYPENUMBER":
@@ -909,12 +909,16 @@ namespace ImportTools.Helpers
 
         }
         //sbose34 converts the method from static to non static
-        public static object ValidateDate(string spropertyvalue, MappingConfigField config, List<string> requiredfieldvalidation, object propertyvalue)
+        public static object ValidateDate(string spropertyvalue, MappingConfigField config, List<string> requiredfieldvalidation, object propertyvalue, Globals Globals)
         {
             DateTime temp;
 
             if (!string.IsNullOrEmpty(spropertyvalue.Trim()))
-            { 
+            {
+                if(string.IsNullOrEmpty(config.Format))
+                {
+                    config.Format = Globals.Metadata.DateFormat;
+                }
                 if (!DateTime.TryParseExact(spropertyvalue, config.Format, CultureInfo.InvariantCulture, DateTimeStyles.None, out temp))
                 {
                     requiredfieldvalidation.Add("Date format invalid for column " + config.SourceFieldName);

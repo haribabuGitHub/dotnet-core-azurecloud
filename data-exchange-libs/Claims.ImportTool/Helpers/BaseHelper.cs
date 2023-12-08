@@ -874,7 +874,7 @@ namespace ImportTools.Helpers
 
                       if (!string.IsNullOrEmpty(config.PropertyName))
                       {
-                          propertyvalue = Common.GetPropertyValue(Convert.ToString(row[config.SourceFieldName]), config, requiredfieldvalidation);
+                          propertyvalue = Common.GetPropertyValue(Convert.ToString(row[config.SourceFieldName]), config, requiredfieldvalidation,Globals);
                           config.Value = Convert.ToString(row[config.SourceFieldName]);
 
 

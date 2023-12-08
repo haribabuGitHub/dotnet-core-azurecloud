@@ -83,7 +83,7 @@ namespace ImportTools.Helpers
 
                         if ((config.SourceFieldName.Split('.')[0] == Globals.Metadata.TableName) && (!string.IsNullOrEmpty(config.PropertyName)))
                         {
-                            propertyvalue = Common.GetPropertyValue(Convert.ToString(objrow[config.SourceFieldName.Split('.')[1]]), config, requiredfieldvalidation);
+                            propertyvalue = Common.GetPropertyValue(Convert.ToString(objrow[config.SourceFieldName.Split('.')[1]]), config, requiredfieldvalidation, Globals);
                             config.Value = Convert.ToString(objrow[config.SourceFieldName.Split('.')[1]]);
                             //sbose34 changes for supplemntals
                             var condition = config.IsList != null;
@@ -153,7 +153,7 @@ namespace ImportTools.Helpers
                             var condition = config.IsList != null;
                             var isListflag = condition;
                             config.Value = Convert.ToString(childrow[config.SourceFieldName.Split('.')[1]]);
-                            propertyvalue = Common.GetPropertyValue(Convert.ToString(childrow[config.SourceFieldName.Split('.')[1]]), config, requiredfieldvalidation);
+                            propertyvalue = Common.GetPropertyValue(Convert.ToString(childrow[config.SourceFieldName.Split('.')[1]]), config, requiredfieldvalidation, Globals);
                             //Network Service code issue fix//sbose34 added for RMA-94693
                             if (config.ParentProperty == "supplementals")
                             {
