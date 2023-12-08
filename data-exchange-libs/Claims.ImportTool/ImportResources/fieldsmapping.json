@@ -5979,7 +5979,8 @@
               "PreImportApiCallHTTPMethod": "GET",
               "SourceErrorField": "TRANS_ID",
               "SourceErrorValue": "transId",
-              "GenericValidation": "true"
+              "GenericValidation": "true",
+              "DateFormat": "yyyyMMdd"
             },
             "Fields": [
               {
