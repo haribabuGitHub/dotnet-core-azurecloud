@@ -50,7 +50,7 @@ namespace Utilities.API.Helpers.TaskManager
                 { module, extractToolOptionSetCollection },
             };
                         string importExtractOptionSetJson = JsonConvert.SerializeObject(dictParam);
-                        customTask.TaskManager.OptionSetId = objHelper.SaveOptionSetJson("CustomExtractJob", customTask.TaskManager.OptionSetId, importExtractOptionSetJson, string.Empty, customTask.TaskManager.TaskType, customTask.TaskManager.SubTaskId);
+                        customTask.TaskManager.OptionSetId = objHelper.SaveOptionSetJson("CustomExtractJob", customTask.TaskManager.OptionSetId, importExtractOptionSetJson, string.Empty, customTask.TaskManager.TaskType, customTask.TaskManager.SubTaskId, 0);
                     }
                     else
                     {

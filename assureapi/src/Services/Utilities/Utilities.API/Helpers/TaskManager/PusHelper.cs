@@ -12,6 +12,7 @@ namespace Utilities.API.Helpers.TaskManager
     using Claims.Security;
     using Microsoft.Extensions.Configuration;
     using Newtonsoft.Json;
+    using Quartz.Util;
     using Utilities.Application.Interfaces;
     using Utilities.Application.Models.TaskManager;
 
@@ -40,7 +41,6 @@ namespace Utilities.API.Helpers.TaskManager
                     pus = JsonConvert.DeserializeObject<Pus>(optionSet.ConfigJson);
                     pus.OptionSetName = optionSet.OptionSetName;
                     pus.TaskManager.SubTaskType = TMConstants.SubTaskImport;
-                    //pus.SupplementalsInfo = JsonConvert.DeserializeObject<List<DASupplementalInfo>>(optionSet.SuppUserConfigJson);
                 }
                 catch (Exception)
                 {
@@ -71,7 +71,6 @@ namespace Utilities.API.Helpers.TaskManager
                 suppReq.FileFormat = "CSV";
                 suppReq.ImportType = string.IsNullOrEmpty(pus.ImportType) ? "Payment" : pus.ImportType;
                 suppReq.UserLogin = userLogin;
-                //pus.DynamicSupplementals = JsonConvert.DeserializeObject<DASupplementals>(optionSet.SuppUserConfigJson);
                 pus.DynamicSupplementals = helper.GetSupplementalInfo(suppReq);
             }
 
@@ -111,7 +110,7 @@ namespace Utilities.API.Helpers.TaskManager
                 ConfigName = TMConstants.PUSTaskNameConst,
                 ImportToolsOptionset = PUSImportOptionSet(pus, userLogin),
             };
-
+            objTMModel.DynamicSupplementals = pus.DynamicSupplementals;
             importExtract.ProcessRequest(objTMModel, pus.TaskManager.CronExpression, pus.TaskManager.CronType, configKeys);
             return false;
         }
@@ -120,7 +119,7 @@ namespace Utilities.API.Helpers.TaskManager
         {
             pus.FileFormat.ShortCode = "CSV";
             ImportExtractHelper helper = new ImportExtractHelper(userLogin);
-            string optionSet = helper.PrepareImportOptionSetConfigJson(pus);
+            string optionSet = helper.PrepareImportOptionSetConfigJson(pus);//, pus.DynamicSupplementals);
             return optionSet;
         }
 

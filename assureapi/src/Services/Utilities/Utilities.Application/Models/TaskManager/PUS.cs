@@ -83,20 +83,6 @@ namespace Utilities.Application.Models.TaskManager
         [ImportOptionsetPropertyAttribute]
         public int ExcludedProcessorCount { get; set;}
 
-        ///// <summary>
-        ///// Gets or sets SupplementalMappingType.
-        ///// </summary>
-        //[OptionsetPropertyAttribute]
-        //[ImportOptionsetPropertyAttribute]
-        //public string SupplementalMappingType { get; set; }
-
-        ///// <summary>
-        ///// Gets or sets Supplementals.
-        ///// </summary>
-        //[OptionsetPropertyAttribute]
-        //[ImportOptionsetPropertyAttribute]
-        //public List<DASupplementConfig> Supplementals { get; set; }
-
         public DASupplementals DynamicSupplementals { get; set; }
 
     }

@@ -3282,6 +3282,65 @@
             return innerText;
         }
 
+        /// <summary>
+        /// GetFiedTypeString.
+        /// </summary>
+        /// <param name="fieldType">Field Type.</param>
+        /// <returns>fieldType string.</returns>
+        public static string GetFieldTypeStringForSupp(int fieldType, bool multiSelect)
+        {
+            switch (fieldType)
+            {
+                case 0: //// Text
+                case 10:
+                case 12:
+                case 13:
+                case 18:
+                case 19:
+                case 42:
+                    return "text";
+                case 1:
+                    return "numeric";
+                case 2:
+                    return "currency";
+                case 3:
+                    return "date";
+                case 4:
+                    return "time";
+                case 5:
+                    return "freecode";
+                case 6:
+                    return "codelookuptext";
+                case 8:
+                    return "orghlookuptext";
+                case 9:
+                    return "codelookuptext";
+                case 11:
+                    return "textml";
+                case 14:
+                    return "codelookupmultitext";
+                case 15:
+                    return "codelookupmultitext";
+                case 16:
+                    return "entitylist";
+                case 21:
+                    return "attachedrecord";
+                case 22:
+                    if (!multiSelect)
+                    {
+                        return "userlookuptext";
+                    }
+                    else
+                    {
+                        return "userlookupmultitext";
+                    }
+
+                case 31:
+                    return "checkbox";
+            }
+
+            return string.Empty;
+        }
         private static string ConvertCurrencyForAuto(int iGlobalId, double dAmt, string p_sConnString, string sRet)
         {
             object iAClaimCurrCode = DbFactory.ExecuteScalar(p_sConnString, "SELECT PMT_CURRENCY_CODE FROM FUNDS_AUTO WHERE AUTO_TRANS_ID=" + iGlobalId);

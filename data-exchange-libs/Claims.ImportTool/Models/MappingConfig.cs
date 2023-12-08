@@ -124,6 +124,17 @@ namespace ImportTools.Models
         /// </summary>
         public bool DynamicSupplemental { get; set; }
 
+
+        /// <summary>
+        /// Gets or sets value for DynamicSuppCatId.
+        /// </summary>
+        public int DynamicSuppCatId { get; set; }
+
+        /// <summary>
+        /// Gets or sets value for FieldTypeId.
+        /// </summary>
+        public int FieldTypeId { get; set; }
+
     }
     public class MappingConfigMetadataContent
     {
