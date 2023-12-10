@@ -22,13 +22,14 @@ namespace Utilities.Infrastructure
         /// <returns>True/False for success or failure of the function</returns>
         public bool Get(XmlDocument p_objXmlIn, ref FeeScheduleList feeScheduleList, ref BusinessAdaptorErrors p_objErrOut, UserLogin objUserLogin, string lookupSearchFilter);
 
-		/// <summary>
-		/// This method is a wrapper to BRSFeeTable.GetMdbList() method.
-		/// </summary>
-		/// <param name="p_objErrOut">Collection of Errors/Messages</param>
-		/// <param name="objUserLogin">objUserLogin</param>
-		/// <returns>True/False for success or failure of the function</returns>
-		public MdbFilesList GetMdbList(ref BusinessAdaptorErrors p_objErrOut, UserLogin objUserLogin);
+        /// <summary>
+        /// This method is a wrapper to BRSFeeTable.GetMdbList() method.
+        /// </summary>
+        /// <param name="p_objErrOut">Collection of Errors/Messages</param>
+        /// <param name="objUserLogin">objUserLogin</param>
+        /// <param name="lookupSearchFilter">lookupSearchFilter</param>
+        /// <returns>True/False for success or failure of the function</returns>
+        public MdbFilesList GetMdbList(ref BusinessAdaptorErrors p_objErrOut, UserLogin objUserLogin, string lookupSearchFilter);
 
 		/// <summary>
 		/// This method is a wrapper to Riskmaster.Application.RMUtilities.BRSFeeTable.Delete() method.

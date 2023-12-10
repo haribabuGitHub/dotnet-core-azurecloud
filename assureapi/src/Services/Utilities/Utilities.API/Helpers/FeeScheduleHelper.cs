@@ -380,11 +380,12 @@ namespace Utilities.API.Helpers
         /// </summary>
         /// <param name="objUserLogin">The objUserLogin.</param>
         /// <param name="brsFeeTableAdaptor">The brsFeeTableAdaptor.</param>
+        /// <param name="lookupSearchFilter">The lookupSearchFilter.</param>
         /// <returns>Fee Schedule List.</returns>
-        internal static MdbFilesList GetMdbFileList(UserLogin objUserLogin, IBrsFeeTableAdaptor brsFeeTableAdaptor)
+        internal static MdbFilesList GetMdbFileList(UserLogin objUserLogin, IBrsFeeTableAdaptor brsFeeTableAdaptor, string lookupSearchFilter)
         {
             BusinessAdaptorErrors businessAdaptorErrors = new (objUserLogin.ClientId);
-            MdbFilesList mdbFilesList = brsFeeTableAdaptor.GetMdbList(ref businessAdaptorErrors, objUserLogin);
+            MdbFilesList mdbFilesList = brsFeeTableAdaptor.GetMdbList(ref businessAdaptorErrors, objUserLogin, lookupSearchFilter);
             if (businessAdaptorErrors.Count > 0)
             {
                 throw new RMAppException(businessAdaptorErrors[0].oException.InnerException.Message);
@@ -602,6 +603,28 @@ namespace Utilities.API.Helpers
             return filterExpression;
         }
 
+
+        /// <summary>
+        /// Get Lookup Filter.
+        /// </summary>
+        /// <param name="requestParams">requestParams.</param>
+        /// <param name="userLogin">userLogin.</param>
+        /// <returns>string filterExpression.</returns>
+        internal static string GetLookupFilterForFSConversion(Dictionary<string, string> requestParams, UserLogin userLogin)
+        {
+            string filterString = "fileName,feeScheduleName";
+            List<string> filterColumns;
+            filterColumns = filterString.Split(",").ToList();
+            int count = 0;
+            string filterExpression = string.Empty;
+            foreach (var filterPair in filterColumns)
+            {
+                ProcessFilterForFeeScheduleConversion(requestParams, userLogin, ref count, ref filterExpression, filterPair);
+            }
+
+            return filterExpression;
+        }
+
         /// <summary>
         /// GetFeeScheduleTypeName .
         /// </summary>
@@ -784,6 +807,45 @@ namespace Utilities.API.Helpers
                         key = SetKeyForOracle(userLogin, key);
                         filterExpression = string.Format("{0} {1} LIKE '%{2}%'", filterExpression.ToUpper(), key.ToUpper(), value.ToUpper());
                     }
+                }
+
+                count++;
+            }
+        }
+
+        /// <summary>
+        /// ProcessFilter.
+        /// </summary>
+        /// <param name="requestParams">requestParams.</param>
+        /// <param name="userLogin">userLogin.</param>
+        /// <param name="count">count.</param>
+        /// <param name="filterExpression">filterExpression.</param>
+        /// <param name="filterPair">filterPair.</param>
+        private static void ProcessFilterForFeeScheduleConversion(Dictionary<string, string> requestParams, UserLogin userLogin, ref int count, ref string filterExpression, string filterPair)
+        {
+            if (requestParams.Any(x => x.Key.ToLower() == filterPair.ToLower()))
+            {
+                string key = requestParams.FirstOrDefault(x => x.Key.ToLower() == filterPair.ToLower()).Key;
+                string value = requestParams.FirstOrDefault(x => x.Key.ToLower() == filterPair.ToLower()).Value;
+                if (count > 0 && !string.IsNullOrEmpty(key) && !string.IsNullOrEmpty(value))
+                {
+                    filterExpression = filterExpression.ToUpper() + " AND ";
+                }
+
+                if (!string.IsNullOrEmpty(key) && !string.IsNullOrEmpty(value))
+                {
+                    switch (key.ToLower())
+                    {
+                        case "feeschedulename":
+                            key = "FEESCHD_NAME";
+                            break;
+                        case "filename":
+                            key = "DB_PATH";
+                            break;
+                    }
+
+                    key = SetKeyForOracle(userLogin, key);
+                    filterExpression = string.Format("{0} {1} LIKE '%{2}%'", filterExpression.ToUpper(), key.ToUpper(), value.ToUpper());
                 }
 
                 count++;

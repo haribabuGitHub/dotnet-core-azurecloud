@@ -215,15 +215,21 @@
         private int CheckDuplicateRecord(ImportFeeScheduleModel importFeeScheduleModel, bool isxlsxFile)
         {
             int feeScheduleTableId = 0;
-            using (DbReader objRdr = DbFactory.GetDbReader(m_sConnStr, "SELECT TABLE_ID, USER_TABLE_NAME FROM FEE_TABLES WHERE USER_TABLE_NAME='" + importFeeScheduleModel.FeeScheduleName + "'"))
+            int uploadStatus = 0;
+            using (DbReader objRdr = DbFactory.GetDbReader(m_sConnStr, "SELECT TABLE_ID, USER_TABLE_NAME, UPLOAD_STATUS FROM FEE_TABLES WHERE USER_TABLE_NAME='" + importFeeScheduleModel.FeeScheduleName + "'"))
             {
                 if (objRdr.Read())
                 {
                     feeScheduleTableId = objRdr.GetInt("TABLE_ID");
+                    uploadStatus = objRdr.GetInt("UPLOAD_STATUS");
 
                     if (!isxlsxFile)
                     {
                         throw new RMAppException(Globalization.GetString("BRSImportSchedule.ImportSchedule.DupSched", m_iClientId));   //csingh7 : BRSIssue
+                    }
+                    else if (uploadStatus == 3)
+                    {
+                        throw new RMAppException(Globalization.GetString("BRSImportSchedule.ImportSchedule.DupSched", m_iClientId));
                     }
                 }
             }
