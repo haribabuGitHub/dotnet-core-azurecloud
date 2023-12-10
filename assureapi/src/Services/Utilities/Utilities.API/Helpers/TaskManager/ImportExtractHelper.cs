@@ -18,7 +18,6 @@ namespace Utilities.API.Helpers.TaskManager
     using Claims.ExtractTool.Models;
     using Claims.Models;
     using Claims.Security;
-    using DocumentFormat.OpenXml.Drawing.Diagrams;
     using Microsoft.Extensions.Configuration;
     using Newtonsoft.Json;
     using Newtonsoft.Json.Linq;
@@ -753,7 +752,7 @@ namespace Utilities.API.Helpers.TaskManager
                             SuppTableName = suppTable.SystemTableName,
                             FieldType = Conversion.ConvertObjToInt(reader.GetValue("FIELD_TYPE"), objUser.ClientId),
                             MultiSelect = Conversion.ConvertObjToBool(reader.GetValue("MULTISELECT"), objUser.ClientId),
-                            FieldTypeString = CommonFunctions.GetFieldTypeStringForSupp(Conversion.ConvertObjToInt(reader.GetValue("FIELD_TYPE"), objUser.ClientId), Conversion.ConvertObjToBool(reader.GetValue("MULTISELECT"), objUser.ClientId)),
+                            FieldTypeString = GetFieldTypeStringForSupp(Conversion.ConvertObjToInt(reader.GetValue("FIELD_TYPE"), objUser.ClientId)),
                             CodeTableId = Conversion.ConvertObjToInt(reader.GetValue("CODE_FILE_ID"), objUser.ClientId),
                         });
                     }
@@ -764,6 +763,59 @@ namespace Utilities.API.Helpers.TaskManager
         }
 
         /// <summary>
+        /// GetFiedTypeString.
+        /// </summary>
+        /// <param name="fieldType">Field Type.</param>
+        /// <returns>fieldType string.</returns>
+        private static string GetFieldTypeStringForSupp(int fieldType)
+        {
+            switch (fieldType)
+            {
+                case 0: //// Text
+                    return "SUPPTYPETEXT";
+                case 1:
+                    return "SUPPTYPENUMBER";
+                case 2:
+                    return "SUPPTYPECURRENCY";
+                case 3:
+                    return "SUPPTYPEDATE";
+                case 4:
+                    return "SUPPTYPETIME";
+                case 5:
+                    return "SUPPTYPEMEMO";
+                case 6:
+                    return "SUPPTYPECODE";
+                case 7:
+                    return "SUPPTYPEPRIMARYKEY";
+                case 8:
+                    return "SUPPTYPEENTITY";// "orghlookuptext";
+                case 9:
+                    return "SUPPTYPESTATE";
+                case 10:
+                    return "SUPPTYPECLAIMLOOKUP";
+                case 11:
+                    return "SUPPTYPEFREETEXT";
+                case 12:
+                    return "SUPPTYPEEVENTLOOKUP";
+                case 13:
+                    return "SUPPTYPEVEHICLELOOKUP";
+                case 14:
+                    return "SUPPTYPEMULTICODE"; //codelookupmultitext";
+                case 15:
+                    return "SUPPTYPEMULTISTATE";// "codelookupmultitext";
+                case 16:
+                    return "SUPPTYPEMULTIENTITY";
+                case 22:
+                    return "SUPPTYPEUSERLOOKUP";
+                case 25:
+                    return "SUPPTYPEHTML";
+                case 31:
+                    return "SUPPTYPECHECKBOX";
+                case 42:
+                    return "SUPPTYPEEMAIL";
+            }
+            return string.Empty;
+        }
         /// Gets Dynamic Supp Mapping for optionset.
         /// </summary>
         /// <param name="tmModel">Import Extract Options Model.</param>
@@ -788,8 +840,12 @@ namespace Utilities.API.Helpers.TaskManager
                             if (suppField != null)
                             {
                                 mapped.DataBaseFieldSize = suppField.DataBaseFieldSize;
-                                mapped.Type = CommonFunctions.GetFieldTypeStringForSupp(suppField.FieldType, suppField.MultiSelect);
+                                mapped.Type = GetFieldTypeStringForSupp(suppField.FieldType);
                                 mapped.FieldTypeId = suppField.FieldType;
+                                if(tmModel.ModuleName.ToLower() == "pus")
+                                {
+                                    mapped.Required = true;
+                                }
                             }
                         });
                         this.SaveUserSuppMappingInDatabse(tmModel, suppInfo.SuppCatId, tempMappedFields);
@@ -808,6 +864,7 @@ namespace Utilities.API.Helpers.TaskManager
                 dictObj?.Add("Supplementals", mappedFields);
             }
 
+            tmModel.ImportToolsOptionset = JsonConvert.SerializeObject(dictObj);
         }
 
         /// <summary>
@@ -829,6 +886,7 @@ namespace Utilities.API.Helpers.TaskManager
 
             mappedSuppFields.ForEach(mappedField =>
             {
+                sqlins.Clear();
                 sqlins.Append("INSERT INTO DA_USER_SUPP_MAP (CONFIG_ID,USER_ID,USER_FIELD_NAME,MAP_FLAG,FIELD_TYPE,MAPPED_TABLE,MAPPED_FIELD,NULL_FLAG,TASK_TYPE_ID,SUB_TASK_ID,CAT_ID,DSN_ID) ");
                 sqlins.Append(" VALUES(~CONFIG_ID~, ~USER_ID~, ~USER_FIELD_NAME~, ~MAP_FLAG~, ~FIELD_TYPE~, ~MAPPED_TABLE~,~MAPPED_FIELD~,~NULL_FLAG~,~TASK_TYPE_ID~,~SUB_TASK_ID~,~CAT_ID~,~DSN_ID~)");
                 dictParam = new Dictionary<string, object>();
@@ -839,7 +897,7 @@ namespace Utilities.API.Helpers.TaskManager
                 dictParam.Add("FIELD_TYPE", mappedField.FieldTypeId);
                 dictParam.Add("MAPPED_TABLE", mappedField.SuppTableName);
                 dictParam.Add("MAPPED_FIELD", mappedField.Fieldlink);
-                dictParam.Add("NULL_FLAG", mappedField.Required);
+                dictParam.Add("NULL_FLAG", !mappedField.Required);
                 dictParam.Add("TASK_TYPE_ID", tmModel.TaskTypeId);
                 dictParam.Add("SUB_TASK_ID", tmModel.SubTaskTypeId);
                 dictParam.Add("CAT_ID", suppCatId);
@@ -889,20 +947,22 @@ namespace Utilities.API.Helpers.TaskManager
 
             if (tMModel.ConfigUserId != 0)
             {
-                configWhereClause.AppendFormat(@" AND CONFIG_NAME = {0}", tMModel.ConfigUserId);
+                configWhereClause.AppendFormat(@" AND USERID = {0}", this.objUser.UserId);
             }
 
             Dictionary<string, object> dictParam = new Dictionary<string, object>();
-            if (this.CheckIfEntryExists("DATA_INTEGRATOR_CONFIG", this.objUser.ConnectionStrings.TaskManagerDataSource, configWhereClause.ToString()))
+            int configId = Convert.ToInt32(this.CheckIfEntryExists("DATA_INTEGRATOR_CONFIG", "CONFIG_ID", this.objUser.ConnectionStrings.TaskManagerDataSource, configWhereClause.ToString()));
+            if (configId > 0)
             {
-                string sqlins = "UPDATE DATA_INTEGRATOR_CONFIG SET CONFIG_JSON = ~CONFIG_JSON~ WHERE TASK_TYPE_ID =  ~TASK_TYPE_ID~  AND SUB_TASK_ID = ~SUB_TASK_ID~ AND DSNID=~DSNID~ AND CONFIG_NAME = ~CONFIG_NAME~ AND CONFIG_ID = ~CONFIG_ID~ ";
+                tMModel.ConfigId = configId;
+                string sqlins = "UPDATE DATA_INTEGRATOR_CONFIG SET CONFIG_JSON = ~CONFIG_JSON~ WHERE TASK_TYPE_ID =  ~TASK_TYPE_ID~  AND SUB_TASK_ID = ~SUB_TASK_ID~ AND DSNID=~DSNID~ AND CONFIG_NAME = ~CONFIG_NAME~  ";
                 dictParam.Add("CONFIG_JSON", tMModel.OptionSetJson);
                 dictParam.Add("SUPP_USER_CONFIG", tMModel.SuppUserConfigJson);
                 dictParam.Add("TASK_TYPE_ID", tMModel.TaskTypeId);
                 dictParam.Add("SUB_TASK_ID", tMModel.SubTaskTypeId);
                 dictParam.Add("DSNID", this.objUser.objRiskmasterDatabase.DataSourceId);
                 dictParam.Add("CONFIG_NAME", tMModel.ConfigName);
-                dictParam.Add("CONFIG_ID", tMModel.ConfigId);
+                dictParam.Add("CONFIG_ID", configId);
                 DbFactory.ExecuteNonQuery(this.objUser.ConnectionStrings.TaskManagerDataSource, sqlins, dictParam);
             }
             else
@@ -938,10 +998,16 @@ namespace Utilities.API.Helpers.TaskManager
         /// <param name="connectionString">RMA ConnectionString.</param>
         /// <param name="whereClause">Where Condition.</param>
         /// <returns>Status of the table or row existence.</returns>
-        private bool CheckIfEntryExists(string tableName, string connectionString, string whereClause = "")
+        private object CheckIfEntryExists(string tableName, string outColumn, string connectionString, string whereClause = "")
         {
             StringBuilder sql = new StringBuilder();
-            sql.AppendFormat(@"SELECT COUNT(1) FROM {0}", tableName);
+            object outColumnValue = 0;
+            sql.Append("SELECT ");
+            if (!string.IsNullOrEmpty(outColumn))
+            {
+                sql.AppendFormat(" {0} ", outColumn);
+            }
+            sql.AppendFormat(@" FROM {0}", tableName);
 
             if (!string.IsNullOrEmpty(whereClause))
             {
@@ -950,18 +1016,19 @@ namespace Utilities.API.Helpers.TaskManager
 
             try
             {
-                if (Convert.ToInt32(DbFactory.ExecuteScalar(connectionString, sql.ToString())) <= 0)
+                using (DbReader reader = DbFactory.ExecuteReader(connectionString, sql.ToString()))
                 {
-                    return string.IsNullOrEmpty(whereClause);
+                    if (reader.Read())
+                    {
+                        outColumnValue = reader.GetValue(0);
                 }
-                else
-                {
-                    return true;
+
                 }
+                return outColumnValue;
             }
             catch
             {
-                return false;
+                return 0;
             }
         }
 
@@ -1078,7 +1145,7 @@ namespace Utilities.API.Helpers.TaskManager
             List<ImportTools.Models.MappingConfigField> lstUserMappedSuppFields = this.GetUserDefinedDynamicSuppFieldsMapping(suppInfoReq);
             lstAllSuppFields.ForEach(suppField =>
             {
-                ImportTools.Models.MappingConfigField userMapSupField = lstUserMappedSuppFields.FirstOrDefault(x => x.SourceFieldName == suppField.SourceFieldName && x.SuppTableName == suppField.SuppTableName);
+                ImportTools.Models.MappingConfigField userMapSupField = lstUserMappedSuppFields.FirstOrDefault(x => x.SourceFieldName == suppField.SourceFieldName);
                 if (userMapSupField != null)
                 {
                     this.DeepCopy(userMapSupField, suppField);
@@ -1149,10 +1216,11 @@ namespace Utilities.API.Helpers.TaskManager
                 { "USER_ID", suppInfoReq.UserLogin.UserId },
                 { "TASK_TYPE_ID", suppInfoReq.TaskTypeId },
                 { "SUB_TASK_ID", suppInfoReq.SubTaskId },
+                { "DSN_ID", this.objUser.objRiskmasterDatabase.DataSourceId},
             };
 
-            sql.Append("SELECT FIELD_NUM, USER_FIELD_NAME, MAP_FLAG, FIELD_TYPE, MAPPED_TABLE, MAPPED_FIELD, NULL_FLAG, VALIDATE_FLAG, CODE_TABLE_ID ");
-            sql.Append(" FROM DA_USER_SUPP_MAP WHERE CONFIG_ID = ~CONFIG_ID~ AND USER_ID = ~USER_ID~ AND TASK_TYPE_ID= ~TASK_TYPE_ID~ AND SUB_TASK_ID = ~SUB_TASK_ID~ ");
+            sql.Append("SELECT USER_FIELD_NAME, MAP_FLAG, FIELD_TYPE, MAPPED_TABLE, MAPPED_FIELD, NULL_FLAG ");
+            sql.Append(" FROM DA_USER_SUPP_MAP WHERE CONFIG_ID = ~CONFIG_ID~ AND USER_ID = ~USER_ID~ AND TASK_TYPE_ID= ~TASK_TYPE_ID~ AND SUB_TASK_ID = ~SUB_TASK_ID~ AND DSN_ID=~DSN_ID~ ");
             using (DbReader reader = DbFactory.ExecuteReader(suppInfoReq.UserLogin.ConnectionStrings.TaskManagerDataSource, sql.ToString(), dictParams))
             {
                 while (reader.Read())
@@ -1164,7 +1232,8 @@ namespace Utilities.API.Helpers.TaskManager
                         Type = reader.GetString("FIELD_TYPE"),
                         SuppTableName = reader.GetString("MAPPED_TABLE"),
                         Fieldlink = reader.GetString("MAPPED_FIELD"),
-                        Required = Conversion.ConvertObjToBool(reader.GetValue("NULL_FLAG"), suppInfoReq.UserLogin.ClientId),
+                        Required = !Conversion.ConvertObjToBool(reader.GetValue("NULL_FLAG"), suppInfoReq.UserLogin.ClientId),
+                        DynamicSupplemental = true,
                     };
                     lstSuppMapp.Add(suppMap);
                 }

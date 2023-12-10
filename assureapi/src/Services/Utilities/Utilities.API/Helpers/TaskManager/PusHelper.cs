@@ -69,7 +69,7 @@ namespace Utilities.API.Helpers.TaskManager
                 suppReq.SubTaskId = optionSet.SubTaskTypeId;
                 suppReq.TaskTypeText = TMConstants.PUSConst;
                 suppReq.FileFormat = "CSV";
-                suppReq.ImportType = string.IsNullOrEmpty(pus.ImportType) ? "Payment" : pus.ImportType;
+                suppReq.ImportType = "Payment";
                 suppReq.UserLogin = userLogin;
                 pus.DynamicSupplementals = helper.GetSupplementalInfo(suppReq);
             }
