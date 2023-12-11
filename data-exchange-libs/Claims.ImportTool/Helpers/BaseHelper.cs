@@ -542,34 +542,17 @@ namespace ImportTools.Helpers
         {
             CommonService Common = null;
             Common = new CommonService();
-            List<string> ErrorsList = new List<string>();
+            RmAApi rmAApi = new RmAApi();
             if (Globals.Metadata.GenericValidation == "true")
             {
                 string url = Globals.ImportToolAPI + Path.AltDirectorySeparatorChar + "importtool/validation";
                 string result = Common.CallAPI(url, "POST", importToolDataModel, Globals).Result;
-                
-                if (!string.IsNullOrEmpty(result))
-                {
-                    ImportToolDataModel response = Newtonsoft.Json.JsonConvert.DeserializeObject<ImportToolDataModel>(result);
-                    importToolDataModel.InputObject = response.InputObject;
-                    IDictionary<string,dynamic> Errors = (IDictionary<string,dynamic>)response.InputObject;
-                    foreach (string error in Errors["RequiredFields"])
-                    {
-                        ErrorsList.Add(error);
-                    }
-                    if(ErrorsList.Count>0)
-                    {
-                        importToolDataModel.Errors.Add(Globals.ValidationErrors, ErrorsList);
-                        importToolDataModel.ClaimsRefId = "0";
-                        _Logger.LogValidationErrorsinStaging(importToolDataModel, Globals);
-                        _DbLayer.ReplaceCollection(importToolDataModel, Globals);
-                        ErrorsList.Clear();
-                    }
-                }
+
+                LoggingAPIResponse(result, importToolDataModel, Globals);
             }
             string sURL = Globals.appsettingsConfig.rmAApiUrl + Path.AltDirectorySeparatorChar + "ImportToolValidation";
             string sresponse = Common.CallAPI(sURL, "POST", importToolDataModel, Globals).Result;
-            RmAApi rmAApi = new RmAApi();
+
 
             ApiMessage aPIMessage = Newtonsoft.Json.JsonConvert.DeserializeObject<ApiMessage>(sresponse);
 
@@ -585,6 +568,39 @@ namespace ImportTools.Helpers
                 _DbLayer.ReplaceCollection(response, Globals);
             }
 
+        }
+        public void LoggingAPIResponse(string result, ImportToolDataModel importToolDataModel, Globals Globals)
+        {
+            List<string> ErrorsList = new List<string>();
+            RmAApi rmAApi = new RmAApi();
+            if (!string.IsNullOrEmpty(result))
+            {
+                ApiMessage Message = Newtonsoft.Json.JsonConvert.DeserializeObject<ApiMessage>(result);
+
+                if (Message.Message != null)
+                {
+                    _Logger.WriteLoginStaging(Message.Message, Globals.ProcessLog, importToolDataModel.InputObject, Globals, RmAApi.GetSourceErrorField(Globals), Convert.ToString(rmAApi.GetPropertyValue(importToolDataModel.Sourceobject, Globals.Metadata.SourceErrorValue)));
+                }
+                else
+                {
+                    ImportToolDataModel response = Newtonsoft.Json.JsonConvert.DeserializeObject<ImportToolDataModel>(result);
+                    importToolDataModel.InputObject = response.InputObject;
+                    IDictionary<string, dynamic> Errors = (IDictionary<string, dynamic>)response.InputObject;
+                    foreach (string error in Errors["RequiredFields"])
+                    {
+                        if (importToolDataModel.Errors.ContainsKey(Globals.ValidationErrors))
+                        {
+                            importToolDataModel.Errors[Globals.ValidationErrors].Add(error);
+                        }
+                        else
+                        {
+                            ErrorsList.Add(error);
+                            importToolDataModel.Errors.Add(Globals.ValidationErrors, ErrorsList);
+                        }
+                    importToolDataModel.ClaimsRefId = "0";
+                    }
+                }
+            }
         }
         //sbose34 added a paramter Globals class 
         public void InsertfileDataintoStaging(ExpandoObject rowObj, List<string> requiredfieldvalidation, Globals Globals, List<MappingConfigField> SourceObject)
@@ -831,7 +847,7 @@ namespace ImportTools.Helpers
                 config.Fieldlink = field.Fieldlink;
                 config.PropertyName = field.Fieldlink.ToString();
                 config.SuppTableName = field.SuppTableName;
-                config.Type = field.Type;
+                config.Type = field.Type.ToLower();
                 config.Format = field.Format;
                 config.Required = field.Required;
                 config.ParentProperty = field.ParentProperty;
