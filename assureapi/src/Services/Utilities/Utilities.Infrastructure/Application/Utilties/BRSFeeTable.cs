@@ -334,11 +334,18 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             }
         }
 
-        public MdbFilesList GetMdbList()
+        public MdbFilesList GetMdbList(string lookupSearchFilter)
 		{
 			MdbFilesList mdbFilesList = new ();
-			string sSQL = "SELECT FEESCHD_NAME, DB_PATH, CALC_TYPE FROM BRS_FEESCHD WHERE IS_FEESCH_CONVERT != 1 AND DB_PATH !='' OR DB_PATH != NULL ";
-			using (DbReader objRdr = DbFactory.ExecuteReader(ConnectString, sSQL))
+
+            string sSQL = "SELECT FEESCHD_NAME, DB_PATH, CALC_TYPE FROM BRS_FEESCHD WHERE IS_FEESCH_CONVERT != 1 AND (DB_PATH !='' OR DB_PATH != NULL) ";
+
+            if (!string.IsNullOrEmpty(lookupSearchFilter))
+            {
+                sSQL = $"{sSQL} AND {lookupSearchFilter}";
+            }
+
+            using (DbReader objRdr = DbFactory.ExecuteReader(ConnectString, sSQL))
 			{
 				while (objRdr.Read())
 				{

@@ -597,7 +597,8 @@ namespace Utilities.API.Controllers
         public IActionResult GetMdbList()
         {
             MdbFileMappingModel mdbFileMappingModel = new ();
-            MdbFilesList mdbFilesListResponse = FeeScheduleHelper.GetMdbFileList(this.UserLogin, this.brsFeeTableAdaptor);
+            string lookupSearchFilter = FeeScheduleHelper.GetLookupFilterForFSConversion(CommonFunctions.GetQueryStrings(this.Request), this.UserLogin);
+            MdbFilesList mdbFilesListResponse = FeeScheduleHelper.GetMdbFileList(this.UserLogin, this.brsFeeTableAdaptor, lookupSearchFilter);
 
             if (mdbFilesListResponse != null)
             {
