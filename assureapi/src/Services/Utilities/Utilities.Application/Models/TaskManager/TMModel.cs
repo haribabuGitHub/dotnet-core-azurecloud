@@ -28,6 +28,9 @@ namespace Utilities.Application.Models.TaskManager
         public string ConfigJson { get; set; }
 
         /// <summary>
+        /// Gets or sets the Supp ConfigJson
+        /// </summary>
+        public string SuppConfigJson { get; set; }
         /// Gets or sets the XML Settings to be saved in the RMA
         /// </summary>
         public string XmlSettingsName { get; set; }

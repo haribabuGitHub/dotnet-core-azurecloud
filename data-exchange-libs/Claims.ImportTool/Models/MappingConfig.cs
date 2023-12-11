@@ -96,7 +96,7 @@ namespace ImportTools.Models
         /// <summary>
         /// Gets or sets Delimeter of Supplemental Fields.
         /// </summary>
-        public char Delimeter { get; set; }
+        public string Delimeter { get; set; }
 
         //sbose34 added for date converion 
         /// <summary>
@@ -176,7 +176,9 @@ namespace ImportTools.Models
         public string AdvancedHeaderTrailerAuthentication { get; set; }
         public char Seperator { get; set; }
 
-        public char MultiCodeSeperator { get; set; } // denotes the seprator for multiplecode look up for dynamic supplementals
+        public string MultiCodeSeperator { get; set; } // denotes the seprator for multiplecode look up for dynamic
+        public string GenericValidation { get; set; } // added for API calling for custom validation which are generic in nature
+        public string DateFormat { get; set; } // added for DateFormat identification for dynamic fields for example dynamic supplemental fields
 
     }
     public class HeaderMappingConfigMedataContent

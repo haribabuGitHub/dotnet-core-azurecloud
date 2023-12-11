@@ -12,7 +12,6 @@ namespace Utilities.API.Helpers.TaskManager
     using Claims.Security;
     using Microsoft.Extensions.Configuration;
     using Newtonsoft.Json;
-    using Quartz.Util;
     using Utilities.Application.Interfaces;
     using Utilities.Application.Models.TaskManager;
 
@@ -39,6 +38,11 @@ namespace Utilities.API.Helpers.TaskManager
                 try
                 {
                     pus = JsonConvert.DeserializeObject<Pus>(optionSet.ConfigJson);
+                    if (!string.IsNullOrEmpty(optionSet.SuppConfigJson))
+                    {
+                        pus.DynamicSupplementals = JsonConvert.DeserializeObject<DASupplementals>(optionSet.SuppConfigJson);
+                    }
+
                     pus.OptionSetName = optionSet.OptionSetName;
                     pus.TaskManager.SubTaskType = TMConstants.SubTaskImport;
                 }
@@ -57,10 +61,9 @@ namespace Utilities.API.Helpers.TaskManager
                 }
             }
 
-
             BindImportData(pus, userLogin);
 
-            if (optionSet != null)
+            if (optionSet != null && string.IsNullOrEmpty(optionSet.SuppConfigJson))
             {
                 pus.TaskManager.SubTaskType = TMConstants.SubTaskImport;
                 DASupplementalsInfoRequest suppReq = new DASupplementalsInfoRequest();
@@ -119,7 +122,7 @@ namespace Utilities.API.Helpers.TaskManager
         {
             pus.FileFormat.ShortCode = "CSV";
             ImportExtractHelper helper = new ImportExtractHelper(userLogin);
-            string optionSet = helper.PrepareImportOptionSetConfigJson(pus);//, pus.DynamicSupplementals);
+            string optionSet = helper.PrepareImportOptionSetConfigJson(pus);
             return optionSet;
         }
 
