@@ -1582,7 +1582,7 @@
               {
                 "SourceFieldName": "HEADER.PT_PROV_LAST_NAME",
                 "Fieldlink": "lastName",
-
+                
                 "Type": "string",
                 "Required": "true"
               },
@@ -5978,7 +5978,9 @@
               "PreImportApiCallUrl": "transaction/{transId}",
               "PreImportApiCallHTTPMethod": "GET",
               "SourceErrorField": "TRANS_ID",
-              "SourceErrorValue": "transId"
+              "SourceErrorValue": "transId",
+              "GenericValidation": "true",
+              "DateFormat": "yyyyMMdd"
             },
             "Fields": [
               {
@@ -8239,7 +8241,7 @@
             "FieldName": "submittedActionType",
             "propertyname": "submittedActionType"
           },
-
+          
           {
 
             "FieldName": "submittedInjuredPartySSN",
@@ -11113,7 +11115,7 @@
             "propertyname": "entityMMSEARowId"
           }
           // sbose34 added for RMA-102503-end
-
+          
         ]
       },
       "Payment": {
@@ -11415,7 +11417,7 @@
           }
         ]
       }
-
+      
     }
   }
 }
