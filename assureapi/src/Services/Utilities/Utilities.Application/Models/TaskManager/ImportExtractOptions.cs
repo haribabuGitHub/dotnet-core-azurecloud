@@ -27,5 +27,15 @@ namespace Utilities.Application.Models.TaskManager
 
         public ExtractOptionSetCollection ExtractToolOptionSetCollection { get; set; }
 
+        /// <summary>
+        /// Gets or sets the Supplemntal User Config JSON
+        /// </summary>
+        public string SuppUserConfigJson { get; set; }
+
+        /// <summary>
+        /// Gets or Sets the DynamicSupplementals object from each module like PUS, DDS, HR interface that needs to save suppmental mapping in database.
+        /// </summary>
+        public DASupplementals DynamicSupplementals { get; set; }
+
     }
 }
