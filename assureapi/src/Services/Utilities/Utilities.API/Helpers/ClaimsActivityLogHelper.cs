@@ -36,7 +36,7 @@ namespace Utilities.API.Helpers
             List<ClaimsActivityLogTable> claimsActivityLogTables = this.GetClaimsActivityLogTables(userLogin);
             try
             {
-                sql.Append("SELECT LOG_ID, TABLE_ID, OPERATION_CODE, ACTIVITY_TYPE_CODE, LOG_TEXT, LOG_TEXT_HTMLCOMMENTS FROM CLAIM_ACT_LOG_DEF ORDER BY LOG_ID ASC");
+                sql.Append("SELECT LOG_ID, TABLE_ID, OPERATION_CODE, ACTIVITY_TYPE_CODE, LOG_TEXT, LOG_TEXT_HTMLCOMMENTS, READY_FOR_EXTRACT FROM CLAIM_ACT_LOG_DEF ORDER BY LOG_ID ASC");
                 using DbReader rd = DbFactory.ExecuteReader(userLogin.objRiskmasterDatabase.ConnectionString, sql.ToString());
                 while (rd.Read())
                 {
@@ -46,6 +46,7 @@ namespace Utilities.API.Helpers
                         TableId = rd.GetInt32("TABLE_ID"),
                         LogText = rd.GetString("LOG_TEXT"),
                         LogTextHtmlComments = rd.GetString("LOG_TEXT_HTMLCOMMENTS"),
+                        ReadyForExtract = rd.GetBoolean("READY_FOR_EXTRACT"),
                     };
                     ClaimsActivityLogTable table = claimsActivityLogTables.FirstOrDefault(x => x.Value == claimsActivityLog.TableId);
                     claimsActivityLog.TableName = $"{table?.Label} [{objCache.GetTableName(claimsActivityLog.TableId)}]";
@@ -56,6 +57,7 @@ namespace Utilities.API.Helpers
                     claimsActivityLog.ActivityTypeCode = rd.GetInt32("ACTIVITY_TYPE_CODE");
                     objCache.GetCodeInfo(rd.GetInt32("ACTIVITY_TYPE_CODE"), ref shortCode, ref description);
                     claimsActivityLog.ActivityType = this.SetActivityData(shortCode, description);
+                    claimsActivityLog.ReadyForExtractValue = claimsActivityLog.ReadyForExtract ? "Yes" : "No";
                     claimsActivityLogList.Add(claimsActivityLog);
                 }
 
@@ -89,7 +91,7 @@ namespace Utilities.API.Helpers
             List<ClaimsActivityLogTable> claimsActivityLogTables = this.GetClaimsActivityLogTables(userLogin);
             try
             {
-                sql.Append("SELECT LOG_ID, TABLE_ID, OPERATION_CODE, ACTIVITY_TYPE_CODE, LOG_TEXT, LOG_TEXT_HTMLCOMMENTS FROM CLAIM_ACT_LOG_DEF WHERE LOG_ID =  ~logid~");
+                sql.Append("SELECT LOG_ID, TABLE_ID, OPERATION_CODE, ACTIVITY_TYPE_CODE, LOG_TEXT, LOG_TEXT_HTMLCOMMENTS, READY_FOR_EXTRACT FROM CLAIM_ACT_LOG_DEF WHERE LOG_ID =  ~logid~");
                 dictParams.Add("logid", logId);
                 using DbReader rd = DbFactory.ExecuteReader(userLogin.objRiskmasterDatabase.ConnectionString, sql.ToString(), dictParams);
                 while (rd.Read())
@@ -107,6 +109,7 @@ namespace Utilities.API.Helpers
                     claimsActivityLog.ActivityType = this.SetActivityData(shortCode, description);
                     claimsActivityLog.LogText = rd.GetString("LOG_TEXT");
                     claimsActivityLog.LogTextHtmlComments = rd.GetString("LOG_TEXT_HTMLCOMMENTS");
+                    claimsActivityLog.ReadyForExtract = rd.GetBoolean("READY_FOR_EXTRACT");
                 }
 
                 return claimsActivityLog;
@@ -134,7 +137,7 @@ namespace Utilities.API.Helpers
             try
             {
                 sql.Append("SELECT TABLE_NAME, GLOSSARY.TABLE_ID FROM GLOSSARY, GLOSSARY_TEXT WHERE GLOSSARY.TABLE_ID = GLOSSARY_TEXT.TABLE_ID AND SYSTEM_TABLE_NAME IN" +
-                    "('CLAIM', 'CLAIMANT', 'FUNDS', 'FUNDS_TRANS_SPLIT', 'RESERVE_CURRENT', 'RESERVE_HISTORY', 'CLAIM_ADJUSTER', 'CLAIM_STATUS_HIST', 'CLAIM_X_LITIGATION', 'SALVAGE', 'POLICY_X_CVG_ENH', 'FUNDS_AUTO', 'CLAIM_X_ARB', 'CLAIM_X_PROPERTYLOSS', 'CLAIM_X_SUBRO', 'DEFENDANT', 'PERSON_INVOLVED', 'CLAIM_X_POLICY', 'UNIT_X_CLAIM', 'POLICY_X_CVG_TYPE', 'POLICY_X_UNIT', 'DOCUMENT', 'PMT_APPROVAL_HIST', 'MERGE_FORM') ORDER BY TABLE_NAME");
+                    "('CLAIM', 'CLAIMANT', 'FUNDS', 'FUNDS_TRANS_SPLIT', 'RESERVE_CURRENT', 'RESERVE_HISTORY', 'CLAIM_ADJUSTER', 'CLAIM_STATUS_HIST', 'CLAIM_X_LITIGATION', 'SALVAGE', 'POLICY_X_CVG_ENH', 'FUNDS_AUTO', 'CLAIM_X_ARB', 'CLAIM_X_PROPERTYLOSS', 'CLAIM_X_SUBRO', 'DEFENDANT', 'PERSON_INVOLVED', 'CLAIM_X_POLICY', 'UNIT_X_CLAIM', 'POLICY_X_CVG_TYPE', 'POLICY_X_UNIT', 'DOCUMENT', 'PMT_APPROVAL_HIST', 'MERGE_FORM','WPA_DIARY_ENTRY','NOTE_TYPE_CODE') ORDER BY TABLE_NAME");
                 using DbReader rd = DbFactory.ExecuteReader(userLogin.objRiskmasterDatabase.ConnectionString, sql.ToString());
                 while (rd.Read())
                 {
@@ -187,8 +190,8 @@ namespace Utilities.API.Helpers
             try
             {
                 sqlQuery.Append("INSERT INTO CLAIM_ACT_LOG_DEF(LOG_ID, TABLE_ID, OPERATION_CODE, ACTIVITY_TYPE_CODE, " +
-                    "ADDED_BY_USER, DTTM_RCD_ADDED, UPDATED_BY_USER, DTTM_RCD_UPDATED, LOG_TEXT, LOG_TEXT_HTMLCOMMENTS) VALUES" +
-                    "(~logid~,~tableid~, ~operationcode~,~activiytypecode~,~addedbyuser~,~dttmrcdadded~,~updatedbyuser~,~dttmrcdupdated~,~logtext~,~logtexthtml~)");
+                    "ADDED_BY_USER, DTTM_RCD_ADDED, UPDATED_BY_USER, DTTM_RCD_UPDATED, LOG_TEXT, LOG_TEXT_HTMLCOMMENTS, READY_FOR_EXTRACT) VALUES" +
+                    "(~logid~,~tableid~, ~operationcode~,~activiytypecode~,~addedbyuser~,~dttmrcdadded~,~updatedbyuser~,~dttmrcdupdated~,~logtext~,~logtexthtml~,~readyforextract~)");
 
                 claimsActivityLog.LogId = Claims.Common.Utilities.GetNextUID(userLogin.objRiskmasterDatabase.ConnectionString, "CLAIM_ACT_LOG_DEF", userLogin.ClientId);
                 string username = userLogin.LoginName;
@@ -204,6 +207,7 @@ namespace Utilities.API.Helpers
                 dictParams.Add("dttmrcdupdated", dttmrc);
                 dictParams.Add("logtext", claimsActivityLog.LogText?.Replace("'", "''"));
                 dictParams.Add("logtexthtml", claimsActivityLog.LogTextHtmlComments?.Replace("'", "''"));
+                dictParams.Add("readyforextract", claimsActivityLog.ReadyForExtract);
 
                 DbFactory.ExecuteNonQuery(userLogin.objRiskmasterDatabase.ConnectionString, sqlQuery.ToString(), dictParams);
             }
@@ -236,7 +240,7 @@ namespace Utilities.API.Helpers
             try
             {
                 sqlQuery.Append("UPDATE CLAIM_ACT_LOG_DEF SET TABLE_ID = ~tableid~, OPERATION_CODE = ~operationcode~, ACTIVITY_TYPE_CODE = ~activiytypecode~ " +
-                    ", UPDATED_BY_USER =~updatedbyuser~, DTTM_RCD_UPDATED =~dttmrcdupdated~, LOG_TEXT = ~logtext~, LOG_TEXT_HTMLCOMMENTS = ~logtexthtml~ " +
+                    ", UPDATED_BY_USER = ~updatedbyuser~, DTTM_RCD_UPDATED = ~dttmrcdupdated~, LOG_TEXT = ~logtext~, LOG_TEXT_HTMLCOMMENTS = ~logtexthtml~, READY_FOR_EXTRACT = ~readyforextract~ " +
                     "WHERE LOG_ID = ~logid~");
 
                 string username = userLogin.LoginName;
@@ -248,7 +252,8 @@ namespace Utilities.API.Helpers
                 dictParams.Add("updatedbyuser", username);
                 dictParams.Add("dttmrcdupdated", dttmrc);
                 dictParams.Add("logtext", claimsActivityLog.LogText?.Replace("'", "''"));
-                dictParams.Add("logtexthtml", claimsActivityLog.LogTextHtmlComments?.Replace("'", "''"));
+                dictParams.Add("logtexthtml", claimsActivityLog.LogTextHtmlComments?.Replace("'", "''"));                
+                dictParams.Add("readyforextract", claimsActivityLog.ReadyForExtract);
                 dictParams.Add("logid", logId);
 
                 DbFactory.ExecuteNonQuery(userLogin.objRiskmasterDatabase.ConnectionString, sqlQuery.ToString(), dictParams);

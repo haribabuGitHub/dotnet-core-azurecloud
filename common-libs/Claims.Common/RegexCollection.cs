@@ -19,11 +19,17 @@ namespace Claims.Common
         [GeneratedRegex(" @\"SysExData/([A-Za-z0-9\\-]+)/Instance\", RegexOptions.IgnoreCase")]
         public static partial Regex SysEXData();
 
-        [GeneratedRegex("(?i)^(?:-1|y)$")]
-        public static partial Regex Bool();
-
         [GeneratedRegex("^(?<start>.*){(?<driver>Oracle.*)}(?<end>.*)$")]
         public static partial Regex CheckOracleDb();
+
+        [GeneratedRegex("[A-Za-z]+")]
+        public static partial Regex CellReference();
+
+        [GeneratedRegex("([A-Z]+)")]
+        public static partial Regex SplitColumn();
+
+       
+
     }
 
 }

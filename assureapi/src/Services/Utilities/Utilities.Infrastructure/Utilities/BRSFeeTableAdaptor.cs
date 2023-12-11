@@ -45,19 +45,20 @@ namespace Utilities.Infrastructure
 			}
 		}
 
-		/// <summary>
-		/// This method is a wrapper to BRSFeeTable.GetMdbList() method.
-		/// </summary>
-		/// <param name="p_objErrOut">Collection of Errors/Messages</param>
-		/// <param name="objUserLogin">objUserLogin</param>
-		/// <returns>True/False for success or failure of the function</returns>
-		public MdbFilesList GetMdbList(ref BusinessAdaptorErrors p_objErrOut, UserLogin objUserLogin)
+        /// <summary>
+        /// This method is a wrapper to BRSFeeTable.GetMdbList() method.
+        /// </summary>
+        /// <param name="p_objErrOut">Collection of Errors/Messages</param>
+        /// <param name="objUserLogin">objUserLogin</param>
+        /// <param name="lookupSearchFilter">lookupSearchFilter</param>
+        /// <returns>True/False for success or failure of the function</returns>
+        public MdbFilesList GetMdbList(ref BusinessAdaptorErrors p_objErrOut, UserLogin objUserLogin, string lookupSearchFilter)
 		{
 			MdbFilesList mdbFilesList = null;
 			try
 			{
 				BrsFeeTable objBRSFee = new (objUserLogin.objRiskmasterDatabase.ConnectionString, objUserLogin.ClientId, objUserLogin, objUserLogin.Configuration, objUserLogin.ConnectionStrings);
-			    mdbFilesList = objBRSFee.GetMdbList();
+			    mdbFilesList = objBRSFee.GetMdbList(lookupSearchFilter);
 				return mdbFilesList;
 			}
 			catch (RMAppException p_objException)

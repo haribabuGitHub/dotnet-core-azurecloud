@@ -11,6 +11,10 @@ namespace FileUpload.API
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.DependencyInjection;
     using Microsoft.Extensions.Hosting;
+    using System;
+    using Microsoft.AspNetCore.Http;
+    using Microsoft.Extensions.Logging;
+    using Serilog;
 
     public class Startup
     {
@@ -37,14 +41,20 @@ namespace FileUpload.API
         }
 
         // This method gets called by the runtime. Use this method to configure the HTTP request pipeline.
-        public void Configure(IApplicationBuilder app, IWebHostEnvironment env)
+        public void Configure(IApplicationBuilder app, IWebHostEnvironment env, ILoggerFactory loggerFactory, IServiceProvider serviceProvider)
         {
+            Serilog.Core.Logger serilogLogger = new LoggerConfiguration()
+           .ReadFrom.Configuration(Configuration)
+           .CreateLogger();
+            loggerFactory.AddSerilog(serilogLogger, true);
+
             if (env.IsDevelopment())
             {
                 app.UseDeveloperExceptionPage();
             }
             app.UseMiddleware<ExceptionHandler>();
             app.UseCors();
+            app.UsePathBase(new PathString("/fileupload"));
             app.UseHttpsRedirection();
             app.UseRouting();
             app.UseAuthentication();

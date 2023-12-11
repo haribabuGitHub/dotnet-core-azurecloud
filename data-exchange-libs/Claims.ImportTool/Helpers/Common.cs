@@ -3,17 +3,19 @@ using Claims.ImportTools.Models;
 using Claims.Security.Encryption;
 using ImportTools.Interfaces;
 using ImportTools.Models;
+using Microsoft.VisualBasic;
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Dynamic;
+using System.Globalization;
 using System.IO;
 using System.Net;
 using System.Net.Http;
-using System.Net.Http.Headers;
 using System.Net.Sockets;
 using System.Text;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 
 namespace ImportTools.Helpers
@@ -544,7 +546,7 @@ namespace ImportTools.Helpers
 
         }
         //sbose34 converts the method from static to non static
-        public object GetPropertyValue(string spropertyvalue, MappingConfigField config, List<string> requiredfieldvalidation)
+        public object GetPropertyValue(string spropertyvalue, MappingConfigField config, List<string> requiredfieldvalidation,Globals Globals)
         {
             object propertyvalue = null;
 
@@ -560,14 +562,7 @@ namespace ImportTools.Helpers
             switch (config.Type.ToUpper())
             {
                 case "BOOL":
-                    if (RegexCollection.Bool().IsMatch(spropertyvalue))
-                    {
-                        propertyvalue = true;
-                    }
-                    else
-                    {
-                        propertyvalue = false;
-                    }
+                    propertyvalue = BoolPropertyCheck(spropertyvalue, config );
                     break;
                 case "DOUBLE":
                     propertyvalue = 0;
@@ -601,7 +596,7 @@ namespace ImportTools.Helpers
                     break;
                 case "DATE":
 
-                    propertyvalue = ValidateDate(spropertyvalue, config, requiredfieldvalidation, propertyvalue);
+                    propertyvalue = ValidateDate(spropertyvalue, config, requiredfieldvalidation, propertyvalue,Globals);
                     break;
 
                 //sbose34 added for supplemental fields
@@ -610,6 +605,7 @@ namespace ImportTools.Helpers
                     supptypeprimarykey.caption = config.Caption;
                     supptypeprimarykey.fieldName = config.PropertyName;
                     supptypeprimarykey.fieldType = config.Type;
+                    supptypeprimarykey.supptablename = config.SuppTableName;
                     supptypeprimarykey.value = spropertyvalue;
                     propertyvalue = supptypeprimarykey;
                     break;
@@ -619,7 +615,8 @@ namespace ImportTools.Helpers
                     supptypetext.caption = config.Caption;
                     supptypetext.fieldName = config.PropertyName;
                     supptypetext.fieldType = config.Type;
-                    supptypetext.value = spropertyvalue;
+                    supptypetext.supptablename = config.SuppTableName;
+                    supptypetext.value = ValidateText(spropertyvalue,config,requiredfieldvalidation,supptypetext);
                     propertyvalue = supptypetext;
                     break;
                 case "SUPPTYPECODE":
@@ -627,6 +624,7 @@ namespace ImportTools.Helpers
                     code.caption = config.Caption;
                     code.fieldName = config.PropertyName;
                     code.fieldType = config.Type;
+                    code.supptablename = config.SuppTableName;
                     code.value = new ExpandoObject();
                     code.value.id = 0;
                     code.value.desc = String.Empty;
@@ -638,7 +636,9 @@ namespace ImportTools.Helpers
                     date.caption = config.Caption;
                     date.fieldName = config.PropertyName;
                     date.fieldType = config.Type;
-                    date.value = ValidateDate(spropertyvalue, config, requiredfieldvalidation, propertyvalue);
+                    date.format = config.Format;
+                    date.supptablename = config.SuppTableName;
+                    date.value = ValidateDate(spropertyvalue, config, requiredfieldvalidation, propertyvalue,Globals);
                     propertyvalue = date;
                     break;
                 case "SUPPTYPENUMBER":
@@ -646,7 +646,8 @@ namespace ImportTools.Helpers
                     number.caption = config.Caption;
                     number.fieldName = config.PropertyName;
                     number.fieldType = config.Type;
-                    number.value = spropertyvalue;
+                    number.supptablename = config.SuppTableName;
+                    number.value = ValidateNumber(spropertyvalue,requiredfieldvalidation,number);
                     propertyvalue = number;
                     break;
                 case "SUPPTYPECURRENCY":
@@ -654,6 +655,7 @@ namespace ImportTools.Helpers
                     currency.caption = config.Caption;
                     currency.fieldName = config.PropertyName;
                     currency.fieldType = config.Type;
+                    currency.supptablename = config.SuppTableName;
                     currency.value = spropertyvalue;
                     propertyvalue = currency;
                     break;
@@ -662,6 +664,7 @@ namespace ImportTools.Helpers
                     checkbox.caption = config.Caption;
                     checkbox.fieldName = config.PropertyName;
                     checkbox.fieldType = config.Type;
+                    checkbox.supptablename = config.SuppTableName;
                     checkbox.value = spropertyvalue;
                     propertyvalue = checkbox;
                     break;
@@ -670,6 +673,7 @@ namespace ImportTools.Helpers
                     email.caption = config.Caption;
                     email.fieldName = config.PropertyName;
                     email.fieldType = config.Type;
+                    email.supptablename = config.SuppTableName;
                     email.value = spropertyvalue;
                     propertyvalue = email;
                     break;
@@ -677,7 +681,8 @@ namespace ImportTools.Helpers
                     dynamic freetext = new ExpandoObject();
                     freetext.caption = config.Caption;
                     freetext.fieldName = config.PropertyName;
-                    freetext.fieldtype = config.Type;
+                    freetext.fieldType = config.Type;
+                    freetext.supptablename = config.SuppTableName;
                     freetext.value = spropertyvalue;
                     propertyvalue = freetext;
                     break;
@@ -686,6 +691,7 @@ namespace ImportTools.Helpers
                     entity.caption = config.Caption;
                     entity.fieldName = config.PropertyName;
                     entity.fieldType = config.Type;
+                    entity.supptablename = config.SuppTableName;
                     entity.value = new ExpandoObject();
                     SetEntityLookupId(entity, spropertyvalue);
                     entity.value.desc = String.Empty;
@@ -696,6 +702,7 @@ namespace ImportTools.Helpers
                     html.caption = config.Caption;
                     html.fieldName = config.PropertyName;
                     html.fieldType = config.Type;
+                    html.supptablename = config.SuppTableName;
                     html.value = spropertyvalue;
                     propertyvalue = html;
                     break;
@@ -704,6 +711,7 @@ namespace ImportTools.Helpers
                     state.caption = config.Caption;
                     state.fieldName = config.PropertyName;
                     state.fieldType = config.Type;
+                    state.supptablename = config.SuppTableName;
                     state.value = new ExpandoObject();
                     state.value.id = 0;
                     state.value.desc = String.Empty;
@@ -715,14 +723,17 @@ namespace ImportTools.Helpers
                     time.caption = config.Caption;
                     time.fieldName = config.PropertyName;
                     time.fieldType = config.Type;
+                    time.supptablename = config.SuppTableName;
                     time.value = spropertyvalue;
                     propertyvalue = time;
+                    ValidateTime(spropertyvalue, config, requiredfieldvalidation);
                     break;
                 case "SUPPTYPECLAIMLOOKUP":
                     dynamic claimlookup = new ExpandoObject();
                     claimlookup.caption = config.Caption;
                     claimlookup.fieldName = config.PropertyName;
                     claimlookup.fieldType = config.Type;
+                    claimlookup.supptablename = config.SuppTableName;
                     claimlookup.value = new ExpandoObject();
                     claimlookup.value.id = 0;
                     claimlookup.value.desc = spropertyvalue;
@@ -733,6 +744,7 @@ namespace ImportTools.Helpers
                     eventlookup.caption = config.Caption;
                     eventlookup.fieldName = config.PropertyName;
                     eventlookup.fieldType = config.Type;
+                    eventlookup.supptablename = config.SuppTableName;
                     eventlookup.value = new ExpandoObject();
                     eventlookup.value.id = 0;
                     eventlookup.value.desc = spropertyvalue;
@@ -751,6 +763,7 @@ namespace ImportTools.Helpers
                     userlookup.Add("caption", config.Caption);
                     userlookup.Add("fieldName", config.PropertyName);
                     userlookup.Add("fieldType", config.Type);
+                    userlookup.Add("supptablename", config.SuppTableName);
                     List<dynamic> objList = new List<dynamic>();
                     userlookup.Add("values", objList);
                     dynamic objdict = new ExpandoObject();
@@ -775,6 +788,7 @@ namespace ImportTools.Helpers
                     memo.caption = config.Caption;
                     memo.fieldName = config.PropertyName;
                     memo.fieldType = config.Type;
+                    memo.supptablename = config.SuppTableName;
                     memo.value = spropertyvalue;
                     propertyvalue = memo;
                     break;
@@ -783,6 +797,7 @@ namespace ImportTools.Helpers
                     multientity.Add("caption", config.Caption);
                     multientity.Add("fieldName", config.PropertyName);
                     multientity.Add("fieldType", config.Type);
+                    multientity.Add("supptablename", config.SuppTableName);
                     List<dynamic> list = new List<dynamic>();
                     multientity.Add("values", list);
                     string[] split = spropertyvalue.Split(config.Delimeter);
@@ -794,6 +809,7 @@ namespace ImportTools.Helpers
                     multistate.Add("caption", config.Caption);
                     multistate.Add("fieldName", config.PropertyName);
                     multistate.Add("fieldType", config.Type);
+                    multistate.Add("supptablename", config.SuppTableName);
                     List<dynamic> multilist = new List<dynamic>();
                     multistate.Add("values", multilist);
                     string[] multisplit = spropertyvalue.Split(config.Delimeter);
@@ -805,6 +821,7 @@ namespace ImportTools.Helpers
                     multicode.Add("caption", config.Caption);
                     multicode.Add("fieldName", config.PropertyName);
                     multicode.Add("fieldType", config.Type);
+                    multicode.Add("supptablename", config.SuppTableName);
                     List<dynamic> multicodelist = new List<dynamic>();
                     multicode.Add("values", multicodelist);
                     string[] multicodesplit = spropertyvalue.Split(config.Delimeter);
@@ -817,6 +834,25 @@ namespace ImportTools.Helpers
                     break;
             }
             return propertyvalue;
+        }
+
+        public static dynamic ValidateNumber(string spropertyvalue, List<string> requiredfieldvalidation,dynamic number)
+        {
+            if (!Information.IsNumeric(spropertyvalue))
+            {
+                requiredfieldvalidation.Add("Value provided for " + number.fieldName + " in import file must be a number.");
+            }
+            return spropertyvalue;
+        }
+
+        public static dynamic ValidateText(string spropertyvalue,MappingConfigField config, List<string> requiredfieldvalidation, dynamic supptypetext)
+        {
+            if (config.DataBaseFieldSize != 0 && spropertyvalue.Length > config.DataBaseFieldSize)
+            {
+              requiredfieldvalidation.Add("Length provided for the value of " + supptypetext.fieldName +" in import file should be less than the given size of the column in Supplemental Field Data.");
+            }
+            
+            return spropertyvalue;
         }
          //sbose34 added for entitylookupid
         public static void SetEntityLookupId(dynamic entity, string spropertyvalue)
@@ -862,41 +898,43 @@ namespace ImportTools.Helpers
         }
 
         //sbose34 added for supplemental fields
-        //sbose34 converts the method from static to non static
-        public object ValidateDate(string spropertyvalue, MappingConfigField config, List<string> requiredfieldvalidation, object propertyvalue)
+        public static void ValidateTime(string spropertyvalue, MappingConfigField config, List<string> requiredfieldvalidation)
         {
+            DateTime temp;
+            
+            if (!string.IsNullOrEmpty(spropertyvalue.Trim()) && !DateTime.TryParseExact(spropertyvalue, "HHmmss", CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out temp))
+            {
+                requiredfieldvalidation.Add("Time format invalid for column " + config.SourceFieldName);
+            }
+
+        }
+        //sbose34 converts the method from static to non static
+        public static object ValidateDate(string spropertyvalue, MappingConfigField config, List<string> requiredfieldvalidation, object propertyvalue, Globals Globals)
+        {
+            DateTime temp;
 
             if (!string.IsNullOrEmpty(spropertyvalue.Trim()))
             {
+                if(string.IsNullOrEmpty(config.Format))
+                {
+                    config.Format = Globals.Metadata.DateFormat;
+                }
+                if (!DateTime.TryParseExact(spropertyvalue, config.Format, CultureInfo.InvariantCulture, DateTimeStyles.None, out temp))
+                {
+                    requiredfieldvalidation.Add("Date format invalid for column " + config.SourceFieldName);
+                }
                 switch (config.Format)
                 {
                     case "yyyyMMdd":
-
-                        if ((!string.IsNullOrEmpty(spropertyvalue.ToString())) && (spropertyvalue.Length == 8))
-                        {
-                            propertyvalue = Dateconversioncheck(spropertyvalue, config, propertyvalue);
-                        }
-                        else
-                        {
-                            requiredfieldvalidation.Add("date format invalid for column " + config.SourceFieldName);
-                        }
+                        propertyvalue = Dateconversioncheck(spropertyvalue, config, propertyvalue);
                         break;
-                    case "MMddYY":
-                        if ((!string.IsNullOrEmpty(spropertyvalue.ToString())) && (spropertyvalue.Length == 6))
-                        {
-
-                            propertyvalue = spropertyvalue.Substring(0, 2) + "/" + spropertyvalue.Substring(2, 2) + "/" + spropertyvalue.Substring(4, 2);
-
-                        }
-                        else
-                        {
-                            requiredfieldvalidation.Add("date format invalid for column " + config.SourceFieldName);
-                        }
-                        break;
+                    case "MMddyy":
+                        propertyvalue = spropertyvalue.Substring(0, 2) + "/" + spropertyvalue.Substring(2, 2) + "/" + spropertyvalue.Substring(4, 2);
+                    break;
 
                     default:
-                        requiredfieldvalidation.Add("date format invalid for column " + config.SourceFieldName);
-                        break;
+                        requiredfieldvalidation.Add("Date format invalid for column " + config.SourceFieldName);
+                   break;
                 }
             }
             return propertyvalue;
@@ -959,5 +997,16 @@ namespace ImportTools.Helpers
             return propertyvalue;
         }
 
+        public static bool BoolPropertyCheck(string spropertyvalue, MappingConfigField config)
+        {
+            string positiveCriteria = string.IsNullOrEmpty(config.PositiveCriteria) ? "-1|y" : config.PositiveCriteria;
+
+            if (Regex.IsMatch(spropertyvalue, "(?i)^(?:" + positiveCriteria + ")$"))
+            {
+               return true;
+            }
+            
+            return false;
+        }
     }
 }

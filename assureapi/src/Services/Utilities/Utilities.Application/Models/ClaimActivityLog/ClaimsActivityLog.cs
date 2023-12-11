@@ -43,5 +43,13 @@ namespace Utilities.Application.Models.ClaimActivityLog
         /// <summary>Gets or sets the log text HTML comments.</summary>
         /// <value>The log text HTML comments.</value>
         public string LogTextHtmlComments { get; set; }
+
+        /// <summary>Gets or sets the Ready For Extract.</summary>
+        /// <value>The ReadyForExtract.</value>
+        public bool ReadyForExtract { get; set; }
+
+        /// <summary>Gets or sets the Ready For Extract.</summary>
+        /// <value>The ReadyForExtract.</value>
+        public string ReadyForExtractValue { get; set; }
     }
 }

@@ -51,7 +51,7 @@ namespace ImportTools.Helpers
             {
 
                 DataTable DataTable = new DataTable();
-                BaseHelper.ColumnCreation(Globals.RawConfig, DataTable);
+                BaseHelper.ColumnCreation(Globals.RawConfig, DataTable, Globals);
                 XmlDocument doc = new XmlDocument();
                 doc.Load(Globals.FileName);
                 XmlNodeList items = doc.SelectNodes(Globals.Metadata.XPath);

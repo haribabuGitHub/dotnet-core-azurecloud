@@ -29,19 +29,21 @@ namespace ImportTools.Helpers
         {
             _DbLayer = DbLayer;
             _Logger = Logger;
-            if (bReadFile)
+            try
             {
-                Globals.RawConfig = new List<MappingConfigField>();
-                Globals.Metadata = new MappingConfigMetadataContent();
-                ReadConfig(Globals);
-                switch (Globals.FileLocationType.ToUpper())
+                if (bReadFile)
                 {
-                    case "SHAREDPATH":
-                        DownloadFileFromSharedPath(Globals.FileLocation, Globals);
-                        break;
-                    case "SFTP":
-                        if (Globals.FileLocation.Split("--").Length < 4)
-                        {
+                    Globals.RawConfig = new List<MappingConfigField>();
+                    Globals.Metadata = new MappingConfigMetadataContent();
+                    ReadConfig(Globals);
+                    switch (Globals.FileLocationType.ToUpper())
+                    {
+                        case "SHAREDPATH":
+                            DownloadFileFromSharedPath(Globals.FileLocation, Globals);
+                            break;
+                        case "SFTP":
+                            if (Globals.FileLocation.Split("--").Length < 4)
+                            {
 
                             Exception exception = new Exception(Globalization.GetString("Claims.Scheduler.ImportTool.SFTPError", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()));
 
@@ -78,7 +80,15 @@ namespace ImportTools.Helpers
                     LoggingProcess.ProcessLogger(exception.Message, (int)LoggingProcess.LogType.Error, Globals);
                     throw exception;
                 }
+                }
             }
+            catch (Exception ex)
+            {
+                LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.ImportTool.Exception", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()) + ex.Message, (int)LoggingProcess.LogType.Error, Globals);
+                throw;
+            }
+
+           
         }
 
         //sbose34 added a paramter Globals class 
@@ -178,9 +188,10 @@ namespace ImportTools.Helpers
         //sbose34 added a parameter of Globals class object
         private void DownloadfileFromSFTP(string host, string username, string password, string SourceFolderPath, Globals Globals)
         {
-            using var sftp = new SftpClient(host, username, password);
+            SftpClient sftp = null;
             try
             {
+                sftp = new SftpClient(host, username, password);
                 sftp.Connect();
                 DownloadDirectory(sftp, SourceFolderPath, Globals.appsettingsConfig.filedownloadpath, Globals);
             }
@@ -193,7 +204,11 @@ namespace ImportTools.Helpers
             }
             finally
             {
-                sftp.Disconnect();
+                if (sftp != null)
+                {
+                    sftp.Disconnect();
+                    sftp.Dispose(); 
+                }
             }
         }
         //sbose34 added a paramter Globals class 
@@ -406,6 +421,8 @@ namespace ImportTools.Helpers
                 var fieldmappingsection = m_oConfig.GetSection("Mapping").GetSection("FieldMapping").GetSection(Globals.ImportType).GetSection("Fields");
                 List<FieldMapping> lstFieldMapping = fieldmappingsection.Get<List<FieldMapping>>();
 
+                Globals.FieldsMapping = lstFieldMapping;
+
                 //sbose34 added for RMA-99987 -start
                 var headersection = m_oConfig.GetSection("Mapping").GetSection("Tools").GetSection(Globals.ImportTaskType).GetSection(Globals.FileFormat).GetSection(Globals.ImportType).GetSection("Header").GetSection("Fields");
                 Globals.HeaderRawConfig = headersection.Get<List<MappingConfigField>>();
@@ -525,6 +542,31 @@ namespace ImportTools.Helpers
         {
             CommonService Common = null;
             Common = new CommonService();
+            List<string> ErrorsList = new List<string>();
+            if (Globals.Metadata.GenericValidation == "true")
+            {
+                string url = Globals.ImportToolAPI + Path.AltDirectorySeparatorChar + "importtool/validation";
+                string result = Common.CallAPI(url, "POST", importToolDataModel, Globals).Result;
+                
+                if (!string.IsNullOrEmpty(result))
+                {
+                    ImportToolDataModel response = Newtonsoft.Json.JsonConvert.DeserializeObject<ImportToolDataModel>(result);
+                    importToolDataModel.InputObject = response.InputObject;
+                    IDictionary<string,dynamic> Errors = (IDictionary<string,dynamic>)response.InputObject;
+                    foreach (string error in Errors["RequiredFields"])
+                    {
+                        ErrorsList.Add(error);
+                    }
+                    if(ErrorsList.Count>0)
+                    {
+                        importToolDataModel.Errors.Add(Globals.ValidationErrors, ErrorsList);
+                        importToolDataModel.ClaimsRefId = "0";
+                        _Logger.LogValidationErrorsinStaging(importToolDataModel, Globals);
+                        _DbLayer.ReplaceCollection(importToolDataModel, Globals);
+                        ErrorsList.Clear();
+                    }
+                }
+            }
             string sURL = Globals.appsettingsConfig.rmAApiUrl + Path.AltDirectorySeparatorChar + "ImportToolValidation";
             string sresponse = Common.CallAPI(sURL, "POST", importToolDataModel, Globals).Result;
             RmAApi rmAApi = new RmAApi();
@@ -567,7 +609,7 @@ namespace ImportTools.Helpers
                     TaskType = Globals.ImportTaskType,
                     ImportType = Globals.ImportType,
                     ValidationDone = false,
-                    FieldsmappingPath = Globals.FieldMappingfile
+                    FieldsMapping = Globals.FieldsMapping
                 };
                 details.Optionset = new Optionset
                 {
@@ -753,13 +795,82 @@ namespace ImportTools.Helpers
         }
 
         //DataTable column creation
-        public static void ColumnCreation(List<MappingConfigField> RawConfig, DataTable DataTable)
+        public static void ColumnCreation(List<MappingConfigField> RawConfig, DataTable DataTable,Globals Globals)
         {
+            bool firstiteration = true;
             RawConfig.ForEach(config =>
             {
                 DataTable.Columns.Add(config.SourceFieldName);
+
+             firstiteration = UpdateConfigDynamicSupplemental(config, Globals,firstiteration); // to update the supplemental config
             });
         }
+
+        //support for dynamic supplemental logic - start
+
+        public static bool UpdateConfigDynamicSupplemental(MappingConfigField config, Globals Globals,bool firstiteration)
+        {
+            
+            if (Globals.DynamicSupplementals.Count == 0 && firstiteration)
+            {
+                ReadingDynamicSupplementals(Globals);
+                firstiteration= false;
+            }
+            MappingConfigField field = Globals.DynamicSupplementals.SingleOrDefault(data => data.SourceFieldName.Equals(config.SourceFieldName));
+            
+            SetConfigProperty(field, config,Globals);
+
+            return firstiteration;
+        }
+
+        public static void SetConfigProperty(MappingConfigField field,MappingConfigField config,Globals Globals)
+        {
+            if (field != null)
+            {
+                config.IsList = "true";
+                config.Fieldlink = field.Fieldlink;
+                config.PropertyName = field.Fieldlink.ToString();
+                config.SuppTableName = field.SuppTableName;
+                config.Type = field.Type;
+                config.Format = field.Format;
+                config.Required = field.Required;
+                config.ParentProperty = field.ParentProperty;
+                config.DataBaseFieldSize = field.DataBaseFieldSize;
+                config.Delimeter = Globals.Metadata.MultiCodeSeperator;
+            }
+        }
+
+        public static void ReadingDynamicSupplementals(Globals Globals)
+        {
+            var optionset_config = (IDictionary<string,dynamic>)Globals.ImportToolsOptionset;
+            bool success = optionset_config.TryGetValue("Supplementals", out dynamic supplementalssection);
+            if (success)
+            {
+                Globals.DynamicSupplementals = JsonConvert.DeserializeObject<List<MappingConfigField>>(JsonConvert.SerializeObject(supplementalssection));
+            }
+            ConstructParentPropertyDynamicSupplementals(Globals);
+        }
+
+        public static List<MappingConfigField> ConstructParentPropertyDynamicSupplementals(Globals Globals)
+        {
+            Globals.DynamicSupplementals??= new List<MappingConfigField>();
+
+            Globals.DynamicSupplementals.ForEach(field =>
+            {
+                if (field.SuppTableName.Equals(Globals.SupplementalMappingType))
+                {
+                    field.ParentProperty = "supplementals";
+                    
+                }
+                else
+                {
+                    field.ParentProperty = string.Empty;
+                    //to do for event. Need to check in API side for event supplemental from claim creation
+                }
+            });
+            return Globals.DynamicSupplementals;
+        }
+        //support for dynamic supplemental logic - end
 
         //Creation of InputObject for API calling
         public static IDictionary<string, dynamic> CreateInputObject(List<MappingConfigField> RawConfig, DataRow row, Globals Globals)
@@ -778,7 +889,7 @@ namespace ImportTools.Helpers
 
                       if (!string.IsNullOrEmpty(config.PropertyName))
                       {
-                          propertyvalue = Common.GetPropertyValue(Convert.ToString(row[config.SourceFieldName]), config, requiredfieldvalidation);
+                          propertyvalue = Common.GetPropertyValue(Convert.ToString(row[config.SourceFieldName]), config, requiredfieldvalidation,Globals);
                           config.Value = Convert.ToString(row[config.SourceFieldName]);
 
 
@@ -806,6 +917,34 @@ namespace ImportTools.Helpers
                 Common.AddProcessLog(Globals, "", RowObj, message: "Error occured while reading input file: " + e.Message, errorreported: "true");
                 throw;
             }
+        }
+
+        public static int CalculateConfigLength(Globals Globals)
+        {
+            int count = 0;
+            bool success = false;
+            int MaxLength = 0;
+            Globals.RawConfig.ForEach(
+                config =>
+                {
+                    if (config.Length == null)
+                    {
+                        success = ((IDictionary<string, object>)Globals.ImportToolsOptionset).TryGetValue(config.Fieldlink, out object obj);
+                        if (success)
+                        {
+                            count += Conversion.ConvertObjToInt(obj, Convert.ToInt32(Globals.ClientId));
+                            config.Length = Convert.ToString(count);
+                        }
+                        
+                    }
+                if (config.Length != null && Convert.ToInt32(config.Length) > MaxLength)
+                {
+                        MaxLength = Convert.ToInt32(config.Length);
+                }
+                    
+                });
+            return MaxLength;
+
         }
     }
 }

@@ -79,7 +79,7 @@ namespace ImportTools.Helpers
 
                         if ((config.SourceFieldName.Split('.')[0] == Globals.Metadata.TableName) && (!string.IsNullOrEmpty(config.PropertyName)))
                         {
-                            propertyvalue = Common.GetPropertyValue(Convert.ToString(objrow[config.SourceFieldName.Split('.')[1]]), config, requiredfieldvalidation);
+                            propertyvalue = Common.GetPropertyValue(Convert.ToString(objrow[config.SourceFieldName.Split('.')[1]]), config, requiredfieldvalidation,Globals);
                             config.Value = Convert.ToString(objrow[config.SourceFieldName.Split('.')[1]]);
                             //sbose34 changes for supplemntals
                             var condition = config.IsList != null;

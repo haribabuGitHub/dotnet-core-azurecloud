@@ -293,7 +293,7 @@ namespace Claims.TempFileStorage
             return iRowId;
         }
 
-        private static int TempDbStroageProcess(string fileName, Guid uploadId, MemoryStream stream, bool isChunk, TempFileUploadConfig tempFileConfig)
+        public static int TempDbStroageProcess(string fileName, Guid uploadId, MemoryStream stream, bool isChunk, TempFileUploadConfig tempFileConfig)
         {
             int rowId = 0;
             string newFileName = $"{Path.GetFileNameWithoutExtension(fileName)}$^${uploadId}{Path.GetExtension(fileName)}";

@@ -14,6 +14,7 @@
     <ProjectReference Include="..\..\..\common-libs\Claims.Common\Claims.Common.csproj" />
     <ProjectReference Include="..\..\..\common-libs\Claims.FileStorage\Claims.FileStorage.csproj" />
     <ProjectReference Include="..\..\..\common-libs\Claims.Models\Claims.Models.csproj" />
+    <ProjectReference Include="..\..\..\common-libs\Claims.TempFileStorage\Claims.TempFileStorage.csproj" />
     <ProjectReference Include="..\..\..\shared\Claims.Shared.csproj" />
   </ItemGroup>
 

@@ -73,7 +73,7 @@ namespace Claims.ExtractTool
             }
             catch (Exception ex)
             {
-                string Message = GetExceptionInfo(ex);
+                string Message = GetExceptionInfo(ex, oGlobals);
                 if (_jobLogger != null)
                 {
                     _jobLogger.LogError("{Message}", Message);
@@ -105,19 +105,21 @@ namespace Claims.ExtractTool
             return oGlobals.APIResponse;
         }
 
-        private static string GetExceptionInfo(Exception exception)
+        private static string GetExceptionInfo(Exception exception, Globals oGlobals)
         {
             ExceptionInfo exceptionInfo = new ExceptionInfo();
             
             // Get stack trace and frame for the exception with source file information
             var st = new StackTrace(exception, true);
             var frame = st.GetFrame(0);
+            string ErrorOccurred = Globalization.GetString("Claims.Scheduler.ExtractTool.ErrOccurred", Convert.ToInt32(oGlobals.ClientId), oGlobals.LanguageCode);
+            string Errormessage = Globalization.GetString("Claims.Scheduler.ExtractTool.Errmessage", Convert.ToInt32(oGlobals.ClientId), oGlobals.LanguageCode);
 
             // Get the Class Name, Method name and line number from the stack frame
             exceptionInfo.ClassName = frame.GetMethod().DeclaringType.FullName;
             exceptionInfo.MethodName = frame.GetMethod().Name;
             exceptionInfo.LineNumber = frame.GetFileLineNumber();
-            exceptionInfo.ExceptionMessage = string.Format(exception.Message + "{0} {1} {2}", exceptionInfo.ClassName, exceptionInfo.MethodName, exceptionInfo.LineNumber);
+            exceptionInfo.ExceptionMessage = string.Format(ErrorOccurred + " Class Name: {0}, Method Name: {1}, Line Number: {2}", exceptionInfo.ClassName, exceptionInfo.MethodName, exceptionInfo.LineNumber + " " + Errormessage + " " + exception.Message);
             return exceptionInfo.ExceptionMessage;
         }
 
