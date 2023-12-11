@@ -3282,7 +3282,6 @@
             return innerText;
         }
 
-
         private static string ConvertCurrencyForAuto(int iGlobalId, double dAmt, string p_sConnString, string sRet)
         {
             object iAClaimCurrCode = DbFactory.ExecuteScalar(p_sConnString, "SELECT PMT_CURRENCY_CODE FROM FUNDS_AUTO WHERE AUTO_TRANS_ID=" + iGlobalId);
