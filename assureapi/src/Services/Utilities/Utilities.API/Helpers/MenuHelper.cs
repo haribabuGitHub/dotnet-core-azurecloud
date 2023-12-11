@@ -73,16 +73,6 @@ namespace Utilities.API.Helpers
         private const int BILLINGSYSTEMSETUPFUNCID = 1201100;
 
         /// <summary>
-        /// BRS Fee Schedule.
-        /// </summary>
-        private const int BRSFEESCHEDULEFNCID = 1202300;
-
-        /// <summary>
-        /// BRS Import Fee Schedule.
-        /// </summary>
-        private const int BRSIMPORTFEESCHEDULEFNCID = 1202400;
-
-        /// <summary>
         /// BRS Setting.
         /// </summary>
         private const int BRSSETTINGFNCID = 1202200;
@@ -672,7 +662,7 @@ namespace Utilities.API.Helpers
                 "transactiontypechange" => objHelper.GetSecuritySettings(TRANSTYPECHANGEFUNCID, 1, userLogin.ClientId, userLogin),
                 "events" => objHelper.GetSecuritySettings(EVENTFUNCID, 0, userLogin.ClientId, userLogin),
                 "powerview" => Conversion.ConvertStrToBool(RMConfigurationManager.GetAppSetting(userLogin.Configuration, "ShowAssureClaimsZone", userLogin.ClientId, userLogin.objUser.NlsCode, userLogin.AuthToken)) && objHelper.GetSecuritySettings(SCREENDESIGNERFUNCID, 1, userLogin.ClientId, userLogin),
-                "feeschedule" => objSettings.IsBRSInstalled() && objHelper.GetSecuritySettings(FEESCHEDULEFUNCID, 1, userLogin.ClientId, userLogin),
+                "feeschedule" => (!Conversion.ConvertStrToBool(RMConfigurationManager.GetAppSetting(userLogin.Configuration, "UseLegacyFeeSchedule", userLogin.ClientId, userLogin.objUser.NlsCode, userLogin.AuthToken))) && objSettings.IsBRSInstalled() && objHelper.GetSecuritySettings(FEESCHEDULEFUNCID, 1, userLogin.ClientId, userLogin),
                 _ => true,
             };
             return isAllowed;
@@ -787,8 +777,8 @@ namespace Utilities.API.Helpers
                 "GmailSyncSetup" => objHelper.GetSecuritySettings(GMAILSYNCSETUP, 0, userLogin.ClientId, userLogin),
                 "signatureupload" => objHelper.GetSecuritySettings(SIGNATUREFUNCID, 0, userLogin.ClientId, userLogin),
                 "BRSSettings" => objHelper.BRSPermission(userLogin, objSettings, BRSSETTINGFNCID),
-                "BRSFeeTable" => objHelper.BRSPermission(userLogin, objSettings, BRSFEESCHEDULEFNCID),
-                "BRSImportSchedule1" => objHelper.BRSPermission(userLogin, objSettings, BRSIMPORTFEESCHEDULEFNCID),
+                "BRSFeeTable" => Conversion.ConvertStrToBool(RMConfigurationManager.GetAppSetting(userLogin.Configuration, "UseLegacyFeeSchedule", userLogin.ClientId, userLogin.objUser.NlsCode, userLogin.AuthToken)) && objSettings.IsBRSInstalled() && objHelper.GetSecuritySettings(FEESCHEDULEFUNCID, 1, userLogin.ClientId, userLogin),
+                "BRSImportSchedule1" => Conversion.ConvertStrToBool(RMConfigurationManager.GetAppSetting(userLogin.Configuration, "UseLegacyFeeSchedule", userLogin.ClientId, userLogin.objUser.NlsCode, userLogin.AuthToken)) && objSettings.IsBRSInstalled() && objHelper.GetSecuritySettings(FEESCHEDULEFUNCID, 1, userLogin.ClientId, userLogin),
                 "ControlRequest" => objHelper.GetSecuritySettings(CONTROLREQUESTFUNCID, 0, userLogin.ClientId, userLogin),
                 "FiscalYearSetup" => objHelper.GetSecuritySettings(FISCALYEARSETUPFUNCID, 0, userLogin.ClientId, userLogin),
                 "VSSInterfaceLog" => objHelper.VssInterfaceLogPermission(userLogin, objSettings, VSSINTERFACELOGFUNCID),

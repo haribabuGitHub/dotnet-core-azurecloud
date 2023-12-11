@@ -3,11 +3,11 @@
 // </copyright>
 namespace FileUpload.API
 {
-    using System;
     using Microsoft.AspNetCore.Hosting;
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.Hosting;
-    using Serilog;
+    using Microsoft.Extensions.Logging;
+    using Steeltoe.Management.Endpoint;
 
     /// <summary>
     /// Program Class.
@@ -23,24 +23,7 @@ namespace FileUpload.API
             var configuration = new ConfigurationBuilder()
                 .AddJsonFile("loggingsettings.json")
                 .Build();
-
-            Log.Logger = new LoggerConfiguration()
-                .ReadFrom.Configuration(configuration)
-                .CreateLogger();
-
-            try
-            {
-                Log.Information("The Claims FileStorageAPI starting up.");
-                CreateHostBuilder(args).Build().Run();
-            }
-            catch (Exception ex)
-            {
-                Log.Fatal(ex, "The Claims FileUploadAPI failed to start.");
-            }
-            finally
-            {
-                Log.CloseAndFlush();
-            }
+            CreateHostBuilder(args, configuration).Build().Run();
         }
 
         /// <summary>
@@ -48,11 +31,13 @@ namespace FileUpload.API
         /// </summary>
         /// <param name="args">args array.</param>
         /// <returns>return host.</returns>
-        public static IHostBuilder CreateHostBuilder(string[] args) =>
+        public static IHostBuilder CreateHostBuilder(string[] args, IConfiguration configuration) =>
             Host.CreateDefaultBuilder(args)
+               .UseDefaultServiceProvider((context, options) => { options.ValidateScopes = true; })
                 .ConfigureWebHostDefaults(webBuilder =>
                 {
-                    webBuilder.UseStartup<Startup>();
-                });
+                    webBuilder.UseStartup<Startup>().UseConfiguration(configuration);
+                }).ConfigureLogging((hostBuilderContext, logging) => { logging.ClearProviders(); })
+            .AddHealthActuator().AddInfoActuator().AddLoggersActuator().AddMetricsActuator();
     }
 }

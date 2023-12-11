@@ -6,6 +6,7 @@ using System.Dynamic;
 using Microsoft.Extensions.Logging;
 using Claims.Common;
 using Claims.ExtractTool.Models;
+using Claims.Security.Encryption;
 
 namespace Claims.ExtractTool.Services
 {
@@ -41,10 +42,16 @@ namespace Claims.ExtractTool.Services
 
                     HttpResponseMessage response = client.PostAsync(sUrl, new StringContent(sJsonString, Encoding.UTF8, "application/json")).Result;
                     responseString = response.Content.ReadAsStringAsync().Result;
+                    if (responseString.ToLower().Contains("unauthorized"))
+                    {
+                        string error = Globalization.GetString("Claims.Scheduler.ExtractTool.ErrorUpdatingJWT", Convert.ToInt32(RMCryptography.DecryptString(jwtParms.ClientId)), jwtParms.LanguageCode);
+                        Exception exception = new Exception(error);
+                        throw exception;
+                    }
                     jwt = JsonSerializer.Deserialize<string>(responseString);
                     if (string.IsNullOrEmpty(jwt))
                     {
-                        string error = Globalization.GetString("Claims.Scheduler.ExtractTool.AudienceIsSetup", Convert.ToInt32(jwtParms.ClientId), jwtParms.LanguageCode);
+                        string error = Globalization.GetString("Claims.Scheduler.ExtractTool.AudienceIsSetup", Convert.ToInt32(RMCryptography.DecryptString(jwtParms.ClientId)), jwtParms.LanguageCode);
                         Exception exception = new Exception(error);
                         throw exception;
                     }
@@ -55,11 +62,9 @@ namespace Claims.ExtractTool.Services
             catch (Exception ex)
             {
                 StringBuilder sb = new StringBuilder();
-                string error = Globalization.GetString("Claims.Scheduler.ExtractTool.ErrorFetchingJWT", Convert.ToInt32(jwtParms.ClientId), jwtParms.LanguageCode);
+                string error = Globalization.GetString("Claims.Scheduler.ExtractTool.ErrorFetchingJWT", Convert.ToInt32(RMCryptography.DecryptString(jwtParms.ClientId)), jwtParms.LanguageCode);
                 sb.AppendLine(error);
-                string log = sb.ToString ();
                 sb.AppendLine(ex.Message);
-                logger.LogError("{log}",log);
                 Exception exception = new Exception(sb.ToString());
                 throw exception;
             }

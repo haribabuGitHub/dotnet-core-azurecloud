@@ -772,6 +772,10 @@ namespace Utilities.API.Helpers.LocalizationSetup
                     taskPrefix.Add("Claims.Scheduler.ImportTool");
                     taskPrefix.Add("Claims.Scheduler.PUS");
                     break;
+                case "HR_INTERFACE-IMPORT":
+                    taskPrefix.Add("Claims.Scheduler.ImportTool");
+                    taskPrefix.Add("Claims.Scheduler.HR_INTERFACE");
+                    break;
             }
 
             return taskPrefix;

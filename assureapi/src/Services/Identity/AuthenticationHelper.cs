@@ -784,5 +784,24 @@ namespace ClaimsAPI
             return false;
         }
 
-    }
+		internal object GetImage(int userId, Authentication authentication)
+		{
+			if (!authentication.UseCognitoAuthenticated)
+			{
+				this.Authenticate(authentication, false);
+			}
+			if (!(authentication.IsAuthenticated || authentication.UseCognitoAuthenticated))
+			{
+				throw new RMAppException("User Not Authenticated");
+			}
+
+			object jsonData;
+			jsonData = DbFactory.ExecuteScalar(connectionStrings.RMXSecurity, $"SELECT PROFILE_IMAGE from USER_TABLE Where USER_ID={userId}");
+			if (jsonData != null)
+			{
+				jsonData = Newtonsoft.Json.JsonConvert.DeserializeObject(Conversion.ConvertObjToStr(jsonData));
+			}
+			return jsonData;
+		}
+	}
 }

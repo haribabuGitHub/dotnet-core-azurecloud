@@ -65,7 +65,7 @@ namespace ImportTools.Helpers
             CommonService Common = null;
             Common = new CommonService();
             object propertyvalue;
-            propertyvalue = Common.GetPropertyValue(config.Value, config, requiredfieldvalidation);
+            propertyvalue = Common.GetPropertyValue(config.Value, config, requiredfieldvalidation,Globals);
             if (string.IsNullOrEmpty(config.ParentProperty))
             {
                 foreach (var splitObj in config.PropertyName.Split(','))

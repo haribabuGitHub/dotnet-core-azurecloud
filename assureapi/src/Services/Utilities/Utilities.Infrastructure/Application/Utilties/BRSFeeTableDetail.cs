@@ -9,6 +9,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
     using System;
     using System.Collections.Generic;
     using System.Data;
+    using System.Linq;
     using System.Text;
     using System.Xml;
     using Conversion = Claims.Common.Conversion;
@@ -46,10 +47,10 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 		/// </summary>
 	private	readonly string[] arrUCR = 
 			{
-			"Standard(50,60,70,75,80,85,90,95)",
-			"Expanded(25,30,40,50,60,70,80,90)",
-			"Combined(25,30,40,50,60,70,75,80,85,90,95)"
-			};
+            "Combined(25,30,40,50,60,70,75,80,85,90,95)",
+            "Expanded(25,30,40,50,60,70,80,90)",
+            "Standard(50,60,70,75,80,85,90,95)"
+            };
 
 		/// <summary>
 		/// IConfiguration Service
@@ -120,11 +121,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 					base.Get();
 
 				objNode = p_objXmlDocument.SelectSingleNode("//control[@name='DbType']"); 
-				objNewElm = p_objXmlDocument.CreateElement("option");
-				objNewElm.SetAttribute("value", "-1");
-				objNewElm.InnerText = " ";
-				objNode.AppendChild(objNewElm);
-                foreach (KeyValuePair<int, string> kvp in UTILITY.BRSDatabaseType)
+				foreach (KeyValuePair<int, string> kvp in UTILITY.BRSDatabaseType.OrderBy(i => i.Value))
                 {
                     objNewElm = p_objXmlDocument.CreateElement("option");
                     objNewElm.SetAttribute("value", kvp.Key.ToString());
@@ -157,10 +154,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 				objNode = p_objXmlDocument.SelectSingleNode("//control[@name='UCRPerc']");
 				sValue = objNode.InnerText;  
 
-				objNewElm = XMLDoc.CreateElement("option");
-				objNewElm.SetAttribute("value", "0");
-				objNewElm.InnerText = "";
-				objNode.AppendChild(objNewElm);
+			
 
 				for(int i = 0;i< arrUCR.GetLength(0);i++)
 				{

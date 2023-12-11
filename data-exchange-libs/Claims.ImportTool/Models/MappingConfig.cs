@@ -34,7 +34,7 @@ namespace ImportTools.Models
         public string PropertyName { get; set; }
 
         /// <summary>
-        /// Gets or sets Type.
+        /// Gets or sets Type of data fields for example if the fields are string/date/number or supplemental fields.
         /// </summary>
         public string Type { get; set; }
 
@@ -124,7 +124,6 @@ namespace ImportTools.Models
         /// </summary>
         public bool DynamicSupplemental { get; set; }
 
-
         /// <summary>
         /// Gets or sets value for DynamicSuppCatId.
         /// </summary>
@@ -134,7 +133,6 @@ namespace ImportTools.Models
         /// Gets or sets value for FieldTypeId.
         /// </summary>
         public int FieldTypeId { get; set; }
-
     }
     public class MappingConfigMetadataContent
     {
@@ -177,7 +175,9 @@ namespace ImportTools.Models
         public char Seperator { get; set; }
 
         public string MultiCodeSeperator { get; set; } // denotes the seprator for multiplecode look up for dynamic
+        
         public string GenericValidation { get; set; } // added for API calling for custom validation which are generic in nature
+
         public string DateFormat { get; set; } // added for DateFormat identification for dynamic fields for example dynamic supplemental fields
 
     }

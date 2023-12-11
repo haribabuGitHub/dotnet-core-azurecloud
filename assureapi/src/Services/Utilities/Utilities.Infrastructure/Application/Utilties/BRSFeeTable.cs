@@ -10,7 +10,6 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using System.Runtime.InteropServices;
 using System.Text;
 using System.Xml;
 using Utilities.Application.Models.Common;
@@ -54,17 +53,20 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 		/// </summary>
 		private readonly string[] arrUCR =
 				{
-			"Standard(50,60,70,75,80,85,90,95)",
-			"Expanded(25,30,40,50,60,70,80,90)",
-			"Combined(25,30,40,50,60,70,75,80,85,90,95)"
-			};
+			
+			"Combined(25,30,40,50,60,70,75,80,85,90,95)",
+            "Expanded(25,30,40,50,60,70,80,90)",
+            "Standard(50,60,70,75,80,85,90,95)"
+            };
 
 		readonly int m_iClientId = 0;
+        readonly IConfiguration configKeys;
 
         /// <summary>
         /// Connection String List property
         /// </summary>
         private readonly ConnectionStrings connectionStrings;
+        private readonly bool isLinux;
 
         /// <summary>
         /// Default constructor with connection string
@@ -75,7 +77,8 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 			ConnectString = p_sConnString;
 			m_iClientId = p_iClientId;
 			connectionStrings = ConnectionStringKeys;
-
+            configKeys = configJson;
+            isLinux = Conversion.ConvertStrToBool(RMConfigurationManager.GetAppSetting(p_UserLogin.Configuration, "UseFeeScheduleLinux", p_UserLogin.ClientId, p_UserLogin.objUser.NlsCode, p_UserLogin.AuthToken));
             this.Initialize();
 		}
 
@@ -149,7 +152,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 				}
 
 				List<ComboItems> dbTypeList = new ();
-				foreach (KeyValuePair<int, string> kvp in UTILITY.BRSDatabaseType)
+				foreach (KeyValuePair<int, string> kvp in UTILITY.BRSDatabaseType.OrderBy(i => i.Value))
 				{
 					dbTypeList.Add(new ComboItems { Value = kvp.Key.ToString(), Label = kvp.Value });
 				}
@@ -198,17 +201,17 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     switch (feeScheduleList.feeScheduleList[i].DbType)
                     {
                         case "12":
-                            feeScheduleList.feeScheduleList[i].ActionTitle = "Basic Table";
+                            feeScheduleList.feeScheduleList[i].ActionTitle = CommonFunctions.FilterBusinessMessage(Globalization.GetLocalResourceString("lblBasicTable",2, "682", m_iClientId), configKeys);
                             feeScheduleList.feeScheduleList[i].IsActionEnable = true;
                             break;
                         case "14":
-                            feeScheduleList.feeScheduleList[i].ActionTitle = "Modifier Values";
+                            feeScheduleList.feeScheduleList[i].ActionTitle = CommonFunctions.FilterBusinessMessage(Globalization.GetLocalResourceString("lblModifierVal", 2, "682", m_iClientId), configKeys);
                             feeScheduleList.feeScheduleList[i].IsActionEnable = true;
-                            feeScheduleList.feeScheduleList[i].ExtendedTitle = "Extended Table";
+                            feeScheduleList.feeScheduleList[i].ExtendedTitle = CommonFunctions.FilterBusinessMessage(Globalization.GetLocalResourceString("lblExtendedTable", 2, "682", m_iClientId), configKeys);
                             feeScheduleList.feeScheduleList[i].IsExtendedTable = true;
                             break;
                         case "15":
-                            feeScheduleList.feeScheduleList[i].ActionTitle = "Factor";
+                            feeScheduleList.feeScheduleList[i].ActionTitle = CommonFunctions.FilterBusinessMessage(Globalization.GetLocalResourceString("lblFactor", 2, "682", m_iClientId), configKeys);
                             feeScheduleList.feeScheduleList[i].IsActionEnable = true;
                             break;
                         case "16":
@@ -216,11 +219,11 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                             feeScheduleList.feeScheduleList[i].IsActionEnable = false;
                             break;
                         case "20":
-                            feeScheduleList.feeScheduleList[i].ActionTitle = "Per Diem";
+                            feeScheduleList.feeScheduleList[i].ActionTitle = CommonFunctions.FilterBusinessMessage(Globalization.GetLocalResourceString("lblperdiem", 2, "682", m_iClientId), configKeys);
                             feeScheduleList.feeScheduleList[i].IsActionEnable = true;
                             break;
                         default:
-                            feeScheduleList.feeScheduleList[i].ActionTitle = "Modifier Values";
+                            feeScheduleList.feeScheduleList[i].ActionTitle = CommonFunctions.FilterBusinessMessage(Globalization.GetLocalResourceString("lblModifierVal", 2, "682", m_iClientId), configKeys);
                             feeScheduleList.feeScheduleList[i].IsActionEnable = true;
                             break;
                     }
@@ -265,18 +268,11 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 			}
 		}
 
-        private static void SetUploadStatus(FeeScheduleList feeScheduleList, int i)
+        private void SetUploadStatus(FeeScheduleList feeScheduleList, int i)
         {
             if (string.IsNullOrEmpty(feeScheduleList.feeScheduleList[i].UploadStatus) || feeScheduleList.feeScheduleList[i].UploadStatus.Equals("0"))
             {
-                if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
-                {
-                    feeScheduleList.feeScheduleList[i].UploadStatus = "3";
-                }
-                else if (RuntimeInformation.IsOSPlatform(OSPlatform.Linux))
-                {
-                    feeScheduleList.feeScheduleList[i].UploadStatus = "11";
-                }
+                feeScheduleList.feeScheduleList[i].UploadStatus = isLinux ? "11" : "3";
             }
         }
 
@@ -338,11 +334,18 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             }
         }
 
-        public MdbFilesList GetMdbList()
+        public MdbFilesList GetMdbList(string lookupSearchFilter)
 		{
 			MdbFilesList mdbFilesList = new ();
-			string sSQL = "SELECT FEESCHD_NAME, DB_PATH, CALC_TYPE FROM BRS_FEESCHD WHERE IS_FEESCH_CONVERT != 1 AND DB_PATH !='' OR DB_PATH != NULL ";
-			using (DbReader objRdr = DbFactory.ExecuteReader(ConnectString, sSQL))
+
+            string sSQL = "SELECT FEESCHD_NAME, DB_PATH, CALC_TYPE FROM BRS_FEESCHD WHERE IS_FEESCH_CONVERT != 1 AND (DB_PATH !='' OR DB_PATH != NULL) ";
+
+            if (!string.IsNullOrEmpty(lookupSearchFilter))
+            {
+                sSQL = $"{sSQL} AND {lookupSearchFilter}";
+            }
+
+            using (DbReader objRdr = DbFactory.ExecuteReader(ConnectString, sSQL))
 			{
 				while (objRdr.Read())
 				{
@@ -372,6 +375,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 			string sODBCFeeTable = "";
             string sFeeTablePath = "";
             int feeScheduleType = 0;
+            int uploadStatus = 0;
 			XmlElement objNod;
 			try
 			{
@@ -382,7 +386,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 					sTableId = objNod.InnerText;
                 }
 
-                sSQL = "SELECT ODBC_NAME, DB_PATH, FEE_TABLES.CALC_TYPE FROM BRS_FEESCHD, FEE_TABLES WHERE TABLE_ID = " +
+                sSQL = "SELECT ODBC_NAME, DB_PATH, FEE_TABLES.CALC_TYPE, UPLOAD_STATUS FROM BRS_FEESCHD, FEE_TABLES WHERE TABLE_ID = " +
                       sTableId + " AND ODBC_NAME = FEESCHD_NAME";
 
 				using (DbReader objRdr = DbFactory.GetDbReader(ConnectString, sSQL))
@@ -392,6 +396,8 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 						sODBCFeeTable = objRdr.GetString("ODBC_NAME");
                         feeScheduleType = objRdr.GetInt32("CALC_TYPE");
                         sFeeTablePath = objRdr.GetString("DB_PATH");
+                        uploadStatus = objRdr.GetInt32("UPLOAD_STATUS");
+
                     }
 				}
                
@@ -405,7 +411,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 					objCon.ExecuteNonQuery(sSQL);
 				}
 
-				if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
+				if (!isLinux)
 				{
                     DeleteTempTableData(sODBCFeeTable);
 
@@ -414,11 +420,13 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 }
 				else
 				{
-                    DeleteFeeScheduleTypeTable(feeScheduleType, sODBCFeeTable);
+                    if (uploadStatus == 3)
+                    {
+                        DeleteFeeScheduleTypeTable(feeScheduleType, sODBCFeeTable);
+                    }
                 }
-				
 
-                    return p_objXmlDoc;
+                return p_objXmlDoc;
 			}
 			catch (Exception p_objEx)
 			{
@@ -442,7 +450,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         {
 			try
 			{
-                string tableList = String.Empty;
+                string tableList = string.Empty;
                 bool isAllowDeleted = false;
 
                 switch (feeScheduleType)
@@ -480,6 +488,9 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                         tableList = "CODE_RVU_CF_" + feeScheduleName + ", GPCI_BY_ZIP_" + feeScheduleName + ", MODS_" + feeScheduleName;
                         isAllowDeleted = true;
                         break;
+                    default:
+                        isAllowDeleted = false;
+                        break;
                 }
 
                 if (isAllowDeleted)
@@ -494,8 +505,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             {
                 throw new RMAppException("DeleteFeeScheduleTypeTable");
             }
-
-
         }
 
 		public bool CheckAllFeeScheduleStatusCompleted()
@@ -508,7 +517,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         public static bool ScheduleTask(UserLogin userLogin, ImportFeeScheduleModel importFeeScheduleModel, bool isValidToken)
         {
             Infrastructure.UtilitiesAdaptor.TaskManager objTaskManager;
-            string mdbToXlsxUrl = string.Format(userLogin.Configuration.GetValue<string>("ExportFeeSchduleAPIUrl")) + "ExportFeeSchedule";
+            string mdbToXlsxUrl = RMConfigurationManager.GetAppSetting(userLogin.Configuration, "ExportFeeSchduleUrl", userLogin.ClientId, userLogin.objUser.NlsCode, userLogin.AuthToken);
             string sTMConnectionString;
             int tempFileRowId = 0;
             try
@@ -607,6 +616,9 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                             + "<arg type =\"feeschtableid\" key=\"feeschtableid\">"
                             + feeSchTableId
                             + "</arg>"
+                            + "<arg type=\"uploadid\" key=\"uploadid\">"
+                            + importFeeScheduleModel.UploadId
+                            + "</arg>"
                             + "</Args></Task>";
 
                 int iAlreadyScheduledCount = 0;
@@ -644,5 +656,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
             return true;
         }
+
     }
 }

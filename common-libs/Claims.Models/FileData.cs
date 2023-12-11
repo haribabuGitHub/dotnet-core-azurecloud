@@ -13,6 +13,7 @@ namespace Claims.Models
         public string UploadId { get; set; }
         public int ChunkNumber { get; set; }
         public long ChunkSize { get; set; }
+        public string ChunkName { get; set; }
 
     }
 }

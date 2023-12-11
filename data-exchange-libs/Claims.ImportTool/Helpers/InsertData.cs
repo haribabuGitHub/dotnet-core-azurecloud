@@ -7,6 +7,7 @@ using System;
 using System.Collections.Generic;
 using System.Dynamic;
 using System.IO;
+using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 
 namespace ImportTools.Helpers
@@ -424,26 +425,32 @@ namespace ImportTools.Helpers
 
         private bool PreImportApiCall(ImportToolDataModel importToolDataModel, Globals Globals)
         {
-            CommonService Common = new CommonService();
+            string url = RmAApi.GetAPIUrl(importToolDataModel.InputObject, Globals.Metadata.PreImportApiCallUrl);
+            string pattern = @"[{,}]";
 
-            string sURL = CommonService.GetBaseAddress(Globals) + Path.AltDirectorySeparatorChar +
-                RmAApi.GetAPIUrl(importToolDataModel.InputObject, Globals.Metadata.PreImportApiCallUrl);
-            string sresponse = Common.CallAPI(sURL, Globals.Metadata.PreImportApiCallHTTPMethod, null, Globals).Result;
-            bool response = false;
-            if (!string.IsNullOrEmpty(sresponse))
+            if (!Regex.IsMatch(url, pattern))
             {
+                CommonService Common = new CommonService();
 
-                if (!LogErrorForPreImportApiCall(sresponse, importToolDataModel, Globals))
+                string sURL = CommonService.GetBaseAddress(Globals) + Path.AltDirectorySeparatorChar + url;
+                string sresponse = Common.CallAPI(sURL, Globals.Metadata.PreImportApiCallHTTPMethod, null, Globals).Result;
+                bool response = false;
+                if (!string.IsNullOrEmpty(sresponse))
                 {
-                    importToolDataModel.PreImportApiObject = JsonConvert.DeserializeObject<ExpandoObject>(sresponse);
-                    response = true;
+
+                    if (!LogErrorForPreImportApiCall(sresponse, importToolDataModel, Globals))
+                    {
+                        importToolDataModel.PreImportApiObject = JsonConvert.DeserializeObject<ExpandoObject>(sresponse);
+                        response = true;
+                    }
+                    return response;
                 }
-                return response;
+                else
+                {
+                    return false;
+                }
             }
-            else
-            {
-                return false;
-            }
+            return true;
 
         }
         public void ImportErrorWarningLogging(Globals Globals,ImportToolDataModel importToolDataModel)
@@ -491,5 +498,6 @@ namespace ImportTools.Helpers
 
             return isError;
         }
+
     }
 }

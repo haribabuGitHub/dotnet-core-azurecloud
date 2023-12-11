@@ -21,6 +21,7 @@ namespace ImportTools.Models
         public bool DiaryNotificationToUser { get; set; }
         public List<UserGroup> DiaryUser { get; set; }
         public int ExcludedProcessorCount { get; set; }
+        public string SupplementalMappingType { get; set; }
     }
     public class Codes
     {
