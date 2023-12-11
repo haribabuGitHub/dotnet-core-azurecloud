@@ -38,6 +38,11 @@ namespace Utilities.API.Helpers.TaskManager
                 try
                 {
                     pus = JsonConvert.DeserializeObject<Pus>(optionSet.ConfigJson);
+                    if (!string.IsNullOrEmpty(optionSet.SuppConfigJson))
+                    {
+                        pus.DynamicSupplementals = JsonConvert.DeserializeObject<DASupplementals>(optionSet.SuppConfigJson);
+                    }
+
                     pus.OptionSetName = optionSet.OptionSetName;
                     pus.TaskManager.SubTaskType = TMConstants.SubTaskImport;
                 }
@@ -57,6 +62,20 @@ namespace Utilities.API.Helpers.TaskManager
             }
 
             BindImportData(pus, userLogin);
+
+            if (optionSet != null && string.IsNullOrEmpty(optionSet.SuppConfigJson))
+            {
+                pus.TaskManager.SubTaskType = TMConstants.SubTaskImport;
+                DASupplementalsInfoRequest suppReq = new DASupplementalsInfoRequest();
+                suppReq.ConfigId = optionSet.ConfigId;
+                suppReq.TaskTypeId = optionSet.TaskTypeId;
+                suppReq.SubTaskId = optionSet.SubTaskTypeId;
+                suppReq.TaskTypeText = TMConstants.PUSConst;
+                suppReq.FileFormat = "CSV";
+                suppReq.ImportType = "Payment";
+                suppReq.UserLogin = userLogin;
+                pus.DynamicSupplementals = helper.GetSupplementalInfo(suppReq);
+            }
 
             return pus;
         }
@@ -94,7 +113,7 @@ namespace Utilities.API.Helpers.TaskManager
                 ConfigName = TMConstants.PUSTaskNameConst,
                 ImportToolsOptionset = PUSImportOptionSet(pus, userLogin),
             };
-
+            objTMModel.DynamicSupplementals = pus.DynamicSupplementals;
             importExtract.ProcessRequest(objTMModel, pus.TaskManager.CronExpression, pus.TaskManager.CronType, configKeys);
             return false;
         }

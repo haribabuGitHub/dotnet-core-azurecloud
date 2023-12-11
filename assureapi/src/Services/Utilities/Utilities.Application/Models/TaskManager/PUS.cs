@@ -83,5 +83,7 @@ namespace Utilities.Application.Models.TaskManager
         [ImportOptionsetPropertyAttribute]
         public int ExcludedProcessorCount { get; set;}
 
+        public DASupplementals DynamicSupplementals { get; set; }
+
     }
 }

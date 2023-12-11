@@ -4,6 +4,21 @@ namespace ImportTools.Models
     public class MappingConfigField
     {
         /// <summary>
+        /// Gets or sets the Map Flag.
+        /// </summary>
+        public bool MapFlag { get; set; }
+
+        /// <summary>
+        /// Gets or sets FieldName.
+        /// </summary>
+        public string SuppFieldName { get; set; }
+
+        /// <summary>
+        /// Gets or sets FieldType.
+        /// </summary>
+        public string SuppFieldType { get; set; }
+
+        /// <summary>
         /// Gets or sets SourceFieldName.
         /// </summary>
         public string SourceFieldName { get; set; }
@@ -109,6 +124,15 @@ namespace ImportTools.Models
         /// </summary>
         public bool DynamicSupplemental { get; set; }
 
+        /// <summary>
+        /// Gets or sets value for DynamicSuppCatId.
+        /// </summary>
+        public int DynamicSuppCatId { get; set; }
+
+        /// <summary>
+        /// Gets or sets value for FieldTypeId.
+        /// </summary>
+        public int FieldTypeId { get; set; }
     }
     public class MappingConfigMetadataContent
     {
