@@ -113,5 +113,7 @@ namespace ImportTools.Models
 
         public List<FieldMapping> FieldsMapping { get; set; }
 
+        public string ImportToolAPI { get; set; }
+
     }
 }

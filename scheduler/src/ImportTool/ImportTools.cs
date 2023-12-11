@@ -22,6 +22,7 @@ namespace Claims.Scheduler.ImportTools
             this.parms.Add("RiskmasterAPI", configKeys.GetValue<string>("RiskmasterAPI"));
             this.parms.Add("DataAnalyticsAPI", configKeys.GetValue<string>("DataAnalyticsAPI"));
             this.parms.Add("HTTPClientTimeOut", configKeys.GetValue<string>("HTTPClientTimeOut"));
+            this.parms.Add("ImportToolAPI", configKeys.GetValue<string>("ImportToolAPI"));
                 ImportToolConsumer ImportToolConsumer = new ImportToolConsumer();
                 ImportToolConsumer.InitiateImportProcess(this.parms, this.jobLogger);
             return "success";

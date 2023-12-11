@@ -117,7 +117,7 @@ namespace Claims.ImportTools
 
                 Globals.IsSilentmode = Convert.ToBoolean(GetValueFromDictionary(args, "silentmode"));
               
-                    if (args.Count != 16)
+                    if (args.Count != 17)
                     {
                         Exception exception = new Exception(Globalization.GetString("Claims.Scheduler.ImportTool.InvalidArguments", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()));
                         LoggingProcess.ProcessLogger(exception.Message, (int)LoggingProcess.LogType.Error, Globals);
@@ -149,6 +149,7 @@ namespace Claims.ImportTools
                 Globals.DatabaseType = GetValueFromDictionary(args, "databasetype");
                 Globals.RiskmasterAPI = GetValueFromDictionary(args, "RiskmasterAPI");
                 Globals.ClaimsAPI = GetValueFromDictionary(args, "DataAnalyticsAPI");
+                Globals.ImportToolAPI = GetValueFromDictionary(args, "ImportToolAPI");
                 Globals.HTTPClientTimeOut = GetValueFromDictionary(args, "HTTPClientTimeOut");
                 ConfigServices ConfigServices = new ConfigServices();
                 var serviceProvider = ConfigServices.ConfigureServices(Globals);
