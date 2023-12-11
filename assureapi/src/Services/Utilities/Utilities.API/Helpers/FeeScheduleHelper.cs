@@ -603,7 +603,6 @@ namespace Utilities.API.Helpers
             return filterExpression;
         }
 
-
         /// <summary>
         /// Get Lookup Filter.
         /// </summary>
@@ -910,6 +909,7 @@ namespace Utilities.API.Helpers
 
             importFeeScheduleModel.UploadId = uploadId;
             RMConfigurator objRMConfig = new (userLogin.Configuration);
+
             string targetBrsPath = Path.Combine(objRMConfig.BasePath, "userdata", "BRSTargetFolder");
 
             // set the size of file chunk we are going to split into
@@ -920,7 +920,7 @@ namespace Utilities.API.Helpers
             byte[] fsBuffer = new byte[READBUFFER_SIZE];
 
             // open the file to read it into chunks
-            using (FileStream fs = new (Path.Combine(targetBrsPath, fileName + ".mdb"), FileMode.Open, FileAccess.Read, FileShare.Read))
+            using (FileStream fs = new (importFeeScheduleModel.TargetDir, FileMode.Open, FileAccess.Read, FileShare.Read))
             {
                 int chunkNumber = 0;
 
