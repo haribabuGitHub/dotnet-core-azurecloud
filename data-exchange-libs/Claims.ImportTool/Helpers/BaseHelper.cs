@@ -545,7 +545,7 @@ namespace ImportTools.Helpers
             List<string> ErrorsList = new List<string>();
             if (Globals.Metadata.GenericValidation == "true")
             {
-                string url = Globals.appsettingsConfig.claimsApiUrl + Path.AltDirectorySeparatorChar + "importtool/validation";
+                string url = Globals.ImportToolAPI + Path.AltDirectorySeparatorChar + "importtool/validation";
                 string result = Common.CallAPI(url, "POST", importToolDataModel, Globals).Result;
                 
                 if (!string.IsNullOrEmpty(result))
