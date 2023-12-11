@@ -9,16 +9,6 @@ namespace ImportTools.Models
         public bool MapFlag { get; set; }
 
         /// <summary>
-        /// Gets or sets FieldName.
-        /// </summary>
-        public string SuppFieldName { get; set; }
-
-        /// <summary>
-        /// Gets or sets FieldType.
-        /// </summary>
-        public string SuppFieldType { get; set; }
-
-        /// <summary>
         /// Gets or sets SourceFieldName.
         /// </summary>
         public string SourceFieldName { get; set; }

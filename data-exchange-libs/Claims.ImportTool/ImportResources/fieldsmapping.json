@@ -22,7 +22,6 @@
               {
                 "SourceFieldName": "HEADER.PAY_OR_COLLECTION",
                 "Fieldlink": "SysTransactionType",
-                //"parentproperty": "sysExData",
                 "Type": "string",
                 "Required": "true"
               },
@@ -43,7 +42,6 @@
               {
                 "SourceFieldName": "HEADER.ACCOUNT_NAME",
                 "Fieldlink": "AccountName",
-                //"ParentProperty": "sysExData.accountList",
                 "Type": "string"
               },
               {
@@ -91,22 +89,18 @@
               {
                 "SourceFieldName": "HEADER.PT_PROV_TAX_ID",
                 "Fieldlink": "FundsPayeeTaxId",
-                //"Fieldlink": "payeeTaxId",
-                //"ParentProperty": "fundsPayeeTaxId",
                 "Type": "string",
                 "Required": "true"
               },
               {
                 "SourceFieldName": "HEADER.TOTAL_BILLED",
                 "Fieldlink": "SysTotalInvoiceAmount",
-                //"ParentProperty": "sysExData.totalInvoiceAmount",
                 "Type": "double",
                 "Required": "true"
               },
               {
                 "SourceFieldName": "HEADER.TOTAL_PAID",
                 "Fieldlink": "SysTotalPmtCurrencyAmount",
-                //"ParentProperty": "sysExData.totalPmtCurrencyAmount",
                 "Type": "double",
                 "Required": "true"
               },
@@ -120,14 +114,12 @@
               {
                 "SourceFieldName": "HEADER.PATIENT_LAST_NAME",
                 "Fieldlink": "claimantLastname",
-                //"parentproperty": "sysExData",
                 "Type": "string",
                 "Required": "true"
               },
               {
                 "SourceFieldName": "HEADER.PATIENT_FIRST_NAME",
                 "Fieldlink": "claimantFirstname",
-                //"parentproperty": "sysExData",
                 "Type": "string"
               },
               {
@@ -138,15 +130,12 @@
               {
                 "SourceFieldName": "HEADER.PATIENT_SUFFIX",
                 "Fieldlink": "claimantNumber",
-                //"parentproperty": "sysExData",
                 "Type": "string"
               },
               {
                 "SourceFieldName": "HEADER.PATIENT_SSN",
                 "Fieldlink": "ClaimantTaxId",
-                //"parentproperty": "sysExData",
                 "Type": "string"
-                //"Required": "true"
               },
               {
                 "SourceFieldName": "HEADER.BAD_FLAG",
@@ -159,7 +148,6 @@
               {
                 "SourceFieldName": "HEADER.CHECK_NUMBER",
                 "Fieldlink": "transNumber",
-                //"Fieldlink": "checkMemo,transNumber",
                 "Type": "int"
               },
               {
@@ -171,13 +159,11 @@
               {
                 "SourceFieldName": "HEADER.TOT_SCHEDULED_AMT",
                 "Fieldlink": "totScheduledAmt",
-                //"ParentProperty": "sysExData.totScheduledAmt",
                 "Type": "double"
               },
               {
                 "SourceFieldName": "HEADER.TOT_REDUCTION_AMT",
                 "Fieldlink": "totReductionAmt",
-                //"ParentProperty": "sysExData.totReductionAmt",
                 "Type": "double"
               },
               {
@@ -208,18 +194,6 @@
                 "format": "yyyyMMdd",
                 "Caption": "Date Bill Received"
               },
-              //{
-              //  "SourceFieldName": "HEADER.DATE_BILL_RECEIVED",
-              //  "Fieldlink": "BILL_RCVD_DATE",
-              //  "PropertyName": "supplemental.BILL_RCVD_DATE",
-              //  "ParentProperty": "supplemental",
-              //  //"SUPPLEMENTALFIELD": {
-              //  "SuppFieldName": "BILL_RCVD_DATE",
-              //  "SuppFieldType": "SuppTypeDate",
-              //  //},
-              //  "Type": "date",
-              //  "format": "yyyyMMdd"
-              //},
               {
                 "SourceFieldName": "HEADER.DATE_BILL_RECEIVED_BY_MBR_CO",
                 "Fieldlink": "BILL_RCDMBR_DATE",
@@ -228,18 +202,6 @@
                 "format": "yyyyMMdd",
                 "Caption": "Date Bill Rcvd By Review Co"
               },
-              //{
-              //  "SourceFieldName": "HEADER.DATE_BILL_RECEIVED_BY_MBR_CO",
-              //  "Fieldlink": "BILL_RCDMBR_DATE",
-              //  "PropertyName": "supplemental.BILL_RCDMBR_DATE",
-              //  "ParentProperty": "supplemental",
-              //  //"SupplementalField": {
-              //  "SuppFieldName": "BILL_RCDMBR_DATE",
-              //  "SuppFieldType": "SuppTypeDate",
-              //  //},
-              //  "Type": "date",
-              //  "format": "yyyyMMdd"
-              //},
               {
                 "SourceFieldName": "HEADER.OTHER_VENDOR_DOC_NUM",
                 "Fieldlink": "OTH_VEN_DOC_TEXT",
@@ -247,17 +209,6 @@
                 "Type": "supptypetext",
                 "Caption": "Other Vendor Document Number"
               },
-              //{
-              //  "SourceFieldName": "HEADER.OTHER_VENDOR_DOC_NUM",
-              //  "Fieldlink": "OTH_VEN_DOC_TEXT",
-              //  "PropertyName": "supplemental.OTH_VEN_DOC_TEXT",
-              //  "ParentProperty": "supplemental",
-              //  //"SupplementalField": {
-              //  "SuppFieldName": "OTH_VEN_DOC_TEXT",
-              //  "SuppFieldType": "SuppTypeText",
-              //  //},
-              //  "Type": "string"
-              //},
               {
                 "SourceFieldName": "HEADER.PT_PROV_SUFFIX",
                 "Fieldlink": "ATTY_SUF_TEXT",
@@ -265,17 +216,6 @@
                 "Type": "supptypetext",
                 "Caption": "Entity Suffix"
               },
-              //{
-              //  "SourceFieldName": "HEADER.PT_PROV_SUFFIX",
-              //  "Fieldlink": "ATTY_SUF_TEXT",
-              //  "PropertyName": "supplemental.ATTY_SUF_TEXT",
-              //  "ParentProperty": "supplemental",
-              //  //"SupplementalField": {
-              //  "SuppFieldName": "ATTY_SUF_TEXT",
-              //  "SuppFieldType": "SuppTypeText",
-              //  //},
-              //  "Type": "string"
-              //},
               {
                 "SourceFieldName": "HEADER.NPI_NUMBER",
                 "Fieldlink": "ENTITY.npiNumber",
@@ -295,7 +235,6 @@
               {
                 "SourceFieldName": "LINEITEMS.LINE_ITEM_CPT",
                 "Fieldlink": "billingCode",
-                //"ParentProperty": "sysExData.fundsBRSSplits.gridState.dataField.brsInvoiceDetail",
                 "IsList": "true",
                 "Type": "codes",
                 "CodesTable": ""
@@ -303,14 +242,12 @@
               {
                 "SourceFieldName": "LINEITEMS.CPT_DESCRIPTION",
                 "Fieldlink": "billingCodeText",
-                //"ParentProperty": "sysExData.fundsBRSSplits.gridState.dataField.brsInvoiceDetail",
                 "IsList": "true",
                 "Type": "string"
               },
               {
                 "SourceFieldName": "LINEITEMS.LI_PLACE_OF_SER_CODE",
                 "Fieldlink": "placeOfSerCode",
-                //"ParentProperty": "sysExData.fundsBRSSplits.gridState.dataField.brsInvoiceDetail",
                 "IsList": "true",
                 "Type": "codes",
                 "CodesTable": "PLACE_OF_SERVICE"
@@ -318,7 +255,6 @@
               {
                 "SourceFieldName": "LINEITEMS.LI_TYPE_OF_SER_CODE",
                 "Fieldlink": "typeOfSerCode",
-                //"ParentProperty": "sysExData.fundsBRSSplits.gridState.dataField.brsInvoiceDetail",
                 "IsList": "true",
                 "Type": "codes",
                 "CodesTable": "TYPE_OF_SERVICE"
@@ -327,7 +263,6 @@
               {
                 "SourceFieldName": "LINEITEMS.LI_CHARGES",
                 "Fieldlink": "InvoiceAmount",
-                //"ParentProperty": "sysExData.fundsSplits.gridState.dataField",
                 "IsList": "true",
                 "Type": "double",
                 "Required": "true"
@@ -336,7 +271,6 @@
               {
                 "SourceFieldName": "LINEITEMS.LI_PAID",
                 "Fieldlink": "pmtCurrencyAmount",
-                //"ParentProperty": "sysExData.fundsBRSSplits.gridState.dataField.brsInvoiceDetail",
                 "IsList": "true",
                 "Type": "double",
                 "Required": "true"
@@ -344,14 +278,12 @@
               {
                 "SourceFieldName": "LINEITEMS.LI_UNITS",
                 "Fieldlink": "unitsBilledNum",
-                //"ParentProperty": "sysExData.fundsBRSSplits.gridState.dataField.brsInvoiceDetail",
                 "IsList": "true",
                 "Type": "double"
               },
               {
                 "SourceFieldName": "LINEITEMS.LI_BEGIN_DATE",
                 "Fieldlink": "splitfromDate",
-                //"ParentProperty": "sysExData.fundsSplits.gridState.dataField",
                 "IsList": "true",
                 "Type": "date",
                 "format": "yyyyMMdd",
@@ -360,7 +292,6 @@
               {
                 "SourceFieldName": "LINEITEMS.LI_END_DATE",
                 "Fieldlink": "splittoDate",
-                //"ParentProperty": "sysExData.fundsSplits.gridState.dataField",
                 "IsList": "true",
                 "Type": "date",
                 "format": "yyyyMMdd",
@@ -369,26 +300,14 @@
               {
                 "SourceFieldName": "LINEITEMS.TRANS_TYPE_CODE",
                 "Fieldlink": "TransactionTypeCode",
-                //"ParentProperty": "sysExData.fundsSplits.gridState.dataField",
                 "IsList": "true",
                 "Type": "codes",
                 "CodesTable": "TRANS_TYPES",
                 "Required": "true"
-              },
-
-              //VB : giving exception
-              //{
-              //  "SourceFieldName": "LINEITEMS.RESERVE_TYPE_CODE",
-              //  "PropertyName": "reserveTypeshortcode",
-              //  "ParentProperty": "sysExData.fundsSplits.gridState.dataField",
-              //  "IsList": "true",
-              //  "Type": "Codes",
-              //  "CodesTable": "RESERVE_TYPE"
-              //},              
+              },              
               {
                 "SourceFieldName": "LINEITEMS.SUFFIX",
                 "Fieldlink": "PoNumber",
-                //"ParentProperty": "sysExData.fundsSplits.gridState.dataField",
                 "IsList": "true",
                 "Type": "string"
               },
@@ -396,14 +315,12 @@
               {
                 "SourceFieldName": "LINEITEMS.REASON",
                 "Fieldlink": "drugName",
-                //"ParentProperty": "sysExData.fundsBRSSplits.gridState.dataField.brsInvoiceDetail",
                 "IsList": "true",
                 "Type": "string"
               },
               {
                 "SourceFieldName": "LINEITEMS.PROV_INVOICE_NUMBER",
                 "Fieldlink": "splitinvoiceNumber",
-                //"ParentProperty": "sysExData.fundsSplits.gridState.dataField",
                 "IsList": "true",
                 "Type": "string"
               },
@@ -417,7 +334,6 @@
               {
                 "SourceFieldName": "LINEITEMS.PAID_PROC_CODE_MOD",
                 "Fieldlink": "modifierCode",
-                //"ParentProperty": "sysExData.fundsBRSSplits.gridState.dataField.brsInvoiceDetail",
                 "IsList": "true",
                 "Type": "codes",
                 "CodesTable": "MODIFIER_CODES"
@@ -440,7 +356,6 @@
               {
                 "SourceFieldName": "LINEITEMS.PRIM_ICD9_DIAG_CODE",
                 "Fieldlink": "diagnosisList",
-                //"ParentProperty": "sysExData.fundsBRSSplits.gridState.dataField.brsInvoiceDetail",
                 "Type": "codes",
                 "CodesTable": "",
                 "IsList": "true"
@@ -448,7 +363,6 @@
               {
                 "SourceFieldName": "LINEITEMS.SEC_ICD9_DIAG_CODE",
                 "Fieldlink": "secdiagnosisList",
-                //"ParentProperty": "sysExData.fundsBRSSplits.gridState.dataField.brsInvoiceDetail",
                 "Type": "codes",
                 "CodesTable": "",
                 "IsList": "true"
@@ -463,7 +377,6 @@
               {
                 "SourceFieldName": "LINEITEMS.PRIM_ICD10_DIAG_CODE",
                 "Fieldlink": "diagnosisListicd10",
-                //"ParentProperty": "sysExData.fundsBRSSplits.gridState.dataField.brsInvoiceDetail",
                 "IsList": "true",
                 "Type": "codes",
                 "CodesTable": ""
@@ -471,7 +384,6 @@
               {
                 "SourceFieldName": "LINEITEMS.SEC_ICD10_DIAG_CODE",
                 "Fieldlink": "secDiagnosisListicd10",
-                //"ParentProperty": "sysExData.fundsBRSSplits.gridState.dataField.brsInvoiceDetail",
                 "IsList": "true",
                 "Type": "codes",
                 "CodesTable": ""
@@ -481,28 +393,24 @@
               {
                 "SourceFieldName": "LINEITEMS.SCHEDULED_AMT",
                 "Fieldlink": "ScheduledAmt",
-                //"ParentProperty": "sysExData.fundsSplits.gridState.dataField",
                 "Type": "double",
                 "IsList": "true"
               },
               {
                 "SourceFieldName": "LINEITEMS.REDUCTION_AMT",
                 "Fieldlink": "ReductionAmt",
-                //"ParentProperty": "sysExData.fundsSplits.gridState.dataField",
                 "Type": "double",
                 "IsList": "true"
               },
               {
                 "SourceFieldName": "LINEITEMS.OTHER_REDUCTION",
                 "Fieldlink": "OtherReductionAmt",
-                //"ParentProperty": "sysExData.fundsSplits.gridState.dataField",
                 "Type": "double",
                 "IsList": "true"
               },
               {
                 "SourceFieldName": "LINEITEMS.PPO_REDUCTION",
                 "Fieldlink": "PpoReductionAmt",
-                //"ParentProperty": "sysExData.fundsSplits.gridState.dataField",
                 "Type": "double",
                 "IsList": "true"
               }
@@ -533,7 +441,6 @@
               {
                 "SourceFieldName": "HEADER.PAY_OR_COLLECTION",
                 "Fieldlink": "SysTransactionType",
-                //"parentproperty": "sysExData",
                 "Type": "string",
                 "Required": "true"
               },
@@ -554,7 +461,6 @@
               {
                 "SourceFieldName": "HEADER.ACCOUNT_NAME",
                 "Fieldlink": "AccountName",
-                //"ParentProperty": "sysExData.accountList",
                 "Type": "string"
               },
               {
@@ -602,22 +508,18 @@
               {
                 "SourceFieldName": "HEADER.PT_PROV_TAX_ID",
                 "Fieldlink": "FundsPayeeTaxId",
-                //"Fieldlink": "payeeTaxId",
-                //"ParentProperty": "fundsPayeeTaxId",
                 "Type": "string",
                 "Required": "true"
               },
               {
                 "SourceFieldName": "HEADER.TOTAL_BILLED",
                 "Fieldlink": "SysTotalInvoiceAmount",
-                //"ParentProperty": "sysExData.totalInvoiceAmount",
                 "Type": "double",
                 "Required": "true"
               },
               {
                 "SourceFieldName": "HEADER.TOTAL_PAID",
                 "Fieldlink": "SysTotalPmtCurrencyAmount",
-                //"ParentProperty": "sysExData.totalPmtCurrencyAmount",
                 "Type": "double",
                 "Required": "true"
               },
@@ -631,14 +533,12 @@
               {
                 "SourceFieldName": "HEADER.PATIENT_LAST_NAME",
                 "Fieldlink": "claimantLastname",
-                //"parentproperty": "sysExData",
                 "Type": "string",
                 "Required": "true"
               },
               {
                 "SourceFieldName": "HEADER.PATIENT_FIRST_NAME",
                 "Fieldlink": "claimantFirstname",
-                //"parentproperty": "sysExData",
                 "Type": "string"
               },
               {
@@ -649,15 +549,12 @@
               {
                 "SourceFieldName": "HEADER.PATIENT_SUFFIX",
                 "Fieldlink": "claimantNumber",
-                //"parentproperty": "sysExData",
                 "Type": "string"
               },
               {
                 "SourceFieldName": "HEADER.PATIENT_SSN",
                 "Fieldlink": "ClaimantTaxId",
-                //"parentproperty": "sysExData",
                 "Type": "string"
-                //"Required": "true"
               },
               {
                 "SourceFieldName": "HEADER.BAD_FLAG",
@@ -670,7 +567,6 @@
               {
                 "SourceFieldName": "HEADER.CHECK_NUMBER",
                 "Fieldlink": "transNumber",
-                //"Fieldlink": "checkMemo,transNumber",
                 "Type": "int"
               },
               {
@@ -682,13 +578,11 @@
               {
                 "SourceFieldName": "HEADER.TOT_SCHEDULED_AMT",
                 "Fieldlink": "totScheduledAmt",
-                //"ParentProperty": "sysExData.totScheduledAmt",
                 "Type": "double"
               },
               {
                 "SourceFieldName": "HEADER.TOT_REDUCTION_AMT",
                 "Fieldlink": "totReductionAmt",
-                //"ParentProperty": "sysExData.totReductionAmt",
                 "Type": "double"
               },
               {
@@ -710,18 +604,6 @@
                 "format": "yyyyMMdd",
                 "Caption": "Date Bill Received"
               },
-              //{
-              //  "SourceFieldName": "HEADER.DATE_BILL_RECEIVED",
-              //  "Fieldlink": "BILL_RCVD_DATE",
-              //  "PropertyName": "supplemental.BILL_RCVD_DATE",
-              //  "ParentProperty": "supplemental",
-              //  //"SUPPLEMENTALFIELD": {
-              //  "SuppFieldName": "BILL_RCVD_DATE",
-              //  "SuppFieldType": "SuppTypeDate",
-              //  //},
-              //  "Type": "date",
-              //  "format": "yyyyMMdd"
-              //},
               {
                 "SourceFieldName": "HEADER.DATE_BILL_RECEIVED_BY_MBR_CO",
                 "Fieldlink": "BILL_RCDMBR_DATE",
@@ -730,18 +612,6 @@
                 "format": "yyyyMMdd",
                 "Caption": "Date Bill Rcvd By Review Co"
               },
-              //{
-              //  "SourceFieldName": "HEADER.DATE_BILL_RECEIVED_BY_MBR_CO",
-              //  "Fieldlink": "BILL_RCDMBR_DATE",
-              //  "PropertyName": "supplemental.BILL_RCDMBR_DATE",
-              //  "ParentProperty": "supplemental",
-              //  //"SupplementalField": {
-              //  "SuppFieldName": "BILL_RCDMBR_DATE",
-              //  "SuppFieldType": "SuppTypeDate",
-              //  //},
-              //  "Type": "date",
-              //  "format": "yyyyMMdd"
-              //},
               {
                 "SourceFieldName": "HEADER.PPO_REDUCTION",
                 "Fieldlink": "totPpoReductionAmt",
@@ -759,17 +629,6 @@
                 "Type": "supptypetext",
                 "Caption": "Other Vendor Document Number"
               },
-              //{
-              //  "SourceFieldName": "HEADER.OTHER_VENDOR_DOC_NUM",
-              //  "Fieldlink": "OTH_VEN_DOC_TEXT",
-              //  "PropertyName": "supplemental.OTH_VEN_DOC_TEXT",
-              //  "ParentProperty": "supplemental",
-              //  //"SupplementalField": {
-              //  "SuppFieldName": "OTH_VEN_DOC_TEXT",
-              //  "SuppFieldType": "SuppTypeText",
-              //  //},
-              //  "Type": "string"
-              //},
               {
                 "SourceFieldName": "HEADER.PT_PROV_SUFFIX",
                 "Fieldlink": "ATTY_SUF_TEXT",
@@ -777,17 +636,6 @@
                 "Type": "supptypetext",
                 "Caption": "Entity Suffix"
               },
-              //{
-              //  "SourceFieldName": "HEADER.PT_PROV_SUFFIX",
-              //  "Fieldlink": "ATTY_SUF_TEXT",
-              //  "PropertyName": "supplemental.ATTY_SUF_TEXT",
-              //  "ParentProperty": "supplemental",
-              //  //"SupplementalField": {
-              //  "SuppFieldName": "ATTY_SUF_TEXT",
-              //  "SuppFieldType": "SuppTypeText",
-              //  //},
-              //  "Type": "string"
-              //},
               {
                 "SourceFieldName": "HEADER.NPI_NUMBER",
                 "Fieldlink": "ENTITY.npiNumber",
@@ -807,7 +655,6 @@
               {
                 "SourceFieldName": "LINEITEMS.LINE_ITEM_CPT",
                 "Fieldlink": "billingCode",
-                //"ParentProperty": "sysExData.fundsBRSSplits.gridState.dataField.brsInvoiceDetail",
                 "IsList": "true",
                 "Type": "codes",
                 "CodesTable": ""
@@ -815,14 +662,12 @@
               {
                 "SourceFieldName": "LINEITEMS.CPT_DESCRIPTION",
                 "Fieldlink": "billingCodeText",
-                //"ParentProperty": "sysExData.fundsBRSSplits.gridState.dataField.brsInvoiceDetail",
                 "IsList": "true",
                 "Type": "string"
               },
               {
                 "SourceFieldName": "LINEITEMS.LI_PLACE_OF_SER_CODE",
                 "Fieldlink": "placeOfSerCode",
-                //"ParentProperty": "sysExData.fundsBRSSplits.gridState.dataField.brsInvoiceDetail",
                 "IsList": "true",
                 "Type": "codes",
                 "CodesTable": "PLACE_OF_SERVICE"
@@ -830,7 +675,6 @@
               {
                 "SourceFieldName": "LINEITEMS.LI_TYPE_OF_SER_CODE",
                 "Fieldlink": "typeOfSerCode",
-                //"ParentProperty": "sysExData.fundsBRSSplits.gridState.dataField.brsInvoiceDetail",
                 "IsList": "true",
                 "Type": "codes",
                 "CodesTable": "TYPE_OF_SERVICE"
@@ -839,7 +683,6 @@
               {
                 "SourceFieldName": "LINEITEMS.LI_CHARGES",
                 "Fieldlink": "InvoiceAmount",
-                //"ParentProperty": "sysExData.fundsSplits.gridState.dataField",
                 "IsList": "true",
                 "Type": "double",
                 "Required": "true"
@@ -848,7 +691,6 @@
               {
                 "SourceFieldName": "LINEITEMS.LI_PAID",
                 "Fieldlink": "pmtCurrencyAmount",
-                //"ParentProperty": "sysExData.fundsBRSSplits.gridState.dataField.brsInvoiceDetail",
                 "IsList": "true",
                 "Type": "double",
                 "Required": "true"
@@ -856,14 +698,12 @@
               {
                 "SourceFieldName": "LINEITEMS.LI_UNITS",
                 "Fieldlink": "unitsBilledNum",
-                //"ParentProperty": "sysExData.fundsBRSSplits.gridState.dataField.brsInvoiceDetail",
                 "IsList": "true",
                 "Type": "double"
               },
               {
                 "SourceFieldName": "LINEITEMS.LI_BEGIN_DATE",
                 "Fieldlink": "splitfromDate",
-                //"ParentProperty": "sysExData.fundsSplits.gridState.dataField",
                 "IsList": "true",
                 "Type": "date",
                 "format": "yyyyMMdd",
@@ -872,7 +712,6 @@
               {
                 "SourceFieldName": "LINEITEMS.LI_END_DATE",
                 "Fieldlink": "splittoDate",
-                //"ParentProperty": "sysExData.fundsSplits.gridState.dataField",
                 "IsList": "true",
                 "Type": "date",
                 "format": "yyyyMMdd",
@@ -881,47 +720,32 @@
               {
                 "SourceFieldName": "LINEITEMS.TRANS_TYPE_CODE",
                 "Fieldlink": "TransactionTypeCode",
-                //"ParentProperty": "sysExData.fundsSplits.gridState.dataField",
                 "IsList": "true",
                 "Type": "codes",
                 "CodesTable": "TRANS_TYPES",
                 "Required": "true"
-              },
-
-              //VB : giving exception
-              //{
-              //  "SourceFieldName": "LINEITEMS.RESERVE_TYPE_CODE",
-              //  "PropertyName": "reserveTypeshortcode",
-              //  "ParentProperty": "sysExData.fundsSplits.gridState.dataField",
-              //  "IsList": "true",
-              //  "Type": "Codes",
-              //  "CodesTable": "RESERVE_TYPE"
-              //},              
+              },              
               {
                 "SourceFieldName": "LINEITEMS.SUFFIX",
                 "Fieldlink": "PoNumber",
-                //"ParentProperty": "sysExData.fundsSplits.gridState.dataField",
                 "IsList": "true",
                 "Type": "string"
               },
               {
                 "SourceFieldName": "LINEITEMS.SCHEDULED_AMT",
                 "Fieldlink": "ScheduledAmt",
-                //"ParentProperty": "sysExData.fundsSplits.gridState.dataField",
                 "Type": "double",
                 "IsList": "true"
               },
               {
                 "SourceFieldName": "LINEITEMS.REDUCTION_AMT",
                 "Fieldlink": "ReductionAmt",
-                //"ParentProperty": "sysExData.fundsSplits.gridState.dataField",
                 "Type": "double",
                 "IsList": "true"
               },
               {
                 "SourceFieldName": "LINEITEMS.REASON",
                 "Fieldlink": "drugName",
-                //"ParentProperty": "sysExData.fundsBRSSplits.gridState.dataField.brsInvoiceDetail",
                 "IsList": "true",
                 "Type": "string"
               },
@@ -936,21 +760,18 @@
               {
                 "SourceFieldName": "LINEITEMS.PROV_INVOICE_NUMBER",
                 "Fieldlink": "splitinvoiceNumber",
-                //"ParentProperty": "sysExData.fundsSplits.gridState.dataField",
                 "IsList": "true",
                 "Type": "string"
               },
               {
                 "SourceFieldName": "LINEITEMS.PPO_REDUCTION",
                 "Fieldlink": "PpoReductionAmt",
-                //"ParentProperty": "sysExData.fundsSplits.gridState.dataField",
                 "Type": "double",
                 "IsList": "true"
               },
               {
                 "SourceFieldName": "LINEITEMS.OTHER_REDUCTION",
                 "Fieldlink": "OtherReductionAmt",
-                //"ParentProperty": "sysExData.fundsSplits.gridState.dataField",
                 "Type": "double",
                 "IsList": "true"
 
@@ -965,7 +786,6 @@
               {
                 "SourceFieldName": "LINEITEMS.PAID_PROC_CODE_MOD",
                 "Fieldlink": "modifierCode",
-                //"ParentProperty": "sysExData.fundsBRSSplits.gridState.dataField.brsInvoiceDetail",
                 "IsList": "true",
                 "Type": "codes",
                 "CodesTable": "MODIFIER_CODES"
@@ -980,7 +800,6 @@
               {
                 "SourceFieldName": "LINEITEMS.PRIM_ICD9_DIAG_CODE",
                 "Fieldlink": "diagnosisList",
-                //"ParentProperty": "sysExData.fundsBRSSplits.gridState.dataField.brsInvoiceDetail",
                 "Type": "codes",
                 "CodesTable": "",
                 "IsList": "true"
@@ -988,7 +807,6 @@
               {
                 "SourceFieldName": "LINEITEMS.SEC_ICD9_DIAG_CODE",
                 "Fieldlink": "secdiagnosisList",
-                //"ParentProperty": "sysExData.fundsBRSSplits.gridState.dataField.brsInvoiceDetail",
                 "Type": "codes",
                 "CodesTable": "",
                 "IsList": "true"
@@ -1003,7 +821,6 @@
               {
                 "SourceFieldName": "LINEITEMS.PRIM_ICD10_DIAG_CODE",
                 "Fieldlink": "diagnosisListicd10",
-                //"ParentProperty": "sysExData.fundsBRSSplits.gridState.dataField.brsInvoiceDetail",
                 "IsList": "true",
                 "Type": "codes",
                 "CodesTable": ""
@@ -1011,14 +828,10 @@
               {
                 "SourceFieldName": "LINEITEMS.SEC_ICD10_DIAG_CODE",
                 "Fieldlink": "secDiagnosisListicd10",
-                //"ParentProperty": "sysExData.fundsBRSSplits.gridState.dataField.brsInvoiceDetail",
                 "IsList": "true",
                 "Type": "codes",
                 "CodesTable": ""
               }
-              //Added by VB:
-
-              //End VB
             ]
           }
 
@@ -1044,7 +857,6 @@
               {
                 "SourceFieldName": "HEADER.PAY_OR_COLLECTION",
                 "Fieldlink": "SysTransactionType",
-                //"parentproperty": "sysExData",
                 "Type": "string",
                 "Required": "true"
               },
@@ -1065,7 +877,6 @@
               {
                 "SourceFieldName": "HEADER.ACCOUNT_NAME",
                 "Fieldlink": "AccountName",
-                //"ParentProperty": "sysExData.accountList",
                 "Type": "string"
               },
               {
@@ -1113,22 +924,18 @@
               {
                 "SourceFieldName": "HEADER.PT_PROV_TAX_ID",
                 "Fieldlink": "FundsPayeeTaxId",
-                //"Fieldlink": "payeeTaxId",
-                //"ParentProperty": "fundsPayeeTaxId"
                 "Type": "string",
                 "Required": "true"
               },
               {
                 "SourceFieldName": "HEADER.TOTAL_BILLED",
                 "Fieldlink": "SysTotalInvoiceAmount",
-                //"ParentProperty": "sysExData.totalInvoiceAmount",
                 "Type": "double",
                 "Required": "true"
               },
               {
                 "SourceFieldName": "HEADER.TOTAL_PAID",
                 "Fieldlink": "SysTotalPmtCurrencyAmount",
-                //"ParentProperty": "sysExData.totalPmtCurrencyAmount",
                 "Type": "double",
                 "Required": "true"
               },
@@ -1142,14 +949,12 @@
               {
                 "SourceFieldName": "HEADER.PATIENT_LAST_NAME",
                 "Fieldlink": "claimantLastname",
-                //"parentproperty": "sysExData",
                 "Type": "string",
                 "Required": "true"
               },
               {
                 "SourceFieldName": "HEADER.PATIENT_FIRST_NAME",
                 "Fieldlink": "claimantFirstname",
-                //"parentproperty": "sysExData",
                 "Type": "string"
               },
               {
@@ -1160,15 +965,12 @@
               {
                 "SourceFieldName": "HEADER.PATIENT_SUFFIX",
                 "Fieldlink": "claimantNumber",
-                //"parentproperty": "sysExData",
                 "Type": "string"
               },
               {
                 "SourceFieldName": "HEADER.PATIENT_SSN",
                 "Fieldlink": "ClaimantTaxId",
-                //"parentproperty": "sysExData",
                 "Type": "string"
-                //"Required": "true"
               },
               {
                 "SourceFieldName": "HEADER.BAD_FLAG",
@@ -1181,7 +983,6 @@
               {
                 "SourceFieldName": "HEADER.CHECK_NUMBER",
                 "Fieldlink": "transNumber",
-                //"Fieldlink": "checkMemo,transNumber",
                 "Type": "int"
               },
               {
@@ -1193,13 +994,11 @@
               {
                 "SourceFieldName": "HEADER.TOT_SCHEDULED_AMT",
                 "Fieldlink": "totScheduledAmt",
-                //"ParentProperty": "sysExData.totScheduledAmt",
                 "Type": "double"
               },
               {
                 "SourceFieldName": "HEADER.TOT_REDUCTION_AMT",
                 "Fieldlink": "totReductionAmt",
-                //"ParentProperty": "sysExData.totReductionAmt",
                 "Type": "double"
               },
               {
@@ -1230,18 +1029,6 @@
                 "format": "yyyyMMdd",
                 "Caption": "Date Bill Received"
               },
-              //{
-              //  "SourceFieldName": "HEADER.DATE_BILL_RECEIVED",
-              //  "Fieldlink": "BILL_RCVD_DATE",
-              //  "PropertyName": "supplemental.BILL_RCVD_DATE",
-              //  "ParentProperty": "supplemental",
-              //  //"SUPPLEMENTALFIELD": {
-              //  "SuppFieldName": "BILL_RCVD_DATE",
-              //  "SuppFieldType": "SuppTypeDate",
-              //  //},
-              //  "Type": "date",
-              //  "format": "yyyyMMdd"
-              //},
               {
                 "SourceFieldName": "HEADER.DATE_BILL_RECEIVED_BY_MBR_CO",
                 "Fieldlink": "BILL_RCDMBR_DATE",
@@ -1250,18 +1037,6 @@
                 "format": "yyyyMMdd",
                 "Caption": "Date Bill Rcvd By Review Co"
               },
-              //{
-              //  "SourceFieldName": "HEADER.DATE_BILL_RECEIVED_BY_MBR_CO",
-              //  "Fieldlink": "BILL_RCDMBR_DATE",
-              //  "PropertyName": "supplemental.BILL_RCDMBR_DATE",
-              //  "ParentProperty": "supplemental",
-              //  //"SupplementalField": {
-              //  "SuppFieldName": "BILL_RCDMBR_DATE",
-              //  "SuppFieldType": "SuppTypeDate",
-              //  //},
-              //  "Type": "date",
-              //  "format": "yyyyMMdd"
-              //},
               {
                 "SourceFieldName": "HEADER.OTHER_VENDOR_DOC_NUM",
                 "Fieldlink": "OTH_VEN_DOC_TEXT",
@@ -1269,17 +1044,6 @@
                 "Type": "supptypetext",
                 "Caption": "Other Vendor Document Number"
               },
-              //{
-              //  "SourceFieldName": "HEADER.OTHER_VENDOR_DOC_NUM",
-              //  "Fieldlink": "OTH_VEN_DOC_TEXT",
-              //  "PropertyName": "supplemental.OTH_VEN_DOC_TEXT",
-              //  "ParentProperty": "supplemental",
-              //  //"SupplementalField": {
-              //  "SuppFieldName": "OTH_VEN_DOC_TEXT",
-              //  "SuppFieldType": "SuppTypeText",
-              //  //},
-              //  "Type": "string"
-              //},
               {
                 "SourceFieldName": "HEADER.PT_PROV_SUFFIX",
                 "Fieldlink": "ATTY_SUF_TEXT",
@@ -1287,17 +1051,6 @@
                 "Type": "supptypetext",
                 "Caption": "Entity Suffix"
               },
-              //{
-              //  "SourceFieldName": "HEADER.PT_PROV_SUFFIX",
-              //  "Fieldlink": "ATTY_SUF_TEXT",
-              //  "PropertyName": "supplemental.ATTY_SUF_TEXT",
-              //  "ParentProperty": "supplemental",
-              //  //"SupplementalField": {
-              //  "SuppFieldName": "ATTY_SUF_TEXT",
-              //  "SuppFieldType": "SuppTypeText",
-              //  //},
-              //  "Type": "string"
-              //},
               {
                 "SourceFieldName": "HEADER.NPI_NUMBER",
                 "Fieldlink": "ENTITY.npiNumber",
@@ -1317,7 +1070,6 @@
               {
                 "SourceFieldName": "LINEITEMS.LINE_ITEM_CPT",
                 "Fieldlink": "billingCode",
-                //"ParentProperty": "sysExData.fundsBRSSplits.gridState.dataField.brsInvoiceDetail",
                 "IsList": "true",
                 "Type": "codes",
                 "CodesTable": ""
@@ -1325,14 +1077,12 @@
               {
                 "SourceFieldName": "LINEITEMS.CPT_DESCRIPTION",
                 "Fieldlink": "billingCodeText",
-                //"ParentProperty": "sysExData.fundsBRSSplits.gridState.dataField.brsInvoiceDetail",
                 "IsList": "true",
                 "Type": "string"
               },
               {
                 "SourceFieldName": "LINEITEMS.LI_PLACE_OF_SER_CODE",
                 "Fieldlink": "placeOfSerCode",
-                //"ParentProperty": "sysExData.fundsBRSSplits.gridState.dataField.brsInvoiceDetail",
                 "IsList": "true",
                 "Type": "codes",
                 "CodesTable": "PLACE_OF_SERVICE"
@@ -1340,7 +1090,6 @@
               {
                 "SourceFieldName": "LINEITEMS.LI_TYPE_OF_SER_CODE",
                 "Fieldlink": "typeOfSerCode",
-                //"ParentProperty": "sysExData.fundsBRSSplits.gridState.dataField.brsInvoiceDetail",
                 "IsList": "true",
                 "Type": "codes",
                 "CodesTable": "TYPE_OF_SERVICE"
@@ -1349,7 +1098,6 @@
               {
                 "SourceFieldName": "LINEITEMS.LI_CHARGES",
                 "Fieldlink": "InvoiceAmount",
-                //"ParentProperty": "sysExData.fundsSplits.gridState.dataField",
                 "IsList": "true",
                 "Type": "double",
                 "Required": "false"
@@ -1358,7 +1106,6 @@
               {
                 "SourceFieldName": "LINEITEMS.LI_PAID",
                 "Fieldlink": "pmtCurrencyAmount",
-                //"ParentProperty": "sysExData.fundsBRSSplits.gridState.dataField.brsInvoiceDetail",
                 "IsList": "true",
                 "Type": "double",
                 "Required": "true"
@@ -1366,14 +1113,12 @@
               {
                 "SourceFieldName": "LINEITEMS.LI_UNITS",
                 "Fieldlink": "unitsBilledNum",
-                //"ParentProperty": "sysExData.fundsBRSSplits.gridState.dataField.brsInvoiceDetail",
                 "IsList": "true",
                 "Type": "int"
               },
               {
                 "SourceFieldName": "LINEITEMS.LI_BEGIN_DATE",
                 "Fieldlink": "splitfromDate",
-                //"ParentProperty": "sysExData.fundsSplits.gridState.dataField",
                 "IsList": "true",
                 "Type": "date",
                 "format": "yyyyMMdd",
@@ -1382,7 +1127,6 @@
               {
                 "SourceFieldName": "LINEITEMS.LI_END_DATE",
                 "Fieldlink": "splittoDate",
-                //"ParentProperty": "sysExData.fundsSplits.gridState.dataField",
                 "IsList": "true",
                 "Type": "date",
                 "format": "yyyyMMdd",
@@ -1391,26 +1135,14 @@
               {
                 "SourceFieldName": "LINEITEMS.TRANS_TYPE_CODE",
                 "Fieldlink": "TransactionTypeCode",
-                //"ParentProperty": "sysExData.fundsSplits.gridState.dataField",
                 "IsList": "true",
                 "Type": "codes",
                 "CodesTable": "TRANS_TYPES",
                 "Required": "true"
-              },
-
-              //VB : giving exception
-              //{
-              //  "SourceFieldName": "LINEITEMS.RESERVE_TYPE_CODE",
-              //  "PropertyName": "reserveTypeshortcode",
-              //  "ParentProperty": "sysExData.fundsSplits.gridState.dataField",
-              //  "IsList": "true",
-              //  "Type": "Codes",
-              //  "CodesTable": "RESERVE_TYPE"
-              //},              
+              },             
               {
                 "SourceFieldName": "LINEITEMS.SUFFIX",
                 "Fieldlink": "PoNumber",
-                //"ParentProperty": "sysExData.fundsSplits.gridState.dataField",
                 "IsList": "true",
                 "Type": "string"
               },
@@ -1418,14 +1150,12 @@
               {
                 "SourceFieldName": "LINEITEMS.REASON",
                 "Fieldlink": "drugName",
-                //"ParentProperty": "sysExData.fundsBRSSplits.gridState.dataField.brsInvoiceDetail",
                 "IsList": "true",
                 "Type": "string"
               },
               {
                 "SourceFieldName": "LINEITEMS.PROV_INVOICE_NUMBER",
                 "Fieldlink": "splitinvoiceNumber",
-                //"ParentProperty": "sysExData.fundsSplits.gridState.dataField",
                 "IsList": "true",
                 "Type": "string"
               },
@@ -1439,7 +1169,6 @@
               {
                 "SourceFieldName": "LINEITEMS.PAID_PROC_CODE_MOD",
                 "Fieldlink": "modifierCode",
-                //"ParentProperty": "sysExData.fundsBRSSplits.gridState.dataField.brsInvoiceDetail",
                 "IsList": "true",
                 "Type": "codes",
                 "CodesTable": "MODIFIER_CODES"
@@ -1462,7 +1191,6 @@
               {
                 "SourceFieldName": "LINEITEMS.PRIM_ICD9_DIAG_CODE",
                 "Fieldlink": "diagnosisList",
-                //"ParentProperty": "sysExData.fundsBRSSplits.gridState.dataField.brsInvoiceDetail",
                 "Type": "codes",
                 "CodesTable": "",
                 "IsList": "true"
@@ -1470,7 +1198,6 @@
               {
                 "SourceFieldName": "LINEITEMS.SEC_ICD9_DIAG_CODE",
                 "Fieldlink": "secdiagnosisList",
-                //"ParentProperty": "sysExData.fundsBRSSplits.gridState.dataField.brsInvoiceDetail",
                 "Type": "codes",
                 "CodesTable": "",
                 "IsList": "true"
@@ -1485,7 +1212,6 @@
               {
                 "SourceFieldName": "LINEITEMS.PRIM_ICD10_DIAG_CODE",
                 "Fieldlink": "diagnosisListicd10",
-                //"ParentProperty": "sysExData.fundsBRSSplits.gridState.dataField.brsInvoiceDetail",
                 "IsList": "true",
                 "Type": "codes",
                 "CodesTable": ""
@@ -1493,7 +1219,6 @@
               {
                 "SourceFieldName": "LINEITEMS.SEC_ICD10_DIAG_CODE",
                 "Fieldlink": "secDiagnosisListicd10",
-                //"ParentProperty": "sysExData.fundsBRSSplits.gridState.dataField.brsInvoiceDetail",
                 "IsList": "true",
                 "Type": "codes",
                 "CodesTable": ""
@@ -1503,28 +1228,24 @@
               {
                 "SourceFieldName": "LINEITEMS.SCHEDULED_AMT",
                 "Fieldlink": "ScheduledAmt",
-                //"ParentProperty": "sysExData.fundsSplits.gridState.dataField",
                 "Type": "double",
                 "IsList": "true"
               },
               {
                 "SourceFieldName": "LINEITEMS.REDUCTION_AMT",
                 "Fieldlink": "ReductionAmt",
-                //"ParentProperty": "sysExData.fundsSplits.gridState.dataField",
                 "Type": "double",
                 "IsList": "true"
               },
               {
                 "SourceFieldName": "LINEITEMS.OTHER_REDUCTION",
                 "Fieldlink": "OtherReductionAmt",
-                //"ParentProperty": "sysExData.fundsSplits.gridState.dataField",
                 "Type": "double",
                 "IsList": "true"
               },
               {
                 "SourceFieldName": "LINEITEMS.PPO_REDUCTION",
                 "Fieldlink": "PpoReductionAmt",
-                //"ParentProperty": "sysExData.fundsSplits.gridState.dataField",
                 "Type": "double",
                 "IsList": "true"
               }
@@ -1555,7 +1276,6 @@
               {
                 "SourceFieldName": "HEADER.PAY_OR_COLLECTION",
                 "Fieldlink": "SysTransactionType",
-                //"parentproperty": "sysExData",
                 "Type": "string",
                 "Required": "true"
               },
@@ -1576,7 +1296,6 @@
               {
                 "SourceFieldName": "HEADER.ACCOUNT_NAME",
                 "Fieldlink": "AccountName",
-                //"ParentProperty": "sysExData.accountList",
                 "Type": "string"
               },
               {
@@ -1625,22 +1344,18 @@
               {
                 "SourceFieldName": "HEADER.PT_PROV_TAX_ID",
                 "Fieldlink": "FundsPayeeTaxId",
-                //"Fieldlink": "payeeTaxId",
-                //"ParentProperty": "fundsPayeeTaxId",
                 "Type": "string",
                 "Required": "true"
               },
               {
                 "SourceFieldName": "HEADER.TOTAL_BILLED",
                 "Fieldlink": "SysTotalInvoiceAmount",
-                //"ParentProperty": "sysExData.totalInvoiceAmount",
                 "Type": "double",
                 "Required": "true"
               },
               {
                 "SourceFieldName": "HEADER.TOTAL_PAID",
                 "Fieldlink": "SysTotalPmtCurrencyAmount",
-                //"ParentProperty": "sysExData.totalPmtCurrencyAmount",
                 "Type": "double",
                 "Required": "true"
               },
@@ -1654,14 +1369,12 @@
               {
                 "SourceFieldName": "HEADER.PATIENT_LAST_NAME",
                 "Fieldlink": "claimantLastname",
-                //"parentproperty": "sysExData",
                 "Type": "string",
                 "Required": "true"
               },
               {
                 "SourceFieldName": "HEADER.PATIENT_FIRST_NAME",
                 "Fieldlink": "claimantFirstname",
-                //"parentproperty": "sysExData",
                 "Type": "string"
               },
               {
@@ -1672,15 +1385,12 @@
               {
                 "SourceFieldName": "HEADER.PATIENT_SUFFIX",
                 "Fieldlink": "claimantNumber",
-                //"parentproperty": "sysExData",
                 "Type": "string"
               },
               {
                 "SourceFieldName": "HEADER.PATIENT_SSN",
                 "Fieldlink": "ClaimantTaxId",
-                //"parentproperty": "sysExData",
                 "Type": "string"
-                //"Required": "true"
               },
               {
                 "SourceFieldName": "HEADER.BAD_FLAG",
@@ -1693,7 +1403,6 @@
               {
                 "SourceFieldName": "HEADER.CHECK_NUMBER",
                 "Fieldlink": "transNumber",
-                //"Fieldlink": "checkMemo,transNumber",
                 "Type": "int"
               },
               {
@@ -1705,13 +1414,11 @@
               {
                 "SourceFieldName": "HEADER.TOT_SCHEDULED_AMT",
                 "Fieldlink": "totScheduledAmt",
-                //"ParentProperty": "sysExData.totScheduledAmt",
                 "Type": "double"
               },
               {
                 "SourceFieldName": "HEADER.TOT_REDUCTION_AMT",
                 "Fieldlink": "totReductionAmt",
-                //"ParentProperty": "sysExData.totReductionAmt",
                 "Type": "double"
               },
               {
@@ -1733,18 +1440,6 @@
                 "format": "yyyyMMdd",
                 "Caption": "Date Bill Received"
               },
-              //{
-              //  "SourceFieldName": "HEADER.DATE_BILL_RECEIVED",
-              //  "Fieldlink": "BILL_RCVD_DATE",
-              //  "PropertyName": "supplemental.BILL_RCVD_DATE",
-              //  "ParentProperty": "supplemental",
-              //  //"SUPPLEMENTALFIELD": {
-              //  "SuppFieldName": "BILL_RCVD_DATE",
-              //  "SuppFieldType": "SuppTypeDate",
-              //  //},
-              //  "Type": "date",
-              //  "format": "yyyyMMdd"
-              //},
               {
                 "SourceFieldName": "HEADER.DATE_BILL_RECEIVED_BY_MBR_CO",
                 "Fieldlink": "BILL_RCDMBR_DATE",
@@ -1753,18 +1448,6 @@
                 "format": "yyyyMMdd",
                 "Caption": "Date Bill Rcvd By Review Co"
               },
-              //{
-              //  "SourceFieldName": "HEADER.DATE_BILL_RECEIVED_BY_MBR_CO",
-              //  "Fieldlink": "BILL_RCDMBR_DATE",
-              //  "PropertyName": "supplemental.BILL_RCDMBR_DATE",
-              //  "ParentProperty": "supplemental",
-              //  //"SupplementalField": {
-              //  "SuppFieldName": "BILL_RCDMBR_DATE",
-              //  "SuppFieldType": "SuppTypeDate",
-              //  //},
-              //  "Type": "date",
-              //  "format": "yyyyMMdd"
-              //},
               {
                 "SourceFieldName": "HEADER.PPO_REDUCTION",
                 "Fieldlink": "totPpoReductionAmt",
@@ -1782,17 +1465,6 @@
                 "Type": "supptypetext",
                 "Caption": "Other Vendor Document Number"
               },
-              //{
-              //  "SourceFieldName": "HEADER.OTHER_VENDOR_DOC_NUM",
-              //  "Fieldlink": "OTH_VEN_DOC_TEXT",
-              //  "PropertyName": "supplemental.OTH_VEN_DOC_TEXT",
-              //  "ParentProperty": "supplemental",
-              //  //"SupplementalField": {
-              //  "SuppFieldName": "OTH_VEN_DOC_TEXT",
-              //  "SuppFieldType": "SuppTypeText",
-              //  //},
-              //  "Type": "string"
-              //},
               {
                 "SourceFieldName": "HEADER.PT_PROV_SUFFIX",
                 "Fieldlink": "ATTY_SUF_TEXT",
@@ -1800,17 +1472,6 @@
                 "Type": "supptypetext",
                 "Caption": "Entity Suffix"
               },
-              //{
-              //  "SourceFieldName": "HEADER.PT_PROV_SUFFIX",
-              //  "Fieldlink": "ATTY_SUF_TEXT",
-              //  "PropertyName": "supplemental.ATTY_SUF_TEXT",
-              //  "ParentProperty": "supplemental",
-              //  //"SupplementalField": {
-              //  "SuppFieldName": "ATTY_SUF_TEXT",
-              //  "SuppFieldType": "SuppTypeText",
-              //  //},
-              //  "Type": "string"
-              //},
               {
                 "SourceFieldName": "HEADER.NPI_NUMBER",
                 "Fieldlink": "ENTITY.npiNumber",
@@ -1830,7 +1491,6 @@
               {
                 "SourceFieldName": "LINEITEMS.LINE_ITEM_CPT",
                 "Fieldlink": "billingCode",
-                //"ParentProperty": "sysExData.fundsBRSSplits.gridState.dataField.brsInvoiceDetail",
                 "IsList": "true",
                 "Type": "codes",
                 "CodesTable": ""
@@ -1838,14 +1498,12 @@
               {
                 "SourceFieldName": "LINEITEMS.CPT_DESCRIPTION",
                 "Fieldlink": "billingCodeText",
-                //"ParentProperty": "sysExData.fundsBRSSplits.gridState.dataField.brsInvoiceDetail",
                 "IsList": "true",
                 "Type": "string"
               },
               {
                 "SourceFieldName": "LINEITEMS.LI_PLACE_OF_SER_CODE",
                 "Fieldlink": "placeOfSerCode",
-                //"ParentProperty": "sysExData.fundsBRSSplits.gridState.dataField.brsInvoiceDetail",
                 "IsList": "true",
                 "Type": "codes",
                 "CodesTable": "PLACE_OF_SERVICE"
@@ -1853,7 +1511,6 @@
               {
                 "SourceFieldName": "LINEITEMS.LI_TYPE_OF_SER_CODE",
                 "Fieldlink": "typeOfSerCode",
-                //"ParentProperty": "sysExData.fundsBRSSplits.gridState.dataField.brsInvoiceDetail",
                 "IsList": "true",
                 "Type": "codes",
                 "CodesTable": "TYPE_OF_SERVICE"
@@ -1862,7 +1519,6 @@
               {
                 "SourceFieldName": "LINEITEMS.LI_CHARGES",
                 "Fieldlink": "InvoiceAmount",
-                //"ParentProperty": "sysExData.fundsSplits.gridState.dataField",
                 "IsList": "true",
                 "Type": "double",
                 "Required": "false"
@@ -1871,7 +1527,6 @@
               {
                 "SourceFieldName": "LINEITEMS.LI_PAID",
                 "Fieldlink": "pmtCurrencyAmount",
-                //"ParentProperty": "sysExData.fundsBRSSplits.gridState.dataField.brsInvoiceDetail",
                 "IsList": "true",
                 "Type": "double",
                 "Required": "true"
@@ -1879,14 +1534,12 @@
               {
                 "SourceFieldName": "LINEITEMS.LI_UNITS",
                 "Fieldlink": "unitsBilledNum",
-                //"ParentProperty": "sysExData.fundsBRSSplits.gridState.dataField.brsInvoiceDetail",
                 "IsList": "true",
                 "Type": "int"
               },
               {
                 "SourceFieldName": "LINEITEMS.LI_BEGIN_DATE",
                 "Fieldlink": "splitfromDate",
-                //"ParentProperty": "sysExData.fundsSplits.gridState.dataField",
                 "IsList": "true",
                 "Type": "date",
                 "format": "yyyyMMdd",
@@ -1895,7 +1548,6 @@
               {
                 "SourceFieldName": "LINEITEMS.LI_END_DATE",
                 "Fieldlink": "splittoDate",
-                //"ParentProperty": "sysExData.fundsSplits.gridState.dataField",
                 "IsList": "true",
                 "Type": "date",
                 "format": "yyyyMMdd",
@@ -1904,47 +1556,32 @@
               {
                 "SourceFieldName": "LINEITEMS.TRANS_TYPE_CODE",
                 "Fieldlink": "TransactionTypeCode",
-                //"ParentProperty": "sysExData.fundsSplits.gridState.dataField",
                 "IsList": "true",
                 "Type": "codes",
                 "CodesTable": "TRANS_TYPES",
                 "Required": "true"
-              },
-
-              //VB : giving exception
-              //{
-              //  "SourceFieldName": "LINEITEMS.RESERVE_TYPE_CODE",
-              //  "PropertyName": "reserveTypeshortcode",
-              //  "ParentProperty": "sysExData.fundsSplits.gridState.dataField",
-              //  "IsList": "true",
-              //  "Type": "Codes",
-              //  "CodesTable": "RESERVE_TYPE"
-              //},              
+              },             
               {
                 "SourceFieldName": "LINEITEMS.SUFFIX",
                 "Fieldlink": "PoNumber",
-                //"ParentProperty": "sysExData.fundsSplits.gridState.dataField",
                 "IsList": "true",
                 "Type": "string"
               },
               {
                 "SourceFieldName": "LINEITEMS.SCHEDULED_AMT",
                 "Fieldlink": "ScheduledAmt",
-                //"ParentProperty": "sysExData.fundsSplits.gridState.dataField",
                 "Type": "double",
                 "IsList": "true"
               },
               {
                 "SourceFieldName": "LINEITEMS.REDUCTION_AMT",
                 "Fieldlink": "ReductionAmt",
-                //"ParentProperty": "sysExData.fundsSplits.gridState.dataField",
                 "Type": "double",
                 "IsList": "true"
               },
               {
                 "SourceFieldName": "LINEITEMS.REASON",
                 "Fieldlink": "drugName",
-                //"ParentProperty": "sysExData.fundsBRSSplits.gridState.dataField.brsInvoiceDetail",
                 "IsList": "true",
                 "Type": "string"
               },
@@ -1959,21 +1596,18 @@
               {
                 "SourceFieldName": "LINEITEMS.PROV_INVOICE_NUMBER",
                 "Fieldlink": "splitinvoiceNumber",
-                //"ParentProperty": "sysExData.fundsSplits.gridState.dataField",
                 "IsList": "true",
                 "Type": "string"
               },
               {
                 "SourceFieldName": "LINEITEMS.PPO_REDUCTION",
                 "Fieldlink": "PpoReductionAmt",
-                //"ParentProperty": "sysExData.fundsSplits.gridState.dataField",
                 "Type": "double",
                 "IsList": "true"
               },
               {
                 "SourceFieldName": "LINEITEMS.OTHER_REDUCTION",
                 "Fieldlink": "OtherReductionAmt",
-                //"ParentProperty": "sysExData.fundsSplits.gridState.dataField",
                 "Type": "double",
                 "IsList": "true"
 
@@ -1988,7 +1622,6 @@
               {
                 "SourceFieldName": "LINEITEMS.PAID_PROC_CODE_MOD",
                 "Fieldlink": "modifierCode",
-                //"ParentProperty": "sysExData.fundsBRSSplits.gridState.dataField.brsInvoiceDetail",
                 "IsList": "true",
                 "Type": "codes",
                 "CodesTable": "MODIFIER_CODES"
@@ -2003,7 +1636,6 @@
               {
                 "SourceFieldName": "LINEITEMS.PRIM_ICD9_DIAG_CODE",
                 "Fieldlink": "diagnosisList",
-                //"ParentProperty": "sysExData.fundsBRSSplits.gridState.dataField.brsInvoiceDetail",
                 "Type": "codes",
                 "CodesTable": "",
                 "IsList": "true"
@@ -2011,7 +1643,6 @@
               {
                 "SourceFieldName": "LINEITEMS.SEC_ICD9_DIAG_CODE",
                 "Fieldlink": "secdiagnosisList",
-                //"ParentProperty": "sysExData.fundsBRSSplits.gridState.dataField.brsInvoiceDetail",
                 "Type": "codes",
                 "CodesTable": "",
                 "IsList": "true"
@@ -2026,7 +1657,6 @@
               {
                 "SourceFieldName": "LINEITEMS.PRIM_ICD10_DIAG_CODE",
                 "Fieldlink": "diagnosisListicd10",
-                //"ParentProperty": "sysExData.fundsBRSSplits.gridState.dataField.brsInvoiceDetail",
                 "IsList": "true",
                 "Type": "codes",
                 "CodesTable": ""
@@ -2034,14 +1664,10 @@
               {
                 "SourceFieldName": "LINEITEMS.SEC_ICD10_DIAG_CODE",
                 "Fieldlink": "secDiagnosisListicd10",
-                //"ParentProperty": "sysExData.fundsBRSSplits.gridState.dataField.brsInvoiceDetail",
                 "IsList": "true",
                 "Type": "codes",
                 "CodesTable": ""
               }
-              //Added by VB:
-
-              //End VB
             ]
           }
 
@@ -6259,59 +5885,50 @@
                 "SourceFieldName": "TRANS_ID",
                 "Fieldlink": "transId",
                 "Type": "int",
-                //"IsList": "true",
                 "Required": "true"
               },
               {
                 "SourceFieldName": "SPLIT_ROW_ID",
                 "Fieldlink": "splitRowId",
                 "Type": "int",
-                //"IsList": "true",
                 "Required": "true"
               },
               {
                 "SourceFieldName": "GL_ACCOUNT_CODE",
                 "Fieldlink": "glAccountCode",
                 "Type": "codes",
-                //IsList": "true",
                 "CodesTable": "GL_ACCOUNTS"
               },
               {
                 "SourceFieldName": "FROM_DATE",
                 "Fieldlink": "fromDate",
                 "Type": "Date",
-                //"IsList": "true",
                 "Format": "yyyyMMdd"
               },
               {
                 "SourceFieldName": "TO_DATE",
                 "Fieldlink": "toDate",
                 "Type": "Date",
-                //"IsList": "true",
                 "Format": "yyyyMMdd"
               },
               {
                 "SourceFieldName": "INVOICED_BY",
                 "Fieldlink": "invoicedBy",
-                //"IsList": "true",
                 "Type": "string"
               },
               {
                 "SourceFieldName": "INVOICE_AMOUNT",
                 "Fieldlink": "invoiceAmount",
-                //"IsList": "true",
                 "Type": "double"
               },
               {
                 "SourceFieldName": "INVOICE_NUMBER",
                 "Fieldlink": "invoiceNumber",
-                //"IsList": "true",
                 "Type": "string"
               },
               {
                 "SourceFieldName": "PO_NUMBER",
                 "Fieldlink": "poNumber",
-                //"IsList": "true",
                 "Type": "string"
               }
             ]
@@ -9013,14 +8630,12 @@
             "FieldName": "fromDate",
             "propertyname": "fromDate",
             "ParentProperty": "temp"
-            //"ParentProperty": "sysExData.fundsBRSSplits.gridState.dataField"
           },
           {
 
             "FieldName": "toDate",
             "propertyname": "toDate",
             "ParentProperty": "temp"
-            //"ParentProperty": "sysExData.fundsBRSSplits.gridState.dataField"
           },
           {
 
@@ -9043,13 +8658,13 @@
 
             "FieldName": "billingCodeText",
             "propertyname": "billingCodeText",
-            "ParentProperty": "temp" //"sysExData.fundsBRSSplits.gridState.dataField.brsInvoiceDetail"
+            "ParentProperty": "temp"
           },
           {
 
             "FieldName": "placeOfSerCode",
             "propertyname": "placeOfSerCode",
-            "ParentProperty": "temp" //"sysExData.fundsBRSSplits.gridState.dataField"
+            "ParentProperty": "temp"
           },
           {
 
@@ -9062,13 +8677,12 @@
 
             "FieldName": "unitsBilledNum",
             "propertyname": "unitsBilledNum",
-            "ParentProperty": "temp" //"sysExData.fundsBRSSplits.gridState.dataField"
+            "ParentProperty": "temp"
           },
           {
             "FieldName": "drugName",
             "propertyname": "drugName",
-            "ParentProperty": "temp" //"sysExData.fundsBRSSplits.gridState.dataField"
-            //"ParentProperty": "sysExData.fundsSplits.gridState.dataField"
+            "ParentProperty": "temp"
           },
           {
             "FieldName": "NetwrkSrvcCode",
@@ -9078,28 +8692,28 @@
           {
             "FieldName": "modifierCode",
             "propertyname": "modifierCode",
-            "ParentProperty": "temp" //"sysExData.fundsBRSSplits.gridState.dataField"
+            "ParentProperty": "temp"
           },
           {
             "FieldName": "modifierList",
             "propertyname": "modifierList",
-            "ParentProperty": "temp" //"sysExData.fundsBRSSplits.gridState.dataField"
+            "ParentProperty": "temp"
           },
           //EOBLIST
           {
             "FieldName": "eobList",
             "propertyname": "eobList",
-            "ParentProperty": "temp" //"sysExData.fundsBRSSplits.gridState.dataField"
+            "ParentProperty": "temp"
           },
           {
             "FieldName": "diagnosisList",
             "propertyname": "diagnosisList",
-            "ParentProperty": "temp" //"sysExData.fundsBRSSplits.gridState.dataField"
+            "ParentProperty": "temp"
           },
           {
             "FieldName": "secdiagnosisList",
             "propertyname": "secdiagnosisList",
-            "ParentProperty": "temp" //"sysExData.fundsBRSSplits.gridState.dataField"
+            "ParentProperty": "temp"
           },
           {
             "FieldName": "TAXONOMY_TEXT",
@@ -9109,12 +8723,12 @@
           {
             "FieldName": "diagnosisListicd10",
             "propertyname": "diagnosisListicd10",
-            "ParentProperty": "temp" //"sysExData.fundsBRSSplits.gridState.dataField"
+            "ParentProperty": "temp"
           },
           {
             "FieldName": "secdiagnosisListicd10",
             "propertyname": "secdiagnosisListicd10",
-            "ParentProperty": "temp" //"sysExData.fundsBRSSplits.gridState.dataField"
+            "ParentProperty": "temp"
           },
 
           //added by VB:
@@ -9144,13 +8758,11 @@
             "FieldName": "brsfromDate",
             "propertyname": "fromDate",
             "ParentProperty": "temp"
-            //"ParentProperty": "sysExData.fundsBRSSplits.gridState.dataField"
           },
           {
             "FieldName": "brstoDate",
             "propertyname": "toDate",
             "ParentProperty": "temp"
-            //"ParentProperty": "sysExData.fundsBRSSplits.gridState.dataField"
           },
           {
             "FieldName": "invoiceDate",
@@ -9160,32 +8772,32 @@
           {
             "FieldName": "zipCodeBrsInvoiceDetail",
             "propertyname": "zipCode",
-            "ParentProperty": "temp" //"sysExData.fundsBRSSplits.gridState.dataField"
+            "ParentProperty": "temp"
           },
           {
             "FieldName": "tableCode",
             "propertyname": "tableCode",
-            "ParentProperty": "temp" //"sysExData.fundsBRSSplits.gridState.dataField"
+            "ParentProperty": "temp"
           },
           {
             "FieldName": "feeTableState",
             "propertyname": "feeTableState",
-            "ParentProperty": "temp" //"sysExData.fundsBRSSplits.gridState.dataField"
+            "ParentProperty": "temp"
           },
           {
             "FieldName": "billType",
             "propertyname": "billType",
-            "ParentProperty": "temp" //"sysExData.fundsBRSSplits.gridState.dataField"
+            "ParentProperty": "temp"
           },
           {
             "FieldName": "feeSched",
             "propertyname": "feeSched",
-            "ParentProperty": "temp" //"sysExData.fundsBRSSplits.gridState.dataField"
+            "ParentProperty": "temp"
           },
           {
             "FieldName": "billTypeCode",
             "propertyname": "billTypeCode",
-            "ParentProperty": "temp" //"sysExData.fundsBRSSplits.gridState.dataField"
+            "ParentProperty": "temp"
           },
           {
             "FieldName": "ScheduledAmt",

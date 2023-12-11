@@ -245,36 +245,7 @@ namespace ImportTools.Helpers
             try
             {
                 var expandoDict = expando as IDictionary<string, object>;
-                if (!string.Equals(sparentPropertyName, "supplemental", StringComparison.InvariantCultureIgnoreCase))
-                {
-                    GetChildProperty(expandoDict, propertyName, sparentPropertyName, propertyValue, islist, mappingConfig, Globals);
-                }
-                else
-                {
-                    dynamic tmpSupplemental = new ExpandoObject();
-                    tmpSupplemental.FieldName = mappingConfig.SuppFieldName;
-                    tmpSupplemental.FieldType = mappingConfig.SuppFieldType;
-                    tmpSupplemental.Value = propertyValue;
-                    if (expandoDict.ContainsKey("supplementals"))
-                    {
-                        List<dynamic> objlistDic = expandoDict["supplementals"] as List<dynamic>;
-                        objlistDic.Add(tmpSupplemental);
-                        expandoDict["supplementals"] = objlistDic;
-                    }
-                    else
-                    {
-                        if (!string.IsNullOrEmpty(propertyName))
-                        {
-                            List<dynamic> objList = null;
-                            objList = new List<dynamic>();
-                            objList.Add(tmpSupplemental);
-                            expandoDict.Add("supplementals", objList);
-                        }
-                        else
-                            expandoDict.Add(sparentPropertyName, tmpSupplemental);
-                    }
-
-                }
+                GetChildProperty(expandoDict, propertyName, sparentPropertyName, propertyValue, islist, mappingConfig, Globals);
             }
             catch (Exception ex)
             {
