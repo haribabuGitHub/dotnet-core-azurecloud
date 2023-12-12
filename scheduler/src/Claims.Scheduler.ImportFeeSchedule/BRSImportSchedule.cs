@@ -104,10 +104,7 @@ namespace Claims.Scheduler.ImportFeeSchedule
 
         public ImportFeeScheduleModel ImportSchedule(ImportFeeScheduleModel importFeeScheduleModel)
         {
-            string sSourcePath;
             string sSQL;
-            bool isxlsxFile = false;
-            DirectoryInfo objDI;
 
             try
             {
@@ -135,21 +132,6 @@ namespace Claims.Scheduler.ImportFeeSchedule
                 }
 
                 m_logger.LogError("constructor BrsImportSchedule {m_strBRSSourcePath}", m_strBRSSourcePath);
-
-                if (importFeeScheduleModel.Provider.Equals(1))
-                {
-                    objDI = new DirectoryInfo(m_strBRSSourcePath);
-                    int excelFiles = objDI.GetFiles("*.xlsx").Length; //--old 
-                    if (excelFiles > 0)
-                    {
-                        isxlsxFile = true;
-                    }
-                }
-
-                if (!isxlsxFile)
-                {
-                    sSourcePath = m_strBRSSourcePath;
-                }
 
                 if (isLinux)
                 {
@@ -1101,42 +1083,6 @@ namespace Claims.Scheduler.ImportFeeSchedule
             catch (Exception p_objEx)
             {
                 throw new RMAppException(Globalization.GetString("BRSImportSchedule.ImportExcelFile.ImportErr", m_iClientId), p_objEx);
-            }
-        }
-
-        private static void GetDataTableFromXlsx(string filePath, int p_iStartRow, int p_iEndCol, DataTable dataTable)
-        {
-
-            SpreadsheetDocument spreadSheetDocument = SpreadsheetDocument.Open(filePath, false);
-            IEnumerable<Sheet> sheets = spreadSheetDocument.WorkbookPart.Workbook.GetFirstChild<DocumentFormat.OpenXml.Spreadsheet.Sheets>().Elements<Sheet>();
-            string relationshipId = sheets.First().Id.Value;
-            WorksheetPart worksheetPart = (WorksheetPart)spreadSheetDocument.WorkbookPart.GetPartById(relationshipId);
-            DocumentFormat.OpenXml.Spreadsheet.Worksheet workSheet = worksheetPart.Worksheet;
-            SheetData sheetData = workSheet.GetFirstChild<SheetData>();
-            IEnumerable<Row> rows = sheetData.Descendants<Row>();
-
-            for (int iCol = 0; iCol < p_iEndCol; iCol++)
-            {
-                dataTable.Columns.Add("Col" + iCol);
-            }
-
-            foreach (Row row in rows.Skip(p_iStartRow - 2))
-            {
-                DataRow dataRow = dataTable.NewRow();
-
-                int columnIndex = 0;
-
-                foreach (Cell cell in row.Descendants<Cell>())
-                {
-                    if (columnIndex < p_iEndCol)
-                    {
-                        int cellColumnIndex = (int)GetColumnIndexFromName(GetColumnName(cell.CellReference));
-                        columnIndex = SetEmptyCell(dataRow, columnIndex, cellColumnIndex);
-                        dataRow[columnIndex] = GetCellValue(spreadSheetDocument, cell);
-                        columnIndex++;
-                    }
-                }
-                dataTable.Rows.Add(dataRow);
             }
         }
 
@@ -2342,8 +2288,6 @@ namespace Claims.Scheduler.ImportFeeSchedule
                 StringBuilder sValues = new();
                 DataTable dataTable = new();
                 string fileName = Path.Combine(importOwcpModel.SourceDb, importOwcpModel.SourceFile);
-
-                //GetDataTableFromXlsx(fileName, p_iStartRow, p_iEndCol, dataTable);
 
                 using SpreadsheetDocument spreadSheetDocument = SpreadsheetDocument.Open(fileName, false);
                 IEnumerable<Sheet> sheets = spreadSheetDocument.WorkbookPart.Workbook.GetFirstChild<DocumentFormat.OpenXml.Spreadsheet.Sheets>().Elements<Sheet>();
