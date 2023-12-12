@@ -78,7 +78,7 @@ namespace Claims.Scheduler.ImportFeeSchedule
             localConfig = p_userLogin.Configuration;
             connectionStrings = p_userLogin.ConnectionStrings;
             m_logger.LogInformation("middle constructor BrsImportSchedule");
-            bCloudDeployed = false;
+            bCloudDeployed = p_userLogin.Configuration.GetValue<bool>("CloudDeployed");
             m_sConnStr = p_userLogin.objRiskmasterDatabase.ConnectionString;
             isLinux = Conversion.ConvertStrToBool(RMConfigurationManager.GetAppkeys("UseFeeScheduleLinux", m_sConnStr, this.UserLogin.ClientId, this.UserLogin.Configuration));
            
@@ -149,7 +149,6 @@ namespace Claims.Scheduler.ImportFeeSchedule
                 if (!isxlsxFile)
                 {
                     sSourcePath = m_strBRSSourcePath;
-                    ValdiateAndDeleteFiles(importFeeScheduleModel.FeeScheduleType, sSourcePath);
                 }
 
                 if (isLinux)
@@ -174,79 +173,6 @@ namespace Claims.Scheduler.ImportFeeSchedule
                 throw;
             }
 
-        }
-
-        private void ValdiateAndDeleteFiles(int feeScheduleType, string sSourcePath)
-        {
-            switch (feeScheduleType)
-            {
-                case 2:
-                case 13:
-                    if (IsFileMissing(sSourcePath, "WRKMAS_" + m_iClientId + ".DBF"))
-                    {
-                        //Start by mbegum6 for RMA-48909
-                        try
-                        {
-                            byte[] p_byteFileContent = null;
-                            string sFileName = string.Empty;
-                            string sFilePath = string.Empty;
-
-                            using DbReader objRdr = DbFactory.ExecuteReader(m_sConnStr, "SELECT FILE_CONTENT, FILENAME FROM TEMP_DOCUMENT_STORAGE WHERE FILENAME LIKE '%.DBF'");
-                            while (objRdr.Read())
-                            {
-                                p_byteFileContent = (byte[])objRdr.GetValue("FILE_CONTENT");
-                                sFileName = Conversion.ConvertObjToStr(objRdr.GetValue("FILENAME"));
-
-                                if (!string.IsNullOrEmpty(sFileName))
-                                {
-                                    sFilePath = Path.Combine(sSourcePath, sFileName);
-                                }
-
-                                FileStream fs = new(sFilePath, FileMode.Create, FileAccess.Write, FileShare.None);
-                                fs.Write(p_byteFileContent, 0, p_byteFileContent.Length);
-                                fs.Close();
-                                string sSQL = "DELETE FROM  TEMP_DOCUMENT_STORAGE WHERE FILENAME = '" + sFileName + "'";
-                                DbFactory.ExecuteNonQuery(m_sConnStr, sSQL);
-                            }
-                        }
-                        catch
-                        {
-                            throw new RMAppException(Globalization.GetString("BRSImportSchedule.ImportSchedule.MissingWrkMas", m_iClientId));
-                        }
-                    }
-                    else
-                    {
-                        bool IsDirExist = Directory.Exists(sSourcePath);
-                        m_logger.LogInformation("sSourcePath  is exist : {IsDirExist}", IsDirExist);
-
-                        IsWRKMASFileMissing(sSourcePath, "WRKMAS.DBF");
-                    }
-                    break;
-            }
-        }
-
-        private bool IsFileMissing(string path, string fileName)
-        {
-            m_logger.LogError("bCloudDeployed: {bCloudDeployed}", bCloudDeployed);
-            return bCloudDeployed && !File.Exists(Path.Combine(path, fileName));
-        }
-
-        private void IsWRKMASFileMissing(string path, string fileName)
-        {
-            string filePath = Path.Combine(path, fileName);
-
-            m_logger.LogInformation("WRKMASFile Path : {filePath}", filePath);
-
-            if (!File.Exists(Path.Combine(path, fileName)))
-            {
-                bool isFileExist = File.Exists(Path.Combine(path, fileName));
-
-                m_logger.LogInformation("IsWRKMASFile  is exist : {isFileExist}", isFileExist);
-
-                throw new RMAppException(Globalization.GetString("BRSImportSchedule.ImportSchedule.MissingWrkMas", m_iClientId));
-            }
-
-            m_logger.LogInformation("{fileName} File exist", fileName);
         }
 
         private void ImportScheduleThread(ImportFeeScheduleModel importFeeScheduleModel)
@@ -1128,54 +1054,89 @@ namespace Claims.Scheduler.ImportFeeSchedule
         {
             try
             {
-                StringBuilder sSQL = new ();
-                StringBuilder sTmp = new ();
+                StringBuilder sSQL = new();
                 StringBuilder sValues = new();
+                DataTable dataTable = new();
 
                 using DbConnection dbConnection = DbFactory.GetDbConnection(m_sConnStr);
                 dbConnection.Open();
                 DbCommand command = dbConnection.CreateCommand();
 
-                string sourceFilePath = Path.Combine(p_sSourcePath, p_sSourceFile);
-
-                using SpreadsheetDocument spreadSheetDocument = SpreadsheetDocument.Open(sourceFilePath, false);
+                string filePath = Path.Combine(p_sSourcePath, p_sSourceFile);
+                using SpreadsheetDocument spreadSheetDocument = SpreadsheetDocument.Open(filePath, false);
                 IEnumerable<Sheet> sheets = spreadSheetDocument.WorkbookPart.Workbook.GetFirstChild<DocumentFormat.OpenXml.Spreadsheet.Sheets>().Elements<Sheet>();
-                string relationshipId = sheets.First().Id.Value;
+                string relationshipId = sheets.Last().Id.Value;
                 WorksheetPart worksheetPart = (WorksheetPart)spreadSheetDocument.WorkbookPart.GetPartById(relationshipId);
                 DocumentFormat.OpenXml.Spreadsheet.Worksheet workSheet = worksheetPart.Worksheet;
                 SheetData sheetData = workSheet.GetFirstChild<SheetData>();
                 IEnumerable<Row> rows = sheetData.Descendants<Row>();
 
-                foreach (Row row in rows.Skip(p_iStartRow - 1)) //this will also include your header row...
+
+                for (int iCol = 0; iCol < p_iEndCol; iCol++)
                 {
-                    sSQL.Remove(0, sSQL.Length);
-                    sValues.Remove(0, sValues.Length);
-                    sSQL.Append("INSERT INTO " + p_sTargetTable + " (" + p_sFieldLst + ")" + " VALUES (");
-                    for (int iCol = 0; iCol < p_iEndCol; iCol++)
-                    {
-                        sTmp.Remove(0, sTmp.Length);
-                        string cellValue = GetCellValue(spreadSheetDocument, row.Descendants<Cell>().ElementAt(iCol));
-                        if (!string.IsNullOrEmpty(cellValue))
-                            sTmp.Append(cellValue);
-                        sTmp = sTmp.Replace("'", "''");
-
-                        if (iCol != (p_iStartCol-1))
-                            sValues.Append(" ,");
-
-                        if (Conversion.ConvertStrToInteger(sTmp.ToString()).ToString() == sTmp.ToString())
-                            sValues.Append(sTmp);
-                        else
-                            sValues.Append("'" + sTmp + "'");
-                    }
-                    sSQL.Append(sValues + ")");
-                    command.CommandText = sSQL.ToString();
-                    command.ExecuteNonQuery();
+                    dataTable.Columns.Add("Col" + iCol);
                 }
 
+                foreach (Row row in rows.Skip(p_iStartRow - 2))
+                {
+                    DataRow dataRow = dataTable.NewRow();
+
+                    int columnIndex = 0;
+
+                    foreach (Cell cell in row.Descendants<Cell>())
+                    {
+                        if (columnIndex < p_iEndCol)
+                        {
+                            int cellColumnIndex = (int)GetColumnIndexFromName(GetColumnName(cell.CellReference));
+                            columnIndex = SetEmptyCell(dataRow, columnIndex, cellColumnIndex);
+                            dataRow[columnIndex] = GetCellValue(spreadSheetDocument, cell);
+                            columnIndex++;
+                        }
+                    }
+                    dataTable.Rows.Add(dataRow);
+                }
+
+                SaveDatatableToDataBase(command, p_sTargetTable, p_sFieldLst, p_iStartCol, sSQL, sValues, dataTable);
             }
             catch (Exception p_objEx)
             {
                 throw new RMAppException(Globalization.GetString("BRSImportSchedule.ImportExcelFile.ImportErr", m_iClientId), p_objEx);
+            }
+        }
+
+        private static void GetDataTableFromXlsx(string filePath, int p_iStartRow, int p_iEndCol, DataTable dataTable)
+        {
+
+            SpreadsheetDocument spreadSheetDocument = SpreadsheetDocument.Open(filePath, false);
+            IEnumerable<Sheet> sheets = spreadSheetDocument.WorkbookPart.Workbook.GetFirstChild<DocumentFormat.OpenXml.Spreadsheet.Sheets>().Elements<Sheet>();
+            string relationshipId = sheets.First().Id.Value;
+            WorksheetPart worksheetPart = (WorksheetPart)spreadSheetDocument.WorkbookPart.GetPartById(relationshipId);
+            DocumentFormat.OpenXml.Spreadsheet.Worksheet workSheet = worksheetPart.Worksheet;
+            SheetData sheetData = workSheet.GetFirstChild<SheetData>();
+            IEnumerable<Row> rows = sheetData.Descendants<Row>();
+
+            for (int iCol = 0; iCol < p_iEndCol; iCol++)
+            {
+                dataTable.Columns.Add("Col" + iCol);
+            }
+
+            foreach (Row row in rows.Skip(p_iStartRow - 2))
+            {
+                DataRow dataRow = dataTable.NewRow();
+
+                int columnIndex = 0;
+
+                foreach (Cell cell in row.Descendants<Cell>())
+                {
+                    if (columnIndex < p_iEndCol)
+                    {
+                        int cellColumnIndex = (int)GetColumnIndexFromName(GetColumnName(cell.CellReference));
+                        columnIndex = SetEmptyCell(dataRow, columnIndex, cellColumnIndex);
+                        dataRow[columnIndex] = GetCellValue(spreadSheetDocument, cell);
+                        columnIndex++;
+                    }
+                }
+                dataTable.Rows.Add(dataRow);
             }
         }
 
@@ -1375,7 +1336,6 @@ namespace Claims.Scheduler.ImportFeeSchedule
         private void ImportScheduleThreadForMDB(ImportFeeScheduleModel importFeeScheduleModel)
         {
             #region local variables
-            int iFeeTblCount;
             int iFeeSchedType;
             int iStateId = 0;
             string sSQL;
@@ -1434,9 +1394,8 @@ namespace Claims.Scheduler.ImportFeeSchedule
                         " (" + iFeeSchedType + ",'" + sTargetDb + "','" + sOldFileName + "')";
                 DbFactory.ExecuteNonQuery(m_sConnStr, sSQL);
 
-                sSQL = "SELECT COUNT(*) FROM FEE_TABLES WHERE ODBC_NAME = '" + sOldFileName + "'";
-                iFeeTblCount = Conversion.ConvertObjToInt(DbFactory.ExecuteScalar(m_sConnStr, sSQL), m_iClientId);
-                UpdateFeeScheduleForMDB(importFeeScheduleModel, iFeeTblCount, iFeeSchedType, ref iStateId, m_sFeeSchedName, ref sStartDt, sOldFileName);
+               
+                UpdateFeeScheduleForMDB(importFeeScheduleModel, iFeeSchedType, ref iStateId, m_sFeeSchedName, ref sStartDt, sOldFileName, sTargetDb);
                 //Changed by pdhall4 for RMA Cloud Assignment (RMA-35685) on 10 Mar 2017
                 //start
                 FileStoreOnCloud(sOldFileName, m_source);
@@ -1447,12 +1406,15 @@ namespace Claims.Scheduler.ImportFeeSchedule
             }
         }
 
-        private void UpdateFeeScheduleForMDB(ImportFeeScheduleModel importFeeScheduleModel, int iFeeTblCount, int iFeeSchedType, ref int iStateId, string m_sFeeSchedName, ref string sStartDt, string sOldFileName)
+        private void UpdateFeeScheduleForMDB(ImportFeeScheduleModel importFeeScheduleModel, int iFeeSchedType, ref int iStateId, string m_sFeeSchedName, ref string sStartDt, string sOldFileName, string sTargetDb)
         {
             int iUcrPerc = 0;
             int iDefPerc = 0;
             int iCalcType = 0;
             string sSQL;
+
+            sSQL = "SELECT COUNT(*) FROM FEE_TABLES WHERE ODBC_NAME = '" + sOldFileName + "'";
+            int iFeeTblCount = Conversion.ConvertObjToInt(DbFactory.ExecuteScalar(m_sConnStr, sSQL), m_iClientId);
 
             if (iFeeTblCount == 0)
             {
@@ -1498,14 +1460,15 @@ namespace Claims.Scheduler.ImportFeeSchedule
             sSQL = "DELETE FROM FEE_TABLES WHERE TABLE_ID=0 AND USER_TABLE_NAME='" + sOldFileName + "'";
             DbFactory.ExecuteNonQuery(m_sConnStr, sSQL);
 
-            string fileNameZip = "MDB_" + m_sFeeSchedName + ".zip";
+            string fileNameZip = "MDB_" + sOldFileName + ".zip";
 
             string feeScheduleZipFile = Path.Combine(StrBRSTargetPath, fileNameZip);
 
+            string mdbFileName = Path.GetFileName(sTargetDb);
 
             using (ZipArchive zip = ZipFile.Open(feeScheduleZipFile, ZipArchiveMode.Create))
             {
-                zip.CreateEntryFromFile(Path.Combine(StrBRSTargetPath, m_sFeeSchedName + ".mdb"), m_sFeeSchedName + ".mdb", CompressionLevel.Optimal);
+                zip.CreateEntryFromFile(sTargetDb, mdbFileName, CompressionLevel.Optimal);
             }
             m_logger.LogInformation("SaveFileOnTempTable");
             ITempFileInterface objFile = TempFileStorageFactory.CreateInstance(StorageTypeEnumeration.TempStorageType.Database);
@@ -2156,7 +2119,7 @@ namespace Claims.Scheduler.ImportFeeSchedule
                 //Special handling for STUDY column in WC fee schedule import
                 if (p_TableList.Contains("WRKFCT"))
                 {
-                    oledbFoxproCmd.CommandText = bCloudDeployed ? string.Format("SELECT * FROM WRKFCT_" + m_iClientId + ".dbf") : "SELECT * FROM WRKFCT.dbf";
+                    oledbFoxproCmd.CommandText = "SELECT * FROM WRKFCT.dbf";
 
                     using OleDbDataReader oleReader = oledbFoxproCmd.ExecuteReader();
                     int iFieldCount = oleReader.FieldCount;
@@ -2183,11 +2146,12 @@ namespace Claims.Scheduler.ImportFeeSchedule
             }
         }
 
-        private void CopyFoxproToAccessDB(List<string> p_TableList, ref string sSQL, OleDbCommand oledbFoxproCmd, OleDbCommand oledbAccessCmd, Dictionary<string, string> dicMDBTableFieldList, Dictionary<string, List<string>> dicFoxTableFieldList)
+        private static void CopyFoxproToAccessDB(List<string> p_TableList, ref string sSQL, OleDbCommand oledbFoxproCmd, OleDbCommand oledbAccessCmd, Dictionary<string, string> dicMDBTableFieldList, Dictionary<string, List<string>> dicFoxTableFieldList)
         {
             foreach (string sTableName in p_TableList)
             {
-                oledbFoxproCmd.CommandText = bCloudDeployed ? string.Format("SELECT * FROM {0}", sTableName + "_" + m_iClientId) : string.Format("SELECT * FROM {0}.dbf", sTableName);
+                oledbFoxproCmd.CommandText = string.Format("SELECT * FROM {0}.dbf", sTableName);
+
                 using OleDbDataReader oleReader = oledbFoxproCmd.ExecuteReader();
                 sSQL = string.Format("INSERT INTO {0} ( {1} ) VALUES(", sTableName, dicMDBTableFieldList[sTableName]);
                 string sColumnValue = string.Empty;
@@ -2244,7 +2208,7 @@ namespace Claims.Scheduler.ImportFeeSchedule
             }
         }
 
-        private void CheckMissingFiles(List<string> p_TableList, string p_sSourceDb)
+        private static void CheckMissingFiles(List<string> p_TableList, string p_sSourceDb)
         {
             StringBuilder sFileMissing = new();
 
@@ -2265,16 +2229,9 @@ namespace Claims.Scheduler.ImportFeeSchedule
             }
         }
 
-        private string GetFoxproFilePath(string p_sSourceDb, string sTableName)
+        private static string GetFoxproFilePath(string p_sSourceDb, string sTableName)
         {
-            if (bCloudDeployed)
-            {
-                return Path.Combine(p_sSourceDb, $"{sTableName}_{m_iClientId}.dbf");
-            }
-            else
-            {
-                return Path.Combine(p_sSourceDb, $"{sTableName}.dbf");
-            }
+           return Path.Combine(p_sSourceDb, $"{sTableName}.dbf");
         }
 
         private static void AppendToMissingFilesList(StringBuilder sFileMissing, string sTableName)
@@ -2386,9 +2343,11 @@ namespace Claims.Scheduler.ImportFeeSchedule
                 DataTable dataTable = new();
                 string fileName = Path.Combine(importOwcpModel.SourceDb, importOwcpModel.SourceFile);
 
+                //GetDataTableFromXlsx(fileName, p_iStartRow, p_iEndCol, dataTable);
+
                 using SpreadsheetDocument spreadSheetDocument = SpreadsheetDocument.Open(fileName, false);
                 IEnumerable<Sheet> sheets = spreadSheetDocument.WorkbookPart.Workbook.GetFirstChild<DocumentFormat.OpenXml.Spreadsheet.Sheets>().Elements<Sheet>();
-                string relationshipId = sheets.First().Id.Value;
+                string relationshipId = sheets.Last().Id.Value;
                 WorksheetPart worksheetPart = (WorksheetPart)spreadSheetDocument.WorkbookPart.GetPartById(relationshipId);
                 DocumentFormat.OpenXml.Spreadsheet.Worksheet workSheet = worksheetPart.Worksheet;
                 SheetData sheetData = workSheet.GetFirstChild<SheetData>();
@@ -2400,7 +2359,7 @@ namespace Claims.Scheduler.ImportFeeSchedule
                     dataTable.Columns.Add("Col" + iCol);
                 }
 
-                foreach (Row row in rows.Skip(p_iStartRow - 1))
+                foreach (Row row in rows.Skip(p_iStartRow - 2))
                 {
                     DataRow dataRow = dataTable.NewRow();
 
@@ -2458,11 +2417,41 @@ namespace Claims.Scheduler.ImportFeeSchedule
                         if (col != (p_iStartCol - 1))
                             sValues.Append(" ,");
 
+                        cellValue = cellValue.Replace("'", "''");
+
                         sValues.Append("'" + cellValue + "'");
                     }
 
                     sSQL.Append(sValues + ")");
                     p_objTargetDb.Execute(sSQL.ToString(), DatabaseTypeEnum.dbDecrypt);
+                }
+            }
+        }
+
+        private static void SaveDatatableToDataBase(DbCommand command, string p_sTargetTable, string p_sFieldLst, int p_iStartCol, StringBuilder sSQL, StringBuilder sValues, DataTable dataTable)
+        {
+            if (dataTable != null && dataTable.Rows.Count > 0)
+            {
+                foreach (DataRow row in dataTable.Rows)
+                {
+                    sSQL.Remove(0, sSQL.Length);
+                    sValues.Remove(0, sValues.Length);
+                    sSQL.Append("INSERT INTO " + p_sTargetTable + " (" + p_sFieldLst + ")" + " VALUES (");
+                    for (int col = 0; col < row.ItemArray.Length; col++)
+                    {
+                        string cellValue = Conversion.ConvertObjToStr(row[col]);
+
+                        if (col != (p_iStartCol - 1))
+                            sValues.Append(" ,");
+
+                        cellValue = cellValue.Replace("'", "''");
+
+                        sValues.Append("'" + cellValue + "'");
+                    }
+
+                    sSQL.Append(sValues + ")");
+                    command.CommandText = sSQL.ToString();
+                    command.ExecuteNonQuery();
                 }
             }
         }
