@@ -90,7 +90,7 @@ namespace Search.Infrastructure.Helpers
             Application.Models.Results objSearchResultList = null;
             ResultListHelper objResultListHelper = new ResultListHelper(this.objUserLogin, this.configuration, this.connectionStrings);
             objSearchRun.PageSize = pageSize.ToString();
-            bool ret = this.DoSearch(string.Empty, objSearchRun, ref objSearchResultList, isPayAdvanceSearch, httpContextAccessor, sortOrder);
+            bool ret = this.DoSearch(string.Empty, objSearchRun, ref objSearchResultList, isPayAdvanceSearch, sortOrder);
 
             if (ret && this.pageCount > 0)
             {
@@ -309,7 +309,7 @@ namespace Search.Infrastructure.Helpers
                     this.GetRecordsPerPage();
                 }
 
-                this.DoSearch(string.Empty, objSearchRun, ref objSearchResultList, isPayAdvanceSearch, httpContextAccessor, sortOrder);
+                this.DoSearch(string.Empty, objSearchRun, ref objSearchResultList, isPayAdvanceSearch, sortOrder);
                 objMemoryStream = this.CreateSearchExcelReport(listData, ref objSearchResultList, ref pdfDocPath, strFormName, claimsGridState);
                 return objMemoryStream;
             }
@@ -772,10 +772,9 @@ namespace Search.Infrastructure.Helpers
         /// <param name="objSearchRun">The object search run.</param>
         /// <param name="objSearchResultList">The object search result list.</param>
         /// <param name="isPayAdvanceSearch">isPayAdvanceSearch.</param>
-        /// <param name="httpContextAccessor">HttpContextAccessor.</param>
         /// <param name="sortOrder">sortOrder.</param>
         /// <returns>Search Results.</returns>
-        private bool DoSearch(string resultsPath, SearchRun objSearchRun, ref Application.Models.Results objSearchResultList, bool isPayAdvanceSearch, IHttpContextAccessor httpContextAccessor, string sortOrder)
+        private bool DoSearch(string resultsPath, SearchRun objSearchRun, ref Application.Models.Results objSearchResultList, bool isPayAdvanceSearch, string sortOrder)
         {
             LocalCache objCache = null;
             SysSettings objSysSettings = null;
@@ -895,7 +894,7 @@ namespace Search.Infrastructure.Helpers
 
                 string completeData = string.Empty;
                 completeData = this.CallSearches(orderbylist, objSearchRun, arrlstTextSuppFields, arrlstQueryTables, arrlstDisplayTables, dTempTables);
-                long results = objSearchResults.GenJsonResults(resultsPath, objSearchRun, ref objSearchResultList, arrlstFieldTypes, arrlstColumnHeaders, completeData, httpContextAccessor);
+                long results = objSearchResults.GenJsonResults(resultsPath, objSearchRun, ref objSearchResultList, arrlstFieldTypes, arrlstColumnHeaders, completeData);
                 return results != 0;
             }
             catch (Exception p_objException)

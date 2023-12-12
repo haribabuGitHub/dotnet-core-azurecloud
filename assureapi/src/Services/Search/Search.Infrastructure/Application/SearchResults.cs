@@ -142,9 +142,8 @@ namespace Search.Infrastructure.Helpers
         /// <param name="arrlstFieldTypes">arrlstFieldTypes.</param>
         /// <param name="arrlstColumnHeaders">arrlstColumnHeaders.</param>
         /// <param name="resultData">resultData.</param>
-        /// <param name="httpContextAccessor">HttpContextAccessor.</param>
         /// <returns>Search Results.</returns>
-        public long GenJsonResults(string outputPath, SearchRun objSearchRun, ref Application.Models.Results objSearchResultList, ArrayList arrlstFieldTypes, ArrayList arrlstColumnHeaders, string resultData, IHttpContextAccessor httpContextAccessor)
+        public long GenJsonResults(string outputPath, SearchRun objSearchRun, ref Application.Models.Results objSearchResultList, ArrayList arrlstFieldTypes, ArrayList arrlstColumnHeaders, string resultData)
         {
             int pageSize = Convert.ToInt32(objSearchRun.PageSize);
             long rowStart = Convert.ToInt32(objSearchRun.RowStart);
@@ -219,7 +218,7 @@ namespace Search.Infrastructure.Helpers
             {
                 var objResponseJson = new Dictionary<string, object>(StringComparer.CurrentCultureIgnoreCase);
                 arrClaimSpecificData = arrClaimWholeData[claimCount].Split(arrClaimSpecificDataSeparator, System.StringSplitOptions.None);
-                objSearchResultsHelper.GetLinkOnCategoryId(catId, ref arrClaimSpecificData, ref fieldCount, objCache, objResponseJson, httpContextAccessor);
+                objSearchResultsHelper.GetLinkOnCategoryId(catId, ref arrClaimSpecificData, ref fieldCount, objCache, objResponseJson);
 
                 if (arrClaimSpecificData[0].Length == 0)
                 {
