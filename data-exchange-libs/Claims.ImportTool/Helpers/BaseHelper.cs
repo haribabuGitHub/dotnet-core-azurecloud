@@ -588,7 +588,8 @@ namespace ImportTools.Helpers
                     IDictionary<string, dynamic> Errors = (IDictionary<string, dynamic>)response.InputObject;
                     foreach (string error in Errors["RequiredFields"])
                     {
-                        if (importToolDataModel.Errors.ContainsKey(Globals.ValidationErrors))
+                        importToolDataModel.Errors.TryGetValue(Globals.ValidationErrors, out List<string> validationError);
+                        if (validationError != null)
                         {
                             importToolDataModel.Errors[Globals.ValidationErrors].Add(error);
                         }
