@@ -8,9 +8,14 @@ namespace Utilities.Application.Models.TaskManager
     public class DASupplementalInfo
     {
         /// <summary>
-        /// Gets or sets the Supplemental Table
+        /// Gets or sets the Supplemental Category ID
         /// </summary>
         public int SuppCatId { get; set; }
+
+        /// <summary>
+        /// Gets or sets the Supplemental Table
+        /// </summary>
+        public string SuppCategoryTableName { get; set; }
 
         /// <summary>
         /// Gets or sets the supplemental Map view

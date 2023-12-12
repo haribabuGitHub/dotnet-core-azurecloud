@@ -28,5 +28,13 @@
         /// The text.
         /// </value>
         public int SuppCateId { get; set; }
+
+        /// <summary>
+        /// Gets or sets the SuppTableName.
+        /// </summary>
+        /// <value>
+        /// The SuppTableName.
+        /// </value>
+        public string SuppTableName { get; set; }
     }
 }
