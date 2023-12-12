@@ -19,6 +19,7 @@ namespace Utilities.API.Helpers.TaskManager
     using Claims.Models;
     using Claims.Security;
     using Microsoft.Extensions.Configuration;
+    using Namotion.Reflection;
     using Newtonsoft.Json;
     using Newtonsoft.Json.Linq;
     using Quartz;
@@ -1007,7 +1008,10 @@ namespace Utilities.API.Helpers.TaskManager
                 tmModel.SuppConfigJson = JsonConvert.SerializeObject(dynamicSupplementals);
             }
 
-            if (tmModel.SubTaskNameId.ToUpper() == "IMPORT")
+            string result = string.Empty;
+            result = tmModel.TryGetPropertyValue("SubTaskNameId", result);
+
+            if (!string.IsNullOrEmpty(result) && (result == "IMPORT"))
             {
                 Dictionary<string, object> dictObj = UpdateImportToolOptionSetWithSuppJson(mappedFields, tmModel);
                 tmModel.ImportToolsOptionset = JsonConvert.SerializeObject(dictObj);
