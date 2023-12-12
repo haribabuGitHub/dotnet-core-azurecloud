@@ -8,6 +8,7 @@ namespace Utilities.API.Helpers
     using System;
     using System.Collections.Generic;
     using System.IO;
+    using System.Text.RegularExpressions;
     using System.Xml;
     using Claims.Common;
     using Claims.ExceptionTypes;
@@ -58,11 +59,24 @@ namespace Utilities.API.Helpers
         }
 
         /// <summary>
-        /// FillCodeFileCombo.
+        /// Match regular expression not containing HTML tags.
         /// </summary>
-        /// <param name="xmlNode">xmlNode.</param>
-        /// <returns>List.</returns>
-        internal static List<ListItem> FillCodeFileCombo(XmlNode xmlNode)
+        /// <param name="p_sObjectName">The filename.</param>
+        /// <returns>Bool.</returns>
+        internal static bool MatchHTMLTagPattern(string p_sObjectName)
+        {
+            Regex objectExpr = new Regex("^([A-Za-z0-9_]*)$");
+            bool bCorrectFormat = objectExpr.IsMatch(p_sObjectName);
+            return bCorrectFormat;
+        }
+
+
+    /// <summary>
+    /// FillCodeFileCombo.
+    /// </summary>
+    /// <param name="xmlNode">xmlNode.</param>
+    /// <returns>List.</returns>
+    internal static List<ListItem> FillCodeFileCombo(XmlNode xmlNode)
         {
             ListItem objListItem = null;
             List<ListItem> codeFileList = new List<ListItem>();

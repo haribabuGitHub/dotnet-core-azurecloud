@@ -6,6 +6,7 @@ namespace Utilities.API.Controllers
 {
     using System;
     using System.Collections.Generic;
+    using System.Linq;
     using Claims.Common;
     using Claims.Core;
     using Claims.Core.Handlers.AccessHandler;
@@ -16,6 +17,7 @@ namespace Utilities.API.Controllers
     using Utilities.API.Helpers;
     using Utilities.Application.Models.Supplements;
     using Utilities.Infrastructure;
+	using Claims.ExceptionTypes;
 
     /// <summary>
     /// Supplementals Controller.
@@ -191,8 +193,14 @@ namespace Utilities.API.Controllers
         {
             Dictionary<string, string> requestParams = RequestParmaHelper.GetQueryStrings(this.Request);
             SupplementalsIndexParams objRequest = CommonHelper.DictionaryToObject<SupplementalsIndexParams>(requestParams);
+            string[] parsedUrl = this.Request.Path.Value.Split("/");
             string tablename = (string)this.Request.RouteValues["tablename"];
             objRequest.SysTableName = tablename;
+            if (Array.Exists(parsedUrl, x => !SupplementalsHelper.MatchHTMLTagPattern(x)))
+            {
+                throw new RMAppException("Access Denied");
+            }
+
             SupplementalsIndexResponse response = SupplementalsHelper.GetIndexes(this.UserLogin, this.ClientId, this.Configuration, this.ConnectionStrings, this.tableManagerAdaptor, objRequest);
             return this.Ok(response);
         }
@@ -246,11 +254,17 @@ namespace Utilities.API.Controllers
         [ModuleAuthorize(permissionType: "update")]
         public IActionResult SaveSupplementalPowerviews()
         {
-            string tablename = (string)this.Request.RouteValues["tablename"];
-            string tableId = this.Request.RouteValues["type"].ToString();
-            string supplementalXml = this.Configuration.GetValue<string>("FileDirectory:SupplementalXml");
-            SuccessResponse response = SupplementalsHelper.SaveSupplementalPowerviews(this.UserLogin, this.ClientId, this.Configuration, this.ConnectionStrings, this.tableManagerAdaptor, tablename, tableId, supplementalXml, this.AuthenticationToken);
-            return this.Ok(response);
+             string[] parsedUrl = this.Request.Path.Value.Split("/");
+             string tablename = (string)this.Request.RouteValues["tablename"];
+             string tableId = this.Request.RouteValues["type"].ToString();
+             string supplementalXml = this.Configuration.GetValue<string>("FileDirectory:SupplementalXml");
+             if (Array.Exists(parsedUrl, x => !SupplementalsHelper.MatchHTMLTagPattern(x)))
+             {
+               throw new RMAppException("Access Denied");
+             }
+
+             SuccessResponse response = SupplementalsHelper.SaveSupplementalPowerviews(this.UserLogin, this.ClientId, this.Configuration, this.ConnectionStrings, this.tableManagerAdaptor, tablename, tableId, supplementalXml, this.AuthenticationToken);
+             return this.Ok(response);
         }
 
         /// <summary>
