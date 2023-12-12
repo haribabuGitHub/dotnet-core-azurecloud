@@ -19,7 +19,6 @@ namespace Search.Infrastructure.Helpers
     using Claims.Security;
     using Claims.Security.RMApp;
     using Claims.Settings;
-    using Microsoft.AspNetCore.Http;
     using Microsoft.Extensions.Configuration;
     using Newtonsoft.Json;
     

@@ -19,7 +19,6 @@ namespace Search.Infrastructure.Helpers
     using Claims.Models;
     using Claims.Security;
     using Claims.Settings;
-    using Microsoft.AspNetCore.Http;
     using Microsoft.Extensions.Configuration;
     
     using Search.Application.Models;
