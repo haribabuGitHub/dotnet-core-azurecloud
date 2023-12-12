@@ -720,6 +720,7 @@ namespace Utilities.API.Helpers.TaskManager
         /// </summary>
         /// <param name="lstSuppTables">List of Supp Tables for given category.</param>
         /// <param name="objUser">User Log in object.</param>
+        /// <param name="taskTypeText">Task Type Text.</param>
         /// <returns>Returns Supplemental fields.</returns>
         private static List<DASupplementalFields> GetSupplementalFields(List<DASupplementalTables> lstSuppTables, UserLogin objUser, string taskTypeText)
         {
@@ -841,6 +842,7 @@ namespace Utilities.API.Helpers.TaskManager
         /// </summary>
         /// <param name="mappedFields">mappedFields.</param>
         /// <param name="tmModel">tmModel.</param>
+        /// <param name="supCatTableName">supplementalcategory table name.</param>
         /// <returns>dictionay object.</returns>
         private static Dictionary<string, object> UpdateImportToolOptionSetWithSuppJson(List<ImportTools.Models.MappingConfigField> mappedFields, ImportExtractOptions tmModel, string supCatTableName)
         {
