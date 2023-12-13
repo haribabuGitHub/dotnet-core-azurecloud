@@ -794,8 +794,12 @@ namespace ClaimsAPI
 			{
 				throw new RMAppException("User Not Authenticated");
 			}
+            Dictionary<string, object> sqlParameters = new()
+            {
+                { "UserName", authentication.UserName },
+            };
 
-            int userId = Conversion.ConvertObjToInt(DbFactory.ExecuteScalar(connectionStrings.RMXSecurity, $"SELECT USER_ID from USER_DETAILS_TABLE Where LOGIN_NAME='{authentication.UserName}' "), authentication.ClientId);
+			int userId = Conversion.ConvertObjToInt(DbFactory.ExecuteScalar(connectionStrings.RMXSecurity, $"SELECT USER_ID from USER_DETAILS_TABLE Where LOGIN_NAME=~UserName~", sqlParameters), authentication.ClientId);
 			object jsonData = DbFactory.ExecuteScalar(connectionStrings.RMXSecurity, $"SELECT PROFILE_IMAGE from USER_TABLE Where USER_ID={userId}");
 			if (jsonData != null)
 			{
