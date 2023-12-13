@@ -334,11 +334,10 @@ namespace ClaimsAPI.Controllers
 					IsSAMLSSOEnabled = this.Request.Query.TryGetValue("IsSSOEnable", out StringValues IsSSOEnable) && Convert.ToBoolean(IsSSOEnable.ToString())
 				};
 				AuthenticationHelper.GetPasswordAndGUID(authentication, this.Request);
-				authentication.UserName = this.UserName;
 				authentication.DsnName = this.DsnName;
 				authentication.UseCognitoAuthenticated = this.configuration.GetValue<bool>("UseCognitoAuthentication");
 				object jsonData = null;
-				jsonData = Helper.GetImage(this.UserLogin.UserId, authentication);
+				jsonData = Helper.GetImage(authentication);
 				return Ok(jsonData);
 			}
 			catch (Exception ex)
