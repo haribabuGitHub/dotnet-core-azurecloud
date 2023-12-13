@@ -784,7 +784,7 @@ namespace ClaimsAPI
             return false;
         }
 
-		internal object GetImage(int userId, Authentication authentication)
+		internal object GetImage(Authentication authentication)
 		{
 			if (!authentication.UseCognitoAuthenticated)
 			{
@@ -795,8 +795,8 @@ namespace ClaimsAPI
 				throw new RMAppException("User Not Authenticated");
 			}
 
-			object jsonData;
-			jsonData = DbFactory.ExecuteScalar(connectionStrings.RMXSecurity, $"SELECT PROFILE_IMAGE from USER_TABLE Where USER_ID={userId}");
+            int userId = Conversion.ConvertObjToInt(DbFactory.ExecuteScalar(connectionStrings.RMXSecurity, $"SELECT USER_ID from USER_DETAILS_TABLE Where LOGIN_NAME='{authentication.UserName}' "), authentication.ClientId);
+			object jsonData = DbFactory.ExecuteScalar(connectionStrings.RMXSecurity, $"SELECT PROFILE_IMAGE from USER_TABLE Where USER_ID={userId}");
 			if (jsonData != null)
 			{
 				jsonData = Newtonsoft.Json.JsonConvert.DeserializeObject(Conversion.ConvertObjToStr(jsonData));
