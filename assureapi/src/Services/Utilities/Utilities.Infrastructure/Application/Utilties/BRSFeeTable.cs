@@ -60,13 +60,13 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             };
 
 		readonly int m_iClientId = 0;
-        readonly IConfiguration configKeys;
 
         /// <summary>
         /// Connection String List property
         /// </summary>
         private readonly ConnectionStrings connectionStrings;
         private readonly bool isLinux;
+
 
         /// <summary>
         /// Default constructor with connection string
@@ -77,7 +77,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 			ConnectString = p_sConnString;
 			m_iClientId = p_iClientId;
 			connectionStrings = ConnectionStringKeys;
-            configKeys = configJson;
             isLinux = Conversion.ConvertStrToBool(RMConfigurationManager.GetAppSetting(p_UserLogin.Configuration, "UseFeeScheduleLinux", p_UserLogin.ClientId, p_UserLogin.objUser.NlsCode, p_UserLogin.AuthToken));
             this.Initialize();
 		}
@@ -197,33 +196,34 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                         Desc = stateName,
                         ShortCode = shortCode,
                     };
-
+                    string sKey = string.Format("local_{0}_{1}_{2}", 682, m_iClientId, objUserLogin.objUser.NlsCode.ToString());
+                    Dictionary<string, object> valuePairs = objCache.GetLocalResourcesByPage(sKey, 682, string.Empty, objUserLogin.objUser.NlsCode.ToString());
                     switch (feeScheduleList.feeScheduleList[i].DbType)
                     {
                         case "12":
-                            feeScheduleList.feeScheduleList[i].ActionTitle = CommonFunctions.FilterBusinessMessage(Globalization.GetLocalResourceString("lblBasicTable",2, "682", m_iClientId), configKeys);
+                            feeScheduleList.feeScheduleList[i].ActionTitle = ((Claims.Models.Resource)valuePairs.FirstOrDefault(x => x.Key.Equals("lblBasicTable")).Value).Description;
                             feeScheduleList.feeScheduleList[i].IsActionEnable = true;
                             break;
                         case "14":
-                            feeScheduleList.feeScheduleList[i].ActionTitle = CommonFunctions.FilterBusinessMessage(Globalization.GetLocalResourceString("lblModifierVal", 2, "682", m_iClientId), configKeys);
-                            feeScheduleList.feeScheduleList[i].IsActionEnable = true;
-                            feeScheduleList.feeScheduleList[i].ExtendedTitle = CommonFunctions.FilterBusinessMessage(Globalization.GetLocalResourceString("lblExtendedTable", 2, "682", m_iClientId), configKeys);
+                            feeScheduleList.feeScheduleList[i].ActionTitle = ((Claims.Models.Resource)valuePairs.FirstOrDefault(x => x.Key.Equals("lblModifierVal")).Value).Description;
+                            feeScheduleList.feeScheduleList[i].IsActionEnable = true; 
+                            feeScheduleList.feeScheduleList[i].ExtendedTitle = ((Claims.Models.Resource)valuePairs.FirstOrDefault(x => x.Key.Equals("lblExtendedTable")).Value).Description;
                             feeScheduleList.feeScheduleList[i].IsExtendedTable = true;
                             break;
                         case "15":
-                            feeScheduleList.feeScheduleList[i].ActionTitle = CommonFunctions.FilterBusinessMessage(Globalization.GetLocalResourceString("lblFactor", 2, "682", m_iClientId), configKeys);
-                            feeScheduleList.feeScheduleList[i].IsActionEnable = true;
+                            feeScheduleList.feeScheduleList[i].ActionTitle = ((Claims.Models.Resource)valuePairs.FirstOrDefault(x => x.Key.Equals("lblFactor")).Value).Description; 
+                            feeScheduleList.feeScheduleList[i].IsActionEnable = true; 
                             break;
                         case "16":
                         case "17":
                             feeScheduleList.feeScheduleList[i].IsActionEnable = false;
                             break;
                         case "20":
-                            feeScheduleList.feeScheduleList[i].ActionTitle = CommonFunctions.FilterBusinessMessage(Globalization.GetLocalResourceString("lblperdiem", 2, "682", m_iClientId), configKeys);
-                            feeScheduleList.feeScheduleList[i].IsActionEnable = true;
+                            feeScheduleList.feeScheduleList[i].ActionTitle = ((Claims.Models.Resource)valuePairs.FirstOrDefault(x => x.Key.Equals("lblperdiem")).Value).Description;
+                            feeScheduleList.feeScheduleList[i].IsActionEnable = true; 
                             break;
                         default:
-                            feeScheduleList.feeScheduleList[i].ActionTitle = CommonFunctions.FilterBusinessMessage(Globalization.GetLocalResourceString("lblModifierVal", 2, "682", m_iClientId), configKeys);
+                            feeScheduleList.feeScheduleList[i].ActionTitle = ((Claims.Models.Resource)valuePairs.FirstOrDefault(x => x.Key.Equals("lblModifierVal")).Value).Description;
                             feeScheduleList.feeScheduleList[i].IsActionEnable = true;
                             break;
                     }
@@ -268,6 +268,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 			}
 		}
 
+       
         private void SetUploadStatus(FeeScheduleList feeScheduleList, int i)
         {
             if (string.IsNullOrEmpty(feeScheduleList.feeScheduleList[i].UploadStatus) || feeScheduleList.feeScheduleList[i].UploadStatus.Equals("0"))
@@ -275,7 +276,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 feeScheduleList.feeScheduleList[i].UploadStatus = isLinux ? "11" : "3";
             }
         }
-
+      
         public string GetJobStatus(string uploadStateId)
         {
             string sSQL = "SELECT JOB_STATE FROM TM_JOB_STATE WHERE JOB_STATE_ID = " + uploadStateId;
