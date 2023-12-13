@@ -70,8 +70,14 @@ namespace Utilities.Application.Models.TaskManager
         /// <summary>
         /// Gets or sets File Format.
         /// </summary>
+        [OptionsetPropertyAttribute]
         [ImportOptionsetPropertyAttribute]
         public Codes FileFormat { get; set; } = new Codes();
+
+        /// <summary>
+        /// Gets or sets File Format List.
+        /// </summary>
+        public List<SubTaskType> FileFormatList { get; set; } = new List<SubTaskType>();
 
 
         #region HRInterface Import Fields
