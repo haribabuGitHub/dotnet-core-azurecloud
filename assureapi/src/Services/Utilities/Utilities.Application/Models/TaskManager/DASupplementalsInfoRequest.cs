@@ -41,5 +41,11 @@ namespace Utilities.Application.Models.TaskManager
         /// Gets or Sets the UserLogin
         /// </summary>
         public UserLogin UserLogin { get; set; }
+
+        /// <summary>
+        /// Gets or Sets the Option set id.
+        /// </summary>
+        public int OptionsetId { get; set; }
+        
     }
 }

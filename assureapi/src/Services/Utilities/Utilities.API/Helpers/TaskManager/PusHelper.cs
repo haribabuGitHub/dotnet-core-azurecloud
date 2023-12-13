@@ -38,11 +38,6 @@ namespace Utilities.API.Helpers.TaskManager
                 try
                 {
                     pus = JsonConvert.DeserializeObject<Pus>(optionSet.ConfigJson);
-                    if (!string.IsNullOrEmpty(optionSet.SuppConfigJson))
-                    {
-                        pus.DynamicSupplementals = JsonConvert.DeserializeObject<DASupplementals>(optionSet.SuppConfigJson);
-                    }
-
                     pus.OptionSetName = optionSet.OptionSetName;
                     pus.TaskManager.SubTaskType = TMConstants.SubTaskImport;
                 }
@@ -63,7 +58,7 @@ namespace Utilities.API.Helpers.TaskManager
 
             BindImportData(pus, userLogin);
 
-            if (optionSet != null && string.IsNullOrEmpty(optionSet.SuppConfigJson))
+            if (optionSet != null)
             {
                 pus.TaskManager.SubTaskType = TMConstants.SubTaskImport;
                 DASupplementalsInfoRequest suppReq = new DASupplementalsInfoRequest();
@@ -74,6 +69,7 @@ namespace Utilities.API.Helpers.TaskManager
                 suppReq.FileFormat = "CSV";
                 suppReq.ImportType = "Payment";
                 suppReq.UserLogin = userLogin;
+                suppReq.OptionsetId = optionsetId;
                 pus.DynamicSupplementals = helper.GetSupplementalInfo(suppReq);
             }
 
