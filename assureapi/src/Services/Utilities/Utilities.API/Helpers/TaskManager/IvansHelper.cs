@@ -7,6 +7,7 @@ namespace Utilities.API.Helpers.TaskManager
     using System;
     using System.Collections.Generic;
     using System.Linq;
+    using System.Text;  
     using Claims.Cache;
     using Claims.Common;
     using Claims.Db;
@@ -77,6 +78,7 @@ namespace Utilities.API.Helpers.TaskManager
                 {
                     ivans = JsonConvert.DeserializeObject<Ivans>(optionSet.ConfigJson);
                     ivans.OptionSetName = optionSet.OptionSetName;
+                    ivans.FromDate = GetFromDate(userLogin.ConnectionStrings, userLogin, optionsetId, ivans.FromDate);
                     ivans.TaskManager.SubTaskType = optionSet.SubTaskNameId;
                 }
                 catch (Exception)
@@ -93,6 +95,47 @@ namespace Utilities.API.Helpers.TaskManager
             }
 
             return ivans;
+        }
+
+        /// <summary>
+        /// GetFromDate.
+        /// </summary>
+        /// <param name="connectionStrings">connectionStrings.</param>
+        /// <param name="oUserLogin">oUserLogin.</param>
+        /// <param name="iOptionSetId">iOptionSetId.</param>
+        /// <returns>date.</returns>
+        /// <exception cref="RMAppException">error.</exception>
+        private static string GetFromDate(ConnectionStrings connectionStrings,  UserLogin oUserLogin, int iOptionSetId, string sFromDate)
+        {
+            StringBuilder sSQL = new ();
+            string dttmLastRun = string.Empty;
+            Dictionary<string, long> dictParamns = new ();
+            try
+            {
+                dictParamns.Add("OPTIONSET_ID", iOptionSetId);
+
+                if (!DbFactory.IsOracleDatabase(oUserLogin!.objRiskmasterDatabase.ConnectionString))
+                {
+                    sSQL.Append("SELECT TOP 1 END_DTTM from TM_JOBS_HIST WHERE OPTIONSET_ID = ~OPTIONSET_ID~ ORDER BY END_DTTM DESC");
+                }
+                else
+                {
+                    sSQL.Append("SELECT  END_DTTM FROM TM_JOBS_HIST WHERE OPTIONSET_ID = ~OPTIONSET_ID~ AND ROWNUM = 1 ORDER BY END_DTTM DESC");
+                }
+
+                object objRdr = DbFactory.ExecuteScalar(connectionStrings.TaskManagerDataSource, sSQL.ToString(), dictParamns);
+
+                if (objRdr != null)
+                {
+                    dttmLastRun = Conversion.ConvertObjToStr(objRdr);
+                }
+            }
+            catch (Exception)
+            {
+                throw new RMAppException(Globalization.GetString("TaskManager.GetFromDate.NoFromDateAvailable", oUserLogin.ClientId));
+            }
+
+            return string.IsNullOrEmpty(dttmLastRun) ? sFromDate : dttmLastRun!;
         }
     }
 }

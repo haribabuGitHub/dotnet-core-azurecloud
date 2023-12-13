@@ -587,6 +587,13 @@ namespace Utilities.API.Helpers.TaskManager
                                 return historytracking;
                             }
 
+                        case "ivans":
+                            {
+                                Ivans ivansOptions = new ();
+                                this.AssignCommonData(this.userLogin, configuration, connectionStringKeys, links, commonJobDocumentResultMessage, ivansOptions);
+                                ivansOptions.View = this.GetTaskView(taskTypeText, xslJsonTransform);
+                                return ivansOptions;
+                            }
                         default:
                             {
                                 if (commonJobDocumentResultMessage.Document.Details.SystemModuleName.Equals("custom"))
