@@ -91,6 +91,7 @@ namespace Utilities.API.Helpers.TaskManager
                 throw new RMAppException(Globalization.GetString("TaskUpdate.InvalidScheduleId.Error", userLogin.ClientId));
             }
 
+            ValidateDynamicSupplementals(pus, userLogin);
             pus.TaskManager.SystemModuleName = TMConstants.PUSConst;
             ImportExtractHelper importExtract = new (userLogin);
             pus.TaskManager.SubTaskId = importExtract.GetSubTaskId(pus.TaskManager.TaskType, TMConstants.SubTaskImport, out string subTaskName);
@@ -112,6 +113,28 @@ namespace Utilities.API.Helpers.TaskManager
             objTMModel.DynamicSupplementals = pus.DynamicSupplementals;
             importExtract.ProcessRequest(objTMModel, pus.TaskManager.CronExpression, pus.TaskManager.CronType, configKeys);
             return false;
+        }
+
+        private static void ValidateDynamicSupplementals(Pus pus, UserLogin userLogin)
+        {
+            List<ImportTools.Models.MappingConfigField> duplicateObj = new List<ImportTools.Models.MappingConfigField>();
+            List<string> duplicateFields = new List<string>();
+            pus.DynamicSupplementals?.SupplementalsInfo.ForEach(suppInfo =>
+            {
+                var mappedQuery = suppInfo.SuppMapping.Where(x => x.MapFlag && x.DynamicSupplemental);
+                if (mappedQuery != null)
+                {
+                    List<ImportTools.Models.MappingConfigField> mappedFields = mappedQuery.ToList();
+                    duplicateFields = mappedFields.GroupBy(x => x.Fieldlink).Where(g => g.Count() > 1).Select(group => group.Key).ToList();
+                    duplicateObj = mappedFields.Where(p => duplicateFields.Contains(p.Fieldlink)).ToList();
+                }
+            });
+            if (duplicateObj.Count > 0)
+            {
+                string concatenatedFields = string.Join(", ", duplicateFields.Select(p => p));
+                string concatenatedFieldNames = string.Join(", ", duplicateObj.Select(p => p.SourceFieldName));
+                throw new RMAppException(string.Format(Globalization.GetString("duplicateFieldValidation", userLogin.ClientId), concatenatedFields, concatenatedFieldNames));
+            }
         }
 
         private static string PUSImportOptionSet(Pus pus, UserLogin userLogin)
