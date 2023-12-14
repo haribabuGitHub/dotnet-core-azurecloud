@@ -86,7 +86,7 @@
             m_strBRSTargetPath = RMConfigurator.CombineFilePath(objRMConfig.UserDataPath, "BRSTargetFolder");
             m_iClientId = p_userLogin.ClientId;
             UserLogin = p_userLogin;
-            isLinux = Conversion.ConvertStrToBool(RMConfigurationManager.GetAppSetting(this.UserLogin.Configuration, "UseFeeScheduleLinux", this.UserLogin.ClientId, this.UserLogin.objUser.NlsCode, this.UserLogin.AuthToken));
+            isLinux = Conversion.ConvertStrToBool(RMConfigurationManager.GetAppkeys("UseFeeScheduleLinux", p_userLogin.objRiskmasterDatabase.ConnectionString, p_userLogin.ClientId, p_userLogin.Configuration));
         }
 
         public XmlDocument UploadFeeScheduleFile()
