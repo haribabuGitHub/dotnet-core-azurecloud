@@ -113,7 +113,6 @@ namespace Utilities.API.Helpers.TaskManager
 
         private static string HRImportOptionSet(HRInterface hr, UserLogin userLogin)
         {
-            hr.FileFormat.ShortCode = "TEXT";
             ImportExtractHelper helper = new ImportExtractHelper(userLogin);
             string optionSet = helper.PrepareImportOptionSetConfigJson(hr);
             return optionSet;

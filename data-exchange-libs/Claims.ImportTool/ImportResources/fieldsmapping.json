@@ -5943,7 +5943,7 @@
               "HTTPMethods": "{httpMethod}",
               "Keyname": "employeeNumber",
               "PreImportApiCall": "true",
-              "PreImportApiCallUrl": "employees/{employeeEid}",
+              "PreImportApiCallUrl": "entities/{employeeEid}/employees/{employeeEid}?entityid={employeeEid}",
               "PreImportApiCallHTTPMethod": "GET",
               "SourceErrorField": "EMPLOYEE_NUMBER",
               "SourceErrorValue": "employeeNumber"
