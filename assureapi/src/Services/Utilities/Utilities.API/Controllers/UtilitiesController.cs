@@ -197,7 +197,7 @@ namespace Utilities.API.Controllers
         [Route("platform")]
         public IActionResult CheckOSPlatform()
         {
-            bool isLinux = Conversion.ConvertStrToBool(RMConfigurationManager.GetAppSetting(this.UserLogin.Configuration, "UseFeeScheduleLinux", this.UserLogin.ClientId, this.UserLogin.objUser.NlsCode, this.UserLogin.AuthToken));
+            bool isLinux = Conversion.ConvertStrToBool(RMConfigurationManager.GetAppkeys("UseFeeScheduleLinux", this.UserLogin.objRiskmasterDatabase.ConnectionString, this.UserLogin.ClientId, this.UserLogin.Configuration));
             return isLinux ? this.Ok("linux") : (IActionResult)this.Ok("windows");
         }
 

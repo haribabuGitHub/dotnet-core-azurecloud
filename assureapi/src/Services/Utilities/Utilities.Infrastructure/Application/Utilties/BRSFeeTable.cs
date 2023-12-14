@@ -77,7 +77,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 			ConnectString = p_sConnString;
 			m_iClientId = p_iClientId;
 			connectionStrings = ConnectionStringKeys;
-            isLinux = Conversion.ConvertStrToBool(RMConfigurationManager.GetAppSetting(p_UserLogin.Configuration, "UseFeeScheduleLinux", p_UserLogin.ClientId, p_UserLogin.objUser.NlsCode, p_UserLogin.AuthToken));
+            isLinux = Conversion.ConvertStrToBool(RMConfigurationManager.GetAppkeys("UseFeeScheduleLinux", p_UserLogin.objRiskmasterDatabase.ConnectionString, p_UserLogin.ClientId, p_UserLogin.Configuration));
             this.Initialize();
 		}
 
