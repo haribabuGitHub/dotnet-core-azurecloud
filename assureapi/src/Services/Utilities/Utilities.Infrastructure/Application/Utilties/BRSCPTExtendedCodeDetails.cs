@@ -80,8 +80,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 			string sByRep;
 			string sAnsthNotAppl;
 			DbConnection objCn;
-			try
-			{
+			
 				objNode = p_objXmlDocument.SelectSingleNode("//control[@name='TableId']");
 				iTableId = Conversion.ConvertStrToInteger(CommonFunctions.GetNodetext(objNode));   
 				
@@ -145,12 +144,8 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 				objCn.Open();
 				objCn.ExecuteNonQuery(sSQL); 
 				return p_objXmlDocument;
-			}
-			catch(RMAppException )
-			{
-				
-				throw ;
-			}
+			
+			
 			
 		}
 	}
