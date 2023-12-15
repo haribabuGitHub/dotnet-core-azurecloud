@@ -473,8 +473,8 @@ namespace Utilities.API.Controllers.Taskmanager
         public IActionResult SaveCustomTask(CustomTask customTask)
         {
             CustomTaskHelper objCustomTaskHelper = new CustomTaskHelper();
-            objCustomTaskHelper.ProcessCustomTask(customTask, this.UserLogin);
-            XElement xElement = new MessageTemplateHelper().MessageTemplateByTaskName("custom", customTask, this.UserLogin);
+            string customTaskType = objCustomTaskHelper.ProcessCustomTask(customTask, this.UserLogin);
+            XElement xElement = new MessageTemplateHelper().MessageTemplateByTaskName("custom", customTask, this.UserLogin, customTaskType);
             this.CallCWS("TaskManagementAdaptor.SaveOneTimeSettings", xElement, out _, false, false, customTask);
             if (this.Errors.Count > 0)
             {

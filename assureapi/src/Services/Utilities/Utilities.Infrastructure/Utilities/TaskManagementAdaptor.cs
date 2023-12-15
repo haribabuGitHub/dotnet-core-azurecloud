@@ -45,7 +45,7 @@ namespace Utilities.Infrastructure
         {
             try
             {
-                if (p_objXmlIn.SelectSingleNode("//IsDataIntegratorTask").InnerText == "-1" && p_objXmlIn.SelectSingleNode("//SystemModuleName").InnerText != "PrintCheckBatch" && p_objXmlIn.SelectSingleNode("//SystemModuleName").InnerText != "ImportPackage" && p_objXmlIn.SelectSingleNode("//SystemModuleName").InnerText != "PolicySystemUpdate" && p_objXmlIn.SelectSingleNode("//SystemModuleName").InnerText != "XybionMBR" && p_objXmlIn.SelectSingleNode("//SystemModuleName").InnerText != "ClaimBalancing" && p_objXmlIn.SelectSingleNode("//SystemModuleName").InnerText != "CurrencyExchangeInterface")
+                if (p_objXmlIn.SelectSingleNode("//IsDataIntegratorTask").InnerText == "-1" && p_objXmlIn.SelectSingleNode("//SystemModuleName").InnerText != "PrintCheckBatch" && p_objXmlIn.SelectSingleNode("//SystemModuleName").InnerText != "ImportPackage" && p_objXmlIn.SelectSingleNode("//SystemModuleName").InnerText != "PolicySystemUpdate" && p_objXmlIn.SelectSingleNode("//SystemModuleName").InnerText != "XybionMBR" && p_objXmlIn.SelectSingleNode("//SystemModuleName").InnerText != "ClaimBalancing" && p_objXmlIn.SelectSingleNode("//SystemModuleName").InnerText != "CurrencyExchangeInterface" && !IsCustomExtractTask(p_objXmlIn))
                 {
                     p_objXmlOut = p_objXmlIn;
                     return true;
@@ -781,6 +781,21 @@ namespace Utilities.Infrastructure
             }
 
             return true;
+        }
+
+        /// <summary>
+        /// This method updates the TM_USER and TM_DSN columns of the TM_SCHEDULE table.
+        /// </summary>
+        /// <param name="p_objXmlIn">
+        /// </param>
+        /// <returns>True/False for CustomExtractTask Type</returns>    
+        private bool IsCustomExtractTask(XmlDocument p_objXmlIn)
+        {
+            if (p_objXmlIn.SelectSingleNode("//SystemModuleName").InnerText.ToLower() == "custom" && p_objXmlIn.SelectSingleNode("//CustomTaskType").InnerText.ToLower() == "extract")
+            { 
+                return true;
+            }
+            return false;
         }
 
     }
