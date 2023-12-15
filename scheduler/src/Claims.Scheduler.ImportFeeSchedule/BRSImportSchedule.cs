@@ -1101,7 +1101,7 @@ namespace Claims.Scheduler.ImportFeeSchedule
             }
         }
 
-        private  void CopyFoxproRecords(string p_sSourceDb, string p_sTargetDb, List<string> p_TableList, string feeScheduleName, bool isFoxProRecords = false)
+        private void CopyFoxproRecords(string p_sSourceDb, string p_sTargetDb, List<string> p_TableList, string feeScheduleName, bool isFoxProRecords = false)
         {
             string sFileMissing = string.Empty;
 
@@ -1155,14 +1155,14 @@ namespace Claims.Scheduler.ImportFeeSchedule
                 for (int i = 0; i < dbfTable.Columns.Count; i++)
                 {
                     DbfColumn dbfColumn = dbfTable.Columns[i];
+
                     if (isFoxProRecords)
                     {
-                        columns.Add(EscapeReservedWords(dbfColumn.ColumnName));
+                        columns.Add(EscapeReservedWords(dbfColumn.ColumnName, p_sTargetDb));
                     }
                     else
-                        columns.Add(EscapeWords(dbfColumn.ColumnName, tableName));
+                        columns.Add(EscapeWords(dbfColumn.ColumnName, tableName, p_sTargetDb));
                 }
-
                 string sSQL = $"INSERT INTO {tableName + "_" + feeScheduleName} ( {string.Join(',', columns)} ) VALUES(";
                 var dbfRecord = new DbfRecord(dbfTable);
 
@@ -1180,10 +1180,43 @@ namespace Claims.Scheduler.ImportFeeSchedule
             }
         }
 
-        private static string EscapeReservedWords(string sFieldName)
+        private static string EscapeReservedWords(string sFieldName, string p_sTargetDb)
         {
-
             string sReturnFieldName = sFieldName;
+
+            if (DbFactory.GetDatabaseType(p_sTargetDb) == eDatabaseType.DBMS_IS_SQLSRVR)
+            {
+                switch (sFieldName)
+                {
+                    case "RVU/FEE":
+                        sReturnFieldName = "[RVUFEE]";
+                        break;
+                    case "DESC":
+                    case "INDICATOR":
+                    case "PROC":
+                    case "PERCENT":
+                    case "STATE":
+                        sReturnFieldName = string.Format("[{0}]", sFieldName);
+                        break;
+                }
+            }
+            else if (DbFactory.GetDatabaseType(p_sTargetDb) == eDatabaseType.DBMS_IS_ORACLE)
+            {
+                switch (sFieldName)
+                {
+                    case "RVU/FEE":
+                        sReturnFieldName = "RVUFEE";
+                        break;
+                }
+            }
+
+            return sReturnFieldName;
+        }
+
+        private static string EscapeReservedWordsForMDB(string sFieldName)
+        {
+            string sReturnFieldName = sFieldName;
+
             switch (sFieldName)
             {
                 case "RVU/FEE":
@@ -1201,7 +1234,7 @@ namespace Claims.Scheduler.ImportFeeSchedule
             return sReturnFieldName;
         }
 
-        private static string EscapeWords(string sFieldName, string tableName)
+        private static string EscapeWords(string sFieldName, string tableName, string p_sTargetDb)
         {
             string sStudy;
             string sReturnFieldName = sFieldName;
@@ -1215,17 +1248,20 @@ namespace Claims.Scheduler.ImportFeeSchedule
                 sStudy = sFieldName;
             }
 
-            switch (sFieldName)
+            if (DbFactory.GetDatabaseType(p_sTargetDb) == eDatabaseType.DBMS_IS_SQLSRVR)
             {
-                case "RVUFEE":
-                    sReturnFieldName = "[RVU/FEE]";
-                    break;
-                case "DESC":
-                    sReturnFieldName = "[DESC]";
-                    break;
-                case "STUDYID":
-                    sReturnFieldName = sStudy;
-                    break;
+                switch (sFieldName)
+                {
+                    case "RVUFEE":
+                        sReturnFieldName = "[RVU/FEE]";
+                        break;
+                    case "DESC":
+                        sReturnFieldName = "[DESC]";
+                        break;
+                    case "STUDYID":
+                        sReturnFieldName = sStudy;
+                        break;
+                }
             }
             return sReturnFieldName;
         }
@@ -2154,7 +2190,7 @@ namespace Claims.Scheduler.ImportFeeSchedule
                     sMDBFieldName = oleReader.GetName(i);
                     if (!string.IsNullOrEmpty(Conversion.ConvertObjToStr(sColumns)))
                         sColumns.Append(" ,");
-                    sColumns.Append(EscapeReservedWords(sMDBFieldName));
+                    sColumns.Append(EscapeReservedWordsForMDB(sMDBFieldName));
 
                     sFoxFieldName = sMDBFieldName;
                     if (sTableName.ToUpper() == "WRKFCT" && sFoxFieldName.ToUpper() == "STUDYID")
