@@ -883,6 +883,7 @@ namespace ImportTools.Helpers
         public static object ValidateDate(string spropertyvalue, MappingConfigField config, List<string> requiredfieldvalidation, object propertyvalue, Globals Globals)
         {
             DateTime temp;
+            bool dateValidation = false;
 
             if (!string.IsNullOrEmpty(spropertyvalue.Trim()))
             {
@@ -893,20 +894,25 @@ namespace ImportTools.Helpers
                 if (!DateTime.TryParseExact(spropertyvalue, config.Format, CultureInfo.InvariantCulture, DateTimeStyles.None, out temp))
                 {
                     requiredfieldvalidation.Add("Date format invalid for column " + config.SourceFieldName);
+                    dateValidation = true;
                 }
-                switch (config.Format)
+                if (!dateValidation)
                 {
-                    case "yyyyMMdd":
-                        propertyvalue = Dateconversioncheck(spropertyvalue, config, propertyvalue);
-                        break;
-                    case "MMddyy":
-                        propertyvalue = spropertyvalue.Substring(0, 2) + "/" + spropertyvalue.Substring(2, 2) + "/" + spropertyvalue.Substring(4, 2);
-                    break;
+                    switch (config.Format)
+                    {
+                        case "yyyyMMdd":
+                            propertyvalue = Dateconversioncheck(spropertyvalue, config, propertyvalue);
+                            break;
+                        case "MMddyy":
+                            propertyvalue = spropertyvalue.Substring(0, 2) + "/" + spropertyvalue.Substring(2, 2) + "/" + spropertyvalue.Substring(4, 2);
+                            break;
 
-                    default:
-                        requiredfieldvalidation.Add("Date format invalid for column " + config.SourceFieldName);
-                   break;
+                        default:
+                            requiredfieldvalidation.Add("Date format invalid for column " + config.SourceFieldName);
+                            break;
+                    }
                 }
+                
             }
             return propertyvalue;
 
