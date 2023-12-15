@@ -24,4 +24,19 @@
     <ProjectReference Include="..\Claims.Common\Claims.Common.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Compile Update="AuthenticationCredentials.Designer.cs">
+      <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
+      <DependentUpon>AuthenticationCredentials.resx</DependentUpon>
+    </Compile>
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Update="AuthenticationCredentials.resx">
+      <Generator>ResXFileCodeGenerator</Generator>
+      <LastGenOutput>AuthenticationCredentials.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+  </ItemGroup>
+
 </Project>

@@ -8,7 +8,7 @@
 // </auto-generated>
 //------------------------------------------------------------------------------
 
-namespace Riskmaster.Security.Authentication {
+namespace Claims.Security {
     using System;
     
     
@@ -19,7 +19,7 @@ namespace Riskmaster.Security.Authentication {
     // class via a tool like ResGen or Visual Studio.
     // To add or remove a member, edit your .ResX file then rerun ResGen
     // with the /str option, or rebuild your VS project.
-    [global::System.CodeDom.Compiler.GeneratedCodeAttribute("System.Resources.Tools.StronglyTypedResourceBuilder", "4.0.0.0")]
+    [global::System.CodeDom.Compiler.GeneratedCodeAttribute("System.Resources.Tools.StronglyTypedResourceBuilder", "17.0.0.0")]
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
     [global::System.Runtime.CompilerServices.CompilerGeneratedAttribute()]
     internal class AuthenticationCredentials {
@@ -39,7 +39,7 @@ namespace Riskmaster.Security.Authentication {
         internal static global::System.Resources.ResourceManager ResourceManager {
             get {
                 if (object.ReferenceEquals(resourceMan, null)) {
-                    global::System.Resources.ResourceManager temp = new global::System.Resources.ResourceManager("Riskmaster.Security.Authentication.AuthenticationCredentials", typeof(AuthenticationCredentials).Assembly);
+                    global::System.Resources.ResourceManager temp = new global::System.Resources.ResourceManager("Claims.Security.AuthenticationCredentials", typeof(AuthenticationCredentials).Assembly);
                     resourceMan = temp;
                 }
                 return resourceMan;
@@ -147,15 +147,6 @@ namespace Riskmaster.Security.Authentication {
         internal static string LoadDBHierarchyFailed {
             get {
                 return ResourceManager.GetString("LoadDBHierarchyFailed", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Could not load the User object or dependent objects..
-        /// </summary>
-        internal static string LoadUserHierarchyFailed {
-            get {
-                return ResourceManager.GetString("LoadUserHierarchyFailed", resourceCulture);
             }
         }
         

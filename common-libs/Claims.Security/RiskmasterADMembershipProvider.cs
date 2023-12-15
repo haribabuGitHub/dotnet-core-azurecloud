@@ -8,7 +8,6 @@
     using Claims.ExceptionTypes;
     using Claims.Models;
     using Claims.Security.Encryption;
-    using Riskmaster.Security.Authentication;
 
     /// <summary>
     /// Membership Provider for Active Directory/Domain Authorization repositories
