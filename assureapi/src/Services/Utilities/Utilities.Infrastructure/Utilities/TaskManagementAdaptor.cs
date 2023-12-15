@@ -45,7 +45,7 @@ namespace Utilities.Infrastructure
         {
             try
             {
-                if (p_objXmlIn.SelectSingleNode("//IsDataIntegratorTask").InnerText == "-1" && p_objXmlIn.SelectSingleNode("//SystemModuleName").InnerText != "PrintCheckBatch" && p_objXmlIn.SelectSingleNode("//SystemModuleName").InnerText != "ImportPackage" && p_objXmlIn.SelectSingleNode("//SystemModuleName").InnerText != "PolicySystemUpdate" && p_objXmlIn.SelectSingleNode("//SystemModuleName").InnerText != "XybionMBR" && p_objXmlIn.SelectSingleNode("//SystemModuleName").InnerText != "ClaimBalancing" && p_objXmlIn.SelectSingleNode("//SystemModuleName").InnerText != "CurrencyExchangeInterface" && !IsCustomExtractTask(p_objXmlIn))
+                if (p_objXmlIn.SelectSingleNode("//IsDataIntegratorTask").InnerText == "-1" && p_objXmlIn.SelectSingleNode("//SystemModuleName").InnerText != "PrintCheckBatch" && p_objXmlIn.SelectSingleNode("//SystemModuleName").InnerText != "ImportPackage" && p_objXmlIn.SelectSingleNode("//SystemModuleName").InnerText != "PolicySystemUpdate" && p_objXmlIn.SelectSingleNode("//SystemModuleName").InnerText != "XybionMBR" && p_objXmlIn.SelectSingleNode("//SystemModuleName").InnerText != "ClaimBalancing" && p_objXmlIn.SelectSingleNode("//SystemModuleName").InnerText != "CurrencyExchangeInterface" && !this.IsCustomExtractTask(p_objXmlIn))
                 {
                     p_objXmlOut = p_objXmlIn;
                     return true;
