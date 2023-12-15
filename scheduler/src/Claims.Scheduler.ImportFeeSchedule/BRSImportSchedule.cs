@@ -81,7 +81,7 @@ namespace Claims.Scheduler.ImportFeeSchedule
             bCloudDeployed = p_userLogin.Configuration.GetValue<bool>("CloudDeployed");
             m_sConnStr = p_userLogin.objRiskmasterDatabase.ConnectionString;
             isLinux = Conversion.ConvertStrToBool(RMConfigurationManager.GetAppkeys("UseFeeScheduleLinux", m_sConnStr, this.UserLogin.ClientId, this.UserLogin.Configuration));
-           
+
             if (!isLinux)
             {
                 m_logger.LogError("windows constructor BrsImportSchedule");
@@ -197,7 +197,7 @@ namespace Claims.Scheduler.ImportFeeSchedule
                     case 2:
                         if (feeSchedType == 19)
                         {
-                            ImportOWCP(importFeeScheduleModel, sourceDb);
+                            ImportOWCP(importFeeScheduleModel, sourceDb, isxlsxFile);
                         }
                         break;
                 }
@@ -235,6 +235,10 @@ namespace Claims.Scheduler.ImportFeeSchedule
 
                 case 2: // OWCP fee sched enhancement
                     noOfFiles = directoryInfo.GetFiles("*.xlsx").Length;
+                    if (noOfFiles == 1)
+                    {
+                        isxlsxFile = true;
+                    }
                     break;
             }
 
@@ -478,7 +482,7 @@ namespace Claims.Scheduler.ImportFeeSchedule
                 string relationshipId = sheet?.Id?.Value;
 
                 string sheetNameTem = sheet?.Name;
-                m_logger.LogInformation("Import WC 2000 Sheet Name: {sheetNameTem}", sheetNameTem);
+                m_logger.LogInformation("ExtractExcelSheetValues  Sheet Name: {sheetNameTem}", sheetNameTem);
 
                 if (!string.IsNullOrEmpty(relationshipId))
                 {
@@ -490,7 +494,9 @@ namespace Claims.Scheduler.ImportFeeSchedule
                     string commaSeparatedColumnNames = string.Join(",", dt.Columns.Cast<DataColumn>().Select(x => x.ColumnName).ToList());
                     commaSeparatedColumnNames = commaSeparatedColumnNames.Replace(",PERCENT", ",[PERCENT]")
                         .Replace(",PROC", ",[PROC]")
-                        .Replace(",DESC", ",[DESC]");
+                        .Replace(",DESC", ",[DESC]")
+                        .Replace(",STATUS", ",[STATUS]")
+                        .Replace(",STATE", ",[STATE]");
 
                     for (int iRow = 0; iRow < dt.Rows.Count; iRow++)
                     {
@@ -931,7 +937,7 @@ namespace Claims.Scheduler.ImportFeeSchedule
                 string sODBCConnectionString = m_sConnStr;
                 string feeScheduleName = m_sFeeSchedName.ToUpper();
 
-                if (DbFactory.GetDatabaseType(sODBCConnectionString) == eDatabaseType.DBMS_IS_ORACLE)
+                if (DbFactory.GetDatabaseType(sODBCConnectionString) == eDatabaseType.DBMS_IS_SQLSRVR)
                 {
 
                     DbFactory.ExecuteNonQuery(sODBCConnectionString, "CREATE TABLE DENADACE_" + feeScheduleName + " (PROC_ VARCHAR(5),[DESC] VARCHAR(250),SUBCODE VARCHAR(3))");
@@ -945,7 +951,7 @@ namespace Claims.Scheduler.ImportFeeSchedule
                     DbFactory.ExecuteNonQuery(sODBCConnectionString, "CREATE TABLE DENZIP_" + feeScheduleName + " (BEGZIP VARCHAR(3),ENDZIP VARCHAR(3),GEOZIP VARCHAR(3)," +
                         "[DESC] VARCHAR(250),ZIPAREA VARCHAR(100),RVSID VARCHAR(3))");
                 }
-                else if (DbFactory.GetDatabaseType(sODBCConnectionString) == eDatabaseType.DBMS_IS_SQLSRVR)
+                else if (DbFactory.GetDatabaseType(sODBCConnectionString) == eDatabaseType.DBMS_IS_ORACLE)
                 {
 
                     DbFactory.ExecuteNonQuery(sODBCConnectionString, "CREATE TABLE DENADACE_" + feeScheduleName + " (PROC_ VARCHAR2(5)," + "\"DESC\"" + " VARCHAR2(250),SUBCODE VARCHAR2(3))");
@@ -987,7 +993,7 @@ namespace Claims.Scheduler.ImportFeeSchedule
             }
         }
 
-        private void ImportOWCP(ImportFeeScheduleModel importFeeScheduleModel, string p_sSourceDb)
+        private void ImportOWCP(ImportFeeScheduleModel importFeeScheduleModel, string p_sSourceDb, bool isxlsxFile)
         {
             string sRVUname = "";
             string sGPCIname = "";
@@ -1014,14 +1020,22 @@ namespace Claims.Scheduler.ImportFeeSchedule
                 string feeScheduleName = importFeeScheduleModel.FeeScheduleName.ToUpper();
 
                 DbFactory.ExecuteNonQuery(sODBCConnectionString, "CREATE TABLE CODE_RVU_CF_" + feeScheduleName + " (CPT VARCHAR(5),STATUS VARCHAR(1),MODIFIER VARCHAR(2)," +
-                    "MOD_LEVEL VARCHAR(2), WORK_RVU FLOAT, NF_PE_RVU FLOAT, PE_RVU FLOAT, MPE_RVU FLOAT, " +
-                    "CF FLOAT, END_DATE VARCHAR(10) ,[DESC] VARCHAR(250))");
+                    "MOD_LEVEL VARCHAR(2), WORK_RVU VARCHAR(10), NF_PE_RVU VARCHAR(10), PE_RVU VARCHAR(10), MPE_RVU VARCHAR(10), " +
+                    "CF VARCHAR(10), END_DATE VARCHAR(10) ,[DESC] VARCHAR(250))");
                 DbFactory.ExecuteNonQuery(sODBCConnectionString, "CREATE TABLE GPCI_BY_ZIP_" + feeScheduleName + " (ZIP VARCHAR(5),STATE VARCHAR(2),MSA VARCHAR(5)," +
-                    "WORK_GPCI FLOAT,PE_GPCI FLOAT,ME_GPCI FLOAT,MSA_NAME VARCHAR(50))");
+                    "WORK_GPCI VARCHAR(10),PE_GPCI VARCHAR(10),ME_GPCI VARCHAR(10),MSA_NAME VARCHAR(50))");
                 DbFactory.ExecuteNonQuery(sODBCConnectionString, "CREATE TABLE MODS_" + feeScheduleName + " (MOD_LEVEL VARCHAR(2),MODIFIER VARCHAR(2),MULTIPLIER BIGINT)");
-                ImportExcelFile(p_sSourceDb, sRVUname, "CODE_RVU_CF_" + feeScheduleName + "", "CPT,STATUS,MODIFIER,MOD_LEVEL,WORK_RVU,NF_PE_RVU,PE_RVU,MPE_RVU,CF,END_DATE,[DESC]", 1, 13, 11);
-                ImportExcelFile(p_sSourceDb, sGPCIname, "GPCI_BY_ZIP_" + feeScheduleName + "", "ZIP,STATE,MSA,WORK_GPCI,PE_GPCI,ME_GPCI,MSA_NAME", 1, 8, 7);
-                ImportExcelFile(p_sSourceDb, sModsname, "MODS_" + feeScheduleName + "", "MOD_LEVEL,MODIFIER,MULTIPLIER", 1, 9, 3);
+
+                if (isxlsxFile)
+                {
+                    ExtractExcelSheetValues(Path.Combine(p_sSourceDb, feeScheduleName + ".xlsx"), m_sConnStr, feeScheduleName);
+                }
+                else
+                {
+                    ImportExcelFile(p_sSourceDb, sRVUname, "CODE_RVU_CF_" + feeScheduleName + "", "CPT,STATUS,MODIFIER,MOD_LEVEL,WORK_RVU,NF_PE_RVU,PE_RVU,MPE_RVU,CF,END_DATE,[DESC]", 1, 13, 11);
+                    ImportExcelFile(p_sSourceDb, sGPCIname, "GPCI_BY_ZIP_" + feeScheduleName + "", "ZIP,STATE,MSA,WORK_GPCI,PE_GPCI,ME_GPCI,MSA_NAME", 1, 8, 7);
+                    ImportExcelFile(p_sSourceDb, sModsname, "MODS_" + feeScheduleName + "", "MOD_LEVEL,MODIFIER,MULTIPLIER", 1, 9, 3);
+                }
 
                 DbFactory.ExecuteNonQuery(sODBCConnectionString, "CREATE INDEX INDEX_ONE ON CODE_RVU_CF_" + feeScheduleName + " (CPT)");
                 DbFactory.ExecuteNonQuery(sODBCConnectionString, "CREATE INDEX INDEX_TWO ON GPCI_BY_ZIP_" + feeScheduleName + " (ZIP)");
@@ -1059,7 +1073,7 @@ namespace Claims.Scheduler.ImportFeeSchedule
                     dataTable.Columns.Add("Col" + iCol);
                 }
 
-                foreach (Row row in rows.Skip(p_iStartRow - 2))
+                foreach (Row row in rows.Skip(p_iStartRow - 1))
                 {
                     DataRow dataRow = dataTable.NewRow();
 
@@ -1071,7 +1085,8 @@ namespace Claims.Scheduler.ImportFeeSchedule
                         {
                             int cellColumnIndex = (int)GetColumnIndexFromName(GetColumnName(cell.CellReference));
                             columnIndex = SetEmptyCell(dataRow, columnIndex, cellColumnIndex);
-                            dataRow[columnIndex] = GetCellValue(spreadSheetDocument, cell);
+                            string strVal = GetCellValue(spreadSheetDocument, cell);
+                            dataRow[columnIndex] = ParseString(strVal);
                             columnIndex++;
                         }
                     }
@@ -1086,7 +1101,7 @@ namespace Claims.Scheduler.ImportFeeSchedule
             }
         }
 
-        private static void CopyFoxproRecords(string p_sSourceDb, string p_sTargetDb, List<string> p_TableList, string feeScheduleName, bool isFoxProRecords = false)
+        private  void CopyFoxproRecords(string p_sSourceDb, string p_sTargetDb, List<string> p_TableList, string feeScheduleName, bool isFoxProRecords = false)
         {
             string sFileMissing = string.Empty;
 
@@ -1116,6 +1131,7 @@ namespace Claims.Scheduler.ImportFeeSchedule
 
                 foreach (var tableName in p_TableList)
                 {
+                    m_logger.LogInformation("CopyFoxproRecords Table {tableName}", tableName);
                     InsertIntoDataBase(p_sSourceDb, p_sTargetDb, tableName, feeScheduleName, isFoxProRecords);
                 }
 
@@ -1340,7 +1356,7 @@ namespace Claims.Scheduler.ImportFeeSchedule
                         " (" + iFeeSchedType + ",'" + sTargetDb + "','" + sOldFileName + "')";
                 DbFactory.ExecuteNonQuery(m_sConnStr, sSQL);
 
-               
+
                 UpdateFeeScheduleForMDB(importFeeScheduleModel, iFeeSchedType, ref iStateId, m_sFeeSchedName, ref sStartDt, sOldFileName, sTargetDb);
                 //Changed by pdhall4 for RMA Cloud Assignment (RMA-35685) on 10 Mar 2017
                 //start
@@ -1989,10 +2005,10 @@ namespace Claims.Scheduler.ImportFeeSchedule
                 Database objDesDb = m_objWs.OpenDatabase(p_sTargetDb, false, false, "");
                 m_objWs.OpenDatabase(p_sSourceDb, 0, true, "dBASE IV;");
                 objDesDb.Execute("CREATE TABLE CODE_RVU_CF (CPT TEXT(5),STATUS TEXT(1),MODIFIER TEXT(2)," +
-                    "MOD_LEVEL TEXT(2),WORK_RVU FLOAT, NF_PE_RVU FLOAT, PE_RVU FLOAT, MPE_RVU FLOAT," +
-                    "CF FLOAT, END_DATE TEXT(10) ,[DESC] TEXT(100))", DatabaseTypeEnum.dbDecrypt);
+                    "MOD_LEVEL TEXT(2),WORK_RVU TEXT(10), NF_PE_RVU TEXT(10), PE_RVU TEXT(10), MPE_RVU TEXT(10)," +
+                    "CF TEXT(10), END_DATE TEXT(10) ,[DESC] TEXT(100))", DatabaseTypeEnum.dbDecrypt);
                 objDesDb.Execute("CREATE TABLE GPCI_BY_ZIP (ZIP TEXT(5),STATE TEXT(2),MSA TEXT(5)," +
-                    "WORK_GPCI FLOAT,PE_GPCI FLOAT,ME_GPCI FLOAT,MSA_NAME TEXT(50))",
+                    "WORK_GPCI TEXT(10),PE_GPCI TEXT(10),ME_GPCI TEXT(10),MSA_NAME TEXT(50))",
                     DatabaseTypeEnum.dbDecrypt);
                 objDesDb.Execute("CREATE TABLE MODS (MOD_LEVEL TEXT(2),MODIFIER TEXT(2),MULTIPLIER LONG)",
                     DatabaseTypeEnum.dbDecrypt);
@@ -2177,7 +2193,7 @@ namespace Claims.Scheduler.ImportFeeSchedule
 
         private static string GetFoxproFilePath(string p_sSourceDb, string sTableName)
         {
-           return Path.Combine(p_sSourceDb, $"{sTableName}.dbf");
+            return Path.Combine(p_sSourceDb, $"{sTableName}.dbf");
         }
 
         private static void AppendToMissingFilesList(StringBuilder sFileMissing, string sTableName)
@@ -2303,7 +2319,7 @@ namespace Claims.Scheduler.ImportFeeSchedule
                     dataTable.Columns.Add("Col" + iCol);
                 }
 
-                foreach (Row row in rows.Skip(p_iStartRow - 2))
+                foreach (Row row in rows.Skip(p_iStartRow - 1))
                 {
                     DataRow dataRow = dataTable.NewRow();
 
@@ -2315,7 +2331,8 @@ namespace Claims.Scheduler.ImportFeeSchedule
                         {
                             int cellColumnIndex = (int)GetColumnIndexFromName(GetColumnName(cell.CellReference));
                             columnIndex = SetEmptyCell(dataRow, columnIndex, cellColumnIndex);
-                            dataRow[columnIndex] = GetCellValue(spreadSheetDocument, cell);
+                            string strVal = GetCellValue(spreadSheetDocument, cell);
+                            dataRow[columnIndex] = ParseString(strVal);
                             columnIndex++;
                         }
                     }
@@ -2328,6 +2345,16 @@ namespace Claims.Scheduler.ImportFeeSchedule
             {
                 throw new RMAppException(Globalization.GetString("BRSImportSchedule.ImportExcelFile.ImportErr", m_iClientId), p_objEx);
             }
+        }
+
+
+        private static string ParseString(string str)
+        {
+            if (int.TryParse(str, out int intValue))
+                return Convert.ToString(intValue);
+            else if (double.TryParse(str, out double doubleValue))
+                return Convert.ToString(doubleValue);
+            else return str;
         }
 
         private static int SetEmptyCell(DataRow dataRow, int columnIndex, int cellColumnIndex)
@@ -2422,7 +2449,7 @@ namespace Claims.Scheduler.ImportFeeSchedule
 
         #region OpenXml Read Blank cell Data
 
-        private static readonly List<char> letters = new () { 'A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M', 'N', 'O', 'P', 'Q', 'R', 'S', 'T', 'U', 'V', 'W', 'X', 'Y', 'Z', ' ' };
+        private static readonly List<char> letters = new() { 'A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M', 'N', 'O', 'P', 'Q', 'R', 'S', 'T', 'U', 'V', 'W', 'X', 'Y', 'Z', ' ' };
 
         public static string GetColumnName(string cellReference)
         {
