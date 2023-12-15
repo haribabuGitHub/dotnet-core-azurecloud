@@ -6,6 +6,8 @@ namespace Utilities.API.Helpers.TaskManager
 {
     using System;
     using System.Collections.Generic;
+    using System.Diagnostics;
+    using System.Dynamic;
     using System.Linq;
     using Claims.Cache;
     using Claims.Common;
@@ -120,21 +122,43 @@ namespace Utilities.API.Helpers.TaskManager
         {
             List<ImportTools.Models.MappingConfigField> duplicateObj = new List<ImportTools.Models.MappingConfigField>();
             List<string> duplicateFields = new List<string>();
-            pus.DynamicSupplementals?.SupplementalsInfo.ForEach(suppInfo =>
+            try
             {
-                var mappedQuery = suppInfo.SuppMapping.Where(x => x.MapFlag && x.DynamicSupplemental);
-                if (mappedQuery != null)
+                pus.DynamicSupplementals?.SupplementalsInfo.ForEach(suppInfo =>
                 {
-                    List<ImportTools.Models.MappingConfigField> mappedFields = mappedQuery.ToList();
-                    duplicateFields = mappedFields.GroupBy(x => x.Fieldlink).Where(g => g.Count() > 1).Select(group => group.Key).ToList();
-                    duplicateObj = mappedFields.Where(p => duplicateFields.Contains(p.Fieldlink)).ToList();
+                    var mappedQuery = suppInfo.SuppMapping.Where(x => x.MapFlag && x.DynamicSupplemental);
+                    if (mappedQuery != null)
+                    {
+                        List<ImportTools.Models.MappingConfigField> mappedFields = mappedQuery.ToList();
+                        duplicateFields = mappedFields.GroupBy(x => x.Fieldlink).Where(g => g.Count() > 1).Select(group => group.Key).ToList();
+                        duplicateObj = mappedFields.Where(p => duplicateFields.Contains(p.Fieldlink)).ToList();
+                    }
+                });
+                if (duplicateObj.Count > 0)
+                {
+                    string concatenatedFields = string.Join(", ", duplicateFields.Select(p => p));
+                    string concatenatedFieldNames = string.Join(", ", duplicateObj.Select(p => p.SourceFieldName));
+                    if (duplicateFields.Count == 1)
+                    {
+                        throw new RMAppException(string.Format(Globalization.GetString("singleDuplicateFieldValidation", userLogin.ClientId), concatenatedFields, concatenatedFieldNames));
+                    }
+                    else
+                    {
+                        throw new RMAppException(string.Format(Globalization.GetString("multipleDuplicateFieldValidation", userLogin.ClientId), concatenatedFields, concatenatedFieldNames));
+                    }
                 }
-            });
-            if (duplicateObj.Count > 0)
+            }
+            catch (Exception exception)
             {
-                string concatenatedFields = string.Join(", ", duplicateFields.Select(p => p));
-                string concatenatedFieldNames = string.Join(", ", duplicateObj.Select(p => p.SourceFieldName));
-                throw new RMAppException(string.Format(Globalization.GetString("duplicateFieldValidation", userLogin.ClientId), concatenatedFields, concatenatedFieldNames));
+                dynamic exceptionInfo = new ExpandoObject();
+                var st = new StackTrace(exception, true);
+                var frame = st.GetFrame(0);
+                string message = exception.Message;
+                exceptionInfo.ClassName = frame.GetMethod().DeclaringType.FullName;
+                exceptionInfo.MethodName = frame.GetMethod().Name;
+                exceptionInfo.LineNumber = frame.GetFileLineNumber();
+                exceptionInfo.StackTrace = exception.StackTrace;
+                throw new RMAppException("Error having ClassName:-" + exceptionInfo.ClassName + " Method Name:-" + exceptionInfo.MethodName + " Line Number :-" + exceptionInfo.LineNumber + " Stacktrace" + exceptionInfo.StackTrace);
             }
         }
 
