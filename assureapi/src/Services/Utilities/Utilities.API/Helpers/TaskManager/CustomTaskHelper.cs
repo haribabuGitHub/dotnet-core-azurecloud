@@ -125,7 +125,8 @@ namespace Utilities.API.Helpers.TaskManager
         /// </summary>
         /// <param name="customTask">customTask.</param>
         /// <param name="objUser">objUser.</param>
-        public void ProcessCustomTask(CustomTask customTask, UserLogin objUser)
+        /// <returns>jobname.</returns>
+        public string ProcessCustomTask(CustomTask customTask, UserLogin objUser)
         {
             string sJobName = this.GetConfig(customTask.TaskManager.TaskType, objUser);
             CustomExtractHelper objCustomExtractHelper = new CustomExtractHelper();
@@ -136,6 +137,8 @@ namespace Utilities.API.Helpers.TaskManager
                     objCustomExtractHelper.SaveCustomExtractOptionSet(customTask, objUser);
                     break;
             }
+
+            return sJobName;
         }
 
         /// <summary>

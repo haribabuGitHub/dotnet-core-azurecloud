@@ -1162,7 +1162,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor{
             }
         }
 
-        private void SetImportExtractTasks(XmlDocument inXML, XmlDocument xmlConfig, XmlElement ArgsElement)
+        private void SetImportExtractTasks(XmlDocument inXML, XmlDocument xmlConfig, XmlElement ArgsElement, bool isCustomExtractJob)
         {
             string sTaskTypeName = inXML.SelectSingleNode("//SystemModuleName").InnerText;
             sTaskTypeName = sTaskTypeName.Replace(" ", string.Empty);
@@ -1199,6 +1199,10 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor{
                     oNode.SetAttribute("Name", "Ivans");
                     ScheduleIvansToolTask(xmlConfig, inXML, ArgsElement);
                     break;
+                case "custom":
+                    if(isCustomExtractJob)
+                        ScheduleExtractToolTask(xmlConfig, inXML, ArgsElement);
+                    break;
             }
         }
 
@@ -1210,7 +1214,9 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor{
         /// <param name="xmlDoc">The object XML document.</param>
         /// <param name="objTmpElement">The object temporary element.</param>
         /// <param name="objArgElement">The object argument element.</param>
-        private void SetArgsNodeXMLForDAJobs(XmlDocument xmlDocument, ref ScheduleDetails scheduleDetails, ref XmlDocument xmlDoc, ref XmlElement objTmpElement, ref XmlElement objArgElement)
+        /// <param name="isCustomExtractJob">The isCustomExtractJob.</param>
+        /// <param name="updatedArguments">The updatedArguments.</param>
+        private void SetArgsNodeXMLForDAJobs(XmlDocument xmlDocument, ref ScheduleDetails scheduleDetails, ref XmlDocument xmlDoc, ref XmlElement objTmpElement, ref XmlElement objArgElement, bool isCustomExtractJob = false, XmlNode updatedArguments = null)
         {
             int optionsetId = Conversion.ConvertStrToInteger(xmlDocument.SelectSingleNode("//OptionsetId").InnerText);
             scheduleDetails.OptionsetId = optionsetId;
@@ -1233,7 +1239,11 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor{
             objArgElement.SetAttribute("key", "clientid");
             objArgElement.InnerText = Convert.ToString(this.clientId);
             objTmpElement.AppendChild(objArgElement);
-            SetImportExtractTasks(xmlDocument, xmlDoc, objTmpElement);
+            while (updatedArguments != null && updatedArguments.ChildNodes.Count > 0 && isCustomExtractJob)
+            {
+                xmlDoc.DocumentElement.SelectSingleNode("//Args").AppendChild(updatedArguments.SelectNodes("//arg")[0]);
+            }
+            SetImportExtractTasks(xmlDocument, xmlDoc, objTmpElement, isCustomExtractJob);
             scheduleDetails.Config = xmlDoc.OuterXml;
         }
     }

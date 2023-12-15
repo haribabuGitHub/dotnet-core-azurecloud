@@ -188,8 +188,9 @@ namespace Utilities.API.Helpers.TaskManager
         /// <param name="taskName">taskName.</param>
         /// <param name="jobDetails">The job details.</param>
         /// <param name="userlogin">The userlogin.</param>
+        /// <param name="customTaskType">The customTaskType.</param>
         /// <returns>XElement.</returns>
-        internal XElement MessageTemplateByTaskName(string taskName, dynamic jobDetails, UserLogin userlogin)
+        internal XElement MessageTemplateByTaskName(string taskName, dynamic jobDetails, UserLogin userlogin, string customTaskType = "")
         {
             StringBuilder sXml = new StringBuilder("<Message><Authorization>27551b50-b2f4-4381-a669-d514e21ce3cf</Authorization><Call><Function ></Function></Call><Document><Details><ScheduleTypeId></ScheduleTypeId><ScheduleTypeText></ScheduleTypeText><LangCode>");
             sXml = sXml.Append(userlogin.objUser.NlsCode);
@@ -226,7 +227,17 @@ namespace Utilities.API.Helpers.TaskManager
             sXml = sXml.Append(jobDetails.TaskManager.OptionSetId);
             sXml = sXml.Append("</OptionsetId><SystemModuleName>");
             sXml = sXml.Append(jobDetails.TaskManager.SystemModuleName);
-            sXml = sXml.Append("</SystemModuleName><IsDataIntegratorTask>");
+            if (jobDetails.TaskManager.SystemModuleName.ToLower() == "custom" && customTaskType.ToLower() == "extract")
+            {
+                sXml = sXml.Append("</SystemModuleName><CustomTaskType>");
+                sXml = sXml.Append(customTaskType);
+                sXml = sXml.Append("</CustomTaskType><IsDataIntegratorTask>");
+            }
+            else
+            {
+                sXml = sXml.Append("</SystemModuleName><IsDataIntegratorTask>");
+            }
+
             sXml = sXml.Append(jobDetails.TaskManager.IsDataIntegratorTask ? "-1" : "0");
             sXml = sXml.Append("</IsDataIntegratorTask><StartDate>");
             sXml = sXml.Append(string.IsNullOrEmpty(jobDetails.TaskManager.StartDate) ? string.Empty : jobDetails.TaskManager.StartDate);
@@ -241,7 +252,7 @@ namespace Utilities.API.Helpers.TaskManager
             sXml.Append("</txtDiaryEmailToAddr><rbStatus_TMDiaryNotification>");
             sXml.Append(jobDetails.TaskManager.DiaryNotificationOptions);
             sXml.Append("</rbStatus_TMDiaryNotification>");
-            sXml = this.UpdateXmlByTaskName(taskName, jobDetails, userlogin, sXml);
+            sXml = this.UpdateXmlByTaskName(taskName, jobDetails, userlogin, sXml, customTaskType);
             sXml = sXml.Append("<saved></saved></Details></Document></Message>");
             XElement oTemplate = XElement.Parse(sXml.ToString());
             return oTemplate;
@@ -648,7 +659,7 @@ namespace Utilities.API.Helpers.TaskManager
             return taskOccurrence;
         }
 
-        private StringBuilder UpdateXmlByTaskName(string taskName, dynamic jobDetails, UserLogin userlogin, StringBuilder sXml)
+        private StringBuilder UpdateXmlByTaskName(string taskName, dynamic jobDetails, UserLogin userlogin, StringBuilder sXml, string customtasktype)
         {
             switch (taskName.ToLower())
             {
@@ -674,7 +685,7 @@ namespace Utilities.API.Helpers.TaskManager
                     break;
                 case "custom":
                     {
-                        sXml = this.CustomUpdateMessageTemplate(jobDetails, userlogin, sXml);
+                        sXml = this.CustomUpdateMessageTemplate(jobDetails, userlogin, sXml, customtasktype);
                     }
 
                     break;
@@ -702,7 +713,7 @@ namespace Utilities.API.Helpers.TaskManager
             return sXml;
         }
 
-        private StringBuilder CustomUpdateMessageTemplate(dynamic jobDetails, UserLogin userlogin, StringBuilder sXml)
+        private StringBuilder CustomUpdateMessageTemplate(dynamic jobDetails, UserLogin userlogin, StringBuilder sXml, string customtasktype)
         {
             Dictionary<string, string> inputDict = jobDetails.CustomParameter;
             Dictionary<string, string>.KeyCollection keys = inputDict.Keys;
@@ -712,7 +723,15 @@ namespace Utilities.API.Helpers.TaskManager
                 sXml = sXml.Append(string.Format($"<arg key=\"{key}\" value=\"{inputDict[key]}\" ></arg>"));
             }
 
-            sXml = sXml.Append($"<arg key=\"datasource\" value=\"{userlogin.objRiskmasterDatabase.DataSourceName}\"></arg><arg key=\"loginname\" value=\"{userlogin.LoginName}\"></arg><arg key=\"password\" value=\"{Claims.Security.Encryption.RMCryptography.EncryptString(RMXTMPWD)}\"></arg><arg key=\"clientid\" value=\"{userlogin.ClientId}\"></arg></Args></customparameter>");
+            if (customtasktype.ToLower() == "extract")
+            {
+                sXml = sXml.Append("</Args></customparameter>");
+            }
+            else
+            {
+                sXml = sXml.Append($"<arg key=\"datasource\" value=\"{userlogin.objRiskmasterDatabase.DataSourceName}\"></arg><arg key=\"loginname\" value=\"{userlogin.LoginName}\"></arg><arg key=\"password\" value=\"{Claims.Security.Encryption.RMCryptography.EncryptString(RMXTMPWD)}\"></arg><arg key=\"clientid\" value=\"{userlogin.ClientId}\"></arg></Args></customparameter>");
+            }
+
             return sXml;
         }
 
