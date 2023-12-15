@@ -151,10 +151,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 				
 				throw ;
 			}
-			catch(Exception p_objEx)
-			{
-                throw new RMAppException(Globalization.GetString("BRSCPTExtendedCodeDetails.Save.Err", m_iClientId), p_objEx);
-			}
+			
 		}
 	}
 }

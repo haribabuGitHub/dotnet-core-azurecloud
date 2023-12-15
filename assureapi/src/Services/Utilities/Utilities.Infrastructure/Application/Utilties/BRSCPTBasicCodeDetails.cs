@@ -157,10 +157,12 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 				objCn.ExecuteNonQuery(sSQL); 
 				return p_objXmlDocument;
 			}
-			catch(Exception p_objEx)
-			{
-                throw new RMAppException(Globalization.GetString("BRSCPTBasicCodeDetails.Save.Err", m_iClientId), p_objEx);
-			}
+            catch (RMAppException)
+            {
+
+                throw;
+            }
+            
 		}
 
 		
