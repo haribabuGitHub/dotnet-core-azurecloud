@@ -2,6 +2,7 @@
 using Claims.Db;
 using Claims.Models;
 using Claims.Security;
+using Claims.Settings;
 using ImportTool.Application.Models;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
@@ -60,15 +61,14 @@ namespace ImportTool.Infrastructure.Application
         public static ValidateDataModel ValidateSupplementals(ValidateDataModel data,UserLogin userLogin,IConfiguration configKeys, ConnectionStrings connectionStringKeys)
         {
             List<dynamic> SupplementalData;
-            List<string> ValidationErrors = new List<string>();
-
+            List<string> ValidationErrors = new List<string>(); 
             SupplementalData = data.InputObject["supplementals"].ToObject<List<dynamic>>();
             foreach (var item in SupplementalData)
             {
                 switch (item.fieldType.Value)
                 {
                     case "supptypeentity":
-                    EntitySupplementalValidation(item, ValidationErrors,userLogin);
+                    EntitySupplementalValidation(item, ValidationErrors,userLogin,configKeys,connectionStringKeys);
                     data.InputObject["supplementals"] = SupplementalData;
                     break;
                     case "supptypestate":
@@ -90,7 +90,9 @@ namespace ImportTool.Infrastructure.Application
         /// <param name="item">Entity item.</param>
         ///<param name="ValidationErrors">List of Validation Errors</param>
         /// <param name="userLogin">userlogin</param>
-        public static void EntitySupplementalValidation(dynamic item,List<string> ValidationErrors,UserLogin userLogin)
+        /// <param name="configKeys">config keys</param>
+        /// <param name="connectionStringKeys">connectionstringkeys</param>
+        public static void EntitySupplementalValidation(dynamic item,List<string> ValidationErrors,UserLogin userLogin, IConfiguration configKeys, ConnectionStrings connectionStringKeys)
         {
             string sql;
             int CodeFileId;
@@ -98,6 +100,9 @@ namespace ImportTool.Infrastructure.Application
             string lastname;
             string firstname=string.Empty;
             int entityId = 0;
+            SysSettings settings = new SysSettings(userLogin.objRiskmasterDatabase.ConnectionString, userLogin.ClientId, configKeys, connectionStringKeys);
+            Dictionary<string, object> sqlParameters = new Dictionary<string, object>();
+            
                 if (item.value.id.Value.Contains("|"))
                 {
                     entityArr = item.value.id.Value.Split("|");
@@ -109,17 +114,19 @@ namespace ImportTool.Infrastructure.Application
                     lastname = item.value.id.Value;
                 }
                 CodeFileId = GetCodeFileId(userLogin, item);
-                sql = String.Format("SELECT ENTITY_ID FROM ENTITY WHERE ENTITY_TABLE_ID = "+ CodeFileId +" AND UPPER(LAST_NAME) = UPPER('" + lastname +"')");
-                if (!string.IsNullOrEmpty(firstname))
-                {
-                    sql = sql + " AND UPPER(FIRST_NAME) = UPPER('" + firstname  + "')";
-                }
-                using DbReader reader = DbFactory.GetDbReader(userLogin.objRiskmasterDatabase.ConnectionString, sql);
-                if (reader.Read())
-                {
-                    entityId = reader.GetInt("ENTITY_ID");
-                }
-
+            sqlParameters.Add("lastname", lastname.ToUpper());
+            sqlParameters.Add("codefileid", CodeFileId);
+            sqlParameters.Add("firstname", firstname.ToUpper());
+             sql = "SELECT ENTITY_ID FROM ENTITY WHERE UPPER(LAST_NAME) = ~lastname~";
+               if (!settings.UseEntityRole)
+               {
+                sql = sql + " AND ENTITY_TABLE_ID = ~codefileid~";
+               }
+               if (!string.IsNullOrEmpty(firstname))
+               {
+                  sql = sql + " AND UPPER(FIRST_NAME) = ~firstname~";
+               }
+            entityId = Convert.ToInt32(DbFactory.ExecuteScalar(userLogin.objRiskmasterDatabase.ConnectionString, sql, sqlParameters));
                 item.value.id = entityId;
                 if (entityId == 0)
                 {
@@ -142,7 +149,7 @@ namespace ImportTool.Infrastructure.Application
 
             if (stateRowId == 0)
             {
-                ValidationErrors.Add("Value provided for Supplemental Field: " + item.fieldName + ", State code: '" + item.value.ShortCode + "' not found in the Database. Please provide a valid State code.");
+                ValidationErrors.Add("Value provided for Supplemental Field: " + item.fieldName + " State code: '" + item.value.ShortCode + "' not found in the Database. Please provide a valid State code.");
             }
         }
         /// <summary>
@@ -157,21 +164,17 @@ namespace ImportTool.Infrastructure.Application
         {
             int CodeFileId;
             string tableName;
-            string sql;
             int CodeId = 0;
             LocalCache localCache = new LocalCache(userLogin.objRiskmasterDatabase.ConnectionString, userLogin.ClientId, configKeys, connectionStringKeys);
             CodeFileId = GetCodeFileId(userLogin, item);
             tableName = localCache.GetTableName(CodeFileId);
-            sql = string.Format("SELECT CODE_ID FROM CODES,GLOSSARY WHERE GLOSSARY.SYSTEM_TABLE_NAME='{0}' AND GLOSSARY.TABLE_ID=CODES.TABLE_ID AND UPPER(CODES.SHORT_CODE)='{1}' AND CODES.DELETED_FLAG = 0", tableName.ToUpper(), (item.value.ShortCode.Value).ToUpper());
-            using DbReader reader = DbFactory.GetDbReader(userLogin.objRiskmasterDatabase.ConnectionString, sql);
-                if (reader.Read())
-                {
-                    CodeId = reader.GetInt("CODE_ID");
-                }
-
+            Dictionary<string, object> sqlParameters = new Dictionary<string, object>();
+            sqlParameters.Add("supptablename", tableName.ToUpper());
+            sqlParameters.Add("shortcode", (item.value.ShortCode.Value).ToUpper());
+            CodeId = Convert.ToInt32(DbFactory.ExecuteScalar(userLogin.objRiskmasterDatabase.ConnectionString, "SELECT CODE_ID FROM CODES,GLOSSARY WHERE GLOSSARY.SYSTEM_TABLE_NAME = ~supptablename~ AND GLOSSARY.TABLE_ID=CODES.TABLE_ID AND UPPER(CODES.SHORT_CODE)=~shortcode~ AND CODES.DELETED_FLAG = 0", sqlParameters));
             if (CodeId == 0)
             {
-                ValidationErrors.Add("Value provided for Supplemental Field: " + item.fieldName + ", Supplemental code: '" + item.value.ShortCode + "' not found in Database. Please provide a valid Code.");
+                ValidationErrors.Add("Value provided for Supplemental Field: " + item.fieldName + " Supplemental code: '" + item.value.ShortCode + "' not found in Database. Please provide a valid Code.");
             }
         }
         /// <summary>
@@ -181,14 +184,11 @@ namespace ImportTool.Infrastructure.Application
         /// <param name="userLogin">userlogin</param>
         public static int GetCodeFileId(UserLogin userLogin,dynamic item)
         {
-            string sql;
             int CodeFileId = 0;
-            sql = String.Format("SELECT CODE_FILE_ID FROM SUPP_DICTIONARY WHERE UPPER(SUPP_TABLE_NAME) = UPPER('{0}') AND UPPER(SYS_FIELD_NAME) = UPPER('{1}')", item.supptablename, item.fieldName);
-            using DbReader objReader = DbFactory.GetDbReader(userLogin.objRiskmasterDatabase.ConnectionString, sql);
-            if (objReader.Read())
-            {
-                CodeFileId = objReader.GetInt("CODE_FILE_ID");
-            }
+            Dictionary<string, object> sqlParameters = new Dictionary<string, object>();
+            sqlParameters.Add("supptablename", (item.supptablename.Value));
+            sqlParameters.Add("suppfieldname", (item.fieldName.Value));   
+            CodeFileId = Convert.ToInt32(DbFactory.ExecuteScalar(userLogin.objRiskmasterDatabase.ConnectionString, "SELECT CODE_FILE_ID FROM SUPP_DICTIONARY WHERE UPPER(SUPP_TABLE_NAME) = ~supptablename~ AND UPPER(SYS_FIELD_NAME) = ~suppfieldname~", sqlParameters));
             return CodeFileId;
         }
         
