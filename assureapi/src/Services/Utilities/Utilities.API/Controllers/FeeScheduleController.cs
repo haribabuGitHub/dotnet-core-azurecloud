@@ -7,6 +7,7 @@ namespace Utilities.API.Controllers
     using System;
     using System.Collections.Generic;
     using System.IO;
+    using System.Linq;
     using System.Threading.Tasks;
     using System.Xml;
     using System.Xml.Linq;
@@ -119,7 +120,7 @@ namespace Utilities.API.Controllers
             feeScheduleControl?.Options.ForEach(a => feeSchedule.FeeScheduleList.Add(new ComboItems { Label = a.Text, Value = a.Value }));
             ucrPercControl?.Options.ForEach(a => feeSchedule.UcrPercList.Add(new ComboItems { Label = a.Text, Value = a.Value }));
             eobCodeControl?.Options.ForEach(a => feeSchedule.EobCodeList.Add(new ComboItems { Label = a.Text, Value = a.Value }));
-
+            feeSchedule.EobCodeList = feeSchedule.EobCodeList.OrderBy(item => item.Label).ToList();
             return this.Ok(feeSchedule);
         }
 
