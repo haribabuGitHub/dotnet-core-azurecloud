@@ -129,7 +129,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             if (xmlDocument.SelectSingleNode("//CustomTaskType") != null)
             {
                 isCustomExtractJob = xmlDocument.SelectSingleNode("//CustomTaskType").InnerText.ToLower() == "extract";
-                CheckCustomExtractJob(xmlDocument, objXmlDoc, isCustomExtractJob, ref updatedArguments);
+                this.CheckCustomExtractJob(xmlDocument, objXmlDoc, isCustomExtractJob, ref updatedArguments);
             }
             if (isDataIntegratorJob)
             {
