@@ -478,17 +478,17 @@ namespace Claims.Cache
         /// XDocument containg the MDI Menu
         /// </remarks>
         public XDocument GetMDIMenu(string sKey, string path)
-        {            
+        {
             try
             {
-                if (m_Cache.ContainsKey(sKey))
-                    return m_Cache.RetriveValue<XDocument>(sKey);
-                else
+                if (!m_Cache.ContainsKey(sKey))
                 {
-                    XDocument mdiMenu = XDocument.Load(Path.Combine(path, Path.Combine("App_Data", "UXMDIMenu.xml")));
-                    m_Cache.Add(sKey, mdiMenu);
-                    return mdiMenu;
+                    XDocument doc = XDocument.Load(Path.Combine(path, Path.Combine("App_Data", "UXMDIMenu.xml")));
+                    m_Cache.Add(sKey, doc);
                 }
+
+                XDocument mdiMenu = new XDocument(m_Cache.RetriveValue<XDocument>(sKey));
+                return mdiMenu;
             }
             catch (Exception e)
             {
