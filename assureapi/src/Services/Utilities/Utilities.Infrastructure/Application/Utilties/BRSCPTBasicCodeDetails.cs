@@ -1,4 +1,3 @@
-using System;
 using Microsoft.Extensions.Configuration;
 using System.Xml;
 using Claims.Db;
