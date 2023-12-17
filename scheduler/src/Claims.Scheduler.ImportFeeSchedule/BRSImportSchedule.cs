@@ -368,6 +368,7 @@ namespace Claims.Scheduler.ImportFeeSchedule
                        ",STATE = '" + stateModel.StateId + "' " +
                        ",UCR_PERCENTILES = '" + iUcrPerc + "' " +
                        ",DEFAULT_PERCENTILE = '" + iDefPerc + "' " +
+                        ",ODBC_NAME = '" + feeSchedName + "' " +
                        "WHERE TABLE_ID =" + feeScheduleTableId;
             DbFactory.ExecuteNonQuery(m_sConnStr, sSQL);
         }
@@ -492,11 +493,14 @@ namespace Claims.Scheduler.ImportFeeSchedule
                     AddHeaderAndRows(spreadSheetDocument, dt, sheetData);
 
                     string commaSeparatedColumnNames = string.Join(",", dt.Columns.Cast<DataColumn>().Select(x => x.ColumnName).ToList());
-                    commaSeparatedColumnNames = commaSeparatedColumnNames.Replace(",PERCENT", ",[PERCENT]")
+                    if (DbFactory.GetDatabaseType(m_sConnStr) == eDatabaseType.DBMS_IS_SQLSRVR)
+                    {
+                        commaSeparatedColumnNames = commaSeparatedColumnNames.Replace(",PERCENT", ",[PERCENT]")
                         .Replace(",PROC", ",[PROC]")
                         .Replace(",DESC", ",[DESC]")
                         .Replace(",STATUS", ",[STATUS]")
                         .Replace(",STATE", ",[STATE]");
+                    }
 
                     for (int iRow = 0; iRow < dt.Rows.Count; iRow++)
                     {
@@ -1477,6 +1481,7 @@ namespace Claims.Scheduler.ImportFeeSchedule
             ",CALCULATION_TYPE = '" + iCalcType + "' " +
                       ",STATE = '" + iStateId + "' " +
                       ",UCR_PERCENTILES = '" + iUcrPerc + "' " +
+                       ",ODBC_NAME = '" + sOldFileName + "' " +
                       ",DEFAULT_PERCENTILE = '" + iDefPerc + "' " +
                       "WHERE TABLE_ID =" + importFeeScheduleModel.FeeScheduleTableId;
             DbFactory.ExecuteNonQuery(m_sConnStr, sSQL);

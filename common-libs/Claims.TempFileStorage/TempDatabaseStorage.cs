@@ -173,6 +173,7 @@ namespace Claims.TempFileStorage
             int rowId;
             FileResponse response = null;
             string connectionStr = tempFileConfig.ConnectionString;
+           
             Dictionary<string, dynamic> parms = new()
             {
                 { "ClientId", tempFileConfig.ClientId },
@@ -181,7 +182,7 @@ namespace Claims.TempFileStorage
                 { "FieldRowIDName", "ROW_ID" },
                 { "FileName", fileDetails.FileName },
                 { "UploadId", fileDetails.UploadId },
-                { "IsChunk", true }
+                { "IsChunk", 1 }
             };
 
             using (DbWriter objWriter = FileStorageCommon.AddFileInDbStorage(parms, tempFileConfig.ConnectionString))

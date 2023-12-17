@@ -258,7 +258,7 @@
            int iNextUid = Utilities.GetNextUID(m_sConnStr, "FEE_TABLES", m_iClientId);
 
            string sSQL = "INSERT INTO FEE_TABLES (USER_TABLE_NAME, TABLE_ID,TABLE_TYPE, CALC_TYPE, ODBC_NAME, END_DATE, PRIORITY, UPLOAD_STATUS) VALUES ('" +
-                importFeeScheduleModel.FeeScheduleName + "'," + iNextUid + ",1," + importFeeScheduleModel.FeeScheduleType + ",'" + importFeeScheduleModel.FeeScheduleName + "','00000000',1,1)";
+                importFeeScheduleModel.FeeScheduleName + "'," + iNextUid + ",1," + importFeeScheduleModel.FeeScheduleType + ",'','00000000',1,1)";
             DbFactory.ExecuteNonQuery(m_sConnStr, sSQL);
 
             return iNextUid;

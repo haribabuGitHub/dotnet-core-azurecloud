@@ -53,10 +53,9 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 		/// </summary>
 		private readonly string[] arrUCR =
 				{
-			
-			"Combined(25,30,40,50,60,70,75,80,85,90,95)",
+            "Standard(50,60,70,75,80,85,90,95)",
             "Expanded(25,30,40,50,60,70,80,90)",
-            "Standard(50,60,70,75,80,85,90,95)"
+            "Combined(25,30,40,50,60,70,75,80,85,90,95)"
             };
 
 		readonly int m_iClientId = 0;
@@ -182,6 +181,8 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 					j = i + 1;
 					ucrList.Add(new ComboItems { Value = j.ToString(), Label = arrUCR[i] });
 				}
+
+                ucrList = ucrList.OrderBy(i => i.Label).ToList();
 
 				for (int i= 0; i< feeScheduleList.feeScheduleList.Count; i++)
                 {
