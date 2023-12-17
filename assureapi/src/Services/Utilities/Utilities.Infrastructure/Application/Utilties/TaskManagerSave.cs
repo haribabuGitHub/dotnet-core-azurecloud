@@ -129,7 +129,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             if (xmlDocument.SelectSingleNode("//CustomTaskType") != null)
             {
                 isCustomExtractJob = xmlDocument.SelectSingleNode("//CustomTaskType").InnerText.ToLower() == "extract";
-                this.CheckCustomExtractJob(xmlDocument, objXmlDoc, isCustomExtractJob, ref updatedArguments);
+                CheckCustomExtractJob(xmlDocument, objXmlDoc, isCustomExtractJob, ref updatedArguments);
             }
             if (isDataIntegratorJob)
             {
@@ -1103,7 +1103,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// <param name="objXmlDoc">The object XML document.</param>
         /// <param name="isCustomExtractJob">Is Custom Extract Job.</param>
         /// <param name="updatedArguments">The updatedArgument.</param>
-        private void CheckCustomExtractJob(XmlDocument xmlDocument, XmlDocument objXmlDoc, bool isCustomExtractJob, ref XmlNode updatedArguments)
+        private static void CheckCustomExtractJob(XmlDocument xmlDocument, XmlDocument objXmlDoc, bool isCustomExtractJob, ref XmlNode updatedArguments)
         {
             if (isCustomExtractJob)
             {
