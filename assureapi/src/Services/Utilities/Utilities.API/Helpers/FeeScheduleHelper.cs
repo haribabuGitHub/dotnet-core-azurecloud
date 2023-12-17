@@ -912,6 +912,8 @@ namespace Utilities.API.Helpers
 
             string targetBrsPath = Path.Combine(objRMConfig.BasePath, "userdata", "BRSTargetFolder");
 
+            string targetMdbFilePath = Path.Combine(targetBrsPath, Path.GetFileName(importFeeScheduleModel.TargetDir));
+
             // set the size of file chunk we are going to split into
             int bufferChunkSize = maxFileSizeMB * (1024 * 1024);
 
@@ -920,7 +922,7 @@ namespace Utilities.API.Helpers
             byte[] fsBuffer = new byte[READBUFFER_SIZE];
 
             // open the file to read it into chunks
-            using (FileStream fs = new (importFeeScheduleModel.TargetDir, FileMode.Open, FileAccess.Read, FileShare.Read))
+            using (FileStream fs = new (targetMdbFilePath, FileMode.Open, FileAccess.Read, FileShare.Read))
             {
                 int chunkNumber = 0;
 
