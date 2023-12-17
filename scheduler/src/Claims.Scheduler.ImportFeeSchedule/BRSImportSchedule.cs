@@ -492,15 +492,10 @@ namespace Claims.Scheduler.ImportFeeSchedule
                     SheetData sheetData = workSheet.GetFirstChild<SheetData>();
                     AddHeaderAndRows(spreadSheetDocument, dt, sheetData);
 
-                    string commaSeparatedColumnNames = string.Join(",", dt.Columns.Cast<DataColumn>().Select(x => x.ColumnName).ToList());
-                    if (DbFactory.GetDatabaseType(m_sConnStr) == eDatabaseType.DBMS_IS_SQLSRVR)
-                    {
-                        commaSeparatedColumnNames = commaSeparatedColumnNames.Replace(",PERCENT", ",[PERCENT]")
-                        .Replace(",PROC", ",[PROC]")
-                        .Replace(",DESC", ",[DESC]")
-                        .Replace(",STATUS", ",[STATUS]")
-                        .Replace(",STATE", ",[STATE]");
-                    }
+                    List<string> columsList = dt.Columns.Cast<DataColumn>().Select(x => x.ColumnName).ToList();
+                    EsacapReserveKeyForSQL(m_sConnStr, columsList);
+
+                    string commaSeparatedColumnNames = string.Join(",", columsList);
 
                     for (int iRow = 0; iRow < dt.Rows.Count; iRow++)
                     {
@@ -511,6 +506,36 @@ namespace Claims.Scheduler.ImportFeeSchedule
 
                         command.CommandText = sSQL + string.Join(',', values) + ")";
                         command.ExecuteNonQuery();
+                    }
+                }
+            }
+        }
+
+        private static void EsacapReserveKeyForSQL(string m_sConnStr, List<string> columsList)
+        {
+            if (DbFactory.GetDatabaseType(m_sConnStr) == eDatabaseType.DBMS_IS_SQLSRVR)
+            {
+                for (int i = 0; i < columsList.Count; i++)
+                {
+                    string columnName = columsList[i];
+
+                    switch (columnName)
+                    {
+                        case "DESC":
+                            columsList[i] = "[DESC]";
+                            break;
+                        case "STATUS":
+                            columsList[i] = "[STATUS]";
+                            break;
+                        case "STATE":
+                            columsList[i] = "[STATE]";
+                            break;
+                        case "PROC":
+                            columsList[i] = "[PROC]";
+                            break;
+                        case "PERCENT":
+                            columsList[i] = "[PERCENT]";
+                            break;
                     }
                 }
             }
