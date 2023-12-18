@@ -122,43 +122,43 @@ namespace Utilities.API.Helpers.TaskManager
         {
             List<ImportTools.Models.MappingConfigField> duplicateObj = new List<ImportTools.Models.MappingConfigField>();
             List<string> duplicateFields = new List<string>();
-            try
+
+            pus.DynamicSupplementals?.SupplementalsInfo.ForEach(suppInfo =>
             {
-                pus.DynamicSupplementals?.SupplementalsInfo.ForEach(suppInfo =>
+                var mappedQuery = suppInfo.SuppMapping.Where(x => x.MapFlag && x.DynamicSupplemental);
+                if (mappedQuery != null)
                 {
-                    var mappedQuery = suppInfo.SuppMapping.Where(x => x.MapFlag && x.DynamicSupplemental);
-                    if (mappedQuery != null)
-                    {
-                        List<ImportTools.Models.MappingConfigField> mappedFields = mappedQuery.ToList();
-                        duplicateFields = mappedFields.GroupBy(x => x.Fieldlink).Where(g => g.Count() > 1).Select(group => group.Key).ToList();
-                        duplicateObj = mappedFields.Where(p => duplicateFields.Contains(p.Fieldlink)).ToList();
-                    }
-                });
-                if (duplicateObj.Count > 0)
+                    List<ImportTools.Models.MappingConfigField> mappedFields = mappedQuery.ToList();
+                    duplicateFields = mappedFields.GroupBy(x => x.Fieldlink).Where(g => g.Count() > 1).Select(group => group.Key).ToList();
+                    duplicateObj = mappedFields.Where(p => duplicateFields.Contains(p.Fieldlink)).ToList();
+                }
+            });
+            if (duplicateObj.Count > 0)
+            {
+                string concatenatedFields = string.Join(", ", duplicateFields.Select(p => p));
+                string concatenatedFieldNames = string.Join(", ", duplicateObj.Select(p => p.SourceFieldName));
+                if (duplicateFields.Count == 1)
                 {
-                    string concatenatedFields = string.Join(", ", duplicateFields.Select(p => p));
-                    string concatenatedFieldNames = string.Join(", ", duplicateObj.Select(p => p.SourceFieldName));
-                    if (duplicateFields.Count == 1)
+                    try
                     {
                         throw new RMAppException(string.Format(Globalization.GetString("singleDuplicateFieldValidation", userLogin.ClientId), concatenatedFields, concatenatedFieldNames));
                     }
-                    else
+                    catch (Exception)
+                    {
+                        throw new RMAppException(string.Format("The Supplemental Field(s) {0} is mapped multiple times with the Field(s) : {1}. Resource Key value from database is  {2}", concatenatedFields, concatenatedFieldNames, Globalization.GetString("singleDuplicateFieldValidation", userLogin.ClientId)));
+                    }
+                }
+                else
+                {
+                    try
                     {
                         throw new RMAppException(string.Format(Globalization.GetString("multipleDuplicateFieldValidation", userLogin.ClientId), concatenatedFields, concatenatedFieldNames));
                     }
+                    catch (Exception)
+                    {
+                        throw new RMAppException(string.Format("The Supplemental Field(s) {0} are mapped multiple times with the Field(s) : {1}. Resource Key value from database is  {2}", concatenatedFields, concatenatedFieldNames, Globalization.GetString("multipleDuplicateFieldValidation", userLogin.ClientId)));
+                    }
                 }
-            }
-            catch (Exception exception)
-            {
-                dynamic exceptionInfo = new ExpandoObject();
-                var st = new StackTrace(exception, true);
-                var frame = st.GetFrame(0);
-                string message = exception.Message;
-                exceptionInfo.ClassName = frame.GetMethod().DeclaringType.FullName;
-                exceptionInfo.MethodName = frame.GetMethod().Name;
-                exceptionInfo.LineNumber = frame.GetFileLineNumber();
-                exceptionInfo.StackTrace = exception.StackTrace;
-                throw new RMAppException("Error having ClassName:-" + exceptionInfo.ClassName + " Method Name:-" + exceptionInfo.MethodName + " Line Number :-" + exceptionInfo.LineNumber + " Stacktrace" + exceptionInfo.StackTrace);
             }
         }
 
