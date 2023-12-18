@@ -223,8 +223,8 @@ namespace Claims.Scheduler.ImportFeeSchedule
             switch (provider)
             {
                 case 1: // ingenix/Medicode
-                    noOfFiles = directoryInfo.GetFiles("*.dbf").Length;
-                    int excelFiles = directoryInfo.GetFiles("*.xlsx").Length;
+                    noOfFiles = directoryInfo.GetFiles("*.DBF").Length;
+                    int excelFiles = directoryInfo.GetFiles("*.XLSX").Length;
 
                     if (excelFiles > 0)
                     {
@@ -234,7 +234,7 @@ namespace Claims.Scheduler.ImportFeeSchedule
                     break;
 
                 case 2: // OWCP fee sched enhancement
-                    noOfFiles = directoryInfo.GetFiles("*.xlsx").Length;
+                    noOfFiles = directoryInfo.GetFiles("*.XLSX").Length;
                     if (noOfFiles == 1)
                     {
                         isxlsxFile = true;
@@ -1140,12 +1140,12 @@ namespace Claims.Scheduler.ImportFeeSchedule
 
                 p_TableList.ForEach(sTableName =>
                 {
-                    sFilePath = $@"{p_sSourceDb}/{sTableName}.dbf";
+                    sFilePath = $@"{p_sSourceDb}/{sTableName}.DBF";
                     if (!File.Exists(sFilePath))
                     {
                         if (!string.IsNullOrEmpty(sFileMissing))
                             sFileMissing += ",";
-                        sFileMissing += string.Format("{0}.dbf", sTableName);
+                        sFileMissing += string.Format("{0}.DBF", sTableName);
                     }
                 });
 
@@ -1173,7 +1173,7 @@ namespace Claims.Scheduler.ImportFeeSchedule
 
         private static void InsertIntoDataBase(string p_sSourceDb, string p_sTargetDb, string tableName, string feeScheduleName, bool isFoxProRecords = false)
         {
-            using DbfTable dbfTable = new(Path.Combine(p_sSourceDb, tableName + ".dbf"), Encoding.UTF8);
+            using DbfTable dbfTable = new(Path.Combine(p_sSourceDb, tableName + ".DBF"), Encoding.UTF8);
             using DbConnection dbConnection = DbFactory.GetDbConnection(p_sTargetDb);
             dbConnection.Open();
             DbCommand command = dbConnection.CreateCommand();
