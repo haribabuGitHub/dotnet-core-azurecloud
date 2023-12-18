@@ -36,6 +36,21 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         }
 
         /// <summary>
+        /// Checks if a job is custom extracts job and sets some value.
+        /// </summary>
+        /// <param name="xmlDocument">The object XML document.</param>
+        /// <param name="objXmlDoc">The object XML document.</param>
+        /// <param name="isCustomExtractJob">Is Custom Extract Job.</param>
+        /// <param name="updatedArguments">The updatedArgument.</param>
+        private static void CheckCustomExtractJob(XmlDocument xmlDocument, XmlDocument objXmlDoc, bool isCustomExtractJob, ref XmlNode updatedArguments)
+        {
+            if (isCustomExtractJob)
+            {
+                updatedArguments = objXmlDoc.ImportNode(xmlDocument.SelectSingleNode("//customparameter/Args"), true);
+            }
+        }
+
+        /// <summary>
         /// Save And Edit TaskManager.
         /// </summary>
         /// <param name="xmlDocument"></param>
@@ -129,7 +144,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             if (xmlDocument.SelectSingleNode("//CustomTaskType") != null)
             {
                 isCustomExtractJob = xmlDocument.SelectSingleNode("//CustomTaskType").InnerText.ToLower() == "extract";
-                this.CheckCustomExtractJob(xmlDocument, objXmlDoc, isCustomExtractJob, ref updatedArguments);
+                CheckCustomExtractJob(xmlDocument, objXmlDoc, isCustomExtractJob, ref updatedArguments);
             }
             if (isDataIntegratorJob)
             {
@@ -1094,21 +1109,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             objArgElement.InnerText = "-j jobid";
             objTmpElement.AppendChild(objArgElement);
             return scheduleDetails;
-        }
-
-        /// <summary>
-        /// Checks if a job is custom extracts job and sets some value.
-        /// </summary>
-        /// <param name="xmlDocument">The object XML document.</param>
-        /// <param name="objXmlDoc">The object XML document.</param>
-        /// <param name="isCustomExtractJob">Is Custom Extract Job.</param>
-        /// <param name="updatedArguments">The updatedArgument.</param>
-        private void CheckCustomExtractJob(XmlDocument xmlDocument, XmlDocument objXmlDoc, bool isCustomExtractJob, ref XmlNode updatedArguments)
-        {
-            if (isCustomExtractJob)
-            {
-                updatedArguments = objXmlDoc.ImportNode(xmlDocument.SelectSingleNode("//customparameter/Args"), true);
-            }
         }
 
         private readonly Func<string, string, string> MaxDateTime = (currentDate, startDate) => Convert.ToDateTime(currentDate) > Convert.ToDateTime(startDate) ? currentDate : Convert.ToDateTime(startDate).AddSeconds(-1).ToString();
