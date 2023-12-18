@@ -662,7 +662,7 @@ namespace Utilities.API.Helpers
                 "transactiontypechange" => objHelper.GetSecuritySettings(TRANSTYPECHANGEFUNCID, 1, userLogin.ClientId, userLogin),
                 "events" => objHelper.GetSecuritySettings(EVENTFUNCID, 0, userLogin.ClientId, userLogin),
                 "powerview" => Conversion.ConvertStrToBool(RMConfigurationManager.GetAppSetting(userLogin.Configuration, "ShowAssureClaimsZone", userLogin.ClientId, userLogin.objUser.NlsCode, userLogin.AuthToken)) && objHelper.GetSecuritySettings(SCREENDESIGNERFUNCID, 1, userLogin.ClientId, userLogin),
-                "feeschedule" => (!Conversion.ConvertStrToBool(RMConfigurationManager.GetAppSetting(userLogin.Configuration, "UseLegacyFeeSchedule", userLogin.ClientId, userLogin.objUser.NlsCode, userLogin.AuthToken))) && objSettings.IsBRSInstalled() && objHelper.GetSecuritySettings(FEESCHEDULEFUNCID, 1, userLogin.ClientId, userLogin),
+                "feeschedule" => (!Conversion.ConvertStrToBool(RMConfigurationManager.GetAppkeys("UseFeeScheduleLinux", userLogin.objRiskmasterDatabase.ConnectionString, userLogin.ClientId, userLogin.Configuration))) && objSettings.IsBRSInstalled() && objHelper.GetSecuritySettings(FEESCHEDULEFUNCID, 1, userLogin.ClientId, userLogin),
                 _ => true,
             };
             return isAllowed;
@@ -777,8 +777,8 @@ namespace Utilities.API.Helpers
                 "GmailSyncSetup" => objHelper.GetSecuritySettings(GMAILSYNCSETUP, 0, userLogin.ClientId, userLogin),
                 "signatureupload" => objHelper.GetSecuritySettings(SIGNATUREFUNCID, 0, userLogin.ClientId, userLogin),
                 "BRSSettings" => objHelper.BRSPermission(userLogin, objSettings, BRSSETTINGFNCID),
-                "BRSFeeTable" => Conversion.ConvertStrToBool(RMConfigurationManager.GetAppSetting(userLogin.Configuration, "UseLegacyFeeSchedule", userLogin.ClientId, userLogin.objUser.NlsCode, userLogin.AuthToken)) && objSettings.IsBRSInstalled() && objHelper.GetSecuritySettings(FEESCHEDULEFUNCID, 1, userLogin.ClientId, userLogin),
-                "BRSImportSchedule1" => Conversion.ConvertStrToBool(RMConfigurationManager.GetAppSetting(userLogin.Configuration, "UseLegacyFeeSchedule", userLogin.ClientId, userLogin.objUser.NlsCode, userLogin.AuthToken)) && objSettings.IsBRSInstalled() && objHelper.GetSecuritySettings(FEESCHEDULEFUNCID, 1, userLogin.ClientId, userLogin),
+                "BRSFeeTable" => Conversion.ConvertStrToBool(RMConfigurationManager.GetAppkeys("UseFeeScheduleLinux", userLogin.objRiskmasterDatabase.ConnectionString, userLogin.ClientId, userLogin.Configuration)) && objSettings.IsBRSInstalled() && objHelper.GetSecuritySettings(FEESCHEDULEFUNCID, 1, userLogin.ClientId, userLogin),
+                "BRSImportSchedule1" => Conversion.ConvertStrToBool(RMConfigurationManager.GetAppkeys("UseFeeScheduleLinux", userLogin.objRiskmasterDatabase.ConnectionString, userLogin.ClientId, userLogin.Configuration)) && objSettings.IsBRSInstalled() && objHelper.GetSecuritySettings(FEESCHEDULEFUNCID, 1, userLogin.ClientId, userLogin),
                 "ControlRequest" => objHelper.GetSecuritySettings(CONTROLREQUESTFUNCID, 0, userLogin.ClientId, userLogin),
                 "FiscalYearSetup" => objHelper.GetSecuritySettings(FISCALYEARSETUPFUNCID, 0, userLogin.ClientId, userLogin),
                 "VSSInterfaceLog" => objHelper.VssInterfaceLogPermission(userLogin, objSettings, VSSINTERFACELOGFUNCID),

@@ -1049,10 +1049,10 @@ namespace Claims.Scheduler.ImportFeeSchedule
                 string feeScheduleName = importFeeScheduleModel.FeeScheduleName.ToUpper();
 
                 DbFactory.ExecuteNonQuery(sODBCConnectionString, "CREATE TABLE CODE_RVU_CF_" + feeScheduleName + " (CPT VARCHAR(5),STATUS VARCHAR(1),MODIFIER VARCHAR(2)," +
-                    "MOD_LEVEL VARCHAR(2), WORK_RVU VARCHAR(10), NF_PE_RVU VARCHAR(10), PE_RVU VARCHAR(10), MPE_RVU VARCHAR(10), " +
-                    "CF VARCHAR(10), END_DATE VARCHAR(10) ,[DESC] VARCHAR(250))");
+                    "MOD_LEVEL VARCHAR(10), WORK_RVU VARCHAR(50), NF_PE_RVU VARCHAR(50), PE_RVU VARCHAR(50), MPE_RVU VARCHAR(50), " +
+                    "CF VARCHAR(50), END_DATE VARCHAR(10) ,[DESC] VARCHAR(250))");
                 DbFactory.ExecuteNonQuery(sODBCConnectionString, "CREATE TABLE GPCI_BY_ZIP_" + feeScheduleName + " (ZIP VARCHAR(5),STATE VARCHAR(2),MSA VARCHAR(5)," +
-                    "WORK_GPCI VARCHAR(10),PE_GPCI VARCHAR(10),ME_GPCI VARCHAR(10),MSA_NAME VARCHAR(50))");
+                    "WORK_GPCI VARCHAR(50),PE_GPCI VARCHAR(50),ME_GPCI VARCHAR(50),MSA_NAME VARCHAR(100))");
                 DbFactory.ExecuteNonQuery(sODBCConnectionString, "CREATE TABLE MODS_" + feeScheduleName + " (MOD_LEVEL VARCHAR(2),MODIFIER VARCHAR(2),MULTIPLIER BIGINT)");
 
                 if (isxlsxFile)
@@ -2071,10 +2071,10 @@ namespace Claims.Scheduler.ImportFeeSchedule
                 Database objDesDb = m_objWs.OpenDatabase(p_sTargetDb, false, false, "");
                 m_objWs.OpenDatabase(p_sSourceDb, 0, true, "dBASE IV;");
                 objDesDb.Execute("CREATE TABLE CODE_RVU_CF (CPT TEXT(5),STATUS TEXT(1),MODIFIER TEXT(2)," +
-                    "MOD_LEVEL TEXT(2),WORK_RVU TEXT(10), NF_PE_RVU TEXT(10), PE_RVU TEXT(10), MPE_RVU TEXT(10)," +
-                    "CF TEXT(10), END_DATE TEXT(10) ,[DESC] TEXT(100))", DatabaseTypeEnum.dbDecrypt);
+                    "MOD_LEVEL TEXT(10),WORK_RVU TEXT(50), NF_PE_RVU TEXT(50), PE_RVU TEXT(50), MPE_RVU TEXT(50)," +
+                    "CF TEXT(50), END_DATE TEXT(10) ,[DESC] TEXT(250))", DatabaseTypeEnum.dbDecrypt);
                 objDesDb.Execute("CREATE TABLE GPCI_BY_ZIP (ZIP TEXT(5),STATE TEXT(2),MSA TEXT(5)," +
-                    "WORK_GPCI TEXT(10),PE_GPCI TEXT(10),ME_GPCI TEXT(10),MSA_NAME TEXT(50))",
+                    "WORK_GPCI TEXT(50),PE_GPCI TEXT(50),ME_GPCI TEXT(50),MSA_NAME TEXT(100))",
                     DatabaseTypeEnum.dbDecrypt);
                 objDesDb.Execute("CREATE TABLE MODS (MOD_LEVEL TEXT(2),MODIFIER TEXT(2),MULTIPLIER LONG)",
                     DatabaseTypeEnum.dbDecrypt);
