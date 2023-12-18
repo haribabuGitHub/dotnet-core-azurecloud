@@ -1828,7 +1828,8 @@
             RMConfigurator objRMConfig = new RMConfigurator(this.configKeys);
             XsltSettings sets = new XsltSettings(true, true);
             var resolver = new XmlUrlResolver();
-            string pathName = RMConfigurator.CombineFilePath(objRMConfig.AppFilesPath, @"PowerViewUpgrade\xmlTransform.xslt");
+            //string pathName = RMConfigurator.CombineFilePath(objRMConfig.AppFilesPath, @"PowerViewUpgrade\xmlTransform.xslt");
+            string pathName = RMConfigurator.CombineFilePath(objRMConfig.AppFilesPath, Path.Combine("PowerViewUpgrade", "xmlTransform.xslt"));
             xslModify.Load(pathName, sets, resolver);
             foreach (string[] arrayItem in paramDetails.arrayAdminTables)
             {

@@ -58,7 +58,8 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     RMConfigurator objRMConfig = new RMConfigurator(configKeys);
                     XsltSettings sets = new XsltSettings(true, true);
                     var resolver = new XmlUrlResolver();
-                    string sPath = RMConfigurator.CombineFilePath(objRMConfig.AppFilesPath, @"PowerViewUpgrade\xmlTransform.xslt");
+                    //string sPath = RMConfigurator.CombineFilePath(objRMConfig.AppFilesPath, @"PowerViewUpgrade\xmlTransform.xslt");
+                    string sPath = RMConfigurator.CombineFilePath(objRMConfig.AppFilesPath, Path.Combine("PowerViewUpgrade", "xmlTransform.xslt"));
                     uxXsltTransform.Load(sPath, sets, resolver);
 
                 }

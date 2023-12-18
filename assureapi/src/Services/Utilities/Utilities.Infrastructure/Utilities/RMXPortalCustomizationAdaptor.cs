@@ -50,7 +50,8 @@
 
                 XslCompiledTransform xslt = new XslCompiledTransform();
                 RMConfigurator objRMConfig = new RMConfigurator(configKeys);
-                string sPath = RMConfigurator.CombineFilePath(objRMConfig.AppFilesPath, @"frameset\RmxPortalGroupAndUsersTransform.xsl");
+                //string sPath = RMConfigurator.CombineFilePath(objRMConfig.AppFilesPath, @"frameset\RmxPortalGroupAndUsersTransform.xsl");
+                string sPath = RMConfigurator.CombineFilePath(objRMConfig.AppFilesPath, Path.Combine("frameset", "RmxPortalGroupAndUsersTransform.xsl"));
                 xslt.Load(sPath);           
                 XmlDocument docToReturn = new XmlDocument();
                 MemoryStream objXmlStream = new MemoryStream();
