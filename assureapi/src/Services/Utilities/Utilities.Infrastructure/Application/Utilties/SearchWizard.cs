@@ -701,7 +701,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     {
                         sql = sql.Append(" UNION SELECT SEARCH_VIEW_DEF.SEQ_NUM AS SEQNUM, SEARCH_VIEW_DEF.FIELD_ID, FIELD_DESC, ITEM_TYPE, SUPP_FIELD_FLAG, QUERY_FIELD_TYPE , SEARCH_VIEW_DEF.IS_REQUIRED , SEARCH_DICTIONARY.DISPLAY_CAT ");
                         sql = sql.Append(" FROM SEARCH_VIEW_DEF, SEARCH_DICTIONARY");
-                        sql = sql.AppendFormat(" WHERE SEARCH_VIEW_DEF.FIELD_ID=SEARCH_DICTIONARY.FIELD_ID AND SUPP_FIELD_FLAG=0 AND SEARCH_VIEW_DEF.VIEW_ID ={0} ", iViewId);
+                        sql = sql.AppendFormat(" WHERE SEARCH_VIEW_DEF.FIELD_ID=SEARCH_DICTIONARY.FIELD_ID AND SUPP_FIELD_FLAG=0 AND SEARCH_DICTIONARY.IS_UX<>1 AND SEARCH_VIEW_DEF.VIEW_ID ={0} ", iViewId);
                     }
                     sql = sql.Append(" ORDER BY SEQNUM");
                     SetUpdateFldsToDispAttributes(iCatId, sql, p_objXmlDoc, objFirstAccessStep2, objFirstAccessStep3, objSys, strDictResourceValues);
@@ -929,7 +929,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
             if (iCatId != 20)
             {
-                sSQL = "SELECT DISPLAY_CAT,FIELD_ID,FIELD_DESC,FIELD_TYPE,FIELD_TABLE,FIELD_NAME FROM SEARCH_DICTIONARY WHERE CAT_ID = " + iCatId;
+                sSQL = "SELECT DISPLAY_CAT,FIELD_ID,FIELD_DESC,FIELD_TYPE,FIELD_TABLE,FIELD_NAME FROM SEARCH_DICTIONARY WHERE CAT_ID = " + iCatId + " AND SEARCH_DICTIONARY.IS_UX<>1 ";
                 if (iCatId == 2)
                 {
                     sSQL += "AND FIELD_TABLE != 'CLAIM' AND FIELD_TABLE != 'ADJUSTER_ENTITY' ";
