@@ -340,7 +340,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 		{
 			MdbFilesList mdbFilesList = new ();
 
-            string sSQL = "SELECT FEESCHD_NAME, DB_PATH, CALC_TYPE FROM BRS_FEESCHD WHERE IS_FEESCH_CONVERT != 1 AND (DB_PATH !='' OR DB_PATH != NULL) ";
+            string sSQL = "SELECT FEESCHD_NAME, DB_PATH, CALC_TYPE FROM BRS_FEESCHD WHERE IS_FEESCH_CONVERT != 1 AND DB_PATH IS NOT NULL";
 
             if (!string.IsNullOrEmpty(lookupSearchFilter))
             {
