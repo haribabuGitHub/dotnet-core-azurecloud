@@ -37,5 +37,7 @@ namespace Utilities.Application.Models.TaskManager
         /// </summary>
         public DASupplementals DynamicSupplementals { get; set; }
 
+        public bool ProcessDynamicSupplementals { get; set; } = false;
+
     }
 }

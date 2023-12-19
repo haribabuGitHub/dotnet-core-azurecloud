@@ -72,7 +72,16 @@ namespace Utilities.API.Helpers.TaskManager
                 suppReq.FileFormat = "CSV";
                 suppReq.ImportType = "Payment";
                 suppReq.UserLogin = userLogin;
-                suppReq.OptionsetId = optionsetId;
+                if (optionsetId >= 0 && pus.ImportType.ToLower() == "paymentdetails")
+                {
+                    suppReq.OptionsetId = 0;
+                    suppReq.ConfigId = helper.GetConfigId(suppReq.TaskTypeId, suppReq.SubTaskId, userLogin, configName);
+                }
+                else
+                {
+                    suppReq.OptionsetId = optionsetId;
+                }
+
                 pus.DynamicSupplementals = helper.GetSupplementalInfo(suppReq);
             }
 
@@ -94,7 +103,6 @@ namespace Utilities.API.Helpers.TaskManager
                 throw new RMAppException(Globalization.GetString("TaskUpdate.InvalidScheduleId.Error", userLogin.ClientId));
             }
 
-            ValidateDynamicSupplementals(pus, userLogin);
             pus.TaskManager.SystemModuleName = TMConstants.PUSConst;
             ImportExtractHelper importExtract = new (userLogin);
             pus.TaskManager.SubTaskId = importExtract.GetSubTaskId(pus.TaskManager.TaskType, TMConstants.SubTaskImport, out string subTaskName);
@@ -113,6 +121,16 @@ namespace Utilities.API.Helpers.TaskManager
                 ConfigName = TMConstants.PUSTaskNameConst,
                 ImportToolsOptionset = PUSImportOptionSet(pus, userLogin),
             };
+            if (pus.ImportType.ToLower() == "payment")
+            {
+                objTMModel.ProcessDynamicSupplementals = true;
+                ValidateDynamicSupplementals(pus, userLogin);
+            }
+            else
+            {
+                objTMModel.ProcessDynamicSupplementals = false;
+            }
+
             objTMModel.DynamicSupplementals = pus.DynamicSupplementals;
             importExtract.ProcessRequest(objTMModel, pus.TaskManager.CronExpression, pus.TaskManager.CronType, configKeys);
             return false;
@@ -139,25 +157,11 @@ namespace Utilities.API.Helpers.TaskManager
                 string concatenatedFieldNames = string.Join(", ", duplicateObj.Select(p => p.SourceFieldName));
                 if (duplicateFields.Count == 1)
                 {
-                    try
-                    {
-                        throw new RMAppException(string.Format(Globalization.GetString("singleDuplicateFieldValidation", userLogin.ClientId), concatenatedFields, concatenatedFieldNames));
-                    }
-                    catch (Exception)
-                    {
-                        throw new RMAppException(string.Format("The Supplemental Field(s) {0} is mapped multiple times with the Field(s) : {1}. Resource Key value from database is  {2}", concatenatedFields, concatenatedFieldNames, Globalization.GetString("singleDuplicateFieldValidation", userLogin.ClientId)));
-                    }
+                   throw new RMAppException(string.Format(Globalization.GetString("singleDuplicateFieldValidation", userLogin.ClientId), concatenatedFields, concatenatedFieldNames));
                 }
                 else
                 {
-                    try
-                    {
-                        throw new RMAppException(string.Format(Globalization.GetString("multipleDuplicateFieldValidation", userLogin.ClientId), concatenatedFields, concatenatedFieldNames));
-                    }
-                    catch (Exception)
-                    {
-                        throw new RMAppException(string.Format("The Supplemental Field(s) {0} are mapped multiple times with the Field(s) : {1}. Resource Key value from database is  {2}", concatenatedFields, concatenatedFieldNames, Globalization.GetString("multipleDuplicateFieldValidation", userLogin.ClientId)));
-                    }
+                   throw new RMAppException(string.Format(Globalization.GetString("multipleDuplicateFieldValidation", userLogin.ClientId), concatenatedFields, concatenatedFieldNames));
                 }
             }
         }

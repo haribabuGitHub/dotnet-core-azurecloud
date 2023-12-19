@@ -84,6 +84,33 @@ namespace Utilities.API.Helpers.TaskManager
         }
 
         /// <summary>
+        /// Get config id.
+        /// </summary>
+        /// <param name="taskTypeId">taskTypeId.</param>
+        /// <param name="subTaskTypeId">subTaskTypeId.</param>
+        /// <param name="userLogin">userLogin.</param>
+        /// <param name="configName">configName.</param>
+        /// <returns>return config id.</returns>
+        public int GetConfigId(int taskTypeId, int subTaskTypeId, UserLogin userLogin, string configName)
+        {
+            StringBuilder configWhereClause = new StringBuilder();
+            configWhereClause.AppendFormat(@" TASK_TYPE_ID = {0}", taskTypeId);
+            configWhereClause.AppendFormat(@" AND SUB_TASK_ID = {0} ", subTaskTypeId);
+            configWhereClause.AppendFormat(@" AND DSNID = {0} ", userLogin.objRiskmasterDatabase.DataSourceId);
+            if (!string.IsNullOrEmpty(configName))
+            {
+                configWhereClause.AppendFormat(@" AND CONFIG_NAME = '{0}'", configName);
+            }
+
+            if (userLogin.UserId != 0)
+            {
+                configWhereClause.AppendFormat(@" AND USERID = {0}", userLogin.UserId);
+            }
+
+            return Convert.ToInt32(CheckIfEntryExists("DATA_INTEGRATOR_CONFIG", "CONFIG_ID", userLogin.ConnectionStrings.TaskManagerDataSource, configWhereClause.ToString()));
+        }
+
+        /// <summary>
         /// Gets optionset config json.
         /// </summary>
         /// <param name="iOptionsetId">iOptionsetId.</param>
@@ -1007,8 +1034,10 @@ namespace Utilities.API.Helpers.TaskManager
         /// <param name="tmModel">model with parameters.</param>
         private void SaveDynamicSupplementalsToImportOptionset(ImportExtractOptions tmModel)
         {
-            DASupplementals dynamicSupplementals = tmModel.DynamicSupplementals;
-            List<ImportTools.Models.MappingConfigField> mappedFields = new List<ImportTools.Models.MappingConfigField>();
+            if (tmModel.ProcessDynamicSupplementals)
+            {
+                DASupplementals dynamicSupplementals = tmModel.DynamicSupplementals;
+                List<ImportTools.Models.MappingConfigField> mappedFields = new List<ImportTools.Models.MappingConfigField>();
 
             if (dynamicSupplementals != null)
             {
@@ -1037,7 +1066,8 @@ namespace Utilities.API.Helpers.TaskManager
                     }
                 });
 
-                tmModel.SuppConfigJson = JsonConvert.SerializeObject(dynamicSupplementals);
+                    tmModel.SuppConfigJson = JsonConvert.SerializeObject(dynamicSupplementals);
+                }
             }
         }
 
@@ -1204,15 +1234,19 @@ namespace Utilities.API.Helpers.TaskManager
         /// <returns>Option Set Id from Tm_optionset table.</returns>
         private int SaveTMOptionsetForImport(ImportExtractOptions importToolOption)
         {
-            importToolOption.DynamicSupplementals?.SupplementalsInfo.ForEach(suppInfo =>
-                {
-                    var mappedQuery = suppInfo.SuppMapping.Where(x => x.MapFlag && x.DynamicSupplemental);
-                    if (mappedQuery != null)
+            if (importToolOption.ProcessDynamicSupplementals)
+            {
+                importToolOption.DynamicSupplementals?.SupplementalsInfo.ForEach(suppInfo =>
                     {
-                        List<ImportTools.Models.MappingConfigField> mappedFields = mappedQuery.ToList();
-                        importToolOption.SuppConfigJson = JsonConvert.SerializeObject(mappedFields);
-                    }
-                });
+                        var mappedQuery = suppInfo.SuppMapping.Where(x => x.MapFlag && x.DynamicSupplemental);
+                        if (mappedQuery != null)
+                        {
+                            List<ImportTools.Models.MappingConfigField> mappedFields = mappedQuery.ToList();
+                            importToolOption.SuppConfigJson = JsonConvert.SerializeObject(mappedFields);
+                        }
+                    });
+            }
+
             return this.SaveOptionSetJson(importToolOption, importToolOption.ImportToolsOptionset);
         }
 
