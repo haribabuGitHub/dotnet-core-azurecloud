@@ -196,8 +196,8 @@
                 objXmlFileName = (XmlElement)p_objXmlIn.SelectSingleNode("//FileName");
                 sPdfFileName = objXmlFileName.InnerText;
                 RMConfigurator objRMConfig = new RMConfigurator(configKeys);
-                sPDFFilePath = RMConfigurator.CombineFilePath(objRMConfig.UserDataPath, @"froi");
-                sPDFFilePath += "\\" + sPdfFileName;
+                sPDFFilePath = RMConfigurator.CombineFilePath(objRMConfig.UserDataPath, Path.Combine("froi"));
+                sPDFFilePath = Path.Combine(sPDFFilePath, sPdfFileName);
 
                 objMemoryStream = CreateStream(sPDFFilePath);
 
@@ -241,8 +241,8 @@
                 objXmlFileName = (XmlElement)p_objXmlIn.SelectSingleNode("//FileName");
                 sPdfFileName = objXmlFileName.InnerText;
                 RMConfigurator objRMConfig = new RMConfigurator(configKeys);
-                sPDFFilePath = RMConfigurator.CombineFilePath(objRMConfig.UserDataPath, @"froi");
-                sPDFFilePath += "\\" + sPdfFileName;
+                sPDFFilePath = RMConfigurator.CombineFilePath(objRMConfig.UserDataPath, Path.Combine("froi"));
+                sPDFFilePath = Path.Combine(sPDFFilePath, sPdfFileName);
 
                 File.Delete(sPDFFilePath);
 

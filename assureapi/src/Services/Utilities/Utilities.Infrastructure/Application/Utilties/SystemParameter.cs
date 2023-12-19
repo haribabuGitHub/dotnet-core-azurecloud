@@ -4134,12 +4134,12 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                         RMConfigurator objRMConfig = new RMConfigurator(configKeys);
                         if (objDBCon.DatabaseType.ToString() == Constants.DB_SQLSRVR)
                         {
-                            string sPath = RMConfigurator.CombineFilePath(objRMConfig.AppFilesPath, @"Claims\Comment_SQL_Trigger.sql");
+                            string sPath = RMConfigurator.CombineFilePath(objRMConfig.AppFilesPath, Path.Combine("Claims", "Comment_SQL_Trigger.sql"));
                             ExcecuteScript(sPath, objDBCon);
                         }
                         else if (objDBCon.DatabaseType.ToString() == Constants.DB_ORACLE)
                         {
-                            string sPath = RMConfigurator.CombineFilePath(objRMConfig.AppFilesPath, @"Claims\Comment_Oracle_Trigger.sql");
+                            string sPath = RMConfigurator.CombineFilePath(objRMConfig.AppFilesPath, Path.Combine("Claims", "Comment_Oracle_Trigger.sql"));
                             ExcecuteScript(sPath, objDBCon);
                         }
                     }

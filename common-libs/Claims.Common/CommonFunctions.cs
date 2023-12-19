@@ -1879,11 +1879,11 @@
                 RMConfigurator objRMConfig = new RMConfigurator(appConfigKeys);
                 if (!string.IsNullOrEmpty(sClientName))
                 {
-                    return RMConfigurator.CombineFilePath(objRMConfig.AppFilesPath, p_sKey) + @"\" + sClientName + @"\";
+                    return Path.Combine(RMConfigurator.CombineFilePath(objRMConfig.AppFilesPath, p_sKey), sClientName, "");
                 }
                 else
                 {
-                    return RMConfigurator.CombineFilePath(objRMConfig.AppFilesPath, p_sKey) + @"\";
+                    return Path.Combine(RMConfigurator.CombineFilePath(objRMConfig.AppFilesPath, p_sKey), "");
                 }
             }
             catch (RMAppException)
