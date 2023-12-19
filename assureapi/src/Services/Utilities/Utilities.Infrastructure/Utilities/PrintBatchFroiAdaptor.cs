@@ -197,7 +197,7 @@
                 sPdfFileName = objXmlFileName.InnerText;
                 RMConfigurator objRMConfig = new RMConfigurator(configKeys);
                 sPDFFilePath = RMConfigurator.CombineFilePath(objRMConfig.UserDataPath, Path.Combine("froi"));
-                sPDFFilePath += "\\" + sPdfFileName;
+                sPDFFilePath = Path.Combine(sPDFFilePath, sPdfFileName);
 
                 objMemoryStream = CreateStream(sPDFFilePath);
 
