@@ -35,8 +35,6 @@ namespace Claims.Scheduler.ExtractTool
         {
             try
             {
-                string viewdatasorce = configKeys.GetValue<string>("ConnectionStrings:ViewDataSource");
-                this.jobLogger.LogError(viewdatasorce);
 
                 this.parms.Add("RiskmasterAPI", configKeys.GetValue<string>("RiskmasterAPI"));
                 this.parms.Add("SearchAPI", configKeys.GetValue<string>("SearchAPI"));
