@@ -326,7 +326,7 @@ namespace Claims.Scheduler.ImportFeeSchedule
             int iDefPerc = 0;
 
             string sSQL = "INSERT INTO BRS_FEESCHD (CALC_TYPE, DB_PATH, FEESCHD_NAME) VALUES" +
-                             " (" + feeSchedType + ",'','" + feeSchedName + "')";
+                              " (" + feeSchedType + ",'','" + feeSchedName + "')";
             DbFactory.ExecuteNonQuery(m_sConnStr, sSQL);
 
 
@@ -1033,6 +1033,7 @@ namespace Claims.Scheduler.ImportFeeSchedule
             string sRVUname = "";
             string sGPCIname = "";
             string sModsname = "";
+            string columnsName = string.Empty;
 
             try
             {
@@ -1056,12 +1057,30 @@ namespace Claims.Scheduler.ImportFeeSchedule
                 string feeScheduleName = importFeeScheduleModel.FeeScheduleName.ToUpper()?.Trim()?.Replace(" ", "");
                 string fileName = importFeeScheduleModel.FeeScheduleName.ToUpper();
 
-                DbFactory.ExecuteNonQuery(sODBCConnectionString, "CREATE TABLE CODE_RVU_CF_" + feeScheduleName + " (CPT VARCHAR(5),STATUS VARCHAR(1),MODIFIER VARCHAR(2)," +
-                    "MOD_LEVEL VARCHAR(10), WORK_RVU VARCHAR(50), NF_PE_RVU VARCHAR(50), PE_RVU VARCHAR(50), MPE_RVU VARCHAR(50), " +
-                    "CF VARCHAR(50), END_DATE VARCHAR(10) ,[DESC] VARCHAR(250))");
-                DbFactory.ExecuteNonQuery(sODBCConnectionString, "CREATE TABLE GPCI_BY_ZIP_" + feeScheduleName + " (ZIP VARCHAR(5),STATE VARCHAR(2),MSA VARCHAR(5)," +
-                    "WORK_GPCI VARCHAR(50),PE_GPCI VARCHAR(50),ME_GPCI VARCHAR(50),MSA_NAME VARCHAR(100))");
-                DbFactory.ExecuteNonQuery(sODBCConnectionString, "CREATE TABLE MODS_" + feeScheduleName + " (MOD_LEVEL VARCHAR(2),MODIFIER VARCHAR(2),MULTIPLIER BIGINT)");
+                if (DbFactory.GetDatabaseType(sODBCConnectionString) == eDatabaseType.DBMS_IS_SQLSRVR)
+                {
+                    DbFactory.ExecuteNonQuery(sODBCConnectionString, "CREATE TABLE CODE_RVU_CF_" + feeScheduleName + " (CPT VARCHAR(5),STATUS VARCHAR(1),MODIFIER VARCHAR(2)," +
+                   "MOD_LEVEL VARCHAR(10), WORK_RVU VARCHAR(50), NF_PE_RVU VARCHAR(50), PE_RVU VARCHAR(50), MPE_RVU VARCHAR(50), " +
+                   "CF VARCHAR(50), END_DATE VARCHAR(10) ,[DESC] VARCHAR(250))");
+                    DbFactory.ExecuteNonQuery(sODBCConnectionString, "CREATE TABLE GPCI_BY_ZIP_" + feeScheduleName + " (ZIP VARCHAR(5),STATE VARCHAR(2),MSA VARCHAR(5)," +
+                        "WORK_GPCI VARCHAR(50),PE_GPCI VARCHAR(50),ME_GPCI VARCHAR(50),MSA_NAME VARCHAR(100))");
+                    DbFactory.ExecuteNonQuery(sODBCConnectionString, "CREATE TABLE MODS_" + feeScheduleName + " (MOD_LEVEL VARCHAR(2),MODIFIER VARCHAR(2),MULTIPLIER BIGINT)");
+
+                    columnsName = "CPT,STATUS,MODIFIER,MOD_LEVEL,WORK_RVU,NF_PE_RVU,PE_RVU,MPE_RVU,CF,END_DATE,[DESC]";
+
+                }
+                else if (DbFactory.GetDatabaseType(sODBCConnectionString) == eDatabaseType.DBMS_IS_ORACLE)
+                {
+                    DbFactory.ExecuteNonQuery(sODBCConnectionString, "CREATE TABLE CODE_RVU_CF_" + feeScheduleName + " (CPT VARCHAR2(5),STATUS VARCHAR2(1),MODIFIER VARCHAR2(2)," +
+                  "MOD_LEVEL VARCHAR2(10), WORK_RVU VARCHAR2(50), NF_PE_RVU VARCHAR2(50), PE_RVU VARCHAR2(50), MPE_RVU VARCHAR2(50), " +
+                  "CF VARCHAR2(50), END_DATE VARCHAR2(10) ," + "\"DESC\"" + " VARCHAR2(250))");
+                    DbFactory.ExecuteNonQuery(sODBCConnectionString, "CREATE TABLE GPCI_BY_ZIP_" + feeScheduleName + " (ZIP VARCHAR2(5),STATE VARCHAR2(2),MSA VARCHAR2(5)," +
+                        "WORK_GPCI VARCHAR2(50),PE_GPCI VARCHAR2(50),ME_GPCI VARCHAR2(50),MSA_NAME VARCHAR2(100))");
+                    DbFactory.ExecuteNonQuery(sODBCConnectionString, "CREATE TABLE MODS_" + feeScheduleName + " (MOD_LEVEL VARCHAR2(2),MODIFIER VARCHAR2(2),MULTIPLIER NUMBER(38))");
+
+                    columnsName = "CPT,STATUS,MODIFIER,MOD_LEVEL,WORK_RVU,NF_PE_RVU,PE_RVU,MPE_RVU,CF,END_DATE," + "\"DESC\"";
+
+                }
 
                 if (isxlsxFile)
                 {
@@ -1069,7 +1088,7 @@ namespace Claims.Scheduler.ImportFeeSchedule
                 }
                 else
                 {
-                    ImportExcelFile(p_sSourceDb, sRVUname, "CODE_RVU_CF_" + feeScheduleName + "", "CPT,STATUS,MODIFIER,MOD_LEVEL,WORK_RVU,NF_PE_RVU,PE_RVU,MPE_RVU,CF,END_DATE,[DESC]", 1, 13, 11);
+                    ImportExcelFile(p_sSourceDb, sRVUname, "CODE_RVU_CF_" + feeScheduleName + "", columnsName, 1, 13, 11);
                     ImportExcelFile(p_sSourceDb, sGPCIname, "GPCI_BY_ZIP_" + feeScheduleName + "", "ZIP,STATE,MSA,WORK_GPCI,PE_GPCI,ME_GPCI,MSA_NAME", 1, 8, 7);
                     ImportExcelFile(p_sSourceDb, sModsname, "MODS_" + feeScheduleName + "", "MOD_LEVEL,MODIFIER,MULTIPLIER", 1, 9, 3);
                 }
@@ -1095,7 +1114,7 @@ namespace Claims.Scheduler.ImportFeeSchedule
                 dbConnection.Open();
                 DbCommand command = dbConnection.CreateCommand();
 
-                string filePath = Path.Combine(p_sSourcePath, p_sSourceFile);
+                string filePath = Path.Combine(p_sSourcePath, p_sSourceFile.ToUpper());
                 using SpreadsheetDocument spreadSheetDocument = SpreadsheetDocument.Open(filePath, false);
                 IEnumerable<Sheet> sheets = spreadSheetDocument.WorkbookPart.Workbook.GetFirstChild<DocumentFormat.OpenXml.Spreadsheet.Sheets>().Elements<Sheet>();
                 string relationshipId = sheets.Last().Id.Value;
