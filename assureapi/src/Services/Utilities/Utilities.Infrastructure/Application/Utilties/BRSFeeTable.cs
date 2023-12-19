@@ -274,7 +274,27 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         {
             if (string.IsNullOrEmpty(feeScheduleList.feeScheduleList[i].UploadStatus) || feeScheduleList.feeScheduleList[i].UploadStatus.Equals("0"))
             {
-                feeScheduleList.feeScheduleList[i].UploadStatus = isLinux ? "11" : "3";
+                if (isLinux)
+                {
+                    var isActionRequried = Conversion.ConvertObjToInt(feeScheduleList.feeScheduleList[i].DbType, m_iClientId) switch
+                    {
+                        0 or 1 or 2 or 3 or 4 or 7 or 8 or 13 => true,
+                        _ => false,
+                    };
+
+                    if (isActionRequried)
+                    {
+                        feeScheduleList.feeScheduleList[i].UploadStatus = "11";
+                    }
+                    else
+                    {
+                        feeScheduleList.feeScheduleList[i].UploadStatus = "3";
+                    }
+                }
+                else
+                {
+                    feeScheduleList.feeScheduleList[i].UploadStatus = "3";
+                }
             }
         }
       

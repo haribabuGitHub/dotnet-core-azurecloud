@@ -381,7 +381,8 @@ namespace Claims.Scheduler.ImportFeeSchedule
             {
                 m_logger.LogInformation("Import WC 2000");
                 string sODBCConnectionString = m_sConnStr;
-                string feeScheduleName = m_sFeeSchedName.ToUpper();
+                string feeScheduleName = m_sFeeSchedName.ToUpper()?.Trim()?.Replace(" ", "");
+                string fileName = m_sFeeSchedName.ToUpper();
 
                 if (DbFactory.GetDatabaseType(sODBCConnectionString) == eDatabaseType.DBMS_IS_ORACLE)
                 {
@@ -412,7 +413,7 @@ namespace Claims.Scheduler.ImportFeeSchedule
                 };
                 if (isxlsxFile)
                 {
-                    ExtractExcelSheetValues(Path.Combine(p_sSourceDb, feeScheduleName + ".xlsx"), m_sConnStr, feeScheduleName);
+                    ExtractExcelSheetValues(Path.Combine(p_sSourceDb, fileName + ".XLSX"), m_sConnStr, feeScheduleName);
                 }
                 else
                 {
@@ -572,9 +573,9 @@ namespace Claims.Scheduler.ImportFeeSchedule
         {
             try
             {
-
                 string sODBCConnectionString = m_sConnStr;
-                string feeScheduleName = m_sFeeSchedName.ToUpper();
+                string feeScheduleName = m_sFeeSchedName.ToUpper()?.Trim()?.Replace(" ","");
+                string fileName = m_sFeeSchedName.ToUpper();
 
                 if (DbFactory.GetDatabaseType(sODBCConnectionString) == eDatabaseType.DBMS_IS_ORACLE)
                 {
@@ -605,7 +606,7 @@ namespace Claims.Scheduler.ImportFeeSchedule
 
                 if (isxlsxFile)
                 {
-                    ExtractExcelSheetValues(Path.Combine(p_sSourceDb, feeScheduleName + ".xlsx"), m_sConnStr, feeScheduleName);
+                    ExtractExcelSheetValues(Path.Combine(p_sSourceDb, fileName + ".XLSX"), m_sConnStr, feeScheduleName);
                 }
                 else
                 {
@@ -629,8 +630,8 @@ namespace Claims.Scheduler.ImportFeeSchedule
             try
             {
                 string sODBCConnectionString = m_sConnStr;
-                string feeScheduleName = m_sFeeSchedName.ToUpper();
-
+                string feeScheduleName = m_sFeeSchedName.ToUpper()?.Trim()?.Replace(" ", "");
+                string fileName = m_sFeeSchedName.ToUpper();
 
                 if (DbFactory.GetDatabaseType(sODBCConnectionString) == eDatabaseType.DBMS_IS_ORACLE)
                 {
@@ -661,7 +662,7 @@ namespace Claims.Scheduler.ImportFeeSchedule
 
                 if (isxlsxFile)
                 {
-                    ExtractExcelSheetValues(Path.Combine(p_sSourceDb, feeScheduleName + ".xlsx"), m_sConnStr, feeScheduleName);
+                    ExtractExcelSheetValues(Path.Combine(p_sSourceDb, fileName + ".XLSX"), m_sConnStr, feeScheduleName);
                 }
                 else
                 {
@@ -684,7 +685,8 @@ namespace Claims.Scheduler.ImportFeeSchedule
         {
             string sStateCode = "";
             string sStartYr;
-            string feeScheduleName = m_sFeeSchedName.ToUpper();
+            string feeScheduleName = m_sFeeSchedName.ToUpper()?.Trim()?.Replace(" ", "");
+            string fileName = m_sFeeSchedName.ToUpper();
             StateModel stateModel = new();
             try
             {
@@ -724,7 +726,7 @@ namespace Claims.Scheduler.ImportFeeSchedule
 
                 if (isxlsxFile)
                 {
-                    ExtractExcelSheetValues(Path.Combine(p_sSourceDb, feeScheduleName + ".xlsx"), m_sConnStr, feeScheduleName);
+                    ExtractExcelSheetValues(Path.Combine(p_sSourceDb, fileName + ".XLSX"), m_sConnStr, feeScheduleName);
                 }
                 else
                 {
@@ -784,7 +786,8 @@ namespace Claims.Scheduler.ImportFeeSchedule
             try
             {
                 string sODBCConnectionString = m_sConnStr;
-                string feeScheduleName = m_sFeeSchedName.ToUpper();
+                string feeScheduleName = m_sFeeSchedName.ToUpper()?.Trim()?.Replace(" ", "");
+                string fileName = m_sFeeSchedName.ToUpper();
 
                 if (DbFactory.GetDatabaseType(sODBCConnectionString) == eDatabaseType.DBMS_IS_ORACLE)
                 {
@@ -822,7 +825,7 @@ namespace Claims.Scheduler.ImportFeeSchedule
 
                 if (isxlsxFile)
                 {
-                    ExtractExcelSheetValues(Path.Combine(p_sSourceDb, feeScheduleName + ".xlsx"), m_sConnStr, feeScheduleName);
+                    ExtractExcelSheetValues(Path.Combine(p_sSourceDb, fileName + ".XLSX"), m_sConnStr, feeScheduleName);
                 }
                 else
                 {
@@ -847,7 +850,8 @@ namespace Claims.Scheduler.ImportFeeSchedule
             try
             {
                 string sODBCConnectionString = m_sConnStr;
-                string feeScheduleName = m_sFeeSchedName.ToUpper();
+                string feeScheduleName = m_sFeeSchedName.ToUpper()?.Trim()?.Replace(" ", "");
+                string fileName = m_sFeeSchedName.ToUpper();
 
                 if (DbFactory.GetDatabaseType(sODBCConnectionString) == eDatabaseType.DBMS_IS_ORACLE)
                 {
@@ -883,7 +887,7 @@ namespace Claims.Scheduler.ImportFeeSchedule
 
                 if (isxlsxFile)
                 {
-                    ExtractExcelSheetValues(Path.Combine(p_sSourceDb, feeScheduleName + ".xlsx"), m_sConnStr, feeScheduleName);
+                    ExtractExcelSheetValues(Path.Combine(p_sSourceDb, fileName + ".XLSX"), m_sConnStr, feeScheduleName);
                 }
                 else
                 {
@@ -907,7 +911,8 @@ namespace Claims.Scheduler.ImportFeeSchedule
             try
             {
                 string sODBCConnectionString = m_sConnStr;
-                string feeScheduleName = m_sFeeSchedName.ToUpper();
+                string feeScheduleName = m_sFeeSchedName.ToUpper()?.Trim()?.Replace(" ", "");
+                string fileName = m_sFeeSchedName.ToUpper();
 
                 if (DbFactory.GetDatabaseType(sODBCConnectionString) == eDatabaseType.DBMS_IS_ORACLE)
                 {
@@ -940,7 +945,7 @@ namespace Claims.Scheduler.ImportFeeSchedule
 
                 if (isxlsxFile)
                 {
-                    ExtractExcelSheetValues(Path.Combine(p_sSourceDb, feeScheduleName + ".xlsx"), m_sConnStr, feeScheduleName);
+                    ExtractExcelSheetValues(Path.Combine(p_sSourceDb, fileName + ".XLSX"), m_sConnStr, feeScheduleName);
                 }
                 else
                 {
@@ -964,7 +969,8 @@ namespace Claims.Scheduler.ImportFeeSchedule
             try
             {
                 string sODBCConnectionString = m_sConnStr;
-                string feeScheduleName = m_sFeeSchedName.ToUpper();
+                string feeScheduleName = m_sFeeSchedName.ToUpper()?.Trim()?.Replace(" ", "");
+                string fileName = m_sFeeSchedName.ToUpper();
 
                 if (DbFactory.GetDatabaseType(sODBCConnectionString) == eDatabaseType.DBMS_IS_SQLSRVR)
                 {
@@ -1003,7 +1009,7 @@ namespace Claims.Scheduler.ImportFeeSchedule
 
                 if (isxlsxFile)
                 {
-                    ExtractExcelSheetValues(Path.Combine(p_sSourceDb, feeScheduleName + ".xlsx"), m_sConnStr, feeScheduleName);
+                    ExtractExcelSheetValues(Path.Combine(p_sSourceDb, fileName + ".XLSX"), m_sConnStr, feeScheduleName);
                 }
                 else
                 {
@@ -1046,7 +1052,9 @@ namespace Claims.Scheduler.ImportFeeSchedule
                 }
 
                 string sODBCConnectionString = m_sConnStr;
-                string feeScheduleName = importFeeScheduleModel.FeeScheduleName.ToUpper();
+
+                string feeScheduleName = importFeeScheduleModel.FeeScheduleName.ToUpper()?.Trim()?.Replace(" ", "");
+                string fileName = importFeeScheduleModel.FeeScheduleName.ToUpper();
 
                 DbFactory.ExecuteNonQuery(sODBCConnectionString, "CREATE TABLE CODE_RVU_CF_" + feeScheduleName + " (CPT VARCHAR(5),STATUS VARCHAR(1),MODIFIER VARCHAR(2)," +
                     "MOD_LEVEL VARCHAR(10), WORK_RVU VARCHAR(50), NF_PE_RVU VARCHAR(50), PE_RVU VARCHAR(50), MPE_RVU VARCHAR(50), " +
@@ -1057,7 +1065,7 @@ namespace Claims.Scheduler.ImportFeeSchedule
 
                 if (isxlsxFile)
                 {
-                    ExtractExcelSheetValues(Path.Combine(p_sSourceDb, feeScheduleName + ".xlsx"), m_sConnStr, feeScheduleName);
+                    ExtractExcelSheetValues(Path.Combine(p_sSourceDb, fileName + ".XLSX"), m_sConnStr, feeScheduleName);
                 }
                 else
                 {
