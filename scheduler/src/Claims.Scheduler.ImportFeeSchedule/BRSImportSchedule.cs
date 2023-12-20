@@ -514,12 +514,12 @@ namespace Claims.Scheduler.ImportFeeSchedule
 
         private static void EsacapReserveKeyForSQL(string m_sConnStr, List<string> columsList)
         {
-            if (DbFactory.GetDatabaseType(m_sConnStr) == eDatabaseType.DBMS_IS_SQLSRVR)
+            for (int i = 0; i < columsList.Count; i++)
             {
-                for (int i = 0; i < columsList.Count; i++)
-                {
-                    string columnName = columsList[i];
+                string columnName = columsList[i];
 
+                if (DbFactory.GetDatabaseType(m_sConnStr) == eDatabaseType.DBMS_IS_SQLSRVR)
+                {
                     switch (columnName)
                     {
                         case "DESC":
@@ -538,6 +538,31 @@ namespace Claims.Scheduler.ImportFeeSchedule
                             columsList[i] = "[PERCENT]";
                             break;
                     }
+                }
+                else if (DbFactory.GetDatabaseType(m_sConnStr) == eDatabaseType.DBMS_IS_ORACLE)
+                {
+                    switch (columnName)
+                    {
+                        case "DESC":
+                            columsList[i] = "\"DESC\"";
+                            break;
+                        case "STATUS":
+                            columsList[i] = "\"STATUS\"";
+                            break;
+                        case "STATE":
+                            columsList[i] = "\"STATE\"";
+                            break;
+                        case "PERCENT":
+                            columsList[i] = "\"PERCENT\"";
+                            break;
+                        case "MOD":
+                            columsList[i] = "\"MOD\"";
+                            break;
+                        case "COUNT":
+                            columsList[i] = "\"COUNT\"";
+                            break;
+                    }
+
                 }
             }
         }
@@ -1263,6 +1288,24 @@ namespace Claims.Scheduler.ImportFeeSchedule
                     case "RVU/FEE":
                         sReturnFieldName = "RVUFEE";
                         break;
+                    case "DESC":
+                        sReturnFieldName = "\"DESC\"";
+                        break;
+                    case "PERCENT":
+                        sReturnFieldName = "\"PERCENT\"";
+                        break;
+                    case "INDICATOR":
+                        sReturnFieldName = "\"INDICATOR\"";
+                        break;
+                    case "STATE":
+                        sReturnFieldName = "\"STATE\"";
+                        break;
+                    case "MOD":
+                        sReturnFieldName = "\"MOD\"";
+                        break;
+                    case "COUNT":
+                        sReturnFieldName = "\"COUNT\"";
+                        break;
                 }
             }
 
@@ -1319,6 +1362,37 @@ namespace Claims.Scheduler.ImportFeeSchedule
                         break;
                 }
             }
+            else if (DbFactory.GetDatabaseType(p_sTargetDb) == eDatabaseType.DBMS_IS_ORACLE)
+            {
+                switch (sFieldName)
+                {
+                    case "RVUFEE":
+                        sReturnFieldName = "\"RVU/FEE\"";
+                        break;
+                    case "DESC":
+                        sReturnFieldName = "\"DESC\"";
+                        break;
+                    case "STUDYID":
+                        sReturnFieldName = sStudy;
+                        break;
+                    case "PERCENT":
+                        sReturnFieldName = "\"PERCENT\"";
+                        break;
+                    case "INDICATOR":
+                        sReturnFieldName = "\"INDICATOR\"";
+                        break;
+                    case "STATE":
+                        sReturnFieldName = "\"STATE\"";
+                        break;
+                    case "MOD":
+                        sReturnFieldName = "\"MOD\"";
+                        break;
+                    case "COUNT":
+                        sReturnFieldName = "\"COUNT\"";
+                        break;
+                }
+            }
+
             return sReturnFieldName;
         }
 
