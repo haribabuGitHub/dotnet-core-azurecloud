@@ -420,11 +420,11 @@ namespace Claims.Scheduler.ImportFeeSchedule
                     CopyFoxproRecords(p_sSourceDb, sODBCConnectionString, oTableList, feeScheduleName, true);
                 }
 
-                DbFactory.ExecuteNonQuery(sODBCConnectionString, "CREATE INDEX INDEX_ONE ON WRKUVA_" + feeScheduleName + " (STUDYID, STATEID, " + "\"PROC\"" + ")");
-                DbFactory.ExecuteNonQuery(sODBCConnectionString, "CREATE INDEX INDEX_TWO ON WRKUVA_" + feeScheduleName + " (" + "\"PROC\"" + ")");
-                DbFactory.ExecuteNonQuery(sODBCConnectionString, "CREATE UNIQUE INDEX INDEX_THREE ON WRKZIP_" + feeScheduleName + " (STUDYID, BEGZIP, ENDZIP)");
-                DbFactory.ExecuteNonQuery(sODBCConnectionString, "CREATE INDEX INDEX_FOUR ON WRKFCT_" + feeScheduleName + " (STUDYID, STATEID, BEGPROC, ENDPROC, SPECIALTY)");
-                DbFactory.ExecuteNonQuery(sODBCConnectionString, "CREATE INDEX INDEX_FIVE ON WRKMOD_" + feeScheduleName + " (STUDYID, STATEID, BEGPROC, ENDPROC, MODIFIER)");
+                DbFactory.ExecuteNonQuery(sODBCConnectionString, "CREATE INDEX INDEX_ONE_" + feeScheduleName + " ON WRKUVA_" + feeScheduleName + " (STUDYID, STATEID, " + "\"PROC\"" + ")");
+                DbFactory.ExecuteNonQuery(sODBCConnectionString, "CREATE INDEX INDEX_TWO_" + feeScheduleName + " ON WRKUVA_" + feeScheduleName + " (" + "\"PROC\"" + ")");
+                DbFactory.ExecuteNonQuery(sODBCConnectionString, "CREATE UNIQUE INDEX INDEX_THREE_" + feeScheduleName + " ON WRKZIP_" + feeScheduleName + " (STUDYID, BEGZIP, ENDZIP)");
+                DbFactory.ExecuteNonQuery(sODBCConnectionString, "CREATE INDEX INDEX_FOUR_" + feeScheduleName + " ON WRKFCT_" + feeScheduleName + " (STUDYID, STATEID, BEGPROC, ENDPROC, SPECIALTY)");
+                DbFactory.ExecuteNonQuery(sODBCConnectionString, "CREATE INDEX INDEX_FIVE_" + feeScheduleName + " ON WRKMOD_" + feeScheduleName + " (STUDYID, STATEID, BEGPROC, ENDPROC, MODIFIER)");
 
                 sStateCode = string.Empty;
                 using (DbReader oReader = DbFactory.GetDbReader(sODBCConnectionString, "SELECT * FROM WRKMAS_" + feeScheduleName))
@@ -638,11 +638,11 @@ namespace Claims.Scheduler.ImportFeeSchedule
                     CopyFoxproRecords(p_sSourceDb, sODBCConnectionString, oTableList, feeScheduleName, true);
                 }
 
-                DbFactory.ExecuteNonQuery(sODBCConnectionString, "CREATE UNIQUE INDEX INDEX_ONE ON UCRFCT_" + feeScheduleName + " (GEOZIP,SPEC,BEGPROC)");
-                DbFactory.ExecuteNonQuery(sODBCConnectionString, "CREATE INDEX INDEX_TWO ON UCRFCT_" + feeScheduleName + " (BEGPROC)");
-                DbFactory.ExecuteNonQuery(sODBCConnectionString, "CREATE INDEX INDEX_THREE ON UCRFCT_" + feeScheduleName + " (GEOZIP)");
-                DbFactory.ExecuteNonQuery(sODBCConnectionString, "CREATE INDEX INDEX_FOUR ON UCRFCT_" + feeScheduleName + " (ENDPROC)");
-                DbFactory.ExecuteNonQuery(sODBCConnectionString, "CREATE UNIQUE INDEX INDEX_FIVE ON UCRCPT_" + feeScheduleName + " (PROC_)");
+                DbFactory.ExecuteNonQuery(sODBCConnectionString, "CREATE UNIQUE INDEX INDEX_ONE_" + feeScheduleName + " ON UCRFCT_" + feeScheduleName + " (GEOZIP,SPEC,BEGPROC)");
+                DbFactory.ExecuteNonQuery(sODBCConnectionString, "CREATE INDEX INDEX_TWO_" + feeScheduleName + " ON UCRFCT_" + feeScheduleName + " (BEGPROC)");
+                DbFactory.ExecuteNonQuery(sODBCConnectionString, "CREATE INDEX INDEX_THREE_" + feeScheduleName + " ON UCRFCT_" + feeScheduleName + " (GEOZIP)");
+                DbFactory.ExecuteNonQuery(sODBCConnectionString, "CREATE INDEX INDEX_FOUR_" + feeScheduleName + " ON UCRFCT_" + feeScheduleName + " (ENDPROC)");
+                DbFactory.ExecuteNonQuery(sODBCConnectionString, "CREATE UNIQUE INDEX INDEX_FIVE_" + feeScheduleName + " ON UCRCPT_" + feeScheduleName + " (PROC_)");
             }
             catch (Exception p_objEx)
             {
@@ -694,11 +694,11 @@ namespace Claims.Scheduler.ImportFeeSchedule
                     CopyFoxproRecords(p_sSourceDb, sODBCConnectionString, oTableList, feeScheduleName, true);
                 }
 
-                DbFactory.ExecuteNonQuery(sODBCConnectionString, "CREATE UNIQUE INDEX INDEX_ONE ON UCRFCT_" + feeScheduleName + " (GEOZIP,SPEC,BEGPROC)");
-                DbFactory.ExecuteNonQuery(sODBCConnectionString, "CREATE INDEX INDEX_TWO ON UCRFCT_" + feeScheduleName + " (BEGPROC)");
-                DbFactory.ExecuteNonQuery(sODBCConnectionString, "CREATE INDEX INDEX_THREE ON UCRFCT_" + feeScheduleName + " (GEOZIP)");
-                DbFactory.ExecuteNonQuery(sODBCConnectionString, "CREATE INDEX INDEX_FOUR ON UCRFCT_" + feeScheduleName + " (ENDPROC)");
-                DbFactory.ExecuteNonQuery(sODBCConnectionString, "CREATE UNIQUE INDEX INDEX_FIVE ON UCRCPTCE_" + feeScheduleName + " (PROC_)");
+                DbFactory.ExecuteNonQuery(sODBCConnectionString, "CREATE UNIQUE INDEX INDEX_ONE_" + feeScheduleName + " ON UCRFCT_" + feeScheduleName + " (GEOZIP,SPEC,BEGPROC)");
+                DbFactory.ExecuteNonQuery(sODBCConnectionString, "CREATE INDEX INDEX_TWO_" + feeScheduleName + " ON UCRFCT_" + feeScheduleName + " (BEGPROC)");
+                DbFactory.ExecuteNonQuery(sODBCConnectionString, "CREATE INDEX INDEX_THREE_" + feeScheduleName + " ON UCRFCT_" + feeScheduleName + " (GEOZIP)");
+                DbFactory.ExecuteNonQuery(sODBCConnectionString, "CREATE INDEX INDEX_FOUR_" + feeScheduleName + " ON UCRFCT_" + feeScheduleName + " (ENDPROC)");
+                DbFactory.ExecuteNonQuery(sODBCConnectionString, "CREATE UNIQUE INDEX INDEX_FIVE_" + feeScheduleName + " ON UCRCPTCE_" + feeScheduleName + " (PROC_)");
             }
             catch (Exception p_objEx)
             {
@@ -758,11 +758,11 @@ namespace Claims.Scheduler.ImportFeeSchedule
                     CopyFoxproRecords(p_sSourceDb, sODBCConnectionString, oTableList, feeScheduleName, true);
                 }
 
-                DbFactory.ExecuteNonQuery(sODBCConnectionString, "CREATE INDEX INDEX_ONE ON WRKUVA_" + feeScheduleName + " (STUDYID, STATEID, CPT)");
-                DbFactory.ExecuteNonQuery(sODBCConnectionString, "CREATE INDEX INDEX_TWO ON WRKUVA_" + feeScheduleName + " (CPT)");
-                DbFactory.ExecuteNonQuery(sODBCConnectionString, "CREATE UNIQUE INDEX INDEX_THREE ON WRKZIP_" + feeScheduleName + " (STUDY, BEGZIP, ENDZIP)");
-                DbFactory.ExecuteNonQuery(sODBCConnectionString, "CREATE INDEX INDEX_FOUR ON WRKFCT_" + feeScheduleName + " (STUDYID, STATEID, BEGCPT, ENDCPT, SPEC)");
-                DbFactory.ExecuteNonQuery(sODBCConnectionString, "CREATE INDEX INDEX_FIVE ON WRKMOD_" + feeScheduleName + " (STUDYID, STATEID, BEGCPT, ENDCPT, MODIFIER)");
+                DbFactory.ExecuteNonQuery(sODBCConnectionString, "CREATE INDEX INDEX_ONE_" + feeScheduleName + " ON WRKUVA_" + feeScheduleName + " (STUDYID, STATEID, CPT)");
+                DbFactory.ExecuteNonQuery(sODBCConnectionString, "CREATE INDEX INDEX_TWO_" + feeScheduleName + " ON WRKUVA_" + feeScheduleName + " (CPT)");
+                DbFactory.ExecuteNonQuery(sODBCConnectionString, "CREATE UNIQUE INDEX INDEX_THREE_" + feeScheduleName + " ON WRKZIP_" + feeScheduleName + " (STUDY, BEGZIP, ENDZIP)");
+                DbFactory.ExecuteNonQuery(sODBCConnectionString, "CREATE INDEX INDEX_FOUR_" + feeScheduleName + " ON WRKFCT_" + feeScheduleName + " (STUDYID, STATEID, BEGCPT, ENDCPT, SPEC)");
+                DbFactory.ExecuteNonQuery(sODBCConnectionString, "CREATE INDEX INDEX_FIVE_" + feeScheduleName + " ON WRKMOD_" + feeScheduleName + " (STUDYID, STATEID, BEGCPT, ENDCPT, MODIFIER)");
 
                 using (DbReader oReader = DbFactory.GetDbReader(sODBCConnectionString, "SELECT * FROM WRKMAS_" + feeScheduleName))
                 {
@@ -858,11 +858,11 @@ namespace Claims.Scheduler.ImportFeeSchedule
                 }
 
 
-                DbFactory.ExecuteNonQuery(sODBCConnectionString, "CREATE UNIQUE INDEX INDEX_ONE ON OPUFCT_" + feeScheduleName + " (GEOZIP,SPEC,BEGPROC)");
-                DbFactory.ExecuteNonQuery(sODBCConnectionString, "CREATE INDEX INDEX_TWO ON OPUFCT_" + feeScheduleName + " (BEGPROC)");
-                DbFactory.ExecuteNonQuery(sODBCConnectionString, "CREATE INDEX INDEX_THREE ON OPUFCT_" + feeScheduleName + " (GEOZIP)");
-                DbFactory.ExecuteNonQuery(sODBCConnectionString, "CREATE INDEX INDEX_FOUR ON OPUFCT_" + feeScheduleName + " (ENDPROC)");
-                DbFactory.ExecuteNonQuery(sODBCConnectionString, "CREATE UNIQUE INDEX INDEX_FIVE ON OPUCPTCE_" + feeScheduleName + " (PROC_)");
+                DbFactory.ExecuteNonQuery(sODBCConnectionString, "CREATE UNIQUE INDEX INDEX_ONE_" + feeScheduleName + " ON OPUFCT_" + feeScheduleName + " (GEOZIP,SPEC,BEGPROC)");
+                DbFactory.ExecuteNonQuery(sODBCConnectionString, "CREATE INDEX INDEX_TWO_" + feeScheduleName + " ON OPUFCT_" + feeScheduleName + " (BEGPROC)");
+                DbFactory.ExecuteNonQuery(sODBCConnectionString, "CREATE INDEX INDEX_THREE_" + feeScheduleName + " ON OPUFCT_" + feeScheduleName + " (GEOZIP)");
+                DbFactory.ExecuteNonQuery(sODBCConnectionString, "CREATE INDEX INDEX_FOUR_" + feeScheduleName + " ON OPUFCT_" + feeScheduleName + " (ENDPROC)");
+                DbFactory.ExecuteNonQuery(sODBCConnectionString, "CREATE UNIQUE INDEX INDEX_FIVE_" + feeScheduleName + " ON OPUCPTCE_" + feeScheduleName + " (PROC_)");
             }
             catch (Exception p_objEx)
             {
@@ -919,11 +919,11 @@ namespace Claims.Scheduler.ImportFeeSchedule
                     CopyFoxproRecords(p_sSourceDb, sODBCConnectionString, oTableList, feeScheduleName, false);
                 }
 
-                DbFactory.ExecuteNonQuery(sODBCConnectionString, "CREATE UNIQUE INDEX INDEX_ONE ON HCPFCT_" + feeScheduleName + " (GEOZIP,SPEC,BEGPROC)");
-                DbFactory.ExecuteNonQuery(sODBCConnectionString, "CREATE INDEX INDEX_TWO ON HCPFCT_" + feeScheduleName + " (BEGPROC)");
-                DbFactory.ExecuteNonQuery(sODBCConnectionString, "CREATE INDEX INDEX_THREE ON HCPFCT_" + feeScheduleName + " (GEOZIP)");
-                DbFactory.ExecuteNonQuery(sODBCConnectionString, "CREATE INDEX INDEX_FOUR ON HCPFCT_" + feeScheduleName + " (ENDPROC)");
-                DbFactory.ExecuteNonQuery(sODBCConnectionString, "CREATE UNIQUE INDEX INDEX_FIVE ON HCPCPTCE_" + feeScheduleName + " (PROC_)");
+                DbFactory.ExecuteNonQuery(sODBCConnectionString, "CREATE UNIQUE INDEX INDEX_ONE_" + feeScheduleName + " ON HCPFCT_" + feeScheduleName + " (GEOZIP,SPEC,BEGPROC)");
+                DbFactory.ExecuteNonQuery(sODBCConnectionString, "CREATE INDEX INDEX_TWO_" + feeScheduleName + " ON HCPFCT_" + feeScheduleName + " (BEGPROC)");
+                DbFactory.ExecuteNonQuery(sODBCConnectionString, "CREATE INDEX INDEX_THREE_" + feeScheduleName + " ON HCPFCT_" + feeScheduleName + " (GEOZIP)");
+                DbFactory.ExecuteNonQuery(sODBCConnectionString, "CREATE INDEX INDEX_FOUR_" + feeScheduleName + " ON HCPFCT_" + feeScheduleName + " (ENDPROC)");
+                DbFactory.ExecuteNonQuery(sODBCConnectionString, "CREATE UNIQUE INDEX INDEX_FIVE_" + feeScheduleName + " ON HCPCPTCE_" + feeScheduleName + " (PROC_)");
             }
             catch (Exception p_objEx)
             {
@@ -977,11 +977,11 @@ namespace Claims.Scheduler.ImportFeeSchedule
                     CopyFoxproRecords(p_sSourceDb, sODBCConnectionString, oTableList, feeScheduleName, false);
                 }
 
-                DbFactory.ExecuteNonQuery(sODBCConnectionString, "CREATE UNIQUE INDEX INDEX_ONE ON ANEFCT_" + feeScheduleName + " (GEOZIP,SPEC,BEGPROC)");
-                DbFactory.ExecuteNonQuery(sODBCConnectionString, "CREATE INDEX INDEX_TWO ON ANEFCT_" + feeScheduleName + " (BEGPROC)");
-                DbFactory.ExecuteNonQuery(sODBCConnectionString, "CREATE INDEX INDEX_THREE ON ANEFCT_" + feeScheduleName + " (GEOZIP)");
-                DbFactory.ExecuteNonQuery(sODBCConnectionString, "CREATE INDEX INDEX_FOUR ON ANEFCT_" + feeScheduleName + " (ENDPROC)");
-                DbFactory.ExecuteNonQuery(sODBCConnectionString, "CREATE UNIQUE INDEX INDEX_FIVE ON ANECPT_" + feeScheduleName + " (CPT)");
+                DbFactory.ExecuteNonQuery(sODBCConnectionString, "CREATE UNIQUE INDEX INDEX_ONE_" + feeScheduleName + " ON ANEFCT_" + feeScheduleName + " (GEOZIP,SPEC,BEGPROC)");
+                DbFactory.ExecuteNonQuery(sODBCConnectionString, "CREATE INDEX INDEX_TWO_" + feeScheduleName + " ON ANEFCT_" + feeScheduleName + " (BEGPROC)");
+                DbFactory.ExecuteNonQuery(sODBCConnectionString, "CREATE INDEX INDEX_THREE_" + feeScheduleName + " ON ANEFCT_" + feeScheduleName + " (GEOZIP)");
+                DbFactory.ExecuteNonQuery(sODBCConnectionString, "CREATE INDEX INDEX_FOUR_" + feeScheduleName + " ON ANEFCT_" + feeScheduleName + " (ENDPROC)");
+                DbFactory.ExecuteNonQuery(sODBCConnectionString, "CREATE UNIQUE INDEX INDEX_FIVE_" + feeScheduleName + " ON ANECPT_" + feeScheduleName + " (CPT)");
             }
             catch (Exception p_objEx)
             {
@@ -1041,11 +1041,11 @@ namespace Claims.Scheduler.ImportFeeSchedule
                     CopyFoxproRecords(p_sSourceDb, sODBCConnectionString, oTableList, feeScheduleName, false);
                 }
 
-                DbFactory.ExecuteNonQuery(sODBCConnectionString, "CREATE UNIQUE INDEX INDEX_ONE ON DENFCT_" + feeScheduleName + " (GEOZIP,SPEC,BEGPROC)");
-                DbFactory.ExecuteNonQuery(sODBCConnectionString, "CREATE INDEX INDEX_TWO ON DENFCT_" + feeScheduleName + " (BEGPROC)");
-                DbFactory.ExecuteNonQuery(sODBCConnectionString, "CREATE INDEX INDEX_THREE ON DENFCT_" + feeScheduleName + " (GEOZIP)");
-                DbFactory.ExecuteNonQuery(sODBCConnectionString, "CREATE INDEX INDEX_FOUR ON DENFCT_" + feeScheduleName + " (ENDPROC)");
-                DbFactory.ExecuteNonQuery(sODBCConnectionString, "CREATE UNIQUE INDEX INDEX_FIVE ON DENADACE_" + feeScheduleName + " (PROC_)");
+                DbFactory.ExecuteNonQuery(sODBCConnectionString, "CREATE UNIQUE INDEX INDEX_ONE_" + feeScheduleName + " ON DENFCT_" + feeScheduleName + " (GEOZIP,SPEC,BEGPROC)");
+                DbFactory.ExecuteNonQuery(sODBCConnectionString, "CREATE INDEX INDEX_TWO_" + feeScheduleName + " ON DENFCT_" + feeScheduleName + " (BEGPROC)");
+                DbFactory.ExecuteNonQuery(sODBCConnectionString, "CREATE INDEX INDEX_THREE_" + feeScheduleName + " ON DENFCT_" + feeScheduleName + " (GEOZIP)");
+                DbFactory.ExecuteNonQuery(sODBCConnectionString, "CREATE INDEX INDEX_FOUR_" + feeScheduleName + " ON DENFCT_" + feeScheduleName + " (ENDPROC)");
+                DbFactory.ExecuteNonQuery(sODBCConnectionString, "CREATE UNIQUE INDEX INDEX_FIVE_" + feeScheduleName + " ON DENADACE_" + feeScheduleName + " (PROC_)");
             }
             catch (Exception p_objEx)
             {
@@ -1118,8 +1118,8 @@ namespace Claims.Scheduler.ImportFeeSchedule
                     ImportExcelFile(p_sSourceDb, sModsname, "MODS_" + feeScheduleName + "", "MOD_LEVEL,MODIFIER,MULTIPLIER", 1, 9, 3);
                 }
 
-                DbFactory.ExecuteNonQuery(sODBCConnectionString, "CREATE INDEX INDEX_ONE ON CODE_RVU_CF_" + feeScheduleName + " (CPT)");
-                DbFactory.ExecuteNonQuery(sODBCConnectionString, "CREATE INDEX INDEX_TWO ON GPCI_BY_ZIP_" + feeScheduleName + " (ZIP)");
+                DbFactory.ExecuteNonQuery(sODBCConnectionString, "CREATE INDEX INDEX_ONE_" + feeScheduleName + " ON CODE_RVU_CF_" + feeScheduleName + " (CPT)");
+                DbFactory.ExecuteNonQuery(sODBCConnectionString, "CREATE INDEX INDEX_TWO_" + feeScheduleName + " ON GPCI_BY_ZIP_" + feeScheduleName + " (ZIP)");
             }
             catch (Exception p_objEx)
             {
