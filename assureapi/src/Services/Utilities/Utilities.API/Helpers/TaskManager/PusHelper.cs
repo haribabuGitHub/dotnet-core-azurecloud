@@ -72,7 +72,7 @@ namespace Utilities.API.Helpers.TaskManager
                 suppReq.FileFormat = "CSV";
                 suppReq.ImportType = "Payment";
                 suppReq.UserLogin = userLogin;
-                if (optionsetId >= 0 && pus.ImportType.ToLower() == "paymentdetails")
+                if (optionsetId >= 0 && pus.ImportType != null && pus.ImportType.ToLower() == "paymentdetails")
                 {
                     suppReq.OptionsetId = 0;
                     suppReq.ConfigId = helper.GetConfigId(suppReq.TaskTypeId, suppReq.SubTaskId, userLogin, configName);
