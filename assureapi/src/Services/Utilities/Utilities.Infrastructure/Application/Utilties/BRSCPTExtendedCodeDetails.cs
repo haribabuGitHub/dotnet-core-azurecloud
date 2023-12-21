@@ -4,6 +4,7 @@ using Claims.Db;
 using Claims.ExceptionTypes;
 using Claims.Common;
 using Claims.Models;
+using System;
 
 namespace Utilities.Infrastructure.UtilitiesAdaptor
 {
@@ -79,8 +80,9 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 			string sByRep;
 			string sAnsthNotAppl;
 			DbConnection objCn;
-			
-				objNode = p_objXmlDocument.SelectSingleNode("//control[@name='TableId']");
+            try
+            {
+                objNode = p_objXmlDocument.SelectSingleNode("//control[@name='TableId']");
 				iTableId = Conversion.ConvertStrToInteger(CommonFunctions.GetNodetext(objNode));   
 				
 				objNode = p_objXmlDocument.SelectSingleNode("//control[@name='Cpt']");
@@ -143,9 +145,18 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 				objCn.Open();
 				objCn.ExecuteNonQuery(sSQL); 
 				return p_objXmlDocument;
-			
-			
-			
-		}
+            }
+            catch (RMAppException)
+            {
+
+                throw;
+            }
+            catch (Exception p_objEx)
+            {
+                throw new RMAppException(Globalization.GetString("BRSCPTExtendedCodeDetails.Save.Err", m_iClientId), p_objEx);
+            }
+
+
+        }
 	}
 }

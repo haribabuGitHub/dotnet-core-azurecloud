@@ -8,6 +8,7 @@ using Claims.Security;
 using Claims.Models;
 using Claims.Cache;
 using RMConfigurationManager = Claims.Common.RMConfigurationManager;
+using System;
 
 namespace Utilities.Infrastructure.UtilitiesAdaptor
 {
@@ -96,7 +97,8 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 			LocalCache objCache;
             string sBaseLangCode = RMConfigurationManager.GetAppSetting(localConfig, "RMABaseLangCodeWithCulture", p_objUserLogin.ClientId, p_objUserLogin.objUser.NlsCode, p_objUserLogin.AuthToken).ToString().Split('|')[0];
             int iLangCode = p_objUserLogin.objUser.NlsCode;
-			
+			try 
+			{ 
 				objNode = p_objXmlDocument.SelectSingleNode("//control[@name='RowId']");
 				sRowId= CommonFunctions.GetNodetext(objNode);
 
@@ -154,9 +156,13 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 				objCn.Open();
 				objCn.ExecuteNonQuery(sSQL); 
 				return p_objXmlDocument;
-			
-            
-		}
+        }
+			catch(Exception p_objEx)
+			{
+                throw new RMAppException(Globalization.GetString("BRSCPTBasicCodeDetails.Save.Err", m_iClientId), p_objEx);
+			}
+
+}
 
 		
 	}
