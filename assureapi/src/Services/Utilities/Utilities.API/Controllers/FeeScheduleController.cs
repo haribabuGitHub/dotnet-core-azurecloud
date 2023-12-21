@@ -121,6 +121,11 @@ namespace Utilities.API.Controllers
             ucrPercControl?.Options.ForEach(a => feeSchedule.UcrPercList.Add(new ComboItems { Label = a.Text, Value = a.Value }));
             eobCodeControl?.Options.ForEach(a => feeSchedule.EobCodeList.Add(new ComboItems { Label = a.Text, Value = a.Value }));
             feeSchedule.EobCodeList = feeSchedule.EobCodeList.OrderBy(item => item.Label).ToList();
+            if (feeSchedule.EobCodeList != null && feeSchedule.EobCodeList.Count > 0)
+            {
+                feeSchedule.EobCode = feeSchedule.EobCodeList[0].Value;
+            }
+
             return this.Ok(feeSchedule);
         }
 
