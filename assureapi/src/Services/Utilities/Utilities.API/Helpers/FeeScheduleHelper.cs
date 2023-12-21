@@ -552,7 +552,16 @@ namespace Utilities.API.Helpers
 
             if (!string.IsNullOrEmpty(token))
             {
-                string decryptedToken = RMCryptography.DecryptString(token);
+                string decryptedToken;
+                try
+                {
+                    decryptedToken = RMCryptography.DecryptString(token);
+                }
+                catch
+                {
+                    throw new RMAppException(Globalization.GetString("FeeSchedule.License.Error", objUserLogin.ClientId));
+                }
+
                 string[] arrStringToken = decryptedToken.Split(":");
 
                 if (arrStringToken != null && arrStringToken[0] == "MDBEXPTOKEN" && DateTime.ParseExact(arrStringToken[1], "yyyyMMdd", System.Globalization.CultureInfo.InvariantCulture).CompareTo(DateTime.Now.Date) >= 0 && arrStringToken[2] == sysSettings.ClientName && arrStringToken[3] == objUserLogin.objRiskmasterDatabase.DataSourceName)
