@@ -8,6 +8,7 @@ namespace Utilities.API.Controllers
     using System.Collections.Generic;
     using System.Linq;
     using System.Net;
+    using System.Runtime.InteropServices;
     using System.Threading.Tasks;
     using System.Xml.Linq;
     using Claims.Common;
@@ -197,8 +198,7 @@ namespace Utilities.API.Controllers
         [Route("platform")]
         public IActionResult CheckOSPlatform()
         {
-            bool isLinux = Conversion.ConvertStrToBool(RMConfigurationManager.GetAppkeys("UseFeeScheduleLinux", this.UserLogin.objRiskmasterDatabase.ConnectionString, this.UserLogin.ClientId, this.UserLogin.Configuration));
-            return isLinux ? this.Ok("linux") : (IActionResult)this.Ok("windows");
+            return RuntimeInformation.IsOSPlatform(OSPlatform.Linux) ? this.Ok("linux") : (IActionResult)this.Ok("windows");
         }
 
         /// <summary>

@@ -13,6 +13,7 @@
     using System.Collections.Specialized;
     using System.IO;
     using System.Linq;
+    using System.Runtime.InteropServices;
     using System.Xml;
     using Utilities.Application.Models.ImportFeeSchedule;
     using static Claims.Models.Enums;
@@ -86,7 +87,7 @@
             m_strBRSTargetPath = RMConfigurator.CombineFilePath(objRMConfig.UserDataPath, "BRSTargetFolder");
             m_iClientId = p_userLogin.ClientId;
             UserLogin = p_userLogin;
-            isLinux = Conversion.ConvertStrToBool(RMConfigurationManager.GetAppkeys("UseFeeScheduleLinux", p_userLogin.objRiskmasterDatabase.ConnectionString, p_userLogin.ClientId, p_userLogin.Configuration));
+            isLinux = RuntimeInformation.IsOSPlatform(OSPlatform.Linux);
         }
 
         public XmlDocument UploadFeeScheduleFile()

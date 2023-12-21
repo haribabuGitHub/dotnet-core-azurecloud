@@ -10,6 +10,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Runtime.InteropServices;
 using System.Text;
 using System.Xml;
 using Utilities.Application.Models.Common;
@@ -76,7 +77,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 			ConnectString = p_sConnString;
 			m_iClientId = p_iClientId;
 			connectionStrings = ConnectionStringKeys;
-            isLinux = Conversion.ConvertStrToBool(RMConfigurationManager.GetAppkeys("UseFeeScheduleLinux", p_UserLogin.objRiskmasterDatabase.ConnectionString, p_UserLogin.ClientId, p_UserLogin.Configuration));
+            isLinux = RuntimeInformation.IsOSPlatform(OSPlatform.Linux);
             this.Initialize();
 		}
 
