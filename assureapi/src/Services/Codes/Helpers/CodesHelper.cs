@@ -1178,7 +1178,8 @@ namespace Claims.CodesAPI.Helpers
                         this.CustRate(dtCodes, lStartAt, p_sSortColumn, p_sSortOrder, p_bShowCodesInMultiplePages, mAX_CODES_PER_PAGE, ref retCodes);
                         break;
                     case "states":
-                        this.StateCodes(dtCodes, lStartAt, p_sSortColumn, p_sSortOrder, p_bShowCodesInMultiplePages, mAX_CODES_PER_PAGE, parentCodefilter, iClaimid, bOracleCaseInSensitive, isOracleDb, p_lPageNumber, out lPageCount, out lRecordCount, ref retCodes);
+                        Tuple<long, string, string, bool, int, string, int> parametersValue = new Tuple<long, string, string, bool, int, string, int>(lStartAt, p_sSortColumn, p_sSortOrder, p_bShowCodesInMultiplePages, mAX_CODES_PER_PAGE, parentCodefilter, iClaimid);
+                        this.StateCodes(dtCodes, parametersValue, bOracleCaseInSensitive, isOracleDb, p_lPageNumber, ref retCodes);
                         break;
                     case "coverage_group":
                         if (this.NotMobileAduCount(bIsMobileAdjuster, lCounter, mAX_CODES_PER_PAGE))
@@ -1630,12 +1631,15 @@ namespace Claims.CodesAPI.Helpers
             }
         }
 
-        private void StateCodes(DataTable dtCodes, long lStartAt, string p_sSortColumn, string p_sSortOrder,
-                    bool p_bShowCodesInMultiplePages, int mAX_CODES_PER_PAGE, string parentCodefilter, int iClaimid,
-                   bool bOracleCaseInSensitive, bool isOracleDb, long p_lPageNumber, out long lPageCount, out long lRecordCount, ref CodeListType retCodes)
+        private void StateCodes(DataTable dtCodes, Tuple<long, string, string, bool, int, string, int> inputParameteTuple, bool bOracleCaseInSensitive, bool isOracleDb, long p_lPageNumber, ref CodeListType retCodes)
         {
-            lPageCount = 0;
-            lRecordCount = 0;
+            long lStartAt = inputParameteTuple.Item1;
+            string p_sSortColumn = inputParameteTuple.Item2;
+            string p_sSortOrder = inputParameteTuple.Item3;
+            bool p_bShowCodesInMultiplePages = inputParameteTuple.Item4;
+            int mAX_CODES_PER_PAGE = inputParameteTuple.Item5;
+            string parentCodefilter = inputParameteTuple.Item6;
+            int iClaimid = inputParameteTuple.Item7;
             string sCodeDesc;
             for (int i = 0; i < dtCodes.Rows.Count; i++)
             {
@@ -1668,16 +1672,14 @@ namespace Claims.CodesAPI.Helpers
                 retCodes.Codes.Add(tmpcode);
             }
 
-            if ((!string.IsNullOrEmpty(parentCodefilter)) || this.IsSortColumn(p_sSortColumn, "country_id"))
+            if ((!string.IsNullOrEmpty(parentCodefilter)) && this.IsSortColumn(p_sSortColumn, "country_id"))
             {
                 if (!string.IsNullOrEmpty(parentCodefilter))
                 {
                     this.StateCodeList(bOracleCaseInSensitive, isOracleDb, parentCodefilter, ref retCodes);
                 }
 
-                lStartAt = this.GetPageSize(p_lPageNumber, mAX_CODES_PER_PAGE, retCodes.Codes.Count, out long pageCount);
-                lPageCount = pageCount;
-                lRecordCount = retCodes.Codes.Count;
+                lStartAt = this.GetPageSize(p_lPageNumber, mAX_CODES_PER_PAGE, retCodes.Codes.Count, out _);
                 dtCodes = this.ToDataTable(retCodes.Codes);
                 if (!string.IsNullOrEmpty(p_sSortColumn))
                 {
