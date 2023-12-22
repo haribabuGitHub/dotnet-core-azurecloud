@@ -71,63 +71,75 @@
 
         public string Execute()
         {
-            logger.LogInformation("Claims.Scheduler.ImportFeeSchedule.ProcessStart");
-            ImportFeeScheduleModel importFeeScheduleModel = new()
+            try
             {
-                FeeScheduleName = this.feeScheduleName,
-                FeeScheduleType = this.feeScheduleType,
-                Provider = this.provider,
-                Gpci = this.gpci,
-                CptRvu = this.cptRvu,
-                Mods = this.mods,
-                UploadStatus = this.uploadStatus,
-                TargetDir= this.filePath,
-                FeeScheduleTableId =this.feeSchtableId,
-
-            };
-
-            string sSQL = "SELECT NEXT_ID FROM TM_IDS WHERE TABLE_NAME = 'TM_JOBS'";
-            int tmNextJobId = Common.Conversion.ConvertObjToInt(DbFactory.ExecuteScalar(this.connectionStrings.TaskManagerDataSource, sSQL), this.clientId);
-
-            this.currentJobId = tmNextJobId - 1;
-
-            UpdateUploadStatus(this.feeSchtableId ,2, this.currentJobId);
-
-            RMConfigurator objRMConfig = new (this.userlogin.Configuration);
-
-            string m_strBRSSourcePath = Path.Combine(Path.Combine(objRMConfig.BasePath, "userdata"), "BRSSourceFolder");
-            string brsClaimScheduleFolder = Path.Combine(Path.Combine(objRMConfig.BasePath, "userdata"), "BRSClaimScheduleFolder");
-
-            if (this.isValidToken && !string.IsNullOrEmpty(mdbToXlsxUrl))
-            {
-                logger.LogInformation("Call Fee Schedule Conversion, Token is : {isValidToken} and MiddlwareApi : {mdbToXlsxUrl} ", isValidToken, mdbToXlsxUrl);
-                if (Directory.Exists(m_strBRSSourcePath))
+                logger.LogInformation("Claims.Scheduler.ImportFeeSchedule.ProcessStart");
+                ImportFeeScheduleModel importFeeScheduleModel = new()
                 {
-                    foreach (var fileReturned in Directory.GetFiles(m_strBRSSourcePath).Where(fileReturned => File.Exists(fileReturned)))
+                    FeeScheduleName = this.feeScheduleName,
+                    FeeScheduleType = this.feeScheduleType,
+                    Provider = this.provider,
+                    Gpci = this.gpci,
+                    CptRvu = this.cptRvu,
+                    Mods = this.mods,
+                    UploadStatus = this.uploadStatus,
+                    TargetDir = this.filePath,
+                    FeeScheduleTableId = this.feeSchtableId,
+
+                };
+
+                logger.LogInformation("Fee Schedule Name : {feeScheduleName}", this.feeScheduleName);
+
+                string sSQL = "SELECT NEXT_ID FROM TM_IDS WHERE TABLE_NAME = 'TM_JOBS'";
+                int tmNextJobId = Common.Conversion.ConvertObjToInt(DbFactory.ExecuteScalar(this.connectionStrings.TaskManagerDataSource, sSQL), this.clientId);
+
+                this.currentJobId = tmNextJobId - 1;
+
+                UpdateUploadStatus(this.feeSchtableId, 2, this.currentJobId);
+
+                RMConfigurator objRMConfig = new(this.userlogin.Configuration);
+
+                string m_strBRSSourcePath = Path.Combine(Path.Combine(objRMConfig.BasePath, "userdata"), "BRSSourceFolder");
+                string brsClaimScheduleFolder = Path.Combine(Path.Combine(objRMConfig.BasePath, "userdata"), "BRSClaimScheduleFolder");
+
+                if (this.isValidToken && !string.IsNullOrEmpty(mdbToXlsxUrl))
+                {
+                    logger.LogInformation("Fee Schedule Conversion Process Start");
+
+                    if (Directory.Exists(m_strBRSSourcePath))
                     {
-                        File.Delete(fileReturned);
+                        foreach (var fileReturned in Directory.GetFiles(m_strBRSSourcePath).Where(fileReturned => File.Exists(fileReturned)))
+                        {
+                            File.Delete(fileReturned);
+                        }
                     }
+
+                    List<StreamedUploadDocumentType> streamedUploadDocumentTypesList = FileStorageCommon.GetChunksFromDb("TEMP_CHUNK_STORAGE", this.tempUploadId, this.userlogin.objRiskmasterDatabase.ConnectionString, this.clientId);
+                    CallMiddleWareApiForConvertMdbToXlsx(importFeeScheduleModel, brsClaimScheduleFolder, streamedUploadDocumentTypesList);
+                }
+                else
+                {
+                    GetFileFromDatabase(this.tempUploadId, importFeeScheduleModel, brsClaimScheduleFolder);
                 }
 
-                List<StreamedUploadDocumentType> streamedUploadDocumentTypesList = FileStorageCommon.GetChunksFromDb("TEMP_CHUNK_STORAGE", this.tempUploadId, this.userlogin.objRiskmasterDatabase.ConnectionString, this.clientId);
-                CallMiddleWareApiForConvertMdbToXlsx(importFeeScheduleModel, brsClaimScheduleFolder, streamedUploadDocumentTypesList);
+                logger.LogInformation("Claims.Scheduler.ImportFeeSchedule.ProcessEnd");
+
+                UpdateUploadStatus(this.feeSchtableId, 3, this.currentJobId);
+
+                return "Success";
             }
-            else
+            catch (Exception ex)
             {
-                GetFileFromDatabase(this.tempUploadId, importFeeScheduleModel, brsClaimScheduleFolder);
+                logger.LogError("Exception Details {Message}", ex.Message);
+                logger.LogError("Exception Details {Message}", ex.StackTrace);
+                throw;
             }
-           
-            logger.LogInformation("Claims.Scheduler.ImportFeeSchedule.ProcessEnd");
-
-            UpdateUploadStatus(this.feeSchtableId, 3, this.currentJobId);
-
-            return "Success";
         }
 
         private void CallMiddleWareApiForConvertMdbToXlsx(ImportFeeScheduleModel importFeeScheduleModel, string brsClaimScheduleFolder, List<StreamedUploadDocumentType> streamedUploadDocumentTypesList)
         {
-            logger.LogInformation("CallMiddleWareApiForConvertMdbToXlsx");
-            
+            logger.LogInformation("Fee schedule Conversion Middleware Process Running");
+
             if (streamedUploadDocumentTypesList != null && streamedUploadDocumentTypesList.Count > 0)
             {
                 bool requestStatusChunk = true;
@@ -151,8 +163,6 @@
                             FileContent = Convert.ToBase64String(strm.FileContents)
                         };
 
-                        int ChunkNumber = strm.ChunkNumber;
-
                         HttpClient client = new();
                         using HttpRequestMessage request = new();
                         request.Method = HttpMethod.Post;
@@ -164,7 +174,6 @@
                         HttpResponseMessage response = client.SendAsync(request).GetAwaiter().GetResult();
                         if (response.IsSuccessStatusCode && response.Content != null)
                         {
-                            logger.LogInformation("Call MiddleWareApi exportFeeSchedule/uploadChunk ,  ChunkNumber: {ChunkNumber}  requestStatusChunk : {requestStatusChunk}", ChunkNumber, requestStatusChunk); 
                             requestStatusChunk = true;
                             successResponseCount++;
                         }
@@ -177,6 +186,8 @@
 
                 CallMergeChunkMiddleWareApi(streamedUploadDocumentTypesList, ref requestStatusMerge, successResponseCount);
                 CallMdbToXlsxMiddleWareApi(importFeeScheduleModel, brsClaimScheduleFolder, streamedUploadDocumentTypesList, requestStatusMerge, successResponseCount);
+
+
             }
         }
 
@@ -208,6 +219,8 @@
                     }
                 }
             }
+
+            logger.LogInformation("Fee Schedule Conversion Middleware Process End.");
         }
 
         private void ExportChunkFromMiddleWareSaveInTempTable(ImportFeeScheduleModel importFeeScheduleModel, string brsClaimScheduleFolder, ExportChunkDetail exportChunkDetail)
@@ -275,7 +288,6 @@
 
         private void CallMergeChunkMiddleWareApi(List<StreamedUploadDocumentType> streamedUploadDocumentTypesList, ref bool requestStatusMerge, int successResponseCount)
         {
-            logger.LogInformation("CallMergeChunkMiddleWareApi");
             if (successResponseCount.Equals(streamedUploadDocumentTypesList.Count))
             {
                 ChunkFileDetail chunkFileDetail = new()
@@ -284,8 +296,6 @@
                     FileName = $"{this.feeScheduleName}.mdb",
                     FileStorageFolder = "TargetFolder",
                 };
-
-                logger.LogInformation("CallMergeChunkMiddleWareApi  tempUploadId: {this.tempUploadId} ", this.tempUploadId);
 
                 HttpClient clientMerge = new();
                 using HttpRequestMessage requestMerge = new();
@@ -299,8 +309,6 @@
                 if (response.IsSuccessStatusCode && response.Content != null)
                 {
                     requestStatusMerge = true;
-                    logger.LogInformation("Call MiddleWareApi exportFeeSchedule/mergeChunk ,  successResponseCount: {successResponseCount}  requestStatusMerge : {requestStatusMerge}", successResponseCount, requestStatusMerge);
-                   
                 }
                 else if (!response.StatusCode.Equals(200))
                 {
@@ -372,7 +380,7 @@
                                 BrsImportSchedule brsImportSchedule = new (this.userlogin, folderName, this.logger);
                                 brsImportSchedule.ImportSchedule(importFeeScheduleModel);
                                 DeleteTempTableData(tempUploadId);
-                                logger.LogInformation("Temp Data Deleted Successfully");
+                                logger.LogInformation("Temp File Deleted Successfully");
                                 DeleteDirectory(subDir);
                                 logger.LogInformation("Directory Deleted Successfully");
                             }
@@ -390,30 +398,15 @@
 
         private void ExtractFiles(ZipArchive archive, string subDir)
         {
-            logger.LogInformation("Call Extract Files");
-            logger.LogInformation("Sub Directory: {subDir}", subDir);
-
-            bool isSubDir = Directory.Exists(subDir);
-
-            logger.LogInformation("Sub Directory Exist : {isSubDir}", isSubDir);
-
             try
             {
-                if(archive.Entries != null) {
-                    logger.LogInformation("archive.Entries  not null");
-                }
-
                 foreach (ZipArchiveEntry entry in archive.Entries)
                 {
-                    string fileName = entry.Name;
 
-                    logger.LogInformation("Call Extract File Name: {fileName}", fileName);
                     if (entry.Name != null)
                     {
-                        logger.LogInformation("Befor call ExtractToFile functions");
                         entry.ExtractToFile(Path.Combine(subDir, entry.Name.ToUpper()));
-                        logger.LogInformation("After call ExtractToFile functions");
-                        logger.LogInformation("Successfully Extract file: {fileName}", fileName);
+                        logger.LogInformation("Successfully Extract file: {fileName}", entry.Name);
                     }
                 }
             }

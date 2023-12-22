@@ -74,24 +74,18 @@ namespace Claims.Scheduler.ImportFeeSchedule
         {
             this.m_logger = logger;
             this.UserLogin = p_userLogin;
-            m_logger.LogInformation("start constructor BrsImportSchedule");
             localConfig = p_userLogin.Configuration;
             connectionStrings = p_userLogin.ConnectionStrings;
-            m_logger.LogInformation("middle constructor BrsImportSchedule");
             bCloudDeployed = p_userLogin.Configuration.GetValue<bool>("CloudDeployed");
             m_sConnStr = p_userLogin.objRiskmasterDatabase.ConnectionString;
-            isLinux = Conversion.ConvertStrToBool(RMConfigurationManager.GetAppkeys("UseFeeScheduleLinux", m_sConnStr, this.UserLogin.ClientId, this.UserLogin.Configuration));
+            isLinux = RuntimeInformation.IsOSPlatform(OSPlatform.Linux);
 
             if (!isLinux)
             {
-                m_logger.LogError("windows constructor BrsImportSchedule");
                 _DBEngine m_objdbEng = new DBEngineClass();
-                m_logger.LogError("DBEngineClass");
                 m_objWs = m_objdbEng.CreateWorkspace("", "admin", "", WorkspaceTypeEnum.dbUseJet);
-                m_logger.LogError("windows end constructor BrsImportSchedule");
             }
             RMConfigurator objRMConfig = new(p_userLogin.Configuration);
-            m_logger.LogError("BasePath constructor BrsImportSchedule {BasePath} ", objRMConfig.BasePath);
             m_strBRSSourcePath = Path.Combine(Path.Combine(objRMConfig.BasePath, "userdata"), "BRSClaimScheduleFolder");
             m_strBRSTargetPath = Path.Combine(Path.Combine(objRMConfig.BasePath, "userdata"), "BRSTargetFolder");
             m_strBRSSourcePath = RMConfigurator.CombineFilePath(m_strBRSSourcePath, folderName);
@@ -99,7 +93,6 @@ namespace Claims.Scheduler.ImportFeeSchedule
             m_sUserName = p_userLogin.LoginName;
             m_sDataSource = p_userLogin.objRiskmasterDatabase.DataSourceName;
             this.m_logger = logger;
-            m_logger.LogError("end constructor BrsImportSchedule");
         }
 
         public ImportFeeScheduleModel ImportSchedule(ImportFeeScheduleModel importFeeScheduleModel)
@@ -131,8 +124,6 @@ namespace Claims.Scheduler.ImportFeeSchedule
                     return importFeeScheduleModel;
                 }
 
-                m_logger.LogError("constructor BrsImportSchedule {m_strBRSSourcePath}", m_strBRSSourcePath);
-
                 if (isLinux)
                 {
                     m_logger.LogInformation("Operating System Linux: {isLinux}", isLinux);
@@ -141,7 +132,7 @@ namespace Claims.Scheduler.ImportFeeSchedule
                 }
                 else
                 {
-                    m_logger.LogInformation("Operating System: {OSPlatform.Windows}", OSPlatform.Windows);
+                    m_logger.LogInformation("Operating System: {Windows}", OSPlatform.Windows);
                     ImportScheduleThreadForMDB(importFeeScheduleModel);
                 }
 
@@ -152,6 +143,7 @@ namespace Claims.Scheduler.ImportFeeSchedule
             {
                 UpdateUploadStatus(importFeeScheduleModel.FeeScheduleTableId, 4);
                 m_logger.LogError("Exception Details {Message}", ex.Message);
+                m_logger.LogError("Exception Details {Message}", ex.StackTrace);
                 throw;
             }
 
@@ -183,7 +175,6 @@ namespace Claims.Scheduler.ImportFeeSchedule
 
                 if (iNoOfFiles == 0)
                 {
-                    m_logger.LogError("Import fee schedule file missing");
                     throw new RMAppException(Globalization.GetString("BRSImportSchedule.ImportSchedule.MissingDbf", m_iClientId));
                 }
 
@@ -379,7 +370,6 @@ namespace Claims.Scheduler.ImportFeeSchedule
             StateModel stateModel = new();
             try
             {
-                m_logger.LogInformation("Import WC 2000");
                 string sODBCConnectionString = m_sConnStr;
                 string feeScheduleName = m_sFeeSchedName.ToUpper()?.Trim()?.Replace(" ", "");
                 string fileName = m_sFeeSchedName.ToUpper();
@@ -1212,7 +1202,7 @@ namespace Claims.Scheduler.ImportFeeSchedule
 
                 foreach (var tableName in p_TableList)
                 {
-                    m_logger.LogInformation("CopyFoxproRecords Table {tableName}", tableName);
+                    m_logger.LogInformation("Table Name : {tableName}", tableName);
                     InsertIntoDataBase(p_sSourceDb, p_sTargetDb, tableName, feeScheduleName, isFoxProRecords);
                 }
 
@@ -1511,12 +1501,7 @@ namespace Claims.Scheduler.ImportFeeSchedule
                 //Check for duplicate fee scheduleimportFeeScheduleModel.FeeScheduleName
                 CheckDuplicateAndMissingFile(importFeeScheduleModel, sSourceDb);
 
-                m_logger.LogInformation("CheckDuplicateAndMissingFile");
-
-
                 ImportFeeScheduleTypes(importFeeScheduleModel, iFeeSchedType, ref iStateId, m_sFeeSchedName, sTargetDb, sSourceDb, ref sStartDt);
-
-                m_logger.LogInformation("ImportFeeScheduleTypes");
 
                 sSQL = "INSERT INTO BRS_FEESCHD (CALC_TYPE, DB_PATH, FEESCHD_NAME) VALUES" +
                         " (" + iFeeSchedType + ",'" + sTargetDb + "','" + sOldFileName + "')";
@@ -1584,7 +1569,6 @@ namespace Claims.Scheduler.ImportFeeSchedule
                     iDefPerc = 0;
                 }
             }
-            m_logger.LogInformation("delete fee schedule)");
             sSQL = "DELETE FROM FEE_TABLES WHERE TABLE_ID=0 AND USER_TABLE_NAME='" + sOldFileName + "'";
             DbFactory.ExecuteNonQuery(m_sConnStr, sSQL);
 
@@ -1598,7 +1582,7 @@ namespace Claims.Scheduler.ImportFeeSchedule
             {
                 zip.CreateEntryFromFile(sTargetDb, mdbFileName, CompressionLevel.Optimal);
             }
-            m_logger.LogInformation("SaveFileOnTempTable");
+
             ITempFileInterface objFile = TempFileStorageFactory.CreateInstance(StorageTypeEnumeration.TempStorageType.Database);
             SaveFileOnTempTable(m_sFeeSchedName, fileNameZip, feeScheduleZipFile, objFile);
 
@@ -1729,14 +1713,11 @@ namespace Claims.Scheduler.ImportFeeSchedule
 
             try
             {
-                m_logger.LogInformation("ImportWC2000ForMDB start");
                 if (File.Exists(p_sTargetDb))
                     File.Delete(p_sTargetDb);
-                m_logger.LogInformation("CreateDatabase");
                 m_objWs.CreateDatabase(p_sTargetDb, LanguageConstants.dbLangGeneral,
                     DatabaseTypeEnum.dbDecrypt);
                 m_objWs.Close();
-                m_logger.LogInformation("sODBCConnectionString");
                 string sODBCConnectionString = String.Format(@"Driver={{Microsoft Access Driver (*.mdb, *.accdb)}};Dbq={0};Uid=;Pwd=;", p_sTargetDb);
                 m_logger.LogInformation("connectionstring : {conn}", sODBCConnectionString);
                 m_logger.LogInformation("DbFactory.ExecuteNonQuery");
@@ -1759,9 +1740,6 @@ namespace Claims.Scheduler.ImportFeeSchedule
                     "BEGPROC TEXT(7), ENDPROC TEXT(7), MODIFIER TEXT(3), " +
                     "PERCENT TEXT(6), UNIT TEXT(5), PRODCODE TEXT(2))");
 
-                m_logger.LogInformation("table created");
-
-
                 List<string> oTableList = new()
                 {
                     "WRKMAS",
@@ -1771,11 +1749,8 @@ namespace Claims.Scheduler.ImportFeeSchedule
                     "WRKMOD"
                 };
 
-                m_logger.LogInformation("CopyFoxproRecordsForMDB");
                 CopyFoxproRecordsForMDB(p_sSourceDb, p_sTargetDb, oTableList);
 
-                m_logger.LogInformation("create index");
-                m_logger.LogInformation("conneciton string :{sODBCConnectionString}", sODBCConnectionString);
                 DbFactory.ExecuteNonQuery(sODBCConnectionString, "CREATE INDEX INDEX_ONE ON " +
                     "WRKUVA (STUDYID, STATEID, PROC)");
                 DbFactory.ExecuteNonQuery(sODBCConnectionString, "CREATE INDEX INDEX_TWO ON WRKUVA (PROC)");
@@ -1786,7 +1761,6 @@ namespace Claims.Scheduler.ImportFeeSchedule
                 DbFactory.ExecuteNonQuery(sODBCConnectionString, "CREATE INDEX INDEX_FIVE ON " +
                     "WRKMOD (STUDYID, STATEID, BEGPROC, ENDPROC, MODIFIER)");
 
-                m_logger.LogInformation("done index");
                 sStateCode = string.Empty;
                 using (DbReader oReader = DbFactory.GetDbReader(sODBCConnectionString, "SELECT * FROM WRKMAS"))
                 {
@@ -1823,7 +1797,6 @@ namespace Claims.Scheduler.ImportFeeSchedule
             {
                 m_logger.LogError("ImportWC2000ForMDB Error  {message}", p_objEx.Message);
                 m_logger.LogError("ImportWC2000ForMDB Error  {message}", p_objEx.StackTrace);
-                m_logger.LogError("ImportWC2000ForMDB Error  {message}", p_objEx.InnerException);
                 throw new RMAppException(Globalization.GetString("BRSImportSchedule.ImportWC2000.Err", m_iClientId), p_objEx);
             }
         }
