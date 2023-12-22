@@ -155,7 +155,7 @@ namespace Utilities.API.Helpers
             if (objSectionDetails.IsGroup)
             {
                 objSectionDetails.Name = objSectionDetails.ResourceKey.ToLower() == objSectionDetails.SubSection.ToLower()
-                    ? $"{tabsection}->{listsection} (LOB-{objSectionDetails.Title})"
+                    ? $"{tabsection}->{objSectionDetails.Value} (LOB-{objSectionDetails.Title})"
                     : $"{tabsection}->{listsection}->{objSectionDetails.Value} (LOB-{objSectionDetails.Title})";
             }
             else if (!string.IsNullOrEmpty(tabsection) && !string.IsNullOrEmpty(listsection))
