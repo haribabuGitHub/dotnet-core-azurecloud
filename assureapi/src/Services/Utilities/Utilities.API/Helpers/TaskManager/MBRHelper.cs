@@ -34,6 +34,7 @@ namespace Utilities.API.Helpers.TaskManager
         /// <returns>return true or false.</returns>
         public bool SaveMBR(int scheduleId, Mbr mbr, UserLogin userLogin, IConfiguration configKeys)
         {
+            string UploadId = string.Empty;
             if (scheduleId != mbr.TaskManager.ScheduleId)
             {
                 throw new RMAppException(Globalization.GetString("TaskUpdate.InvalidScheduleId.Error", userLogin.ClientId));
@@ -56,6 +57,9 @@ namespace Utilities.API.Helpers.TaskManager
                 ModuleName = TMConstants.MBRConst,
                 ConfigUserId = 0,
                 ConfigName = TMConstants.MBRConst,
+                UploadId = mbr.UploadId,
+                ReadFileFromConfiguredPath = mbr.ReadFileFromConfiguredPath,
+                ImportFileName = mbr.FileName,
             };
 
             if (mbr.TaskManager.SubTaskType.ToUpper() == TMConstants.SubTaskExtract)
@@ -229,6 +233,9 @@ namespace Utilities.API.Helpers.TaskManager
 
             if (optionsetId == 0)
             {
+                objRequest.UploadId = string.Empty;
+                objRequest.ReadFileFromConfiguredPath = false;
+                objRequest.FileName = string.Empty;
                 if (objRequest.ModeType.Id == 0)
                 {
                     string shortCode = string.Empty;

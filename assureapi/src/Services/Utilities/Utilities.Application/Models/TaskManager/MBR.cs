@@ -36,6 +36,8 @@ namespace Utilities.Application.Models.TaskManager
             this.UseFeePayments = false;
             this.ZipCode = false;
 			this.IsEntityCategory = false;
+            this.UploadId = string.Empty;
+            this.ReadFileFromConfiguredPath = false;
         }
 
         /// <summary>
@@ -518,6 +520,21 @@ namespace Utilities.Application.Models.TaskManager
         [OptionsetPropertyAttribute]
         [ImportOptionsetProperty]
         public bool UseServiceDateNotTransDate { get; set; }
+
+
+        /// <summary>
+        /// Gets or sets File Name.
+        /// </summary>
+        [OptionsetPropertyAttribute]
+        [ImportOptionsetPropertyAttribute]
+        public string UploadId { get; set; }
+
+        /// <summary>
+        /// Gets or sets check box.
+        /// </summary>
+        [OptionsetPropertyAttribute]
+        [ImportOptionsetPropertyAttribute]
+        public bool ReadFileFromConfiguredPath { get; set; }
 
         #endregion
 

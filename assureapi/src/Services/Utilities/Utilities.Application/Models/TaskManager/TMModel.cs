@@ -84,5 +84,21 @@ namespace Utilities.Application.Models.TaskManager
         /// Gets or Sets ConfigUserId
         /// </summary>
         public int ConfigUserId { get; set; }
+
+        /// <summary>
+        /// Gets or Sets UploadId
+        /// </summary>
+        public string UploadId { get; set; }
+
+
+        /// <summary>
+        /// Gets or Sets ReadFileFromConfiguredPath
+        /// </summary>
+        public bool ReadFileFromConfiguredPath { get; set; }
+
+        /// <summary>
+        /// Gets or Sets UploadId
+        /// </summary>
+        public string ImportFileName { get; set; }
     }
 }
