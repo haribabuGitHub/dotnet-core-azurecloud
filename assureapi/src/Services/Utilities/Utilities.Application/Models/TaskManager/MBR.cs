@@ -526,14 +526,12 @@ namespace Utilities.Application.Models.TaskManager
         /// Gets or sets File Name.
         /// </summary>
         [OptionsetPropertyAttribute]
-        [ImportOptionsetPropertyAttribute]
         public string UploadId { get; set; }
 
         /// <summary>
         /// Gets or sets check box.
         /// </summary>
         [OptionsetPropertyAttribute]
-        [ImportOptionsetPropertyAttribute]
         public bool ReadFileFromConfiguredPath { get; set; }
 
         #endregion
