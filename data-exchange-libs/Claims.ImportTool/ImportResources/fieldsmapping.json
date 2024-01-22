@@ -5631,7 +5631,7 @@
               {
                 "SourceFieldName": "TRANS_NUMBER",
                 "Fieldlink": "transNumber",
-                "Type": "int",
+                "Type": "long",
                 "Required": "true"
               },
               {
@@ -6164,6 +6164,156 @@
                 "Fieldlink": "SupTaxId",
                 "Type": "string"
               }
+            ]
+          }
+        },
+        "CHARACTERS_FILE_FORMAT_79": {
+          "Payment": {
+            "Metadata": {
+              "sURL": "transaction",
+              "HTTPMethods": "PUT",
+              "Keyname": "transId",
+              "PreImportApiCall": "true",
+              "PreImportApiCallUrl": "transaction/{transId}",
+              "PreImportApiCallHTTPMethod": "GET",
+              "SourceErrorField": "CTL_NUMBER",
+              "SourceErrorValue": "ctlNumber"
+            },
+            "Fields": [
+              {
+                "SourceFieldName": "CTL_NUMBER",
+                "Fieldlink": "ctlNumber",
+                "Type": "string",
+                "Required": "true",
+                "Length": "16"
+              },
+              {
+                "SourceFieldName": "TRANS_DATE",
+                "Fieldlink": "transDate",
+                "Type": "date",
+                "Required": "true",
+                "format": "yyyyMMdd",
+                "Length": "24"
+              },
+              {
+                "SourceFieldName": "VENDOR_ID",
+                "Fieldlink": "vendorId",
+                "Type": "string",
+                "Length": "34"
+              },
+              {
+                "SourceFieldName": "ADDRESS_SEQUENCE",
+                "Fieldlink": "addressSeqNum",
+                "Type": "int",
+                "Length": "37"
+              },
+              {
+                "SourceFieldName": "PAYEE_TAXID",
+                "Fieldlink": "payeeTaxId",
+                "Type": "int",
+                "Length": "46"
+              },
+              {
+                "SourceFieldName": "TRANS_NUMBER",
+                "Fieldlink": "transNumber",
+                "Type": "long",
+                "Required": "true",
+                "Length": "56"
+              },
+              {
+                "SourceFieldName": "DATE_OF_CHECK",
+                "Fieldlink": "dateOfCheck",
+                "Type": "date",
+                "Required": "true",
+                "format": "yyyyMMdd",
+                "Length": "64"
+              },
+              {
+                "SourceFieldName": "PAYMENT_AMOUNT",
+                "Fieldlink": "amount",
+                "Type": "double",
+                "Required": "true",
+                "Length": "79"
+              }
+              //{
+              //  "SourceFieldName": "ENTITY_SUPP_1",
+              //  "DynamicSupplemental": true
+              //}
+            ]
+          }
+        },
+        "CHARACTERS_FILE_FORMAT_88": {
+          "Payment": {
+            "Metadata": {
+              "sURL": "transaction",
+              "HTTPMethods": "PUT",
+              "Keyname": "transId",
+              "PreImportApiCall": "true",
+              "PreImportApiCallUrl": "transaction/{transId}",
+              "PreImportApiCallHTTPMethod": "GET",
+              "SourceErrorField": "CTL_NUMBER",
+              "SourceErrorValue": "ctlNumber"
+            },
+            "Fields": [
+              {
+                "SourceFieldName": "CTL_NUMBER",
+                "Fieldlink": "ctlNumber",
+                "Type": "string",
+                "Required": "true",
+                "Length": "25"
+              },
+              {
+                "SourceFieldName": "TRANS_DATE",
+                "Fieldlink": "transDate",
+                "Type": "date",
+                "Required": "true",
+                "format": "yyyyMMdd",
+                "Length": "33"
+              },
+              {
+                "SourceFieldName": "VENDOR_ID",
+                "Fieldlink": "vendorId",
+                "Type": "string",
+                "Length": "43"
+              },
+              {
+                "SourceFieldName": "ADDRESS_SEQUENCE",
+                "Fieldlink": "addressSeqNum",
+                "Type": "int",
+                "Length": "46"
+              },
+              {
+                "SourceFieldName": "PAYEE_TAXID",
+                "Fieldlink": "payeeTaxId",
+                "Type": "int",
+                "Length": "55"
+              },
+              {
+                "SourceFieldName": "TRANS_NUMBER",
+                "Fieldlink": "transNumber",
+                "Type": "long",
+                "Required": "true",
+                "Length": "65"
+              },
+              {
+                "SourceFieldName": "DATE_OF_CHECK",
+                "Fieldlink": "dateOfCheck",
+                "Type": "date",
+                "Required": "true",
+                "format": "yyyyMMdd",
+                "Length": "73"
+              },
+              {
+                "SourceFieldName": "PAYMENT_AMOUNT",
+                "Fieldlink": "amount",
+                "Type": "double",
+                "Required": "true",
+                "Length": "88"
+              }
+              //{
+              //  "SourceFieldName": "ENTITY_SUPP_1",
+              //  "DynamicSupplemental": true
+              //}
             ]
           }
         }
@@ -10783,6 +10933,26 @@
           {
             "FieldName": "zipCode",
             "propertyname": "zipCode"
+          },
+          {
+            "FieldName": "vendorId",
+            "propertyname": "vendorId"
+          },
+          {
+            "FieldName": "addressSeqNum",
+            "propertyname": "addressSeqNum"
+          },
+          {
+            "FieldName": "payeeTaxId",
+            "propertyname": "payeeTaxId"
+          },
+          {
+            "FieldName": "amount",
+            "propertyname": "amount"
+          },
+          {
+            "FieldName": "transDate",
+            "propertyname": "transDate"
           }
         ]
       },

@@ -137,6 +137,7 @@ namespace Utilities.API.Helpers.TaskManager
 
             tasktypeSCodes.Add("HR_INTERFACE");
             importTypeSCodes.Add("EMPLOYEE");
+            importTypeSCodes.Add("Payment");
 
             workDaysPerWeek.Add("5");
             workDaysPerWeek.Add("6");

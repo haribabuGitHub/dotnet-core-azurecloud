@@ -65,6 +65,8 @@ namespace ImportTools.Helpers
                         case "QUERY":
                         case "CLAIM":
                         case "TEXT":
+                        case "CHARACTERS_FILE_FORMAT_79":
+                        case "CHARACTERS_FILE_FORMAT_88":
                             return serviceProvider.GetService<ProcessText>(); 
                         case "XML":
                             return serviceProvider.GetService<ProcessXml>();
