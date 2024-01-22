@@ -6235,10 +6235,6 @@
                 "Required": "true",
                 "Length": "79"
               }
-              //{
-              //  "SourceFieldName": "ENTITY_SUPP_1",
-              //  "DynamicSupplemental": true
-              //}
             ]
           }
         },
@@ -6310,10 +6306,6 @@
                 "Required": "true",
                 "Length": "88"
               }
-              //{
-              //  "SourceFieldName": "ENTITY_SUPP_1",
-              //  "DynamicSupplemental": true
-              //}
             ]
           }
         }
