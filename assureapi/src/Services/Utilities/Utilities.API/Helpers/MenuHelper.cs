@@ -543,6 +543,11 @@ namespace Utilities.API.Helpers
         private const int WEBLINKSETUPFUNCID = 1203700;
 
         /// <summary>
+        /// Web Links Setup.
+        /// </summary>
+        private const int WEBLINKSETUP = 78600;
+
+        /// <summary>
         /// Workers Comp Transaction Mappings.
         /// </summary>
         private const int WORKERSCOMPTRANSACTIONMAPPINGSFUNCID = 920000;
@@ -663,6 +668,7 @@ namespace Utilities.API.Helpers
                 "events" => objHelper.GetSecuritySettings(EVENTFUNCID, 0, userLogin.ClientId, userLogin),
                 "powerview" => Conversion.ConvertStrToBool(RMConfigurationManager.GetAppSetting(userLogin.Configuration, "ShowAssureClaimsZone", userLogin.ClientId, userLogin.objUser.NlsCode, userLogin.AuthToken)) && objHelper.GetSecuritySettings(SCREENDESIGNERFUNCID, 1, userLogin.ClientId, userLogin),
                 "feeschedule" => (!Conversion.ConvertStrToBool(RMConfigurationManager.GetAppkeys("UseLegacyFeeSchedule", userLogin.objRiskmasterDatabase.ConnectionString, userLogin.ClientId, userLogin.Configuration))) && objSettings.IsBRSInstalled() && objHelper.GetSecuritySettings(FEESCHEDULEFUNCID, 1, userLogin.ClientId, userLogin),
+                "weblinkssetup" => objHelper.GetSecuritySettings(WEBLINKSETUP, 1, userLogin.ClientId, userLogin),
                 _ => true,
             };
             return isAllowed;

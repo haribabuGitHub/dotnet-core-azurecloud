@@ -2172,6 +2172,10 @@
 	 <item id="view" funcid="59461" />
 	 <item id="update" funcid="59462" />
   </leaveplan>
+  <weblinkssetup funcid="78600">
+	 <item id="view" funcid="78601" />
+	 <item id="update" funcid="78602" />
+  </weblinkssetup>
   <reportaccessrights funcid="59470">
 	 <item id="view" funcid="59471" />
 	 <item id="update" funcid="59472" />	 
