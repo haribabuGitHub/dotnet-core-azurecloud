@@ -13,6 +13,35 @@ def addStageBuildDockerCodes() {
 	stage ('Reading configuration') {
         configData = readYaml file: 'conf.yml'
     }
+	stage("Build Docker Utilities.API Image") {
+		withCredentials([usernamePassword(credentialsId: 'riskmaster-jenkins-ro', usernameVariable: 'NPM_USER', passwordVariable: 'NPM_PASSWORD')]) {
+			def url = ValuesUtils.getVariable(configData, 'artifactoryUrl', 'upload')
+			def repo = ValuesUtils.getVariable(configData, 'artifactRepository', 'upload')
+			def path = ValuesUtils.getVariable(configData, 'artifactPath', 'upload')
+			def tag = ValuesUtils.getVariable(configData, 'artifactoryTag', 'upload')
+			def dockerPushCmd = "${url}/${repo}/${path}/utilities:${tag}".toLowerCase()
+			def dockerBuildCmd = "${repo}/${path}/utilities:${tag}".toLowerCase()
+			sh """
+				docker build -t ${dockerBuildCmd} --build-arg NPM_USER=${env.NPM_USER} --build-arg NPM_PASSWORD=\"${env.NPM_PASSWORD}\" --build-arg NPM_TOKEN=tokentmp --build-arg NPM_AUTH=authtmp --build-arg application=utilities --build-arg version=${tag} -f ./assureapi/src/Services/Utilities/Utilities.API/Dockerfile ./
+				docker tag ${dockerBuildCmd} ${dockerPushCmd}
+			"""
+		}
+		withCredentials([usernamePassword(credentialsId: 'riskmaster-jenkins-ci', usernameVariable: 'USERNAME', passwordVariable: 'PASSWORD')]) {
+			def url = ValuesUtils.getVariable(configData, 'artifactoryUrl', 'upload')
+			def repo = ValuesUtils.getVariable(configData, 'artifactRepository', 'upload')
+			def path = ValuesUtils.getVariable(configData, 'artifactPath', 'upload')
+			def tag = ValuesUtils.getVariable(configData, 'artifactoryTag', 'upload')
+			def dockerPushCmd = "${url}/${repo}/${path}/utilities:${tag}".toLowerCase()
+			sh """
+				docker login ${url} --username ${env.USERNAME} --password \"${env.PASSWORD}\"
+				docker push ${dockerPushCmd}
+			"""
+			ArtifactoryApi artfApi = new ArtifactoryApi(artifact_url, 'riskmaster-jenkins-ci')
+            def props = ValuesUtils.getVariableArrayList(configData, 'artifactProperties', 'update')
+            artfApi.updateArtifactProperties(repo, path, "utilities/${tag}", props)
+		}
+
+	}
 	stage("Build Docker Codes Image") {
 		//Write new Stage code here		
 		withCredentials([usernamePassword(credentialsId: 'riskmaster-jenkins-ro', usernameVariable: 'NPM_USER', passwordVariable: 'NPM_PASSWORD')]) {
@@ -304,35 +333,7 @@ def addStageBuildDockerCodes() {
 		}
 	}
 	
-	stage("Build Docker Utilities.API Image") {
-		withCredentials([usernamePassword(credentialsId: 'riskmaster-jenkins-ro', usernameVariable: 'NPM_USER', passwordVariable: 'NPM_PASSWORD')]) {
-			def url = ValuesUtils.getVariable(configData, 'artifactoryUrl', 'upload')
-			def repo = ValuesUtils.getVariable(configData, 'artifactRepository', 'upload')
-			def path = ValuesUtils.getVariable(configData, 'artifactPath', 'upload')
-			def tag = ValuesUtils.getVariable(configData, 'artifactoryTag', 'upload')
-			def dockerPushCmd = "${url}/${repo}/${path}/utilities:${tag}".toLowerCase()
-			def dockerBuildCmd = "${repo}/${path}/utilities:${tag}".toLowerCase()
-			sh """
-				docker build -t ${dockerBuildCmd} --build-arg NPM_USER=${env.NPM_USER} --build-arg NPM_PASSWORD=\"${env.NPM_PASSWORD}\" --build-arg NPM_TOKEN=tokentmp --build-arg NPM_AUTH=authtmp --build-arg application=utilities --build-arg version=${tag} -f ./assureapi/src/Services/Utilities/Utilities.API/Dockerfile ./
-				docker tag ${dockerBuildCmd} ${dockerPushCmd}
-			"""
-		}
-		withCredentials([usernamePassword(credentialsId: 'riskmaster-jenkins-ci', usernameVariable: 'USERNAME', passwordVariable: 'PASSWORD')]) {
-			def url = ValuesUtils.getVariable(configData, 'artifactoryUrl', 'upload')
-			def repo = ValuesUtils.getVariable(configData, 'artifactRepository', 'upload')
-			def path = ValuesUtils.getVariable(configData, 'artifactPath', 'upload')
-			def tag = ValuesUtils.getVariable(configData, 'artifactoryTag', 'upload')
-			def dockerPushCmd = "${url}/${repo}/${path}/utilities:${tag}".toLowerCase()
-			sh """
-				docker login ${url} --username ${env.USERNAME} --password \"${env.PASSWORD}\"
-				docker push ${dockerPushCmd}
-			"""
-			ArtifactoryApi artfApi = new ArtifactoryApi(artifact_url, 'riskmaster-jenkins-ci')
-            def props = ValuesUtils.getVariableArrayList(configData, 'artifactProperties', 'update')
-            artfApi.updateArtifactProperties(repo, path, "utilities/${tag}", props)
-		}
-
-	}
+	
 	
 	stage("Build Docker ClaimsScheduler Image") {
 		withCredentials([usernamePassword(credentialsId: 'riskmaster-jenkins-ro', usernameVariable: 'NPM_USER', passwordVariable: 'NPM_PASSWORD')]) {
