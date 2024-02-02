@@ -6,8 +6,6 @@ namespace Utilities.API.Helpers.TaskManager
 {
     using System;
     using System.Collections.Generic;
-    using System.Diagnostics;
-    using System.Dynamic;
     using System.Linq;
     using Claims.Cache;
     using Claims.Common;
@@ -82,6 +80,7 @@ namespace Utilities.API.Helpers.TaskManager
                     suppReq.OptionsetId = optionsetId;
                 }
 
+                suppReq.ImportExportType = ImportExport.IMPORT;
                 pus.DynamicSupplementals = helper.GetSupplementalInfo(suppReq);
             }
 

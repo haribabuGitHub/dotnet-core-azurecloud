@@ -6,8 +6,10 @@ namespace Utilities.API.Helpers.TaskManager
 {
     using System;
     using System.Collections.Generic;
+    using System.Text;
     using Claims.Cache;
     using Claims.Common;
+    using Claims.Db;
     using Claims.ExceptionTypes;
     using Claims.Security;
     using Microsoft.Extensions.Configuration;
@@ -65,6 +67,10 @@ namespace Utilities.API.Helpers.TaskManager
             {
                 BindImportData(hr, userLogin);
             }
+            else
+            {
+                BindExtractData(hr, userLogin, optionsetId, optionSet, configName);
+            }
 
             return hr;
         }
@@ -107,8 +113,118 @@ namespace Utilities.API.Helpers.TaskManager
                 objTMModel.ImportToolsOptionset = HRImportOptionSet(hr, userLogin);
             }
 
+            // if export type is payment or vendor id validation.
+            if (hr.ExportType == 1 || hr.ExportType == 3)
+            {
+                objTMModel.ProcessDynamicSupplementals = true;
+                importExtract.ValidateDynamicSupplementals(hr.DynamicSupplementals, userLogin);
+            }
+            else
+            {
+                objTMModel.ProcessDynamicSupplementals = false;
+            }
+
+            objTMModel.DynamicSupplementals = hr.DynamicSupplementals;
+
             importExtract.ProcessRequest(objTMModel, hr.TaskManager.CronExpression, hr.TaskManager.CronType, configKeys);
             return false;
+        }
+
+        /// <summary>
+        /// Get Bind Extract Data.
+        /// </summary>
+        /// <param name="objHR">HR interface object.</param>
+        /// <param name="userlogin">userlogin.</param>
+        /// <param name="optionsetId">optionsetId.</param>
+        /// <param name="optionSet">optionSet.</param>
+        /// <param name="configName">configName.</param>
+        private static void BindExtractData(HRInterface objHR, UserLogin userlogin, int optionsetId, ImportExtractOptions optionSet, string configName)
+        {
+            Dictionary<string, int> dictParams = new Dictionary<string, int>
+                {
+                    { "TASK_TYPE_ID", optionSet.TaskTypeId },
+                };
+
+            StringBuilder sSQL = new StringBuilder();
+            sSQL.Append(" SELECT MODULE_ID,MODULE_NAME FROM DA_TASK_SUBTASK_MODULE_MAP WHERE TASK_TYPE_ID = ~TASK_TYPE_ID~ ");
+            if (optionSet.SubTaskTypeId != 0)
+            {
+                sSQL.Append(" AND SUB_TASK_ID = ~SUB_TASK_ID~ ");
+                dictParams.Add("SUB_TASK_ID", optionSet.SubTaskTypeId);
+            }
+
+            List<SubTaskType> exportTypes = new List<SubTaskType>();
+            using DbReader objReader = DbFactory.ExecuteReader(userlogin.ConnectionStrings.TaskManagerDataSource, sSQL.ToString(), dictParams);
+
+            while (objReader.Read())
+            {
+                string moduleName = objReader.GetString("MODULE_NAME");
+                string moduleId = objReader.GetInt32("MODULE_ID").ToString();
+                exportTypes.Add(new SubTaskType() { Label = moduleName, Value = moduleId });
+            }
+
+            if (optionsetId >= 0)
+            {
+                BindDynamicSupplementals(objHR, userlogin, optionsetId, optionSet, configName);
+            }
+        }
+
+        /// <summary>
+        /// Bind supplmentals for HR Interface.
+        /// </summary>
+        /// <param name="objHR">HR interface object.</param>
+        /// <param name="userlogin">User login object.</param>
+        /// <param name="optionsetId">optionset id.</param>
+        /// <param name="optionSet">optionset.</param>
+        /// <param name="configName">config name.</param>
+        private static void BindDynamicSupplementals(HRInterface objHR, UserLogin userlogin, int optionsetId, ImportExtractOptions optionSet, string configName)
+        {
+            if (optionSet != null)
+            {
+                ImportExtractHelper helper = new ImportExtractHelper(userlogin);
+                DASupplementalsInfoRequest suppReq = new DASupplementalsInfoRequest();
+                suppReq.ConfigId = optionSet.ConfigId;
+                suppReq.TaskTypeId = optionSet.TaskTypeId;
+                suppReq.SubTaskId = optionSet.SubTaskTypeId;
+                string exportTypeText = string.Empty;
+                if (objHR.TaskManager.SubTaskType.ToUpper() == TMConstants.SubTaskExtract)
+                {
+                    if (objHR.ExportType > 0)
+                    {
+                        string whereClause = string.Format(" MODULE_ID = {0}", objHR.ExportType);
+                        exportTypeText = Convert.ToString(helper.CheckIfEntryExists("DA_TASK_SUBTASK_MODULE_MAP", "MODULE_NAME", userlogin.ConnectionStrings.TaskManagerDataSource, whereClause)).ToUpper();
+                    }
+                    else if (objHR.ExportTypeList != null && objHR.ExportTypeList.Count > 0)
+                    {
+                        exportTypeText = objHR.ExportTypeList[0].Label.ToUpper();
+                        objHR.ExportType = Convert.ToInt32(objHR.ExportTypeList[0].Value);
+                    }
+
+                    suppReq.TaskTypeText = TMConstants.HRConst.Trim() + "-" + exportTypeText;
+                }
+                else
+                {
+                    suppReq.TaskTypeText = TMConstants.HRConst.Trim();
+                    suppReq.FileFormat = objHR.FileFormat.ShortCode;
+                    suppReq.ImportType = objHR.ImportTypeA;
+                }
+
+                suppReq.ModuleId = objHR.ExportType;
+                suppReq.UserLogin = userlogin;
+
+                if (optionsetId >= 0)
+                {
+                    suppReq.OptionsetId = 0;
+                    suppReq.ConfigId = helper.GetConfigId(suppReq.TaskTypeId, suppReq.SubTaskId, userlogin, configName);
+                }
+                else
+                {
+                    suppReq.OptionsetId = optionsetId;
+                }
+
+                suppReq.ImportExportType = ImportExport.EXPORT;
+                objHR.DynamicSupplementals = helper.GetSupplementalInfo(suppReq);
+            }
         }
 
         private static string HRImportOptionSet(HRInterface hr, UserLogin userLogin)

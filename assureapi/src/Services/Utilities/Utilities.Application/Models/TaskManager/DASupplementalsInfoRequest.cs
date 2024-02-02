@@ -2,6 +2,13 @@
 
 namespace Utilities.Application.Models.TaskManager
 {
+
+    public enum ImportExport
+    {
+        IMPORT,
+        EXPORT
+    }
+
     /// <summary>
     /// DASupplementalsInfoRequest Class.
     /// </summary>
@@ -47,5 +54,15 @@ namespace Utilities.Application.Models.TaskManager
         /// </summary>
         public int OptionsetId { get; set; }
         
+        /// <summary>
+        /// Gets or Sets the Import Export Type Enum.
+        /// </summary>
+        public ImportExport ImportExportType { get; set; }
+
+        /// <summary>
+        /// Gets or Sets the Module Name for import export task.
+        /// </summary>
+        public int ModuleId { get; set; }
+
     }
 }

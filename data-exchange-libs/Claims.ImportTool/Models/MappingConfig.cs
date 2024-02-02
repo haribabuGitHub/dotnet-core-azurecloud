@@ -1,4 +1,6 @@
 ﻿
+using System.Collections.Generic;
+
 namespace ImportTools.Models
 {
     public class MappingConfigField
@@ -117,12 +119,25 @@ namespace ImportTools.Models
         /// <summary>
         /// Gets or sets value for DynamicSuppCatId.
         /// </summary>
-        public int DynamicSuppCatId { get; set; }
+        public List<DynamicSuppCategoriesFromMapping> DynamicSuppCategories { get; set; } = new List<DynamicSuppCategoriesFromMapping>();
 
         /// <summary>
         /// Gets or sets value for FieldTypeId.
         /// </summary>
         public int FieldTypeId { get; set; }
+    }
+
+    public class DynamicSuppCategoriesFromMapping
+    {
+        /// <summary>
+        /// Gets or Sets the Category Id for dynamic suplementals.
+        /// </summary>
+        public int SuppCatId { get; set; }
+
+        /// <summary>
+        /// Gets or Sets the Category Name for dynamic suplementals.
+        /// </summary>
+        public string SuppCatName { get; set; }
     }
     public class MappingConfigMetadataContent
     {
