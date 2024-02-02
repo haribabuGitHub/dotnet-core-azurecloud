@@ -163,6 +163,8 @@ namespace Utilities.API.Helpers.TaskManager
                 exportTypes.Add(new SubTaskType() { Label = moduleName, Value = moduleId });
             }
 
+            objHR.ExportTypeList = exportTypes;
+
             if (optionsetId >= 0)
             {
                 BindDynamicSupplementals(objHR, userlogin, optionsetId, optionSet, configName);
