@@ -8,9 +8,15 @@ namespace Utilities.API.Helpers.TaskManager
     using System.Collections.Generic;
     using System.IO;
     using System.Linq;
+    using System.Net.Http;
+    using System.Net.Http.Headers;
     using System.Reflection;
     using System.Text;
+    using System.Threading.Tasks;
     using System.Xml;
+    using Amazon;
+    using Amazon.S3;
+    using Amazon.S3.Model;
     using Claims.Cache;
     using Claims.Common;
     using Claims.Db;
@@ -18,11 +24,14 @@ namespace Utilities.API.Helpers.TaskManager
     using Claims.ExtractTool.Models;
     using Claims.Models;
     using Claims.Security;
+    using Claims.Security.Encryption;
+    using Claims.Settings;
     using Microsoft.Extensions.Configuration;
     using Namotion.Reflection;
     using Newtonsoft.Json;
     using Newtonsoft.Json.Linq;
     using Quartz;
+    using Renci.SshNet;
     using Utilities.Application.Models.TaskManager;
     using Codes = Claims.Models.Codes;
 
@@ -80,6 +89,16 @@ namespace Utilities.API.Helpers.TaskManager
             }
 
             this.SaveTaskmanagerXML(tMModel, configKeys);
+            if (!tMModel.ReadFileFromConfiguredPath && !string.IsNullOrEmpty(tMModel.UploadId) && !string.IsNullOrEmpty(this.objUser.AuthToken))
+            {
+                bool isSavedToConfiguredPath = this.UploadFileToConfiguredPath(tMModel, configKeys);
+                if (isSavedToConfiguredPath)
+                {
+                    // Delete from temp path
+                    this.DeleteFileFromTempLocation(tMModel, configKeys);
+                }
+            }
+
             return true;
         }
 
@@ -1399,6 +1418,171 @@ namespace Utilities.API.Helpers.TaskManager
             }
 
             return lstSuppMapp;
+        }
+
+        /// <summary>
+        /// Upload File to Configured Path.
+        /// </summary>
+        /// <param name="tMModel">tMModel.</param>
+        /// <param name="configKeys">configKeys.</param>
+        /// <returns>Is File upload to Configured Path.</returns>
+        private bool UploadFileToConfiguredPath(ImportExtractOptions tMModel, IConfiguration configKeys)
+        {
+            bool isSavedToConfiguredPath = false;
+            SysSettings sysSettingsGlobal = new SysSettings(this.objUser.objRiskmasterDatabase.ConnectionString, this.objUser.ClientId, this.objUser.Configuration, this.objUser.ConnectionStrings);
+
+            try
+            {
+                using (var httpClient = new HttpClient())
+                {
+                    httpClient.BaseAddress = new Uri(configKeys.GetValue<string>("ResourceAPIBaseUrl"));
+                    httpClient.DefaultRequestHeaders.Accept.Clear();
+                    httpClient.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
+                    httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("bearer", this.objUser.AuthToken.Replace("bearer", string.Empty));
+                    if (configKeys.GetValue<bool>("CloudDeployed"))
+                    {
+                        httpClient.DefaultRequestHeaders.Add("clientId", RMCryptography.EncryptString(this.objUser.ClientId.ToString()));
+                    }
+
+                    var response = httpClient.GetAsync("upload/GetFile/" + tMModel.UploadId);
+                    if (response.Result.IsSuccessStatusCode)
+                    {
+                        byte[] bytearray = response.Result.Content.ReadAsAsync<byte[]>().Result;
+                        if (bytearray == null)
+                        {
+                            throw new RMAppException(Globalization.GetString("Claims.Scheduler.ImportTool.GetTempFileError", this.objUser.ClientId));
+                        }
+
+                        try
+                        {
+                            string fileLocatioType = sysSettingsGlobal.ImportToolFileLocSelection;
+                            string fileName = tMModel.ImportFileName + "." + tMModel.OptionSetId;
+                            switch (fileLocatioType.ToLower())
+                            {
+                                case "sftp":
+                                    this.UploadFileToSFTP(bytearray, sysSettingsGlobal, fileName);
+                                    break;
+                                case "sharedpath":
+                                    this.WriteFileToSharedPath(bytearray, sysSettingsGlobal.ImportToolSharedLocation, fileName);
+                                    break;
+                                case "s3aws":
+                                    this.UploadFileToS3AWS(bytearray, sysSettingsGlobal, fileName);
+                                    break;
+                            }
+                        }
+                        catch (Exception ex)
+                        {
+                            throw new RMAppException(Globalization.GetString("Claims.Scheduler.ImportTool.CopyFileToConfiguredPathError", this.objUser.ClientId), ex);
+                        }
+
+                        isSavedToConfiguredPath = true;
+                    }
+                    else
+                    {
+                        string errorMsg = string.IsNullOrEmpty(response.Result.Content.ReadAsStringAsync().Result) ? Globalization.GetString("Claims.Scheduler.ImportTool.GetTempFileError", this.objUser.ClientId, this.objUser.objUser.NlsCode.ToString()) + " - " + response.Result.ReasonPhrase : response.Result.Content.ReadAsStringAsync().Result;
+                        throw new RMAppException(errorMsg);
+                    }
+                }
+
+                return isSavedToConfiguredPath;
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+        }
+
+        /// <summary>
+        /// Delete File from Temp Path.
+        /// </summary>
+        /// <param name="tMModel">tMModel.</param>
+        /// <param name="configKeys">configKeys.</param>
+        private void DeleteFileFromTempLocation(ImportExtractOptions tMModel, IConfiguration configKeys)
+        {
+            using var httpClient = new HttpClient();
+            httpClient.BaseAddress = new Uri(configKeys.GetValue<string>("ResourceAPIBaseUrl"));
+            httpClient.DefaultRequestHeaders.Accept.Clear();
+            httpClient.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
+            httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("bearer", this.objUser.AuthToken.Replace("bearer", string.Empty));
+            if (configKeys.GetValue<bool>("CloudDeployed"))
+            {
+                httpClient.DefaultRequestHeaders.Add("clientId", RMCryptography.EncryptString(this.objUser.ClientId.ToString()));
+            }
+
+            var response = httpClient.DeleteAsync("upload/" + tMModel.UploadId + "/files/" + tMModel.ImportFileName).Result;
+        }
+
+        private void WriteFileToSharedPath(byte[] bytearray, string sharedLocation, string fileName)
+        {
+            File.WriteAllBytes(Path.Combine(sharedLocation, fileName), bytearray);
+        }
+
+        private void UploadFileToSFTP(byte[] bytearray, SysSettings sysSettingsGlobal, string fileName)
+        {
+            using var client = new SftpClient(sysSettingsGlobal.ImportToolServer, sysSettingsGlobal.ImportToolUserId, sysSettingsGlobal.ImportToolPassword);
+            client.Connect();
+            using var stream = new MemoryStream();
+            stream.Write(bytearray, 0, bytearray.Length);
+            stream.Position = 0;
+            client.ChangeDirectory(sysSettingsGlobal.ImportToolFolder);
+            client.UploadFile(stream, fileName, true);
+        }
+
+        private int UploadFileToS3AWS(byte[] bytearray, SysSettings sysSettingsGlobal, string fileName)
+        {
+            return this.StoreFile(bytearray, sysSettingsGlobal, fileName).Result;
+        }
+
+        private async Task<int> StoreFile(byte[] bytearray, SysSettings sysSettingsGlobal, string fileName)
+        {
+            IAmazonS3 client = null;
+
+            try
+            {
+                if (!string.IsNullOrEmpty(sysSettingsGlobal.ImportExtractToolSecretKey) && !string.IsNullOrEmpty(sysSettingsGlobal.ImportExtractToolAccesKey))
+                {
+                    client = new AmazonS3Client(sysSettingsGlobal.ImportExtractToolAccesKey, sysSettingsGlobal.ImportExtractToolSecretKey, RegionEndpoint.GetBySystemName(sysSettingsGlobal.ImportExtractToolRegion));
+                }
+                else
+                {
+                    client = new AmazonS3Client(RegionEndpoint.GetBySystemName(sysSettingsGlobal.ImportExtractToolRegion));
+                }
+
+                // Check S3 Bucket Exists or not
+                S3Bucket objS3bk = new S3Bucket
+                {
+                    BucketName = sysSettingsGlobal.ImportExtractToolBucketName,
+                };
+                ListBucketsResponse response = await client.ListBucketsAsync();
+
+                if (response.Buckets.Contains(objS3bk))
+                {
+                    PutBucketRequest request = new PutBucketRequest();
+                    request.BucketName = sysSettingsGlobal.ImportExtractToolBucketName;
+                    await client.PutBucketAsync(request);
+                }
+
+                PutObjectRequest objrequest = new PutObjectRequest()
+                {
+                    BucketName = sysSettingsGlobal.ImportExtractToolBucketName,
+                    Key = sysSettingsGlobal.ImportExtractToolFilepath + "/" + fileName,
+                };
+
+                using var stream = new MemoryStream();
+                stream.Write(bytearray, 0, bytearray.Length);
+                stream.Position = 0;
+                objrequest.InputStream = stream;
+
+                await client.PutObjectAsync(objrequest);
+                return 1;
+            }
+            finally
+            {
+                if (client != null)
+                {
+                    client.Dispose();
+                }
+            }
         }
     }
 }

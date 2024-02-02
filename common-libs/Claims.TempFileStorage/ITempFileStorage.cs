@@ -42,7 +42,7 @@ namespace Claims.TempFileStorage
         /// <summary>
         /// Generate file byte array which will be used to file download
         /// </summary>
-        FileDetail GetFile(string FileName, TempFileUploadConfig tempFileConfig);
+        FileDetail GetFile(string uploadId, TempFileUploadConfig tempFileConfig);
         
     }
 }
