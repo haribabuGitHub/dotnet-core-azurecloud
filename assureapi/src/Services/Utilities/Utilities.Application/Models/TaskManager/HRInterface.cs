@@ -339,5 +339,20 @@ namespace Utilities.Application.Models.TaskManager
         [OptionsetPropertyAttribute]
         [ImportOptionsetPropertyAttribute]
         public int ExcludedProcessorCount { get; set; }
+
+        #region HR Interface Extract Fields
+        /// <summary>
+        /// Gets or sets Export Type Id.
+        /// </summary>
+        [OptionsetPropertyAttribute]
+        public int ExportType { get; set; }
+
+        public List<SubTaskType> ExportTypeList { get; set; } = new List<SubTaskType>();
+        #endregion
+
+        /// <summary>
+        /// Dynamic Supplementals.
+        /// </summary>
+        public DASupplementals DynamicSupplementals { get; set; }
     }
 }

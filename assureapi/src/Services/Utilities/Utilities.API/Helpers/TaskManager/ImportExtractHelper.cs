@@ -107,7 +107,7 @@ namespace Utilities.API.Helpers.TaskManager
                 configWhereClause.AppendFormat(@" AND USERID = {0}", userLogin.UserId);
             }
 
-            return Convert.ToInt32(CheckIfEntryExists("DATA_INTEGRATOR_CONFIG", "CONFIG_ID", userLogin.ConnectionStrings.TaskManagerDataSource, configWhereClause.ToString()));
+            return Convert.ToInt32(this.CheckIfEntryExists("DATA_INTEGRATOR_CONFIG", "CONFIG_ID", userLogin.ConnectionStrings.TaskManagerDataSource, configWhereClause.ToString()));
         }
 
         /// <summary>
@@ -689,7 +689,7 @@ namespace Utilities.API.Helpers.TaskManager
             DASupplementals daSupplementals = new DASupplementals();
             List<DASupplementalInfo> lstSuppInfo = new List<DASupplementalInfo>();
             daSupplementals.SupplementalsInfo = lstSuppInfo;
-            daSupplementals.SuppCategoryList = GetSuppCategoriesForModule(suppInfoReq.TaskTypeId, suppInfoReq.SubTaskId, suppInfoReq.UserLogin);
+            daSupplementals.SuppCategoryList = GetSuppCategoriesForModule(suppInfoReq);
 
             daSupplementals.SuppCategoryList.ForEach(suppCat =>
             {
@@ -702,11 +702,90 @@ namespace Utilities.API.Helpers.TaskManager
 
                 suppInfo.SuppViewFields = GetSupplementalFields(suppInfo.SuppMapView, suppInfoReq.UserLogin, suppInfoReq.TaskTypeText);
 
-                suppInfo.SuppMapping = this.GetSupplementalMapping(suppInfoReq, suppInfo.SuppMapView, suppInfo.SuppViewFields);
+                suppInfo.SuppMapping = this.GetSupplementalMapping(suppInfoReq, suppInfo);
                 lstSuppInfo.Add(suppInfo);
             });
 
             return daSupplementals;
+        }
+
+        /// <summary>
+        /// Validate Dynamic Supplementals.
+        /// </summary>
+        /// <param name="dynamicSupplementals">dynamicSupplementals.</param>
+        /// <param name="userLogin">userLogin.</param>
+        /// <exception cref="RMAppException">Exception.</exception>
+        public void ValidateDynamicSupplementals(DASupplementals dynamicSupplementals, UserLogin userLogin)
+        {
+            List<ImportTools.Models.MappingConfigField> duplicateObj = new List<ImportTools.Models.MappingConfigField>();
+            List<string> duplicateFields = new List<string>();
+
+            dynamicSupplementals?.SupplementalsInfo.ForEach(suppInfo =>
+            {
+                var mappedQuery = suppInfo.SuppMapping.Where(x => x.MapFlag && x.DynamicSupplemental);
+                if (mappedQuery != null)
+                {
+                    List<ImportTools.Models.MappingConfigField> mappedFields = mappedQuery.ToList();
+                    duplicateFields = mappedFields.GroupBy(x => x.Fieldlink).Where(g => g.Count() > 1).Select(group => group.Key).ToList();
+                    duplicateObj = mappedFields.Where(p => duplicateFields.Contains(p.Fieldlink)).ToList();
+                }
+            });
+            if (duplicateObj.Count > 0)
+            {
+                string concatenatedFields = string.Join(", ", duplicateFields.Select(p => p));
+                string concatenatedFieldNames = string.Join(", ", duplicateObj.Select(p => p.SourceFieldName));
+                if (duplicateFields.Count == 1)
+                {
+                    throw new RMAppException(string.Format(Globalization.GetString("singleDuplicateFieldValidation", userLogin.ClientId), concatenatedFields, concatenatedFieldNames));
+                }
+                else
+                {
+                    throw new RMAppException(string.Format(Globalization.GetString("multipleDuplicateFieldValidation", userLogin.ClientId), concatenatedFields, concatenatedFieldNames));
+                }
+            }
+        }
+
+        /// <summary>
+        /// Check if entry exists in the Database as per the values specified.
+        /// </summary>
+        /// <param name="tableName">Table Name.</param>
+        /// <param name="outColumn">out column.</param>
+        /// <param name="connectionString">RMA ConnectionString.</param>
+        /// <param name="whereClause">Where Condition.</param>
+        /// <returns>The value of the column id.</returns>
+        public object CheckIfEntryExists(string tableName, string outColumn, string connectionString, string whereClause = "")
+        {
+            StringBuilder sql = new StringBuilder();
+            object outColumnValue = 0;
+            sql.Append("SELECT ");
+            if (!string.IsNullOrEmpty(outColumn))
+            {
+                sql.AppendFormat(" {0} ", outColumn);
+            }
+
+            sql.AppendFormat(@" FROM {0}", tableName);
+
+            if (!string.IsNullOrEmpty(whereClause))
+            {
+                sql.AppendFormat(" WHERE {0}", whereClause);
+            }
+
+            try
+            {
+                using (DbReader reader = DbFactory.ExecuteReader(connectionString, sql.ToString()))
+                {
+                    if (reader.Read())
+                    {
+                        outColumnValue = reader.GetValue(0);
+                    }
+                }
+
+                return outColumnValue;
+            }
+            catch
+            {
+                return 0;
+            }
         }
 
         /// <summary>
@@ -897,69 +976,33 @@ namespace Utilities.API.Helpers.TaskManager
         }
 
         /// <summary>
-        /// Check if entry exists in the Database as per the values specified.
+        /// Gets Supp Category for given Task, sub task and module.
         /// </summary>
-        /// <param name="tableName">Table Name.</param>
-        /// <param name="connectionString">RMA ConnectionString.</param>
-        /// <param name="whereClause">Where Condition.</param>
-        /// <returns>The value of the column id.</returns>
-        private static object CheckIfEntryExists(string tableName, string outColumn, string connectionString, string whereClause = "")
-        {
-            StringBuilder sql = new StringBuilder();
-            object outColumnValue = 0;
-            sql.Append("SELECT ");
-            if (!string.IsNullOrEmpty(outColumn))
-            {
-                sql.AppendFormat(" {0} ", outColumn);
-            }
-
-            sql.AppendFormat(@" FROM {0}", tableName);
-
-            if (!string.IsNullOrEmpty(whereClause))
-            {
-                sql.AppendFormat(" WHERE {0}", whereClause);
-            }
-
-            try
-            {
-                using (DbReader reader = DbFactory.ExecuteReader(connectionString, sql.ToString()))
-                {
-                    if (reader.Read())
-                    {
-                        outColumnValue = reader.GetValue(0);
-                    }
-                }
-
-                return outColumnValue;
-            }
-            catch
-            {
-                return 0;
-            }
-        }
-
-        /// <summary>
-        /// Gets Supp Category for given Task.
-        /// </summary>
-        /// <param name="taskTypeId">Task Type Id.</param>
-        /// <param name="subTaskId">Sub Task Id.</param>
-        /// <param name="objUser">User Login object.</param>
+        /// <param name="suppInfoReq">DASupplementalsInfoRequest.</param>
         /// <returns>List of Supplemental Categories.</returns>
-        private static List<DASuppCategory> GetSuppCategoriesForModule(int taskTypeId, int subTaskId, UserLogin objUser)
+        private static List<DASuppCategory> GetSuppCategoriesForModule(DASupplementalsInfoRequest suppInfoReq)
         {
+            // need to remove system table name from here as it will give duplicate supp categories for HR interface
             StringBuilder sql = new StringBuilder();
             List<DASuppCategory> lstItem = new List<DASuppCategory>();
             DASuppCategory objItem;
             Dictionary<string, int> dictParams = new Dictionary<string, int>
             {
-                { "TASK_TYPE_ID", taskTypeId },
-                { "SUB_TASK_ID", subTaskId },
+                { "TASK_TYPE_ID", suppInfoReq.TaskTypeId },
+                { "SUB_TASK_ID", suppInfoReq.SubTaskId },
             };
-            sql.Append("SELECT DISTINCT DA_SUPP_CATEGORY.CAT_ID, DA_SUPP_CATEGORY.CATEGORY_NAME,DA_SUPP_GLOSSARY.SYSTEM_TABLE_NAME  FROM DA_SUPP_GLOSSARY ");
+            sql.Append("SELECT DISTINCT DA_SUPP_CATEGORY.CAT_ID, DA_SUPP_CATEGORY.CATEGORY_NAME, DA_SUPP_CATEGORY.SUPP_TABLE_NAME FROM DA_SUPP_GLOSSARY ");
             sql.Append("INNER JOIN DA_SUPP_CATEGORY ON DA_SUPP_GLOSSARY.CAT_ID = DA_SUPP_CATEGORY.CAT_ID ");
             sql.Append("WHERE DA_SUPP_GLOSSARY.TASK_TYPE_ID = ~TASK_TYPE_ID~ AND DA_SUPP_GLOSSARY.SUB_TASK_ID = ~SUB_TASK_ID~");
+
+            if (suppInfoReq.ModuleId != 0)
+            {
+                sql.Append(" AND DA_SUPP_GLOSSARY.MODULE_ID = ~MODULE_ID~ ");
+                dictParams.Add("MODULE_ID", suppInfoReq.ModuleId);
+            }
+
             int index = 0;
-            using (DbReader reader = DbFactory.ExecuteReader(objUser.ConnectionStrings.TaskManagerDataSource, sql.ToString(), dictParams))
+            using (DbReader reader = DbFactory.ExecuteReader(suppInfoReq.UserLogin.ConnectionStrings.TaskManagerDataSource, sql.ToString(), dictParams))
             {
                 while (reader.Read())
                 {
@@ -968,7 +1011,7 @@ namespace Utilities.API.Helpers.TaskManager
                         SuppCateId = Conversion.CastToType<int>(Conversion.ConvertObjToStr(reader.GetValue("CAT_ID")), out _),
                         Value = index++,
                         Label = reader.GetString("CATEGORY_NAME"),
-                        SuppTableName = reader.GetString("SYSTEM_TABLE_NAME"),
+                        SuppTableName = reader.GetString("SUPP_TABLE_NAME"),
                     };
                     lstItem.Add(objItem);
                 }
@@ -982,26 +1025,36 @@ namespace Utilities.API.Helpers.TaskManager
         /// </summary>
         /// <param name="suppInfoReq">Model for Supplemental Information Request Parameters.</param>
         /// <returns>Supplemtal Fields from Import Tool Field Mapping.</returns>
-        private static List<ImportTools.Models.MappingConfigField> ReadDynamicSuppFieldsFromFieldMapping(DASupplementalsInfoRequest suppInfoReq)
+        private static List<ImportTools.Models.MappingConfigField> ReadDynamicSuppFieldsFromFieldMapping(DASupplementalsInfoRequest suppInfoReq, DASupplementalInfo suppInfo)
         {
-            JObject json = JObject.Parse(File.ReadAllText(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "ImportResources", "fieldsmapping.json")));
-            List<ImportTools.Models.MappingConfigField> lstSuppFields1;
+            List<ImportTools.Models.MappingConfigField> lstSuppFields1 = new List<ImportTools.Models.MappingConfigField>();
 
-            if (suppInfoReq.TaskTypeText == "CUSTOM IMPORT")
+            if (suppInfoReq.ImportExportType == ImportExport.IMPORT)
             {
-                var section1 = json.SelectToken("Mapping").SelectToken("Tools").SelectToken("['" + suppInfoReq.TaskTypeText + "']").SelectToken(suppInfoReq.ImportType).SelectToken("Metadata").SelectToken("['Fields']").Children();
-                JArray jArr1 = JArray.FromObject(section1);
-                lstSuppFields1 = jArr1.ToObject<List<ImportTools.Models.MappingConfigField>>();
+                JObject json = JObject.Parse(File.ReadAllText(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "ImportResources", "fieldsmapping.json")));
+                if (suppInfoReq.TaskTypeText == "CUSTOM IMPORT")
+                {
+                    var section1 = json.SelectToken("Mapping").SelectToken("Tools").SelectToken("['" + suppInfoReq.TaskTypeText + "']").SelectToken(suppInfoReq.ImportType).SelectToken("Metadata").SelectToken("['Fields']").Children();
+                    JArray jArr1 = JArray.FromObject(section1);
+                    lstSuppFields1 = jArr1.ToObject<List<ImportTools.Models.MappingConfigField>>();
+                }
+                else
+                {
+                    var section1 = json.SelectToken("Mapping").SelectToken("Tools").SelectToken("['" + suppInfoReq.TaskTypeText + "']").SelectToken(suppInfoReq.FileFormat).SelectToken(suppInfoReq.ImportType).SelectToken("['Fields']").Children();
+                    JArray jArr1 = JArray.FromObject(section1);
+                    lstSuppFields1 = jArr1.ToObject<List<ImportTools.Models.MappingConfigField>>();
+                }
             }
-            else
+            else if (suppInfoReq.ImportExportType == ImportExport.EXPORT)
             {
-                var section1 = json.SelectToken("Mapping").SelectToken("Tools").SelectToken("['" + suppInfoReq.TaskTypeText + "']").SelectToken(suppInfoReq.FileFormat).SelectToken(suppInfoReq.ImportType).SelectToken("['Fields']").Children();
+                JObject json = JObject.Parse(File.ReadAllText(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "ExtractResources", "mapping.json")));
+                var section1 = json.SelectToken("Tools").SelectToken("['" + suppInfoReq.TaskTypeText + "']").SelectToken("displayFields").Children();
                 JArray jArr1 = JArray.FromObject(section1);
                 lstSuppFields1 = jArr1.ToObject<List<ImportTools.Models.MappingConfigField>>();
             }
 
             List<ImportTools.Models.MappingConfigField> lstDynamicSuppFields = new List<ImportTools.Models.MappingConfigField>();
-            var lstDSupp = lstSuppFields1.Where(x => x.DynamicSupplemental);
+            var lstDSupp = lstSuppFields1.Where(x => x.DynamicSupplemental && x.DynamicSuppCategories.Select(y => y.SuppCatId).ToList().Contains(suppInfo.SuppCatId));
             if (lstDSupp != null)
             {
                 lstDynamicSuppFields = lstDSupp.ToList();
@@ -1039,32 +1092,32 @@ namespace Utilities.API.Helpers.TaskManager
                 DASupplementals dynamicSupplementals = tmModel.DynamicSupplementals;
                 List<ImportTools.Models.MappingConfigField> mappedFields = new List<ImportTools.Models.MappingConfigField>();
 
-            if (dynamicSupplementals != null)
-            {
-                dynamicSupplementals.SupplementalsInfo.ForEach(suppInfo =>
+                if (dynamicSupplementals != null)
                 {
-                    var mappedFieldsQuery = suppInfo.SuppMapping.Where(x => x.MapFlag && x.DynamicSupplemental);
-                    if (mappedFieldsQuery != null)
+                    dynamicSupplementals.SupplementalsInfo.ForEach(suppInfo =>
                     {
-                        List<ImportTools.Models.MappingConfigField> tempMappedFields = mappedFieldsQuery.ToList();
-
-                        tempMappedFields.ForEach(mapped =>
+                        var mappedFieldsQuery = suppInfo.SuppMapping.Where(x => x.MapFlag && x.DynamicSupplemental);
+                        if (mappedFieldsQuery != null)
                         {
-                            UpdateMappedSuppField(mapped, suppInfo, tmModel);
-                        });
-                        this.SaveUserSuppMappingInDatabse(tmModel, suppInfo.SuppCatId, tempMappedFields);
-                        mappedFields.AddRange(tempMappedFields);
+                            List<ImportTools.Models.MappingConfigField> tempMappedFields = mappedFieldsQuery.ToList();
 
-                        string result = string.Empty;
-                        result = tmModel.TryGetPropertyValue("SubTaskNameId", result);
+                            tempMappedFields.ForEach(mapped =>
+                            {
+                                UpdateMappedSuppField(mapped, suppInfo, tmModel);
+                            });
+                            this.SaveUserSuppMappingInDatabse(tmModel, suppInfo.SuppCatId, tempMappedFields);
+                            mappedFields.AddRange(tempMappedFields);
 
-                        if (!string.IsNullOrEmpty(result) && (result == "IMPORT"))
-                        {
-                            Dictionary<string, object> dictObj = UpdateImportToolOptionSetWithSuppJson(mappedFields, tmModel, suppInfo.SuppCategoryTableName);
-                            tmModel.ImportToolsOptionset = JsonConvert.SerializeObject(dictObj);
+                            string result = string.Empty;
+                            result = tmModel.TryGetPropertyValue("SubTaskNameId", result);
+
+                            if (!string.IsNullOrEmpty(result) && (result == "IMPORT"))
+                            {
+                                Dictionary<string, object> dictObj = UpdateImportToolOptionSetWithSuppJson(mappedFields, tmModel, suppInfo.SuppCategoryTableName);
+                                tmModel.ImportToolsOptionset = JsonConvert.SerializeObject(dictObj);
+                            }
                         }
-                    }
-                });
+                    });
 
                     tmModel.SuppConfigJson = JsonConvert.SerializeObject(dynamicSupplementals);
                 }
@@ -1131,7 +1184,7 @@ namespace Utilities.API.Helpers.TaskManager
             }
 
             Dictionary<string, object> dictParam = new Dictionary<string, object>();
-            int configId = Convert.ToInt32(CheckIfEntryExists("DATA_INTEGRATOR_CONFIG", "CONFIG_ID", this.objUser.ConnectionStrings.TaskManagerDataSource, configWhereClause.ToString()));
+            int configId = Convert.ToInt32(this.CheckIfEntryExists("DATA_INTEGRATOR_CONFIG", "CONFIG_ID", this.objUser.ConnectionStrings.TaskManagerDataSource, configWhereClause.ToString()));
             if (configId > 0)
             {
                 tMModel.ConfigId = configId;
@@ -1254,11 +1307,13 @@ namespace Utilities.API.Helpers.TaskManager
         /// Gets Supplemntal mappings.
         /// </summary>
         /// <param name="suppInfoReq">Model for Supplemental Information Request Parameters.</param>
-        /// <param name="suppViewFields">Collection of Supplemntal Fileds from Supp Dictionary.</param>
+        /// <param name="suppInfo">suppInfo.</param>
         /// <returns>Supplemntal fields already mapped by user for given configuration and other fields available for mapping.</returns>
-        private List<ImportTools.Models.MappingConfigField> GetSupplementalMapping(DASupplementalsInfoRequest suppInfoReq, List<DASupplementalTables> suppTables, List<DASupplementalFields> suppViewFields)
+        private List<ImportTools.Models.MappingConfigField> GetSupplementalMapping(DASupplementalsInfoRequest suppInfoReq, DASupplementalInfo suppInfo)
         {
-            List<ImportTools.Models.MappingConfigField> lstAllSuppFields = ReadDynamicSuppFieldsFromFieldMapping(suppInfoReq);
+            List<DASupplementalTables> suppTables = suppInfo.SuppMapView;
+            List<DASupplementalFields> suppViewFields = suppInfo.SuppViewFields;
+            List<ImportTools.Models.MappingConfigField> lstAllSuppFields = ReadDynamicSuppFieldsFromFieldMapping(suppInfoReq, suppInfo);
             List<ImportTools.Models.MappingConfigField> lstUserMappedSuppFields = this.GetUserDefinedDynamicSuppFieldsMapping(suppInfoReq);
             lstAllSuppFields.ForEach(suppField =>
             {
