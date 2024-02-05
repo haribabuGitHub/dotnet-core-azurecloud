@@ -182,14 +182,15 @@ namespace FileUpload.API.Controllers
         /// GetFile Complete.
         /// </summary>
         /// <param name="uploadId">upload Id.</param>
+		/// <param name="fileName">file Name.</param>
         /// <returns></returns>
-        [Route("GetFile/{uploadId}", Name = "GetFile")]
+        [Route("{uploadId}/files/{fileName}", Name = "GetFile")]
         [HttpGet]
-        public byte[] GetFile(string uploadId)
+        public byte[] GetFile(string uploadId, string fileName)
         {
 
             byte[] filebytes = null;
-            FileDetail fileData = this.tempFileStorage.GetFile(uploadId, TempFileConfig);
+            FileDetail fileData = this.tempFileStorage.GetFile(fileName, uploadId, TempFileConfig);
             if (fileData.FileContent.Length > 0)
             {
                 string sFileContent = Convert.ToBase64String(fileData.FileContent.ToArray());

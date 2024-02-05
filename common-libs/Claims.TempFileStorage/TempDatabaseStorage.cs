@@ -126,7 +126,7 @@ namespace Claims.TempFileStorage
         /// <param name="uploadId">The uploadId</param>
         /// <param name="tempFileConfig">The tempFileConfig which needs to Connectionstring ,folder path </param>
         /// <returns>Get File detail</returns>
-        public FileDetail GetFile(string uploadId, TempFileUploadConfig tempFileConfig)
+        public FileDetail GetFile(string fileName, string uploadId, TempFileUploadConfig tempFileConfig)
         {
             string TableName = "TEMP_DOCUMENT_STORAGE";
             string FileConentFieldName = "FILE_CONTENT";
