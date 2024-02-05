@@ -1444,7 +1444,7 @@ namespace Utilities.API.Helpers.TaskManager
                         httpClient.DefaultRequestHeaders.Add("clientId", RMCryptography.EncryptString(this.objUser.ClientId.ToString()));
                     }
 
-                    var response = httpClient.GetAsync("upload/" + tMModel.UploadId + "/files/" + tMModel.ImportFileName);
+                    var response = httpClient.GetAsync("upload/" + tMModel.UploadId);
                     if (response.Result.IsSuccessStatusCode)
                     {
                         byte[] bytearray = response.Result.Content.ReadAsAsync<byte[]>().Result;
