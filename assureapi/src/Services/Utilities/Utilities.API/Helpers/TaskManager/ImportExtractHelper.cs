@@ -162,12 +162,7 @@ namespace Utilities.API.Helpers.TaskManager
                     optionSet.SuppConfigJson = Conversion.ConvertObjToStr(reader.GetValue("SUPP_CONFIG_JSON"));
                     optionSet.TaskTypeId = Conversion.CastToType<int>(Conversion.ConvertObjToStr(reader.GetValue("TASK_TYPE")), out _);
                     optionSet.SubTaskTypeId = Conversion.CastToType<int>(Conversion.ConvertObjToStr(reader.GetValue("SUB_TASK_ID")), out _);
-                    if (string.IsNullOrEmpty(subTaskType))
-                    {
-                        subTaskType = this.GetSubTaskNameId(optionSet.SubTaskTypeId);
-                    }
 
-                    optionSet.SubTaskNameId = subTaskType;
                     if (iOptionsetId > 0)
                     {
                         optionSet.OptionSetName = Conversion.ConvertObjToStr(reader.GetValue("OPTIONSET_NAME"));
@@ -177,6 +172,13 @@ namespace Utilities.API.Helpers.TaskManager
                     optionSet.ConfigId = string.IsNullOrEmpty(iconfigId.ToString()) ? 0 : iconfigId;
                 }
             }
+
+            if (string.IsNullOrEmpty(subTaskType) && optionSet.SubTaskTypeId != 0)
+            {
+                subTaskType = this.GetSubTaskNameId(optionSet.SubTaskTypeId);
+            }
+
+            optionSet.SubTaskNameId = subTaskType;
 
             optionSet.OptionSetId = iOptionsetId;
             return optionSet;

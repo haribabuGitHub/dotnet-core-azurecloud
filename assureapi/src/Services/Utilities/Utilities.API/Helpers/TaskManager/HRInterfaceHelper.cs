@@ -57,6 +57,14 @@ namespace Utilities.API.Helpers.TaskManager
                     // else do nothing as we are just trying to populate the object from saved config. if it fails deserialization, means the saved config is not valid as of now
                 }
             }
+            else if (optionSet != null)
+            {
+                hr.TaskManager.SubTaskType = optionSet.SubTaskNameId;
+            }
+            else
+            {
+                hr.TaskManager.SubTaskType = subTaskType;
+            }
 
             if (string.IsNullOrEmpty(subTaskType))
             {
