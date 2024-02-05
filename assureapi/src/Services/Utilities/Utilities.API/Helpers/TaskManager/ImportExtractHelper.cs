@@ -173,7 +173,7 @@ namespace Utilities.API.Helpers.TaskManager
                 }
             }
 
-            if (string.IsNullOrEmpty(subTaskType))
+            if (string.IsNullOrEmpty(subTaskType) && optionSet.SubTaskTypeId != 0)
             {
                 subTaskType = this.GetSubTaskNameId(optionSet.SubTaskTypeId);
             }
