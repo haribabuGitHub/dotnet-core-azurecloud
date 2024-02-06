@@ -208,16 +208,21 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
                 sUseAsSupplementalLink = p_objXmlDoc.SelectSingleNode("/form/group/displaycolumn/control/UseAsSupplementalLink").InnerText;
                 iUseAsSupplementalLink = sUseAsSupplementalLink.ToLower() == "true" ? -1 : 0;
+
+                dbWriter = DbFactory.GetDbWriter(ConnectString);
+                dbWriter.Tables.Add("SYS_SETTINGS");
+                dbWriter.Fields.Add("TYPE", "URL");
+                dbWriter.Fields.Add("COMPONENT", "");
+                dbWriter.Fields.Add("VALUE", sURLDescription);
+                dbWriter.Fields.Add("DESCRIPTION", null);
+                dbWriter.Fields.Add("CATEGORY", null);
+                dbWriter.Fields.Add("UPDATED_BY_USER", m_sUserName);
+                dbWriter.Fields.Add("DTTM_RCD_LAST_UPD", System.DateTime.Now.ToString("yyyyMMddHHmmss"));
+                dbWriter.Fields.Add("USE_AS_SUPPLEMENTAL_LINK", iUseAsSupplementalLink);
                 if (bIsNew)
                 {
-                    dbWriter = DbFactory.GetDbWriter(ConnectString);
-
-                    dbWriter.Tables.Add("SYS_SETTINGS");
-
                     //Enhancement required if table structure changes for SYS_SETTINGS table in future.
                     dbWriter.Fields.Add("ROW_ID", irowId);
-                    dbWriter.Fields.Add("TYPE", "URL");
-                    dbWriter.Fields.Add("COMPONENT", "");
                     if (count == 0)
                     {
                         dbWriter.Fields.Add("ITEM", sURLValue);
@@ -226,29 +231,13 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     {
                         throw new RMAppException(Globalization.GetString("ValidationURLUniqueShortNameCheck", m_iClientId));
                     }
-                    dbWriter.Fields.Add("VALUE", sURLDescription);
-                    dbWriter.Fields.Add("DESCRIPTION", null);
-                    dbWriter.Fields.Add("CATEGORY", null);
-                    dbWriter.Fields.Add("DTTM_RCD_ADDED", System.DateTime.Now.ToString("yyyyMMddHHmmss"));
                     dbWriter.Fields.Add("ADDED_BY_USER", m_sUserName);
-                    dbWriter.Fields.Add("UPDATED_BY_USER", m_sUserName);
-                    dbWriter.Fields.Add("DTTM_RCD_LAST_UPD", System.DateTime.Now.ToString("yyyyMMddHHmmss"));
-                    dbWriter.Fields.Add("USE_AS_SUPPLEMENTAL_LINK", iUseAsSupplementalLink);
+                    dbWriter.Fields.Add("DTTM_RCD_ADDED", System.DateTime.Now.ToString("yyyyMMddHHmmss"));
                 }
                 else
                 {
-                    dbWriter = DbFactory.GetDbWriter(ConnectString);
-
-                    dbWriter.Tables.Add("SYS_SETTINGS");
-
-                    dbWriter.Fields.Add("TYPE", "URL");
-                    dbWriter.Fields.Add("ITEM", sURLValue);
-                    dbWriter.Fields.Add("VALUE", sURLDescription);
-                    dbWriter.Fields.Add("DTTM_RCD_LAST_UPD", System.DateTime.Now.ToString("yyyyMMddHHmmss"));
-                    dbWriter.Fields.Add("UPDATED_BY_USER", m_sUserName);
-                    dbWriter.Fields.Add("USE_AS_SUPPLEMENTAL_LINK", iUseAsSupplementalLink);
+                    UpdateItemDetails(dbWriter, irowId, count, sURLValue);
                     dbWriter.Where.Add("ROW_ID = " + irowId);
-
                 }
                 dbWriter.Execute();
                 SaveDetails(irowId, sSelectedUsers, sURLType);
@@ -263,6 +252,23 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             }
 
         }
+
+        public DbWriter UpdateItemDetails(DbWriter dbWriter, int irowId, int count, string sURLValue)
+        {
+            string sql = "SELECT ITEM FROM SYS_SETTINGS WHERE ROW_ID = ~rowId~";
+            dictParams.Add("rowId", irowId.ToString());
+            string shortName = DbFactory.ExecuteScalar(ConnectString, sql, dictParams).ToString();
+            if ((count == 0 && shortName != sURLValue) || (count > 0 && shortName == sURLValue))
+            {
+                dbWriter.Fields.Add("ITEM", sURLValue);
+            }
+            else
+            {
+                throw new RMAppException(Globalization.GetString("ValidationURLUniqueShortNameCheck", m_iClientId));
+            }
+            return dbWriter;
+        }
+
 
         public void SaveDetails(int irowId, string sSelectedUsers, string sURLType)
         {
