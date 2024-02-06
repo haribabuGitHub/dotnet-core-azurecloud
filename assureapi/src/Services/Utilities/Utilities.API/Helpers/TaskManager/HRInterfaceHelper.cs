@@ -137,18 +137,7 @@ namespace Utilities.API.Helpers.TaskManager
 
                 objTMModel.DynamicSupplementals = hr.DynamicSupplementals;
 
-                if (hr.ExportType > 0)
-                {
-                    string whereClause = string.Format(" MODULE_ID = {0}", hr.ExportType);
-
-                    objTMModel.SubModule = Convert.ToString(importExtract.CheckIfEntryExists("DA_TASK_SUBTASK_MODULE_MAP", "MODULE_NAME", userLogin.ConnectionStrings.TaskManagerDataSource, whereClause)).ToUpper();
-                }
-                else if (hr.ExportTypeList != null && hr.ExportTypeList.Count > 0)
-                {
-                    objTMModel.SubModule = hr.ExportTypeList[0].Label.ToUpper();
-                }
-
-                objTMModel.ExtractToolOptionSetCollection = this.HRINTERFACEExtractOptionSet(userLogin, objTMModel);
+                objTMModel.ExtractToolOptionSetCollection = this.HrInterfaceExtractOptionSet(hr, userLogin);
             }
 
             importExtract.ProcessRequest(objTMModel, hr.TaskManager.CronExpression, hr.TaskManager.CronType, configKeys);
@@ -305,11 +294,11 @@ namespace Utilities.API.Helpers.TaskManager
             }
         }
 
-        private ExtractOptionSetCollection HRINTERFACEExtractOptionSet(UserLogin objUser, ImportExtractOptions objTMModel)
+        private ExtractOptionSetCollection HrInterfaceExtractOptionSet(HRInterface hr,  UserLogin objUser)
         {
             ExtractOptionSetCollection extractToolOptionSetCollection = new ExtractOptionSetCollection();
             SysSettings sysSettingsGlobal = new SysSettings(objUser.objRiskmasterDatabase.ConnectionString, objUser.ClientId, objUser.Configuration, objUser.ConnectionStrings);
-            if (objTMModel.SubModule.ToUpper() == "PAYEE")
+            if (hr.ExportType == 2)
             {
                 this.SetOptionSetForPayee(extractToolOptionSetCollection, objUser);
             }
@@ -326,7 +315,7 @@ namespace Utilities.API.Helpers.TaskManager
             FilterCriteria filterCriteria = new FilterCriteria();
             ImportExtractHelper objHelper = new ImportExtractHelper(objUser);
             Dictionary<string, object> dictParams;
-            dictParams = objHelper.SetOptionsetFieldParam("ENTITY|ENTITY|IS_VALID_PAYEE", "=", "People/Entity Search->Entity/People Info->Is Valid Payee?", TMConstants.NumericFieldType, "-1", string.Empty);
+            dictParams = objHelper.SetOptionsetFieldParam("ENTITY|ENTITY|IS_VALID_PAYEE", "=", "People/Entity Search->Entity/People Info->Is Valid Payee?", TMConstants.BooleanFieldType, "true", string.Empty);
             filterCriteria.SearchFields.Add(objHelper.AddOptionsetField(dictParams, string.Empty, null));
             extractRecord.FilterCriteria.Add(filterCriteria);
             objExtractToolsOption.optionSetExtractRecordsDetails.Add(extractRecord);
