@@ -131,7 +131,7 @@ namespace ImportTools.Helpers
 
         }
         //sbose34 added a paramter Globals class 
-        private void DownloadFileFromSharedPath(string filepath, Globals Globals)
+        private static void DownloadFileFromSharedPath(string filepath, Globals Globals)
         {
             string fileextention;
 
@@ -155,12 +155,10 @@ namespace ImportTools.Helpers
                     break;
             }
 
-            string[] files = Directory.GetFiles(filepath, "*." + fileextention);
+            string[] files = Directory.GetFiles(filepath, "*." + fileextention + "." + Globals.OptionSetId);
 
-            string filename;
-            
-            filename = Globals.Inputfilename + "." + fileextention;
-            
+            string filename = CreateFileName(Globals,fileextention);
+
             foreach (string sFileName in files)
             {
 
@@ -173,8 +171,20 @@ namespace ImportTools.Helpers
                     break;
                 }
             }
+        }
 
-
+        private static string CreateFileName(Globals Globals,string fileextention)
+        {
+            string filename;
+            if ((Globals.Inputfilename.ToUpper()).Contains(fileextention.ToUpper()))
+            {
+                filename = Globals.Inputfilename + "." + Globals.OptionSetId;
+            }
+            else
+            {
+                filename = Globals.Inputfilename + "." + fileextention + "." + Globals.OptionSetId;
+            }
+            return filename;
         }
         //sbose34 added a paramter Globals class 
         private static void CreateFile(byte[] file, string filename, Globals Globals)
@@ -234,16 +244,16 @@ namespace ImportTools.Helpers
                     fileextention = "txt";
                     break;
             }
-            string filename;
+            string filename = CreateFileName(Globals,fileextention);
            
-            filename = Globals.Inputfilename + "." + fileextention.ToLower();
+            
             
             var SplitedFileName = Path.GetFileName(file.FullName);
 
             if (String.Compare(SplitedFileName.ToLower(), filename.ToLower()) == 0)
             {
 
-                LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.ImportTool.Downloading", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()) + SplitedFileName, (int)LoggingProcess.LogType.Information, Globals);
+                LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.ImportTool.Downloading", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()) + System.IO.Path.GetFileNameWithoutExtension(SplitedFileName), (int)LoggingProcess.LogType.Information, Globals);
                 using Stream fileStream = File.OpenWrite(Path.Combine(directory, file.Name));
                 client.DownloadFile(file.FullName, fileStream);
                 Globals.FileName = Globals.appsettingsConfig.filedownloadpath + Path.DirectorySeparatorChar + file.Name;
@@ -293,9 +303,9 @@ namespace ImportTools.Helpers
                         fileextention = "txt";
                         break;
                 }
-                string filename;
+                string filename = CreateFileName(Globals,fileextention);
                 
-                filename = Globals.Inputfilename + "." + fileextention;
+                
                 
                 if (!string.IsNullOrEmpty(Globals.S3AccessKey) && !string.IsNullOrEmpty(Globals.S3SecretKey))
                 {
@@ -331,12 +341,12 @@ namespace ImportTools.Helpers
 
 
 
-                    LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.ImportTool.Downloading", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()) + filename, (int)LoggingProcess.LogType.Information, Globals);
+                    LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.ImportTool.Downloading", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()) + System.IO.Path.GetFileNameWithoutExtension(filename), (int)LoggingProcess.LogType.Information, Globals);
                     transferUtility.Download(downloadRequest);
 
                     Globals.FileName = Path.Combine(directory, filename);
 
-                    LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.ImportTool.Downloaded", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()) + filename, (int)LoggingProcess.LogType.Information, Globals);
+                    LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.ImportTool.Downloaded", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()) + System.IO.Path.GetFileNameWithoutExtension(filename), (int)LoggingProcess.LogType.Information, Globals);
 
 
                 }
