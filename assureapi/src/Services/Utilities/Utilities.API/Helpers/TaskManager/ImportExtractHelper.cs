@@ -89,6 +89,18 @@ namespace Utilities.API.Helpers.TaskManager
             }
 
             this.SaveTaskmanagerXML(tMModel, configKeys);
+            this.ProcessDeleteFile(tMModel, configKeys);
+
+            return true;
+        }
+
+        /// <summary>
+        /// ProcessDeleteFile.
+        /// </summary>
+        /// <param name="tMModel">tMModel.</param>
+        /// <param name="configKeys">configKeys.</param>
+        public void ProcessDeleteFile(ImportExtractOptions tMModel, IConfiguration configKeys)
+        {
             if (!tMModel.ReadFileFromConfiguredPath && !string.IsNullOrEmpty(tMModel.UploadId) && !string.IsNullOrEmpty(this.objUser.AuthToken))
             {
                 bool isSavedToConfiguredPath = this.UploadFileToConfiguredPath(tMModel, configKeys);
@@ -99,7 +111,11 @@ namespace Utilities.API.Helpers.TaskManager
                 }
             }
 
-            return true;
+            if (tMModel.ReadFileFromConfiguredPath && !string.IsNullOrEmpty(tMModel.UploadId) && !string.IsNullOrEmpty(this.objUser.AuthToken))
+            {
+                // Delete from temp path
+                this.DeleteFileFromTempLocation(tMModel, configKeys);
+            }
         }
 
         /// <summary>
