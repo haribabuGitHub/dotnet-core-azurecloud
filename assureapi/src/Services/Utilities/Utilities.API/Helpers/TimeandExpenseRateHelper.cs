@@ -34,6 +34,7 @@ namespace Utilities.API.Helpers
             TimeandExpenseRateMapping objMapping = new TimeandExpenseRateMapping();
             BusinessAdaptorErrors businessAdaptorErrors = new BusinessAdaptorErrors(objUserLogin.ClientId);
             XmlDocument xmlDocumentOut = new XmlDocument();
+            string sDateFormat = Conversion.GetDateFormatForLanguageCode(Convert.ToString(objUserLogin.objUser.NlsCode.ToString()), objUserLogin.ClientId, objUserLogin.Configuration, objUserLogin.ConnectionStrings);
             XmlDocument xmlTemplate = GetMessageTemplate();
             timeandExpenseRate.GetTimeandExpenseXmlData(xmlTemplate, ref xmlDocumentOut, ref businessAdaptorErrors, objUserLogin);
             if (businessAdaptorErrors.Count > 0)
@@ -69,9 +70,9 @@ namespace Utilities.API.Helpers
                             Client = codes,
                             ClientName = client.InnerText,
                             ExpirationDateId = expirationdate.InnerText,
-                            ExpirationDate = DateTime.ParseExact(expirationdate.InnerText, "yyyyMMdd", System.Globalization.CultureInfo.InvariantCulture).ToString("dd/MM/yyyy", System.Globalization.CultureInfo.InvariantCulture),
+                            ExpirationDate = DateTime.ParseExact(expirationdate.InnerText, "yyyyMMdd", System.Globalization.CultureInfo.InvariantCulture).ToString(sDateFormat, System.Globalization.CultureInfo.InvariantCulture),
                             EffectiveDateId = effectivedate.InnerText,
-                            EffectiveDate = DateTime.ParseExact(effectivedate.InnerText, "yyyyMMdd", System.Globalization.CultureInfo.InvariantCulture).ToString("dd/MM/yyyy", System.Globalization.CultureInfo.InvariantCulture),
+                            EffectiveDate = DateTime.ParseExact(effectivedate.InnerText, "yyyyMMdd", System.Globalization.CultureInfo.InvariantCulture).ToString(sDateFormat, System.Globalization.CultureInfo.InvariantCulture),
                         };
                         rateList.Add(listItem);
                     }
