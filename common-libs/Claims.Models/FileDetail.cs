@@ -7,5 +7,6 @@ namespace Claims.Models
     {
         public MemoryStream FileContent { get; set; }
         public string FilePath { get; set; }
+        public string FileName { get; set; }
     }
 }

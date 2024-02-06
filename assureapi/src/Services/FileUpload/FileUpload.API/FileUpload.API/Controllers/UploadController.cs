@@ -181,33 +181,22 @@ namespace FileUpload.API.Controllers
         /// <summary>
         /// GetFile Complete.
         /// </summary>
-        /// <param name="fileName">File Name.</param>
+        /// <param name="uploadId">upload Id.</param>
         /// <returns></returns>
-        [Route("{fileName}", Name = "GetFile")]
+        [Route("{uploadId}", Name = "GetFile")]
         [HttpGet]
-        public HttpResponseMessage GetFile(string fileName)
+        public byte[] GetFile(string uploadId)
         {
-            HttpResponseMessage response;
-            FileDetail fileData = this.tempFileStorage.GetFile(fileName, TempFileConfig);
+
+            byte[] filebytes = null;
+            FileDetail fileData = this.tempFileStorage.GetFile(uploadId, TempFileConfig);
             if (fileData.FileContent.Length > 0)
             {
                 string sFileContent = Convert.ToBase64String(fileData.FileContent.ToArray());
-                byte[] filebytes = Convert.FromBase64String(sFileContent);
-                response = new(HttpStatusCode.OK)
-                {
-                    Content = new ByteArrayContent(filebytes)
-                };
-                response.Content.Headers.ContentType = new MediaTypeHeaderValue("application/octet-stream");
-                response.Content.Headers.ContentDisposition = new ContentDispositionHeaderValue("none")
-                {
-                    FileName = fileName
-                };
+                filebytes = Convert.FromBase64String(sFileContent);
             }
-            else
-            {
-                return new HttpResponseMessage(HttpStatusCode.NotFound) { Content = new StringContent("File does not exists") };
-            }
-            return response;
+            return filebytes;
+
         }
 
         /// <summary>

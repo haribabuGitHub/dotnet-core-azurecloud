@@ -123,36 +123,35 @@ namespace Claims.TempFileStorage
         /// <summary>
         /// Gte File for DB
         /// </summary>
-        /// <param name="FileName">The FileName</param>
+        /// <param name="uploadId">The uploadId</param>
         /// <param name="tempFileConfig">The tempFileConfig which needs to Connectionstring ,folder path </param>
         /// <returns>Get File detail</returns>
-        public FileDetail GetFile(string FileName, TempFileUploadConfig tempFileConfig)
+        public FileDetail GetFile(string uploadId, TempFileUploadConfig tempFileConfig)
         {
             string TableName = "TEMP_DOCUMENT_STORAGE";
             string FileConentFieldName = "FILE_CONTENT";
-            FileDetail fileDetail = new ()
-            {
-                FileContent = new MemoryStream()
-            };
-            List<StreamedUploadDocumentType> FileContentList = new ();
-            StreamedUploadDocumentType fileContent = FileStorageCommon.GetFilesFromDb(TableName, FileConentFieldName, FileName, tempFileConfig.ConnectionString);
+            FileDetail fileDetail = new FileDetail();
+            fileDetail.FileContent = new MemoryStream();
+            List<StreamedUploadDocumentType> FileContentList = new List<StreamedUploadDocumentType>();
+            StreamedUploadDocumentType fileContent = FileStorageCommon.GetFilesFromDbByUploadId(TableName, FileConentFieldName, uploadId, tempFileConfig.ConnectionString);
 
             if (fileContent != null && fileContent.IsChunk)
             {
                 TableName = "TEMP_CHUNK_STORAGE";
                 FileContentList = FileStorageCommon.GetChunksFromDb(TableName, fileContent.UploadId, tempFileConfig.ConnectionString, tempFileConfig.ClientId);
+                fileDetail.FileName = fileContent.FileName;
             }
             else if (fileContent != null)
             {
                 FileContentList.Add(fileContent);
+                fileDetail.FileName = fileContent.FileName;
             }
             foreach (var strm in FileContentList)
             {
-                using MemoryStream ms = new (strm.FileContents);
+                MemoryStream ms = new MemoryStream(strm.FileContents);
                 ms.CopyTo(fileDetail.FileContent);
                 ms.Close();
             }
-
             fileDetail.FileContent.Position = 0;
             return fileDetail;
         }
