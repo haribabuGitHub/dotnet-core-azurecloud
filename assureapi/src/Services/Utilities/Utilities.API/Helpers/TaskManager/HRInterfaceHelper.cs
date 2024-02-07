@@ -68,11 +68,6 @@ namespace Utilities.API.Helpers.TaskManager
                 hr.TaskManager.SubTaskType = subTaskType;
             }
 
-            if (string.IsNullOrEmpty(subTaskType))
-            {
-                subTaskType = hr.TaskManager.SubTaskType;
-            }
-
             if (subTaskType.ToUpper() == TMConstants.SubTaskImport)
             {
                 BindImportData(hr, userLogin);
@@ -122,22 +117,27 @@ namespace Utilities.API.Helpers.TaskManager
             {
                 objTMModel.ImportToolsOptionset = HRImportOptionSet(hr, userLogin);
             }
-            else if (hr.TaskManager.SubTaskType.ToUpper() == TMConstants.SubTaskExtract)
+            else
             {
-                // if export type is payment or vendor id validation.
-                if (hr.ExportType == 1 || hr.ExportType == 3)
+                DASupplementals extractDynamicSupp = new DASupplementals();
+                if (hr.ExportType == 1)
                 {
+                    extractDynamicSupp = hr.PaymentExtractDynamicSupplementals;
                     objTMModel.ProcessDynamicSupplementals = true;
-                    importExtract.ValidateDynamicSupplementals(hr.DynamicSupplementals, userLogin);
+                    importExtract.ValidateDynamicSupplementals(hr.PaymentExtractDynamicSupplementals, userLogin);
+                }
+                else if (hr.ExportType == 3)
+                {
+                    extractDynamicSupp = hr.VendorIdValidationDynamicSupplementals;
+                    importExtract.ValidateDynamicSupplementals(hr.VendorIdValidationDynamicSupplementals, userLogin);
                 }
                 else
                 {
                     objTMModel.ProcessDynamicSupplementals = false;
                 }
 
-                objTMModel.DynamicSupplementals = hr.DynamicSupplementals;
-
-                objTMModel.ExtractToolOptionSetCollection = this.HrInterfaceExtractOptionSet(hr, userLogin);
+                objTMModel.DynamicSupplementals = extractDynamicSupp;
+                objTMModel.DynamicSuppModuleId = hr.ExportType;
             }
 
             importExtract.ProcessRequest(objTMModel, hr.TaskManager.CronExpression, hr.TaskManager.CronType, configKeys);
@@ -202,30 +202,6 @@ namespace Utilities.API.Helpers.TaskManager
                 suppReq.ConfigId = optionSet.ConfigId;
                 suppReq.TaskTypeId = optionSet.TaskTypeId;
                 suppReq.SubTaskId = optionSet.SubTaskTypeId;
-                string exportTypeText = string.Empty;
-                if (objHR.TaskManager.SubTaskType.ToUpper() == TMConstants.SubTaskExtract)
-                {
-                    if (objHR.ExportType > 0)
-                    {
-                        string whereClause = string.Format(" MODULE_ID = {0}", objHR.ExportType);
-                        exportTypeText = Convert.ToString(helper.CheckIfEntryExists("DA_TASK_SUBTASK_MODULE_MAP", "MODULE_NAME", userlogin.ConnectionStrings.TaskManagerDataSource, whereClause)).ToUpper();
-                    }
-                    else if (objHR.ExportTypeList != null && objHR.ExportTypeList.Count > 0)
-                    {
-                        exportTypeText = objHR.ExportTypeList[0].Label.ToUpper();
-                        objHR.ExportType = Convert.ToInt32(objHR.ExportTypeList[0].Value);
-                    }
-
-                    suppReq.TaskTypeText = TMConstants.HRConst.Trim() + "-" + exportTypeText;
-                }
-                else
-                {
-                    suppReq.TaskTypeText = TMConstants.HRConst.Trim();
-                    suppReq.FileFormat = objHR.FileFormat.ShortCode;
-                    suppReq.ImportType = objHR.ImportTypeA;
-                }
-
-                suppReq.ModuleId = objHR.ExportType;
                 suppReq.UserLogin = userlogin;
 
                 if (optionsetId >= 0)
@@ -238,8 +214,30 @@ namespace Utilities.API.Helpers.TaskManager
                     suppReq.OptionsetId = optionsetId;
                 }
 
-                suppReq.ImportExportType = ImportExport.EXPORT;
-                objHR.DynamicSupplementals = helper.GetSupplementalInfo(suppReq);
+                if (objHR.TaskManager.SubTaskType.ToUpper() == TMConstants.SubTaskExtract)
+                {
+                    objHR.ExportTypeList.ForEach(exportType =>
+                    {
+                        suppReq.ImportExportType = ImportExport.EXPORT;
+                        suppReq.TaskTypeText = TMConstants.HRConst.Trim() + "-" + exportType.Label.ToUpper();
+                        suppReq.ModuleId = Convert.ToInt32(exportType.Value);
+                        if (suppReq.ModuleId == 1)
+                        {
+                            objHR.PaymentExtractDynamicSupplementals = helper.GetSupplementalInfo(suppReq);
+                        }
+                        else if (suppReq.ModuleId == 3)
+                        {
+                            objHR.VendorIdValidationDynamicSupplementals = helper.GetSupplementalInfo(suppReq);
+                        }
+                    });
+                }
+                else
+                {
+                    suppReq.TaskTypeText = TMConstants.HRConst.Trim();
+                    suppReq.FileFormat = objHR.FileFormat.ShortCode;
+                    suppReq.ImportType = objHR.ImportTypeA;
+                    suppReq.ImportExportType = ImportExport.IMPORT;
+                }
             }
         }
 
@@ -292,34 +290,6 @@ namespace Utilities.API.Helpers.TaskManager
                 objRequest.ModeTypeA.ShortCode = shortCode;
                 objRequest.ModeTypeA.Desc = codeDesc;
             }
-        }
-
-        private ExtractOptionSetCollection HrInterfaceExtractOptionSet(HRInterface hr,  UserLogin objUser)
-        {
-            ExtractOptionSetCollection extractToolOptionSetCollection = new ExtractOptionSetCollection();
-            SysSettings sysSettingsGlobal = new SysSettings(objUser.objRiskmasterDatabase.ConnectionString, objUser.ClientId, objUser.Configuration, objUser.ConnectionStrings);
-            if (hr.ExportType == 2)
-            {
-                this.SetOptionSetForPayee(extractToolOptionSetCollection, objUser);
-            }
-
-            return extractToolOptionSetCollection;
-        }
-
-        private void SetOptionSetForPayee(ExtractOptionSetCollection extractToolOptionSetCollection, UserLogin objUser)
-        {
-            ExtractOptionset objExtractToolsOption = new ExtractOptionset();
-            objExtractToolsOption.optionSetExtractRecordsDetails = new List<OptionSetExtractRecordsDetails>();
-            OptionSetExtractRecordsDetails extractRecord = new OptionSetExtractRecordsDetails();
-            extractRecord.ExtractIdentifier = "Default";
-            FilterCriteria filterCriteria = new FilterCriteria();
-            ImportExtractHelper objHelper = new ImportExtractHelper(objUser);
-            Dictionary<string, object> dictParams;
-            dictParams = objHelper.SetOptionsetFieldParam("ENTITY|ENTITY|IS_VALID_PAYEE", "=", "People/Entity Search->Entity/People Info->Is Valid Payee?", TMConstants.BooleanFieldType, "true", string.Empty);
-            filterCriteria.SearchFields.Add(objHelper.AddOptionsetField(dictParams, string.Empty, null));
-            extractRecord.FilterCriteria.Add(filterCriteria);
-            objExtractToolsOption.optionSetExtractRecordsDetails.Add(extractRecord);
-            extractToolOptionSetCollection.OptionSetArray.Add(objExtractToolsOption);
         }
     }
 }

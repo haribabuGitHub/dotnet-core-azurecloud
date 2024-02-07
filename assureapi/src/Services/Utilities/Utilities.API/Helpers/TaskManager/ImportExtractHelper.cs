@@ -25,6 +25,7 @@ namespace Utilities.API.Helpers.TaskManager
     using Claims.Models;
     using Claims.Security;
     using Claims.Security.Encryption;
+	 using ImportTools.Models;
     using Claims.Settings;
     using Microsoft.Extensions.Configuration;
     using Namotion.Reflection;
@@ -1170,19 +1171,22 @@ namespace Utilities.API.Helpers.TaskManager
         private void SaveUserSuppMappingInDatabse(ImportExtractOptions tmModel, int suppCatId, List<ImportTools.Models.MappingConfigField> mappedSuppFields)
         {
             StringBuilder sqlins = new StringBuilder();
-            string sqlDelete = "DELETE FROM DA_USER_SUPP_MAP WHERE CONFIG_ID=~CONFIG_ID~ AND USER_ID=~USER_ID~ AND DSN_ID=~DSN_ID~ AND CAT_ID=~CAT_ID~";
+            string sqlDelete = "DELETE FROM DA_USER_SUPP_MAP WHERE CONFIG_ID=~CONFIG_ID~ AND USER_ID=~USER_ID~ AND DSN_ID=~DSN_ID~ AND TASK_TYPE_ID=~TASK_TYPE_ID~ AND SUB_TASK_ID = ~SUB_TASK_ID~ AND CAT_ID=~CAT_ID~ AND MODULE_ID = ~MODULE_ID~";
             Dictionary<string, object> dictParam = new Dictionary<string, object>();
             dictParam.Add("CONFIG_ID", tmModel.ConfigId);
             dictParam.Add("USER_ID", this.objUser.UserId);
             dictParam.Add("DSN_ID", this.objUser.objRiskmasterDatabase.DataSourceId);
+            dictParam.Add("TASK_TYPE_ID", tmModel.TaskTypeId);
+            dictParam.Add("SUB_TASK_ID", tmModel.SubTaskTypeId);
             dictParam.Add("CAT_ID", suppCatId);
+            dictParam.Add("MODULE_ID", tmModel.DynamicSuppModuleId);
             DbFactory.ExecuteNonQuery(this.objUser.ConnectionStrings.TaskManagerDataSource, sqlDelete, dictParam);
 
             mappedSuppFields.ForEach(mappedField =>
             {
                 sqlins.Clear();
-                sqlins.Append("INSERT INTO DA_USER_SUPP_MAP (CONFIG_ID,USER_ID,USER_FIELD_NAME,MAP_FLAG,FIELD_TYPE,MAPPED_TABLE,MAPPED_FIELD,NULL_FLAG,TASK_TYPE_ID,SUB_TASK_ID,CAT_ID,DSN_ID) ");
-                sqlins.Append(" VALUES(~CONFIG_ID~, ~USER_ID~, ~USER_FIELD_NAME~, ~MAP_FLAG~, ~FIELD_TYPE~, ~MAPPED_TABLE~,~MAPPED_FIELD~,~NULL_FLAG~,~TASK_TYPE_ID~,~SUB_TASK_ID~,~CAT_ID~,~DSN_ID~)");
+                sqlins.Append("INSERT INTO DA_USER_SUPP_MAP (CONFIG_ID,USER_ID,USER_FIELD_NAME,MAP_FLAG,FIELD_TYPE,MAPPED_TABLE,MAPPED_FIELD,NULL_FLAG,TASK_TYPE_ID,SUB_TASK_ID,CAT_ID,DSN_ID,MODULE_ID) ");
+                sqlins.Append(" VALUES(~CONFIG_ID~, ~USER_ID~, ~USER_FIELD_NAME~, ~MAP_FLAG~, ~FIELD_TYPE~, ~MAPPED_TABLE~,~MAPPED_FIELD~,~NULL_FLAG~,~TASK_TYPE_ID~,~SUB_TASK_ID~,~CAT_ID~,~DSN_ID~,~MODULE_ID~)");
                 dictParam = new Dictionary<string, object>();
                 dictParam.Add("CONFIG_ID", tmModel.ConfigId);
                 dictParam.Add("USER_ID", this.objUser.UserId);
@@ -1196,6 +1200,7 @@ namespace Utilities.API.Helpers.TaskManager
                 dictParam.Add("SUB_TASK_ID", tmModel.SubTaskTypeId);
                 dictParam.Add("CAT_ID", suppCatId);
                 dictParam.Add("DSN_ID", this.objUser.objRiskmasterDatabase.DataSourceId);
+                dictParam.Add("MODULE_ID", tmModel.DynamicSuppModuleId);
                 DbFactory.ExecuteNonQuery(this.objUser.ConnectionStrings.TaskManagerDataSource, sqlins.ToString(), dictParam);
             });
         }
@@ -1351,14 +1356,17 @@ namespace Utilities.API.Helpers.TaskManager
             List<DASupplementalTables> suppTables = suppInfo.SuppMapView;
             List<DASupplementalFields> suppViewFields = suppInfo.SuppViewFields;
             List<ImportTools.Models.MappingConfigField> lstAllSuppFields = ReadDynamicSuppFieldsFromFieldMapping(suppInfoReq, suppInfo);
-            List<ImportTools.Models.MappingConfigField> lstUserMappedSuppFields = this.GetUserDefinedDynamicSuppFieldsMapping(suppInfoReq);
+            List<ImportTools.Models.MappingConfigField> lstUserMappedSuppFields = this.GetUserDefinedDynamicSuppFieldsMapping(suppInfoReq, suppInfo);
             lstAllSuppFields.ForEach(suppField =>
             {
+                List<DynamicSuppCategoriesFromMapping> dynamicSuppCategories = suppField.DynamicSuppCategories;
                 ImportTools.Models.MappingConfigField userMapSupField = lstUserMappedSuppFields.FirstOrDefault(x => x.SourceFieldName == suppField.SourceFieldName);
                 if (userMapSupField != null)
                 {
                     DeepCopy(userMapSupField, suppField);
                 }
+
+                suppField.DynamicSuppCategories = dynamicSuppCategories;
 
                 // set the deualt supp table name in case only one supp table is available for mapping
                 if (string.IsNullOrEmpty(suppField.SuppTableName) && (suppTables != null && suppTables.Count == 1))
@@ -1382,7 +1390,7 @@ namespace Utilities.API.Helpers.TaskManager
         /// </summary>
         /// <param name="suppInfoReq">Model for Supplemental Information Request Parameters.</param>
         /// <returns>Supplemental Mappings done by user for given configuration.</returns>
-        private List<ImportTools.Models.MappingConfigField> GetUserDefinedDynamicSuppFieldsMapping(DASupplementalsInfoRequest suppInfoReq)
+        private List<ImportTools.Models.MappingConfigField> GetUserDefinedDynamicSuppFieldsMapping(DASupplementalsInfoRequest suppInfoReq, DASupplementalInfo suppInfo)
         {
             List<ImportTools.Models.MappingConfigField> lstSuppMapp = new List<ImportTools.Models.MappingConfigField>();
             if (suppInfoReq.OptionsetId <= 0)
@@ -1395,10 +1403,12 @@ namespace Utilities.API.Helpers.TaskManager
                     { "TASK_TYPE_ID", suppInfoReq.TaskTypeId },
                     { "SUB_TASK_ID", suppInfoReq.SubTaskId },
                     { "DSN_ID", this.objUser.objRiskmasterDatabase.DataSourceId },
+                    { "CAT_ID", suppInfo.SuppCatId },
+                    { "MODULE_ID", suppInfoReq.ModuleId },
                 };
 
                 sql.Append("SELECT USER_FIELD_NAME, MAP_FLAG, FIELD_TYPE, MAPPED_TABLE, MAPPED_FIELD, NULL_FLAG ");
-                sql.Append(" FROM DA_USER_SUPP_MAP WHERE CONFIG_ID = ~CONFIG_ID~ AND USER_ID = ~USER_ID~ AND TASK_TYPE_ID= ~TASK_TYPE_ID~ AND SUB_TASK_ID = ~SUB_TASK_ID~ AND DSN_ID=~DSN_ID~ ");
+                sql.Append(" FROM DA_USER_SUPP_MAP WHERE CONFIG_ID = ~CONFIG_ID~ AND USER_ID = ~USER_ID~ AND TASK_TYPE_ID= ~TASK_TYPE_ID~ AND SUB_TASK_ID = ~SUB_TASK_ID~ AND DSN_ID=~DSN_ID~ AND CAT_ID = ~CAT_ID~ AND MODULE_ID=~MODULE_ID~ ");
                 using (DbReader reader = DbFactory.ExecuteReader(suppInfoReq.UserLogin.ConnectionStrings.TaskManagerDataSource, sql.ToString(), dictParams))
                 {
                     while (reader.Read())
@@ -1413,7 +1423,12 @@ namespace Utilities.API.Helpers.TaskManager
                             Required = !Conversion.ConvertObjToBool(reader.GetValue("NULL_FLAG"), suppInfoReq.UserLogin.ClientId),
                             DynamicSupplemental = true,
                         };
-                        lstSuppMapp.Add(suppMap);
+
+                        // it might happen that that the previously mapped supp field is now deleted from supp dictionary. in such cases, exclude the suppmental field.
+                        if (suppInfo.SuppViewFields.Count(x => x.SuppTableName == suppMap.SuppTableName && x.FieldName == suppMap.Fieldlink) > 0)
+                        {
+                            lstSuppMapp.Add(suppMap);
+                        }
                     }
                 }
             }

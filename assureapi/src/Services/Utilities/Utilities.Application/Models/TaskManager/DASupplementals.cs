@@ -17,4 +17,22 @@ namespace Utilities.Application.Models.TaskManager
         /// </summary>
         public List<DASupplementalInfo> SupplementalsInfo { get; set; }
     }
+
+    public class DAModuleWiseSupplementals
+    {
+        /// <summary>
+        /// Gets or Sets ModuleId.
+        /// </summary>
+        public int ModuleId { get; set; }
+
+        /// <summary>
+        /// Gets or Sets ModuleName.
+        /// </summary>
+        public string ModuleName { get; set; }
+
+        /// <summary>
+        /// Gets or Sets DASupplementals.
+        /// </summary>
+        public DASupplementals DASupplementals { get; set; }
+    }
 }
