@@ -742,6 +742,71 @@
         }
       ]
     },
+    "HR_INTERFACE-PAYEE": {
+      "ExportDetails": [
+        {
+          "exportformat": "CSV",
+          "exportfolder": "",
+          "exportfilename": "",
+          "appendDateTime": false,
+          "exportFileExtention": "txt",
+          "createjobfolder": false,
+          "copyjoblogs": false
+        }
+      ],
+      "displayColumnHeads": false,
+      "searchCategory": "entity",
+      "searchName": "",
+      "postextractruleengine": false,
+      "preextractruleengine": false,
+      "PrimaryFields": [ "RM Unique ID" ],
+      "displayFields": [
+        {
+          "fieldLink": "5b18733b9227b1434cecc041f885f9c3460e65b685741482",
+          "fieldDescription": "People/Entity Search->ENTITY->Entity/People Info->Last Name",
+          "Text": "Last Name"
+        },
+        {
+          "fieldLink": "5b18733b9227b143844bf6e82e3321c5ba8661050008befb",
+          "fieldDescription": "People/Entity Search->ENTITY->Entity/People Info->First Name",
+          "Text": "First Name"
+        },
+        {
+          "fieldLink": "5b18733b9227b143db627c58e487c2c3e127421d055cdd48",
+          "fieldDescription": "People/Entity Search->ENTITY->Entity/People Info->Address 1",
+          "Text": "Addr1"
+        },
+        {
+          "fieldLink": "5b18733b9227b1432cd8181f28f17a7b74ca9b8231992431",
+          "fieldDescription": "People/Entity Search->ENTITY->Entity/People Info->City",
+          "Text": "City"
+        },
+
+        {
+          "fieldLink": "5b18733b9227b143bb712f4c5b4b6c8166aaed42dc23710f",
+          "fieldDescription": "People/Entity Search->ENTITY->Entity/People Info->SSN/Tax ID",
+          "Text": "Tax ID"
+        },
+        {
+          "fieldLink": "5b18733b9227b1437cf616e0432a0d4b0ab4bc1c715db686",
+          "fieldDescription": "People/Entity Search->ENTITY->Entity/People Info->Entity Id",
+          "Text": "RM Unique ID"
+        }
+
+
+      ],
+      "searchFields": [
+        {
+          "fieldLink": "5b18733b9227b1435cac9d4e95cd135d83c47a2faf1f4598c3a6ce0500d67341",
+          "fieldDescription": "People/Entity Search->ENTITY->Entity/People Info->Is Valid Payee?",
+          "Text": "IsValidPayee"
+        }
+
+
+      ]
+
+    },
+
     "PPY-BOAEC": {
       "description": "Bank of America East Cost",
       "exportType": "FIXEDLENGTH",
@@ -5248,91 +5313,91 @@
               "Text": "ClaimantFirstName",
               "profile": "Fixed1LengthFN"
 
-        },
-        {
-          "fieldLink": "d10d87e2add259a2317cf6207d6a9929820ffa8fe46258d72d27710435631d21",
-          "fieldDescription": "Claim Search->Claimant->Claimant Birth Date",
-          "Text": "DOB",
-          "profile": "Fixed8LengthYYYYMMDD"
+            },
+            {
+              "fieldLink": "d10d87e2add259a2317cf6207d6a9929820ffa8fe46258d72d27710435631d21",
+              "fieldDescription": "Claim Search->Claimant->Claimant Birth Date",
+              "Text": "DOB",
+              "profile": "Fixed8LengthYYYYMMDD"
 
-        },
-        {
-          "fieldLink": "d10d87e2add259a2317cf6207d6a9929acbe5e918eb8cccb224382e15f65a529",
-          "fieldDescription": "Claim Search->Claimant->Claimant Gender",
-          "Text": "Gender",
-          "profile": "Fixed1LengthMMSEA"
-        },
-        {
-          "fieldLink": "d10d87e2add259a2317cf6207d6a9929f4ac56ace11408e0afefeed75ea7647c",
-          "fieldDescription": "Claim Search->Claimant->Claimant SSN/Tax ID",
-          "Text": "ClaimantSSN",
-          "profile": "Fixed9LengthTaxIdMMSEA"
-        },
-        {
-          "fieldLink": "d10d87e2add259a2c5baa37d8700aa2b4a081ac859c94d887c24c258f1b03586",
-          "fieldDescription": "Claim Search->Claimant->Claimant->Claimant Row Id",
-          "Text": "ClaimantRowId",
-          "profile": "Fixed30LengthRRE",
-          "IsPrimaryField": true
-        },
-        {
-          "fieldLink": "",
-          "Text": "RRE DCN 2",
-          "profile": "Fixed30Length"
-        },
-        {
-          "fieldLink": "",
-          "Text": "Filler",
-          "profile": "Fixed103Length"
-        },
-        {
-          "fieldLink": "d10d87e2add259a2ebafe95acf68264f0a8028b00d451f4053891bf876c46567c35e12d890a5dccd",
-          "fieldDescription": "Claim Search->Claimant MMSEA->Claimant MMSEA->Date Medicare Confirmed as Beneficiary",
-          "text": "DateMedicareConfirmedasBeneficiary",
-          "profile": "IgnoreFieldInExtract"
-        },
-        {
-          "fieldLink": "d10d87e2add259a2290fccb106d8c454dfdcf2bc443e8e21",
-          "fieldDescription": "Claim Search->Claim->Claim Info->Date Closed",
-          "Text": "DateClosed",
-          "profile": "IgnoreFieldInExtract"
-        },
-        {
-          "fieldLink": "d10d87e2add259a2ebafe95acf68264f0a8028b00d451f40ddb10eb7dde869767f30aff57979d627",
-          "fieldDescription": "Claim Search->Claimant MMSEA->Claimant MMSEA->Is Claimant a Medicare Beneficiary",
-          "Text": "IsClaimantMedicareBeneficiary",
-          "profile": "IgnoreFieldInExtract"
-        },
-        {
-          "fieldLink": "d10d87e2add259a2ebafe95acf68264f0a8028b00d451f4016b2737f96b64ab3fade996fb04bddc3",
-          "fieldDescription": "Claim Search->Claimant MMSEA->Claimant MMSEA->Are All Payments For This Claimant Non-Medical",
-          "Text": "IsNonMedicalPayments",
-          "profile": "IgnoreFieldInExtract"
-        },
-        {
-          "fieldLink": "fa28b2b575784bed58b3316ad3f67d8e804a763060ba80f0",
-          "fieldDescription": "Claim Search->POLICY->Policy Insurer->Insurer EID",
-          "Text": "InsurerPolicyEID",
-          "profile": "IgnoreFieldInExtract"
-        },
-        {
-          "fieldLink": "fa28b2b575784bed476fd688dcd0a3638873a8888f291b63d47892ca270bcca1",
-          "fieldDescription": "Claim Search->Enhanced Policy->Policy Insurer->Insurer EID",
-          "Text": "InsurerPolicyEnhEID",
-          "profile": "IgnoreFieldInExtract"
-        },
-        {
-          "fieldLink": "f565d419006c2a54a83baeab64f9ff67ae10263ce426d52f",
-          "fieldDescription": "Claim Search->EVENT->Event Info->Department",
-          "Text": "Department",
-          "profile": "IgnoreFieldInExtract"
-        },
-        {
-          "fieldLink": "d10d87e2add259a2775c8e4c548aed0fcc0bbd30ec022f1f",
-          "fieldDescription": "Claim Search->Claim->Claim Info->Claim Number",
-          "Text": "ClaimNumber",
-          "profile": "IgnoreFieldInExtract"
-        }
+            },
+            {
+              "fieldLink": "d10d87e2add259a2317cf6207d6a9929acbe5e918eb8cccb224382e15f65a529",
+              "fieldDescription": "Claim Search->Claimant->Claimant Gender",
+              "Text": "Gender",
+              "profile": "Fixed1LengthMMSEA"
+            },
+            {
+              "fieldLink": "d10d87e2add259a2317cf6207d6a9929f4ac56ace11408e0afefeed75ea7647c",
+              "fieldDescription": "Claim Search->Claimant->Claimant SSN/Tax ID",
+              "Text": "ClaimantSSN",
+              "profile": "Fixed9LengthTaxIdMMSEA"
+            },
+            {
+              "fieldLink": "d10d87e2add259a2c5baa37d8700aa2b4a081ac859c94d887c24c258f1b03586",
+              "fieldDescription": "Claim Search->Claimant->Claimant->Claimant Row Id",
+              "Text": "ClaimantRowId",
+              "profile": "Fixed30LengthRRE",
+              "IsPrimaryField": true
+            },
+            {
+              "fieldLink": "",
+              "Text": "RRE DCN 2",
+              "profile": "Fixed30Length"
+            },
+            {
+              "fieldLink": "",
+              "Text": "Filler",
+              "profile": "Fixed103Length"
+            },
+            {
+              "fieldLink": "d10d87e2add259a2ebafe95acf68264f0a8028b00d451f4053891bf876c46567c35e12d890a5dccd",
+              "fieldDescription": "Claim Search->Claimant MMSEA->Claimant MMSEA->Date Medicare Confirmed as Beneficiary",
+              "text": "DateMedicareConfirmedasBeneficiary",
+              "profile": "IgnoreFieldInExtract"
+            },
+            {
+              "fieldLink": "d10d87e2add259a2290fccb106d8c454dfdcf2bc443e8e21",
+              "fieldDescription": "Claim Search->Claim->Claim Info->Date Closed",
+              "Text": "DateClosed",
+              "profile": "IgnoreFieldInExtract"
+            },
+            {
+              "fieldLink": "d10d87e2add259a2ebafe95acf68264f0a8028b00d451f40ddb10eb7dde869767f30aff57979d627",
+              "fieldDescription": "Claim Search->Claimant MMSEA->Claimant MMSEA->Is Claimant a Medicare Beneficiary",
+              "Text": "IsClaimantMedicareBeneficiary",
+              "profile": "IgnoreFieldInExtract"
+            },
+            {
+              "fieldLink": "d10d87e2add259a2ebafe95acf68264f0a8028b00d451f4016b2737f96b64ab3fade996fb04bddc3",
+              "fieldDescription": "Claim Search->Claimant MMSEA->Claimant MMSEA->Are All Payments For This Claimant Non-Medical",
+              "Text": "IsNonMedicalPayments",
+              "profile": "IgnoreFieldInExtract"
+            },
+            {
+              "fieldLink": "fa28b2b575784bed58b3316ad3f67d8e804a763060ba80f0",
+              "fieldDescription": "Claim Search->POLICY->Policy Insurer->Insurer EID",
+              "Text": "InsurerPolicyEID",
+              "profile": "IgnoreFieldInExtract"
+            },
+            {
+              "fieldLink": "fa28b2b575784bed476fd688dcd0a3638873a8888f291b63d47892ca270bcca1",
+              "fieldDescription": "Claim Search->Enhanced Policy->Policy Insurer->Insurer EID",
+              "Text": "InsurerPolicyEnhEID",
+              "profile": "IgnoreFieldInExtract"
+            },
+            {
+              "fieldLink": "f565d419006c2a54a83baeab64f9ff67ae10263ce426d52f",
+              "fieldDescription": "Claim Search->EVENT->Event Info->Department",
+              "Text": "Department",
+              "profile": "IgnoreFieldInExtract"
+            },
+            {
+              "fieldLink": "d10d87e2add259a2775c8e4c548aed0fcc0bbd30ec022f1f",
+              "fieldDescription": "Claim Search->Claim->Claim Info->Claim Number",
+              "Text": "ClaimNumber",
+              "profile": "IgnoreFieldInExtract"
+            }
 
           ],
           "SearchFields": [
@@ -5447,7 +5512,7 @@
           "PrimaryFields": [ "DocControlNumber" ],
           "ExtractPattern": {
             "ExtractPattern": "SingleParentMultiChild",
-            "RelationKey": "DocControlNumber", 
+            "RelationKey": "DocControlNumber",
             "ParentIdentifier": "ClaimantDetail"
           },
           "ExportToolDiaryDetails": {
@@ -5521,642 +5586,642 @@
                   "profile": "IgnoreFieldInExtract",
                   "Text": "MMSEA_FRT_EXT_DATE"
                 },
-            {
-              "fieldLink": "d10d87e2add259a2ebafe95acf68264f0a8028b00d451f40fb89663e45137059490346d0ad02192c",
-              "fieldDescription": "Claim Search->Claimant MMSEA->Claimant MMSEA->MMSEA ORM Code",
-              "Text": "MMSEAORMCode",
-              "profile": "IgnoreFieldInExtract"
+                {
+                  "fieldLink": "d10d87e2add259a2ebafe95acf68264f0a8028b00d451f40fb89663e45137059490346d0ad02192c",
+                  "fieldDescription": "Claim Search->Claimant MMSEA->Claimant MMSEA->MMSEA ORM Code",
+                  "Text": "MMSEAORMCode",
+                  "profile": "IgnoreFieldInExtract"
 
-            },
-            {
-              "fieldLink": "",
-              "fieldDescription": "Record Indentifier hardcoded to NGCD",
-              "Text": "RecordIndentifier",
-              "profile": "MMSEADefaultvalueNGCD"
-            },
-            {
-              "fieldLink": "d10d87e2add259a2c5baa37d8700aa2b4a081ac859c94d887c24c258f1b03586",
-              "fieldDescription": "Claim Search->Claimant->Claimant->Claimant Row Id",
-              "Text": "DocControlNumber",
-              "profile": "Fixed15LengthRRE",
-              "IsPrimaryField": true
-            },
-            {
-              "fieldLink": "",
-              "fieldDescription": "Action Type",
-              "Text": "ActionType",
-              "profile": "Fixed1LengthMMSEA"
-            },
-            {
-              "fieldLink": "d10d87e2add259a2ebafe95acf68264f0a8028b00d451f409abd3bed87e7ec14a9e69542370dd383",
-              "fieldDescription": "Claim Search->Claimant MMSEA->Claimant MMSEA->MMSEA Last Ext Date",
-              "Text": "MMSEA_LST_EXT_DATE",
-              "profile": "IgnoreFieldInExtract"
-            },
-            {
-              "fieldLink": "d10d87e2add259a2ebafe95acf68264f4d573997d608912c76c35332c3b34e80cf1cf94ad4fa4b1b",
-              "fieldDescription": "Claim Search->Claimant MMSEA->Claimant MMSEA->MMSEA Delete Medicare Flag",
-              "Text": "DEL_MDCRE_RCD_FLAG",
-              "profile": "IgnoreFieldInExtract"
-            },
-            {
-              "fieldLink": "d10d87e2add259a2ebafe95acf68264f0a8028b00d451f4096aa068fe95803acf8587e5d23e639b0",
-              "fieldDescription": "Claim Search->Claimant MMSEA->Claimant MMSEA->HIC",
-              "text": "HIC",
-              "profile": "Fixed12Length"
-            },
-            {
-              "fieldLink": "d10d87e2add259a2317cf6207d6a9929f4ac56ace11408e0afefeed75ea7647c",
-              "fieldDescription": "Claim Search->Claimant->Claimant SSN/Tax ID",
-              "Text": "ClaimantSSN",
-              "profile": "Fixed9LengthTaxIdMMSEA"
-            },
-            {
-              "fieldLink": "d10d87e2add259a2317cf6207d6a99294eb82359803f420821233698eec4c20b",
-              "fieldDescription": "Claim Search->Claimant->Claimant Last Name",
-              "Text": "ClaimantLastName",
-              "profile": "Fixed40Length"
-            },
-            {
-              "fieldLink": "d10d87e2add259a2317cf6207d6a9929ce5c0f75d824bac72f5c617012aa95cb",
-              "fieldDescription": "Claim Search->Claimant->Claimant First Name",
-              "Text": "ClaimantFirstName",
-              "profile": "Fixed30Length"
-            },
-            {
-              "fieldLink": "d10d87e2add259a2317cf6207d6a99295d3e971490e1cf07dd8c8889dacbdd70288d96d325cefc3c",
-              "fieldDescription": "Claim Search->Claim Info->Claimant Middle Name",
-              "Text": "ClaimantMiddleName",
-              "profile": "Fixed1LengthMiddleName"
-            },
-            {
-              "fieldLink": "d10d87e2add259a2317cf6207d6a9929acbe5e918eb8cccb224382e15f65a529",
-              "fieldDescription": "Claim Search->Claimant->Claimant Gender",
-              "Text": "Gender",
-              "profile": "Fixed1LengthMMSEAGender"
-            },
-            {
-              "fieldLink": "d10d87e2add259a2317cf6207d6a9929820ffa8fe46258d72d27710435631d21",
-              "fieldDescription": "Claim Search->Claimant->Claimant Birth Date",
-              "Text": "ClaimantBirthDate",
-              "profile": "Fixed8LengthYYYYMMDD"
-            },
-            {
-              "fieldLink": "",
-              "fieldDescription": "",
-              "Text": "Space",
-              "profile": "Fixed20Length"
-            },
-            {
-              "fieldLink": "f565d419006c2a54a85d26c7d54451cb4eb21f6dedb2db6b5119d1a8530cd4d4",
-              "fieldDescription": "Claim Search->EVENT->Event Info->Injury Date",
-              "Text": "CMSDateOfIncident",
-              "profile": "Fixed8LengthYYYYMMDD"
-            },
-            {
-              "fieldLink": "f565d419006c2a54a85d26c7d54451cb4eb21f6dedb2db6b5119d1a8530cd4d4",
-              "fieldDescription": "Claim Search->EVENT->Event Info->Injury Date",
-              "Text": "InjuryDate",
-              "profile": "IgnoreFieldInExtract"
-            },
-            {
-              "fieldLink": "f565d419006c2a54c36e54d73f8168c61a0f62e34d34b8c951732df0e143de5f",
-              "fieldDescription": "Claim Search->EVENT->Event Info->Event Date",
-              "Text": "IndustryDateOfIncident",
-              "profile": "Fixed8LengthYYYYMMDD"
-            },
-            {
-              "fieldLink": "",
-              "fieldDescription": "",
-              "Text": "Space",
-              "profile": "Fixed1SpaceProfile"
-            },
-            {
-              "fieldLink": "d10d87e2add259a2ebafe95acf68264f4b2b9dcb0d386587cb03b313e7150a59b5e96c28d8e6a295",
-              "fieldDescription": "Claim Search->Claimant MMSEA->Claimant MMSEA->CDC ICD-9 Event Code",
-              "Text": "CDCICD9EventCode",
-              "profile": "IgnoreFieldInExtract"
-            },
-            {
-              "fieldLink": "d10d87e2add259a2ebafe95acf68264f4b2b9dcb0d386587c21b6393ac56245e3928c5ffb6c686be",
-              "fieldDescription": "Claim Search->Claimant MMSEA->Claimant MMSEA->CDC ICD-10 Event Code",
-              "Text": "CDCICD10EventCode",
-              "profile": "IgnoreFieldInExtract"
-            },
-            {
-              "fieldLink": "d10d87e2add259a2ebafe95acf68264f4b2b9dcb0d386587cb03b313e7150a59b5e96c28d8e6a295",
-              "fieldDescription": "Claim Search->Claimant MMSEA->Claimant MMSEA->CDC ICD-9 Event Code",
-              "Text": "AllegedCauseofInjury",
-              "profile": "FixedLength7ICD"
-            },
-            {
-              "fieldLink": "f565d419006c2a54a473460592484345c8e7bb0620c421b3",
-              "fieldDescription": "Claim Search->EVENT->Event: Location Info->Loc.: State",
-              "Text": "StateOfVenue",
-              "profile": "Fixed2Lengthstate"
-            },
-            {
-              "fieldLink": "f565d419006c2a54a85d26c7d54451cb4eb21f6dedb2db6b5119d1a8530cd4d4",
-              "fieldDescription": "Claim Search->EVENT->Event Info->Injury Date",
-              "Text": "ICDIndicator",
-              "profile": "Fixed1LengthMMSEA"
-            },
-            {
-              "fieldLink": "f565d419006c2a54a473460592484345c8e7bb0620c421b3",
-              "fieldDescription": "Claim Search->EVENT->Event: Location Info->Loc.: State",
-              "Text": "EventState",
-              "profile": "IgnoreFieldInExtract"
-            },
-            {
-              "fieldLink": "0067c548553cbfcc76028068e716c65cd3cdf1fa12b1570618d5a36fea87de89",
-              "fieldDescription": "Claim Search->Organization Heirarchy->Org Hier. - State",
-              "Text": "DepartmentState",
-              "profile": "IgnoreFieldInExtract"
-            },
-            {
-              "fieldLink": "",
-              "fieldDescription": "Claim Search->Event Info->CDC ICD-10 Diagnosis Codes",
-              "Text": "CDCICDDiagnosisCode1",
-              "profile": "FixedLength7ICD"
-            },
-            {
-              "fieldLink": "",
-              "fieldDescription": "Claim Search->Event Info->CDC ICD-10 Diagnosis Codes",
-              "Text": "CDCICDDiagnosisCode2",
-              "profile": "FixedLength7ICD"
-            },
-            {
-              "fieldLink": "",
-              "fieldDescription": "Claim Search->Event Info->CDC ICD-10 Diagnosis Codes",
-              "Text": "CDCICDDiagnosisCode3",
-              "profile": "FixedLength7ICD"
-            },
-            {
-              "fieldLink": "",
-              "fieldDescription": "Claim Search->Event Info->CDC ICD-10 Diagnosis Codes",
-              "Text": "CDCICDDiagnosisCode4",
-              "profile": "FixedLength7ICD"
-            },
-            {
-              "fieldLink": "",
-              "fieldDescription": "Claim Search->Event Info->CDC ICD-10 Diagnosis Codes",
-              "Text": "CDCICDDiagnosisCode5",
-              "profile": "FixedLength7ICD"
-            },
-            {
-              "fieldLink": "",
-              "fieldDescription": "Claim Search->Event Info->CDC ICD-10 Diagnosis Codes",
-              "Text": "CDCICDDiagnosisCode6",
-              "profile": "FixedLength7ICD"
-            },
-            {
-              "fieldLink": "",
-              "fieldDescription": "Claim Search->Event Info->CDC ICD-10 Diagnosis Codes",
-              "Text": "CDCICDDiagnosisCode7",
-              "profile": "FixedLength7ICD"
-            },
-            {
-              "fieldLink": "",
-              "fieldDescription": "Claim Search->Event Info->CDC ICD-10 Diagnosis Codes",
-              "Text": "CDCICDDiagnosisCode8",
-              "profile": "FixedLength7ICD"
-            },
-            {
-              "fieldLink": "",
-              "fieldDescription": "Claim Search->Event Info->CDC ICD-10 Diagnosis Codes",
-              "Text": "CDCICDDiagnosisCode9",
-              "profile": "FixedLength7ICD"
-            },
-            {
-              "fieldLink": "",
-              "fieldDescription": "Claim Search->Event Info->CDC ICD-10 Diagnosis Codes",
-              "Text": "CDCICDDiagnosisCode10",
-              "profile": "FixedLength7ICD"
-            },
-            {
-              "fieldLink": "",
-              "fieldDescription": "Claim Search->Event Info->CDC ICD-10 Diagnosis Codes",
-              "Text": "CDCICDDiagnosisCode11",
-              "profile": "FixedLength7ICD"
-            },
-            {
-              "fieldLink": "",
-              "fieldDescription": "Claim Search->Event Info->CDC ICD-10 Diagnosis Codes",
-              "Text": "CDCICDDiagnosisCode12",
-              "profile": "FixedLength7ICD"
-            },
-            {
-              "fieldLink": "",
-              "fieldDescription": "Claim Search->Event Info->CDC ICD-10 Diagnosis Codes",
-              "Text": "CDCICDDiagnosisCode13",
-              "profile": "FixedLength7ICD"
-            },
-            {
-              "fieldLink": "",
-              "fieldDescription": "Claim Search->Event Info->CDC ICD-10 Diagnosis Codes",
-              "Text": "CDCICDDiagnosisCode14",
-              "profile": "FixedLength7ICD"
-            },
-            {
-              "fieldLink": "",
-              "fieldDescription": "Claim Search->Event Info->CDC ICD-10 Diagnosis Codes",
-              "Text": "CDCICDDiagnosisCode15",
-              "profile": "FixedLength7ICD"
-            },
-            {
-              "fieldLink": "",
-              "fieldDescription": "Claim Search->Event Info->CDC ICD-10 Diagnosis Codes",
-              "Text": "CDCICDDiagnosisCode16",
-              "profile": "FixedLength7ICD"
-            },
-            {
-              "fieldLink": "",
-              "fieldDescription": "Claim Search->Event Info->CDC ICD-10 Diagnosis Codes",
-              "Text": "CDCICDDiagnosisCode17",
-              "profile": "FixedLength7ICD"
-            },
-            {
-              "fieldLink": "",
-              "fieldDescription": "Claim Search->Event Info->CDC ICD-10 Diagnosis Codes",
-              "Text": "CDCICDDiagnosisCode18",
-              "profile": "FixedLength7ICD"
-            },
-            {
-              "fieldLink": "",
-              "fieldDescription": "Claim Search->Event Info->CDC ICD-10 Diagnosis Codes",
-              "Text": "CDCICDDiagnosisCode19",
-              "profile": "FixedLength7ICD"
-            },
-            {
+                },
+                {
+                  "fieldLink": "",
+                  "fieldDescription": "Record Indentifier hardcoded to NGCD",
+                  "Text": "RecordIndentifier",
+                  "profile": "MMSEADefaultvalueNGCD"
+                },
+                {
+                  "fieldLink": "d10d87e2add259a2c5baa37d8700aa2b4a081ac859c94d887c24c258f1b03586",
+                  "fieldDescription": "Claim Search->Claimant->Claimant->Claimant Row Id",
+                  "Text": "DocControlNumber",
+                  "profile": "Fixed15LengthRRE",
+                  "IsPrimaryField": true
+                },
+                {
+                  "fieldLink": "",
+                  "fieldDescription": "Action Type",
+                  "Text": "ActionType",
+                  "profile": "Fixed1LengthMMSEA"
+                },
+                {
+                  "fieldLink": "d10d87e2add259a2ebafe95acf68264f0a8028b00d451f409abd3bed87e7ec14a9e69542370dd383",
+                  "fieldDescription": "Claim Search->Claimant MMSEA->Claimant MMSEA->MMSEA Last Ext Date",
+                  "Text": "MMSEA_LST_EXT_DATE",
+                  "profile": "IgnoreFieldInExtract"
+                },
+                {
+                  "fieldLink": "d10d87e2add259a2ebafe95acf68264f4d573997d608912c76c35332c3b34e80cf1cf94ad4fa4b1b",
+                  "fieldDescription": "Claim Search->Claimant MMSEA->Claimant MMSEA->MMSEA Delete Medicare Flag",
+                  "Text": "DEL_MDCRE_RCD_FLAG",
+                  "profile": "IgnoreFieldInExtract"
+                },
+                {
+                  "fieldLink": "d10d87e2add259a2ebafe95acf68264f0a8028b00d451f4096aa068fe95803acf8587e5d23e639b0",
+                  "fieldDescription": "Claim Search->Claimant MMSEA->Claimant MMSEA->HIC",
+                  "text": "HIC",
+                  "profile": "Fixed12Length"
+                },
+                {
+                  "fieldLink": "d10d87e2add259a2317cf6207d6a9929f4ac56ace11408e0afefeed75ea7647c",
+                  "fieldDescription": "Claim Search->Claimant->Claimant SSN/Tax ID",
+                  "Text": "ClaimantSSN",
+                  "profile": "Fixed9LengthTaxIdMMSEA"
+                },
+                {
+                  "fieldLink": "d10d87e2add259a2317cf6207d6a99294eb82359803f420821233698eec4c20b",
+                  "fieldDescription": "Claim Search->Claimant->Claimant Last Name",
+                  "Text": "ClaimantLastName",
+                  "profile": "Fixed40Length"
+                },
+                {
+                  "fieldLink": "d10d87e2add259a2317cf6207d6a9929ce5c0f75d824bac72f5c617012aa95cb",
+                  "fieldDescription": "Claim Search->Claimant->Claimant First Name",
+                  "Text": "ClaimantFirstName",
+                  "profile": "Fixed30Length"
+                },
+                {
+                  "fieldLink": "d10d87e2add259a2317cf6207d6a99295d3e971490e1cf07dd8c8889dacbdd70288d96d325cefc3c",
+                  "fieldDescription": "Claim Search->Claim Info->Claimant Middle Name",
+                  "Text": "ClaimantMiddleName",
+                  "profile": "Fixed1LengthMiddleName"
+                },
+                {
+                  "fieldLink": "d10d87e2add259a2317cf6207d6a9929acbe5e918eb8cccb224382e15f65a529",
+                  "fieldDescription": "Claim Search->Claimant->Claimant Gender",
+                  "Text": "Gender",
+                  "profile": "Fixed1LengthMMSEAGender"
+                },
+                {
+                  "fieldLink": "d10d87e2add259a2317cf6207d6a9929820ffa8fe46258d72d27710435631d21",
+                  "fieldDescription": "Claim Search->Claimant->Claimant Birth Date",
+                  "Text": "ClaimantBirthDate",
+                  "profile": "Fixed8LengthYYYYMMDD"
+                },
+                {
+                  "fieldLink": "",
+                  "fieldDescription": "",
+                  "Text": "Space",
+                  "profile": "Fixed20Length"
+                },
+                {
+                  "fieldLink": "f565d419006c2a54a85d26c7d54451cb4eb21f6dedb2db6b5119d1a8530cd4d4",
+                  "fieldDescription": "Claim Search->EVENT->Event Info->Injury Date",
+                  "Text": "CMSDateOfIncident",
+                  "profile": "Fixed8LengthYYYYMMDD"
+                },
+                {
+                  "fieldLink": "f565d419006c2a54a85d26c7d54451cb4eb21f6dedb2db6b5119d1a8530cd4d4",
+                  "fieldDescription": "Claim Search->EVENT->Event Info->Injury Date",
+                  "Text": "InjuryDate",
+                  "profile": "IgnoreFieldInExtract"
+                },
+                {
+                  "fieldLink": "f565d419006c2a54c36e54d73f8168c61a0f62e34d34b8c951732df0e143de5f",
+                  "fieldDescription": "Claim Search->EVENT->Event Info->Event Date",
+                  "Text": "IndustryDateOfIncident",
+                  "profile": "Fixed8LengthYYYYMMDD"
+                },
+                {
+                  "fieldLink": "",
+                  "fieldDescription": "",
+                  "Text": "Space",
+                  "profile": "Fixed1SpaceProfile"
+                },
+                {
+                  "fieldLink": "d10d87e2add259a2ebafe95acf68264f4b2b9dcb0d386587cb03b313e7150a59b5e96c28d8e6a295",
+                  "fieldDescription": "Claim Search->Claimant MMSEA->Claimant MMSEA->CDC ICD-9 Event Code",
+                  "Text": "CDCICD9EventCode",
+                  "profile": "IgnoreFieldInExtract"
+                },
+                {
+                  "fieldLink": "d10d87e2add259a2ebafe95acf68264f4b2b9dcb0d386587c21b6393ac56245e3928c5ffb6c686be",
+                  "fieldDescription": "Claim Search->Claimant MMSEA->Claimant MMSEA->CDC ICD-10 Event Code",
+                  "Text": "CDCICD10EventCode",
+                  "profile": "IgnoreFieldInExtract"
+                },
+                {
+                  "fieldLink": "d10d87e2add259a2ebafe95acf68264f4b2b9dcb0d386587cb03b313e7150a59b5e96c28d8e6a295",
+                  "fieldDescription": "Claim Search->Claimant MMSEA->Claimant MMSEA->CDC ICD-9 Event Code",
+                  "Text": "AllegedCauseofInjury",
+                  "profile": "FixedLength7ICD"
+                },
+                {
+                  "fieldLink": "f565d419006c2a54a473460592484345c8e7bb0620c421b3",
+                  "fieldDescription": "Claim Search->EVENT->Event: Location Info->Loc.: State",
+                  "Text": "StateOfVenue",
+                  "profile": "Fixed2Lengthstate"
+                },
+                {
+                  "fieldLink": "f565d419006c2a54a85d26c7d54451cb4eb21f6dedb2db6b5119d1a8530cd4d4",
+                  "fieldDescription": "Claim Search->EVENT->Event Info->Injury Date",
+                  "Text": "ICDIndicator",
+                  "profile": "Fixed1LengthMMSEA"
+                },
+                {
+                  "fieldLink": "f565d419006c2a54a473460592484345c8e7bb0620c421b3",
+                  "fieldDescription": "Claim Search->EVENT->Event: Location Info->Loc.: State",
+                  "Text": "EventState",
+                  "profile": "IgnoreFieldInExtract"
+                },
+                {
+                  "fieldLink": "0067c548553cbfcc76028068e716c65cd3cdf1fa12b1570618d5a36fea87de89",
+                  "fieldDescription": "Claim Search->Organization Heirarchy->Org Hier. - State",
+                  "Text": "DepartmentState",
+                  "profile": "IgnoreFieldInExtract"
+                },
+                {
+                  "fieldLink": "",
+                  "fieldDescription": "Claim Search->Event Info->CDC ICD-10 Diagnosis Codes",
+                  "Text": "CDCICDDiagnosisCode1",
+                  "profile": "FixedLength7ICD"
+                },
+                {
+                  "fieldLink": "",
+                  "fieldDescription": "Claim Search->Event Info->CDC ICD-10 Diagnosis Codes",
+                  "Text": "CDCICDDiagnosisCode2",
+                  "profile": "FixedLength7ICD"
+                },
+                {
+                  "fieldLink": "",
+                  "fieldDescription": "Claim Search->Event Info->CDC ICD-10 Diagnosis Codes",
+                  "Text": "CDCICDDiagnosisCode3",
+                  "profile": "FixedLength7ICD"
+                },
+                {
+                  "fieldLink": "",
+                  "fieldDescription": "Claim Search->Event Info->CDC ICD-10 Diagnosis Codes",
+                  "Text": "CDCICDDiagnosisCode4",
+                  "profile": "FixedLength7ICD"
+                },
+                {
+                  "fieldLink": "",
+                  "fieldDescription": "Claim Search->Event Info->CDC ICD-10 Diagnosis Codes",
+                  "Text": "CDCICDDiagnosisCode5",
+                  "profile": "FixedLength7ICD"
+                },
+                {
+                  "fieldLink": "",
+                  "fieldDescription": "Claim Search->Event Info->CDC ICD-10 Diagnosis Codes",
+                  "Text": "CDCICDDiagnosisCode6",
+                  "profile": "FixedLength7ICD"
+                },
+                {
+                  "fieldLink": "",
+                  "fieldDescription": "Claim Search->Event Info->CDC ICD-10 Diagnosis Codes",
+                  "Text": "CDCICDDiagnosisCode7",
+                  "profile": "FixedLength7ICD"
+                },
+                {
+                  "fieldLink": "",
+                  "fieldDescription": "Claim Search->Event Info->CDC ICD-10 Diagnosis Codes",
+                  "Text": "CDCICDDiagnosisCode8",
+                  "profile": "FixedLength7ICD"
+                },
+                {
+                  "fieldLink": "",
+                  "fieldDescription": "Claim Search->Event Info->CDC ICD-10 Diagnosis Codes",
+                  "Text": "CDCICDDiagnosisCode9",
+                  "profile": "FixedLength7ICD"
+                },
+                {
+                  "fieldLink": "",
+                  "fieldDescription": "Claim Search->Event Info->CDC ICD-10 Diagnosis Codes",
+                  "Text": "CDCICDDiagnosisCode10",
+                  "profile": "FixedLength7ICD"
+                },
+                {
+                  "fieldLink": "",
+                  "fieldDescription": "Claim Search->Event Info->CDC ICD-10 Diagnosis Codes",
+                  "Text": "CDCICDDiagnosisCode11",
+                  "profile": "FixedLength7ICD"
+                },
+                {
+                  "fieldLink": "",
+                  "fieldDescription": "Claim Search->Event Info->CDC ICD-10 Diagnosis Codes",
+                  "Text": "CDCICDDiagnosisCode12",
+                  "profile": "FixedLength7ICD"
+                },
+                {
+                  "fieldLink": "",
+                  "fieldDescription": "Claim Search->Event Info->CDC ICD-10 Diagnosis Codes",
+                  "Text": "CDCICDDiagnosisCode13",
+                  "profile": "FixedLength7ICD"
+                },
+                {
+                  "fieldLink": "",
+                  "fieldDescription": "Claim Search->Event Info->CDC ICD-10 Diagnosis Codes",
+                  "Text": "CDCICDDiagnosisCode14",
+                  "profile": "FixedLength7ICD"
+                },
+                {
+                  "fieldLink": "",
+                  "fieldDescription": "Claim Search->Event Info->CDC ICD-10 Diagnosis Codes",
+                  "Text": "CDCICDDiagnosisCode15",
+                  "profile": "FixedLength7ICD"
+                },
+                {
+                  "fieldLink": "",
+                  "fieldDescription": "Claim Search->Event Info->CDC ICD-10 Diagnosis Codes",
+                  "Text": "CDCICDDiagnosisCode16",
+                  "profile": "FixedLength7ICD"
+                },
+                {
+                  "fieldLink": "",
+                  "fieldDescription": "Claim Search->Event Info->CDC ICD-10 Diagnosis Codes",
+                  "Text": "CDCICDDiagnosisCode17",
+                  "profile": "FixedLength7ICD"
+                },
+                {
+                  "fieldLink": "",
+                  "fieldDescription": "Claim Search->Event Info->CDC ICD-10 Diagnosis Codes",
+                  "Text": "CDCICDDiagnosisCode18",
+                  "profile": "FixedLength7ICD"
+                },
+                {
+                  "fieldLink": "",
+                  "fieldDescription": "Claim Search->Event Info->CDC ICD-10 Diagnosis Codes",
+                  "Text": "CDCICDDiagnosisCode19",
+                  "profile": "FixedLength7ICD"
+                },
+                {
                   "fieldLink": "390511f7339392ee527ee484995ace384034794237186597866a54a5a2fd5d733dcf3a22f0430dcb55e4340a42855b03",
                   "fieldDescription": "Claim Search->Claimant MMSEA Diagnosis->Event Info->CDC ICD-9 Diagnosis Codes",
                   "Text": "CDCICD9DiagnosisCodes",
                   "profile": "IgnoreFieldInExtract",
                   "IsCommaListRequired": true
-            },
-            {
+                },
+                {
                   "fieldLink": "390511f7339392ee527ee484995ace384034794237186597e017af356150db843d9ab593b18f8b1dd49c5cfe2a4fcb78d4a1404908bb5a35",
                   "fieldDescription": "Claim Search->Event Info->CDC ICD-10 Diagnosis Codes",
                   "Text": "CDCIC10DDiagnosisCodes",
                   "profile": "IgnoreFieldInExtract",
                   "IsCommaListRequired": true
-            },
-            {
-              "fieldLink": "",
-              "fieldDescription": "",
-              "Text": "ReservedforFutureUse",
-              "profile": "Fixed107SpaceProfile"
-            },
-            {
-              "fieldLink": "",
-              "fieldDescription": "",
-              "Text": "ProductLiabilityIndicator",
-              "profile": "Fixed1SpaceProfile"
-            },
-            {
-              "fieldLink": "",
-              "fieldDescription": "",
-              "Text": "ProductGenericName",
-              "profile": "Fixed40SpaceProfile"
-            },
-            {
-              "fieldLink": "",
-              "fieldDescription": "",
-              "Text": "ProductBrandName",
-              "profile": "Fixed40SpaceProfile"
-            },
-            {
-              "fieldLink": "",
-              "fieldDescription": "",
-              "Text": "ProductManufacter",
-              "profile": "Fixed40SpaceProfile"
-            },
-            {
-              "fieldLink": "",
-              "fieldDescription": "",
-              "Text": "ProductAllegedHarm",
-              "profile": "Fixed200SpaceProfile"
-            },
-            {
-              "fieldLink": "",
-              "fieldDescription": "",
-              "Text": "ReservedforFutureUse",
-              "profile": "Fixed20SpaceProfile"
-            },
-            {
-              "fieldLink": "fa28b2b575784bed58b3316ad3f67d8e804a763060ba80f0",
-              "fieldDescription": "Claim Search->POLICY->Policy Insurer->Insurer EID",
-              "Text": "InsurerPolicyEID",
-              "profile": "IgnoreFieldInExtract"
-            },
-            {
-              "fieldLink": "fa28b2b575784bed476fd688dcd0a3638873a8888f291b63d47892ca270bcca1",
-              "fieldDescription": "Claim Search->Enhanced Policy->Policy Insurer->Insurer EID",
-              "Text": "InsurerPolicyEnhEID",
-              "profile": "IgnoreFieldInExtract"
-            },
-            {
-              "fieldLink": "f565d419006c2a54a83baeab64f9ff67ae10263ce426d52f",
-              "fieldDescription": "Claim Search->EVENT->Event Info->Department",
-              "Text": "Department",
-              "profile": "IgnoreFieldInExtract"
-            },
-            {
-              "fieldLink": "d10d87e2add259a2775c8e4c548aed0fcc0bbd30ec022f1f",
-              "fieldDescription": "Claim Search->Claim->Claim Info->Claim Number",
-              "Text": "ClaimNumber",
-              "profile": "IgnoreFieldInExtract"
-            },
-            {
-              "fieldLink": "",
-              "fieldDescription": "",
-              "Text": "SelfInsuredIndicator",
-              "profile": "Fixed1SpaceProfile"
-            },
-            {
-              "fieldLink": "",
-              "fieldDescription": "",
-              "Text": "SelfInsuredType",
-              "profile": "Fixed1SpaceProfile"
-            },
-            {
-              "fieldLink": "",
-              "fieldDescription": "",
-              "Text": "PolicyholderLastName",
-              "profile": "Fixed40LengthPolicyholderLastNameMMSEA"
-            },
-            {
-              "fieldLink": "",
-              "fieldDescription": "",
-              "Text": "PolicyholderFirstName",
-              "profile": "Fixed30LengthPolicyholderFirstNameMMSEA"
-            },
-            {
-              "fieldLink": "",
-              "fieldDescription": "",
-              "Text": "DBAAlsoKnownAs",
-              "profile": "Fixed70LengthDBAKnownAsMMSEA"
-            },
-            {
-              "fieldLink": "",
-              "fieldDescription": "",
-              "Text": "LegalAlsoKnownAs",
-              "profile": "Fixed70LengthLegalKnownAsMMSEA"
-            },
-            {
-              "fieldLink": "",
-              "fieldDescription": "",
-              "Text": "ReservedforFutureUse",
-              "profile": "Fixed20LengthReservedforFutureUseMMSEA"
-            },
-            {
-              "fieldLink": "",
-              "fieldDescription": "(Field 51)",
-              "Text": "PlanInsuranceType",
-              "profile": "Fixed1LengthFN"
-            },
-            {
-              "fieldLink": "",
-              "fieldDescription": "(Field 52)",
-              "Text": "FederalTaxIDNo",
-              "profile": "Fixed9LengthTINMMSEA"
-            },
-            {
-              "fieldLink": "",
-              "fieldDescription": "(Field 53)",
-              "Text": "OfficeCodeSiteID",
-              "profile": "Fixed9LengthTINMMSEA"
-            },
-            {
-              "fieldLink": "d10d87e2add259a2ec1708d1fafda9bf0e619ff3be3f2ea0698e1d2d49d9a326",
-              "fieldDescription": "Claim Search->Claim->Claim Info->Primary Policy Id(Field 54)",
-              "Text": "PolicyNumber",
-              "profile": "Fixed30SpaceProfilePolicyNumMMSEA"
-            },
-            {
-              "fieldLink": "d10d87e2add259a2775c8e4c548aed0fcc0bbd30ec022f1f",
-              "fieldDescription": "Claim Search->Claim->Claim Info->Claim Number(Field 55)",
-              "Text": "ClaimNumber",
-              "profile": "Fixed30SpaceProfile"
-            },
-            {
-              "fieldLink": "",
-              "fieldDescription": "(Field 56)",
-              "Text": "PlanContactDepartmentName",
-              "profile": "Fixed70SpaceProfile"
-            },
-            {
-          "fieldLink": "9f91f363bb96528a52e8221b89567de5e7b308e248a338ebdfceef99aad92208f1bf22cb0162934b",
-              "fieldDescription": "Claim Search->Adjuster->Adjuster Last Name(Field 57)",
-              "Text": "PlanContractLastName",
-              "profile": "Fixed40Length"
-            },
-            {
-              "fieldLink": "9f91f363bb96528a52e8221b89567de5e7b308e248a338eb38197d52985a902c0ad66c0230aff107",
-              "fieldDescription": "Claim Search->Adjuster->Adjuster First Name(Field 58)",
-              "Text": "PlanContractFirstName",
-              "profile": "Fixed30Length"
-            },
-            {
-              "fieldLink": "9f91f363bb96528a52e8221b89567de5e7b308e248a338ebc74ea305886a51e01ccee2fb868752b3",
-              "fieldDescription": "Claim Search->Adjuster->Adjuster Office Phone (Field 59)",
-              "Text": "PlanContactPhone",
-              "profile": "Fixed10LengthPlanContactPhone"
-            },
-            {
-              "fieldLink": "9f91f363bb96528a52e8221b89567de5e7b308e248a338ebc74ea305886a51e01ccee2fb868752b3",
-              "fieldDescription": "Claim Search->Adjuster->Adjuster Office Phone (Field 60)",
-              "Text": "PlanContactPhoneExtension",
-              "profile": "Fixed5LengthPhoneExt"
-            },
-            {
-              "fieldLink": "d10d87e2add259a2ebafe95acf68264f33776b9983c70c47a172274dc56368c6c1855ba9585cfd431058216026742df6",
-              "fieldDescription": "Claim Search->Claimant MMSEA->Claimant MMSEA->MMSEA No Fault Insurance Limit(Field 61)",
-              "Text": "MMSEANoFaultInsuranceLimit",
-              "profile": "Fixed11Length"
-            },
-            {
-              "fieldLink": "d10d87e2add259a2ebafe95acf68264f33776b9983c70c4787063f1f823e39f34a8a332e55d78acbde5673da528c7931",
-              "fieldDescription": "Claim Search->Claimant MMSEA->Claimant MMSEA->MMSEA No Fault Insurance Limit(Field 62)",
-              "Text": "ExhaustDateforTotalAmountforNoFaultInsurance",
-              "profile": "Fixed8Length"
-            },
-            {
-              "fieldLink": "d10d87e2add259a2ebafe95acf68264f33776b9983c70c47a172274dc56368c60808fe62144ef0f1",
-              "fieldDescription": "Claim Search->Claimant MMSEA->Claimant MMSEA->MMSEA No Fault Indicator",
-              "Text": "NoFaultIndicator",
-              "profile": "IgnoreFieldInExtract"
-            },
-            {
-              "fieldLink": "d10d87e2add259a2736fb91225aaad719f51e14c8108d06e6f48db19d014a7f6",
-              "fieldDescription": "Claim Search->Claim->Claim Info->Line of Business",
-              "Text": "ClaimLOB",
-              "profile": "IgnoreFieldInExtract"
-            },
-            {
-              "fieldLink": "",
-              "fieldDescription": "(Field 63)",
-              "Text": "ReservedForFutureUse",
-              "profile": "Fixed20SpaceProfile"
-            },
-            {
-              "fieldLink": "d10d87e2add259a2ebafe95acf68264f0a8028b00d451f400e05002168dcead96ea694c169d059a5",
-              "fieldDescription": "Claim Search->Claimant MMSEA->Claimant MMSEA->MMSEA Claimant Representative Type(Field 64)",
-              "Text": "MMSEAClaimantRepresentativeIndicator",
-              "profile": "Fixed1SpaceProfile"
-            },
-            {
-              "fieldLink": "651d63f50a42a6b2a0d08ade9bcb61a07586a774d23cbf5161c14b90a1f7a33aace47e12c6093f956a4ae1e9c05b1e4b",
-              "fieldDescription": "Claim Search->Claimant MMSEA->MMSEA Claimant Representative Last Name(Field 65)",
-              "Text": "MMSEAClaimantRepresentativeLastName",
-              "profile": "Fixed40Length"
-            },
-            {
-              "fieldLink": "651d63f50a42a6b2a0d08ade9bcb61a07586a774d23cbf5161c14b90a1f7a33aa0c2e1d590fbe3f82bf0aa5b9c45918c",
-              "fieldDescription": "Claim Search->Claimant MMSEA->MMSEA Claimant Representative First Name(Field 66)",
-              "Text": "MMSEAClaimantRepresentativeFirstName",
-              "profile": "Fixed30Length"
-            },
+                },
+                {
+                  "fieldLink": "",
+                  "fieldDescription": "",
+                  "Text": "ReservedforFutureUse",
+                  "profile": "Fixed107SpaceProfile"
+                },
+                {
+                  "fieldLink": "",
+                  "fieldDescription": "",
+                  "Text": "ProductLiabilityIndicator",
+                  "profile": "Fixed1SpaceProfile"
+                },
+                {
+                  "fieldLink": "",
+                  "fieldDescription": "",
+                  "Text": "ProductGenericName",
+                  "profile": "Fixed40SpaceProfile"
+                },
+                {
+                  "fieldLink": "",
+                  "fieldDescription": "",
+                  "Text": "ProductBrandName",
+                  "profile": "Fixed40SpaceProfile"
+                },
+                {
+                  "fieldLink": "",
+                  "fieldDescription": "",
+                  "Text": "ProductManufacter",
+                  "profile": "Fixed40SpaceProfile"
+                },
+                {
+                  "fieldLink": "",
+                  "fieldDescription": "",
+                  "Text": "ProductAllegedHarm",
+                  "profile": "Fixed200SpaceProfile"
+                },
+                {
+                  "fieldLink": "",
+                  "fieldDescription": "",
+                  "Text": "ReservedforFutureUse",
+                  "profile": "Fixed20SpaceProfile"
+                },
+                {
+                  "fieldLink": "fa28b2b575784bed58b3316ad3f67d8e804a763060ba80f0",
+                  "fieldDescription": "Claim Search->POLICY->Policy Insurer->Insurer EID",
+                  "Text": "InsurerPolicyEID",
+                  "profile": "IgnoreFieldInExtract"
+                },
+                {
+                  "fieldLink": "fa28b2b575784bed476fd688dcd0a3638873a8888f291b63d47892ca270bcca1",
+                  "fieldDescription": "Claim Search->Enhanced Policy->Policy Insurer->Insurer EID",
+                  "Text": "InsurerPolicyEnhEID",
+                  "profile": "IgnoreFieldInExtract"
+                },
+                {
+                  "fieldLink": "f565d419006c2a54a83baeab64f9ff67ae10263ce426d52f",
+                  "fieldDescription": "Claim Search->EVENT->Event Info->Department",
+                  "Text": "Department",
+                  "profile": "IgnoreFieldInExtract"
+                },
+                {
+                  "fieldLink": "d10d87e2add259a2775c8e4c548aed0fcc0bbd30ec022f1f",
+                  "fieldDescription": "Claim Search->Claim->Claim Info->Claim Number",
+                  "Text": "ClaimNumber",
+                  "profile": "IgnoreFieldInExtract"
+                },
+                {
+                  "fieldLink": "",
+                  "fieldDescription": "",
+                  "Text": "SelfInsuredIndicator",
+                  "profile": "Fixed1SpaceProfile"
+                },
+                {
+                  "fieldLink": "",
+                  "fieldDescription": "",
+                  "Text": "SelfInsuredType",
+                  "profile": "Fixed1SpaceProfile"
+                },
+                {
+                  "fieldLink": "",
+                  "fieldDescription": "",
+                  "Text": "PolicyholderLastName",
+                  "profile": "Fixed40LengthPolicyholderLastNameMMSEA"
+                },
+                {
+                  "fieldLink": "",
+                  "fieldDescription": "",
+                  "Text": "PolicyholderFirstName",
+                  "profile": "Fixed30LengthPolicyholderFirstNameMMSEA"
+                },
+                {
+                  "fieldLink": "",
+                  "fieldDescription": "",
+                  "Text": "DBAAlsoKnownAs",
+                  "profile": "Fixed70LengthDBAKnownAsMMSEA"
+                },
+                {
+                  "fieldLink": "",
+                  "fieldDescription": "",
+                  "Text": "LegalAlsoKnownAs",
+                  "profile": "Fixed70LengthLegalKnownAsMMSEA"
+                },
+                {
+                  "fieldLink": "",
+                  "fieldDescription": "",
+                  "Text": "ReservedforFutureUse",
+                  "profile": "Fixed20LengthReservedforFutureUseMMSEA"
+                },
+                {
+                  "fieldLink": "",
+                  "fieldDescription": "(Field 51)",
+                  "Text": "PlanInsuranceType",
+                  "profile": "Fixed1LengthFN"
+                },
+                {
+                  "fieldLink": "",
+                  "fieldDescription": "(Field 52)",
+                  "Text": "FederalTaxIDNo",
+                  "profile": "Fixed9LengthTINMMSEA"
+                },
+                {
+                  "fieldLink": "",
+                  "fieldDescription": "(Field 53)",
+                  "Text": "OfficeCodeSiteID",
+                  "profile": "Fixed9LengthTINMMSEA"
+                },
+                {
+                  "fieldLink": "d10d87e2add259a2ec1708d1fafda9bf0e619ff3be3f2ea0698e1d2d49d9a326",
+                  "fieldDescription": "Claim Search->Claim->Claim Info->Primary Policy Id(Field 54)",
+                  "Text": "PolicyNumber",
+                  "profile": "Fixed30SpaceProfilePolicyNumMMSEA"
+                },
+                {
+                  "fieldLink": "d10d87e2add259a2775c8e4c548aed0fcc0bbd30ec022f1f",
+                  "fieldDescription": "Claim Search->Claim->Claim Info->Claim Number(Field 55)",
+                  "Text": "ClaimNumber",
+                  "profile": "Fixed30SpaceProfile"
+                },
+                {
+                  "fieldLink": "",
+                  "fieldDescription": "(Field 56)",
+                  "Text": "PlanContactDepartmentName",
+                  "profile": "Fixed70SpaceProfile"
+                },
+                {
+                  "fieldLink": "9f91f363bb96528a52e8221b89567de5e7b308e248a338ebdfceef99aad92208f1bf22cb0162934b",
+                  "fieldDescription": "Claim Search->Adjuster->Adjuster Last Name(Field 57)",
+                  "Text": "PlanContractLastName",
+                  "profile": "Fixed40Length"
+                },
+                {
+                  "fieldLink": "9f91f363bb96528a52e8221b89567de5e7b308e248a338eb38197d52985a902c0ad66c0230aff107",
+                  "fieldDescription": "Claim Search->Adjuster->Adjuster First Name(Field 58)",
+                  "Text": "PlanContractFirstName",
+                  "profile": "Fixed30Length"
+                },
+                {
+                  "fieldLink": "9f91f363bb96528a52e8221b89567de5e7b308e248a338ebc74ea305886a51e01ccee2fb868752b3",
+                  "fieldDescription": "Claim Search->Adjuster->Adjuster Office Phone (Field 59)",
+                  "Text": "PlanContactPhone",
+                  "profile": "Fixed10LengthPlanContactPhone"
+                },
+                {
+                  "fieldLink": "9f91f363bb96528a52e8221b89567de5e7b308e248a338ebc74ea305886a51e01ccee2fb868752b3",
+                  "fieldDescription": "Claim Search->Adjuster->Adjuster Office Phone (Field 60)",
+                  "Text": "PlanContactPhoneExtension",
+                  "profile": "Fixed5LengthPhoneExt"
+                },
+                {
+                  "fieldLink": "d10d87e2add259a2ebafe95acf68264f33776b9983c70c47a172274dc56368c6c1855ba9585cfd431058216026742df6",
+                  "fieldDescription": "Claim Search->Claimant MMSEA->Claimant MMSEA->MMSEA No Fault Insurance Limit(Field 61)",
+                  "Text": "MMSEANoFaultInsuranceLimit",
+                  "profile": "Fixed11Length"
+                },
+                {
+                  "fieldLink": "d10d87e2add259a2ebafe95acf68264f33776b9983c70c4787063f1f823e39f34a8a332e55d78acbde5673da528c7931",
+                  "fieldDescription": "Claim Search->Claimant MMSEA->Claimant MMSEA->MMSEA No Fault Insurance Limit(Field 62)",
+                  "Text": "ExhaustDateforTotalAmountforNoFaultInsurance",
+                  "profile": "Fixed8Length"
+                },
+                {
+                  "fieldLink": "d10d87e2add259a2ebafe95acf68264f33776b9983c70c47a172274dc56368c60808fe62144ef0f1",
+                  "fieldDescription": "Claim Search->Claimant MMSEA->Claimant MMSEA->MMSEA No Fault Indicator",
+                  "Text": "NoFaultIndicator",
+                  "profile": "IgnoreFieldInExtract"
+                },
+                {
+                  "fieldLink": "d10d87e2add259a2736fb91225aaad719f51e14c8108d06e6f48db19d014a7f6",
+                  "fieldDescription": "Claim Search->Claim->Claim Info->Line of Business",
+                  "Text": "ClaimLOB",
+                  "profile": "IgnoreFieldInExtract"
+                },
+                {
+                  "fieldLink": "",
+                  "fieldDescription": "(Field 63)",
+                  "Text": "ReservedForFutureUse",
+                  "profile": "Fixed20SpaceProfile"
+                },
+                {
+                  "fieldLink": "d10d87e2add259a2ebafe95acf68264f0a8028b00d451f400e05002168dcead96ea694c169d059a5",
+                  "fieldDescription": "Claim Search->Claimant MMSEA->Claimant MMSEA->MMSEA Claimant Representative Type(Field 64)",
+                  "Text": "MMSEAClaimantRepresentativeIndicator",
+                  "profile": "Fixed1SpaceProfile"
+                },
+                {
+                  "fieldLink": "651d63f50a42a6b2a0d08ade9bcb61a07586a774d23cbf5161c14b90a1f7a33aace47e12c6093f956a4ae1e9c05b1e4b",
+                  "fieldDescription": "Claim Search->Claimant MMSEA->MMSEA Claimant Representative Last Name(Field 65)",
+                  "Text": "MMSEAClaimantRepresentativeLastName",
+                  "profile": "Fixed40Length"
+                },
+                {
+                  "fieldLink": "651d63f50a42a6b2a0d08ade9bcb61a07586a774d23cbf5161c14b90a1f7a33aa0c2e1d590fbe3f82bf0aa5b9c45918c",
+                  "fieldDescription": "Claim Search->Claimant MMSEA->MMSEA Claimant Representative First Name(Field 66)",
+                  "Text": "MMSEAClaimantRepresentativeFirstName",
+                  "profile": "Fixed30Length"
+                },
 
-            {
-              "fieldLink": "d10d87e2add259a23f30ac44fadee8676a9bd433fb16489e736296f7124069911246c8e4e4496e26f6f4f4e836823344",
-              "fieldDescription": "Claim Search->Claimant Attorney->Attorney Firm First Name(Field 67)",
-              "Text": "AttorneyFirmFirstName",
-              "profile": "Fixed70SpaceProfile"
-            },
-            {
-              "fieldLink": "d10d87e2add259a23f30ac44fadee8676a9bd433fb16489e736296f71240699100e66f8cc6078d2da26a1f5bb554f821",
-              "fieldDescription": "Claim Search->Claimant Attorney->Attorney Firm Last Name(Field 67)",
-              "Text": "AttorneyFirmLastName",
-              "profile": "IgnoreFieldInExtract"
-            },
-            {
-              "fieldLink": "651d63f50a42a6b2a0d08ade9bcb61a07586a774d23cbf5161c14b90a1f7a33a17ab224af27150af",
-              "fieldDescription": "Claim Search->Claimant MMSEA->MMSEA Claimant Representative Tax Id(Field 68)",
-              "Text": "MMSEAClaimantRepresentativeTaxId",
-              "profile": "Fixed9LengthTaxIdMMSEA"
-            },
-            {
-              "fieldLink": "651d63f50a42a6b2a0d08ade9bcb61a07586a774d23cbf5161c14b90a1f7a33a6118daa0a24c5aff",
-              "fieldDescription": "Claim Search->Claimant MMSEA->MMSEA Claimant Representative Address Line1(Field 69)",
-              "Text": "MMSEAClaimantRepresentativeAddress1",
-              "profile": "Fixed50SpaceProfile"
-            },
-            {
-              "fieldLink": "651d63f50a42a6b2a0d08ade9bcb61a07586a774d23cbf5161c14b90a1f7a33ac14a505f5e311645",
-              "fieldDescription": "Claim Search->Claimant MMSEA->MMSEA Claimant Representative Address Line2(Field 70)",
-              "Text": "MMSEAClaimantRepresentativeAddress2",
-              "profile": "Fixed50SpaceProfile"
-            },
-            {
-              "fieldLink": "651d63f50a42a6b2a0d08ade9bcb61a07586a774d23cbf5161c14b90a1f7a33a98430842de7ac9b5",
-              "fieldDescription": "Claim Search->Claimant MMSEA->MMSEA Claimant Representative City(Field 71)",
-              "Text": "MMSEAClaimantRepresentativeCity",
-              "profile": "Fixed30Length"
-            },
-            {
-              "fieldLink": "651d63f50a42a6b2a0d08ade9bcb61a07586a774d23cbf5161c14b90a1f7a33aa083d76c79945a29",
-              "fieldDescription": "Claim Search->Claimant MMSEA->MMSEA Claimant Representative State(Field 72)",
-              "Text": "MMSEAClaimantRepresentativeState",
-              "profile": "Fixed2Lengthstate"
-            },
-            {
-              "fieldLink": "651d63f50a42a6b2a0d08ade9bcb61a07586a774d23cbf5161c14b90a1f7a33a57ba10d3dc0f76fd4e0fed2447786db8",
-              "fieldDescription": "Claim Search->Claimant MMSEA->MMSEA Claimant Representative Country",
-              "Text": "MMSEAClaimantRepresentativeCountryCode",
-              "profile": "IgnoreFieldInExtract"
-            },
-            {
-              "fieldLink": "651d63f50a42a6b2a0d08ade9bcb61a07586a774d23cbf5161c14b90a1f7a33af52933795db58f64",
-              "fieldDescription": "Claim Search->Claimant MMSEA->MMSEA Claimant Representative Zip Code(Field 73)",
-              "Text": "MMSEAClaimantRepresentativeMailZipCode",
-              "profile": "Fixed5SpaceProfile"
-            },
-            {
-              "fieldLink": "651d63f50a42a6b2a0d08ade9bcb61a07586a774d23cbf5161c14b90a1f7a33af52933795db58f64",
-              "fieldDescription": "Claim Search->Claimant MMSEA->MMSEA Claimant Representative Zip Code(Field 74)",
-              "Text": "MMSEAClaimantRepresentativeMailZip+4",
-              "profile": "Fixed4SpaceProfile"
-            },
-            {
-              "fieldLink": "651d63f50a42a6b2a0d08ade9bcb61a07586a774d23cbf5161c14b90a1f7a33a80476006cec1c227",
-              "fieldDescription": "Claim Search->Claimant MMSEA->MMSEA Claimant Representative Office Phone(Field 75)",
-              "Text": "MMSEAClaimantRepresentativeOfficePhone",
-              "profile": "Fixed10LengthPhone"
-            },
-            {
-              "fieldLink": "651d63f50a42a6b2a0d08ade9bcb61a07586a774d23cbf5161c14b90a1f7a33a80476006cec1c227",
-              "fieldDescription": "Claim Search->Claimant MMSEA->MMSEA Claimant Representative Office Phone(Field 76)",
-              "Text": "MMSEAClaimantRepresentativeOfficePhoneExt",
-              "profile": "Fixed5SpaceProfile"
-            },
-            {
-              "fieldLink": "d10d87e2add259a23f30ac44fadee8676954540f32a6ac8071440433e634622b82f144b35cee25c0",
-              "fieldDescription": "Claim Search->Claimant Attorney->Clmnt. Attorney Last Name",
-              "Text": "ClaimantAttorneyLastName",
-              "profile": "IgnoreFieldInExtract"
-            },
-            {
-              "fieldLink": "d10d87e2add259a23f30ac44fadee8676954540f32a6ac80e7a53d2a693292af2f82cae2b5f1aca3",
-              "fieldDescription": "Claim Search->Claimant Attorney->Clmnt. Attorney First Name",
-              "Text": "ClaimantAttorneyFirstName",
-              "profile": "IgnoreFieldInExtract"
-            },
-            {
-              "fieldLink": "d10d87e2add259a23f30ac44fadee8676954540f32a6ac80bacbe53d605e3b12",
-              "fieldDescription": "Claim Search->Claimant Attorney->Clmnt. Attorney SSN/Tax ID",
-              "Text": "ClaimantAttorneyTIN",
-              "profile": "IgnoreFieldInExtract"
-            },
-            {
-              "fieldLink": "d10d87e2add259a23f30ac44fadee8676954540f32a6ac8055b777d9ed2253eb",
-              "fieldDescription": "Claim Search->Claimant Attorney->Clmnt. Attorney Address 1",
-              "Text": "ClaimantAttorneyAddress1",
-              "profile": "IgnoreFieldInExtract"
-            },
-            {
-              "fieldLink": "d10d87e2add259a23f30ac44fadee8676954540f32a6ac80c36dc87afc6c0338",
-              "fieldDescription": "Claim Search->Claimant Attorney->Clmnt. Attorney Address 2",
-              "Text": "ClaimantAttorneyAddress2",
-              "profile": "IgnoreFieldInExtract"
-            },
-            {
-              "fieldLink": "d10d87e2add259a23f30ac44fadee8676954540f32a6ac80562e82a74eda8354",
-              "fieldDescription": "Claim Search->Claimant Attorney->Clmnt. Attorney City",
-              "Text": "ClaimantAttorneyCity",
-              "profile": "IgnoreFieldInExtract"
-            },
-            {
-              "fieldLink": "d10d87e2add259a23f30ac44fadee8676954540f32a6ac80fa00acb2b06c2390",
-              "fieldDescription": "Claim Search->Claimant Attorney->Clmnt. Attorney State",
-              "Text": "ClaimantAttorneyState",
-              "profile": "IgnoreFieldInExtract"
-            },
-            {
-              "fieldLink": "d10d87e2add259a23f30ac44fadee8676954540f32a6ac80de8d514ce565c311e6c968815da55ad1",
-              "fieldDescription": "Claim Search->Claimant Attorney->Clmnt. Attorney Country",
-              "Text": "ClaimantAttorneyCountryCode",
-              "profile": "IgnoreFieldInExtract"
-            },
-            {
-              "fieldLink": "d10d87e2add259a23f30ac44fadee8676954540f32a6ac80e8b211ee6690e438",
-              "fieldDescription": "Claim Search->Claimant Attorney->Clmnt. Attorney ZIP Code",
-              "Text": "ClaimantAttorneyZipCode",
-              "profile": "IgnoreFieldInExtract"
-            },
-            {
-              "fieldLink": "d10d87e2add259a23f30ac44fadee8676954540f32a6ac80e35eab76b3f6f7fe",
-              "fieldDescription": "Claim Search->Claimant Attorney->Clmnt. Attorney Office Phone",
-              "Text": "ClaimantAttorneyOfficePhone",
-              "profile": "IgnoreFieldInExtract"
-            },
-            {
-              "fieldLink": "",
-              "fieldDescription": "(Field 77)",
-              "Text": "ReservedForFutureUse",
-              "profile": "Fixed20SpaceProfile"
-            },
-            {
+                {
+                  "fieldLink": "d10d87e2add259a23f30ac44fadee8676a9bd433fb16489e736296f7124069911246c8e4e4496e26f6f4f4e836823344",
+                  "fieldDescription": "Claim Search->Claimant Attorney->Attorney Firm First Name(Field 67)",
+                  "Text": "AttorneyFirmFirstName",
+                  "profile": "Fixed70SpaceProfile"
+                },
+                {
+                  "fieldLink": "d10d87e2add259a23f30ac44fadee8676a9bd433fb16489e736296f71240699100e66f8cc6078d2da26a1f5bb554f821",
+                  "fieldDescription": "Claim Search->Claimant Attorney->Attorney Firm Last Name(Field 67)",
+                  "Text": "AttorneyFirmLastName",
+                  "profile": "IgnoreFieldInExtract"
+                },
+                {
+                  "fieldLink": "651d63f50a42a6b2a0d08ade9bcb61a07586a774d23cbf5161c14b90a1f7a33a17ab224af27150af",
+                  "fieldDescription": "Claim Search->Claimant MMSEA->MMSEA Claimant Representative Tax Id(Field 68)",
+                  "Text": "MMSEAClaimantRepresentativeTaxId",
+                  "profile": "Fixed9LengthTaxIdMMSEA"
+                },
+                {
+                  "fieldLink": "651d63f50a42a6b2a0d08ade9bcb61a07586a774d23cbf5161c14b90a1f7a33a6118daa0a24c5aff",
+                  "fieldDescription": "Claim Search->Claimant MMSEA->MMSEA Claimant Representative Address Line1(Field 69)",
+                  "Text": "MMSEAClaimantRepresentativeAddress1",
+                  "profile": "Fixed50SpaceProfile"
+                },
+                {
+                  "fieldLink": "651d63f50a42a6b2a0d08ade9bcb61a07586a774d23cbf5161c14b90a1f7a33ac14a505f5e311645",
+                  "fieldDescription": "Claim Search->Claimant MMSEA->MMSEA Claimant Representative Address Line2(Field 70)",
+                  "Text": "MMSEAClaimantRepresentativeAddress2",
+                  "profile": "Fixed50SpaceProfile"
+                },
+                {
+                  "fieldLink": "651d63f50a42a6b2a0d08ade9bcb61a07586a774d23cbf5161c14b90a1f7a33a98430842de7ac9b5",
+                  "fieldDescription": "Claim Search->Claimant MMSEA->MMSEA Claimant Representative City(Field 71)",
+                  "Text": "MMSEAClaimantRepresentativeCity",
+                  "profile": "Fixed30Length"
+                },
+                {
+                  "fieldLink": "651d63f50a42a6b2a0d08ade9bcb61a07586a774d23cbf5161c14b90a1f7a33aa083d76c79945a29",
+                  "fieldDescription": "Claim Search->Claimant MMSEA->MMSEA Claimant Representative State(Field 72)",
+                  "Text": "MMSEAClaimantRepresentativeState",
+                  "profile": "Fixed2Lengthstate"
+                },
+                {
+                  "fieldLink": "651d63f50a42a6b2a0d08ade9bcb61a07586a774d23cbf5161c14b90a1f7a33a57ba10d3dc0f76fd4e0fed2447786db8",
+                  "fieldDescription": "Claim Search->Claimant MMSEA->MMSEA Claimant Representative Country",
+                  "Text": "MMSEAClaimantRepresentativeCountryCode",
+                  "profile": "IgnoreFieldInExtract"
+                },
+                {
+                  "fieldLink": "651d63f50a42a6b2a0d08ade9bcb61a07586a774d23cbf5161c14b90a1f7a33af52933795db58f64",
+                  "fieldDescription": "Claim Search->Claimant MMSEA->MMSEA Claimant Representative Zip Code(Field 73)",
+                  "Text": "MMSEAClaimantRepresentativeMailZipCode",
+                  "profile": "Fixed5SpaceProfile"
+                },
+                {
+                  "fieldLink": "651d63f50a42a6b2a0d08ade9bcb61a07586a774d23cbf5161c14b90a1f7a33af52933795db58f64",
+                  "fieldDescription": "Claim Search->Claimant MMSEA->MMSEA Claimant Representative Zip Code(Field 74)",
+                  "Text": "MMSEAClaimantRepresentativeMailZip+4",
+                  "profile": "Fixed4SpaceProfile"
+                },
+                {
+                  "fieldLink": "651d63f50a42a6b2a0d08ade9bcb61a07586a774d23cbf5161c14b90a1f7a33a80476006cec1c227",
+                  "fieldDescription": "Claim Search->Claimant MMSEA->MMSEA Claimant Representative Office Phone(Field 75)",
+                  "Text": "MMSEAClaimantRepresentativeOfficePhone",
+                  "profile": "Fixed10LengthPhone"
+                },
+                {
+                  "fieldLink": "651d63f50a42a6b2a0d08ade9bcb61a07586a774d23cbf5161c14b90a1f7a33a80476006cec1c227",
+                  "fieldDescription": "Claim Search->Claimant MMSEA->MMSEA Claimant Representative Office Phone(Field 76)",
+                  "Text": "MMSEAClaimantRepresentativeOfficePhoneExt",
+                  "profile": "Fixed5SpaceProfile"
+                },
+                {
+                  "fieldLink": "d10d87e2add259a23f30ac44fadee8676954540f32a6ac8071440433e634622b82f144b35cee25c0",
+                  "fieldDescription": "Claim Search->Claimant Attorney->Clmnt. Attorney Last Name",
+                  "Text": "ClaimantAttorneyLastName",
+                  "profile": "IgnoreFieldInExtract"
+                },
+                {
+                  "fieldLink": "d10d87e2add259a23f30ac44fadee8676954540f32a6ac80e7a53d2a693292af2f82cae2b5f1aca3",
+                  "fieldDescription": "Claim Search->Claimant Attorney->Clmnt. Attorney First Name",
+                  "Text": "ClaimantAttorneyFirstName",
+                  "profile": "IgnoreFieldInExtract"
+                },
+                {
+                  "fieldLink": "d10d87e2add259a23f30ac44fadee8676954540f32a6ac80bacbe53d605e3b12",
+                  "fieldDescription": "Claim Search->Claimant Attorney->Clmnt. Attorney SSN/Tax ID",
+                  "Text": "ClaimantAttorneyTIN",
+                  "profile": "IgnoreFieldInExtract"
+                },
+                {
+                  "fieldLink": "d10d87e2add259a23f30ac44fadee8676954540f32a6ac8055b777d9ed2253eb",
+                  "fieldDescription": "Claim Search->Claimant Attorney->Clmnt. Attorney Address 1",
+                  "Text": "ClaimantAttorneyAddress1",
+                  "profile": "IgnoreFieldInExtract"
+                },
+                {
+                  "fieldLink": "d10d87e2add259a23f30ac44fadee8676954540f32a6ac80c36dc87afc6c0338",
+                  "fieldDescription": "Claim Search->Claimant Attorney->Clmnt. Attorney Address 2",
+                  "Text": "ClaimantAttorneyAddress2",
+                  "profile": "IgnoreFieldInExtract"
+                },
+                {
+                  "fieldLink": "d10d87e2add259a23f30ac44fadee8676954540f32a6ac80562e82a74eda8354",
+                  "fieldDescription": "Claim Search->Claimant Attorney->Clmnt. Attorney City",
+                  "Text": "ClaimantAttorneyCity",
+                  "profile": "IgnoreFieldInExtract"
+                },
+                {
+                  "fieldLink": "d10d87e2add259a23f30ac44fadee8676954540f32a6ac80fa00acb2b06c2390",
+                  "fieldDescription": "Claim Search->Claimant Attorney->Clmnt. Attorney State",
+                  "Text": "ClaimantAttorneyState",
+                  "profile": "IgnoreFieldInExtract"
+                },
+                {
+                  "fieldLink": "d10d87e2add259a23f30ac44fadee8676954540f32a6ac80de8d514ce565c311e6c968815da55ad1",
+                  "fieldDescription": "Claim Search->Claimant Attorney->Clmnt. Attorney Country",
+                  "Text": "ClaimantAttorneyCountryCode",
+                  "profile": "IgnoreFieldInExtract"
+                },
+                {
+                  "fieldLink": "d10d87e2add259a23f30ac44fadee8676954540f32a6ac80e8b211ee6690e438",
+                  "fieldDescription": "Claim Search->Claimant Attorney->Clmnt. Attorney ZIP Code",
+                  "Text": "ClaimantAttorneyZipCode",
+                  "profile": "IgnoreFieldInExtract"
+                },
+                {
+                  "fieldLink": "d10d87e2add259a23f30ac44fadee8676954540f32a6ac80e35eab76b3f6f7fe",
+                  "fieldDescription": "Claim Search->Claimant Attorney->Clmnt. Attorney Office Phone",
+                  "Text": "ClaimantAttorneyOfficePhone",
+                  "profile": "IgnoreFieldInExtract"
+                },
+                {
+                  "fieldLink": "",
+                  "fieldDescription": "(Field 77)",
+                  "Text": "ReservedForFutureUse",
+                  "profile": "Fixed20SpaceProfile"
+                },
+                {
                   "fieldLink": "d10d87e2add259a2ebafe95acf68264f0a8028b00d451f40fb89663e45137059490346d0ad02192c",
                   "fieldDescription": "Claim Search->Claimant MMSEA->Claimant MMSEA->MMSEA ORM Code(Field 78)",
                   "Text": "ORMIndicator",
@@ -6168,61 +6233,61 @@
                   "Text": "ORMTerminationDate",
                   "profile": "Fixed8LengthORMDate"
                 },
-            {
-              "fieldLink": "",
-              "fieldDescription": "Claim Search->Claimant MMSEA->TPOC (Total Payment Obligation to the Claimant)) Start Date (Field 80)",
-              "Text": "TPOCPaymentStartDate",
-              "profile": "Fixed8LengthORMDate"
-            },
-            {
-              "fieldLink": "",
-              "fieldDescription": "Claim Search->Claimant MMSEA->TPOC Amount (Field 81)",
-              "Text": "TPOCAmount",
-              "profile": "Fixed11Length"
-            },
-            {
-              "fieldLink": "",
-              "fieldDescription": "Claim Search->Claimant MMSEA->Funding Delayed Beyond TPOC Start Date (Field 82)",
-              "Text": "FundingDelayedBeyondTPOCStartDate",
-              "profile": "Fixed8LengthORMDate"
-            },
-            {
-              "fieldLink": "",
-              "fieldDescription": "Claim Search->Claimant MMSEA TPOC->Claimant MMSEA->TPOC ROW ID",
-              "Text": "TPOCRowID",
-              "profile": "IgnoreFieldInExtract"
-            },
-            {
-              "fieldLink": "",
-              "fieldDescription": "Claim Search->Claimant MMSEA TPOC->Claimant MMSEA->TPOC Deleted Flag",
-              "Text": "TPOCDeletedFlag",
-              "profile": "IgnoreFieldInExtract"
-            },
-            {
-              "fieldLink": "",
-              "fieldDescription": "Claim Search->Claimant MMSEA->TPOC Judgement Date",
-              "Text": "TPOCJudgmentDate",
-              "profile": "IgnoreFieldInExtract"
-            },
-            {
-              "fieldLink": "",
-              "fieldDescription": "Claim Search->Claimant MMSEA->TPOC Payment Date",
-              "Text": "TPOCPaymentDate",
-              "profile": "IgnoreFieldInExtract"
-            },
-            {
-              "fieldLink": "",
-              "fieldDescription": "Claim Search->Claimant MMSEA->TPOC Agreement Date",
-              "Text": "TPOCAgreementDate",
-              "profile": "IgnoreFieldInExtract"
-            },
-            {
-              "fieldLink": "",
-              "fieldDescription": "(Field 83)",
-              "Text": "ReservedForFutureUse",
-              "profile": "Fixed20SpaceProfile"
-            },
-            {
+                {
+                  "fieldLink": "",
+                  "fieldDescription": "Claim Search->Claimant MMSEA->TPOC (Total Payment Obligation to the Claimant)) Start Date (Field 80)",
+                  "Text": "TPOCPaymentStartDate",
+                  "profile": "Fixed8LengthORMDate"
+                },
+                {
+                  "fieldLink": "",
+                  "fieldDescription": "Claim Search->Claimant MMSEA->TPOC Amount (Field 81)",
+                  "Text": "TPOCAmount",
+                  "profile": "Fixed11Length"
+                },
+                {
+                  "fieldLink": "",
+                  "fieldDescription": "Claim Search->Claimant MMSEA->Funding Delayed Beyond TPOC Start Date (Field 82)",
+                  "Text": "FundingDelayedBeyondTPOCStartDate",
+                  "profile": "Fixed8LengthORMDate"
+                },
+                {
+                  "fieldLink": "",
+                  "fieldDescription": "Claim Search->Claimant MMSEA TPOC->Claimant MMSEA->TPOC ROW ID",
+                  "Text": "TPOCRowID",
+                  "profile": "IgnoreFieldInExtract"
+                },
+                {
+                  "fieldLink": "",
+                  "fieldDescription": "Claim Search->Claimant MMSEA TPOC->Claimant MMSEA->TPOC Deleted Flag",
+                  "Text": "TPOCDeletedFlag",
+                  "profile": "IgnoreFieldInExtract"
+                },
+                {
+                  "fieldLink": "",
+                  "fieldDescription": "Claim Search->Claimant MMSEA->TPOC Judgement Date",
+                  "Text": "TPOCJudgmentDate",
+                  "profile": "IgnoreFieldInExtract"
+                },
+                {
+                  "fieldLink": "",
+                  "fieldDescription": "Claim Search->Claimant MMSEA->TPOC Payment Date",
+                  "Text": "TPOCPaymentDate",
+                  "profile": "IgnoreFieldInExtract"
+                },
+                {
+                  "fieldLink": "",
+                  "fieldDescription": "Claim Search->Claimant MMSEA->TPOC Agreement Date",
+                  "Text": "TPOCAgreementDate",
+                  "profile": "IgnoreFieldInExtract"
+                },
+                {
+                  "fieldLink": "",
+                  "fieldDescription": "(Field 83)",
+                  "Text": "ReservedForFutureUse",
+                  "profile": "Fixed20SpaceProfile"
+                },
+                {
                   "fieldLink": "",
                   "fieldDescription": "Claim Search->MMSEA Claimant->Claimant MMSEA->Parties To Claim - Beneficiary Type(Field 84)",
                   "Text": "PartiesToClaimRelationshipToBeneficiaryType",
@@ -7276,8 +7341,8 @@
                   "profile": "Fixed5SpaceProfile"
                 },
 
-             
-               
+
+
                 {
                   "fieldLink": "",
                   "fieldDescription": "Claim Search->Claimant MMSEA->TPOC (Total Payment Obligation to the Claimant)) Start Date (Field 80)",
