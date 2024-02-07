@@ -754,7 +754,7 @@
           "copyjoblogs": false
         }
       ],
-      "displayColumnHeads": false,
+      "displayColumnHeads": true,
       "searchCategory": "entity",
       "searchName": "",
       "postextractruleengine": false,
