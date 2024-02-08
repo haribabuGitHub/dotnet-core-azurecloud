@@ -6217,7 +6217,7 @@
             "Metadata": {
               "sURL": "Employees",
               "HTTPMethods": "{httpMethod}",
-              "Keyname": "employeeNumber",
+              "Keyname": "employeeEid",
               "PreImportApiCall": "true",
               "PreImportApiCallUrl": "entities/{employeeEid}/employees/{employeeEid}?entityid={employeeEid}",
               "PreImportApiCallHTTPMethod": "GET",
