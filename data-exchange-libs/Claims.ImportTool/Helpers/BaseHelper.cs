@@ -155,7 +155,7 @@ namespace ImportTools.Helpers
                     break;
             }
 
-            string[] files = Directory.GetFiles(filepath, "*." + fileextention + "." + Globals.OptionSetId);
+            string[] files = Directory.GetFiles(filepath, "*." + fileextention);
 
             string filename = CreateFileName(Globals,fileextention);
 
@@ -178,11 +178,11 @@ namespace ImportTools.Helpers
             string filename;
             if ((Globals.Inputfilename.ToUpper()).Contains(fileextention.ToUpper()))
             {
-                filename = Globals.Inputfilename + "." + Globals.OptionSetId;
+                filename = Globals.Inputfilename;
             }
             else
             {
-                filename = Globals.Inputfilename + "." + fileextention + "." + Globals.OptionSetId;
+                filename = Globals.Inputfilename + "." + fileextention;
             }
             return filename;
         }
