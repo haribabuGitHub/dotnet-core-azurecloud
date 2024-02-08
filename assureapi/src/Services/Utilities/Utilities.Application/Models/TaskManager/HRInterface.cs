@@ -351,8 +351,14 @@ namespace Utilities.Application.Models.TaskManager
         #endregion
 
         /// <summary>
-        /// Dynamic Supplementals.
+        /// Dynamic Supplementals for payment extract.
         /// </summary>
-        public DASupplementals DynamicSupplementals { get; set; }
+        public DASupplementals PaymentExtractDynamicSupplementals { get; set; }
+
+        /// <summary>
+        /// Dynamic Supplementals for vendor id validation.
+        /// </summary>
+        public DASupplementals VendorIdValidationDynamicSupplementals { get; set; }
+
     }
 }

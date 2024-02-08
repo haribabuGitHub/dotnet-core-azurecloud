@@ -17,4 +17,6 @@ namespace Utilities.Application.Models.TaskManager
         /// </summary>
         public List<DASupplementalInfo> SupplementalsInfo { get; set; }
     }
+
+    
 }
