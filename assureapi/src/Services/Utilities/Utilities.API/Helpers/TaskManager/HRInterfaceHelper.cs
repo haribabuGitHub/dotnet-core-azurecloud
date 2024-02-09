@@ -119,6 +119,8 @@ namespace Utilities.API.Helpers.TaskManager
             }
             else if (hr.TaskManager.SubTaskType.ToUpper() == TMConstants.SubTaskExtract)
             {
+                DASupplementals extractDynamicSupp = new DASupplementals();
+
                 // if export type is payment or vendor id validation.
                 if (hr.ExportType == 1 || hr.ExportType == 3)
                 {
@@ -131,7 +133,7 @@ namespace Utilities.API.Helpers.TaskManager
                 }
 
                 objTMModel.DynamicSupplementals = hr.DynamicSupplementals;
-
+                objTMModel.DynamicSuppModuleId = hr.ExportType;
                 objTMModel.ExtractToolOptionSetCollection = this.HrInterfaceExtractOptionSet(hr, userLogin);
             }
 
