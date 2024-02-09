@@ -117,27 +117,22 @@ namespace Utilities.API.Helpers.TaskManager
             {
                 objTMModel.ImportToolsOptionset = HRImportOptionSet(hr, userLogin);
             }
-            else
+            else if (hr.TaskManager.SubTaskType.ToUpper() == TMConstants.SubTaskExtract)
             {
-                DASupplementals extractDynamicSupp = new DASupplementals();
-                if (hr.ExportType == 1)
+                // if export type is payment or vendor id validation.
+                if (hr.ExportType == 1 || hr.ExportType == 3)
                 {
-                    extractDynamicSupp = hr.PaymentExtractDynamicSupplementals;
                     objTMModel.ProcessDynamicSupplementals = true;
-                    importExtract.ValidateDynamicSupplementals(hr.PaymentExtractDynamicSupplementals, userLogin);
-                }
-                else if (hr.ExportType == 3)
-                {
-                    extractDynamicSupp = hr.VendorIdValidationDynamicSupplementals;
-                    importExtract.ValidateDynamicSupplementals(hr.VendorIdValidationDynamicSupplementals, userLogin);
+                    importExtract.ValidateDynamicSupplementals(hr.DynamicSupplementals, userLogin);
                 }
                 else
                 {
                     objTMModel.ProcessDynamicSupplementals = false;
                 }
 
-                objTMModel.DynamicSupplementals = extractDynamicSupp;
-                objTMModel.DynamicSuppModuleId = hr.ExportType;
+                objTMModel.DynamicSupplementals = hr.DynamicSupplementals;
+
+                objTMModel.ExtractToolOptionSetCollection = this.HrInterfaceExtractOptionSet(hr, userLogin);
             }
 
             importExtract.ProcessRequest(objTMModel, hr.TaskManager.CronExpression, hr.TaskManager.CronType, configKeys);
@@ -216,20 +211,7 @@ namespace Utilities.API.Helpers.TaskManager
 
                 if (objHR.TaskManager.SubTaskType.ToUpper() == TMConstants.SubTaskExtract)
                 {
-                    objHR.ExportTypeList.ForEach(exportType =>
-                    {
-                        suppReq.ImportExportType = ImportExport.EXPORT;
-                        suppReq.TaskTypeText = TMConstants.HRConst.Trim() + "-" + exportType.Label.ToUpper();
-                        suppReq.ModuleId = Convert.ToInt32(exportType.Value);
-                        if (suppReq.ModuleId == 1)
-                        {
-                            objHR.PaymentExtractDynamicSupplementals = helper.GetSupplementalInfo(suppReq);
-                        }
-                        else if (suppReq.ModuleId == 3)
-                        {
-                            objHR.VendorIdValidationDynamicSupplementals = helper.GetSupplementalInfo(suppReq);
-                        }
-                    });
+                    BindExtractSupplementals(objHR, suppReq, helper);
                 }
                 else
                 {
@@ -239,6 +221,32 @@ namespace Utilities.API.Helpers.TaskManager
                     suppReq.ImportExportType = ImportExport.IMPORT;
                 }
             }
+        }
+
+        private static void BindExtractSupplementals(HRInterface objHR, DASupplementalsInfoRequest suppReq, ImportExtractHelper helper)
+        {
+            objHR.ExportTypeList.ForEach(exportType =>
+            {
+                suppReq.ImportExportType = ImportExport.EXPORT;
+                suppReq.TaskTypeText = TMConstants.HRConst.Trim() + "-" + exportType.Label.ToUpper();
+                suppReq.ModuleId = Convert.ToInt32(exportType.Value);
+                if (suppReq.ModuleId == 1)
+                {
+                    objHR.PaymentExtractDynamicSupplementals = helper.GetSupplementalInfo(suppReq);
+                    if (objHR.PaymentExtractDynamicSupplementals == null)
+                    {
+                        objHR.PaymentExtractDynamicSupplementals = new DASupplementals();
+                    }
+                }
+                else if (suppReq.ModuleId == 3)
+                {
+                    objHR.VendorIdValidationDynamicSupplementals = helper.GetSupplementalInfo(suppReq);
+                    if (objHR.VendorIdValidationDynamicSupplementals == null)
+                    {
+                        objHR.VendorIdValidationDynamicSupplementals = new DASupplementals();
+                    }
+                }
+            });
         }
 
         private static string HRImportOptionSet(HRInterface hr, UserLogin userLogin)
@@ -290,6 +298,34 @@ namespace Utilities.API.Helpers.TaskManager
                 objRequest.ModeTypeA.ShortCode = shortCode;
                 objRequest.ModeTypeA.Desc = codeDesc;
             }
+        }
+
+        private ExtractOptionSetCollection HrInterfaceExtractOptionSet(HRInterface hr,  UserLogin objUser)
+        {
+            ExtractOptionSetCollection extractToolOptionSetCollection = new ExtractOptionSetCollection();
+            SysSettings sysSettingsGlobal = new SysSettings(objUser.objRiskmasterDatabase.ConnectionString, objUser.ClientId, objUser.Configuration, objUser.ConnectionStrings);
+            if (hr.ExportType == 2)
+            {
+                this.SetOptionSetForPayee(extractToolOptionSetCollection, objUser);
+            }
+
+            return extractToolOptionSetCollection;
+        }
+
+        private void SetOptionSetForPayee(ExtractOptionSetCollection extractToolOptionSetCollection, UserLogin objUser)
+        {
+            ExtractOptionset objExtractToolsOption = new ExtractOptionset();
+            objExtractToolsOption.optionSetExtractRecordsDetails = new List<OptionSetExtractRecordsDetails>();
+            OptionSetExtractRecordsDetails extractRecord = new OptionSetExtractRecordsDetails();
+            extractRecord.ExtractIdentifier = "Default";
+            FilterCriteria filterCriteria = new FilterCriteria();
+            ImportExtractHelper objHelper = new ImportExtractHelper(objUser);
+            Dictionary<string, object> dictParams;
+            dictParams = objHelper.SetOptionsetFieldParam("ENTITY|ENTITY|IS_VALID_PAYEE", "=", "People/Entity Search->Entity/People Info->Is Valid Payee?", TMConstants.BooleanFieldType, "true", string.Empty);
+            filterCriteria.SearchFields.Add(objHelper.AddOptionsetField(dictParams, string.Empty, null));
+            extractRecord.FilterCriteria.Add(filterCriteria);
+            objExtractToolsOption.optionSetExtractRecordsDetails.Add(extractRecord);
+            extractToolOptionSetCollection.OptionSetArray.Add(objExtractToolsOption);
         }
     }
 }
