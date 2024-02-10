@@ -350,10 +350,7 @@ namespace Utilities.Application.Models.TaskManager
         public List<SubTaskType> ExportTypeList { get; set; } = new List<SubTaskType>();
         #endregion
 
-        /// <summary>
-        /// Dynamic Supplementals.
-        /// </summary>
-        public DASupplementals DynamicSupplementals { get; set; }
+        
         /// <summary>
         /// Dynamic Supplementals for payment extract.
         /// </summary>

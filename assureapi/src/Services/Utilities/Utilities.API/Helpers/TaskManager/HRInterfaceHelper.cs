@@ -6,6 +6,7 @@ namespace Utilities.API.Helpers.TaskManager
 {
     using System;
     using System.Collections.Generic;
+    using System.Linq;
     using System.Text;
     using Claims.Cache;
     using Claims.Common;
@@ -120,17 +121,34 @@ namespace Utilities.API.Helpers.TaskManager
             else if (hr.TaskManager.SubTaskType.ToUpper() == TMConstants.SubTaskExtract)
             {
                 // if export type is payment or vendor id validation.
-                if (hr.ExportType == 1 || hr.ExportType == 3)
+                DASupplementals extractDynamicSupp = new DASupplementals();
+
+                // if export type is payment or vendor id validation.
+                if (hr.ExportType == 1)
                 {
+                    extractDynamicSupp = hr.PaymentExtractDynamicSupplementals;
                     objTMModel.ProcessDynamicSupplementals = true;
-                    importExtract.ValidateDynamicSupplementals(hr.DynamicSupplementals, userLogin);
+                    importExtract.ValidateDynamicSupplementals(hr.PaymentExtractDynamicSupplementals, userLogin);
+                }
+                else if (hr.ExportType == 3)
+                {
+                    extractDynamicSupp = hr.VendorIdValidationDynamicSupplementals;
+
+                    // vendor id validation dynamic supplementals
+                    importExtract.ValidateDynamicSupplementals(hr.VendorIdValidationDynamicSupplementals, userLogin);
                 }
                 else
                 {
                     objTMModel.ProcessDynamicSupplementals = false;
                 }
 
-                objTMModel.DynamicSupplementals = hr.DynamicSupplementals;
+                var subModule = hr.ExportTypeList.Find(x => x.Value == hr.ExportType.ToString());
+                if (subModule != null)
+                {
+                    objTMModel.SubModule = subModule.Label.ToUpper();
+                }
+
+                objTMModel.DynamicSupplementals = extractDynamicSupp;
                 objTMModel.DynamicSuppModuleId = hr.ExportType;
                 objTMModel.ExtractToolOptionSetCollection = this.HrInterfaceExtractOptionSet(hr, userLogin);
             }
