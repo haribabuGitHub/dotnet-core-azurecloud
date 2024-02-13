@@ -6,7 +6,6 @@ namespace Utilities.API.Helpers.TaskManager
 {
     using System;
     using System.Collections.Generic;
-    using System.Linq;
     using System.Text;
     using Claims.Cache;
     using Claims.Common;
