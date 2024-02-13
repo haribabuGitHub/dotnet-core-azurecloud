@@ -9692,6 +9692,11 @@
             "Text": "PayerLastName"
           },
           {
+            "fieldLink": "f6b4511141722420c96ffd8579cf4e076bece1e1edfc264b",
+            "fieldDescription": "Payment Search->EVENT->Event Info->Payer Department",
+            "Text": "PayerDepartment"
+          },
+          {
             "fieldLink": "12daf08e382a7b3a011fb5b87290c029c1e1721ca4e04562b423f17df8ff3412",
             "fieldDescription": "Payment Search->Organization Heirarchy->Org Hier.-Also Known As",
             "Text": "PayorAlsoKnownAs"
