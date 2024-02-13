@@ -92,8 +92,8 @@ namespace Utilities.API.Helpers.TaskManager
         /// Ivans Constant.
         /// </summary>
         public const string IvansConst = "Ivans";
-		
-		/// <summary>
+
+        /// <summary>
         /// PUS Constant.
         /// </summary>
         public const string PUSConst = "PUS";
@@ -102,10 +102,10 @@ namespace Utilities.API.Helpers.TaskManager
         /// PUS Constant.
         /// </summary>
         public const string PUSTaskNameConst = "Payment Update System";
-		
-		/// <summary>
+
+        /// <summary>
         /// HRConst Constant.
         /// </summary>
-        public const string HRConst = "HR_INTERFACE";
+        public const string HRConst = "HR_Interface";
     }
 }

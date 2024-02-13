@@ -96,7 +96,7 @@ namespace Utilities.API.Helpers.TaskManager
                 throw new RMAppException(Globalization.GetString("TaskUpdate.InvalidScheduleId.Error", userLogin.ClientId));
             }
 
-            hr.TaskManager.SystemModuleName = TMConstants.HRConst;
+            hr.TaskManager.SystemModuleName = TMConstants.HRConst.ToUpper();
             ImportExtractHelper importExtract = new ImportExtractHelper(userLogin);
             hr.TaskManager.SubTaskId = importExtract.GetSubTaskId(hr.TaskManager.TaskType, hr.TaskManager.SubTaskType, out string subTaskName);
             hr.TaskManager.SubTaskLabel = subTaskName;
@@ -110,8 +110,8 @@ namespace Utilities.API.Helpers.TaskManager
                 TaskTypeId = hr.TaskManager.TaskType,
                 SubTaskTypeId = hr.TaskManager.SubTaskId,
                 SubTaskNameId = hr.TaskManager.SubTaskType,
-                ModuleName = TMConstants.HRConst,
-                ConfigName = TMConstants.HRConst,
+                ModuleName = TMConstants.HRConst.ToUpper(),
+                ConfigName = TMConstants.HRConst.ToUpper(),
             };
 
             if (hr.TaskManager.SubTaskType.ToUpper() == TMConstants.SubTaskImport)
@@ -233,7 +233,7 @@ namespace Utilities.API.Helpers.TaskManager
                 }
                 else
                 {
-                    suppReq.TaskTypeText = TMConstants.HRConst.Trim();
+                    suppReq.TaskTypeText = TMConstants.HRConst.Trim().ToUpper();
                     suppReq.FileFormat = objHR.FileFormat.ShortCode;
                     suppReq.ImportType = objHR.ImportTypeA;
                     suppReq.ImportExportType = ImportExport.IMPORT;
@@ -246,7 +246,7 @@ namespace Utilities.API.Helpers.TaskManager
             objHR.ExportTypeList.ForEach(exportType =>
             {
                 suppReq.ImportExportType = ImportExport.EXPORT;
-                suppReq.TaskTypeText = TMConstants.HRConst.Trim() + "-" + exportType.Label.ToUpper();
+                suppReq.TaskTypeText = TMConstants.HRConst.Trim().ToUpper() + "-" + exportType.Label.ToUpper();
                 suppReq.ModuleId = Convert.ToInt32(exportType.Value);
                 if (suppReq.ModuleId == 1)
                 {
