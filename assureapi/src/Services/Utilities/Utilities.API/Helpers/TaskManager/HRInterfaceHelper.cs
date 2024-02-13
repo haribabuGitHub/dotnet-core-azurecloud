@@ -195,6 +195,20 @@ namespace Utilities.API.Helpers.TaskManager
             {
                 BindDynamicSupplementals(objHR, userlogin, optionsetId, optionSet, configName);
             }
+
+            BindEntityRole(objHR, userlogin);
+        }
+
+        /// <summary>
+        /// Get Bind entity role.
+        /// </summary>
+        /// <param name="objHR">objHR.</param>
+        /// <param name="userlogin">userlogin.</param>
+        private static void BindEntityRole(HRInterface objHR, UserLogin userlogin)
+        {
+            SysSettings sysSettingsGlobal = new SysSettings(userlogin.objRiskmasterDatabase.ConnectionString, userlogin.ClientId, userlogin.Configuration, userlogin.ConnectionStrings);
+
+            objHR.IsEntityRole = sysSettingsGlobal.UseEntityRole;
         }
 
         /// <summary>
