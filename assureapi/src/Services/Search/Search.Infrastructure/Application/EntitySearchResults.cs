@@ -5,13 +5,13 @@ namespace Search.Infrastructure.Helpers
 {
     using System;
     using System.Collections.Generic;
+    using System.Linq;
     using System.Text;
     using Claims.Common;
     using Claims.Db;
     using Claims.Models;
     using Claims.Security;
-    using Microsoft.Extensions.Configuration;
-    
+    using Microsoft.Extensions.Configuration;    
     using Search.Application.Models;
 
     /// <summary>
@@ -92,6 +92,7 @@ namespace Search.Infrastructure.Helpers
             string where = string.Empty;
 
             this.SetWhereClauseExcludedRole(objSearchRun, objSearchResults);
+            this.SetWhereForValidPayee(objSearchRun, objSearchResults);
 
             if (objSearchResults.SysSettingsGlobal.StatusActive)
             {
@@ -158,6 +159,21 @@ namespace Search.Infrastructure.Helpers
             }
 
             p_sEntityData = objSearchResults.GetResultString(objSearchRun, justFieldNames, orderBy, "ENTITY.ENTITY_ID", dictParams);
+        }
+        private void SetWhereForValidPayee(SearchRun objSearchRun, SearchResults objSearchResults)
+        {
+            string where = string.Empty;
+            Field searchFieldIsValidPayee = objSearchRun.SearchFields.FirstOrDefault(x => x.Name == "IS_VALID_PAYEE");
+
+            if (searchFieldIsValidPayee != null && searchFieldIsValidPayee.SearchInputValue == "true")
+            {               
+              where= "ENTITY_ID IN (SELECT DISTINCT PAYEE_EID FROM FUNDS WHERE PAYEE_EID <> 0)";                
+            }
+
+            objSearchResults.AppendWhereClause(where);
+
+
+
         }
 
         private void SetWhereClauseExcludedRole(SearchRun objSearchRun, SearchResults objSearchResults)

@@ -141,12 +141,9 @@ namespace Utilities.API.Helpers.TaskManager
                     objTMModel.ProcessDynamicSupplementals = false;
                 }
 
-                var subModule = hr.ExportTypeList.Find(x => x.Value == hr.ExportType.ToString());
-                if (subModule != null)
-                {
-                    objTMModel.SubModule = subModule.Label.ToUpper();
-                }
+                string whereClause = string.Format("TASK_TYPE_ID={0} AND SUB_TASK_ID={1} AND MODULE_ID={2}", objTMModel.TaskTypeId, objTMModel.SubTaskTypeId, hr.ExportType);
 
+                objTMModel.SubModule = Convert.ToString(importExtract.CheckIfEntryExists("DA_TASK_SUBTASK_MODULE_MAP", "MODULE_NAME", userLogin.ConnectionStrings.TaskManagerDataSource, whereClause)).ToUpper();
                 objTMModel.DynamicSupplementals = extractDynamicSupp;
                 objTMModel.DynamicSuppModuleId = hr.ExportType;
                 objTMModel.ExtractToolOptionSetCollection = this.HrInterfaceExtractOptionSet(hr, userLogin);
