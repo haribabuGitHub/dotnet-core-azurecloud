@@ -1745,7 +1745,7 @@ namespace Search.Infrastructure.Helpers
             }
 
             searchOperator = objField.Operation;
-            if (((objSearchRun.CatId != ConstGlobals.POLICYSEARCH) || (searchPolicyRestrict == 0) || (objField.Name != "PRIMARY_POLICY_FLG")) || objSearchRun.CatId != ConstGlobals.ENTITYSEARCH && (searchValue != string.Empty && searchValue != searchOperator) && objField.Name != "IS_VALID_PAYEE" )
+            if (((objSearchRun.CatId != ConstGlobals.POLICYSEARCH) || (searchPolicyRestrict == 0) || (objField.Name != "PRIMARY_POLICY_FLG"))  && (searchValue != string.Empty && searchValue != searchOperator) && (objField.Name != "IS_VALID_PAYEE" && objSearchRun.CatId == ConstGlobals.ENTITYSEARCH))
             {
                 if (criteria != string.Empty)
                 {
