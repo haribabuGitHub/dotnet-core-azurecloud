@@ -30,7 +30,7 @@ namespace Search.Infrastructure.Helpers
     using Field = Search.Application.Models.Field;
 
     /// <summary>
-    /// Class for creating result list of search.
+    /// Class for ating result list of search.
     /// </summary>
     public partial class ResultList
     {
@@ -1745,7 +1745,7 @@ namespace Search.Infrastructure.Helpers
             }
 
             searchOperator = objField.Operation;
-            if (((objSearchRun.CatId != ConstGlobals.POLICYSEARCH) || (searchPolicyRestrict == 0) || (objField.Name != "PRIMARY_POLICY_FLG")) && (searchValue != string.Empty && searchValue != searchOperator))
+            if (((objSearchRun.CatId != ConstGlobals.POLICYSEARCH) || (searchPolicyRestrict == 0) || (objField.Name != "PRIMARY_POLICY_FLG")) && (searchValue != string.Empty && searchValue != searchOperator) && objField.Name != "IS_VALID_PAYEE")
             {
                 if (criteria != string.Empty)
                 {
@@ -1770,8 +1770,10 @@ namespace Search.Infrastructure.Helpers
                     criteria += " = 0";
                 }
 
+                
                 ResultListHelper.AddUnique(arrlstQueryTables, objField.Table);
-            }
+            }           
+
         }
 
         private string SetSearchQueryAndDisplayField(List<string> arrlstQueryTables, string searchQueryFields, Field objField, int cnt, List<string> arrlstDisplayTables, List<string> arrlstDisplayFields, bool multiValues)
