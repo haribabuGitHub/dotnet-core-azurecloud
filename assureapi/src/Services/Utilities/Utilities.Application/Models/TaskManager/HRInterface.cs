@@ -361,5 +361,9 @@ namespace Utilities.Application.Models.TaskManager
         /// </summary>
         public DASupplementals VendorIdValidationDynamicSupplementals { get; set; }
 
+        /// <summary>
+        /// Gets or set IsEntityRole.
+        /// </summary>
+        public bool IsEntityRole { get; set; }
     }
 }
