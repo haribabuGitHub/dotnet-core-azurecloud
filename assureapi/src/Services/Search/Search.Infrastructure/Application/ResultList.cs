@@ -30,7 +30,7 @@ namespace Search.Infrastructure.Helpers
     using Field = Search.Application.Models.Field;
 
     /// <summary>
-    /// Class for ating result list of search.
+    /// Class for creating result list of search.
     /// </summary>
     public partial class ResultList
     {
@@ -1745,7 +1745,7 @@ namespace Search.Infrastructure.Helpers
             }
 
             searchOperator = objField.Operation;
-            if (((objSearchRun.CatId != ConstGlobals.POLICYSEARCH) || (searchPolicyRestrict == 0) || (objField.Name != "PRIMARY_POLICY_FLG")) && (searchValue != string.Empty && searchValue != searchOperator) && objField.Name != "IS_VALID_PAYEE")
+            if (((objSearchRun.CatId != ConstGlobals.POLICYSEARCH) || (searchPolicyRestrict == 0) || (objField.Name != "PRIMARY_POLICY_FLG")) || objSearchRun.CatId != ConstGlobals.ENTITYSEARCH && (searchValue != string.Empty && searchValue != searchOperator) && objField.Name != "IS_VALID_PAYEE" )
             {
                 if (criteria != string.Empty)
                 {
