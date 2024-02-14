@@ -364,7 +364,6 @@ namespace Utilities.Application.Models.TaskManager
         /// <summary>
         /// Gets or set IsEntityRole.
         /// </summary>
-        [OptionsetPropertyAttribute]
         public bool IsEntityRole { get; set; }
     }
 }
