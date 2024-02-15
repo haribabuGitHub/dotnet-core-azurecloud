@@ -102,7 +102,7 @@ namespace ImportTools.Helpers
         /// </summary>
         /// <param name="globals">globals.</param>
         /// <returns>isSavedToConfiguredPath.</returns>
-        public bool GetTempStrorageFileToLocalPath(Globals globals)
+        public static bool GetTempStrorageFileToLocalPath(Globals globals)
         {
           
             bool isSavedToConfiguredPath = false;
@@ -143,7 +143,7 @@ namespace ImportTools.Helpers
         /// Delete File from Temp Path.
         /// </summary>
         /// <param name="globals">globals.</param>
-        private void DeleteFileFromUploadStorage(Globals globals)
+        private static void DeleteFileFromUploadStorage(Globals globals)
         {
             CommonService Common = new CommonService();
             string surl = Path.Combine(globals.AssureClaimsFileUploadAPI, "upload", globals.UploadId, "files", globals.Inputfilename);
@@ -158,17 +158,17 @@ namespace ImportTools.Helpers
         {
             if (string.IsNullOrEmpty(globals.FileName) && !string.IsNullOrEmpty(globals.UploadId))
             {
-                bool isSavedToConfiguredPath = this.GetTempStrorageFileToLocalPath(globals);
+                bool isSavedToConfiguredPath = GetTempStrorageFileToLocalPath(globals);
                 if (isSavedToConfiguredPath)
                 {
                     // Delete from temp location
-                    this.DeleteFileFromUploadStorage(globals);
+                    DeleteFileFromUploadStorage(globals);
                 }
             }
             // if ReadFileFromConfiguredPath checkbox on and file also uploaded on fileupload control then unused file remove from db
             if (!string.IsNullOrEmpty(globals.FileName) && !string.IsNullOrEmpty(globals.UploadId))
             {
-                this.DeleteFileFromUploadStorage(globals);
+                DeleteFileFromUploadStorage(globals);
             }
         }
 
