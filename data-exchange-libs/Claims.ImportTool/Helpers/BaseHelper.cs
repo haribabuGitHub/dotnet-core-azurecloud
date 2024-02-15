@@ -98,11 +98,11 @@ namespace ImportTools.Helpers
 
 
         /// <summary>
-        /// CopyTemp Strorage File To DownloadPath.
+        /// Get Temp Strorage File To Local Path.
         /// </summary>
         /// <param name="globals">globals.</param>
         /// <returns>isSavedToConfiguredPath.</returns>
-        public bool CopyTempStrorageFileToDownloadPath(Globals globals)
+        public bool GetTempStrorageFileToLocalPath(Globals globals)
         {
           
             bool isSavedToConfiguredPath = false;
@@ -143,7 +143,7 @@ namespace ImportTools.Helpers
         /// Delete File from Temp Path.
         /// </summary>
         /// <param name="globals">globals.</param>
-        private void DeleteFileFromTempLocation(Globals globals)
+        private void DeleteFileFromUploadStorage(Globals globals)
         {
             CommonService Common = new CommonService();
             string surl = Path.Combine(globals.AssureClaimsFileUploadAPI, "upload", globals.UploadId, "files", globals.Inputfilename);
@@ -158,17 +158,17 @@ namespace ImportTools.Helpers
         {
             if (string.IsNullOrEmpty(globals.FileName) && !string.IsNullOrEmpty(globals.UploadId))
             {
-                bool isSavedToConfiguredPath = this.CopyTempStrorageFileToDownloadPath(globals);
+                bool isSavedToConfiguredPath = this.GetTempStrorageFileToLocalPath(globals);
                 if (isSavedToConfiguredPath)
                 {
                     // Delete from temp location
-                    this.DeleteFileFromTempLocation(globals);
+                    this.DeleteFileFromUploadStorage(globals);
                 }
             }
             // if ReadFileFromConfiguredPath checkbox on and file also uploaded on fileupload control then unused file remove from db
             if (!string.IsNullOrEmpty(globals.FileName) && !string.IsNullOrEmpty(globals.UploadId))
             {
-                this.DeleteFileFromTempLocation(globals);
+                this.DeleteFileFromUploadStorage(globals);
             }
         }
 
