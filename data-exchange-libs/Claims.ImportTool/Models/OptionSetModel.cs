@@ -14,6 +14,8 @@ namespace ImportTools.Models
         public Codes ModeType { get; set; }
         public string ImportType { get; set; }
         public string FileName { get; set; }
+        public string UploadId { get; set; }
+
         public bool BypassScriptEditor { get; set; }
         public bool BypassActivityLogs { get; set; }
         public bool PerformDataVerification { get; set; }

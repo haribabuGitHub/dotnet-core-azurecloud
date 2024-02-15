@@ -35,7 +35,7 @@ namespace ImportTools.Models
         public const string ValidationErrors = "validationerrors";
         public const string ValidationWarnings = "validationwarnings";
         public string Inputfilename { get; set; }
-
+        public string UploadId { get; set; }
         public int importerrorcount { get; set; }
         public int importwarningcount { get; set; }
         public int validationerrorcount { get; set; }
@@ -114,6 +114,7 @@ namespace ImportTools.Models
         public List<FieldMapping> FieldsMapping { get; set; }
 
         public string ImportToolAPI { get; set; }
+        public string AssureClaimsFileUploadAPI { get; set; }
 
     }
 }
