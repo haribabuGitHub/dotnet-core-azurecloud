@@ -54,6 +54,7 @@ namespace Claims.ExtractTool.Models
 
         public bool DisplayHeaderRecord { get; set; }
         public string JoinCharactor { get; set; }
+        public string HeadingJoinCharactor { get; set; }
         public bool IsGroupHeader { get; set; }
         public string ApiLink { get; set; }
         public string ExportFileName { get; set; }
