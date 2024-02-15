@@ -167,7 +167,14 @@ namespace Claims.ExtractTool.Services
             if (_headers != null && _mapping.DisplayColumnHeads)
             {
                 StringBuilder sbHeadings = new StringBuilder();
-                sbHeadings.AppendJoin(_mapping.JoinCharactor, _headers);
+                if (!string.IsNullOrEmpty(_mapping.HeadingJoinCharactor))
+                {
+                    sbHeadings.AppendJoin(_mapping.HeadingJoinCharactor, _headers);
+                }
+                else
+                {
+                    sbHeadings.AppendJoin(_mapping.JoinCharactor, _headers);
+                }
                 _allData.Insert(0, Environment.NewLine);//prepand                                                        
                 _allData.Insert(0, sbHeadings.ToString());
             }

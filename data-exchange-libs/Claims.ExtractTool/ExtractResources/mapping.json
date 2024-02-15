@@ -758,6 +758,8 @@
       "searchCategory": "entity",
       "searchName": "",
       "JoinCharactor": ",",
+      "headingJoinCharactor": "|",
+      "applyHeadingProfile": false,
       "postextractruleengine": false,
       "preextractruleengine": false,
       "PrimaryFields": [ "RM Unique ID" ],

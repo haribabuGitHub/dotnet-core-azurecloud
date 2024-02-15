@@ -402,7 +402,10 @@ namespace Claims.ExtractTool.Services
         public string ProcessHeaderProfile(List<string> _headers, string Text, Profile profile, bool ApplyHeadingProfile)
         {
             Text = ReplaceBlankWithSpace(Text);
-            Text = ProcessHeadingProfile(profile, Text);
+            if (ApplyHeadingProfile)
+            {
+                Text = ProcessHeadingProfile(profile, Text);
+            }
             if (_headers != null && _headers.IndexOf(Text) == -1)
             {
                 _headers.Add(Text);
