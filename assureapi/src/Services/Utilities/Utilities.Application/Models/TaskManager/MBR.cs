@@ -526,6 +526,7 @@ namespace Utilities.Application.Models.TaskManager
         /// Gets or sets File Name.
         /// </summary>
         [OptionsetPropertyAttribute]
+        [ImportOptionsetProperty]
         public string UploadId { get; set; }
 
         /// <summary>

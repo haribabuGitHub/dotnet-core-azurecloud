@@ -3,6 +3,7 @@ using Amazon.S3;
 using Amazon.S3.Model;
 using Amazon.S3.Transfer;
 using Claims.Common;
+using Claims.Security.Encryption;
 using ImportTools.Interfaces;
 using ImportTools.Models;
 using Microsoft.Extensions.Configuration;
@@ -15,6 +16,8 @@ using System.Data;
 using System.Dynamic;
 using System.IO;
 using System.Linq;
+using System.Net.Http.Headers;
+using System.Net.Http;
 using System.Threading.Tasks;
 
 namespace ImportTools.Helpers
@@ -73,6 +76,8 @@ namespace ImportTools.Helpers
                         break;
                 }
 
+                    this.GetFilefromUploadStorage(Globals);
+                
                 if (string.IsNullOrEmpty(Globals.FileName))
                 {
 
@@ -90,6 +95,84 @@ namespace ImportTools.Helpers
 
            
         }
+
+
+        /// <summary>
+        /// CopyTemp Strorage File To DownloadPath.
+        /// </summary>
+        /// <param name="globals">globals.</param>
+        /// <returns>isSavedToConfiguredPath.</returns>
+        public bool CopyTempStrorageFileToDownloadPath(Globals globals)
+        {
+          
+            bool isSavedToConfiguredPath = false;
+            try
+            {
+                string routeUrl = Path.Combine("upload", globals.UploadId);
+                using (var httpClient = new HttpClient())
+                {
+                    httpClient.BaseAddress = new Uri(globals.AssureClaimsFileUploadAPI + Path.AltDirectorySeparatorChar);
+                    httpClient.DefaultRequestHeaders.Accept.Clear();
+                    httpClient.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
+                    httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("bearer", globals.AuthToken);
+                    httpClient.DefaultRequestHeaders.Add("clientId", RMCryptography.EncryptString(globals.ClientId.ToString()));
+                    var sResponse = httpClient.GetAsync(routeUrl);
+                    if (sResponse.Result.StatusCode == System.Net.HttpStatusCode.OK)
+                    {
+                        var result = sResponse.Result.Content.ReadAsStringAsync().Result.Replace("\"", string.Empty);
+                        byte[] bytearray = Convert.FromBase64String(result);
+                        if (bytearray.Length > 0)
+                        {
+                            string fileName = CreateFileName(globals);
+                            string filePath = globals.appsettingsConfig.filedownloadpath + Path.DirectorySeparatorChar + fileName;
+                            File.WriteAllBytes(filePath, bytearray);
+                            globals.FileName = filePath;
+                            isSavedToConfiguredPath = true;
+                        }
+                    }
+                    return isSavedToConfiguredPath;
+                }
+            }
+            catch (Exception)
+            {
+                return isSavedToConfiguredPath;
+            }
+        }
+
+        /// <summary>
+        /// Delete File from Temp Path.
+        /// </summary>
+        /// <param name="globals">globals.</param>
+        private void DeleteFileFromTempLocation(Globals globals)
+        {
+            CommonService Common = new CommonService();
+            string surl = Path.Combine(globals.AssureClaimsFileUploadAPI, "upload", globals.UploadId, "files", globals.Inputfilename);
+            var response = Common.CallAPI(surl, "DELETE", "", globals).Result;//sbose34 changes for RMA - 103026
+            Newtonsoft.Json.JsonConvert.DeserializeObject<ApiMessage>(response);
+        }
+        /// <summary>
+        /// ProcessFileUploadStorage.
+        /// </summary>
+        /// <param name="globals">globals.</param>
+        public void GetFilefromUploadStorage(Globals globals)
+        {
+            if (string.IsNullOrEmpty(globals.FileName) && !string.IsNullOrEmpty(globals.UploadId))
+            {
+                bool isSavedToConfiguredPath = this.CopyTempStrorageFileToDownloadPath(globals);
+                if (isSavedToConfiguredPath)
+                {
+                    // Delete from temp location
+                    this.DeleteFileFromTempLocation(globals);
+                }
+            }
+            // if ReadFileFromConfiguredPath checkbox on and file also uploaded on fileupload control then unused file remove from db
+            if (!string.IsNullOrEmpty(globals.FileName) && !string.IsNullOrEmpty(globals.UploadId))
+            {
+                this.DeleteFileFromTempLocation(globals);
+            }
+        }
+
+       
 
         //sbose34 added a paramter Globals class 
         public static void DisposeItems(Globals Globals)
@@ -133,58 +216,18 @@ namespace ImportTools.Helpers
         //sbose34 added a paramter Globals class 
         private static void DownloadFileFromSharedPath(string filepath, Globals Globals)
         {
-            string fileextention;
-
-            switch (Globals.FileFormat)
+            filepath = Path.Combine(filepath, Globals.Inputfilename);
+            if (File.Exists(filepath))
             {
-                case "MDB":
-                case "MDBCORVEL":
-                    fileextention = "ACCDB";
-                    break;
-
-                case "XML":
-                    fileextention = "xml";
-                    break;
-
-                case "CSV":
-                    fileextention = "csv";
-                    break;
-
-                default:
-                    fileextention = "txt";
-                    break;
-            }
-
-            string[] files = Directory.GetFiles(filepath, "*." + fileextention);
-
-            string filename = CreateFileName(Globals,fileextention);
-
-            foreach (string sFileName in files)
-            {
-
-                var SplitedFileName = Path.GetFileName(sFileName);
-                if (String.Compare(SplitedFileName.ToLower(), filename.ToLower()) == 0)
-                {
-                    byte[] filebytes = System.IO.File.ReadAllBytes(sFileName);
-                    FileInfo fileInfo = new FileInfo(sFileName);
-                    CreateFile(filebytes, fileInfo.Name, Globals);
-                    break;
-                }
+                byte[] filebytes = System.IO.File.ReadAllBytes(filepath);
+                string filename = CreateFileName(Globals);
+                CreateFile(filebytes, filename, Globals);
             }
         }
 
-        private static string CreateFileName(Globals Globals,string fileextention)
+        private static string CreateFileName(Globals globals)
         {
-            string filename;
-            if ((Globals.Inputfilename.ToUpper()).Contains(fileextention.ToUpper()))
-            {
-                filename = Globals.Inputfilename;
-            }
-            else
-            {
-                filename = Globals.Inputfilename + "." + fileextention;
-            }
-            return filename;
+            return globals.Inputfilename + "."+ globals.OptionSetId;
         }
         //sbose34 added a paramter Globals class 
         private static void CreateFile(byte[] file, string filename, Globals Globals)
@@ -224,39 +267,14 @@ namespace ImportTools.Helpers
         //sbose34 added a paramter Globals class 
         private static bool DownloadFile(SftpClient client, SftpFile file, string directory, Globals Globals)
         {
-            string fileextention;
-            switch (Globals.FileFormat)
-            {
-                case "MDB":
-                case "MDBCORVEL":
-                    fileextention = "ACCDB";
-                    break;
-
-                case "XML":
-                    fileextention = "xml";
-                    break;
-
-                case "CSV":
-                    fileextention = "csv";
-                    break;
-
-                default:
-                    fileextention = "txt";
-                    break;
-            }
-            string filename = CreateFileName(Globals,fileextention);
-           
-            
-            
             var SplitedFileName = Path.GetFileName(file.FullName);
-
-            if (String.Compare(SplitedFileName.ToLower(), filename.ToLower()) == 0)
+            if (String.Compare(SplitedFileName.ToLower(), Globals.Inputfilename.ToLower()) == 0)
             {
-
                 LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.ImportTool.Downloading", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()) + System.IO.Path.GetFileNameWithoutExtension(SplitedFileName), (int)LoggingProcess.LogType.Information, Globals);
-                using Stream fileStream = File.OpenWrite(Path.Combine(directory, file.Name));
+                string filename = CreateFileName(Globals);
+                using Stream fileStream = File.OpenWrite(Path.Combine(directory,filename));
                 client.DownloadFile(file.FullName, fileStream);
-                Globals.FileName = Globals.appsettingsConfig.filedownloadpath + Path.DirectorySeparatorChar + file.Name;
+                Globals.FileName = Globals.appsettingsConfig.filedownloadpath + Path.DirectorySeparatorChar + filename;
                 return true;
             }
 
@@ -303,10 +321,8 @@ namespace ImportTools.Helpers
                         fileextention = "txt";
                         break;
                 }
-                string filename = CreateFileName(Globals,fileextention);
-                
-                
-                
+                string filename = Globals.Inputfilename;
+
                 if (!string.IsNullOrEmpty(Globals.S3AccessKey) && !string.IsNullOrEmpty(Globals.S3SecretKey))
                 {
                     s3Client = new AmazonS3Client(Globals.S3AccessKey, Globals.S3SecretKey, RegionEndpoint.GetBySystemName(Globals.S3Region));
@@ -315,22 +331,19 @@ namespace ImportTools.Helpers
                 {
                     s3Client = new AmazonS3Client(RegionEndpoint.GetBySystemName(Globals.S3Region));
                 }
-                
 
                 var bucketName = Globals.S3Bucket;
-                var filePath = Path.Combine(directory, filename);
+                string filenameWithId = CreateFileName(Globals);
+                var filePath = Path.Combine(directory, filenameWithId);
                 var fileExsists = FileExistsS3Async(bucketName, Globals.S3FileLocation + Path.AltDirectorySeparatorChar + filename, s3Client);
-
                 if (!fileExsists.Result)
                 {
                     filename = Path.ChangeExtension(filename, fileextention.ToLower());
                     fileExsists = FileExistsS3Async(bucketName, Globals.S3FileLocation + Path.AltDirectorySeparatorChar + filename, s3Client);
                 }
 
-
                 if (fileExsists.Result)
                 {
-
                     using TransferUtility transferUtility = new Amazon.S3.Transfer.TransferUtility(s3Client);
                     TransferUtilityDownloadRequest downloadRequest = new TransferUtilityDownloadRequest
                     {
@@ -339,18 +352,13 @@ namespace ImportTools.Helpers
                         FilePath = filePath,
                     };
 
-
-
                     LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.ImportTool.Downloading", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()) + System.IO.Path.GetFileNameWithoutExtension(filename), (int)LoggingProcess.LogType.Information, Globals);
                     transferUtility.Download(downloadRequest);
 
-                    Globals.FileName = Path.Combine(directory, filename);
+                    Globals.FileName = Path.Combine(directory, filenameWithId);
 
                     LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.ImportTool.Downloaded", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()) + System.IO.Path.GetFileNameWithoutExtension(filename), (int)LoggingProcess.LogType.Information, Globals);
-
-
                 }
-
 
             }
             catch (Exception ex)

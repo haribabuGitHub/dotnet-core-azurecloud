@@ -117,7 +117,7 @@ namespace Claims.ImportTools
 
                 Globals.IsSilentmode = Convert.ToBoolean(GetValueFromDictionary(args, "silentmode"));
               
-                    if (args.Count != 17)
+                    if (args.Count != 18)
                     {
                         Exception exception = new Exception(Globalization.GetString("Claims.Scheduler.ImportTool.InvalidArguments", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()));
                         LoggingProcess.ProcessLogger(exception.Message, (int)LoggingProcess.LogType.Error, Globals);
@@ -150,6 +150,7 @@ namespace Claims.ImportTools
                 Globals.RiskmasterAPI = GetValueFromDictionary(args, "RiskmasterAPI");
                 Globals.ClaimsAPI = GetValueFromDictionary(args, "DataAnalyticsAPI");
                 Globals.ImportToolAPI = GetValueFromDictionary(args, "ImportToolAPI");
+                Globals.AssureClaimsFileUploadAPI = GetValueFromDictionary(args, "AssureClaimsFileUploadAPI");
                 Globals.HTTPClientTimeOut = GetValueFromDictionary(args, "HTTPClientTimeOut");
                 ConfigServices ConfigServices = new ConfigServices();
                 var serviceProvider = ConfigServices.ConfigureServices(Globals);
@@ -191,12 +192,12 @@ namespace Claims.ImportTools
 
                 TaskManagerLogsModel TaskManagerLogsModel;
 
-                if (File.Exists(Globals.FileName) && (Globals.FileName != null))
+                if (File.Exists(Globals.FileName) && (!string.IsNullOrEmpty(Globals.Inputfilename)))
                 {
                     TaskManagerLogsModel = new TaskManagerLogsModel
                     {
-                        FileExtension = System.IO.Path.GetExtension(Globals.FileName).TrimStart('.'),
-                        FileName = System.IO.Path.GetFileNameWithoutExtension(Globals.FileName),
+                        FileExtension = System.IO.Path.GetExtension(Globals.Inputfilename).TrimStart('.'),
+                        FileName = System.IO.Path.GetFileNameWithoutExtension(Globals.Inputfilename),
                         JobId = Globals.JobId,
                         FileContent = Convert.ToBase64String(File.ReadAllBytes(Globals.FileName))
                     };
@@ -317,6 +318,8 @@ namespace Claims.ImportTools
                 Globals.ImportType = ImportToolsOptionset.ImportType;
                 Globals.ImportTaskType = ImportToolsOptionset.ImportTaskType;
                 Globals.Inputfilename = ImportToolsOptionset.FileName;
+                Globals.UploadId = ImportToolsOptionset.UploadId;
+
                 Globals.Inputfilename = Globals.Inputfilename.Replace("." + Globals.FileFormat.ToLower(), "");
                 Globals.DataVerification = ImportToolsOptionset.PerformDataVerification;
                 Globals.AllowParallelProcessing = ImportToolsOptionset.AllowParallelProcessing;
