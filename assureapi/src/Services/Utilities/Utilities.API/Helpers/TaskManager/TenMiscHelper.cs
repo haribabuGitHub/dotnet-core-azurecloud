@@ -802,7 +802,11 @@ namespace Utilities.API.Helpers.TaskManager
                 }
                 else
                 {
-                    orgChilren.Append("," + this.GetOrgHierarchyDepartments(payer.Id, orgTableId, userLogin, ref dicDeptIDAndParentId));
+                    string departmentsIds = this.GetOrgHierarchyDepartments(payer.Id, orgTableId, userLogin, ref dicDeptIDAndParentId);
+                    if (!string.IsNullOrEmpty(departmentsIds))
+                    {
+                        orgChilren.Append("," + departmentsIds);
+                    }
                 }
             });
 
@@ -840,15 +844,18 @@ namespace Utilities.API.Helpers.TaskManager
             using DbReader objDb = DbFactory.GetDbReader(userlogin.objRiskmasterDatabase.ConnectionString, querySql);
             while (objDb.Read())
             {
-                if (string.IsNullOrEmpty(departmentIds.ToString()))
+                if (!dicDeptIDAndParentId.ContainsKey(objDb.GetInt32("DEPARTMENT_EID")))
                 {
-                    departmentIds.Append(objDb.GetInt32("DEPARTMENT_EID"));
-                    dicDeptIDAndParentId.Add(objDb.GetInt32("DEPARTMENT_EID"), orgEntityId);
-                }
-                else
-                {
-                    departmentIds.Append("," + objDb.GetInt32("DEPARTMENT_EID"));
-                    dicDeptIDAndParentId.Add(objDb.GetInt32("DEPARTMENT_EID"), orgEntityId);
+                    if (string.IsNullOrEmpty(departmentIds.ToString()))
+                    {
+                        departmentIds.Append(objDb.GetInt32("DEPARTMENT_EID"));
+                        dicDeptIDAndParentId.Add(objDb.GetInt32("DEPARTMENT_EID"), orgEntityId);
+                    }
+                    else
+                    {
+                        departmentIds.Append("," + objDb.GetInt32("DEPARTMENT_EID"));
+                        dicDeptIDAndParentId.Add(objDb.GetInt32("DEPARTMENT_EID"), orgEntityId);
+                    }
                 }
             }
 
