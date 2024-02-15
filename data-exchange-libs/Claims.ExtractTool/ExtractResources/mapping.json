@@ -757,6 +757,7 @@
       "displayColumnHeads": true,
       "searchCategory": "entity",
       "searchName": "",
+      "JoinCharactor": ",",
       "postextractruleengine": false,
       "preextractruleengine": false,
       "PrimaryFields": [ "RM Unique ID" ],
