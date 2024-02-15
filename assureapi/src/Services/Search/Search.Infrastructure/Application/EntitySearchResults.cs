@@ -92,7 +92,7 @@ namespace Search.Infrastructure.Helpers
             string where = string.Empty;
 
             this.SetWhereClauseExcludedRole(objSearchRun, objSearchResults);
-            this.SetWhereForValidPayee(objSearchRun, objSearchResults);
+            SetWhereForValidPayee(objSearchRun, objSearchResults);
 
             if (objSearchResults.SysSettingsGlobal.StatusActive)
             {
@@ -160,7 +160,7 @@ namespace Search.Infrastructure.Helpers
 
             p_sEntityData = objSearchResults.GetResultString(objSearchRun, justFieldNames, orderBy, "ENTITY.ENTITY_ID", dictParams);
         }
-        private void SetWhereForValidPayee(SearchRun objSearchRun, SearchResults objSearchResults)
+        private static void SetWhereForValidPayee(SearchRun objSearchRun, SearchResults objSearchResults)
         {
             string where = string.Empty;
             Field searchFieldIsValidPayee = objSearchRun.SearchFields.FirstOrDefault(x => x.Name == "IS_VALID_PAYEE");
