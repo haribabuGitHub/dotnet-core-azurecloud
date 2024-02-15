@@ -132,6 +132,7 @@ namespace Utilities.API.Helpers.TaskManager
                 else if (hr.ExportType == 3)
                 {
                     extractDynamicSupp = hr.VendorIdValidationDynamicSupplementals;
+                    objTMModel.ProcessDynamicSupplementals = true;
 
                     // vendor id validation dynamic supplementals
                     importExtract.ValidateDynamicSupplementals(hr.VendorIdValidationDynamicSupplementals, userLogin);

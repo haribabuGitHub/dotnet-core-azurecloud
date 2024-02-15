@@ -9408,6 +9408,20 @@
               "SuppCatName": "Payment Supplementals"
             }
           ]
+        },
+        {
+          "fieldLink": "",
+          "fieldDescription": "Payment Supp->Separate Checks",
+          "Text": "SeparateChecks",
+          "profile": "IgnoreFieldInExtract",
+          "DynamicSupplemental": true,
+          "SourceFieldName": "Separate Checks",
+          "DynamicSuppCategories": [
+            {
+              "SuppCatId": 1,
+              "SuppCatName": "Payment Supplementals"
+            }
+          ]
         }
       ],
       "searchFields": [
