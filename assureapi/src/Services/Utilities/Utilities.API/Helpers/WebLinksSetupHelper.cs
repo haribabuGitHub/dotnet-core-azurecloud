@@ -18,6 +18,7 @@ namespace Utilities.API.Helpers
     using Claims.Models;
     using Claims.Security;
     using Claims.Security.Encryption;
+    using Microsoft.AspNetCore.Http;
     using Microsoft.Extensions.Configuration;
     using Newtonsoft.Json;
     using Newtonsoft.Json.Linq;
@@ -35,8 +36,13 @@ namespace Utilities.API.Helpers
         /// </summary>
         /// <param name="objUserLogin">User login.</param>
         /// <param name="weblinksetup">interface weblinksetup.</param>
+        /// <param name="request">http request.</param>
+        /// <param name="httpContextAccessor">http context accessor.</param>
+        /// <param name="start">start number.</param>
+        /// <param name="pageSize">page size.</param>
+        /// <param name="format">format.</param>
         /// <returns>web links setup.</returns>
-        internal static WebLinksSetupMapping GetWebLinksSetup(UserLogin objUserLogin, IWebLinksSetup weblinksetup)
+        internal static WebLinksSetupMapping GetWebLinksSetup(UserLogin objUserLogin, IWebLinksSetup weblinksetup, HttpRequest request, IHttpContextAccessor httpContextAccessor, int start, int pageSize, string format)
         {
             WebLinksSetupMapping objMapping = new ();
             BusinessAdaptorErrors businessAdaptorErrors = new (objUserLogin.ClientId);
@@ -78,7 +84,10 @@ namespace Utilities.API.Helpers
                     weblinklist.Add(weblinks);
                 }
 
-                objMapping.Embedded = new () { WebLinksSetup = weblinklist };
+                start--;
+                objMapping.Links = CommonFunctions.GetNavigationLinks(CommonFunctions.GetQueryStrings(request), start, pageSize, httpContextAccessor, weblinklist.Count, objUserLogin.Configuration, format);
+                start = start == 0 ? 0 : start * pageSize;
+                objMapping.Embedded = new () { WebLinksSetup = weblinklist.Skip(start).Take(start + pageSize).ToList() };
             }
 
             return objMapping;
