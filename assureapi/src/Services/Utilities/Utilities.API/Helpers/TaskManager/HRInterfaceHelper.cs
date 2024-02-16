@@ -6,6 +6,7 @@ namespace Utilities.API.Helpers.TaskManager
 {
     using System;
     using System.Collections.Generic;
+    using System.Linq;
     using System.Text;
     using Claims.Cache;
     using Claims.Common;
@@ -16,6 +17,7 @@ namespace Utilities.API.Helpers.TaskManager
     using Claims.Settings;
     using Microsoft.Extensions.Configuration;
     using Newtonsoft.Json;
+    using Unity.Interception.Utilities;
     using Utilities.Application.Interfaces;
     using Utilities.Application.Models.TaskManager;
 
@@ -128,6 +130,7 @@ namespace Utilities.API.Helpers.TaskManager
                     extractDynamicSupp = hr.PaymentExtractDynamicSupplementals;
                     objTMModel.ProcessDynamicSupplementals = true;
                     importExtract.ValidateDynamicSupplementals(hr.PaymentExtractDynamicSupplementals, userLogin);
+                    ValidatePaymentExtractDynamicSupplementals(hr.PaymentExtractDynamicSupplementals, userLogin);
                 }
                 else if (hr.ExportType == 3)
                 {
@@ -152,6 +155,102 @@ namespace Utilities.API.Helpers.TaskManager
 
             importExtract.ProcessRequest(objTMModel, hr.TaskManager.CronExpression, hr.TaskManager.CronType, configKeys);
             return false;
+        }
+
+        /// <summary>
+        /// Validate Dynamic Supplementals.
+        /// </summary>
+        /// <param name="dynamicSupplementals">dynamicSupplementals.</param>
+        /// <param name="userLogin">userLogin.</param>
+        /// <exception cref="RMAppException">Exception.</exception>
+        private static void ValidatePaymentExtractDynamicSupplementals(DASupplementals dynamicSupplementals, UserLogin userLogin)
+        {
+            LocalCache objCache = new LocalCache(userLogin.objRiskmasterDatabase.ConnectionString, userLogin.ClientId, userLogin.Configuration, userLogin.ConnectionStrings);
+            DASupplementalInfo paymentSupplementals = dynamicSupplementals.SupplementalsInfo.Find(x => x.SuppCatId == 1);
+            if (paymentSupplementals != null)
+            {
+                var specialHandlingMappedSuppFields = paymentSupplementals.SuppMapping.Where(x => x.MapFlag && x.DynamicSupplemental && (x.SourceFieldName.ToLower() == "separate checks" || x.SourceFieldName.ToLower() == "payment terms"));
+                if (specialHandlingMappedSuppFields.Any())
+                {
+                    int yes_no_table_id = objCache.GetTableId("YES_NO");
+                    var suppFieldWithYesNoCodeFileQuery = paymentSupplementals.SuppViewFields.Where(x => x.CodeTableId == yes_no_table_id);
+                    List<string> suppFieldWithYesNoCodeFile = new List<string>();
+                    if (suppFieldWithYesNoCodeFileQuery.Any())
+                    {
+                        suppFieldWithYesNoCodeFile = suppFieldWithYesNoCodeFileQuery.Select(x => x.FieldName).ToList();
+                    }
+
+                    ValidationErrorLoggingForSupplementals(suppFieldWithYesNoCodeFile, specialHandlingMappedSuppFields, yes_no_table_id, userLogin);
+                }
+            }
+        }
+
+        /// <summary>
+        /// Validation Error logging for Supplementals.
+        /// </summary>
+        /// <param name="suppFieldWithYesNoCodeFile">suppFieldWithYesNoCodeFile.</param>
+        /// <param name="specialHandlingMappedSuppFields">specialHandlingMappedSuppFields.</param>
+        /// <param name="yes_no_table_id">yes_no_table_id.</param>
+        /// <param name="userLogin">userLogin.</param>
+        /// <exception cref="RMAppException">Exception.</exception>
+        private static void ValidationErrorLoggingForSupplementals(List<string> suppFieldWithYesNoCodeFile, IEnumerable<ImportTools.Models.MappingConfigField> specialHandlingMappedSuppFields, int yes_no_table_id, UserLogin userLogin)
+        {
+            string validationMessage = string.Empty;
+            string inValidFields = string.Empty;
+            ImportExtractHelper helper = new ImportExtractHelper(userLogin);
+            specialHandlingMappedSuppFields.ForEach(field =>
+            {
+                string whereClause = string.Format("SUPP_TABLE_NAME = '{0}' AND SYS_FIELD_NAME = '{1}'", field.SuppTableName, field.Fieldlink);
+                int codeTableId = Convert.ToInt32(helper.CheckIfEntryExists("SUPP_DICTIONARY", "CODE_FILE_ID", userLogin.objRiskmasterDatabase.ConnectionString, whereClause));
+                
+                inValidFields = GetInvalidField(codeTableId, yes_no_table_id, field, inValidFields);
+                
+            });
+            if (suppFieldWithYesNoCodeFile != null && suppFieldWithYesNoCodeFile.Count > 1)
+            {
+                if (!string.IsNullOrEmpty(inValidFields))
+                {
+                    string validYesNoFields = string.Join(",", suppFieldWithYesNoCodeFile);
+
+                    if (Globalization.GetString("InValidYesNoFields", userLogin.ClientId).Contains("BlankKey"))
+                    {
+                        throw new RMAppException(Globalization.GetString("InValidYesNoFields", userLogin.ClientId));
+                    }
+                    else
+                    {
+                        validationMessage = string.Format(Globalization.GetString("InValidYesNoFields", userLogin.ClientId), inValidFields, validYesNoFields);
+                        throw new RMAppException(validationMessage);
+                    }
+                }
+            }
+            else if (!string.IsNullOrEmpty(inValidFields))
+            {
+                if (Globalization.GetString("NoYesNoFieldsAvailable", userLogin.ClientId).Contains("BlankKey"))
+                {
+                    throw new RMAppException(Globalization.GetString("NoYesNoFieldsAvailable", userLogin.ClientId));
+                }
+                else
+                {
+                    validationMessage = string.Format(Globalization.GetString("NoYesNoFieldsAvailable", userLogin.ClientId), inValidFields);
+                    throw new RMAppException(validationMessage);
+                }
+                
+            }
+        }
+
+        /// <summary>
+        /// Get Invalid Field.
+        /// </summary>
+        /// <param name="codeTableId">codeTableId.</param>
+        /// <param name="yes_no_table_id">yes_no_table_id.</param>
+        /// <param name="field">field.</param>
+        private static string GetInvalidField(int codeTableId, int yes_no_table_id, ImportTools.Models.MappingConfigField field, string inValidFields)
+        {
+            if (codeTableId != yes_no_table_id)
+            {
+                inValidFields = string.IsNullOrEmpty(inValidFields) ? field.SourceFieldName : inValidFields + " and " + field.SourceFieldName;
+            }
+            return inValidFields;
         }
 
         /// <summary>

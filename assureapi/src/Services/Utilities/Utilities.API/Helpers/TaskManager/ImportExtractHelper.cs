@@ -842,7 +842,7 @@ namespace Utilities.API.Helpers.TaskManager
                 dictParams = new Dictionary<string, string> { { "SUPP_TABLE_NAME", suppTable.SystemTableName }, };
                 sql.Append("SELECT DISTINCT UPPER(SD.SYS_FIELD_NAME) AS FIELD_NAME, SD.FIELD_ID, SD.FIELD_SIZE, FIELD_TYPE, MULTISELECT, CODE_FILE_ID FROM SUPP_DICTIONARY SD ");
                 sql.Append(" WHERE SD.SUPP_TABLE_NAME = ~SUPP_TABLE_NAME~ ");
-                if (taskTypeText.ToUpper() == TMConstants.PUSConst.ToUpper() || taskTypeText.ToUpper() == TMConstants.HRConst.ToUpper())
+                if (taskTypeText.ToUpper() == TMConstants.PUSConst.ToUpper() || taskTypeText.ToUpper().Contains(TMConstants.HRConst.ToUpper()))
                 {
                     sql.Append(" AND SD.FIELD_TYPE IN (0,1,2,3,4,6,8,9) ");
                 }
