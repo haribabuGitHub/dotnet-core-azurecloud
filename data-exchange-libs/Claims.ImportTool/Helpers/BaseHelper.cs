@@ -76,7 +76,7 @@ namespace ImportTools.Helpers
                         break;
                 }
 
-                    this.GetFilefromUploadStorage(Globals);
+                    GetFilefromUploadStorage(Globals);
                 
                 if (string.IsNullOrEmpty(Globals.FileName))
                 {
@@ -154,7 +154,7 @@ namespace ImportTools.Helpers
         /// ProcessFileUploadStorage.
         /// </summary>
         /// <param name="globals">globals.</param>
-        public void GetFilefromUploadStorage(Globals globals)
+        public static void GetFilefromUploadStorage(Globals globals)
         {
             if (string.IsNullOrEmpty(globals.FileName) && !string.IsNullOrEmpty(globals.UploadId))
             {
