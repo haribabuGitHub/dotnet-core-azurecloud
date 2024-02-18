@@ -9316,13 +9316,6 @@
               "profile": "DefaultConstantH"
             },
             {
-              "key": "AccountName",
-              "source": "ExtractList",
-              "fieldLink": "AccountName",
-              "ValueFn": "self",
-              "profile": "Fixed33Length"
-            },
-            {
               "fieldLink": "",
               "key": "CurrentDate",
               "source": "system",
@@ -9334,24 +9327,50 @@
       ],
       "displayFields": [
         {
+          "fieldLink": "ccf2b89e7ea4a86737123accd06c62dc4b1cfec62a9eb0c1",
+          "fieldDescription": "Entity/Entity/Entity ID",
+          "Text": "VendorID",          
+          "SourceFieldName": "VendorId"          
+        },
+        {
           "fieldLink": "",
-          "fieldDescription": "Entity/Physician/Employee Supp->Vendor ID",
-          "Text": "VendorID",
+          "fieldDescription": "Entity/Employee/Employee Supp->Vendor ID",
+          "Text": "EmployeeVendorID",
           "profile": "IgnoreFieldInExtract",
           "DynamicSupplemental": true,
-          "SourceFieldName": "VendorId",
+          "SourceFieldName": "Employee Vendor Id",
           "DynamicSuppCategories": [
             {
               "SuppCatId": 6,
               "SuppCatName": "Employee Supplementals"
+            }
+          ]
             },
             {
-              "SuppCatId": 7,
-              "SuppCatName": "Entity Supplementals"
-            },
+          "fieldLink": "",
+          "fieldDescription": "Entity/Physician/Physician Supp->Vendor ID",
+          "Text": "PhysicianVendorID",
+          "profile": "IgnoreFieldInExtract",
+          "DynamicSupplemental": true,
+          "SourceFieldName": "Physician Vendor Id",
+          "DynamicSuppCategories": [
             {
               "SuppCatId": 8,
               "SuppCatName": "Physician Supplementals"
+            }
+          ]
+        },
+        {
+          "fieldLink": "",
+          "fieldDescription": "Entity/entity/entity Supp->Vendor ID",
+          "Text": "EntityVendorID",
+          "profile": "IgnoreFieldInExtract",
+          "DynamicSupplemental": true,
+          "SourceFieldName": "Entity Vendor Id",
+          "DynamicSuppCategories": [
+            {
+              "SuppCatId": 7,
+              "SuppCatName": "Entity  Supplementals"
             }
           ]
         },
@@ -9428,29 +9447,9 @@
       ],
       "searchFields": [
         {
-          "fieldLink": "ccf2b89e7ea4a867bc2dad72cae372b4c4a13301413f3df7",
-          "fieldDescription": "Payment Search->Funds->Funds->Account Lookup",
-          "Text": "Account Lookup"
-        },
-        {
-          "fieldLink": "ccf2b89e7ea4a867a50e5d9d372798d4cee0a34d511245d4821e14a6debefd0a",
-          "fieldDescription": "Payment Search->Funds->Funds->Check Date",
-          "Text": "CheckDate"
-        },
-        {
-          "fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef51887b83d4f023b23",
-          "fieldDescription": "Payment Search->Funds->Funds->Void Date",
-          "Text": "VoidDate"
-        },
-        {
           "fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef5fd6fab00c1b5e4a3",
           "fieldDescription": "Payment Search->Funds->Funds->Void Flag",
           "Text": "VoidFlag"
-        },
-        {
-          "fieldLink": "ccf2b89e7ea4a86739340c145842d309c0aba19b99b979d7",
-          "fieldDescription": "Payment Search->Funds->Funds->Clear Flag",
-          "Text": "ClearFlag"
         },
         {
           "fieldLink": "ccf2b89e7ea4a867709aeda5992f5033dba53f5b05c1e0dd",
@@ -9458,14 +9457,14 @@
           "Text": "PaymentFlag"
         },
         {
-          "fieldLink": "ccf2b89e7ea4a867fc834a63fccd7d3747e1a81aae0626e6",
-          "fieldDescription": "Payment Search->Funds->Funds->Check Number",
-          "Text": "CheckNumber"
+          "fieldLink": "ccf2b89e7ea4a86708b7b0c8dca9ebcd3bf8e885defb5d82",
+          "fieldDescription": "Payment Search->Funds->Funds->PS_Extracted",
+          "Text": "PSExtracted"
         },
         {
-          "fieldLink": "ccf2b89e7ea4a867ab3956795ee44ee177f68ab5625dd0ad",
-          "fieldDescription": "Payment Search->Funds->Funds->Check Amount",
-          "Text": "Amount"
+          "fieldLink": "ccf2b89e7ea4a867c7f1f9645cb76ce22f6e7e0427a95e4c",
+          "fieldDescription": "Payment Search->Funds->Funds->Check Status",
+          "Text": "Check Status"
         }
       ],
       "trailerRecords": [
