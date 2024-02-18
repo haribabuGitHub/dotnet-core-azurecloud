@@ -19,5 +19,6 @@
         public bool IsList { get; set; }
         public string JsonPropertyName { get; set; }
         public bool IsCommaListRequired { get; set; }
+        public string SourceFieldName { get; set; }
     }
 }

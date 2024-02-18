@@ -13,6 +13,7 @@ namespace Utilities.API.Helpers.TaskManager
     using Claims.Db;
     using Claims.ExceptionTypes;
     using Claims.ExtractTool.Models;
+    using Claims.Models;
     using Claims.Security;
     using Claims.Settings;
     using Microsoft.Extensions.Configuration;
@@ -428,10 +429,68 @@ namespace Utilities.API.Helpers.TaskManager
             }
         }
 
+        private static void SetOptionSetForPaymentExtract(ExtractOptionSetCollection extractToolOptionSetCollection, UserLogin objUser, HRInterface objHr)
+        {
+            LocalCache objCache = new LocalCache(objUser.objRiskmasterDatabase.ConnectionString, objUser.ClientId, objUser.Configuration, objUser.ConnectionStrings);
+            ExtractOptionset objExtractToolsOption = new ExtractOptionset();
+            objExtractToolsOption.optionSetExtractRecordsDetails = new List<OptionSetExtractRecordsDetails>();
+            OptionSetExtractRecordsDetails extractRecord = new OptionSetExtractRecordsDetails();
+            extractRecord.ExtractIdentifier = "Default";
+            FilterCriteria filterCriteria = new FilterCriteria();
+            ImportExtractHelper objHelper = new ImportExtractHelper(objUser);
+            Dictionary<string, object> dictParams;
+            dictParams = objHelper.SetOptionsetFieldParam("FUNDS|FUNDS|PAYMENT_FLAG", "=", "Payment Search->Funds->Funds->Payment Flag", TMConstants.BooleanFieldType, "true", string.Empty);
+            filterCriteria.SearchFields.Add(objHelper.AddOptionsetField(dictParams, string.Empty, null));
+            List<SearchInputValues> svalues = new List<SearchInputValues>();
+            svalues.Add(new SearchInputValues() { Value = "0" });
+            svalues.Add(new SearchInputValues() { Value = "null" });
+            dictParams = objHelper.SetOptionsetFieldParam("FUNDS|FUNDS|PS_EXTRACTED", "=", "Funds/Funds/PS_EXtracted", TMConstants.NumericFieldType, string.Empty, string.Empty);
+            filterCriteria.SearchFields.Add(objHelper.AddOptionsetField(dictParams, string.Empty, null, svalues));
+            dictParams = objHelper.SetOptionsetFieldParam("FUNDS|FUNDS|VOID_FLAG", "<>", "Payment Search->Funds->Funds->Void Flag", TMConstants.BooleanFieldType, "true", string.Empty);
+            filterCriteria.SearchFields.Add(objHelper.AddOptionsetField(dictParams, string.Empty, null));
+            List<Codes> lstcodes = new List<Codes>();
+            objHelper.SetCodelist("R", "CHECK_STATUS", objCache, lstcodes);
+            dictParams = objHelper.SetOptionsetFieldParam("FUNDS|FUNDS|STATUS_CODE", "=", "Payment Search->Funds->Funds->Check Status", TMConstants.CodeFieldType, string.Empty, string.Empty);
+            filterCriteria.SearchFields.Add(objHelper.AddOptionsetField(dictParams, "CHECK_STATUS", lstcodes));
+            AddDynamicSuppFieldsToExtractOptionSet(objHr, filterCriteria, objHelper);
+            extractRecord.FilterCriteria.Add(filterCriteria);
+            objExtractToolsOption.optionSetExtractRecordsDetails.Add(extractRecord);
+            extractToolOptionSetCollection.OptionSetArray.Add(objExtractToolsOption);
+        }
+
+        private static void AddDynamicSuppFieldsToExtractOptionSet(HRInterface objHr, FilterCriteria filterCriteria, ImportExtractHelper objHelper)
+        {
+            if (objHr.PaymentExtractDynamicSupplementals != null)
+            {
+                objHr.PaymentExtractDynamicSupplementals.SupplementalsInfo.ForEach(suppInfo =>
+                {
+                    var mappedFieldsQuery = suppInfo.SuppMapping.Where(x => x.MapFlag && x.DynamicSupplemental && !string.IsNullOrEmpty(x.Fieldlink));
+                    if (mappedFieldsQuery != null)
+                    {
+                        List<ImportTools.Models.MappingConfigField> mappedSuppFields = mappedFieldsQuery.ToList();
+                        if (mappedSuppFields != null)
+                        {
+                            mappedSuppFields.ForEach(suppField =>
+                            {
+                                string fieldLink = "FUNDS" + "|" + suppField.SuppTableName + "|" + suppField.Fieldlink;
+                                filterCriteria.DisplayFields.Add(objHelper.AddOptionsetDisplayField(fieldLink, false, "Vendor Id", true, true, suppField.SourceFieldName));
+                            });
+                        }
+                    }
+                });
+            }
+        }
+
         private ExtractOptionSetCollection HrInterfaceExtractOptionSet(HRInterface hr,  UserLogin objUser)
         {
             ExtractOptionSetCollection extractToolOptionSetCollection = new ExtractOptionSetCollection();
             SysSettings sysSettingsGlobal = new SysSettings(objUser.objRiskmasterDatabase.ConnectionString, objUser.ClientId, objUser.Configuration, objUser.ConnectionStrings);
+
+            // Payment Extract
+            if (hr.ExportType == 1)
+            {
+                SetOptionSetForPaymentExtract(extractToolOptionSetCollection, objUser, hr);
+            }
             if (hr.ExportType == 2)
             {
                 this.SetOptionSetForPayee(extractToolOptionSetCollection, objUser);

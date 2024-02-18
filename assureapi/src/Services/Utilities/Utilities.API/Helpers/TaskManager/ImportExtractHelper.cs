@@ -298,8 +298,9 @@ namespace Utilities.API.Helpers.TaskManager
         /// <param name="fieldDescription">fieldDescription.</param>
         /// <param name="encryptFieldLink">encryptFieldLink.</param>
         /// <param name="sendToSearchApi">sendToSearchApi.</param>
+        /// <param name="sourceFieldName">sourceFieldName</param>
         /// <returns>OptionsetDisplayField object.</returns>
-        public DisplayField AddOptionsetDisplayField(string fieldLink, bool fieldValue, string fieldDescription, bool encryptFieldLink = true, bool sendToSearchApi = true)
+        public DisplayField AddOptionsetDisplayField(string fieldLink, bool fieldValue, string fieldDescription, bool encryptFieldLink = true, bool sendToSearchApi = true, string sourceFieldName= "")
         {
             if (encryptFieldLink)
             {
@@ -313,6 +314,7 @@ namespace Utilities.API.Helpers.TaskManager
                 Visible = fieldValue,
                 FieldDescription = fieldDescription,
                 SendToSearchApi = sendToSearchApi,
+                SourceFieldName = sourceFieldName,
             };
             return objOptionsetDisplayField;
         }
@@ -732,20 +734,21 @@ namespace Utilities.API.Helpers.TaskManager
                     duplicateFields = mappedFields.GroupBy(x => x.Fieldlink).Where(g => g.Count() > 1).Select(group => group.Key).ToList();
                     duplicateObj = mappedFields.Where(p => duplicateFields.Contains(p.Fieldlink)).ToList();
                 }
+
+                if (duplicateObj.Count > 0)
+                {
+                    string concatenatedFields = string.Join(", ", duplicateFields.Select(p => p));
+                    string concatenatedFieldNames = string.Join(", ", duplicateObj.Select(p => p.SourceFieldName));
+                    if (duplicateFields.Count == 1)
+                    {
+                        throw new RMAppException(string.Format(Globalization.GetString("singleDuplicateFieldValidation", userLogin.ClientId), concatenatedFields, concatenatedFieldNames));
+                    }
+                    else
+                    {
+                        throw new RMAppException(string.Format(Globalization.GetString("multipleDuplicateFieldValidation", userLogin.ClientId), concatenatedFields, concatenatedFieldNames));
+                    }
+                }
             });
-            if (duplicateObj.Count > 0)
-            {
-                string concatenatedFields = string.Join(", ", duplicateFields.Select(p => p));
-                string concatenatedFieldNames = string.Join(", ", duplicateObj.Select(p => p.SourceFieldName));
-                if (duplicateFields.Count == 1)
-                {
-                    throw new RMAppException(string.Format(Globalization.GetString("singleDuplicateFieldValidation", userLogin.ClientId), concatenatedFields, concatenatedFieldNames));
-                }
-                else
-                {
-                    throw new RMAppException(string.Format(Globalization.GetString("multipleDuplicateFieldValidation", userLogin.ClientId), concatenatedFields, concatenatedFieldNames));
-                }
-            }
         }
 
         /// <summary>
