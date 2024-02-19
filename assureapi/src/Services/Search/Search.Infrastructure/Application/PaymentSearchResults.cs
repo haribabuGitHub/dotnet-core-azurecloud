@@ -75,6 +75,36 @@ namespace Search.Infrastructure.Helpers
             objSearchResults.Tablelist.Add("ORG_ENTITY");
             objSearchResults.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "EVENT.DEPT_EID", "ORG_ENTITY.ENTITY_ID", "ENTITY ORG_ENTITY");
         }
+		
+        private static void AddFundsPayeeInPaymentSearch(List<string> arrLstDisplayTables, List<string> arrLstQueryTables, SearchResults objSearchResults)
+        {
+            objSearchResults.Tablelist.Add("PAYEE_ENTITY");
+            objSearchResults.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "FUNDS.PAYEE_EID", "PAYEE_ENTITY.ENTITY_ID", " ENTITY PAYEE_ENTITY");
+            objSearchResults.Tablelist.Add("MAILTO_ENTITY");
+            objSearchResults.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "FUNDS.MAIL_TO_EID", "MAILTO_ENTITY.ENTITY_ID", "ENTITY MAILTO_ENTITY");
+            objSearchResults.Tablelist.Add("MAILTO_ADDRESS");
+            objSearchResults.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "FUNDS.MAIL_TO_ADDRESS_ID", "MAILTO_ADDRESS.ADDRESS_ID", "ADDRESS MAILTO_ADDRESS");
+            objSearchResults.Tablelist.Add("ENTITY_X_BANKING");
+            objSearchResults.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "FUNDS.PAYEE_EID", "ENTITY_X_BANKING.ENTITY_ID", "ENTITY_X_BANKING");
+        }
+		
+        private static void AddPayeeEmployeeSuppInPaymentSearch(List<string> arrLstDisplayTables, List<string> arrLstQueryTables, SearchResults objSearchResults)
+        {
+            objSearchResults.Tablelist.Add("EMP_SUPP");
+            objSearchResults.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "FUNDS.PAYEE_EID", "EMP_SUPP.EMPLOYEE_EID", "EMP_SUPP");
+        }
+		
+        private static void AddPayeePhysianSuppInPaymentSearch(List<string> arrLstDisplayTables, List<string> arrLstQueryTables, SearchResults objSearchResults)
+        {
+            objSearchResults.Tablelist.Add("PHYS_SUPP");
+            objSearchResults.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "FUNDS.PAYEE_EID", "PHYS_SUPP.PHYS_EID", "PHYS_SUPP");
+        }
+		
+        private static void AddPayeeEntitySuppInPaymentSearch(List<string> arrLstDisplayTables, List<string> arrLstQueryTables, SearchResults objSearchResults)
+        {
+            objSearchResults.Tablelist.Add("ENTITY_SUPP");
+            objSearchResults.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "FUNDS.PAYEE_EID", "ENTITY_SUPP.ENTITY_ID", "ENTITY_SUPP");
+        }
 
         /// <summary>
         /// Do payment search.
@@ -108,18 +138,6 @@ namespace Search.Infrastructure.Helpers
             }
 
             p_sPaymentData = objSearchResults.GetResultString(objSearchRun, justFieldNames, orderBy, "FUNDS.TRANS_ID", dictParams);
-        }
-
-        private static void AddFundsPayeeInPaymentSearch(List<string> arrLstDisplayTables, List<string> arrLstQueryTables, SearchResults objSearchResults)
-        {
-            objSearchResults.Tablelist.Add("PAYEE_ENTITY");
-            objSearchResults.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "FUNDS.PAYEE_EID", "PAYEE_ENTITY.ENTITY_ID", " ENTITY PAYEE_ENTITY");
-            objSearchResults.Tablelist.Add("MAILTO_ENTITY");
-            objSearchResults.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "FUNDS.MAIL_TO_EID", "MAILTO_ENTITY.ENTITY_ID", "ENTITY MAILTO_ENTITY");
-            objSearchResults.Tablelist.Add("MAILTO_ADDRESS");
-            objSearchResults.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "FUNDS.MAIL_TO_ADDRESS_ID", "MAILTO_ADDRESS.ADDRESS_ID", "ADDRESS MAILTO_ADDRESS");
-            objSearchResults.Tablelist.Add("ENTITY_X_BANKING");
-            objSearchResults.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "FUNDS.PAYEE_EID", "ENTITY_X_BANKING.ENTITY_ID", "ENTITY_X_BANKING");
         }
 
         private void AddFundsClaimantInPaymentSearch(List<string> arrLstDisplayTables, List<string> arrLstQueryTables, SearchResults objSearchResults)
@@ -208,6 +226,9 @@ namespace Search.Infrastructure.Helpers
             this.AddFundsAccountInPaymentSearch(arrLstDisplayTables, arrLstQueryTables, objSearchResults);
             AddFundsXPayeeInPaymentSearch(arrLstDisplayTables, arrLstQueryTables, objSearchResults);
             AddEventInPayementSearch(arrLstDisplayTables, arrLstQueryTables, objSearchResults);
+            AddPayeeEmployeeSuppInPaymentSearch(arrLstDisplayTables, arrLstQueryTables, objSearchResults);
+            AddPayeePhysianSuppInPaymentSearch (arrLstDisplayTables, arrLstQueryTables, objSearchResults);
+            AddPayeeEntitySuppInPaymentSearch(arrLstDisplayTables, arrLstQueryTables, objSearchResults);
         }
 
         private void AddFundsTransSplitInPaymentSearch(List<string> arrLstDisplayTables, List<string> arrLstQueryTables, SearchResults objSearchResults)
