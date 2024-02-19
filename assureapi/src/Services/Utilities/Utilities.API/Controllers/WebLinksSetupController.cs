@@ -47,7 +47,9 @@ namespace Utilities.API.Controllers
         [ModuleAuthorize(permissionType: "view")]
         public IActionResult GetWebLinksSetup()
         {
-            WebLinksSetupMapping objMapping = WebLinksSetupHelper.GetWebLinksSetup(this.UserLogin, this.iwebLinksSetup);
+            int recordPerPage = RequestParmaHelper.GetPageSize(this.UserLogin, this.Configuration, this.ConnectionStrings);
+            RequestParmaHelper.ProcessQueryData(this.Request, recordPerPage, out string format, out int pageSize, out int start);
+            WebLinksSetupMapping objMapping = WebLinksSetupHelper.GetWebLinksSetup(this.UserLogin, this.iwebLinksSetup, this.Request, this.HttpContextAccessor, start, pageSize, format);
             return this.Ok(objMapping);
         }
 

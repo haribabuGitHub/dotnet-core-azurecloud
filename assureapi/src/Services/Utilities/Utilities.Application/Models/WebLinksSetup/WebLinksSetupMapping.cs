@@ -10,5 +10,14 @@ namespace Utilities.Application.Models
         [JsonProperty("_embedded")]
         public WebLinksSetupList Embedded { get; set; }
 
+        /// <summary>
+        /// Gets or sets the links.
+        /// </summary>
+        /// <value>
+        /// The links.
+        /// </value>
+        [JsonProperty("_links")]
+        public Claims.Models.NavigationLinks Links { get; set; }
+
     }
 }
