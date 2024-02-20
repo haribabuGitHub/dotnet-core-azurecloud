@@ -229,7 +229,7 @@ namespace Claims.ExtractTool.Services
                     search.LookUpId = "0";
                     search.IgnoreDynamiSearchSsnMask = true;
                     search.DoNotFormatCurrencyAmount = _mapping.DoNotFormatCurrencyAmount;
-                    search.IncludeDeletedEntity = _mapping.IncludeDeletedEntity;
+                    search.IncludeDeletedEntities = _mapping.IncludeDeletedEntities;
 
                     search.SendAllResults = true;
 

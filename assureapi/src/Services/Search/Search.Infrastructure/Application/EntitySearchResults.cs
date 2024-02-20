@@ -179,7 +179,7 @@ namespace Search.Infrastructure.Helpers
         private void SetWhereClauseExcludedRole(SearchRun objSearchRun, SearchResults objSearchResults)
         {
             string where;
-            if (objSearchRun.IncludeDeletedEntity)
+            if (objSearchRun.IncludeDeletedEntities)
             {
                 where = " ENTITY.ENTITY_ID > 0";
             }

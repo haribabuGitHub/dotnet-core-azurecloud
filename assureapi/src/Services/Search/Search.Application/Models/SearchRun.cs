@@ -557,12 +557,12 @@ namespace Search.Application.Models
         public bool DoNotFormatCurrencyAmount { get; set; }
 
         /// <summary>
-        ///  Gets or sets a value indicating whether gets or sets the Include Deleted Entity.
+        ///  Gets or sets a value indicating whether gets or sets the Include Deleted Entities.
         /// </summary>
         /// <value>    
-        /// The Include Entity.
+        /// The Include deleted Entities.
         /// </value>
-        public bool IncludeDeletedEntity { get; set; }
+        public bool IncludeDeletedEntities { get; set; }
 
 
         /// <summary>

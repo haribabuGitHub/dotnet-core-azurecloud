@@ -762,7 +762,7 @@
       "applyHeadingProfile": false,
       "postextractruleengine": false,
       "preextractruleengine": false,
-      "includeDeletedEntity": true,
+      "includeDeletedntities": true,
       "PrimaryFields": [ "RM Unique ID" ],
       "displayFields": [
         {
