@@ -537,6 +537,14 @@
         /// The  SendAllResults.
         /// </value>
         public bool SendAllResults { get; set; }
+
+        /// <summary>
+        ///  Gets or sets a value indicating whether gets or sets the Include Deleted Entity.
+        /// </summary>
+        /// <value>    
+        /// The Include Entity.
+        /// </value>
+        public bool IncludeDeletedEntity { get; set; }
         #endregion
 
     }

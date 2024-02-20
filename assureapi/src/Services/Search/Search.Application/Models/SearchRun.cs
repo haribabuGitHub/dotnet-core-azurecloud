@@ -557,6 +557,15 @@ namespace Search.Application.Models
         public bool DoNotFormatCurrencyAmount { get; set; }
 
         /// <summary>
+        ///  Gets or sets a value indicating whether gets or sets the Include Deleted Entity.
+        /// </summary>
+        /// <value>    
+        /// The Include Entity.
+        /// </value>
+        public bool IncludeDeletedEntity { get; set; }
+
+
+        /// <summary>
         /// Gets or sets the list containg column alias for currency code fields for respective currency amounts fields in serach.
         /// </summary>
         /// <value>

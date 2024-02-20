@@ -42,6 +42,14 @@ namespace Claims.ExtractTool.Models
         /// The Donot FormatDate.
         /// </value>
         public bool DoNotFormatCurrencyAmount { get; set; }
+
+        /// <summary>
+        ///  Gets or sets a value indicating whether gets or sets the Include Deleted Entity.
+        /// </summary>
+        /// <value>    
+        /// The Include Entity.
+        /// </value>
+        public bool IncludeDeletedEntity { get; set; }
         /// <summary>
         /// Gets or sets a value for SortColumns.
         /// </summary>

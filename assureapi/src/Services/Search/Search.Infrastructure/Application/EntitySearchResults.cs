@@ -178,7 +178,15 @@ namespace Search.Infrastructure.Helpers
 
         private void SetWhereClauseExcludedRole(SearchRun objSearchRun, SearchResults objSearchResults)
         {
-            string where = " ENTITY.ENTITY_ID > 0 AND ENTITY.DELETED_FLAG = 0";
+            string where;
+            if (objSearchRun.IncludeDeletedEntity)
+            {
+                where = " ENTITY.ENTITY_ID > 0";
+            }
+            else
+            {
+                where = " ENTITY.ENTITY_ID > 0 AND ENTITY.DELETED_FLAG = 0";
+            }
             if (!objSearchResults.SysSettingsGlobal.UseEntityRole && !string.IsNullOrEmpty(this.PiParentComp))
             {
                 string excludedRole = CommonFunctions.GetPIIncludedRoles(this.userLogin.objRiskmasterDatabase.ConnectionString, this.PiParentComp, true, false, true);
