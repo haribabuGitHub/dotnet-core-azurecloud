@@ -507,7 +507,7 @@ namespace Claims.ExtractTool.Services
             StringBuilder sb = new StringBuilder();
 
             value = ProcessReplaceString(profile, value);
-            value = ProcessWrapWitContionString(profile,value);
+            value = ProcessWrapWithConditionalString(profile,value);
             value = ProcessShortCodeProfile(profile, value);
             value = ProcessCodeDescProfile(profile, value);
             value = ProcessDeptAbbrivationProfile(profile, value);
@@ -669,7 +669,7 @@ namespace Claims.ExtractTool.Services
             }
             return value;
         }
-        private static string ProcessWrapWitContionString(Profile profile, string value)
+        private static string ProcessWrapWithConditionalString(Profile profile, string value)
         {
             if (profile.WrapWithCondition != null)
             {
