@@ -139,6 +139,11 @@ namespace Utilities.Application.Models.TaskManager
         [OptionsetPropertyAttribute]
         [ImportOptionsetPropertyAttribute("WorkDaysPerWeek")]
         public string WorkDaysPerWeek { get; set; }
+
+        [OptionsetPropertyAttribute]
+        [ImportOptionsetPropertyAttribute("IgnoreDupSSN")]
+        public string IgnoreDupSSN { get; set; }
+		
         public List<SubTaskType> WorkDaysPerWeekList { get; set; }
 
 
