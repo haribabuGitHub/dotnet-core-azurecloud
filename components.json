@@ -1,0 +1,44 @@
+{
+    "components": [
+        {
+            "name": "codes",
+            "warArtifactoryPath": ""
+        },
+        {
+            "name": "identity",
+            "warArtifactoryPath": ""
+        },
+        {
+            "name": "resource",
+            "warArtifactoryPath": ""
+        },
+        {
+            "name": "settings",
+            "warArtifactoryPath": ""
+        },
+        {
+            "name": "dataanalytics",
+            "warArtifactoryPath": ""
+        },
+        {
+            "name": "fileupload",
+            "warArtifactoryPath": ""
+        },
+        {
+            "name": "importtool",
+            "warArtifactoryPath": ""
+        },
+        {
+            "name": "organisationhierarchy",
+            "warArtifactoryPath": ""
+        },
+        {
+            "name": "utilities",
+            "warArtifactoryPath": ""
+        },
+        {
+            "name": "scheduler",
+            "warArtifactoryPath": ""
+        }
+    ]
+}
