@@ -8,7 +8,9 @@ namespace Claims.ExtractTool.Models
         public char CharToAppend { get; set; }
         public string Position { get; set; }
 
-        public List<Replace> Replace { get; set; }       
+        public List<Replace> Replace { get; set; }
+        public List<WrapWithCondition> WrapWithCondition { get; set; }
+
         public bool DisplayShortcodeOnly { get; set; }
 
         public bool DisplayCodeDescOnly { get; set; }

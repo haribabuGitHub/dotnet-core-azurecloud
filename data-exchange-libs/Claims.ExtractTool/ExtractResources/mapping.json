@@ -767,28 +767,34 @@
         {
           "fieldLink": "5b18733b9227b1434cecc041f885f9c3460e65b685741482",
           "fieldDescription": "People/Entity Search->ENTITY->Entity/People Info->Last Name",
-          "Text": "Last Name"
+          "Text": "Last Name",
+          "profile": "conditionalWrapping"
         },
         {
           "fieldLink": "5b18733b9227b143844bf6e82e3321c5ba8661050008befb",
           "fieldDescription": "People/Entity Search->ENTITY->Entity/People Info->First Name",
-          "Text": "First Name"
+          "Text": "First Name",
+          "profile": "conditionalWrapping"
         },
         {
           "fieldLink": "5b18733b9227b143db627c58e487c2c3e127421d055cdd48",
           "fieldDescription": "People/Entity Search->ENTITY->Entity/People Info->Address 1",
-          "Text": "Addr1"
+          "Text": "Addr1",
+          "profile": "conditionalWrapping"
         },
         {
           "fieldLink": "5b18733b9227b1432cd8181f28f17a7b74ca9b8231992431",
           "fieldDescription": "People/Entity Search->ENTITY->Entity/People Info->City",
-          "Text": "City"
+          "Text": "City",
+          "profile": "conditionalWrapping"
         },
 
         {
           "fieldLink": "5b18733b9227b143bb712f4c5b4b6c8166aaed42dc23710f",
           "fieldDescription": "People/Entity Search->ENTITY->Entity/People Info->SSN/Tax ID",
-          "Text": "Tax ID"
+          "Text": "Tax ID",
+          "profile": "conditionalWrapping"
+
         },
         {
           "fieldLink": "5b18733b9227b1437cf616e0432a0d4b0ab4bc1c715db686",
@@ -9975,6 +9981,14 @@
           {
             "replacewhat": "-",
             "replacewith": ""
+          }
+        ]
+      },
+      "conditionalWrapping": {
+        "WrapWithCondition": [
+          {
+            "iffound": ",",
+            "wrapFormat": "\""
           }
         ]
       },
