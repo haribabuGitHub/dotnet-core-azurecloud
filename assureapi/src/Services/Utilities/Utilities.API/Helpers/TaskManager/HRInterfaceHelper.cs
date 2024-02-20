@@ -430,7 +430,7 @@ namespace Utilities.API.Helpers.TaskManager
             }
         }
 
-        private static void SetOptionSetForPaymentExtract(ExtractOptionSetCollection extractToolOptionSetCollection, UserLogin objUser, HRInterface objHr)
+        private static void SetOptionSetForPaymentOrVendorIdExtract(ExtractOptionSetCollection extractToolOptionSetCollection, UserLogin objUser, HRInterface objHr)
         {
             LocalCache objCache = new LocalCache(objUser.objRiskmasterDatabase.ConnectionString, objUser.ClientId, objUser.Configuration, objUser.ConnectionStrings);
             ExtractOptionset objExtractToolsOption = new ExtractOptionset();
@@ -488,9 +488,9 @@ namespace Utilities.API.Helpers.TaskManager
             SysSettings sysSettingsGlobal = new SysSettings(objUser.objRiskmasterDatabase.ConnectionString, objUser.ClientId, objUser.Configuration, objUser.ConnectionStrings);
 
             // Payment Extract
-            if (hr.ExportType == 1)
+            if (hr.ExportType == 1 || hr.ExportType == 3)
             {
-                SetOptionSetForPaymentExtract(extractToolOptionSetCollection, objUser, hr);
+                SetOptionSetForPaymentOrVendorIdExtract(extractToolOptionSetCollection, objUser, hr);
             }
             if (hr.ExportType == 2)
             {
