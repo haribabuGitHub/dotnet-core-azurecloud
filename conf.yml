@@ -1,44 +1,31 @@
-#########################################CHANGE-ME############################################################
-# Name of current repository for validation. It has to match the name of the repository where this file is.
+############################################################################################################
+####################################### MODIFICATION AREA ###################################################
+######################## Modify these values according to your project needs.  ##############################
+### Rest of customizable values are listed in README.md section 2.1.3 Common custom configuration values  ###
+############################## Only modify them is special behaviour is needed ##############################
+#############################################################################################################
+
+#### Name of current repository for validation. It has to match the name of the repository where this file is.
 repositoryName: "dxc-assure-claims"
 
-# Artifactory complete path without repository name and branch
-artifactPath: "development"
-# Name of the descriptor file that we create in artifactory
-artifactoryFileName: "identity"
-# Docker tag: this version will be composed by artifactoryTag + build_number
-artifactoryTag: "0.0.0"
+#### Artifactory
+artifactPath: "riskmaster-jenkins-ci-docker/development/abhi"     #i.e: "assure-policy-asia/api/business-date"
+
 # Name of the docker file to be used for build. Include path if it's required
-buildFromDockerFile: "assureapi/src/Services/Identity/Dockerfile"
-# Path where docker will be built. Default "."
-buildTarget: "."
+buildFromDockerFile: "Dockerfile"
 
-#########################################END-OF-CHANGE-ME######################################################
+# Path where docker will be built.
+buildTarget: "."                            #i.e: "code"
 
-# Pipeline to be executed. It has to match the constants defined in the Assure Library (pipelineRunner.groovy).
-# It does not need to be modified for standard -deploy projects (value='TERRAFORM_DEPLOY_PIPELINE')
-pipelineType: "DOCKER_PIPELINE"
+#############################################################################################################
+################################### END OF MODIFICATION AREA ################################################
+#############################################################################################################
 
-##### Rest of values can remain without any change across all the deployment projects:
-
-#### Jenkins Assure library Repo values #####
-libraryOrg: "diaas"
-libraryRepo: "assure-platform-jenkins-projects-library"
-libraryBranch: "master"
-libraryRunnerPath: "/src/org/assure/jenkins/pipelineRunner.groovy"
-
-##### GitHub data
-#gitHubUrl: "" // Not required as using PDXC default URL
+##### GitHub data #####
 gitHubCredential: "pdxc-jenkins-insurance"
 gitEmail: "jenkins@dxc.com"
 gitUsername: "Jenkins User"
 
-##### Notification (post)
-sendMail: "false"
-emailFrom: "no-reply@platformdxc-mg.com"
-emailTo: "ksingh50@dxc.com"
-attachmentFileEmail: ""
-# teamsSecretHookId: "TEAMS_PUSH_WEBHOOK"
 
 ##### Upload artifact (upload) and Update artifact properties (update)
 artifactoryUrl: "docker.dxc.com"
@@ -50,7 +37,7 @@ npmcredentials-token: "token"
 npmcredentials-auth: "auth"
 ##
 artifactRepository: "riskmaster-jenkins-ci-docker"
-artifactRepositoryJson: "riskmaster-jenkins-ci-docker"
+artifactRepositoryJson: "riskmaster-jenkins-ci-generic"
 artifactProperties:
   - prop: "status"
     value: "ready"
