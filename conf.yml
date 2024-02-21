@@ -9,7 +9,7 @@
 repositoryName: "dxc-assure-claims"
 
 #### Artifactory
-artifactPath: "riskmaster-jenkins-ci-docker/development/abhi"     #i.e: "assure-policy-asia/api/business-date"
+artifactPath: "development"     #i.e: "assure-policy-asia/api/business-date"
 
 # Name of the docker file to be used for build. Include path if it's required
 buildFromDockerFile: "Dockerfile"
