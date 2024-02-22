@@ -535,7 +535,6 @@ namespace Utilities.Application.Models.TaskManager
         /// Gets or sets Platform Type.
         /// </summary>
         [OptionsetPropertyAttribute]
-        [ImportOptionsetProperty]
         public string PlatformType { get; set; }
 
         /// <summary>
