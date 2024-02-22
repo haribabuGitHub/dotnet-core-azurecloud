@@ -7,6 +7,7 @@ namespace Utilities.Application.Models.TaskManager
     using Claims.Models;
     using Newtonsoft.Json;    
     using System.Collections.Generic;
+    using System.Runtime.InteropServices;
     using System.Xml.Serialization;
 
     public class Mbr : ViewModel
@@ -38,6 +39,7 @@ namespace Utilities.Application.Models.TaskManager
 			this.IsEntityCategory = false;
             this.UploadId = string.Empty;
             this.ReadFileFromConfiguredPath = false;
+            this.PlatformType= RuntimeInformation.IsOSPlatform(OSPlatform.Linux) ? "linux" : "windows";
         }
 
         /// <summary>
@@ -523,11 +525,17 @@ namespace Utilities.Application.Models.TaskManager
 
 
         /// <summary>
-        /// Gets or sets File Name.
+        /// Gets or sets UploadId.
         /// </summary>
         [OptionsetPropertyAttribute]
         [ImportOptionsetProperty]
         public string UploadId { get; set; }
+
+        /// <summary>
+        /// Gets or sets Platform Type.
+        /// </summary>
+        [OptionsetPropertyAttribute]
+        public string PlatformType { get; set; }
 
         /// <summary>
         /// Gets or sets check box.
