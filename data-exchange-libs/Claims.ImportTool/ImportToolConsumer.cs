@@ -319,8 +319,6 @@ namespace Claims.ImportTools
                 Globals.ImportTaskType = ImportToolsOptionset.ImportTaskType;
                 Globals.Inputfilename = ImportToolsOptionset.FileName;
                 Globals.UploadId = ImportToolsOptionset.UploadId;
-
-                Globals.Inputfilename = Globals.Inputfilename.Replace("." + Globals.FileFormat.ToLower(), "");
                 Globals.DataVerification = ImportToolsOptionset.PerformDataVerification;
                 Globals.AllowParallelProcessing = ImportToolsOptionset.AllowParallelProcessing;
                 Globals.ExcludedProcessorCount = ImportToolsOptionset.ExcludedProcessorCount;
