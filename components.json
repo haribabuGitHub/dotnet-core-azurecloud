@@ -33,7 +33,19 @@
             "warArtifactoryPath": ""
         },
         {
+            "name": "claims",
+            "warArtifactoryPath": ""
+        },
+        {
             "name": "utilities",
+            "warArtifactoryPath": ""
+        },
+        {
+            "name": "riskmastercoreapi",
+            "warArtifactoryPath": ""
+        },
+        {
+            "name": "search",
             "warArtifactoryPath": ""
         },
         {
