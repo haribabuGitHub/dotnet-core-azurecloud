@@ -86,23 +86,23 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                             string sql = "SELECT USER_ID FROM WEB_LINKS_PERMISSION WHERE ROW_ID = ~id~";
                             dictParams.Clear();
                             dictParams.Add("id", id);
-                            objReader2 = DbFactory.ExecuteReader(ConnectString, sql, dictParams);
-
-                            if (objReader2.Read() && objReader2["USER_ID"].ToString() == "0")
+                            using (objReader2 = DbFactory.ExecuteReader(ConnectString, sql, dictParams))
                             {
-                                objXMLNode2 = objXMLNode.SelectSingleNode($"//control[@id= {id} ]");
-                                objXMLElement = p_objXmlDocument.CreateElement("UserList");
-                                objXMLElement.SetAttribute("value", "0");
-                                objXMLElement.SetAttribute("URLType", "PUBLIC");
-                                objXMLElement.InnerText = "ALL USERS";
-                                objXMLNode2.AppendChild(objXMLElement);
-                                objXMLNode.AppendChild(objXMLNode2);
+                                if (objReader2.Read() && objReader2["USER_ID"].ToString() == "0")
+                                {
+                                    objXMLNode2 = objXMLNode.SelectSingleNode($"//control[@id= {id} ]");
+                                    objXMLElement = p_objXmlDocument.CreateElement("UserList");
+                                    objXMLElement.SetAttribute("value", "0");
+                                    objXMLElement.SetAttribute("URLType", "PUBLIC");
+                                    objXMLElement.InnerText = "ALL USERS";
+                                    objXMLNode2.AppendChild(objXMLElement);
+                                    objXMLNode.AppendChild(objXMLNode2);
+                                }
+                                else
+                                {
+                                    p_objXmlDocument = GetPrivateURLData(p_objXmlDocument, id);
+                                }
                             }
-                            else
-                            {
-                                p_objXmlDocument = GetPrivateURLData(p_objXmlDocument, id);
-                            }
-
                         }
                     }
                 }
@@ -123,18 +123,20 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             XmlElement objElement;
 
             sSql = "SELECT USER_ID FROM WEB_LINKS_PERMISSION WHERE ROW_ID = ~id~";
-            objReader = DbFactory.ExecuteReader(ConnectString, sSql, dictParams);
-            objNode = p_objXmlDoc.SelectSingleNode($"//control[@id='{id}']");
-
-            objElement = p_objXmlDoc.CreateElement("UserList");
-            while (objReader.Read())
+            using (objReader = DbFactory.ExecuteReader(ConnectString, sSql, dictParams))
             {
-                if (objReader["USER_ID"].ToString() != "0")
-                {
-                    objElement.SetAttribute("URLType", "PRIVATE");
-                    GetUserData(p_objXmlDoc, objElement, Conversion.ConvertObjToInt(objReader["USER_ID"], m_iClientId));
+                objNode = p_objXmlDoc.SelectSingleNode($"//control[@id='{id}']");
 
-                    objNode.AppendChild(objElement);
+                objElement = p_objXmlDoc.CreateElement("UserList");
+                while (objReader.Read())
+                {
+                    if (objReader["USER_ID"].ToString() != "0")
+                    {
+                        objElement.SetAttribute("URLType", "PRIVATE");
+                        GetUserData(p_objXmlDoc, objElement, Conversion.ConvertObjToInt(objReader["USER_ID"], m_iClientId));
+
+                        objNode.AppendChild(objElement);
+                    }
                 }
             }
 
@@ -151,15 +153,17 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             string sSql = "SELECT LOGIN_NAME FROM USER_DETAILS_TABLE WHERE USER_ID = ~userId~";
             dictParams.Clear();
             dictParams.Add("userId", userId.ToString());
-            objReader = DbFactory.ExecuteReader(m_sSecDsn, sSql, dictParams);
-
-            if (objReader.Read() && objReader["LOGIN_NAME"].ToString() != null)
+            using (objReader = DbFactory.ExecuteReader(m_sSecDsn, sSql, dictParams))
             {
-                objRowTxt = p_objXmlDoc.CreateElement("UserListOption");
-                objRowTxt.SetAttribute("value", userId.ToString());
-                objRowTxt.InnerText = objCache.GetSystemLoginName(userId, m_iDSNId, m_sSecDsn, m_iClientId);
-                objElement.AppendChild(objRowTxt);
+                if (objReader.Read() && objReader["LOGIN_NAME"].ToString() != null)
+                {
+                    objRowTxt = p_objXmlDoc.CreateElement("UserListOption");
+                    objRowTxt.SetAttribute("value", userId.ToString());
+                    objRowTxt.InnerText = objCache.GetSystemLoginName(userId, m_iDSNId, m_sSecDsn, m_iClientId);
+                    objElement.AppendChild(objRowTxt);
+                }
             }
+            objCache.Dispose();
 
             return objElement;
         }
@@ -247,6 +251,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 }
 
                 dbWriter.Execute();
+                dbWriter.Dispose();
                 SaveDetails(irowId, sSelectedUsers, sURLType);
                 return p_objXmlDoc;
 
@@ -285,34 +290,35 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
             try
             {
-                objConn = DbFactory.GetDbConnection(ConnectString);
-                objConn.Open();
-                sSql = "DELETE FROM WEB_LINKS_PERMISSION WHERE ROW_ID = ~irowId~";
-                dictParams.Add("irowId", irowId.ToString());
-                DbFactory.ExecuteScalar(ConnectString, sSql, dictParams);
-                sbSql = new StringBuilder();
-                if (sURLType.ToUpper() == "PUBLIC")
+                using (objConn = DbFactory.GetDbConnection(ConnectString))
                 {
-                    sbSql.Append("INSERT INTO WEB_LINKS_PERMISSION VALUES (~irowId~,0)");
-                    DbFactory.ExecuteScalar(ConnectString, sbSql.ToString(), dictParams);
-                }
-                else
-                {
-                    arrUsers = sSelectedUsers.Split(' ');
-                    HashSet<string> hash = new(arrUsers);
-                    arrUsers = hash.ToArray();
-                    if (arrUsers.Length > 0)
+                    sSql = "DELETE FROM WEB_LINKS_PERMISSION WHERE ROW_ID = ~irowId~";
+                    dictParams.Add("irowId", irowId.ToString());
+                    DbFactory.ExecuteScalar(ConnectString, sSql, dictParams);
+                    sbSql = new StringBuilder();
+                    if (sURLType.ToUpper() == "PUBLIC")
                     {
-                        for (int i = 0; i < arrUsers.Length; i++)
+                        sbSql.Append("INSERT INTO WEB_LINKS_PERMISSION VALUES (~irowId~,0)");
+                        DbFactory.ExecuteScalar(ConnectString, sbSql.ToString(), dictParams);
+                    }
+                    else
+                    {
+                        arrUsers = sSelectedUsers.Split(' ');
+                        HashSet<string> hash = new(arrUsers);
+                        arrUsers = hash.ToArray();
+                        if (arrUsers.Length > 0)
                         {
-                            if (arrUsers[i].ToString().Trim() != "")
+                            for (int i = 0; i < arrUsers.Length; i++)
                             {
-                                sbSql.Length = 0;
-                                sbSql.Append("INSERT INTO WEB_LINKS_PERMISSION VALUES (~irowId~,~arrUsers~)");
-                                dictParams.Clear();
-                                dictParams.Add("irowId", irowId.ToString());
-                                dictParams.Add("arrUsers", arrUsers[i].ToString());
-                                DbFactory.ExecuteScalar(ConnectString, sbSql.ToString(), dictParams);
+                                if (arrUsers[i].ToString().Trim() != "")
+                                {
+                                    sbSql.Length = 0;
+                                    sbSql.Append("INSERT INTO WEB_LINKS_PERMISSION VALUES (~irowId~,~arrUsers~)");
+                                    dictParams.Clear();
+                                    dictParams.Add("irowId", irowId.ToString());
+                                    dictParams.Add("arrUsers", arrUsers[i].ToString());
+                                    DbFactory.ExecuteScalar(ConnectString, sbSql.ToString(), dictParams);
+                                }
                             }
                         }
                     }
