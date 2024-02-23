@@ -9334,10 +9334,35 @@
       ],
       "displayFields": [
         {
+          "fieldLink": "",
+          "fieldDescription": "Record Type Constant D",
+          "Text": "RecordType",
+          "Profile": "DefaultConstantD"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a86737123accd06c62dc4b1cfec62a9eb0c1",
+          "fieldDescription": "Payment Search->Funds->Funds->Check Control Number",
+          "Text": "VoucherNumber",
+          "profile": "Fixed25Length"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867181fe1d50e3520478db361c061373634929e1defc7e0c9a48278448a899a1ed4",
+          "fieldDescription": "Payment Search->Funds - Splits->Funds Detail->From Date",
+          "Text": "VoucherDate",
+          "profile": "Fixed8LengthYYYYMMDDHR"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867fc834a63fccd7d3739c5e6bba0cd1a8e",
+          "fieldDescription": "Payment Search->Funds->Funds->Check Transaction Date",
+          "Text": "VoucherTransDate",
+          "profile": "IgnoreFieldInExtract"
+        },
+        {
           "fieldLink": "ccf2b89e7ea4a86737123accd06c62dc4b1cfec62a9eb0c1",
           "fieldDescription": "Entity/Entity/Entity ID",
           "Text": "VendorID",          
-          "SourceFieldName": "VendorId"          
+          "SourceFieldName": "VendorNumber",
+          "Profile": "Fixed10Length"
         },
         {
           "fieldLink": "",
@@ -9352,8 +9377,8 @@
               "SuppCatName": "Employee Supplementals"
             }
           ]
-            },
-            {
+        },
+        {
           "fieldLink": "",
           "fieldDescription": "Entity/Physician/Physician Supp->Vendor ID",
           "Text": "PhysicianVendorID",
@@ -9383,9 +9408,89 @@
         },
         {
           "fieldLink": "",
+          "fieldDescription": "Address Sequence Number , 000 constant",
+          "Text": "AddressSeqNum",
+          "profile": "Fixed3Profile"
+        },
+        {
+          "fieldLink": "",
+          "fieldDescription": "Voucher Total Lines",
+          "Text": "VoucherTotalLines",
+          "Profile": "Fixed5LengthPhoneExt"
+        },
+        {
+          "fieldLink": "",
+          "fieldDescription": "Payment Supp->Payment Terms",
+          "Text": "PaymentTerms",
+          "DynamicSupplemental": true,
+          "SourceFieldName": "Payment Terms",
+          "DynamicSuppCategories": [
+            {
+              "SuppCatId": 1,
+              "SuppCatName": "Payment Supplementals"
+            }
+          ],
+          "Profile": "ConstantValueForPaymentTerms"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867181fe1d50e3520478db361c0613736346ceefe8fa8e73c28d73742f42137e012ee6a38d3ca8b78bb",
+          "fieldDescription": "Payment Search->Funds - Splits->Funds Detail->Check - Payment Currency Amount",
+          "Text": "GrossAmount",
+          "Profile": "AmountHR"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867e5747d6449f8a6601ad4cba57448f325c123d16edbc1c8968f5c400298c94a6d",
+          "fieldDescription": "Payment Search->Funds Payees->Payee SSN/Tax ID",
+          "Text": "PayeeTaxID",
+          "profile": "Fixed9LengthTaxId"
+        },
+        {
+          "fieldLink": "",
+          "fieldDescription": "Voucher Line Num",
+          "Text": "VoucherLineNum",
+          "Profile": "ConstantValue00001"
+        },
+        {
+          "fieldLink": "",
+          "fieldDescription": "Total Distributions",
+          "Text": "TotalDistributions",
+          "Profile": "ConstantValue00001"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867181fe1d50e3520478db361c061373634c318af5890b597928dacd233fb6c56f9",
+          "fieldDescription": "Payment Search->Funds - Splits->Funds Detail->Invoice #",
+          "Text": "InvoiceNumber",
+          "profile": "Fixed15PadSpace"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867e5747d6449f8a6601ad4cba57448f325c123d16edbc1c8968f5c400298c94a6d",
+          "fieldDescription": "Payment Search->Funds Payees->Payee SSN/Tax ID",
+          "Text": "PayeeTaxID1",
+          "profile": "Fixed9LengthTaxId"
+        },
+        {
+          "fieldLink": "",
+          "fieldDescription": "DistribLineNum",
+          "Text": "DistribLineNum",
+          "Profile": "ConstantValue00001"
+        },
+        {
+          "fieldLink": "",
+          "fieldDescription": "Filler ",
+          "Text": "Filler",
+          "profile": "Filler15"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867181fe1d50e3520478db361c061373634db7f6d294c04e53dd46814d8503e75b1",
+          "fieldDescription": "Payment Search->Funds - Splits->Funds Detail->GL Account",
+          "Text": "Account",
+          "profile": "Fixed11PadRightBlankSpace"
+        },
+        {
+          "fieldLink": "",
           "fieldDescription": "Payment Supp->RU",
           "Text": "RU",
-          "profile": "IgnoreFieldInExtract",
+          "profile": "Fixed10SpaceProfile",
           "DynamicSupplemental": true,
           "SourceFieldName": "RU #",
           "DynamicSuppCategories": [
@@ -9394,6 +9499,58 @@
               "SuppCatName": "Payment Supplementals"
             }
           ]
+        },
+        {
+          "fieldLink": "",
+          "fieldDescription": "CostComponent",
+          "Text": "CostComponent",
+          "Profile": "ConstantValue999"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867bedc654dffbcd8ecf6975d09e3e5be30",
+          "fieldDescription": "Payment Search->Funds->Claim Number",
+          "Text": "ClaimNumber",
+          "profile": "Fixed25Length"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867bedc654dffbcd8ec141a319a96da80f5",
+          "fieldDescription": "Payment Search->Funds->Claim Id",
+          "Text": "ClaimId",
+          "profile": "IgnoreFieldInExtract"
+        },
+        {
+          "fieldLink": "",
+          "fieldDescription": "Payment Supp->Special Handling",
+          "Text": "SpecialHandling",
+          "profile": "Fixed1LengthFN",
+          "DynamicSupplemental": true,
+          "SourceFieldName": "Special Handling",
+          "DynamicSuppCategories": [
+            {
+              "SuppCatId": 1,
+              "SuppCatName": "Payment Supplementals"
+            }
+          ]
+        },
+        {
+          "fieldLink": "",
+          "fieldDescription": "Payment Supp->Separate Checks",
+          "Text": "SeparateChecks",
+          "profile": "Fixed1LengthFN",
+          "DynamicSupplemental": true,
+          "SourceFieldName": "Separate Checks",
+          "DynamicSuppCategories": [
+            {
+              "SuppCatId": 1,
+              "SuppCatName": "Payment Supplementals"
+            }
+          ]
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a8670274e29822536b6f85d9fecfe845a445",
+          "fieldDescription": "Payment Supp->Separate Checks",
+          "Text": "CheckMEmo",
+          "profile": "MaxLength100MT"
         },
         {
           "fieldLink": "",
@@ -9410,47 +9567,13 @@
           ]
         },
         {
-          "fieldLink": "",
-          "fieldDescription": "Payment Supp->Special Handling",
-          "Text": "SpecialHandling",
-          "profile": "IgnoreFieldInExtract",
-          "DynamicSupplemental": true,
-          "SourceFieldName": "Special Handling",
-          "DynamicSuppCategories": [
-            {
-              "SuppCatId": 1,
-              "SuppCatName": "Payment Supplementals"
-            }
-          ]
-        },
-        {
-          "fieldLink": "",
-          "fieldDescription": "Payment Supp->Payment Terms",
-          "Text": "PaymentTerms",
-          "profile": "IgnoreFieldInExtract",
-          "DynamicSupplemental": true,
-          "SourceFieldName": "Payment Terms",
-          "DynamicSuppCategories": [
-            {
-              "SuppCatId": 1,
-              "SuppCatName": "Payment Supplementals"
-            }
-          ]
-        },
-        {
-          "fieldLink": "",
-          "fieldDescription": "Payment Supp->Separate Checks",
-          "Text": "SeparateChecks",
-          "profile": "IgnoreFieldInExtract",
-          "DynamicSupplemental": true,
-          "SourceFieldName": "Separate Checks",
-          "DynamicSuppCategories": [
-            {
-              "SuppCatId": 1,
-              "SuppCatName": "Payment Supplementals"
-            }
-          ]
+          "fieldLink": "e52bd1bed6d245c03566436a3eda63edd1776f5e96986c19fd05fbe2366ff8007d98f9ee7fc0c5c4",
+          "fieldDescription": "Payment search->Payee Entity->Entity Table Id",
+          "Text": "EntityTableId",
+          "profile": "IgnoreFieldInExtract"
         }
+
+
       ],
       "searchFields": [
         {
@@ -10102,6 +10225,11 @@
         "chartoappend": " ",
         "position": "append"
       },
+      "Fixed3Profile": {
+        "length": 3,
+        "chartoappend": "0",
+        "lefttrim": true
+      },
       "Fixed5Length": {
         "length": 5,
         "chartoappend": " ",
@@ -10481,6 +10609,13 @@
         "length": 8,
         "dateformat": "yyyyMMdd"
       },
+      "Fixed8LengthYYYYMMDDHR": {
+        "length": 8,
+        "dateformat": "yyyyMMdd",
+        "fallbackpropertyname": "VoucherTransDate",
+        "chartoappend": " ",
+        "position": "append"
+      },
       "Fixed8LengthORMDate": {
         "length": 8,
         "chartoappend": "0",
@@ -10689,6 +10824,11 @@
       "Filler8": {
         "length": 8,
         "chartoappend": " ",
+        "position": "append"
+      },
+      "Filler15": {
+        "length": 15,
+        "chartoappend": "0",
         "position": "append"
       },
       "FixedLength50": {
@@ -11283,6 +11423,53 @@
       "DefaultConstantTrailerNGTT": {
         "length": 4,
         "DefaultValue": "NGTT"
+      },
+      "DefaultConstantD": {
+        "length": 1,
+        "DefaultValue": "D"
+      },
+      "Fixed10Length": {
+        "length": 10,
+        "chartoappend": " ",
+        "position": "append"
+      },
+      "ConstantValueForPaymentTerms": {
+        "length": 5,
+        "DefaultValue": "01   "
+      },
+      "AmountHR": {
+        "length": 15,
+        "chartoappend": "0",
+        "position": "prepend",
+        "WholeNumberLength": 13,
+        "FractionLength": 2,
+        "datatype": "number",
+        "MaxLength": 15
+      },
+      "ConstantValue00001": {
+        "length": 5,
+        "DefaultValue": "00001"
+      },
+      "Fixed15PadSpace": {
+        "length": 15,
+        "chartoappend": " ",
+        "position": "append"
+      },
+      "Fixed11PadRightBlankSpace": {
+        "length": 11,
+        "chartoappend": " ",
+        "position": "prepend",
+        "lefttrim": true
+      },
+      "Fixed10PadRight": {
+        "length": 11,
+        "chartoappend": " ",
+        "position": "prepend",
+        "lefttrim": true
+      },
+      "ConstantValue999": {
+        "length": 3,
+        "DefaultValue": "999"
       }
 
     }
