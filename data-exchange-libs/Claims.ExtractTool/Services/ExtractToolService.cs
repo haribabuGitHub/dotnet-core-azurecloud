@@ -336,7 +336,7 @@ namespace Claims.ExtractTool.Services
                 DisplayField opDisplayField = GetOptionSetDisplayField(criteria, mappingDisplayField);
                 bool SendToSearchApi = ShouldSendToSearchAPI(opDisplayField, mappingDisplayField);
                 SetProfileForDisplayFielld(opDisplayField, mappingDisplayField);
-
+                UpdateFieldLinkForDisplayField(criteria, mappingDisplayField);
                 if (ShouldAddDisplayField(mappingDisplayField.FieldLink, SendToSearchApi))
                 {
                     Field field = new Field();
@@ -370,6 +370,17 @@ namespace Claims.ExtractTool.Services
                 return null;
             }
             
+        }
+        private static void UpdateFieldLinkForDisplayField(FilterCriteria criteria, DisplayField mappingDisplayField)
+        {
+            if (criteria.DisplayFields != null)
+            {
+                DisplayField opDisplayField = criteria.DisplayFields.FirstOrDefault(x => x.SourceFieldName == mappingDisplayField.SourceFieldName);
+                if (opDisplayField != null)
+                {
+                    mappingDisplayField.FieldLink = opDisplayField.FieldLink;
+                }
+            }
         }
         private static void SetProfileForDisplayFielld(DisplayField opDisplayField, DisplayField mappingDisplayField)
         {
