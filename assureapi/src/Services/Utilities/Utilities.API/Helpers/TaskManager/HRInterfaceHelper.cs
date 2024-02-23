@@ -453,13 +453,13 @@ namespace Utilities.API.Helpers.TaskManager
             objHelper.SetCodelist("R", "CHECK_STATUS", objCache, lstcodes);
             dictParams = objHelper.SetOptionsetFieldParam("FUNDS|FUNDS|STATUS_CODE", "=", "Payment Search->Funds->Funds->Check Status", TMConstants.CodeFieldType, string.Empty, string.Empty);
             filterCriteria.SearchFields.Add(objHelper.AddOptionsetField(dictParams, "CHECK_STATUS", lstcodes));
-            AddDynamicSuppFieldsToExtractOptionSet(objHr, filterCriteria, objHelper);
+            AddDynamicSuppFieldsToExtractOptionSet(objHr, filterCriteria, objHelper, objUser);
             extractRecord.FilterCriteria.Add(filterCriteria);
             objExtractToolsOption.optionSetExtractRecordsDetails.Add(extractRecord);
             extractToolOptionSetCollection.OptionSetArray.Add(objExtractToolsOption);
         }
 
-        private static void AddDynamicSuppFieldsToExtractOptionSet(HRInterface objHr, FilterCriteria filterCriteria, ImportExtractHelper objHelper)
+        private static void AddDynamicSuppFieldsToExtractOptionSet(HRInterface objHr, FilterCriteria filterCriteria, ImportExtractHelper objHelper, UserLogin userLogin)
         {
             if (objHr.PaymentExtractDynamicSupplementals != null)
             {
@@ -476,6 +476,12 @@ namespace Utilities.API.Helpers.TaskManager
                                 string fieldLink = "FUNDS" + "|" + suppField.SuppTableName + "|" + suppField.Fieldlink;
                                 filterCriteria.DisplayFields.Add(objHelper.AddOptionsetDisplayField(fieldLink, false, "Vendor Id", true, true, suppField.SourceFieldName));
                             });
+                        }
+
+                        if (objHr.IsEntityRole && (suppInfo.SuppCatId == 6 || suppInfo.SuppCatId == 7 || suppInfo.SuppCatId == 8))
+                        {
+                            LocalCache objCache = new LocalCache(userLogin.objRiskmasterDatabase.ConnectionString, userLogin.ClientId, userLogin.Configuration, userLogin.ConnectionStrings);
+                            filterCriteria.AdditionalSettings.Add(objHelper.SetAdditionalSettings("VendorIdSuppTableForEntityRoleOn", objCache.GetTableId(suppInfo.SuppCategoryTableName)));
                         }
                     }
                 });
