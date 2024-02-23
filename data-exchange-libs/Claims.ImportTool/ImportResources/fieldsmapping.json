@@ -6222,7 +6222,9 @@
               "PreImportApiCallUrl": "entities/{employeeEid}/employees/{employeeEid}?entityid={employeeEid}",
               "PreImportApiCallHTTPMethod": "GET",
               "SourceErrorField": "EMPLOYEE_NUMBER",
-              "SourceErrorValue": "employeeNumber"
+              "SourceErrorValue": "employeeNumber",
+              "GenericValidation": "true",
+              "DateFormat": "yyyyMMdd"
             },
             "Fields": [
               {
@@ -6434,11 +6436,130 @@
                 "Fieldlink": "SupEmpNumber",
                 "Type": "string"
               },
-
               {
                 "SourceFieldName": "SUPERVISOR_TAX_ID",
                 "Fieldlink": "SupTaxId",
                 "Type": "string"
+              },
+              {
+                "SourceFieldName": "TextSuppA",
+                "DynamicSupplemental": true,
+                "DynamicSuppCategories": [
+                  {
+                    "SuppCatId": 6,
+                    "SuppCatName": "Employee Supplementals"
+                  }
+                ]
+              },
+              {
+                "SourceFieldName": "TextSuppB",
+                "DynamicSupplemental": true,
+                "DynamicSuppCategories": [
+                  {
+                    "SuppCatId": 6,
+                    "SuppCatName": "Employee Supplementals"
+                  }
+                ]
+              },
+              {
+                "SourceFieldName": "TextSuppC",
+                "DynamicSupplemental": true,
+                "DynamicSuppCategories": [
+                  {
+                    "SuppCatId": 6,
+                    "SuppCatName": "Employee Supplementals"
+                  }
+                ]
+              },
+              {
+                "SourceFieldName": "TextSuppD",
+                "DynamicSupplemental": true,
+                "DynamicSuppCategories": [
+                  {
+                    "SuppCatId": 6,
+                    "SuppCatName": "Employee Supplementals"
+                  }
+                ]
+              },
+              {
+                "SourceFieldName": "TextSuppE",
+                "DynamicSupplemental": true,
+                "DynamicSuppCategories": [
+                  {
+                    "SuppCatId": 6,
+                    "SuppCatName": "Employee Supplementals"
+                  }
+                ]
+              },
+              {
+                "SourceFieldName": "TextSuppF",
+                "DynamicSupplemental": true,
+                "DynamicSuppCategories": [
+                  {
+                    "SuppCatId": 6,
+                    "SuppCatName": "Employee Supplementals"
+                  }
+                ]
+              },
+              {
+                "SourceFieldName": "TextSuppG",
+                "DynamicSupplemental": true,
+                "DynamicSuppCategories": [
+                  {
+                    "SuppCatId": 6,
+                    "SuppCatName": "Employee Supplementals"
+                  }
+                ]
+              },
+              {
+                "SourceFieldName": "TextSuppH",
+                "DynamicSupplemental": true,
+                "DynamicSuppCategories": [
+                  {
+                    "SuppCatId": 6,
+                    "SuppCatName": "Employee Supplementals"
+                  }
+                ]
+              },
+              {
+                "SourceFieldName": "TextSuppI",
+                "DynamicSupplemental": true,
+                "DynamicSuppCategories": [
+                  {
+                    "SuppCatId": 6,
+                    "SuppCatName": "Employee Supplementals"
+                  }
+                ]
+              },
+              {
+                "SourceFieldName": "TextSuppJ",
+                "DynamicSupplemental": true,
+                "DynamicSuppCategories": [
+                  {
+                    "SuppCatId": 6,
+                    "SuppCatName": "Employee Supplementals"
+                  }
+                ]
+              },
+              {
+                "SourceFieldName": "TextSuppK",
+                "DynamicSupplemental": true,
+                "DynamicSuppCategories": [
+                  {
+                    "SuppCatId": 6,
+                    "SuppCatName": "Employee Supplementals"
+                  }
+                ]
+              },
+              {
+                "SourceFieldName": "DateSuppL",
+                "DynamicSupplemental": true,
+                "DynamicSuppCategories": [
+                  {
+                    "SuppCatId": 6,
+                    "SuppCatName": "Employee Supplementals"
+                  }
+                ]
               }
             ]
           }
@@ -6510,6 +6631,16 @@
                 "Type": "double",
                 "Required": "true",
                 "Length": "79"
+              },
+              {
+                "SourceFieldName": "VendorId",
+                "DynamicSupplemental": true,
+                "DynamicSuppCategories": [
+                  {
+                    "SuppCatId": 7,
+                    "SuppCatName": "Entity Supplementals"
+                  }
+                ]
               }
             ]
           }
@@ -6581,6 +6712,16 @@
                 "Type": "double",
                 "Required": "true",
                 "Length": "88"
+              },
+              {
+                "SourceFieldName": "VendorId",
+                "DynamicSupplemental": true,
+                "DynamicSuppCategories": [
+                  {
+                    "SuppCatId": 7,
+                    "SuppCatName": "Entity Supplementals"
+                  }
+                ]
               }
             ]
           }

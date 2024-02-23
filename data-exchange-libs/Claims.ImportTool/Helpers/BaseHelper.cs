@@ -964,7 +964,8 @@ namespace ImportTools.Helpers
                 {
                     if (config.Length == null)
                     {
-                        success = ((IDictionary<string, object>)Globals.ImportToolsOptionset).TryGetValue(config.Fieldlink, out object obj);
+                        string key = config.ParentProperty == "supplementals" ? config.SourceFieldName : config.Fieldlink;
+                        success = ((IDictionary<string, object>)Globals.ImportToolsOptionset).TryGetValue(key, out object obj);
                         if (success)
                         {
                             count += Conversion.ConvertObjToInt(obj, Convert.ToInt32(Globals.ClientId));

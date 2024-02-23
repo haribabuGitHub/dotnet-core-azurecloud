@@ -809,7 +809,7 @@ namespace ImportTools.Helpers
 
         public static dynamic ValidateNumber(string spropertyvalue, List<string> requiredfieldvalidation,dynamic number)
         {
-            if (!Information.IsNumeric(spropertyvalue))
+            if (!string.IsNullOrEmpty(spropertyvalue.Trim()) && !Information.IsNumeric(spropertyvalue))
             {
                 requiredfieldvalidation.Add("Value provided for " + number.fieldName + " in import file must be a number.");
             }
