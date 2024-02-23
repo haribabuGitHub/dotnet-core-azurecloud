@@ -211,20 +211,15 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
                 dbWriter = DbFactory.GetDbWriter(ConnectString);
                 dbWriter.Tables.Add("SYS_SETTINGS");
+                if (bIsNew)
+                {
+                    dbWriter.Fields.Add("ROW_ID", irowId);
+                }
                 dbWriter.Fields.Add("TYPE", "URL");
                 dbWriter.Fields.Add("COMPONENT", "");
-                dbWriter.Fields.Add("VALUE", sURLDescription);
-                dbWriter.Fields.Add("DESCRIPTION", null);
-                dbWriter.Fields.Add("CATEGORY", null);
-                dbWriter.Fields.Add("UPDATED_BY_USER", m_sUserName);
-                dbWriter.Fields.Add("DTTM_RCD_LAST_UPD", System.DateTime.Now.ToString("yyyyMMddHHmmss"));
-                dbWriter.Fields.Add("ADDED_BY_USER", m_sUserName);
-                dbWriter.Fields.Add("DTTM_RCD_ADDED", System.DateTime.Now.ToString("yyyyMMddHHmmss"));
-                dbWriter.Fields.Add("USE_AS_SUPPLEMENTAL_LINK", iUseAsSupplementalLink);
                 if (bIsNew)
                 {
                     //Enhancement required if table structure changes for SYS_SETTINGS table in future.
-                    dbWriter.Fields.Add("ROW_ID", irowId);
                     if (count == 0)
                     {
                         dbWriter.Fields.Add("ITEM", sURLValue);
@@ -237,11 +232,22 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 else
                 {
                     UpdateItemDetails(dbWriter, irowId, count, sURLValue);
+                }
+                dbWriter.Fields.Add("VALUE", sURLDescription);
+                dbWriter.Fields.Add("DESCRIPTION", null);
+                dbWriter.Fields.Add("CATEGORY", null);
+                dbWriter.Fields.Add("DTTM_RCD_ADDED", Conversion.ToDbDate(Conversion.GetOverRideDate(m_iClientId, localConfig, connectionstringkeys)));
+                dbWriter.Fields.Add("ADDED_BY_USER", m_sUserName);
+                dbWriter.Fields.Add("UPDATED_BY_USER", m_sUserName);
+                dbWriter.Fields.Add("DTTM_RCD_LAST_UPD", Conversion.ToDbDate(Conversion.GetOverRideDate(m_iClientId, localConfig, connectionstringkeys)));
+                dbWriter.Fields.Add("USE_AS_SUPPLEMENTAL_LINK", iUseAsSupplementalLink);
+                if (!bIsNew)
+                {
                     dbWriter.Where.Add("ROW_ID = " + irowId);
                 }
+
                 dbWriter.Execute();
                 SaveDetails(irowId, sSelectedUsers, sURLType);
-
                 return p_objXmlDoc;
 
             }
