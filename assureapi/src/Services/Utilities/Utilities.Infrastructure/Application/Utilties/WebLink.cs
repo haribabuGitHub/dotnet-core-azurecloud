@@ -218,6 +218,8 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 dbWriter.Fields.Add("CATEGORY", null);
                 dbWriter.Fields.Add("UPDATED_BY_USER", m_sUserName);
                 dbWriter.Fields.Add("DTTM_RCD_LAST_UPD", System.DateTime.Now.ToString("yyyyMMddHHmmss"));
+                dbWriter.Fields.Add("ADDED_BY_USER", m_sUserName);
+                dbWriter.Fields.Add("DTTM_RCD_ADDED", System.DateTime.Now.ToString("yyyyMMddHHmmss"));
                 dbWriter.Fields.Add("USE_AS_SUPPLEMENTAL_LINK", iUseAsSupplementalLink);
                 if (bIsNew)
                 {
@@ -231,8 +233,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     {
                         throw new RMAppException(Globalization.GetString("ValidationURLUniqueShortNameCheck", m_iClientId));
                     }
-                    dbWriter.Fields.Add("ADDED_BY_USER", m_sUserName);
-                    dbWriter.Fields.Add("DTTM_RCD_ADDED", System.DateTime.Now.ToString("yyyyMMddHHmmss"));
                 }
                 else
                 {
