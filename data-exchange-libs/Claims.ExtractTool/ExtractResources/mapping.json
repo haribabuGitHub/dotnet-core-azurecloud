@@ -9652,7 +9652,7 @@
       "PrimaryFields": [ "TransId" ],
       "displayFields": [
         {
-          "fieldLink": "TransId",
+          "fieldLink": "ccf2b89e7ea4a867fc834a63fccd7d37fa812948bcc077c0",
           "fieldDescription": "Entity/Employee/Employee Supp->Trans ID",
           "Text": "Message"
         },
@@ -9720,6 +9720,12 @@
           "fieldLink": "ccf2b89e7ea4a8670ba8cf9de8cc100d1960ec79d199f9b4",
           "fieldDescription": "Payment search->Payment->Last Name ",
           "Text": "LastName",
+          "profile": "IgnoreFieldInExtract"
+        },
+        {
+          "fieldLink": "e52bd1bed6d245c03566436a3eda63edd1776f5e96986c19fd05fbe2366ff8007d98f9ee7fc0c5c4",
+          "fieldDescription": "Payment search->Payee Entity->Entity Table Id",
+          "Text": "EntityTableId",
           "profile": "IgnoreFieldInExtract"
         }
       ],
