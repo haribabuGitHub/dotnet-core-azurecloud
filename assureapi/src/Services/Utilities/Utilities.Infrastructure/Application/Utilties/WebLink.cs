@@ -217,13 +217,8 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 dbWriter.Tables.Add("SYS_SETTINGS");
                 if (bIsNew)
                 {
-                    dbWriter.Fields.Add("ROW_ID", irowId);
-                }
-                dbWriter.Fields.Add("TYPE", "URL");
-                dbWriter.Fields.Add("COMPONENT", "");
-                if (bIsNew)
-                {
                     //Enhancement required if table structure changes for SYS_SETTINGS table in future.
+                    dbWriter.Fields.Add("ROW_ID", irowId);
                     if (count == 0)
                     {
                         dbWriter.Fields.Add("ITEM", sURLValue);
@@ -235,8 +230,11 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 }
                 else
                 {
+                    dbWriter.Where.Add("ROW_ID = " + irowId);
                     UpdateItemDetails(dbWriter, irowId, count, sURLValue);
                 }
+                dbWriter.Fields.Add("TYPE", "URL");
+                dbWriter.Fields.Add("COMPONENT", "");
                 dbWriter.Fields.Add("VALUE", sURLDescription);
                 dbWriter.Fields.Add("DESCRIPTION", null);
                 dbWriter.Fields.Add("CATEGORY", null);
@@ -245,16 +243,10 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 dbWriter.Fields.Add("UPDATED_BY_USER", m_sUserName);
                 dbWriter.Fields.Add("DTTM_RCD_LAST_UPD", Conversion.ToDbDate(Conversion.GetOverRideDate(m_iClientId, localConfig, connectionstringkeys)));
                 dbWriter.Fields.Add("USE_AS_SUPPLEMENTAL_LINK", iUseAsSupplementalLink);
-                if (!bIsNew)
-                {
-                    dbWriter.Where.Add("ROW_ID = " + irowId);
-                }
-
                 dbWriter.Execute();
                 dbWriter.Dispose();
                 SaveDetails(irowId, sSelectedUsers, sURLType);
                 return p_objXmlDoc;
-
             }
 
             catch (Exception p_objEx)
@@ -266,8 +258,8 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
         public DbWriter UpdateItemDetails(DbWriter dbWriter, int irowId, int count, string sURLValue)
         {
-            string sql = "SELECT ITEM FROM SYS_SETTINGS WHERE ROW_ID = ~rowId~";
-            dictParams.Add("rowId", irowId.ToString());
+            string sql = "SELECT ITEM FROM SYS_SETTINGS WHERE ROW_ID = ~irowId~";
+            dictParams.Add("irowId", irowId.ToString());
             string shortName = DbFactory.ExecuteScalar(ConnectString, sql, dictParams).ToString();
             if ((count == 0 && shortName != sURLValue) || (count > 0 && shortName == sURLValue))
             {
@@ -293,6 +285,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 using (objConn = DbFactory.GetDbConnection(ConnectString))
                 {
                     sSql = "DELETE FROM WEB_LINKS_PERMISSION WHERE ROW_ID = ~irowId~";
+                    dictParams.Clear();
                     dictParams.Add("irowId", irowId.ToString());
                     DbFactory.ExecuteScalar(ConnectString, sSql, dictParams);
                     sbSql = new StringBuilder();
