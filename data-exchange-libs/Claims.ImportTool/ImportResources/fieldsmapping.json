@@ -6633,14 +6633,15 @@
                 "Length": "79"
               },
               {
-                "SourceFieldName": "VendorId",
+                "SourceFieldName": "Vendor ID",
                 "DynamicSupplemental": true,
                 "DynamicSuppCategories": [
                   {
                     "SuppCatId": 7,
                     "SuppCatName": "Entity Supplementals"
                   }
-                ]
+                ],
+                "ByPassValidation": "true"
               }
             ]
           }
@@ -6714,14 +6715,15 @@
                 "Length": "88"
               },
               {
-                "SourceFieldName": "VendorId",
+                "SourceFieldName": "Vendor ID",
                 "DynamicSupplemental": true,
                 "DynamicSuppCategories": [
                   {
                     "SuppCatId": 7,
                     "SuppCatName": "Entity Supplementals"
                   }
-                ]
+                ],
+                "ByPassValidation": "true"
               }
             ]
           }

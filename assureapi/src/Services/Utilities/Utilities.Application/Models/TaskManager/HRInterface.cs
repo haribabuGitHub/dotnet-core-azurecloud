@@ -389,7 +389,6 @@ namespace Utilities.Application.Models.TaskManager
         /// <summary>
         /// Gets or sets Import Type Id.
         /// </summary>
-        [OptionsetPropertyAttribute]
         public List<SubTaskType> ImportTypeModulesList { get; set; }
         #endregion
 

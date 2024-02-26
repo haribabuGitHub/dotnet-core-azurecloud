@@ -120,17 +120,18 @@ namespace Utilities.API.Helpers.TaskManager
             {
                 objTMModel.ImportToolsOptionset = HRImportOptionSet(hr, userLogin);
                 objTMModel.ProcessDynamicSupplementals = true;
+                hr.ImportTypeModulesList = GetModuleDetails(objTMModel, userLogin);
+                objTMModel.DynamicSuppModuleId = Convert.ToInt32(hr.ImportTypeModulesList.Find(x => x.Label.Equals(hr.ImportTypeA)).Value);
+
                 if (hr.ImportTypeA.ToLower().Equals("employee"))
                 {
                     importExtract.ValidateDynamicSupplementals(hr.EmployeeImportDynamicSupplementals, userLogin);
                     objTMModel.DynamicSupplementals = hr.EmployeeImportDynamicSupplementals;
-                    objTMModel.DynamicSuppModuleId = 4;
                 }
                 else
                 {
                     importExtract.ValidateDynamicSupplementals(hr.PaymentImportDynamicSupplementals, userLogin);
                     objTMModel.DynamicSupplementals = hr.PaymentImportDynamicSupplementals;
-                    objTMModel.DynamicSuppModuleId = 5;
                 }
             }
             else if (hr.TaskManager.SubTaskType.ToUpper() == TMConstants.SubTaskExtract)
@@ -441,6 +442,7 @@ namespace Utilities.API.Helpers.TaskManager
                 sSQL.Append(" AND SUB_TASK_ID = ~SUB_TASK_ID~ ");
                 dictParams.Add("SUB_TASK_ID", optionSet.SubTaskTypeId);
             }
+
             List<SubTaskType> subTaskTypes = new List<SubTaskType>();
             using DbReader objReader = DbFactory.ExecuteReader(userLogin.ConnectionStrings.TaskManagerDataSource, sSQL.ToString(), dictParams);
             while (objReader.Read())
