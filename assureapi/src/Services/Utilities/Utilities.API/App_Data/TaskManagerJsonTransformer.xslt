@@ -556,14 +556,6 @@
         "lookupType": "30"
         }
       </xsl:when>
-		<xsl:when test=".='multiuserlookup'">
-			"type": "userlookup",
-			"mode": 1,
-			"viewMode": 1,
-			"lookupType": 1,
-			"selectionType": 1,
-			"useroption": "all"
-		</xsl:when>
       <xsl:when test=".= 'claimantentitylookup'">
         "type": "claimantentitylookup",
         "params": {
@@ -1825,7 +1817,14 @@
       <xsl:when test="@name= 'btnSubAccountsNew'">
         <xsl:text>material-icons material-icons-right mdiHeight mdi mdi-bank</xsl:text>
       </xsl:when>
-
+		<xsl:when test=".='multiuserlookup'">
+			"type": "userlookup",
+			"mode": 1,
+			"viewMode": 1,
+			"lookupType": 1,
+			"selectionType": 1,
+			"useroption": "all"
+		</xsl:when>
 
       <xsl:otherwise>
         <xsl:text>material-icons material-icons-clr</xsl:text>
