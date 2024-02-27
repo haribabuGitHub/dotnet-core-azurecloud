@@ -78,7 +78,7 @@ namespace Utilities.API.Helpers
                     };
                     for (int i = 0; i < weblinks.UserList.Count; i++)
                     {
-                        weblinks.Users = string.Join(" ", weblinks.Users, weblinks.UserList[i].Name);
+                        weblinks.Users = i == 0 ? weblinks.UserList[i].Name : string.Join(" , ", weblinks.Users, weblinks.UserList[i].Name);
                     }
 
                     weblinklist.Add(weblinks);
