@@ -39,6 +39,7 @@ namespace ImportTools.Helpers
                     Globals.RawConfig = new List<MappingConfigField>();
                     Globals.Metadata = new MappingConfigMetadataContent();
                     ReadConfig(Globals);
+                    SetFileExtensionIfnotExist(Globals);
                     switch (Globals.FileLocationType.ToUpper())
                     {
                         case "SHAREDPATH":
@@ -225,6 +226,36 @@ namespace ImportTools.Helpers
             }
         }
 
+        private static void SetFileExtensionIfnotExist(Globals globals)
+        {
+            string fileextention;
+
+            switch (globals.FileFormat)
+            {
+                case "MDB":
+                case "MDBCORVEL":
+                    fileextention = ".ACCDB";
+                    break;
+
+                case "XML":
+                    fileextention = ".xml";
+                    break;
+
+                case "CSV":
+                    fileextention = ".csv";
+                    break;
+
+                default:
+                    fileextention = ".txt";
+                    break;
+            }
+
+            if (!globals.Inputfilename.ToUpper().Contains(fileextention.ToUpper()))
+            {
+                globals.Inputfilename = globals.Inputfilename + fileextention;
+            }
+        }
+
         private static string CreateFileName(Globals globals)
         {
             return globals.Inputfilename + "."+ globals.OptionSetId;
@@ -321,6 +352,7 @@ namespace ImportTools.Helpers
                         fileextention = "txt";
                         break;
                 }
+
                 string filename = Globals.Inputfilename;
 
                 if (!string.IsNullOrEmpty(Globals.S3AccessKey) && !string.IsNullOrEmpty(Globals.S3SecretKey))
