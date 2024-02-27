@@ -39,6 +39,7 @@ namespace ImportTools.Helpers
                     Globals.RawConfig = new List<MappingConfigField>();
                     Globals.Metadata = new MappingConfigMetadataContent();
                     ReadConfig(Globals);
+                    SetFileExtensionIfnotExist(Globals);
                     switch (Globals.FileLocationType.ToUpper())
                     {
                         case "SHAREDPATH":
@@ -216,7 +217,6 @@ namespace ImportTools.Helpers
         //sbose34 added a paramter Globals class 
         private static void DownloadFileFromSharedPath(string filepath, Globals Globals)
         {
-            SetFileExtensionIfnotExist(Globals);
             filepath = Path.Combine(filepath, Globals.Inputfilename);
             if (File.Exists(filepath))
             {
@@ -316,7 +316,6 @@ namespace ImportTools.Helpers
         private static void DownloadDirectory(SftpClient client, string source, string destination, Globals Globals)
         {
             var files = client.ListDirectory(source);
-            SetFileExtensionIfnotExist(Globals);
             foreach (var file in files)
             {
                 if (!file.IsDirectory && !file.IsSymbolicLink && DownloadFile(client, file, destination, Globals))
@@ -354,7 +353,6 @@ namespace ImportTools.Helpers
                         break;
                 }
 
-                SetFileExtensionIfnotExist(Globals);
                 string filename = Globals.Inputfilename;
 
                 if (!string.IsNullOrEmpty(Globals.S3AccessKey) && !string.IsNullOrEmpty(Globals.S3SecretKey))
