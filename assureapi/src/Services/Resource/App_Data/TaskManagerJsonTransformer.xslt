@@ -342,6 +342,14 @@
         "key": "codes"
         }
       </xsl:when>
+      <xsl:when test=".='multiuserlookup'">
+			"type": "userlookup",
+			"mode": 1,
+			"viewMode": 1,
+			"lookupType": 1,
+			"selectionType": 1,
+			"useroption": "all"
+	  </xsl:when>			
       <xsl:when test=".='textml'">
         <xsl:choose>
           <xsl:when test="../@AllowFormatText='true'">
