@@ -216,12 +216,43 @@ namespace ImportTools.Helpers
         //sbose34 added a paramter Globals class 
         private static void DownloadFileFromSharedPath(string filepath, Globals Globals)
         {
+            SetFileExtensionIfnotExist(Globals);
             filepath = Path.Combine(filepath, Globals.Inputfilename);
             if (File.Exists(filepath))
             {
                 byte[] filebytes = System.IO.File.ReadAllBytes(filepath);
                 string filename = CreateFileName(Globals);
                 CreateFile(filebytes, filename, Globals);
+            }
+        }
+
+        private static void SetFileExtensionIfnotExist(Globals globals)
+        {
+            string fileextention;
+
+            switch (globals.FileFormat)
+            {
+                case "MDB":
+                case "MDBCORVEL":
+                    fileextention = ".ACCDB";
+                    break;
+
+                case "XML":
+                    fileextention = ".xml";
+                    break;
+
+                case "CSV":
+                    fileextention = ".csv";
+                    break;
+
+                default:
+                    fileextention = ".txt";
+                    break;
+            }
+
+            if (!globals.Inputfilename.ToUpper().Contains(fileextention.ToUpper()))
+            {
+                globals.Inputfilename = globals.Inputfilename + fileextention;
             }
         }
 
@@ -285,6 +316,7 @@ namespace ImportTools.Helpers
         private static void DownloadDirectory(SftpClient client, string source, string destination, Globals Globals)
         {
             var files = client.ListDirectory(source);
+            SetFileExtensionIfnotExist(Globals);
             foreach (var file in files)
             {
                 if (!file.IsDirectory && !file.IsSymbolicLink && DownloadFile(client, file, destination, Globals))
@@ -321,6 +353,8 @@ namespace ImportTools.Helpers
                         fileextention = "txt";
                         break;
                 }
+
+                SetFileExtensionIfnotExist(Globals);
                 string filename = Globals.Inputfilename;
 
                 if (!string.IsNullOrEmpty(Globals.S3AccessKey) && !string.IsNullOrEmpty(Globals.S3SecretKey))
