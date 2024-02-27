@@ -9307,14 +9307,19 @@
         }
       ],
       "displayColumnHeads": false,
+      "DisplayHeaderRecord": true,
       "searchCategory": "funds",
       "searchName": "",
       "postextractruleengine": false,
       "preextractruleengine": true,
       "sortcolumns": "ccf2b89e7ea4a86737123accd06c62dc4b1cfec62a9eb0c1",
       "PrimaryFields": [ "ControlNumber" ],
+      "IsGroupHeader": true,
+
       "headerRecords": [
         {
+          "IsGroupHeader": true,
+
           "headerFields": [
             {
               "key": "ConstantHeader",
@@ -9323,11 +9328,60 @@
               "profile": "DefaultConstantH"
             },
             {
+              "key": "Filler",
+              "source": "",
               "fieldLink": "",
+              "ValueFn": "",
+              "profile": "Fixed1SpaceProfile"
+            },
+            {
+              "key": "Origin",
+              "source": "",
+              "fieldLink": "",
+              "ValueFn": "",
+              "profile": "DefaultConstantHeaderOrigin"
+            },
+            {
+              "key": "Filler2",
+              "source": "",
+              "fieldLink": "",
+              "ValueFn": "",
+              "profile": "Fixed1SpaceProfile"
+            },
+            {
+              "fieldLink": "BusinessTypeCode",
+              "key": "BusinessTypeCode",
+              "source": "ruleengine",
+              "valueFn": "self",
+              "profile": "Fixed5HeaderProfile"
+            },
+            {
+              "key": "Filler3",
+              "source": "",
+              "fieldLink": "",
+              "ValueFn": "",
+              "profile": "Fixed1SpaceProfile"
+            },
+            {
+              "fieldLink": "EntryDate",
               "key": "CurrentDate",
               "source": "system",
               "valueFn": "currentdate",
-              "profile": "Fixed8LengthMMDDYYYY"
+              "profile": "Fixed8LengthYYYYMMDD"
+            },
+            {
+              "key": "Filler4",
+              "source": "",
+              "fieldLink": "",
+              "ValueFn": "",
+              "profile": "Fixed1SpaceProfile"
+            },
+            {
+              "fieldLink": "",
+              "key": "DateFormat",
+              "source": "",
+              "valueFn": "",
+              "profile": "DefaultConstantHeaderDateFormat"
             }
           ]
         }
@@ -9360,7 +9414,7 @@
         {
           "fieldLink": "ccf2b89e7ea4a86737123accd06c62dc4b1cfec62a9eb0c1",
           "fieldDescription": "Entity/Entity/Entity ID",
-          "Text": "VendorID",          
+          "Text": "VendorID",
           "SourceFieldName": "VendorNumber",
           "Profile": "Fixed10Length"
         },
@@ -10635,6 +10689,17 @@
       "DefaultConstantHeaderH0": {
         "length": 2,
         "DefaultValue": "H0"
+      },
+      "DefaultConstantHeaderDateFormat": {
+        "length": 8,
+        "DefaultValue": "yyyyMMdd"
+      },
+      "DefaultConstantHeaderOrigin": {
+        "length": 3,
+        "DefaultValue": "WC"
+      },
+      "Fixed5HeaderProfile": {
+        "length": 5
       },
       "DefaultConstantTrailerT0": {
         "length": 2,
