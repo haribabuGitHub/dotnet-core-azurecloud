@@ -15,91 +15,35 @@ namespace Claims.DataModel
 	{
 		#region Database Field List
 		private readonly string[,] sFields = {
-														{"ClaimLimit", "CLAIM_LIMIT"},
-														{"NotificationUid", "NOTIFICATION_UID"},
 														{"PolcvgRowId", "POLCVG_ROW_ID"},
 														{"PolicyId", "POLICY_ID"},
 														{"CoverageTypeCode", "COVERAGE_TYPE_CODE"},
-														{"PolicyLimit", "POLICY_LIMIT"},
-														{"OccurrenceLimit", "OCCURRENCE_LIMIT"},
-														{"TotalPayments", "TOTAL_PAYMENTS"},
-														{"Remarks", "REMARKS"},
-														{"Exceptions", "EXCEPTIONS"},
-														{"CancelNoticeDays", "CANCEL_NOTICE_DAYS"},
-														{"SelfInsureDeduct", "SELF_INSURE_DEDUCT"},
-														{"NextPolicyId", "NEXT_POLICY_ID"},
-														{"BrokerName", "BROKER_NAME"},
                                                         {"FaceAmount", "FACE_AMOUNT"},
                                                         {"PaidUpAdds", "PAID_UP_ADDS"},
                                                         {"Dividends", "DIVIDENDS"},
                                                         {"AccidDeathBenefit", "ACCID_DEATH_BENEFIT"},
-                                                        {"CovergeAge", "COVERAGE_AGE"},
-                                                        {"IncludeCoverge", "INCLUDE_COVERAGE"},
+                                                        {"IncludeCoverage", "INCLUDE_COVERAGE"},
                                                         {"BaseBenefitFlag", "BASE_BENEFIT_FLAG"},
                                                         {"AnnuityDateOfDeath", "ANNUITY_DATE_OF_DEATH"},
                                                         {"AnnuityAsOfDate", "ANNUITY_AS_OF_DATE"},
                                                         {"DodValue", "DOD_VALUE"},
                                                         {"AsOfValue", "AS_OF_VALUE"},
                                                         {"Principal", "PRINCIPAL"},
-                                                        {"CurrentValuePercentTotal", "CURRENT_VALUE_PERCENT_TOTAL"},
-                                                        {"PolicyCurrentValue", "POLICY_CURRENT_VALUE"},
-                                                        {"PolicyAsOfDeath", "POLICY_AS_OF_DATE"},
-                                                        {"SectionNumCode", "SECTION_NUMBER_CODE"},
                                                         {"PolicyUnitRowId", "POLICY_UNIT_ROW_ID"},
-                                                        {"PerPersonLimit","PER_PERSON_LIMIT"} ,  
                                                         {"EffectiveDate", "EFFECTIVE_DATE"},
 														{"ExpirationDate", "EXPIRATION_DATE"},
-														{"Limit", "LIMIT"},
 														{"OrginialPremium", "ORIGINAL_PREMIUM"},
-														{"WrittenPremium", "WRITTEN_PREMIUM"},
-														{"FullTermPremium", "FULL_TERM_PREMIUM"},
-														{"TotalWrittenPremium", "TOTAL_WRITTEN_PREMIUM"},
-														{"Exposure", "EXPOSURE"},
-														{"ChangeDate", "CHANGE_DATE"},
-                                                        {"CvgSequenceNo","CVG_SEQUENCE_NO"},
-                                                        {"TransSequenceNo","TRANS_SEQ_NO"},
                                                         {"CoverageText", "COVERAGE_TEXT"},
                                                         {"CvgClassCode","COVERAGE_CLASS_CODE"},
-                                                        {"LimitCovA","LIMIT_COVA"},
-                                                        {"LimitCovB","LIMIT_COVB"},
-                                                        {"LimitCovC","LIMIT_COVC"},
-                                                        {"LimitCovD","LIMIT_COVD"},
-                                                        {"LimitCovE","LIMIT_COVE"},
-                                                        {"LimitCovF","LIMIT_COVF"},
-                                                        {"WcDedAmt","WC_DED_AMT"},
-                                                        {"WcDedAggr","WC_DED_AGGR"},														
-                                                        {"Extenddate", "EXTEND_DATE"},
-                                                        {"TransDate", "TRANS_DATE"},
                                                         {"CvgStatus", "CVG_STATUS"},
                                                         {"State", "STATE_ID"},
-                                                        {"EntryDate", "ENTRY_DATE"},
-                                                        {"AccountingDate", "ACCOUNTING_DATE"},
-                                                        {"AnnualStmnt", "ANNUAL_STMNT"},													
                                                         {"ProductLine","PRODLINE"},
-                                                        {"Asline","ASLINE"},
                                                         {"SubLine","SUB_LINE"}, 
-                                                        {"CoverageKey","COVERAGE_KEY"},   
-                                                        {"Reinsurance","REINSURANCE_CODE"},
-														{"RetroDate","RETRO_DATE"},   
-                                                        {"TailDate","TAIL_DATE"},   
-														{"DeductibleType", "DED_TYPE_CODE"},
-                                                        {"ClaimsMadeInd","CLAIMS_MADE_IND"},
                                                         {"AddedByUser", "ADDED_BY_USER"},
 														{"UpdatedByUser", "UPDATED_BY_USER"},
                                                         {"DttmRcdAdded", "DTTM_RCD_ADDED"},
 														{"DttmRcdLastUpd", "DTTM_RCD_LAST_UPD"}
 		};
-
-        /// <summary>
-        /// The ClaimLimit.
-        /// </summary>
-		public double ClaimLimit{get{return GetFieldDouble("CLAIM_LIMIT");}set{SetField("CLAIM_LIMIT",value);}}
-
-        /// <summary>
-        /// The NotificationUid.
-        /// </summary>
-		[ExtendedTypeAttribute(RMExtType.Code,"RM_SYS_USERS")]
-		public int NotificationUid{get{return GetFieldInt("NOTIFICATION_UID");}set{SetField("NOTIFICATION_UID",value);}}
 
         /// <summary>
         /// The PolcvgRowId.
@@ -121,41 +65,6 @@ namespace Claims.DataModel
         /// </summary>
         [ExtendedTypeAttribute(RMExtType.Code,"COVERAGE_TYPE")]
         public int CoverageTypeCode{get{return GetFieldInt("COVERAGE_TYPE_CODE");}set{SetField("COVERAGE_TYPE_CODE",value);}}
-
-        /// <summary>
-        /// The PolicyLimit
-        /// </summary>
-		public double PolicyLimit{get{return GetFieldDouble("POLICY_LIMIT");}set{SetField("POLICY_LIMIT",value);}}
-
-        /// <summary>
-        /// The OccurrenceLimit.
-        /// </summary>
-		public double OccurrenceLimit{get{return GetFieldDouble("OCCURRENCE_LIMIT");}set{SetField("OCCURRENCE_LIMIT",value);}}
-
-        /// <summary>
-        /// The TotalPayments.
-        /// </summary>
-		public double TotalPayments{get{return GetFieldDouble("TOTAL_PAYMENTS");}set{SetField("TOTAL_PAYMENTS",value);}}
-
-        /// <summary>
-        /// The Remarks.
-        /// </summary>
-		public string Remarks{get{return GetFieldString("REMARKS");}set{SetField("REMARKS",value);}}
-
-        /// <summary>
-        /// The Exceptions.
-        /// </summary>
-		public string Exceptions{get{return GetFieldString("EXCEPTIONS");}set{SetField("EXCEPTIONS",value);}}
-
-        /// <summary>
-        /// The CancelNoticeDays.
-        /// </summary>
-		public int CancelNoticeDays{get{return GetFieldInt("CANCEL_NOTICE_DAYS");}set{SetField("CANCEL_NOTICE_DAYS",value);}}
-
-        /// <summary>
-        /// The SelfInsureDeduct.
-        /// </summary>
-		public double SelfInsureDeduct{get{return GetFieldDouble("SELF_INSURE_DEDUCT");}set{SetField("SELF_INSURE_DEDUCT",value);}}
 
         /// <summary>
         /// The FaceAmount.
@@ -188,11 +97,6 @@ namespace Claims.DataModel
         public double AccidDeathBenefit { get { return GetFieldDouble("ACCID_DEATH_BENEFIT"); } set { SetField("ACCID_DEATH_BENEFIT", value); } }
 
         /// <summary>
-        /// The CovergeAge.
-        /// </summary>
-        public double CovergeAge { get { return GetFieldDouble("COVERAGE_AGE"); } set { SetField("COVERAGE_AGE", value); } }
-
-        /// <summary>
         /// The AnnuityDateOfDeath.
         /// </summary>
         public string AnnuityDateOfDeath { get { return GetFieldString("ANNUITY_DATE_OF_DEATH"); } set { SetField("ANNUITY_DATE_OF_DEATH", Conversion.GetDate(value)); } }
@@ -218,43 +122,6 @@ namespace Claims.DataModel
         public double Principal { get { return GetFieldDouble("PRINCIPAL"); } set { SetField("PRINCIPAL", value); } }
 
         /// <summary>
-        /// The CurrentValuePercentTotal.
-        /// </summary>
-        public double CurrentValuePercentTotal { get { return GetFieldDouble("CURRENT_VALUE_PERCENT_TOTAL"); } set { SetField("CURRENT_VALUE_PERCENT_TOTAL", value); } }
-
-        /// <summary>
-        /// The PolicyCurrentValue.
-        /// </summary>
-        public double PolicyCurrentValue { get { return GetFieldDouble("POLICY_CURRENT_VALUE"); } set { SetField("POLICY_CURRENT_VALUE", value); } }
-
-        /// <summary>
-        /// The PolicyAsOfDeath.
-        /// </summary>
-        public string PolicyAsOfDeath { get { return GetFieldString("POLICY_AS_OF_DATE"); } set { SetField("POLICY_AS_OF_DATE", Conversion.GetDate(value)); } }
-
-        /// <summary>
-        /// The NextPolicyId.
-        /// </summary>
-        [ExtendedTypeAttribute(RMExtType.ChildLink,"Policy")]
-		public int NextPolicyId{get{return GetFieldInt("NEXT_POLICY_ID");}set{SetField("NEXT_POLICY_ID",value);}}
-
-        /// <summary>
-        /// The BrokerName.
-        /// </summary>
-		public string BrokerName{get{return GetFieldString("BROKER_NAME");}set{SetField("BROKER_NAME",value);}}
-
-        /// <summary>
-        /// The SectionNumCode.
-        /// </summary>     
-        [ExtendedTypeAttribute(RMExtType.Code, "SECTION_NUMBER")]
-        public int SectionNumCode { get { return GetFieldInt("SECTION_NUMBER_CODE"); } set { SetField("SECTION_NUMBER_CODE", value); } }
-
-        /// <summary>
-        /// The PerPersonLimit.
-        /// </summary>
-        public double PerPersonLimit { get { return GetFieldDouble("PER_PERSON_LIMIT"); } set { SetField("PER_PERSON_LIMIT", value); } }
-
-        /// <summary>
         /// The EffectiveDate.
         /// </summary>
         public string EffectiveDate { get { return GetFieldString("EFFECTIVE_DATE"); } set { SetField("EFFECTIVE_DATE", Conversion.GetDate(value)); } }
@@ -265,49 +132,9 @@ namespace Claims.DataModel
         public string ExpirationDate { get { return GetFieldString("EXPIRATION_DATE"); } set { SetField("EXPIRATION_DATE", Conversion.GetDate(value)); } }
 
         /// <summary>
-        /// The Limit.
-        /// </summary>
-        public double Limit { get { return GetFieldDouble("LIMIT"); } set { SetField("LIMIT", value); } }
-
-        /// <summary>
         /// The OrginialPremium.
         /// </summary>
         public double OrginialPremium { get { return GetFieldDouble("ORIGINAL_PREMIUM"); } set { SetField("ORIGINAL_PREMIUM", value); } }
-
-        /// <summary>
-        /// The WrittenPremium.
-        /// </summary>
-        public double WrittenPremium { get { return GetFieldDouble("WRITTEN_PREMIUM"); } set { SetField("WRITTEN_PREMIUM", value); } }
-
-        /// <summary>
-        /// The FullTermPremium.
-        /// </summary>
-        public double FullTermPremium { get { return GetFieldDouble("FULL_TERM_PREMIUM"); } set { SetField("FULL_TERM_PREMIUM", value); } }
-
-        /// <summary>
-        /// The TotalWrittenPremium.
-        /// </summary>
-        public double TotalWrittenPremium { get { return GetFieldDouble("TOTAL_WRITTEN_PREMIUM"); } set { SetField("TOTAL_WRITTEN_PREMIUM", value); } }
-
-        /// <summary>
-        /// The Exposure.
-        /// </summary>
-        public double Exposure { get { return GetFieldDouble("EXPOSURE"); } set { SetField("EXPOSURE", value); } }
-
-        /// <summary>
-        /// The ChangeDate.
-        /// </summary>
-        public string ChangeDate { get { return GetFieldString("CHANGE_DATE"); } set { SetField("CHANGE_DATE", Conversion.GetDate(value)); } }
-
-        /// <summary>
-        /// The CvgSequenceNo.
-        /// </summary>
-        public string CvgSequenceNo { get { return GetFieldString("CVG_SEQUENCE_NO"); } set { SetField("CVG_SEQUENCE_NO", value); } }
-
-        /// <summary>
-        /// The TransSequenceNo.
-        /// </summary>
-        public string TransSequenceNo { get { return GetFieldString("TRANS_SEQ_NO"); } set { SetField("TRANS_SEQ_NO", value); } }
 
         /// <summary>
         /// The CoverageText.
@@ -320,54 +147,9 @@ namespace Claims.DataModel
         public string CvgClassCode { get { return GetFieldString("COVERAGE_CLASS_CODE"); } set { SetField("COVERAGE_CLASS_CODE", value); } }
 
         /// <summary>
-        /// The LimitCovA.
+        /// The State.
         /// </summary>
-        public double LimitCovA { get { return GetFieldDouble("LIMIT_COVA"); } set { SetField("LIMIT_COVA", value); } }
-
-        /// <summary>
-        /// The LimitCovB.
-        /// </summary>
-        public double LimitCovB { get { return GetFieldDouble("LIMIT_COVB"); } set { SetField("LIMIT_COVB", value); } }
-
-        /// <summary>
-        /// The LimitCovC.
-        /// </summary>
-        public double LimitCovC { get { return GetFieldDouble("LIMIT_COVC"); } set { SetField("LIMIT_COVC", value); } }
-
-        /// <summary>
-        /// The LimitCovD.
-        /// </summary>
-        public double LimitCovD { get { return GetFieldDouble("LIMIT_COVD"); } set { SetField("LIMIT_COVD", value); } }
-
-        /// <summary>
-        /// The LimitCovE.
-        /// </summary>
-        public double LimitCovE { get { return GetFieldDouble("LIMIT_COVE"); } set { SetField("LIMIT_COVE", value); } }
-
-        /// <summary>
-        /// The LimitCovF.
-        /// </summary>
-        public double LimitCovF { get { return GetFieldDouble("LIMIT_COVF"); } set { SetField("LIMIT_COVF", value); } }
-
-        /// <summary>
-        /// The WcDedAmt.
-        /// </summary>
-        public double WcDedAmt { get { return GetFieldDouble("WC_DED_AMT"); } set { SetField("WC_DED_AMT", value); } }
-
-        /// <summary>
-        /// The WcDedAggr.
-        /// </summary>
-        public double WcDedAggr { get { return GetFieldDouble("WC_DED_AGGR"); } set { SetField("WC_DED_AGGR", value); } }
-
-        /// <summary>
-        /// The TransDate.
-        /// </summary>
-        public string TransDate { get { return GetFieldString("TRANS_DATE"); } set { SetField("TRANS_DATE", Common.Conversion.GetDate(value)); } }
-
-        /// <summary>
-        /// The Extenddate.
-        /// </summary>
-        public string Extenddate { get { return GetFieldString("EXTEND_DATE"); } set { SetField("EXTEND_DATE", Common.Conversion.GetDate(value)); } }
+        public string State { get { return GetFieldString("STATE_ID"); } set { SetField("STATE_ID", value); } }
 
         /// <summary>
         /// The CvgStatus.
@@ -375,34 +157,9 @@ namespace Claims.DataModel
         public string CvgStatus { get { return GetFieldString("CVG_STATUS"); } set { SetField("CVG_STATUS", value); } }
 
         /// <summary>
-        /// The AccountingDate.
-        /// </summary>
-        public string AccountingDate { get { return GetFieldString("ACCOUNTING_DATE"); } set { SetField("ACCOUNTING_DATE", Common.Conversion.GetDate(value)); } }
-
-        /// <summary>
-        /// The AnnualStmnt.
-        /// </summary>
-        public double AnnualStmnt { get { return GetFieldDouble("ANNUAL_STMNT"); } set { SetField("ANNUAL_STMNT", value); } }
-
-        /// <summary>
-        /// The State.
-        /// </summary>
-        public string State { get { return GetFieldString("STATE_ID"); } set { SetField("STATE_ID", value); } }
-
-        /// <summary>
-        /// The EntryDate.
-        /// </summary>
-        public string EntryDate { get { return GetFieldString("ENTRY_DATE"); } set { SetField("ENTRY_DATE", Common.Conversion.GetDate(value)); } }
-
-        /// <summary>
         /// The ProductLine.
         /// </summary>
         public string ProductLine { get { return GetFieldString("PRODLINE"); } set { SetField("PRODLINE", value); } }
-
-        /// <summary>
-        /// The Asline.
-        /// </summary>
-        public double Asline { get { return GetFieldDouble("ASLINE"); } set { SetField("ASLINE", value); } }
 
         /// <summary>
         /// The SubLine.
@@ -418,39 +175,7 @@ namespace Claims.DataModel
         /// The DateOfLoss.
         /// </summary>
         public string DateOfLoss { get; set; } = string.Empty;
-        /// <summary>
-        /// The CoverageKey.
-        /// </summary>
-        public string CoverageKey { get { return GetFieldString("COVERAGE_KEY"); } set { SetField("COVERAGE_KEY", value); } }
-
-        /// <summary>
-        /// The Reinsurance.
-        /// </summary>
-        [ExtendedTypeAttribute(RMExtType.Code, "YES_NO")]
-        public int Reinsurance { get { return GetFieldInt("REINSURANCE_CODE"); } set { SetField("REINSURANCE_CODE", value); } } 
-
-        /// <summary>
-        /// The RetroDate.
-        /// </summary>
-        public string RetroDate { get { return GetFieldString("RETRO_DATE"); } set { SetField("RETRO_DATE", Conversion.GetDate(value)); } }
-
-        /// <summary>
-        /// The TailDate.
-        /// </summary>
-        public string TailDate { get { return GetFieldString("TAIL_DATE"); } set { SetField("TAIL_DATE", Conversion.GetDate(value)); } }
-
-        /// <summary>
-        /// The DeductibleType.
-        /// </summary>
-        [ExtendedTypeAttribute(RMExtType.Code, "DEDUCTIBLE_TYPE")]
-        public int DeductibleType { get { return GetFieldInt("DED_TYPE_CODE"); } set { SetField("DED_TYPE_CODE", value); } }
-
-        /// <summary>
-        /// The ClaimsMadeInd.
-        /// </summary>
-        [ExtendedTypeAttribute(RMExtType.Code, "YES_NO")]
-        public int ClaimsMadeInd { get { return GetFieldInt("CLAIMS_MADE_IND"); } set { SetField("CLAIMS_MADE_IND", value); } }
-
+        
         /// <summary>
         /// The AddedByUser.
         /// </summary>
@@ -474,8 +199,6 @@ namespace Claims.DataModel
         #endregion
 
         private readonly string[,] sChildren = {
-                                      { "PolCovLimitList", "PolCovLimitList" },
-                                      { "PsDownloadXMLDataList", "PsDownloadXMLDataList" },
                                       {"CoverageXBenefitLC","CoverageXBenefitLC"}
                                      };
 
@@ -500,16 +223,7 @@ namespace Claims.DataModel
             }
             return string.Empty;
         }
-        public PsDownloadXmlDataList PsDownloadXMLDataList
-        {
-            get
-            {
-                PsDownloadXmlDataList objList = base.m_Children["PsDownloadXMLDataList"] as PsDownloadXmlDataList;
-                if (!base.IsNew && (objList as IDataModel).IsStale)
-                    objList.SQLFilter = PsDownloadXmlData.ParentKeyFieldName + "=" + this.KeyFieldValue + " AND " + PsDownloadXmlData.ParentNameFieldName + "=" + this.Context.LocalCache.GetTableId(this.Table);
-                return objList;
-            }
-        }
+        
 		internal PolicyXCvgTypeLC(bool isLocked,Context context):base(isLocked, context)
 		{
 			this.Initialize();
@@ -577,26 +291,6 @@ namespace Claims.DataModel
             //END Rahul rgupta221 HMI Gap 2 Cyber Life Policy Download--Benefit Info
             switch (childName)
             {
-
-                case "PolCovLimitList":
-                    if (isNew)
-                        foreach (PolCovLimit item in (childValue as PolCovLimitList))
-                        {
-                            item.PolicyKey = GetPolicyKey();
-                            item.CoverageKey = this.CoverageKey;
-                        }
-                    (childValue as IPersistence).Save();
-
-                    break;
-                case "PsDownloadXMLDataList":
-                    if (isNew)
-                        foreach (PsDownloadXmlData item in (childValue as PsDownloadXmlDataList))
-                        {
-                            item.TableRowID = this.PolcvgRowId;
-                            item.TableID = this.Context.LocalCache.GetTableId(this.Table);
-                        }
-                    (childValue as IPersistence).Save();
-                    break;
                 case "CoverageXBenefitLC":
                     if (bIsNewAndModified)
                         (childValue as CoverageXBenefitLC).PolCvgRowId = this.PolcvgRowId;
@@ -604,44 +298,6 @@ namespace Claims.DataModel
                     break;
             }
             base.OnChildPostSave(childName, childValue, isNew);
-        }
-
-        /// <summary>
-        /// The PolCovLimitList.
-        /// </summary>
-        public PolCovLimitList PolCovLimitList
-        {
-            get
-            {
-                PolCovLimitList objList = base.m_Children["PolCovLimitList"] as PolCovLimitList;
-                if (!base.IsNew && (objList as IDataModel).IsStale)
-                    objList.SQLFilter = "POLICY_KEY" + "='" + GetPolicyKey() + "' AND COVERAGE_KEY='" + this.CoverageKey + "'";
-                return objList;
-            }
-        }
-
-        /// <summary>
-        /// The OnChildItemAdded.
-        /// </summary>
-        /// <param name="childName"></param>
-        /// <param name="itemValue"></param>
-        internal override void OnChildItemAdded(string childName, IDataModel itemValue)
-        {
-            switch (childName)
-            {
-                case "PolCovLimitList":
-                    (itemValue as PolCovLimit).PolicyKey = GetPolicyKey();
-                    (itemValue as PolCovLimit).CoverageKey =this.CoverageKey;
-
-                    break;
-                case "PsDownloadXMLDataList":
-                    (itemValue as PsDownloadXmlData).TableRowID = this.PolcvgRowId;
-                    (itemValue as PsDownloadXmlData).TableID = this.Context.LocalCache.GetTableId(typeof(PolicyXCvgType).Name);
-                    break;
-        
-
-            }
-            base.OnChildItemAdded(childName, itemValue);
         }
 
         /// <summary>
@@ -658,7 +314,6 @@ namespace Claims.DataModel
 			base.Initialize();  
 
 		}
-
 
         /// <summary>
         /// The CoverageXBenefitLC.

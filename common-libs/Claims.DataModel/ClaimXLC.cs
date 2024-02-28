@@ -23,7 +23,7 @@ namespace Claims.DataModel
                                                         {"DeceasedMaritalStatusCode","DECEASED_MARITAL_STATUS"},
                                                         {"SpouseLivingCode","SPOUSE_LIVING"},
                                                         {"SpouseName", "SPOUSE_NAME"},
-                                                        {"SpouseDod", "SPOUSE_D0D"},
+                                                        {"SpouseDod", "SPOUSE_DOD"},
                                                         {"BenKnownByFlag","BEN_KNOWN_BY_FLAG"},
                                                         {"POEClaimFlag","POE_CLAIM_FLAG"},
                                                         {"DeceasedChildren", "DECEASED_CHILD_NAME"},
@@ -52,7 +52,7 @@ namespace Claims.DataModel
         [ExtendedTypeAttribute(RMExtType.Code, "SPOUSE_LIVING")]
         public int SpouseLivingCode { get { return GetFieldInt("SPOUSE_LIVING"); } set { SetField("SPOUSE_LIVING", value); } }
         public string SpouseName { get { return GetFieldString("SPOUSE_NAME"); } set { SetField("SPOUSE_NAME", value); } }
-        public string SpouseDod { get { return GetFieldString("SPOUSE_D0D"); } set { SetField("SPOUSE_D0D", Conversion.GetDate(value)); } }
+        public string SpouseDod { get { return GetFieldString("SPOUSE_DOD"); } set { SetField("SPOUSE_DOD", Conversion.GetDate(value)); } }
         public bool BeneficiaryKnownByCallerFlag { get { return GetFieldBool("BEN_KNOWN_BY_FLAG"); } set { SetField("BEN_KNOWN_BY_FLAG", value); } }
         public bool POEClaimFlag { get { return GetFieldBool("POE_CLAIM_FLAG"); } set { SetField("POE_CLAIM_FLAG", value); } }
         public string DeceasedChildren { get { return GetFieldString("DECEASED_CHILD_NAME"); } set { SetField("DECEASED_CHILD_NAME", value); } }
