@@ -490,7 +490,7 @@ namespace Utilities.API.Helpers.TaskManager
             hr.ImportTypeModulesList.ForEach(importType =>
             {
                 suppReq.ImportExportType = ImportExport.IMPORT;
-                suppReq.TaskTypeText = TMConstants.HRConst.Trim();
+                suppReq.TaskTypeText = TMConstants.HRConst.ToUpper().Trim();
                 suppReq.ImportType = importType.Label;
                 suppReq.ModuleId = Convert.ToInt32(importType.Value);
 
