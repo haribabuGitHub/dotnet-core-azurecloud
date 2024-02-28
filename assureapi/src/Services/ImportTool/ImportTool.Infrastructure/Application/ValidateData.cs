@@ -75,7 +75,7 @@ namespace ImportTool.Infrastructure.Application
                     StateIdValidation(item,userLogin,configKeys,connectionStringKeys,ValidationErrors); 
                     break;
                     case "supptypecode":
-                    CodeIdValidation(item,userLogin,configKeys,connectionStringKeys,ValidationErrors);
+                    CodeIdValidation(item, userLogin, configKeys, connectionStringKeys, ValidationErrors);
                     break;
                 }
             }

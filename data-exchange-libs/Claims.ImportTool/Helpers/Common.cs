@@ -618,7 +618,7 @@ namespace ImportTools.Helpers
                     number.fieldName = config.PropertyName;
                     number.fieldType = config.Type;
                     number.supptablename = config.SuppTableName;
-                    number.value = ValidateNumber(spropertyvalue,requiredfieldvalidation,number);
+                    number.value = ValidateNumber(spropertyvalue, config, requiredfieldvalidation,number);
                     propertyvalue = number;
                     break;
                 case "SUPPTYPECURRENCY":
@@ -807,11 +807,15 @@ namespace ImportTools.Helpers
             return propertyvalue;
         }
 
-        public static dynamic ValidateNumber(string spropertyvalue, List<string> requiredfieldvalidation,dynamic number)
+        public static dynamic ValidateNumber(string spropertyvalue, MappingConfigField config, List<string> requiredfieldvalidation,dynamic number)
         {
-            if (!Information.IsNumeric(spropertyvalue))
+            if (!config.ByPassValidation && !Information.IsNumeric(spropertyvalue))
             {
-                requiredfieldvalidation.Add("Value provided for " + number.fieldName + " in import file must be a number.");
+                requiredfieldvalidation.Add("Value provided for Supplemental Field: " + number.fieldName + " in import file must be a number.");
+            }
+            if (config.SuppTypeMaxLength !=0 && spropertyvalue.Length >= config.SuppTypeMaxLength)
+            {
+                requiredfieldvalidation.Add("Value provided for Supplemental Field: " + number.fieldName + " should be less than "+ config.SuppTypeMaxLength + " digits.");
             }
             return spropertyvalue;
         }

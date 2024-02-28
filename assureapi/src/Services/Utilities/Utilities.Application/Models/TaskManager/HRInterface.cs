@@ -328,6 +328,75 @@ namespace Utilities.Application.Models.TaskManager
         [ImportOptionsetProperty("FileLength")]
         public int FileLength { get; set; }
 
+        [OptionsetPropertyAttribute]
+        [ImportOptionsetProperty("TextSuppA")]
+        public int TextSuppA { get; set; }
+
+        [OptionsetPropertyAttribute]
+        [ImportOptionsetProperty("TextSuppB")]
+        public int TextSuppB { get; set; }
+
+        [OptionsetPropertyAttribute]
+        [ImportOptionsetProperty("TextSuppC")]
+        public int TextSuppC { get; set; }
+
+        [OptionsetPropertyAttribute]
+        [ImportOptionsetProperty("TextSuppD")]
+        public int TextSuppD { get; set; }
+
+        [OptionsetPropertyAttribute]
+        [ImportOptionsetProperty("TextSuppE")]
+        public int TextSuppE { get; set; }
+
+        [OptionsetPropertyAttribute]
+        [ImportOptionsetProperty("TextSuppF")]
+        public int TextSuppF { get; set; }
+
+        [OptionsetPropertyAttribute]
+        [ImportOptionsetProperty("TextSuppG")]
+        public int TextSuppG { get; set; }
+
+        [OptionsetPropertyAttribute]
+        [ImportOptionsetProperty("TextSuppH")]
+        public int TextSuppH { get; set; }
+
+        [OptionsetPropertyAttribute]
+        [ImportOptionsetProperty("TextSuppI")]
+        public int TextSuppI { get; set; }
+
+        [OptionsetPropertyAttribute]
+        [ImportOptionsetProperty("TextSuppJ")]
+        public int TextSuppJ { get; set; }
+
+        [OptionsetPropertyAttribute]
+        [ImportOptionsetProperty("TextSuppK")]
+        public int TextSuppK { get; set; }
+
+        [OptionsetPropertyAttribute]
+        [ImportOptionsetProperty("DateSuppL")]
+        public int DateSuppL { get; set; }
+		
+		/// <summary>
+        /// Employee Dynamic Supplementals.
+        /// </summary>
+        public DASupplementals EmployeeImportDynamicSupplementals { get; set; }
+
+        /// <summary>
+        /// Payment Dynamic Supplementals for Importfile.
+        /// </summary>
+        public DASupplementals PaymentImportDynamicSupplementals { get; set; }
+
+        /// <summary>
+        /// Gets or sets Import Type Id.
+        /// </summary>
+        public List<SubTaskType> ImportTypeModulesList { get; set; }
+
+        /// <summary>
+        /// Gets or Sets Update Closed Claims
+        /// </summary>
+        [OptionsetPropertyAttribute]
+        [ImportOptionsetProperty("UpdateClosedClaims")]
+        public bool UpdateClosedClaims { get; set; }
         #endregion
 
 

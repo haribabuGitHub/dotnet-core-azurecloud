@@ -73,7 +73,7 @@ namespace Utilities.API.Helpers.TaskManager
 
             if (subTaskType.ToUpper() == TMConstants.SubTaskImport)
             {
-                BindImportData(hr, userLogin);
+                BindImportData(hr, userLogin, optionsetId, optionSet, configName);
             }
             else
             {
@@ -119,6 +119,22 @@ namespace Utilities.API.Helpers.TaskManager
             if (hr.TaskManager.SubTaskType.ToUpper() == TMConstants.SubTaskImport)
             {
                 objTMModel.ImportToolsOptionset = HRImportOptionSet(hr, userLogin);
+                objTMModel.ProcessDynamicSupplementals = true;
+                hr.ImportTypeModulesList = GetModuleDetails(objTMModel, userLogin);
+                objTMModel.DynamicSuppModuleId = Convert.ToInt32(hr.ImportTypeModulesList.Find(x => x.Label.Equals(hr.ImportTypeA)).Value);
+
+                if (hr.ImportTypeA.ToLower().Equals("employee"))
+                {
+                    importExtract.ValidateDynamicSupplementals(hr.EmployeeImportDynamicSupplementals, userLogin);
+                    SetSupplementalProp(hr.EmployeeImportDynamicSupplementals, hr.ImportTypeA);
+                    objTMModel.DynamicSupplementals = hr.EmployeeImportDynamicSupplementals;
+                }
+                else
+                {
+                    importExtract.ValidateDynamicSupplementals(hr.PaymentImportDynamicSupplementals, userLogin);
+                    SetSupplementalProp(hr.PaymentImportDynamicSupplementals, hr.ImportTypeA);
+                    objTMModel.DynamicSupplementals = hr.PaymentImportDynamicSupplementals;
+                }
             }
             else if (hr.TaskManager.SubTaskType.ToUpper() == TMConstants.SubTaskExtract)
             {
@@ -156,6 +172,34 @@ namespace Utilities.API.Helpers.TaskManager
 
             importExtract.ProcessRequest(objTMModel, hr.TaskManager.CronExpression, hr.TaskManager.CronType, configKeys);
             return false;
+        }
+
+        /// <summary>
+        /// Sets the Supplementals Property.
+        /// </summary>
+        /// <param name="daSupplementals">daSupplementals.</param>
+        /// <param name="importType">importType.</param>
+        private static void SetSupplementalProp(DASupplementals daSupplementals, string importType)
+        {
+            daSupplementals.SupplementalsInfo.ForEach(suppInfo =>
+            {
+                var suppFields = suppInfo.SuppMapping.Where(x => x.MapFlag && x.DynamicSupplemental && x.Type == "SUPPTYPENUMBER");
+                if (suppFields.ToString() != null)
+                {
+                    List<ImportTools.Models.MappingConfigField> mappedFields = suppFields.ToList();
+                    mappedFields.ForEach(x =>
+                    {
+                        if (importType.ToLower() == "employee")
+                        {
+                            x.SuppTypeMaxLength = 10;
+                        }
+                        else
+                        {
+                            x.ByPassValidation = true;
+                        }
+                    });
+                }
+            });
         }
 
         /// <summary>
@@ -264,30 +308,7 @@ namespace Utilities.API.Helpers.TaskManager
         /// <param name="configName">configName.</param>
         private static void BindExtractData(HRInterface objHR, UserLogin userlogin, int optionsetId, ImportExtractOptions optionSet, string configName)
         {
-            Dictionary<string, int> dictParams = new Dictionary<string, int>
-                {
-                    { "TASK_TYPE_ID", optionSet.TaskTypeId },
-                };
-
-            StringBuilder sSQL = new StringBuilder();
-            sSQL.Append(" SELECT MODULE_ID,MODULE_NAME FROM DA_TASK_SUBTASK_MODULE_MAP WHERE TASK_TYPE_ID = ~TASK_TYPE_ID~ ");
-            if (optionSet.SubTaskTypeId != 0)
-            {
-                sSQL.Append(" AND SUB_TASK_ID = ~SUB_TASK_ID~ ");
-                dictParams.Add("SUB_TASK_ID", optionSet.SubTaskTypeId);
-            }
-
-            List<SubTaskType> exportTypes = new List<SubTaskType>();
-            using DbReader objReader = DbFactory.ExecuteReader(userlogin.ConnectionStrings.TaskManagerDataSource, sSQL.ToString(), dictParams);
-
-            while (objReader.Read())
-            {
-                string moduleName = objReader.GetString("MODULE_NAME");
-                string moduleId = objReader.GetInt32("MODULE_ID").ToString();
-                exportTypes.Add(new SubTaskType() { Label = moduleName, Value = moduleId });
-            }
-
-            objHR.ExportTypeList = exportTypes;
+            objHR.ExportTypeList = GetModuleDetails(optionSet, userlogin);
 
             if (optionsetId >= 0)
             {
@@ -344,10 +365,7 @@ namespace Utilities.API.Helpers.TaskManager
                 }
                 else
                 {
-                    suppReq.TaskTypeText = TMConstants.HRConst.Trim().ToUpper();
-                    suppReq.FileFormat = objHR.FileFormat.ShortCode;
-                    suppReq.ImportType = objHR.ImportTypeA;
-                    suppReq.ImportExportType = ImportExport.IMPORT;
+                    BindImportSupplementals(objHR, suppReq, helper);
                 }
             }
         }
@@ -385,7 +403,7 @@ namespace Utilities.API.Helpers.TaskManager
             return optionSet;
         }
 
-        private static void BindImportData(HRInterface objRequest, UserLogin userLogin)
+        private static void BindImportData(HRInterface objRequest, UserLogin userLogin, int optionsetId, ImportExtractOptions optionSet, string configName)
         {
             List<string> importTypeSCodes = new List<string>();
             List<string> tasktypeSCodes = new List<string>();
@@ -428,6 +446,67 @@ namespace Utilities.API.Helpers.TaskManager
                 objRequest.ModeTypeA.ShortCode = shortCode;
                 objRequest.ModeTypeA.Desc = codeDesc;
             }
+
+            // Same as Mode Type these should not be empty.
+            objRequest.WorkDaysPerWeek = string.IsNullOrEmpty(objRequest.WorkDaysPerWeek) ? "5" : objRequest.WorkDaysPerWeek;
+            objRequest.EmployeeMatchCriteria = string.IsNullOrEmpty(objRequest.EmployeeMatchCriteria) ? "EmpNumber" : objRequest.EmployeeMatchCriteria;
+            objRequest.SupervisorMatchCriteria = string.IsNullOrEmpty(objRequest.SupervisorMatchCriteria) ? "FirstAndLastName" : objRequest.SupervisorMatchCriteria;
+            objRequest.ImportTypeModulesList = GetModuleDetails(optionSet, userLogin);
+            if (optionsetId >= 0)
+            {
+                BindDynamicSupplementals(objRequest, userLogin, optionsetId, optionSet, configName);
+            }
+        }
+
+        private static List<SubTaskType> GetModuleDetails(ImportExtractOptions optionSet, UserLogin userLogin)
+        {
+            Dictionary<string, int> dictParams = new Dictionary<string, int>
+                {
+                    { "TASK_TYPE_ID", optionSet.TaskTypeId },
+                };
+
+            StringBuilder sSQL = new StringBuilder();
+            sSQL.Append(" SELECT MODULE_ID,MODULE_NAME FROM DA_TASK_SUBTASK_MODULE_MAP WHERE TASK_TYPE_ID = ~TASK_TYPE_ID~ ");
+            if (optionSet.SubTaskTypeId != 0)
+            {
+                sSQL.Append(" AND SUB_TASK_ID = ~SUB_TASK_ID~ ");
+                dictParams.Add("SUB_TASK_ID", optionSet.SubTaskTypeId);
+            }
+
+            List<SubTaskType> subTaskTypes = new List<SubTaskType>();
+            using DbReader objReader = DbFactory.ExecuteReader(userLogin.ConnectionStrings.TaskManagerDataSource, sSQL.ToString(), dictParams);
+            while (objReader.Read())
+            {
+                string moduleName = objReader.GetString("MODULE_NAME");
+                string moduleId = objReader.GetInt32("MODULE_ID").ToString();
+                subTaskTypes.Add(new SubTaskType() { Label = moduleName, Value = moduleId });
+            }
+
+            return subTaskTypes;
+        }
+
+        private static void BindImportSupplementals(HRInterface hr, DASupplementalsInfoRequest suppReq, ImportExtractHelper helper)
+        {
+            hr.ImportTypeModulesList.ForEach(importType =>
+            {
+                suppReq.ImportExportType = ImportExport.IMPORT;
+                suppReq.TaskTypeText = TMConstants.HRConst.Trim();
+                suppReq.ImportType = importType.Label;
+                suppReq.ModuleId = Convert.ToInt32(importType.Value);
+
+                if (suppReq.ModuleId.Equals(4))
+                {
+                    suppReq.FileFormat = "TEXT";
+                    hr.EmployeeImportDynamicSupplementals = helper.GetSupplementalInfo(suppReq);
+                    hr.EmployeeImportDynamicSupplementals ??= new DASupplementals();
+                }
+                else
+                {
+                    suppReq.FileFormat = "CHARACTERS_FILE_FORMAT_79";
+                    hr.PaymentImportDynamicSupplementals = helper.GetSupplementalInfo(suppReq);
+                    hr.PaymentImportDynamicSupplementals ??= new DASupplementals();
+                }
+            });
         }
 
         private static void SetOptionSetForPaymentOrVendorIdExtract(ExtractOptionSetCollection extractToolOptionSetCollection, UserLogin objUser, HRInterface objHr)

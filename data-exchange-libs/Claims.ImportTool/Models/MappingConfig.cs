@@ -125,6 +125,16 @@ namespace ImportTools.Models
         /// Gets or sets value for FieldTypeId.
         /// </summary>
         public int FieldTypeId { get; set; }
+
+        /// <summary>
+        /// Gets or sets whether ByPassValidation is required or not
+        /// </summary>
+        public bool ByPassValidation { get; set; }
+
+        /// <summary>
+        /// Gets or sets Maximum Length for Supplemental Type Number
+        /// </summary>
+        public int SuppTypeMaxLength { get; set; }
     }
 
     public class DynamicSuppCategoriesFromMapping

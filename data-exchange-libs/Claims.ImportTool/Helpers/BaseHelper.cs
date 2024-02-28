@@ -904,6 +904,8 @@ namespace ImportTools.Helpers
                 config.ParentProperty = field.ParentProperty;
                 config.DataBaseFieldSize = field.DataBaseFieldSize;
                 config.Delimeter = Globals.Metadata.MultiCodeSeperator;
+                config.ByPassValidation = field.ByPassValidation;
+                config.SuppTypeMaxLength = field.SuppTypeMaxLength;
             }
         }
 
@@ -996,7 +998,8 @@ namespace ImportTools.Helpers
                 {
                     if (config.Length == null)
                     {
-                        success = ((IDictionary<string, object>)Globals.ImportToolsOptionset).TryGetValue(config.Fieldlink, out object obj);
+                        string key = config.ParentProperty == "supplementals" ? config.SourceFieldName : config.Fieldlink;
+                        success = ((IDictionary<string, object>)Globals.ImportToolsOptionset).TryGetValue(key, out object obj);
                         if (success)
                         {
                             count += Conversion.ConvertObjToInt(obj, Convert.ToInt32(Globals.ClientId));
