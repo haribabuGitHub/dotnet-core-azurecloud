@@ -390,6 +390,13 @@ namespace Utilities.Application.Models.TaskManager
         /// Gets or sets Import Type Id.
         /// </summary>
         public List<SubTaskType> ImportTypeModulesList { get; set; }
+
+        /// <summary>
+        /// Gets or Sets Update Closed Claims
+        /// </summary>
+        [OptionsetPropertyAttribute]
+        [ImportOptionsetProperty("UpdateClosedClaims")]
+        public bool UpdateClosedClaims { get; set; }
         #endregion
 
 

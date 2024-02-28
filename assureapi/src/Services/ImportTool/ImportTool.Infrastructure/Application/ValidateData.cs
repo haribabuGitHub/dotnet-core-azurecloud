@@ -77,9 +77,6 @@ namespace ImportTool.Infrastructure.Application
                     case "supptypecode":
                     CodeIdValidation(item, userLogin, configKeys, connectionStringKeys, ValidationErrors);
                     break;
-                    case "supptypenumber":
-                    SuppTypeNumberValidation(item, ValidationErrors);
-                    break;
                 }
             }
             
@@ -195,18 +192,5 @@ namespace ImportTool.Infrastructure.Application
             return CodeFileId;
         }
         
-        /// <summary>
-        /// Number Type Supplemental Validation
-        /// </summary>
-        /// <param name="item">Supplemental object.</param>
-        /// <param name="ValidationErrors">List of validation errors</param>
-        public static void SuppTypeNumberValidation(dynamic item, List<string> ValidationErrors)
-        {
-            if (item.value.Value.Length >= 10)
-            {
-                ValidationErrors.Add("Value provided for Supplemental Field: " + item.fieldName + " should be less than 10 digits.");
-            }
-
-        }
     }
 }

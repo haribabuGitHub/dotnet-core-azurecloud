@@ -126,11 +126,13 @@ namespace Utilities.API.Helpers.TaskManager
                 if (hr.ImportTypeA.ToLower().Equals("employee"))
                 {
                     importExtract.ValidateDynamicSupplementals(hr.EmployeeImportDynamicSupplementals, userLogin);
+                    SetSupplementalProp(hr.EmployeeImportDynamicSupplementals, hr.ImportTypeA);
                     objTMModel.DynamicSupplementals = hr.EmployeeImportDynamicSupplementals;
                 }
                 else
                 {
                     importExtract.ValidateDynamicSupplementals(hr.PaymentImportDynamicSupplementals, userLogin);
+                    SetSupplementalProp(hr.PaymentImportDynamicSupplementals, hr.ImportTypeA);
                     objTMModel.DynamicSupplementals = hr.PaymentImportDynamicSupplementals;
                 }
             }
@@ -170,6 +172,34 @@ namespace Utilities.API.Helpers.TaskManager
 
             importExtract.ProcessRequest(objTMModel, hr.TaskManager.CronExpression, hr.TaskManager.CronType, configKeys);
             return false;
+        }
+
+        /// <summary>
+        /// Sets the Supplementals Property.
+        /// </summary>
+        /// <param name="daSupplementals">daSupplementals.</param>
+        /// <param name="importType">importType.</param>
+        private static void SetSupplementalProp(DASupplementals daSupplementals, string importType)
+        {
+            daSupplementals.SupplementalsInfo.ForEach(suppInfo =>
+            {
+                var suppFields = suppInfo.SuppMapping.Where(x => x.MapFlag && x.DynamicSupplemental && x.Type == "SUPPTYPENUMBER");
+                if (suppFields.ToString() != null)
+                {
+                    List<ImportTools.Models.MappingConfigField> mappedFields = suppFields.ToList();
+                    mappedFields.ForEach(x =>
+                    {
+                        if (importType.ToLower() == "employee")
+                        {
+                            x.SuppTypeMaxLength = 10;
+                        }
+                        else
+                        {
+                            x.ByPassValidation = true;
+                        }
+                    });
+                }
+            });
         }
 
         /// <summary>

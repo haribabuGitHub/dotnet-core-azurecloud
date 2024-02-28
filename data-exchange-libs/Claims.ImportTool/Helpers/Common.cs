@@ -811,7 +811,11 @@ namespace ImportTools.Helpers
         {
             if (!config.ByPassValidation && !Information.IsNumeric(spropertyvalue))
             {
-                requiredfieldvalidation.Add("Value provided for " + number.fieldName + " in import file must be a number.");
+                requiredfieldvalidation.Add("Value provided for Supplemental Field: " + number.fieldName + " in import file must be a number.");
+            }
+            else if (config.SuppTypeMaxLength !=0 && spropertyvalue.Length >= config.SuppTypeMaxLength)
+            {
+                requiredfieldvalidation.Add("Value provided for Supplemental Field: " + number.fieldName + " should be less than "+ config.SuppTypeMaxLength + " digits.");
             }
             return spropertyvalue;
         }

@@ -872,6 +872,8 @@ namespace ImportTools.Helpers
                 config.ParentProperty = field.ParentProperty;
                 config.DataBaseFieldSize = field.DataBaseFieldSize;
                 config.Delimeter = Globals.Metadata.MultiCodeSeperator;
+                config.ByPassValidation = field.ByPassValidation;
+                config.SuppTypeMaxLength = field.SuppTypeMaxLength;
             }
         }
 

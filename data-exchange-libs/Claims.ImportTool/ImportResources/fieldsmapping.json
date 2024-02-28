@@ -6640,8 +6640,7 @@
                     "SuppCatId": 7,
                     "SuppCatName": "Entity Supplementals"
                   }
-                ],
-                "ByPassValidation": "true"
+                ]
               }
             ]
           }
@@ -6722,8 +6721,7 @@
                     "SuppCatId": 7,
                     "SuppCatName": "Entity Supplementals"
                   }
-                ],
-                "ByPassValidation": "true"
+                ]
               }
             ]
           }
