@@ -240,12 +240,13 @@ namespace Utilities.API.Helpers.TaskManager
             JobFile objJobFile = new JobFile();
             if (jobId > 0)
             {
-                Dictionary<string, object> dictParams = new Dictionary<string, object>();
-                string sql = "SELECT FILE_DATA, FILE_NAME FROM TM_JOBS_DOCUMENT WHERE JOB_ID = ~jobid~";
-                dictParams.Add("jobid", jobId);
-                using DbReader reader = DbFactory.ExecuteReader(taskMgrConnectionString, sql, dictParams);
                 try
                 {
+                    Dictionary<string, object> dictParams = new Dictionary<string, object>();
+                    string sql = "SELECT FILE_DATA, FILE_NAME FROM TM_JOBS_DOCUMENT WHERE JOB_ID = ~jobid~";
+                    dictParams.Add("jobid", jobId);
+
+                    using DbReader reader = DbFactory.ExecuteReader(taskMgrConnectionString, sql, dictParams);
                     if (reader.Read())
                     {
                         objJobFile.JobId = jobId;
@@ -261,7 +262,7 @@ namespace Utilities.API.Helpers.TaskManager
                 }
                 catch (Exception ex)
                 {
-                    throw ex.InnerException;
+                    throw new RMAppException(ex.Message);
                 }
             }
             else
