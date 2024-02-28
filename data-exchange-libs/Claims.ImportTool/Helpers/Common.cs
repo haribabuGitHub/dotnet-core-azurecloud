@@ -813,7 +813,7 @@ namespace ImportTools.Helpers
             {
                 requiredfieldvalidation.Add("Value provided for Supplemental Field: " + number.fieldName + " in import file must be a number.");
             }
-            else if (config.SuppTypeMaxLength !=0 && spropertyvalue.Length >= config.SuppTypeMaxLength)
+            if (config.SuppTypeMaxLength !=0 && spropertyvalue.Length >= config.SuppTypeMaxLength)
             {
                 requiredfieldvalidation.Add("Value provided for Supplemental Field: " + number.fieldName + " should be less than "+ config.SuppTypeMaxLength + " digits.");
             }
