@@ -540,31 +540,40 @@ namespace Utilities.API.Helpers.TaskManager
 
         private static void AddDynamicSuppFieldsToExtractOptionSet(HRInterface objHr, FilterCriteria filterCriteria, ImportExtractHelper objHelper, UserLogin userLogin)
         {
-            if (objHr.PaymentExtractDynamicSupplementals != null)
+            if (objHr.ExportType == 1 && objHr.PaymentExtractDynamicSupplementals != null)
             {
-                objHr.PaymentExtractDynamicSupplementals.SupplementalsInfo.ForEach(suppInfo =>
-                {
-                    var mappedFieldsQuery = suppInfo.SuppMapping.Where(x => x.MapFlag && x.DynamicSupplemental && !string.IsNullOrEmpty(x.Fieldlink));
-                    if (mappedFieldsQuery != null)
-                    {
-                        List<ImportTools.Models.MappingConfigField> mappedSuppFields = mappedFieldsQuery.ToList();
-                        if (mappedSuppFields != null)
-                        {
-                            mappedSuppFields.ForEach(suppField =>
-                            {
-                                string fieldLink = "FUNDS" + "|" + suppField.SuppTableName + "|" + suppField.Fieldlink;
-                                filterCriteria.DisplayFields.Add(objHelper.AddOptionsetDisplayField(fieldLink, false, "Vendor Id", true, true, suppField.SourceFieldName));
-                            });
-                        }
-
-                        if (objHr.IsEntityRole && (suppInfo.SuppCatId == 6 || suppInfo.SuppCatId == 7 || suppInfo.SuppCatId == 8))
-                        {
-                            LocalCache objCache = new LocalCache(userLogin.objRiskmasterDatabase.ConnectionString, userLogin.ClientId, userLogin.Configuration, userLogin.ConnectionStrings);
-                            filterCriteria.AdditionalSettings.Add(objHelper.SetAdditionalSettings("VendorIdSuppTableForEntityRoleOn", objCache.GetTableId(suppInfo.SuppCategoryTableName)));
-                        }
-                    }
-                });
+                AddDynamicSuppFieldAsDisplayField(objHr, objHr.PaymentExtractDynamicSupplementals, filterCriteria, objHelper, userLogin);
             }
+            else if (objHr.ExportType == 3 && objHr.VendorIdValidationDynamicSupplementals != null)
+            {
+                AddDynamicSuppFieldAsDisplayField(objHr, objHr.VendorIdValidationDynamicSupplementals, filterCriteria, objHelper, userLogin);
+            }
+        }
+
+        private static void AddDynamicSuppFieldAsDisplayField(HRInterface objHr, DASupplementals dynamicSupplementals, FilterCriteria filterCriteria, ImportExtractHelper objHelper, UserLogin userLogin)
+        {
+            dynamicSupplementals.SupplementalsInfo.ForEach(suppInfo =>
+            {
+                var mappedFieldsQuery = suppInfo.SuppMapping.Where(x => x.MapFlag && x.DynamicSupplemental && !string.IsNullOrEmpty(x.Fieldlink));
+                if (mappedFieldsQuery.Any())
+                {
+                    List<ImportTools.Models.MappingConfigField> mappedSuppFields = mappedFieldsQuery.ToList();
+                    if (mappedSuppFields.Any())
+                    {
+                        mappedSuppFields.ForEach(suppField =>
+                        {
+                            string fieldLink = "FUNDS" + "|" + suppField.SuppTableName + "|" + suppField.Fieldlink;
+                            filterCriteria.DisplayFields.Add(objHelper.AddOptionsetDisplayField(fieldLink, false, "Vendor Id", true, true, suppField.SourceFieldName));
+                        });
+                    }
+
+                    if (objHr.IsEntityRole && (suppInfo.SuppCatId == 6 || suppInfo.SuppCatId == 7 || suppInfo.SuppCatId == 8))
+                    {
+                        LocalCache objCache = new LocalCache(userLogin.objRiskmasterDatabase.ConnectionString, userLogin.ClientId, userLogin.Configuration, userLogin.ConnectionStrings);
+                        filterCriteria.AdditionalSettings.Add(objHelper.SetAdditionalSettings("VendorIdSuppTableForEntityRoleOn", objCache.GetTableId(suppInfo.SuppCategoryTableName)));
+                    }
+                }
+            });
         }
 
         private ExtractOptionSetCollection HrInterfaceExtractOptionSet(HRInterface hr,  UserLogin objUser)
