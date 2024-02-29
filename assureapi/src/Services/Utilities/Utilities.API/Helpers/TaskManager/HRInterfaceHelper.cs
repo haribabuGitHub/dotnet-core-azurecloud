@@ -542,7 +542,7 @@ namespace Utilities.API.Helpers.TaskManager
         {
             if (objHr.ExportType == 1 && objHr.PaymentExtractDynamicSupplementals != null)
             {
-                AddDynamicSuppFieldAsDisplayField(objHr, objHr.PaymentExtractDynamicSupplementals,filterCriteria, objHelper, userLogin);
+                AddDynamicSuppFieldAsDisplayField(objHr, objHr.PaymentExtractDynamicSupplementals, filterCriteria, objHelper, userLogin);
             }
             else if (objHr.ExportType == 3 && objHr.VendorIdValidationDynamicSupplementals != null)
             {
@@ -555,7 +555,7 @@ namespace Utilities.API.Helpers.TaskManager
             dynamicSupplementals.SupplementalsInfo.ForEach(suppInfo =>
             {
                 var mappedFieldsQuery = suppInfo.SuppMapping.Where(x => x.MapFlag && x.DynamicSupplemental && !string.IsNullOrEmpty(x.Fieldlink));
-                if ( mappedFieldsQuery.Any())
+                if (mappedFieldsQuery.Any())
                 {
                     List<ImportTools.Models.MappingConfigField> mappedSuppFields = mappedFieldsQuery.ToList();
                     if (mappedSuppFields.Any())
