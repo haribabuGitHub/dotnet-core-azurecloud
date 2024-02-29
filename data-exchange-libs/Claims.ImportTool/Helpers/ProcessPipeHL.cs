@@ -34,8 +34,7 @@ namespace ImportTools.Helpers
             DataSet HL = new DataSet();
             try
             {
-                LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.ImportTool.ReadFile", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()), (int)LoggingProcess.LogType.Information, Globals);
-
+                LoggingProcess.ProcessLogger(string.Format(Globalization.GetString("Claims.Scheduler.ImportTool.ReadFile", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()), Globals.ReadFileFrom), (int)LoggingProcess.LogType.Information, Globals);
                 PipeFileReader reader1 = new PipeFileReader(Globals.FileName);
                 HL = reader1.ReadFile(separator, Globals, objBasehelp);
                 if (Globals.Metadata.JoinTables != null)
