@@ -32,7 +32,7 @@ namespace ImportTools.Helpers
             BaseHelper objBasehelp = new BaseHelper(true, _DbLayer, _Logger, Globals);
             try
             {
-                LoggingProcess.ProcessLogger(string.Format(Globalization.GetString("Claims.Scheduler.ImportTool.ReadFileFrom", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()), Globals.ReadFileFrom), (int)LoggingProcess.LogType.Information, Globals);
+                LoggingProcess.ProcessLogger(string.Format(Globalization.GetString("Claims.Scheduler.ImportTool.ReadFile", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()), Globals.ReadFileFrom), (int)LoggingProcess.LogType.Information, Globals);
                 XmlReadFile(objBasehelp, Globals);
                 
             }
