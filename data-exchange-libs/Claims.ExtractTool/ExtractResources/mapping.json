@@ -9314,12 +9314,9 @@
       "preextractruleengine": true,
       "sortcolumns": "ccf2b89e7ea4a86737123accd06c62dc4b1cfec62a9eb0c1",
       "PrimaryFields": [ "ControlNumber" ],
-      "IsGroupHeader": true,
 
       "headerRecords": [
         {
-          "IsGroupHeader": true,
-
           "headerFields": [
             {
               "key": "ConstantHeader",
