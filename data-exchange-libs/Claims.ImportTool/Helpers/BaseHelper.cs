@@ -40,6 +40,7 @@ namespace ImportTools.Helpers
                     Globals.Metadata = new MappingConfigMetadataContent();
                     ReadConfig(Globals);
                     SetFileExtensionIfnotExist(Globals);
+                    Globals.ReadFileFrom = Globals.FileLocationType.ToUpper();
                     switch (Globals.FileLocationType.ToUpper())
                     {
                         case "SHAREDPATH":
@@ -159,6 +160,7 @@ namespace ImportTools.Helpers
         {
             if (string.IsNullOrEmpty(globals.FileName) && !string.IsNullOrEmpty(globals.UploadId))
             {
+                globals.ReadFileFrom = Globalization.GetString("Claims.Scheduler.ImportTool.ReadFileDatabase", Convert.ToInt32(globals.ClientId), globals.LanguageCode.ToString());
                 bool isSavedToConfiguredPath = GetTempStrorageFileToLocalPath(globals);
                 if (isSavedToConfiguredPath)
                 {

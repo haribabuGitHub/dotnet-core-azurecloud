@@ -73,6 +73,7 @@ namespace ImportTools.Models
         public string ClientId { get; set; }
         public string FileLocation { get; set; }
         public string FileLocationType { get; set; }
+        public string ReadFileFrom { get; set; }
         public string AuthToken { get; set; }
         public const string Audience = "rmAUXTools";
         public string DSNName { get; set; }
