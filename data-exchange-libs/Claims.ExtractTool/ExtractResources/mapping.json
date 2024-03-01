@@ -9307,12 +9307,13 @@
         }
       ],
       "displayColumnHeads": false,
+      "DoNotFormatCurrencyAmount": true,
       "DisplayHeaderRecord": true,
       "searchCategory": "funds",
       "searchName": "",
       "postextractruleengine": false,
       "preextractruleengine": true,
-      "sortcolumns": "ccf2b89e7ea4a86737123accd06c62dc4b1cfec62a9eb0c1",
+      "sortcolumns": "",
       "PrimaryFields": [ "ControlNumber" ],
 
       "headerRecords": [
@@ -10693,7 +10694,7 @@
       },
       "DefaultConstantHeaderOrigin": {
         "length": 3,
-        "DefaultValue": "WC"
+        "DefaultValue": "WC "
       },
       "Fixed5HeaderProfile": {
         "length": 5
