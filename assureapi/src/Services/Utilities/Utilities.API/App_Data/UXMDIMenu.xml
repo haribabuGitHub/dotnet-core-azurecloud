@@ -55,7 +55,6 @@
 			<item title="Localization Setup" visible="True" active="True" sysName='UTILITIES' sysModuleName="localization" params="" href="/utilities/localization" pageid="258"/>
 			<item title="Powerview Editor" visible='True' active='True' sysName='RISKMASTERUX' sysModuleName='PVList' href='/RiskmasterUX/powerview/#/powerview'/>
 			<item title='Portal Settings' visible='True' active='True' sysName='RISKMASTERUX' sysModuleName='CustomizeRMXPortal' recordId='0' href='UI/Utilities/UI Admin/Customization/CustomizeRMXPortal'/>
-			<item title='Web Links Setup(old)' visible='True' active='True' sysName='RISKMASTERUX' sysModuleName='WebLinksSetup' recordId='0' href='UI/Utilities/UI Admin/Customization/WebLinksSetup'/>
 			<item title="Web Links Setup" visible="True" active="True" sysName='UTILITIES' sysModuleName="weblinkssetup" params="" href="/utilities/weblinkssetup" pageid="390"/>
 			<item title='Screen Designer' visible='True' active='True'  sysName='UTILITIES' sysModuleName='powerview' href='/power-view'/>
 		</item>
