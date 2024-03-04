@@ -439,5 +439,10 @@ namespace Utilities.Application.Models.TaskManager
         /// Gets or set IsEntityRole.
         /// </summary>
         public bool IsEntityRole { get; set; }
+        /// <summary>
+        /// Gets or Sets Test Export.
+        /// </summary>
+        [OptionsetPropertyAttribute]
+        public bool TestExport { get; set; }
     }
 }
