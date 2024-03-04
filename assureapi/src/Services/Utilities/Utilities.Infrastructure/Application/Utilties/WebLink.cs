@@ -128,16 +128,15 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 objNode = p_objXmlDoc.SelectSingleNode($"//control[@id='{id}']");
 
                 objElement = p_objXmlDoc.CreateElement("UserList");
+                objElement.SetAttribute("URLType", "PRIVATE");
                 while (objReader.Read())
                 {
                     if (objReader["USER_ID"].ToString() != "0")
                     {
-                        objElement.SetAttribute("URLType", "PRIVATE");
                         GetUserData(p_objXmlDoc, objElement, Conversion.ConvertObjToInt(objReader["USER_ID"], m_iClientId));
-
-                        objNode.AppendChild(objElement);
                     }
                 }
+                objNode.AppendChild(objElement);
             }
 
             return p_objXmlDoc;

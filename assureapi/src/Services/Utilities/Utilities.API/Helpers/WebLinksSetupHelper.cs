@@ -70,7 +70,7 @@ namespace Utilities.API.Helpers
                     WebLinksSetup weblinks = new ()
                     {
                         RowId = Conversion.ConvertStrToInteger(rowid.InnerText),
-                        URLType = urltype.Attributes["URLType"].Value,
+                        URLType = urltype?.Attributes["URLType"].Value,
                         URLShortName = shortname.InnerText,
                         UseAsSupplementalLink = supplementlink.InnerText,
                         URLString = urlstring.InnerText,
@@ -103,7 +103,7 @@ namespace Utilities.API.Helpers
             XmlNode rowid = xmlnode.SelectSingleNode("@id");
             int id = Conversion.ConvertStrToInteger(rowid.InnerText);
             XmlNode urltype = xmlnode.SelectSingleNode($"//control[@id='{id}']/UserList");
-            string urlType = urltype.Attributes["URLType"].Value;
+            string urlType = urltype?.Attributes["URLType"].Value;
             List<UserGroup> list = new ();
             if (urlType == "PUBLIC")
             {
