@@ -9307,6 +9307,7 @@
         }
       ],
       "displayColumnHeads": false,
+      "groupBy": "VoucherNumber",
       "DoNotFormatCurrencyAmount": true,
       "DisplayHeaderRecord": true,
       "searchCategory": "funds",
