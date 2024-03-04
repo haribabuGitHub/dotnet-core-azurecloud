@@ -35,18 +35,7 @@ namespace ImportTools.Helpers
             DataSet HL;
             try
             {
-                try
-                {
-                    LoggingProcess.ProcessLogger(string.Format(Globalization.GetString("Claims.Scheduler.ImportTool.ReadFile", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()), Globals.ReadFileFrom), (int)LoggingProcess.LogType.Information, Globals);
-
-                }
-
-                catch (Exception ex)
-                {
-                    LoggingProcess.ProcessLogger("Check error for file", (int)LoggingProcess.LogType.Information, Globals);
-                    LoggingProcess.ProcessLogger(ex.Message, (int)LoggingProcess.LogType.Error, Globals);
-                    throw;
-                }
+                LoggingProcess.ProcessLogger(string.Format(Globalization.GetString("Claims.Scheduler.ImportTool.ReadFile", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()), Globals.ReadFileFrom), (int)LoggingProcess.LogType.Information, Globals);
                 PipeFileReader reader = new PipeFileReader(Globals.FileName);
                 HL = reader.ReadFile(separator, Globals, objBasehelp);
                 if (Globals.AllowParallelProcessing)
