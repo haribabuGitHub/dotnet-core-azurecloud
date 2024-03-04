@@ -4,7 +4,6 @@ namespace Utilities.Infrastructure
     using System.Xml;
     using Utilities.Infrastructure.Common;
     using Claims.Common;
-    using Claims.ExceptionTypes;
     using Utilities.API;
     using Claims.Security;
     using Utilities.Application.Models.DetailSummary;
@@ -28,11 +27,7 @@ namespace Utilities.Infrastructure
                 p_objXmlOut = UtilitiesAdaptor.DetailSummary.Get(paramModel, userLogin);
                 return true;
             }
-            catch (RMAppException p_objException)
-            {
-                p_objErrOut.Add(p_objException, BusinessAdaptorErrorType.Error);
-                return false;
-            }
+
             catch (Exception p_objException)
             {
                 p_objErrOut.Add(p_objException, Globalization.GetString("DetailSummary.NoRecords", base.ClientId), BusinessAdaptorErrorType.Error);//rkaur27
