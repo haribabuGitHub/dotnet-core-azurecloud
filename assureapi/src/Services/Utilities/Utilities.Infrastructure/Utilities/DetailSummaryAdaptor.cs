@@ -30,7 +30,7 @@ namespace Utilities.Infrastructure
             }
             catch (RMAppException p_objException)
             {
-                p_objErrOut.Add(p_objException, Globalization.GetString("DetailSummary.WrongUrlString", base.ClientId), BusinessAdaptorErrorType.Error);
+                p_objErrOut.Add(p_objException, BusinessAdaptorErrorType.Error);
                 return false;
             }
             catch (Exception p_objException)

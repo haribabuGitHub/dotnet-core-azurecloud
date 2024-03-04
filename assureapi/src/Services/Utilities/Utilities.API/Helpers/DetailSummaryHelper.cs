@@ -35,7 +35,7 @@ namespace Utilities.API.Helpers
             detailSummary.GetSummary(objCustomModel, ref xmlDocumentOut, ref businessAdaptorErrors, objUser);
             if (businessAdaptorErrors.Count > 0)
             {
-                throw new RMAppException(businessAdaptorErrors[0].ErrorDescription);
+                throw new RMAppException(!string.IsNullOrEmpty(businessAdaptorErrors[0].oException.Message) ? businessAdaptorErrors[0].oException.Message : businessAdaptorErrors[0].oException.InnerException.Message);
             }
 
             if (!string.IsNullOrEmpty(xmlDocumentOut.InnerText))
@@ -79,7 +79,7 @@ namespace Utilities.API.Helpers
                 detailSummary.GetSummary(objCustomModel, ref xmlDocumentOut, ref businessAdaptorErrors, objUser);
                 if (businessAdaptorErrors.Count > 0)
                 {
-                    throw new RMAppException(businessAdaptorErrors[0].ErrorDescription);
+                    throw new RMAppException(!string.IsNullOrEmpty(businessAdaptorErrors[0].oException.Message) ? businessAdaptorErrors[0].oException.Message : businessAdaptorErrors[0].oException.InnerException.Message);
                 }
 
                 objResult.Embedded = new Application.Models.DetailSummary.DetailSummary
