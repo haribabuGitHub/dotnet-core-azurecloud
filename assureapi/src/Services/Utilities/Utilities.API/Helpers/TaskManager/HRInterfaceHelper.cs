@@ -533,6 +533,7 @@ namespace Utilities.API.Helpers.TaskManager
             dictParams = objHelper.SetOptionsetFieldParam("FUNDS|FUNDS|STATUS_CODE", "=", "Payment Search->Funds->Funds->Check Status", TMConstants.CodeFieldType, string.Empty, string.Empty);
             filterCriteria.SearchFields.Add(objHelper.AddOptionsetField(dictParams, "CHECK_STATUS", lstcodes));
             AddDynamicSuppFieldsToExtractOptionSet(objHr, filterCriteria, objHelper, objUser);
+            filterCriteria.AdditionalSettings.Add(objHelper.SetAdditionalSettings("TestExport", objHr.TestExport));
             extractRecord.FilterCriteria.Add(filterCriteria);
             objExtractToolsOption.optionSetExtractRecordsDetails.Add(extractRecord);
             extractToolOptionSetCollection.OptionSetArray.Add(objExtractToolsOption);
@@ -588,13 +589,13 @@ namespace Utilities.API.Helpers.TaskManager
             }
             if (hr.ExportType == 2)
             {
-                this.SetOptionSetForPayee(extractToolOptionSetCollection, objUser);
+                this.SetOptionSetForPayee(extractToolOptionSetCollection, objUser, hr);
             }
 
             return extractToolOptionSetCollection;
         }
 
-        private void SetOptionSetForPayee(ExtractOptionSetCollection extractToolOptionSetCollection, UserLogin objUser)
+        private void SetOptionSetForPayee(ExtractOptionSetCollection extractToolOptionSetCollection, UserLogin objUser, HRInterface hr)
         {
             ExtractOptionset objExtractToolsOption = new ExtractOptionset();
             objExtractToolsOption.optionSetExtractRecordsDetails = new List<OptionSetExtractRecordsDetails>();
@@ -605,6 +606,7 @@ namespace Utilities.API.Helpers.TaskManager
             Dictionary<string, object> dictParams;
             dictParams = objHelper.SetOptionsetFieldParam("ENTITY|ENTITY|IS_VALID_PAYEE", "=", "People/Entity Search->Entity/People Info->Is Valid Payee?", TMConstants.BooleanFieldType, "true", string.Empty);
             filterCriteria.SearchFields.Add(objHelper.AddOptionsetField(dictParams, string.Empty, null));
+            filterCriteria.AdditionalSettings.Add(objHelper.SetAdditionalSettings("TestExport", hr.TestExport));
             extractRecord.FilterCriteria.Add(filterCriteria);
             objExtractToolsOption.optionSetExtractRecordsDetails.Add(extractRecord);
             extractToolOptionSetCollection.OptionSetArray.Add(objExtractToolsOption);
