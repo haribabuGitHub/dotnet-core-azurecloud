@@ -31,6 +31,7 @@ namespace Claims.ExtractTool.Models
         public char CharToAppendForFraction { get; set; }
 
         public bool DisplayUpperChar { get; set; }
+        public bool DisplayNegativeSign { get; set; }
 
 
     }
