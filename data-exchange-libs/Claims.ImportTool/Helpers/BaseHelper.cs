@@ -301,7 +301,7 @@ namespace ImportTools.Helpers
             var SplitedFileName = Path.GetFileName(file.FullName);
             if (String.Compare(SplitedFileName.ToLower(), Globals.Inputfilename.ToLower()) == 0)
             {
-                LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.ImportTool.Downloading", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()) +" "+ System.IO.Path.GetFileNameWithoutExtension(SplitedFileName), (int)LoggingProcess.LogType.Information, Globals);
+                LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.ImportTool.Downloading", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()) +" "+ SplitedFileName, (int)LoggingProcess.LogType.Information, Globals);
                 string filename = CreateFileName(Globals);
                 using Stream fileStream = File.OpenWrite(Path.Combine(directory,filename));
                 client.DownloadFile(file.FullName, fileStream);
@@ -384,7 +384,7 @@ namespace ImportTools.Helpers
                         FilePath = filePath,
                     };
 
-                    LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.ImportTool.Downloading", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()) + System.IO.Path.GetFileNameWithoutExtension(filename), (int)LoggingProcess.LogType.Information, Globals);
+                    LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.ImportTool.Downloading", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()) +" "+ filename, (int)LoggingProcess.LogType.Information, Globals);
                     transferUtility.Download(downloadRequest);
 
                     Globals.FileName = Path.Combine(directory, filenameWithId);
