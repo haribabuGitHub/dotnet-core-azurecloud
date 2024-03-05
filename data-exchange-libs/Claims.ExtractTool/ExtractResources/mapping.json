@@ -9349,9 +9349,9 @@
               "profile": "Fixed1SpaceProfile"
             },
             {
-              "fieldLink": "BusinessTypeCode",
-              "key": "BusinessTypeCode",
-              "source": "ruleengine",
+              "fieldLink": "ABBRIVIATION",
+              "key": "ABBRIVIATION",
+              "source": "ExtractList",
               "valueFn": "self",
               "profile": "Fixed5HeaderProfile"
             },
@@ -9392,6 +9392,12 @@
           "fieldDescription": "Record Type Constant D",
           "Text": "RecordType",
           "Profile": "DefaultConstantD"
+        },
+        {
+          "fieldLink": "87bd4b0aaa4e5b91266dbb434a5fe8e335012c6f27be14ef7049f59c60d1500b9b116be839c4ad2f",
+          "fieldDescription": "Payment Search->Department Info->Operation Abbriviation",
+          "Text": "ABBRIVIATION",
+          "profile": "IgnoreFieldInExtract"
         },
         {
           "fieldLink": "ccf2b89e7ea4a86737123accd06c62dc4b1cfec62a9eb0c1",
@@ -10768,7 +10774,9 @@
         "DefaultValue": "WC "
       },
       "Fixed5HeaderProfile": {
-        "length": 5
+        "length": 5,
+        "chartoappend": " ",
+        "position": "append"
       },
       "Filler19Constant": {
         "length": 19,
