@@ -265,7 +265,7 @@ namespace ImportTools.Helpers
         //sbose34 added a paramter Globals class 
         private static void CreateFile(byte[] file, string filename, Globals Globals)
         {
-            LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.ImportTool.Downloading", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()) +" "+ System.IO.Path.GetFileNameWithoutExtension(filename), (int)LoggingProcess.LogType.Information, Globals);
+            LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.ImportTool.Downloading", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()) +" "+ filename, (int)LoggingProcess.LogType.Information, Globals);
             File.WriteAllBytes(Globals.appsettingsConfig.filedownloadpath + Path.DirectorySeparatorChar + filename, file);
             Globals.FileName = Globals.appsettingsConfig.filedownloadpath + Path.DirectorySeparatorChar + filename;
         }
