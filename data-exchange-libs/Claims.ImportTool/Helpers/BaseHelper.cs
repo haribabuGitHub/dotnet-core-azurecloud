@@ -265,11 +265,9 @@ namespace ImportTools.Helpers
         //sbose34 added a paramter Globals class 
         private static void CreateFile(byte[] file, string filename, Globals Globals)
         {
+            LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.ImportTool.Downloading", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()) +" "+ System.IO.Path.GetFileNameWithoutExtension(filename), (int)LoggingProcess.LogType.Information, Globals);
             File.WriteAllBytes(Globals.appsettingsConfig.filedownloadpath + Path.DirectorySeparatorChar + filename, file);
-
             Globals.FileName = Globals.appsettingsConfig.filedownloadpath + Path.DirectorySeparatorChar + filename;
-
-
         }
         //sbose34 added a parameter of Globals class object
         private void DownloadfileFromSFTP(string host, string username, string password, string SourceFolderPath, Globals Globals)
@@ -303,7 +301,7 @@ namespace ImportTools.Helpers
             var SplitedFileName = Path.GetFileName(file.FullName);
             if (String.Compare(SplitedFileName.ToLower(), Globals.Inputfilename.ToLower()) == 0)
             {
-                LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.ImportTool.Downloading", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()) + System.IO.Path.GetFileNameWithoutExtension(SplitedFileName), (int)LoggingProcess.LogType.Information, Globals);
+                LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.ImportTool.Downloading", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()) +" "+ System.IO.Path.GetFileNameWithoutExtension(SplitedFileName), (int)LoggingProcess.LogType.Information, Globals);
                 string filename = CreateFileName(Globals);
                 using Stream fileStream = File.OpenWrite(Path.Combine(directory,filename));
                 client.DownloadFile(file.FullName, fileStream);
