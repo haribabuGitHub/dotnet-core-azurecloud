@@ -68,14 +68,21 @@ namespace Search.Infrastructure.Helpers
             objSearchResults.Tablelist.Add("CLAIM");
             objSearchResults.Tablelist.Add("EVENT");
             objSearchResults.Tablelist.Add("ORG_ENTITY");
+            objSearchResults.Tablelist.Add("OPERATION_ORG_ENTITY");
             objSearchResults.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "CLAIM.CLAIM_ID", "FUNDS.CLAIM_ID", "CLAIM");
             objSearchResults.Tablelist.Add("EVENT");
             objSearchResults.Tablelist.Add("ORG_ENTITY");
+            objSearchResults.Tablelist.Add("OPERATION_ORG_ENTITY");
+
             objSearchResults.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "CLAIM.EVENT_ID", "EVENT.EVENT_ID", "EVENT");
             objSearchResults.Tablelist.Add("ORG_ENTITY");
-            objSearchResults.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "EVENT.DEPT_EID", "ORG_ENTITY.ENTITY_ID", "ENTITY ORG_ENTITY");
-        }
-		
+            objSearchResults.CreateOuterJoin( "EVENT.DEPT_EID", "ORG_ENTITY.ENTITY_ID", "ENTITY ORG_ENTITY");
+            objSearchResults.Tablelist.Add("OPERATION_ORG_ENTITY");
+            objSearchResults.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "EVENT.DEPT_EID", "ORG_HIERARCHY.DEPARTMENT_EID", "ORG_HIERARCHY");
+            objSearchResults.Tablelist.Add("OPERATION_ORG_ENTITY");
+            objSearchResults.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "ORG_HIERARCHY.OPERATION_EID", "OPERATION_ORG_ENTITY.ENTITY_ID", "ENTITY OPERATION_ORG_ENTITY");
+
+            }
         private static void AddFundsPayeeInPaymentSearch(List<string> arrLstDisplayTables, List<string> arrLstQueryTables, SearchResults objSearchResults)
         {
             objSearchResults.Tablelist.Add("PAYEE_ENTITY");
