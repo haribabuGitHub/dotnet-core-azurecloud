@@ -9310,6 +9310,7 @@
       "groupBy": "VoucherNumber",
       "DoNotFormatCurrencyAmount": true,
       "DisplayHeaderRecord": true,
+      "DisplayTrailerRecord": true,
       "searchCategory": "funds",
       "searchName": "",
       "postextractruleengine": false,
@@ -9492,6 +9493,12 @@
           "Profile": "AmountHR"
         },
         {
+          "fieldLink": "ccf2b89e7ea4a867181fe1d50e3520478db361c0613736346ceefe8fa8e73c28d73742f42137e012ee6a38d3ca8b78bb",
+          "fieldDescription": "Payment Search->Funds - Splits->Funds Detail->Check - Payment Currency Amount",
+          "Text": "GrossAmountTrailer",
+          "Profile": "IgnoreFieldInExtract"
+        },
+        {
           "fieldLink": "ccf2b89e7ea4a867e5747d6449f8a6601ad4cba57448f325c123d16edbc1c8968f5c400298c94a6d",
           "fieldDescription": "Payment Search->Funds Payees->Payee SSN/Tax ID",
           "Text": "PayeeTaxID",
@@ -9660,25 +9667,88 @@
               "profile": "DefaultConstantT"
             },
             {
-              "key": "AccountNumber",
-              "source": "ExtractList",
-              "fieldLink": "AccountNumber",
-              "ValueFn": "self",
-              "profile": "Fixed10Pad0RightTrim"
-            },
-            {
-              "key": "Count",
-              "source": "ExtractList",
+              "key": "Filler1",
+              "source": "",
               "fieldLink": "",
-              "ValueFn": "count",
-              "profile": "Fixed10Pad0"
+              "ValueFn": "",
+              "profile": "Fixed1SpaceProfile"
             },
             {
-              "key": "TotalAmount",
+              "key": "CountDetailLines",
+              "source": "",
+              "fieldLink": "",
+              "ValueFn": "",
+              "profile": "ConstantValue0001"
+            },
+            {
+              "key": "Filler2",
+              "source": "",
+              "fieldLink": "",
+              "ValueFn": "",
+              "profile": "Fixed1SpaceProfile"
+            },
+            {
+              "key": "GrossAmountTrailer",
               "source": "ExtractList",
-              "fieldLink": "PaymentCurrencyAmount",
-              "ValueFn": "sum",
-              "profile": "AmountPPYNTTrailor"
+              "fieldLink": "GrossAmountTrailer",
+              "ValueFn": "self",
+              "profile": "AmountHRTrailer"
+            },
+            {
+              "key": "Filler3",
+              "source": "",
+              "fieldLink": "",
+              "ValueFn": "",
+              "profile": "Fixed1SpaceProfile"
+            },
+            {
+              "key": "Filler4",
+              "source": "",
+              "fieldLink": "",
+              "ValueFn": "",
+              "profile": "Filler19Constant"
+            },
+            {
+              "key": "Filler5",
+              "source": "",
+              "fieldLink": "",
+              "ValueFn": "",
+              "profile": "Filler19Constant"
+            },
+            {
+              "key": "Filler6",
+              "source": "",
+              "fieldLink": "",
+              "ValueFn": "",
+              "profile": "Filler19Constant"
+            },
+            {
+              "key": "Filler7",
+              "source": "",
+              "fieldLink": "",
+              "ValueFn": "",
+              "profile": "Filler19Constant"
+            },
+            {
+              "key": "Filler8",
+              "source": "",
+              "fieldLink": "",
+              "ValueFn": "",
+              "profile": "Filler19Constant"
+            },
+            {
+              "key": "Filler9",
+              "source": "",
+              "fieldLink": "",
+              "ValueFn": "",
+              "profile": "Filler19Constant"
+            },
+            {
+              "key": "Filler10",
+              "source": "",
+              "fieldLink": "",
+              "ValueFn": "",
+              "profile": "Filler19Constant2"
             }
           ]
         }
@@ -10700,6 +10770,21 @@
       "Fixed5HeaderProfile": {
         "length": 5
       },
+      "Filler19Constant": {
+        "length": 19,
+        "DefaultValue": "000000000000000000 "
+      },
+      "Filler19Constant2": {
+        "length": 19,
+        "DefaultValue": "0000000000000000000"
+      },
+      "GrossAmountTrailor": {
+        "length": 18
+      },
+      "ConstantValue0001": {
+        "length": 4,
+        "DefaultValue": "0001"
+      },
       "DefaultConstantTrailerT0": {
         "length": 2,
         "DefaultValue": "T0"
@@ -11515,6 +11600,16 @@
         "FractionLength": 2,
         "datatype": "number",
         "MaxLength": 15
+      },
+      "AmountHRTrailer": {
+        "length": 18,
+        "chartoappend": "0",
+        "position": "prepend",
+        "WholeNumberLength": 16,
+        "FractionLength": 2,
+        "datatype": "number",
+        "MaxLength": 18,
+        "displayNegativeSign": true
       },
       "ConstantValue00001": {
         "length": 5,

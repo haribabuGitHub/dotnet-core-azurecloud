@@ -730,7 +730,8 @@ namespace Claims.ExtractTool.Services
         private void CalculateValue(Profile profile, int WholeNumberLength, int FractionLength, string value, int Length, ref string returnVal)
         {
             int MaxLength = string.IsNullOrEmpty(profile.MaxLength.ToString()) ? 0 : profile.MaxLength;
-            
+            string processedFractionNumberValue = string.Empty;
+            string processedWholeNumberValue = string.Empty;
             double roundedOffVal;
             if (!string.IsNullOrEmpty(value))
             {
@@ -741,11 +742,11 @@ namespace Claims.ExtractTool.Services
             {
                 value = string.Empty;
             }
-            
+
             value = string.IsNullOrEmpty(value) ? string.Empty : value;
             string fractionNumber = string.Empty;
             string wholeNumber = value;
-            
+
             string[] arr = value.Split(".");
             if (arr.Length > 1)
             {
@@ -761,16 +762,24 @@ namespace Claims.ExtractTool.Services
             {
                 Profile newProfile = new Profile();
                 DeepCopy(profile, newProfile);
+               
                 newProfile.Length = WholeNumberLength;
-                string processedWholeNumberValue = ProcessStringProfile(newProfile, wholeNumber);
+                processedWholeNumberValue = ProcessStringProfile(newProfile, wholeNumber);
+                if(processedWholeNumberValue.Contains("-"))
+                {
+                    processedWholeNumberValue = processedWholeNumberValue.Replace("-", "");
+                }
                 newProfile.Length = FractionLength;
                 newProfile.Position = "append";
                 SetFractionValue(newProfile);
-                string processedFractionNumberValue = ProcessStringProfile(newProfile, fractionNumber);
+                processedFractionNumberValue = ProcessStringProfile(newProfile, fractionNumber);
                 returnVal = processedWholeNumberValue + processedFractionNumberValue;
+                if (wholeNumber.StartsWith("-") && profile.DisplayNegativeSign)
+                {
+                    returnVal = "-" + returnVal;
+                }
             }
         }
-
         private static void SetFractionValue(Profile profile)
         {
             if (profile.CharToAppendForFraction != '\0')
