@@ -13,6 +13,7 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using System.Xml;
+using Microsoft.Extensions.Primitives;
 
 namespace Utilities.Infrastructure.UtilitiesAdaptor
 {
@@ -1798,7 +1799,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 {
                     string formatString = objElm.InnerText.Replace("<", "&lt;").Replace(">", "&gt;");
                     dictParams.Add("AttachEmailBody", formatString);
-                    strSQL.Append(string.Format(" {0}  WHERE PARM_NAME = 'DOC_ATT_EML_BDY_FMT'", "~AttachEmailBody~"));
+                    strSQL.Append("~AttachEmailBody~  WHERE PARM_NAME = 'DOC_ATT_EML_BDY_FMT'");
                     objCmd.CommandText = strSQL.ToString();
                     objCmd.Parameters.Clear();
                     DbFactory.ExecuteNonQuery(objCmd.Connection.ConnectionString, strSQL.ToString(), dictParams);
