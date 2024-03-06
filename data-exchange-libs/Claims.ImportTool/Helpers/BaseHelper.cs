@@ -127,7 +127,7 @@ namespace ImportTools.Helpers
                         {
                             string fileName = CreateFileName(globals);
                             string filePath = globals.appsettingsConfig.filedownloadpath + Path.DirectorySeparatorChar + fileName;
-                            LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.ImportTool.Downloading", Convert.ToInt32(globals.ClientId), globals.LanguageCode.ToString()) + " " + System.IO.Path.GetFileNameWithoutExtension(fileName), (int)LoggingProcess.LogType.Information, globals);
+                            LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.ImportTool.Downloading", Convert.ToInt32(globals.ClientId), globals.LanguageCode.ToString()) + " " + globals.Inputfilename, (int)LoggingProcess.LogType.Information, globals);
                             File.WriteAllBytes(filePath, bytearray);
                             globals.FileName = filePath;
                             isSavedToConfiguredPath = true;
@@ -266,7 +266,7 @@ namespace ImportTools.Helpers
         //sbose34 added a paramter Globals class 
         private static void CreateFile(byte[] file, string filename, Globals Globals)
         {
-            LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.ImportTool.Downloading", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()) +" "+ System.IO.Path.GetFileNameWithoutExtension(filename), (int)LoggingProcess.LogType.Information, Globals);
+            LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.ImportTool.Downloading", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()) +" "+ Globals.Inputfilename, (int)LoggingProcess.LogType.Information, Globals);
             File.WriteAllBytes(Globals.appsettingsConfig.filedownloadpath + Path.DirectorySeparatorChar + filename, file);
             Globals.FileName = Globals.appsettingsConfig.filedownloadpath + Path.DirectorySeparatorChar + filename;
         }
