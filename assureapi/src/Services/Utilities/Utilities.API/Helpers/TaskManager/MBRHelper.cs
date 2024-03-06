@@ -98,6 +98,7 @@ namespace Utilities.API.Helpers.TaskManager
                     mbr.TaskManager.SubTaskType = optionSet.SubTaskNameId;
                     mbr.ClaimExportLastRunDate = string.IsNullOrEmpty(mbr.ClaimExportLastRunDate) ? mbr.ClaimExportLastRunDate : Conversion.GetUIDate(mbr.ClaimExportLastRunDate, userLogin.objUser.NlsCode.ToString(), userLogin.ClientId, userLogin.Configuration, userLogin.ConnectionStrings);
                     mbr.ExportDateOnUIForEntity = string.IsNullOrEmpty(mbr.ExportDateOnUIForEntity) ? mbr.ExportDateOnUIForEntity : Conversion.GetUIDate(mbr.ExportDateOnUIForEntity, userLogin.objUser.NlsCode.ToString(), userLogin.ClientId, userLogin.Configuration, userLogin.ConnectionStrings);
+                    SetValueReadFileFromConfiguredPath(mbr);
                 }
                 catch (Exception)
                 {
@@ -284,6 +285,14 @@ namespace Utilities.API.Helpers.TaskManager
             }
 
             objRequest.IsEntityCategory = sysSettingsGlobal.UseEntityRole;
+        }
+
+        private static void SetValueReadFileFromConfiguredPath(Mbr mbr)
+        {
+            if (string.IsNullOrEmpty(mbr.UploadId) && !string.IsNullOrEmpty(mbr.FileName))
+            {
+                mbr.ReadFileFromConfiguredPath = true;
+            }
         }
 
         // sbose34 changes for RMA-100727- start
