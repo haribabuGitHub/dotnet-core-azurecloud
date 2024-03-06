@@ -76,7 +76,7 @@ namespace Search.Infrastructure.Helpers
 
             objSearchResults.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "CLAIM.EVENT_ID", "EVENT.EVENT_ID", "EVENT");
             objSearchResults.Tablelist.Add("ORG_ENTITY");
-            objSearchResults.CreateOuterJoin( "EVENT.DEPT_EID", "ORG_ENTITY.ENTITY_ID", "ENTITY ORG_ENTITY");
+            objSearchResults.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "EVENT.DEPT_EID", "ORG_ENTITY.ENTITY_ID", "ENTITY ORG_ENTITY");
             objSearchResults.Tablelist.Add("OPERATION_ORG_ENTITY");
             objSearchResults.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "EVENT.DEPT_EID", "ORG_HIERARCHY.DEPARTMENT_EID", "ORG_HIERARCHY");
             objSearchResults.Tablelist.Add("OPERATION_ORG_ENTITY");
