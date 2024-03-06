@@ -1791,12 +1791,19 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     objCon.ExecuteNonQuery(sSQL + "-1' WHERE PARM_NAME = 'CASE_MGT_FLAG'");
                 else
                     objCon.ExecuteNonQuery(sSQL + "0' WHERE PARM_NAME = 'CASE_MGT_FLAG'");
-                sSQL = "UPDATE PARMS_NAME_VALUE  SET STR_PARM_VALUE_LARGE_TEXT  = '";
+
+                strSQL.Append("UPDATE PARMS_NAME_VALUE  SET STR_PARM_VALUE_LARGE_TEXT  = ");
                 objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='DocAttachEmailBodyFormat']");
                 if (objElm != null && (!String.IsNullOrEmpty(objElm.InnerText)))
                 {
                     string formatString = objElm.InnerText.Replace("<", "&lt;").Replace(">", "&gt;");
-                    objCon.ExecuteNonQuery(sSQL + formatString + "' WHERE PARM_NAME = 'DOC_ATT_EML_BDY_FMT'");
+                    dictParams.Add("AttachEmailBody", formatString);
+                    strSQL.Append(string.Format(" {0}  WHERE PARM_NAME = 'DOC_ATT_EML_BDY_FMT'", "~AttachEmailBody~"));
+                    objCmd.CommandText = strSQL.ToString();
+                    objCmd.Parameters.Clear();
+                    DbFactory.ExecuteNonQuery(objCmd.Connection.ConnectionString, strSQL.ToString(), dictParams);
+                    dictParams.Clear();
+                    strSQL.Clear();
                 }
 
                 sSQL = "UPDATE PARMS_NAME_VALUE  SET STR_PARM_VALUE = '";
