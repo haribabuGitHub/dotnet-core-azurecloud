@@ -765,10 +765,7 @@ namespace Claims.ExtractTool.Services
                
                 newProfile.Length = WholeNumberLength;
                 processedWholeNumberValue = ProcessStringProfile(newProfile, wholeNumber);
-                if(processedWholeNumberValue.Contains("-"))
-                {
-                    processedWholeNumberValue = processedWholeNumberValue.Replace("-", "");
-                }
+              
                 newProfile.Length = FractionLength;
                 newProfile.Position = "append";
                 SetFractionValue(newProfile);
@@ -776,6 +773,7 @@ namespace Claims.ExtractTool.Services
                 returnVal = processedWholeNumberValue + processedFractionNumberValue;
                 if (wholeNumber.StartsWith("-") && profile.DisplayNegativeSign)
                 {
+                    returnVal= returnVal.Replace("-", "");
                     returnVal = "-" + returnVal;
                 }
             }
