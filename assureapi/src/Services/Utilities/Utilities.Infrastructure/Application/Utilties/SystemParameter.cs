@@ -13,7 +13,6 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using System.Xml;
-using Microsoft.Extensions.Primitives;
 
 namespace Utilities.Infrastructure.UtilitiesAdaptor
 {
