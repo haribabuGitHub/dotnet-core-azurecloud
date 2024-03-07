@@ -183,19 +183,25 @@ namespace Utilities.API.Helpers.TaskManager
         {
             daSupplementals.SupplementalsInfo.ForEach(suppInfo =>
             {
-                var suppFields = suppInfo.SuppMapping.Where(x => x.MapFlag && x.DynamicSupplemental && x.Type == "SUPPTYPENUMBER");
-                if (suppFields.ToString() != null)
+                var userSuppFields = suppInfo.SuppMapping.Where(x => x.MapFlag && x.DynamicSupplemental);
+                List<ImportTools.Models.MappingConfigField> userMappedSuppFields = userSuppFields.ToList();
+
+                if (userMappedSuppFields.Count > 0)
                 {
-                    List<ImportTools.Models.MappingConfigField> mappedFields = suppFields.ToList();
-                    mappedFields.ForEach(x =>
+                    userMappedSuppFields.ForEach(z =>
                     {
-                        if (importType.ToLower() == "employee")
+                        DASupplementalFields suppViewFields = suppInfo.SuppViewFields.Find(x => x.FieldTypeString == "SUPPTYPENUMBER" && x.FieldName == z.Fieldlink);
+
+                        if (suppViewFields != null)
                         {
-                            x.SuppTypeMaxLength = 10;
-                        }
-                        else
-                        {
-                            x.ByPassValidation = true;
+                            if (importType.ToLower() == "employee")
+                            {
+                                z.SuppTypeMaxLength = 10;
+                            }
+                            else
+                            {
+                                z.ByPassValidation = true;
+                            }
                         }
                     });
                 }
