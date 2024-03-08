@@ -362,7 +362,7 @@ namespace Claims.ExtractTool.Services
             DisplayField opDisplayField = null;
             if (criteria.DisplayFields != null)
             {
-                opDisplayField = criteria.DisplayFields.FirstOrDefault(x => x.FieldLink == mappingDisplayField.FieldLink);
+                opDisplayField = criteria.DisplayFields.FirstOrDefault(x => x.FieldLink == mappingDisplayField.FieldLink && Convert.ToString(x.SourceFieldName) == Convert.ToString(mappingDisplayField));
                 return opDisplayField;
             }
             else
