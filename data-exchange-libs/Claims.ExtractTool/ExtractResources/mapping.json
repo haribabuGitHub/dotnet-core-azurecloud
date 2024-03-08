@@ -9754,7 +9754,7 @@
               "source": "",
               "fieldLink": "",
               "ValueFn": "",
-              "profile": "Filler19Constant2"
+              "profile": "Filler18ConstantTrailer"
             }
           ]
         }
@@ -10782,9 +10782,9 @@
         "length": 19,
         "DefaultValue": "000000000000000000 "
       },
-      "Filler19Constant2": {
+      "Filler18ConstantTrailer": {
         "length": 19,
-        "DefaultValue": "0000000000000000000"
+        "DefaultValue": "000000000000000000"
       },
       "GrossAmountTrailor": {
         "length": 18
