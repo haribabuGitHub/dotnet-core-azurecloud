@@ -10767,7 +10767,7 @@
       },
       "DefaultConstantHeaderDateFormat": {
         "length": 8,
-        "DefaultValue": "yyyyMMdd"
+        "DefaultValue": "YYYYMMDD"
       },
       "DefaultConstantHeaderOrigin": {
         "length": 3,
