@@ -9503,7 +9503,7 @@
           "profile": "Fixed8LengthYYYYMMDDHR"
         },
         {
-          "fieldLink": "ccf2b89e7ea4a86737123accd06c62dc4b1cfec62a9eb0c1",
+          "fieldLink": "",
           "fieldDescription": "Entity/Entity/Entity ID",
           "Text": "VendorID",
           "SourceFieldName": "VendorNumber",
@@ -9647,7 +9647,8 @@
           "fieldLink": "ccf2b89e7ea4a8670274e29822536b6f85d9fecfe845a445",
           "fieldDescription": "Payment->Check Memo",
           "Text": "CheckMEmo",
-          "profile": "MaxLength100MT"
+          "profile": "MaxLength100MT",
+          "SourceFieldName": ""
         },
         {
           "fieldLink": "",
@@ -11633,7 +11634,8 @@
         "WholeNumberLength": 13,
         "FractionLength": 2,
         "datatype": "number",
-        "MaxLength": 15
+        "MaxLength": 15,
+        "displayNegativeSign": true
       },
       "AmountHRTrailer": {
         "length": 18,

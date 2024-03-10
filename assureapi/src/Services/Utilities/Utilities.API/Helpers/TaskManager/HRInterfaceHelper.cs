@@ -570,7 +570,7 @@ namespace Utilities.API.Helpers.TaskManager
                         mappedSuppFields.ForEach(suppField =>
                         {
                             string fieldLink = "FUNDS" + "|" + suppField.SuppTableName + "|" + suppField.Fieldlink;
-                            filterCriteria.DisplayFields.Add(objHelper.AddOptionsetDisplayField(fieldLink, false, "Vendor Id", true, true, suppField.SourceFieldName));
+                            filterCriteria.DisplayFields.Add(objHelper.AddOptionsetDisplayField(fieldLink, true, suppField.SourceFieldName, true, true, suppField.SourceFieldName, true));
                             filterCriteria.AdditionalSettings.Add(objHelper.SetAdditionalSettings(suppField.SourceFieldName, suppField.Fieldlink));
                         });
                     }
@@ -591,17 +591,14 @@ namespace Utilities.API.Helpers.TaskManager
                 var speacialHandlingField = suppInfo.SuppMapping.Find(x => !x.MapFlag && x.DynamicSupplemental && (x.SourceFieldName.ToLower() == "special handling" || x.SourceFieldName.ToLower() == "separate checks"));
                 if (speacialHandlingField != null)
                 {
-                    filterCriteria.DisplayFields.Add(objHelper.AddOptionsetDisplayField(string.Empty, false, "Special Handling", false, true, speacialHandlingField.SourceFieldName));
+                    filterCriteria.DisplayFields.Add(objHelper.AddOptionsetDisplayField(string.Empty, false, "Special Handling", false, true, speacialHandlingField.SourceFieldName, true));
                 }
                 var separateChecksField = suppInfo.SuppMapping.Find(x => !x.MapFlag && x.DynamicSupplemental && x.SourceFieldName.ToLower() == "separate checks");
                 if (separateChecksField != null)
                 {
-                    filterCriteria.DisplayFields.Add(objHelper.AddOptionsetDisplayField(string.Empty, false, "Separate Checks", false, true, separateChecksField.SourceFieldName));
-                }
+                    filterCriteria.DisplayFields.Add(objHelper.AddOptionsetDisplayField(string.Empty, false, "Separate Checks", false, true, separateChecksField.SourceFieldName, true));
                 // if separate checks is not mapped, check memo is also not extracted.
-                if (separateChecksField != null)
-                {
-                    filterCriteria.DisplayFields.Add(objHelper.AddOptionsetDisplayField("FUNDS|FUNDS|CHECK_MEMO", false, "Payment->Check Memo", false, true, string.Empty));
+                    filterCriteria.DisplayFields.Add(objHelper.AddOptionsetDisplayField("FUNDS|FUNDS|CHECK_MEMO", false, "Payment->Check Memo", true, true, string.Empty, false));
                 }
             }
         }

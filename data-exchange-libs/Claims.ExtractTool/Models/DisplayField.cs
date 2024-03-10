@@ -20,5 +20,6 @@
         public string JsonPropertyName { get; set; }
         public bool IsCommaListRequired { get; set; }
         public string SourceFieldName { get; set; }
+        public bool DynamicSupplemental { get; set; } 
     }
 }

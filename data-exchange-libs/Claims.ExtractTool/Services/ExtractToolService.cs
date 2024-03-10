@@ -333,10 +333,11 @@ namespace Claims.ExtractTool.Services
         {
             _extractRecord.DisplayFields.ForEach(mappingDisplayField =>
             {
+                UpdateFieldLinkForDisplayField(criteria, mappingDisplayField);
                 DisplayField opDisplayField = GetOptionSetDisplayField(criteria, mappingDisplayField);
                 bool SendToSearchApi = ShouldSendToSearchAPI(opDisplayField, mappingDisplayField);
                 SetProfileForDisplayFielld(opDisplayField, mappingDisplayField);
-                UpdateFieldLinkForDisplayField(criteria, mappingDisplayField);
+                
                 if (ShouldAddDisplayField(mappingDisplayField.FieldLink, SendToSearchApi))
                 {
                     Field field = new Field();
@@ -362,14 +363,18 @@ namespace Claims.ExtractTool.Services
             DisplayField opDisplayField = null;
             if (criteria.DisplayFields != null)
             {
-                opDisplayField = criteria.DisplayFields.FirstOrDefault(x => x.FieldLink == mappingDisplayField.FieldLink && Convert.ToString(x.SourceFieldName) == Convert.ToString(mappingDisplayField));
-                return opDisplayField;
+                if (mappingDisplayField.DynamicSupplemental)
+                {
+                    opDisplayField = criteria.DisplayFields.FirstOrDefault(x => x.FieldLink == mappingDisplayField.FieldLink && x.SourceFieldName == mappingDisplayField.SourceFieldName && x.DynamicSupplemental == mappingDisplayField.DynamicSupplemental);
             }
             else
             {
-                return null;
+                    opDisplayField = criteria.DisplayFields.FirstOrDefault(x => x.FieldLink == mappingDisplayField.FieldLink && !x.DynamicSupplemental);
+                }
+                return opDisplayField;
             }
             
+            return null;
         }
         private static void UpdateFieldLinkForDisplayField(FilterCriteria criteria, DisplayField mappingDisplayField)
         {
