@@ -298,9 +298,10 @@ namespace Utilities.API.Helpers.TaskManager
         /// <param name="fieldDescription">fieldDescription.</param>
         /// <param name="encryptFieldLink">encryptFieldLink.</param>
         /// <param name="sendToSearchApi">sendToSearchApi.</param>
-        /// <param name="sourceFieldName">sourceFieldName</param>
+        /// <param name="sourceFieldName">sourceFieldName.</param>
+        /// <param name="isDynamicSupplemental">isDynamicSupplemental.</param>
         /// <returns>OptionsetDisplayField object.</returns>
-        public DisplayField AddOptionsetDisplayField(string fieldLink, bool fieldValue, string fieldDescription, bool encryptFieldLink = true, bool sendToSearchApi = true, string sourceFieldName= "")
+        public DisplayField AddOptionsetDisplayField(string fieldLink, bool fieldValue, string fieldDescription, bool encryptFieldLink = true, bool sendToSearchApi = true, string sourceFieldName = "", bool isDynamicSupplemental = false)
         {
             if (encryptFieldLink)
             {
@@ -315,6 +316,7 @@ namespace Utilities.API.Helpers.TaskManager
                 FieldDescription = fieldDescription,
                 SendToSearchApi = sendToSearchApi,
                 SourceFieldName = sourceFieldName,
+                DynamicSupplemental = isDynamicSupplemental,
             };
             return objOptionsetDisplayField;
         }
