@@ -747,8 +747,8 @@
         {
           "exportformat": "CSV",
           "exportfolder": "",
-          "exportfilename": "",
-          "appendDateTime": false,
+          "exportfilename": "payee",
+          "appendDateTime": true,
           "exportFileExtention": "txt",
           "createjobfolder": false,
           "copyjoblogs": false
