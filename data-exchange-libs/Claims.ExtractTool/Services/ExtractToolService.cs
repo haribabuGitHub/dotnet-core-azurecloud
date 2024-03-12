@@ -380,7 +380,7 @@ namespace Claims.ExtractTool.Services
         {
             if (criteria.DisplayFields != null)
             {
-                DisplayField opDisplayField = criteria.DisplayFields.FirstOrDefault(x => x.SourceFieldName == mappingDisplayField.SourceFieldName);
+                DisplayField opDisplayField = criteria.DisplayFields.FirstOrDefault(x => x.SourceFieldName == mappingDisplayField.SourceFieldName && mappingDisplayField.DynamicSupplemental);
                 if (opDisplayField != null)
                 {
                     mappingDisplayField.FieldLink = opDisplayField.FieldLink;
