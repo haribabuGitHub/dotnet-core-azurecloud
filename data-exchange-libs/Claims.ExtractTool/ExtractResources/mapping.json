@@ -9314,7 +9314,7 @@
       "DisplayTrailerRecord": true,
       "searchCategory": "funds",
       "searchName": "",
-      "postextractruleengine": false,
+      "postextractruleengine": true,
       "preextractruleengine": true,
       "sortcolumns": "",
       "PrimaryFields": [ "VoucherNumber" ],
