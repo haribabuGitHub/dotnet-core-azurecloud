@@ -11659,8 +11659,7 @@
       "Fixed11PadRightBlankSpace": {
         "length": 11,
         "chartoappend": " ",
-        "position": "append",
-        "lefttrim": true
+        "position": "append"
       },
       "Fixed10PadRight": {
         "length": 11,
