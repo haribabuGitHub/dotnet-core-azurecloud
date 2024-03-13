@@ -679,32 +679,32 @@
           "profile": "MaxLength255"
         },
         {
-          "fieldLink": "dca88cfbe4a18f67dc4e0a00ae88d189cc14e70360e3a43a",
-          "fieldDescription": "People/Entity Search->Address->Addresses->Entity Address 1",
+          "fieldLink": "5b18733b9227b143db627c58e487c2c3e127421d055cdd48",
+          "fieldDescription": "People/Entity Search->Entity Info->Entity Address 1",
           "Text": "Address line one",
           "profile": "MaxLength50"
         },
         {
-          "fieldLink": "dca88cfbe4a18f67dc4e0a00ae88d189cf7b4da2beea479a",
-          "fieldDescription": "People/Entity Search->Address->Addresses->Entity Address 2",
+          "fieldLink": "5b18733b9227b143db627c58e487c2c3ccd1f810413d6c4f",
+          "fieldDescription": "People/Entity Search->Entity Info->Entity Address 2",
           "Text": "Address line two",
           "profile": "MaxLength50"
         },
         {
-          "fieldLink": "dca88cfbe4a18f67307ebf6a5ff3da1fa91d4b9771047669",
-          "fieldDescription": "People/Entity Search->Address->Addresses->Entity City",
+          "fieldLink": "5b18733b9227b1432cd8181f28f17a7b74ca9b8231992431",
+          "fieldDescription": "People/Entity Search->Entity Info->Entity City",
           "Text": "City",
           "profile": "MaxLength50"
         },
         {
-          "fieldLink": "dca88cfbe4a18f679ef03bd8374536ab075afbb93d8abcec",
-          "fieldDescription": "People/Entity Search->Address->Addresses->State",
+          "fieldLink": "5b18733b9227b1430d01755b920eeaae8bf1ac0c798e651a",
+          "fieldDescription": "People/Entity Search->Entity Info>State",
           "Text": "State",
           "profile": "MaxLength4"
         },
         {
-          "fieldLink": "dca88cfbe4a18f67f5e787a6aa7580a89982a379ba78fa5f",
-          "fieldDescription": "People/Entity Search->Address->Addresses->Zip Code",
+          "fieldLink": "5b18733b9227b143651936f80b215cae7cc0c29bf269701e",
+          "fieldDescription": "People/Entity Search->Entity Info->Zip Code",
           "Text": "Zip Code",
           "profile": "MaxLength10"
         },
