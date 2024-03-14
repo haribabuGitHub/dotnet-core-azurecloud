@@ -9791,8 +9791,8 @@
         {
           "exportformat": "FIXEDLENGTH",
           "exportfolder": "",
-          "exportfilename": "",
-          "appendDateTime": false,
+          "exportfilename": "HR_INTERFACE_Export",
+          "appendDateTime": true,
           "exportFileExtention": "txt",
           "createjobfolder": false,
           "copyjoblogs": false
