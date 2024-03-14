@@ -9791,7 +9791,7 @@
         {
           "exportformat": "FIXEDLENGTH",
           "exportfolder": "",
-          "exportfilename": "HR_INTERFACE_Export",
+          "exportfilename": "HR_INTERFACE_Log",
           "appendDateTime": true,
           "exportFileExtention": "txt",
           "createjobfolder": false,
