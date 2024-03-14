@@ -109,7 +109,6 @@ namespace Claims.ImportTools
 
             try
             {
-                jobLogger.LogInformation("{message}", "Initiate Import Process");
                 Globals.Logger = jobLogger;
                 Globals.ClientId = GetValueFromDictionary(args, "clientid");
                 Globals.LanguageCode = GetValueFromDictionary(args, "languageCode");

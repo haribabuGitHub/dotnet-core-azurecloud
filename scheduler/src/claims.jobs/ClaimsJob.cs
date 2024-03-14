@@ -489,7 +489,6 @@ namespace Claims.Scheduler
             try
             {
                 string sConnectionString = connectionStrings.TaskManagerDataSource;
-                logger.LogInformation("{message}", sConnectionString);
                 string sSQL;
                 do
                 {   //pmadan2 for 787
