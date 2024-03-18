@@ -236,7 +236,6 @@ namespace Claims.Scheduler
 #pragma warning restore S3885 // "Assembly.Load" should be used
                             type = assembly.GetType($"Claims.Scheduler.{assemblyName}.{assemblyName}", true);
                             method = type.GetMethod("Execute");
-                            jobLogger.LogInformation("{message}", "DataAnalytic Job false");
                         }
                         else
                         {
@@ -246,7 +245,6 @@ namespace Claims.Scheduler
                             type = assembly.GetType(jobConfiguration.Class, true);
                             method = type.GetMethod(jobConfiguration.Method);
                             isDataAnalyticJob = true;
-                            jobLogger.LogInformation("{message}", "DataAnalytic Job true");
                         }
 
                         AddJobId(jobID, args);
