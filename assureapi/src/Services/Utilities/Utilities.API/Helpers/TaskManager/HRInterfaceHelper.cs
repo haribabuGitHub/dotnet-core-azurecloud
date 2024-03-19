@@ -233,6 +233,72 @@ namespace Utilities.API.Helpers.TaskManager
 
                     ValidationErrorLoggingForSupplementals(suppFieldWithYesNoCodeFile, specialHandlingMappedSuppFields, yes_no_table_id, userLogin);
                 }
+                ValidateSpecialHandlingFieldForPaymentSupp(dynamicSupplementals, userLogin);
+            }
+        }
+        private static void ValidateSpecialHandlingFieldForPaymentSupp(DASupplementals dynamicSupplementals, UserLogin userLogin)
+        {
+            LocalCache objCache = new LocalCache(userLogin.objRiskmasterDatabase.ConnectionString, userLogin.ClientId, userLogin.Configuration, userLogin.ConnectionStrings);
+            DASupplementalInfo paymentSupplementals = dynamicSupplementals.SupplementalsInfo.Find(x => x.SuppCatId == 1);
+            if (paymentSupplementals != null)
+            {
+                var specialHandlingMappedSuppField = paymentSupplementals.SuppMapping.Find(x => x.MapFlag && x.DynamicSupplemental && x.SourceFieldName.ToLower() == "special handling");
+                if (specialHandlingMappedSuppField != null)
+                {
+                    var suppFieldWithCodeFileQuery = paymentSupplementals.SuppViewFields.Where(x => x.CodeTableId > 0);
+                    List<string> suppFieldWithCodeFile = new List<string>();
+                    if (suppFieldWithCodeFileQuery.Any())
+                    {
+                        suppFieldWithCodeFile = suppFieldWithCodeFileQuery.Select(x => x.FieldName).ToList();
+                    }
+                    ValidationErrorLoggingForSpeacialHandlingSuppField(suppFieldWithCodeFile, specialHandlingMappedSuppField, userLogin);
+                }
+            }
+        }
+        private static void ValidationErrorLoggingForSpeacialHandlingSuppField(List<string> suppFieldWithCodeFile, ImportTools.Models.MappingConfigField specialHandlingMappedSuppField, UserLogin userLogin)
+        {
+            string validationMessage = string.Empty;
+            ImportExtractHelper helper = new ImportExtractHelper(userLogin);
+            if (specialHandlingMappedSuppField != null)
+            {
+                string whereClause = string.Format("SUPP_TABLE_NAME = '{0}' AND SYS_FIELD_NAME = '{1}'", specialHandlingMappedSuppField.SuppTableName, specialHandlingMappedSuppField.Fieldlink);
+                int codeTableId = Convert.ToInt32(helper.CheckIfEntryExists("SUPP_DICTIONARY", "CODE_FILE_ID", userLogin.objRiskmasterDatabase.ConnectionString, whereClause));
+                if (codeTableId <= 0)
+                {
+                    if (suppFieldWithCodeFile != null && suppFieldWithCodeFile.Count > 1)
+                    {
+                        string validCodeFields = string.Join(",", suppFieldWithCodeFile);
+                        GetInValidCodeFieldsMessage(userLogin, specialHandlingMappedSuppField.SourceFieldName, validCodeFields);
+                    }
+                    else
+                    {
+                        GetNoCodeFieldsAvailableMessage(userLogin, specialHandlingMappedSuppField.SourceFieldName);
+                    }
+                }
+            }
+        }
+        private static void GetInValidCodeFieldsMessage(UserLogin userLogin, string sourceFieldName, string validCodeFields)
+        {
+            if (Globalization.GetString("InValidYesNoFields", userLogin.ClientId).Contains("BlankKey"))
+            {
+                throw new RMAppException(Globalization.GetString("InValidYesNoFields", userLogin.ClientId));
+            }
+            else
+            {
+                string validationMessage = string.Format(Globalization.GetString("InValidYesNoFields", userLogin.ClientId), sourceFieldName, validCodeFields);
+                throw new RMAppException(validationMessage);
+            }
+        }
+        private static void GetNoCodeFieldsAvailableMessage(UserLogin userLogin, string sourceFieldName)
+        {
+            if (Globalization.GetString("NoCodeFieldsAvailable", userLogin.ClientId).Contains("BlankKey"))
+            {
+                throw new RMAppException(Globalization.GetString("NoCodeFieldsAvailable", userLogin.ClientId));
+            }
+            else
+            {
+                string validationMessage = string.Format(Globalization.GetString("NoCodeFieldsAvailable", userLogin.ClientId), sourceFieldName);
+                throw new RMAppException(validationMessage);
             }
         }
 
