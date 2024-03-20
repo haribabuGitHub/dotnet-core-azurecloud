@@ -698,7 +698,7 @@ namespace Search.Infrastructure.Helpers
                     case GlobalConstants.ENTITY_LIST:
                     case GlobalConstants.ENTITY:
                         result = CaseENTITY(moduleSpecificData, objCache);
-
+                        codeId = moduleSpecificData;
                         break;
                     case GlobalConstants.CURRENCY:
                         result = this.SetCurrency(objParm, moduleSpecificData);
