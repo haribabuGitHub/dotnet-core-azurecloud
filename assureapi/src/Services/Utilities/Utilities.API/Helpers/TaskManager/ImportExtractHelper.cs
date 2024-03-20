@@ -1190,7 +1190,7 @@ namespace Utilities.API.Helpers.TaskManager
                 configWhereClause.AppendFormat(@" AND CONFIG_NAME = '{0}'", tMModel.ConfigName);
             }
 
-            if (tMModel.ConfigUserId != 0)
+            if (this.objUser.UserId != 0)
             {
                 configWhereClause.AppendFormat(@" AND USERID = {0}", this.objUser.UserId);
             }
