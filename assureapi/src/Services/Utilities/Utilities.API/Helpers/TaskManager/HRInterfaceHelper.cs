@@ -265,7 +265,7 @@ namespace Utilities.API.Helpers.TaskManager
                 int codeTableId = Convert.ToInt32(helper.CheckIfEntryExists("SUPP_DICTIONARY", "CODE_FILE_ID", userLogin.objRiskmasterDatabase.ConnectionString, whereClause));
                 if (codeTableId <= 0)
                 {
-                    if (suppFieldWithCodeFile != null && suppFieldWithCodeFile.Count > 1)
+                    if (suppFieldWithCodeFile != null && suppFieldWithCodeFile.Count >= 1)
                     {
                         string validCodeFields = string.Join(",", suppFieldWithCodeFile);
                         GetInValidCodeFieldsMessage(userLogin, specialHandlingMappedSuppField.SourceFieldName, validCodeFields);
