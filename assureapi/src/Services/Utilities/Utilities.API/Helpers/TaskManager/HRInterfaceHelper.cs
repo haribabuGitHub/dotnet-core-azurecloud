@@ -261,7 +261,7 @@ namespace Utilities.API.Helpers.TaskManager
             ImportExtractHelper helper = new ImportExtractHelper(userLogin);
             if (specialHandlingMappedSuppField != null)
             {
-                string whereClause = string.Format("UPPER(SUPP_TABLE_NAME) = '{0}' AND UPPER(SYS_FIELD_NAME) = '{1}'", specialHandlingMappedSuppField.SuppTableName, specialHandlingMappedSuppField.Fieldlink);
+                string whereClause = string.Format(helper.GetCaseSensitiveQueryForSuppValidation(), specialHandlingMappedSuppField.SuppTableName, specialHandlingMappedSuppField.Fieldlink);
                 int codeTableId = Convert.ToInt32(helper.CheckIfEntryExists("SUPP_DICTIONARY", "CODE_FILE_ID", userLogin.objRiskmasterDatabase.ConnectionString, whereClause));
                 if (codeTableId <= 0)
                 {
@@ -317,7 +317,7 @@ namespace Utilities.API.Helpers.TaskManager
             ImportExtractHelper helper = new ImportExtractHelper(userLogin);
             specialHandlingMappedSuppFields.ForEach(field =>
             {
-                string whereClause = string.Format("UPPER(SUPP_TABLE_NAME) = '{0}' AND UPPER(SYS_FIELD_NAME) = '{1}'", field.SuppTableName, field.Fieldlink);
+                string whereClause = string.Format(helper.GetCaseSensitiveQueryForSuppValidation(), field.SuppTableName, field.Fieldlink);
                 int codeTableId = Convert.ToInt32(helper.CheckIfEntryExists("SUPP_DICTIONARY", "CODE_FILE_ID", userLogin.objRiskmasterDatabase.ConnectionString, whereClause));
                 
                 inValidFields = GetInvalidField(codeTableId, yes_no_table_id, field, inValidFields);
