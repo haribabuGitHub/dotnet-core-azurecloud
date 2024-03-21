@@ -18,6 +18,8 @@ namespace Utilities.API.Helpers.TaskManager
     using Claims.ExtractTool.Models;
     using Claims.Models;
     using Claims.Security;
+    using Claims.Security.Encryption;
+    using Claims.Settings;
     using ImportTools.Models;
     using Microsoft.Extensions.Configuration;
     using Namotion.Reflection;
@@ -36,7 +38,8 @@ namespace Utilities.API.Helpers.TaskManager
         /// The user login.
         /// </summary>
         private readonly UserLogin objUser;
-
+        private int caseSen = 0;
+        private string databaseType = string.Empty;
         /// <summary>
         /// Initializes a new instance of the <see cref="ImportExtractHelper"/> class.
         /// </summary>
@@ -44,6 +47,24 @@ namespace Utilities.API.Helpers.TaskManager
         public ImportExtractHelper(UserLogin objUserLogin)
         {
             this.objUser = objUserLogin;
+            SetDatabaseCaseSen(objUserLogin);
+        }
+        /// <summary>
+        /// Gets Query for HR interface based on database.
+        /// </summary>
+        /// <returns>Query.</returns>
+        public string GetCaseSensitiveQueryForSuppValidation()
+        {
+            string query = string.Empty;
+            if (this.caseSen == 1)
+            {
+                query = "UPPER(SUPP_TABLE_NAME) = '{0}' AND UPPER(SYS_FIELD_NAME) = '{1}'";
+            }
+            else
+            {
+                query = "SUPP_TABLE_NAME = '{0}' AND SYS_FIELD_NAME = '{1}'";
+            }
+            return query;
         }
 
         /// <summary>
@@ -140,9 +161,9 @@ namespace Utilities.API.Helpers.TaskManager
                     sql.AppendFormat(@" AND CONFIG_NAME = '{0}'", configName);
                 }
 
-                if (userId != 0)
+                if (this.objUser.UserId != 0)
                 {
-                    sql.AppendFormat(@" AND USERID = '{0}'", userId);
+                    sql.AppendFormat(@" AND USERID = '{0}'", this.objUser.UserId);
                 }
 
                 if (dsnId != 0)
@@ -305,8 +326,23 @@ namespace Utilities.API.Helpers.TaskManager
         {
             if (encryptFieldLink)
             {
+                if (isDynamicSupplemental)
+                {
                 string[] arr = fieldLink.Split("|");
+                    if (this.caseSen == 1)
+                    {
                 fieldLink = CommonFunctions.GetEncryptedSearchFieldLink(arr[0], arr[1], arr[2]);
+                    }
+                    else
+                    {
+                        fieldLink = RMCryptography.EncryptString(arr[0].ToUpper() + "|" + arr[1] + "|" + arr[2]);
+                    }
+                }
+                else
+                {
+                    string[] arr = fieldLink.Split("|");
+                    fieldLink = CommonFunctions.GetEncryptedSearchFieldLink(arr[0], arr[1], arr[2]);
+                }
             }
 
             DisplayField objOptionsetDisplayField = new DisplayField
@@ -830,50 +866,8 @@ namespace Utilities.API.Helpers.TaskManager
             return listSuppTables;
         }
 
-        /// <summary>
-        /// Gets the list of supp fields for given supp tables for a supp category.
-        /// </summary>
-        /// <param name="lstSuppTables">List of Supp Tables for given category.</param>
-        /// <param name="objUser">User Log in object.</param>
-        /// <param name="taskTypeText">Task Type Text.</param>
-        /// <returns>Returns Supplemental fields.</returns>
-        private static List<DASupplementalFields> GetSupplementalFields(List<DASupplementalTables> lstSuppTables, UserLogin objUser, string taskTypeText)
-        {
-            StringBuilder sql = new StringBuilder();
-            Dictionary<string, string> dictParams;
-            List<DASupplementalFields> lstSuppFields = new List<DASupplementalFields>();
-            lstSuppTables.ForEach(suppTable =>
-            {
-                dictParams = new Dictionary<string, string> { { "SUPP_TABLE_NAME", suppTable.SystemTableName }, };
-                sql.Append("SELECT DISTINCT UPPER(SD.SYS_FIELD_NAME) AS FIELD_NAME, SD.FIELD_ID, SD.FIELD_SIZE, FIELD_TYPE, MULTISELECT, CODE_FILE_ID FROM SUPP_DICTIONARY SD ");
-                sql.Append(" WHERE SD.SUPP_TABLE_NAME = ~SUPP_TABLE_NAME~ ");
-                if (taskTypeText.ToUpper() == TMConstants.PUSConst.ToUpper() || taskTypeText.ToUpper().Contains(TMConstants.HRConst.ToUpper()))
-                {
-                    sql.Append(" AND SD.FIELD_TYPE IN (0,1,2,3,4,6,8,9) ");
-                }
 
-                sql.Append(" AND SD.DELETE_FLAG = 0 ");
-                using (DbReader reader = DbFactory.ExecuteReader(objUser.objRiskmasterDatabase.ConnectionString, sql.ToString(), dictParams))
-                {
-                    while (reader.Read())
-                    {
-                        lstSuppFields.Add(new DASupplementalFields
-                        {
-                            FieldId = Conversion.ConvertObjToInt(reader.GetValue("FIELD_ID"), objUser.ClientId),
-                            FieldName = Conversion.ConvertObjToStr(reader.GetValue("FIELD_NAME")),
-                            DataBaseFieldSize = Conversion.ConvertObjToInt(reader.GetValue("FIELD_SIZE"), objUser.ClientId),
-                            SuppTableName = suppTable.SystemTableName,
-                            FieldType = Conversion.ConvertObjToInt(reader.GetValue("FIELD_TYPE"), objUser.ClientId),
-                            MultiSelect = Conversion.ConvertObjToBool(reader.GetValue("MULTISELECT"), objUser.ClientId),
-                            FieldTypeString = GetFieldTypeStringForSupp(Conversion.ConvertObjToInt(reader.GetValue("FIELD_TYPE"), objUser.ClientId)),
-                            CodeTableId = Conversion.ConvertObjToInt(reader.GetValue("CODE_FILE_ID"), objUser.ClientId),
-                        });
-                    }
-                }
-            });
 
-            return lstSuppFields;
-        }
 
         /// <summary>
         /// GetFiedTypeString.
@@ -1330,7 +1324,7 @@ namespace Utilities.API.Helpers.TaskManager
             lstAllSuppFields.ForEach(suppField =>
             {
                 List<DynamicSuppCategoriesFromMapping> dynamicSuppCategories = suppField.DynamicSuppCategories;
-                ImportTools.Models.MappingConfigField userMapSupField = lstUserMappedSuppFields.FirstOrDefault(x => x.SourceFieldName == suppField.SourceFieldName);
+                ImportTools.Models.MappingConfigField userMapSupField = lstUserMappedSuppFields.FirstOrDefault(x => x.SourceFieldName.ToLower() == suppField.SourceFieldName.ToLower());
                 if (userMapSupField != null)
                 {
                     DeepCopy(userMapSupField, suppField);
@@ -1344,7 +1338,7 @@ namespace Utilities.API.Helpers.TaskManager
                     suppField.SuppTableName = suppTables[0].SystemTableName;
                 }
 
-                DASupplementalFields suppDictField = suppViewFields.FirstOrDefault(x => x.SuppTableName == suppField.SuppTableName && x.FieldName == suppField.Fieldlink);
+                DASupplementalFields suppDictField = suppViewFields.FirstOrDefault(x => x.SuppTableName.ToLower() == suppField.SuppTableName.ToLower() && x.FieldName == suppField.Fieldlink);
                 if (suppDictField != null)
                 {
                     suppField.DataBaseFieldSize = suppDictField.DataBaseFieldSize;
@@ -1395,7 +1389,7 @@ namespace Utilities.API.Helpers.TaskManager
                         };
 
                         // it might happen that that the previously mapped supp field is now deleted from supp dictionary. in such cases, exclude the suppmental field.
-                        if (suppInfo.SuppViewFields.Count(x => x.SuppTableName == suppMap.SuppTableName && x.FieldName == suppMap.Fieldlink) > 0)
+                        if (suppInfo.SuppViewFields.Count(x => x.SuppTableName.ToLower() == suppMap.SuppTableName.ToLower() && x.FieldName == suppMap.Fieldlink) > 0)
                         {
                             lstSuppMapp.Add(suppMap);
                         }
@@ -1421,6 +1415,74 @@ namespace Utilities.API.Helpers.TaskManager
             }
 
             return lstSuppMapp;
+        }
+        /// <summary>
+        /// SetDatabaseCaseSen.
+        /// </summary>
+        /// <param name="objUserLogin">User Login</param>
+        private void SetDatabaseCaseSen(UserLogin objUserLogin)
+        {
+            SysSettings objSysSettings = new SysSettings(objUserLogin.objRiskmasterDatabase.ConnectionString, objUserLogin.ClientId, objUserLogin.Configuration, objUserLogin.ConnectionStrings);
+            using (DbConnection objConn = DbFactory.GetDbConnection(objUserLogin.objRiskmasterDatabase.ConnectionString))
+            {
+                objConn.Open();
+                this.databaseType = objConn.DatabaseType.ToString();
+            }
+
+            this.caseSen = objSysSettings.OracleCaseIns;
+            this.caseSen = ((this.databaseType == Constants.DB_ORACLE) && (this.caseSen == 1 || this.caseSen == -1)) ? 1 : 0;
+        }
+        /// <summary>
+        /// Gets the list of supp fields for given supp tables for a supp category.
+        /// </summary>
+        /// <param name="lstSuppTables">List of Supp Tables for given category.</param>
+        /// <param name="objUser">User Log in object.</param>
+        /// <param name="taskTypeText">Task Type Text.</param>
+        /// <returns>Returns Supplemental fields.</returns>
+        private List<DASupplementalFields> GetSupplementalFields(List<DASupplementalTables> lstSuppTables, UserLogin objUser, string taskTypeText)
+        {
+            StringBuilder sql = new StringBuilder();
+            Dictionary<string, string> dictParams;
+            List<DASupplementalFields> lstSuppFields = new List<DASupplementalFields>();
+            lstSuppTables.ForEach(suppTable =>
+            {
+                dictParams = new Dictionary<string, string> { { "SUPP_TABLE_NAME", suppTable.SystemTableName }, };
+                if (this.caseSen == 1)
+                {
+                    sql.Append("SELECT DISTINCT UPPER(SD.SYS_FIELD_NAME) AS FIELD_NAME ");
+                }
+                else
+                {
+                    sql.Append("SELECT DISTINCT SD.SYS_FIELD_NAME AS FIELD_NAME ");
+                }
+                sql.Append(", SD.FIELD_ID, SD.FIELD_SIZE, FIELD_TYPE, MULTISELECT, CODE_FILE_ID FROM SUPP_DICTIONARY SD");
+                sql.Append(" WHERE SD.SUPP_TABLE_NAME = ~SUPP_TABLE_NAME~ ");
+                if (taskTypeText.ToUpper() == TMConstants.PUSConst.ToUpper() || taskTypeText.ToUpper().Contains(TMConstants.HRConst.ToUpper()))
+                {
+                    sql.Append(" AND SD.FIELD_TYPE IN (0,1,2,3,4,6,8,9) ");
+                }
+
+                sql.Append(" AND SD.DELETE_FLAG = 0 ");
+                using (DbReader reader = DbFactory.ExecuteReader(objUser.objRiskmasterDatabase.ConnectionString, sql.ToString(), dictParams))
+                {
+                    while (reader.Read())
+                    {
+                        lstSuppFields.Add(new DASupplementalFields
+                        {
+                            FieldId = Conversion.ConvertObjToInt(reader.GetValue("FIELD_ID"), objUser.ClientId),
+                            FieldName = Conversion.ConvertObjToStr(reader.GetValue("FIELD_NAME")),
+                            DataBaseFieldSize = Conversion.ConvertObjToInt(reader.GetValue("FIELD_SIZE"), objUser.ClientId),
+                            SuppTableName = suppTable.SystemTableName,
+                            FieldType = Conversion.ConvertObjToInt(reader.GetValue("FIELD_TYPE"), objUser.ClientId),
+                            MultiSelect = Conversion.ConvertObjToBool(reader.GetValue("MULTISELECT"), objUser.ClientId),
+                            FieldTypeString = GetFieldTypeStringForSupp(Conversion.ConvertObjToInt(reader.GetValue("FIELD_TYPE"), objUser.ClientId)),
+                            CodeTableId = Conversion.ConvertObjToInt(reader.GetValue("CODE_FILE_ID"), objUser.ClientId),
+                        });
+                    }
+                }
+            });
+
+            return lstSuppFields;
         }
     }
 }
