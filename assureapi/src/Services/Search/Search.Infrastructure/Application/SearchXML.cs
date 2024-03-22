@@ -745,11 +745,17 @@ namespace Search.Infrastructure.Helpers
                         continue;
                     }
 
-                    dictParams = new Dictionary<string, object>
+                    dictParams = new Dictionary<string, object>();
+                    if (caseSen == 1)
                 {
-                    { "FTABLE", searchfield.Table.ToUpper().ToString() },
-                    { "FNAME", searchfield.Name.ToUpper().ToString() },
-                };
+                        dictParams.Add("FTABLE", searchfield.Table.ToUpper().ToString());
+                        dictParams.Add("FNAME", searchfield.Name.ToUpper().ToString());                        
+                    }
+                    else
+                    {
+                        dictParams.Add("FTABLE", searchfield.Table.ToString());
+                        dictParams.Add("FNAME", searchfield.Name.ToString());
+                    }                    
 
                     this.GetSuppleResourceSearchfield(query.ToString(), strDictResourceValues, dictParams, searchfield, lstSearchDisplayFields);
                 }
@@ -761,11 +767,17 @@ namespace Search.Infrastructure.Helpers
                         continue;
                     }
 
-                    dictParams = new Dictionary<string, object>
+                    dictParams = new Dictionary<string, object>();
+                    if (caseSen == 1)
                 {
-                    { "FTABLE", displayfield.Table.ToUpper().ToString() },
-                    { "FNAME", displayfield.Name.ToUpper().ToString() },
-                };
+                        dictParams.Add("FTABLE", displayfield.Table.ToUpper().ToString());
+                        dictParams.Add("FNAME", displayfield.Name.ToUpper().ToString());
+                    }
+                    else
+                    {
+                        dictParams.Add("FTABLE", displayfield.Table.ToString());
+                        dictParams.Add("FNAME", displayfield.Name.ToString());
+                    }
                     this.GetSuppleResourceDisplayField(query.ToString(), strDictResourceValues, dictParams, displayfield, lstSearchDisplayFields);
                 }
             }
