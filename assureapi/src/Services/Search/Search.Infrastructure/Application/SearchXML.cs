@@ -719,8 +719,6 @@ namespace Search.Infrastructure.Helpers
         private void BindSuppFiledsForDynamicSearch(SearchRun objSearchRun, Dictionary<string, string> strDictResourceValues, List<Field> lstSearchDisplayFields, bool isDynamicSearch, int caseSen)
         {
             StringBuilder query = new StringBuilder();
-            Dictionary<string, object> dictParams;
-            List<Field> searchfields = objSearchRun.SearchFields;
             query.Append("SELECT DISTINCT SUPP_DICTIONARY.FIELD_ID,");
             query.Append(" SUPP_DICTIONARY.USER_PROMPT,SUPP_DICTIONARY.SUPP_TABLE_NAME,SUPP_DICTIONARY.SYS_FIELD_NAME,SUPP_DICTIONARY.FIELD_TYPE, SUPP_DICTIONARY.IS_PATTERNED, SUPP_DICTIONARY.PATTERN,");
             query.Append(" SUPP_DICTIONARY.CODE_FILE_ID,SUPP_DICTIONARY.MULTISELECT FROM SUPP_DICTIONARY WHERE ");
@@ -738,6 +736,14 @@ namespace Search.Infrastructure.Helpers
 
             if (objSearchRun.ViewId == 0 || isDynamicSearch)
             {
+                ProcessSuppSearchFields(objSearchRun, query.ToString(), caseSen, strDictResourceValues, lstSearchDisplayFields);
+                ProcessSuppDisplayFields(objSearchRun, query.ToString(), caseSen, strDictResourceValues, lstSearchDisplayFields);
+            }
+        }
+        private void ProcessSuppSearchFields(SearchRun objSearchRun, string query, int caseSen, Dictionary<string, string> strDictResourceValues, List<Field> lstSearchDisplayFields)
+        {
+            Dictionary<string, object> dictParams;
+            List<Field> searchfields = objSearchRun.SearchFields;
                 foreach (Field searchfield in searchfields)
                 {
                     if (!searchfield.IsSupp)
@@ -759,7 +765,11 @@ namespace Search.Infrastructure.Helpers
 
                     this.GetSuppleResourceSearchfield(query.ToString(), strDictResourceValues, dictParams, searchfield, lstSearchDisplayFields);
                 }
+        }
 
+        private void ProcessSuppDisplayFields(SearchRun objSearchRun, string query, int caseSen, Dictionary<string, string> strDictResourceValues, List<Field> lstSearchDisplayFields)
+        {
+            Dictionary<string, object> dictParams;
                 foreach (DisplayField displayfield in objSearchRun.DisplayFields)
                 {
                     if (!displayfield.IsSupp)
@@ -779,7 +789,6 @@ namespace Search.Infrastructure.Helpers
                         dictParams.Add("FNAME", displayfield.Name.ToString());
                     }
                     this.GetSuppleResourceDisplayField(query.ToString(), strDictResourceValues, dictParams, displayfield, lstSearchDisplayFields);
-                }
             }
         }
 
