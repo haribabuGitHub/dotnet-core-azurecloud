@@ -39,7 +39,7 @@ npmcredentials-token: "token"
 npmcredentials-auth: "auth"
 ##
 artifactRepository: "riskmaster-jenkins-ci-docker"
-artifactRepositoryJson: "riskmaster-jenkins-ci-generic"
+artifactRepositoryJson: "riskmaster-jenkins-ci-docker"
 artifactProperties:
   - prop: "status"
     value: "ready"
