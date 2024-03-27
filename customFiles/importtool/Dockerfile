@@ -28,4 +28,5 @@ RUN dotnet publish "ImportTool.API.csproj" -c Release -o /app/publish
 FROM base AS final
 WORKDIR /app
 COPY --from=publish /app/publish .
+COPY ["assureapi/src/riskmaster", "riskmaster/"]
 ENTRYPOINT ["dotnet", "ImportTool.API.dll"]
