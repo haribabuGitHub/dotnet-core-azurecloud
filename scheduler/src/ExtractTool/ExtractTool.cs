@@ -31,7 +31,7 @@ namespace Claims.Scheduler.ExtractTool
             oUserLogin = new UserLogin(GetValueFromDictionary("username"), GetValueFromDictionary("dsn"), Convert.ToInt32(GetValueFromDictionary("clientid")), configKeys, connectionStrings);
         }
 
-        public string Execute()
+        public int Execute()
         {
             try
             {
@@ -50,9 +50,14 @@ namespace Claims.Scheduler.ExtractTool
                     if(completionResp != null && completionResp.CompletionCode == (int)ExtractToolCompletionCode.Failure) {
                         throw new RMAppException();
                     }
+                    if (completionResp != null && (completionResp.CompletionCode == 8 || completionResp.CompletionCode == 3))
+                    {
+                        UpdateLastRunDAte();
+                        return completionResp.CompletionCode;
+                    }
                 }
                 UpdateLastRunDAte();
-                return "success";
+                return 3;
             }
             catch(Exception ex)
             {

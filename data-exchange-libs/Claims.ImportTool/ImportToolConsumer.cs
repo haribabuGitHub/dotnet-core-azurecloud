@@ -102,11 +102,9 @@ namespace Claims.ImportTools
             }
         }
 
-        public dynamic InitiateImportProcess(Dictionary<string, string> args, Microsoft.Extensions.Logging.ILogger jobLogger)
+        public int InitiateImportProcess(Dictionary<string, string> args, Microsoft.Extensions.Logging.ILogger jobLogger)
         {
-            string response = string.Empty;
-
-
+            string response;
             try
             {
                 Globals.Logger = jobLogger;
@@ -165,6 +163,18 @@ namespace Claims.ImportTools
                     objDiary.CreateDiaryDataVerification(Globals);
                     objDiary.CreateDiaryForValidation(Globals);//psable added for dairy send changes
                 }
+                if (Globals.validationerrorcount > 0)
+                {
+                    return (int)ImportToolCompletionCode.ValidationErrors;
+                }
+                else if (Globals.importerrorcount > 0) 
+                {
+                    return (int)ImportToolCompletionCode.ImportErrors;
+                }
+                else
+                {
+                    return (int)ImportToolCompletionCode.Success;
+                }
             }
 
             catch (Exception ex)
@@ -181,7 +191,6 @@ namespace Claims.ImportTools
                 }
 
             }
-            return response;
         }
         private dynamic AttachTMfiles()
         {

@@ -17,7 +17,7 @@ namespace Claims.Scheduler.ImportTools
             this.configKeys = configuration;
         }
 
-        public string Execute()
+        public int Execute()
         {
             this.parms.Add("RiskmasterAPI", configKeys.GetValue<string>("RiskmasterAPI"));
             this.parms.Add("DataAnalyticsAPI", configKeys.GetValue<string>("DataAnalyticsAPI"));
@@ -26,8 +26,8 @@ namespace Claims.Scheduler.ImportTools
             this.parms.Add("AssureClaimsFileUploadAPI", configKeys.GetValue<string>("AssureClaimsFileUploadAPI"));
 
             ImportToolConsumer ImportToolConsumer = new ImportToolConsumer();
-                ImportToolConsumer.InitiateImportProcess(this.parms, this.jobLogger);
-            return "success";
+            int JobCompletionCode = ImportToolConsumer.InitiateImportProcess(this.parms, this.jobLogger);
+            return JobCompletionCode;
         }
     }
 

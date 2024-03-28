@@ -106,6 +106,14 @@ namespace Claims.ExtractTool.Services
                 {
                     _globals.ExtractFileDetails.Add(new FileDetails() { FileName = FileName, FileTypeEnum = Enums.FileType.LOG, FullFilePath = outfile });
                 }
+                if (ValidationLogCollection.Count > 0)
+                {
+                    _globals.isCompletedWithValidation = true;
+                }
+                else
+                {
+                    _globals.isCompletedWithValidation = false;
+                }
 
                 ValidationLogCollection.Clear();
                 WriteProcessLog(exportDetails);

@@ -236,6 +236,10 @@ namespace Claims.Scheduler
 #pragma warning restore S3885 // "Assembly.Load" should be used
                             type = assembly.GetType($"Claims.Scheduler.{assemblyName}.{assemblyName}", true);
                             method = type.GetMethod("Execute");
+                            if(assemblyName== "ImportTools" || assemblyName == "ExtractTool")
+                            {
+                                isDataAnalyticJob = true;
+                            }
                         }
                         else
                         {

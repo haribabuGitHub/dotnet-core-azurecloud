@@ -94,14 +94,26 @@ namespace Claims.ExtractTool
             {
                 oGlobals.APIResponse = new Dictionary<string, ExtractToolResponse>();
             }
-            if (oGlobals.ExtractToolCompletionCodes.Any(x => x == (int)ExtractToolCompletionCode.Failure))
+            if (oGlobals.IsAPIExport)
             {
-                oGlobals.APIResponse.Add("completioncode", new ExtractToolResponse() { CompletionCode = (int)ExtractToolCompletionCode.Failure });
+                if (oGlobals.ExtractToolCompletionCodes.Any(x => x == (int)ExtractToolCompletionCode.Failure))
+                {
+                    oGlobals.APIResponse.Add("completioncode", new ExtractToolResponse() { CompletionCode = (int)ExtractToolCompletionCode.Failure });
+                }
+                else
+                {
+                    oGlobals.APIResponse.Add("completioncode", new ExtractToolResponse() { CompletionCode = (int)ExtractToolCompletionCode.Success });
+                }
+            }
+            else if (oGlobals.isCompletedWithValidation)
+            {
+                oGlobals.APIResponse.Add("completioncode", new ExtractToolResponse() { CompletionCode = 8 });
             }
             else
             {
-                oGlobals.APIResponse.Add("completioncode", new ExtractToolResponse() { CompletionCode = (int)ExtractToolCompletionCode.Success });
+                oGlobals.APIResponse.Add("completioncode", new ExtractToolResponse() { CompletionCode = 3 });
             }
+            
             return oGlobals.APIResponse;
         }
 
