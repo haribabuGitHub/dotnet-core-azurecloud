@@ -105,7 +105,7 @@ namespace Claims.ExtractTool
                     oGlobals.APIResponse.Add("completioncode", new ExtractToolResponse() { CompletionCode = (int)ExtractToolCompletionCode.Success });
                 }
             }
-            else if (oGlobals.isCompletedWithValidation)
+            else if (oGlobals.IsCompletedWithValidation)
             {
                 oGlobals.APIResponse.Add("completioncode", new ExtractToolResponse() { CompletionCode = 8 });
             }

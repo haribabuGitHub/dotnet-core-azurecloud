@@ -108,11 +108,11 @@ namespace Claims.ExtractTool.Services
                 }
                 if (ValidationLogCollection.Count > 0)
                 {
-                    _globals.isCompletedWithValidation = true;
+                    _globals.IsCompletedWithValidation = true;
                 }
                 else
                 {
-                    _globals.isCompletedWithValidation = false;
+                    _globals.IsCompletedWithValidation = false;
                 }
 
                 ValidationLogCollection.Clear();
