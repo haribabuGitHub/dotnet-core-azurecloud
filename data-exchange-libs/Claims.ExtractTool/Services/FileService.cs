@@ -5,6 +5,7 @@ using Claims.ExtractTool.Interfaces;
 using Claims.ExtractTool.Models;
 using System.Linq;
 using System.Collections.Generic;
+using Claims.ImportExtract.Models;
 
 namespace Claims.ExtractTool.Services
 {
@@ -121,7 +122,7 @@ namespace Claims.ExtractTool.Services
                 _logService.AddProcessLog(Globalization.GetString("Claims.Scheduler.ExtractTool.FileUpload", Convert.ToInt32(_globals.ClientId), _globals.LanguageCode) + DestFilePath, (int)LogType.Information);
                 }
                 catch (Exception ex) {
-                    _globals.ExtractToolCompletionCodes.Add((int)ExtractToolCompletionCode.Failure);
+                    _globals.ExtractToolCompletionCodes.Add(SchedulerJobStatusCodes.CompletedWithErrors);
                     _logService.AddProcessLog(Globalization.GetString("Claims.Scheduler.ExtractTool.NetworkPathDetailsIncorrect", Convert.ToInt32(_globals.ClientId), _globals.LanguageCode) + ex.Message, (int)LogType.Error);
                 }
             });

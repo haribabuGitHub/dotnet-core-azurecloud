@@ -10,6 +10,7 @@ using Microsoft.Extensions.Logging;
 using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
+using Claims.ImportExtract.Models;
 
 namespace Claims.Scheduler.ExtractTool
 {
@@ -47,17 +48,17 @@ namespace Claims.Scheduler.ExtractTool
                 if(response != null && response.TryGetValue("completioncode",out completionResp))
                 {
                     completionResp = response["completioncode"];
-                    if(completionResp != null && completionResp.CompletionCode == (int)ExtractToolCompletionCode.Failure) {
+                    if(completionResp != null && completionResp.CompletionCode == SchedulerJobStatusCodes.CompletedWithErrors) {
                         throw new RMAppException();
                     }
-                    if (completionResp != null && (completionResp.CompletionCode == 8 || completionResp.CompletionCode == 3))
+                    if (completionResp != null && (completionResp.CompletionCode == SchedulerJobStatusCodes.CompletedWithValidationErrors || completionResp.CompletionCode == SchedulerJobStatusCodes.Completed))
                     {
                         UpdateLastRunDAte();
-                        return completionResp.CompletionCode;
+                        return (int)completionResp.CompletionCode;
                     }
                 }
                 UpdateLastRunDAte();
-                return 3;
+                return (int)SchedulerJobStatusCodes.Completed;
             }
             catch(Exception ex)
             {

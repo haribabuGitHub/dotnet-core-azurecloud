@@ -5,6 +5,7 @@ using Claims.ExtractTool.Interfaces;
 using Claims.ExtractTool.Models;
 using Microsoft.Extensions.Logging;
 using System.Linq;
+using Claims.ImportExtract.Models;
 
 namespace Claims.ExtractTool.Services
 {
@@ -106,13 +107,13 @@ namespace Claims.ExtractTool.Services
                 {
                     _globals.ExtractFileDetails.Add(new FileDetails() { FileName = FileName, FileTypeEnum = Enums.FileType.LOG, FullFilePath = outfile });
                 }
-                if (ValidationLogCollection.Count > 0)
+                if(ValidationLogCollection.Count > 0)
                 {
-                    _globals.IsCompletedWithValidation = true;
+                    _globals.ExtractToolCompletionCodes.Add(SchedulerJobStatusCodes.CompletedWithValidationErrors);
                 }
                 else
                 {
-                    _globals.IsCompletedWithValidation = false;
+                    _globals.ExtractToolCompletionCodes.Add(SchedulerJobStatusCodes.Completed);
                 }
 
                 ValidationLogCollection.Clear();

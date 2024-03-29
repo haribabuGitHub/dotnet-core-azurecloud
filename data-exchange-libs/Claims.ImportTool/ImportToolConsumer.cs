@@ -1,4 +1,5 @@
 ﻿using Claims.Common;
+using Claims.ImportExtract.Models;
 using Claims.ImportTools.Helpers;
 using ImportTools.Helpers;
 using ImportTools.Interfaces;
@@ -165,15 +166,15 @@ namespace Claims.ImportTools
                 }
                 if (Globals.validationerrorcount > 0)
                 {
-                    return (int)ImportToolCompletionCode.ValidationErrors;
+                    return (int)SchedulerJobStatusCodes.CompletedWithValidationErrors;
                 }
                 else if (Globals.importerrorcount > 0) 
                 {
-                    return (int)ImportToolCompletionCode.ImportErrors;
+                    return (int)SchedulerJobStatusCodes.CompletedWithErrors;
                 }
                 else
                 {
-                    return (int)ImportToolCompletionCode.Success;
+                    return (int)SchedulerJobStatusCodes.Completed;
                 }
             }
 

@@ -14,6 +14,8 @@ using Microsoft.Extensions.Logging;
 using System.Linq;
 using Claims.Security.Encryption;
 using System.Diagnostics;
+using Claims.ImportExtract.Models;
+using System.Net;
 
 namespace Claims.ExtractTool
 {
@@ -96,24 +98,28 @@ namespace Claims.ExtractTool
             }
             if (oGlobals.IsAPIExport)
             {
-                if (oGlobals.ExtractToolCompletionCodes.Any(x => x == (int)ExtractToolCompletionCode.Failure))
+                if (oGlobals.ExtractToolCompletionCodes.Any(x => x == SchedulerJobStatusCodes.CompletedWithErrors))
                 {
-                    oGlobals.APIResponse.Add("completioncode", new ExtractToolResponse() { CompletionCode = (int)ExtractToolCompletionCode.Failure });
+                    oGlobals.APIResponse.Add("completioncode", new ExtractToolResponse() { HttpResponseStatus = HttpStatusCode.InternalServerError });
                 }
                 else
                 {
-                    oGlobals.APIResponse.Add("completioncode", new ExtractToolResponse() { CompletionCode = (int)ExtractToolCompletionCode.Success });
+                    oGlobals.APIResponse.Add("completioncode", new ExtractToolResponse() { HttpResponseStatus = HttpStatusCode.OK });
                 }
             }
-            else if (oGlobals.IsCompletedWithValidation)
+            else if (oGlobals.ExtractToolCompletionCodes.Any(x => x == SchedulerJobStatusCodes.CompletedWithErrors))
             {
-                oGlobals.APIResponse.Add("completioncode", new ExtractToolResponse() { CompletionCode = 8 });
+                oGlobals.APIResponse.Add("completioncode", new ExtractToolResponse() { CompletionCode = SchedulerJobStatusCodes.CompletedWithErrors });
+            }
+            else if(oGlobals.ExtractToolCompletionCodes.Any(x => x == SchedulerJobStatusCodes.CompletedWithValidationErrors))
+            {
+                oGlobals.APIResponse.Add("completioncode", new ExtractToolResponse() { CompletionCode = SchedulerJobStatusCodes.CompletedWithValidationErrors });
             }
             else
             {
-                oGlobals.APIResponse.Add("completioncode", new ExtractToolResponse() { CompletionCode = 3 });
+                oGlobals.APIResponse.Add("completioncode", new ExtractToolResponse() { CompletionCode = SchedulerJobStatusCodes.CompletedWithValidationErrors });
             }
-            
+
             return oGlobals.APIResponse;
         }
 
