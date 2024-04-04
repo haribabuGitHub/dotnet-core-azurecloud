@@ -117,7 +117,7 @@ namespace Claims.ExtractTool
             }
             else
             {
-                oGlobals.APIResponse.Add("completioncode", new ExtractToolResponse() { CompletionCode = SchedulerJobStatusCodes.CompletedWithValidationErrors });
+                oGlobals.APIResponse.Add("completioncode", new ExtractToolResponse() { CompletionCode = SchedulerJobStatusCodes.Completed });
             }
 
             return oGlobals.APIResponse;
