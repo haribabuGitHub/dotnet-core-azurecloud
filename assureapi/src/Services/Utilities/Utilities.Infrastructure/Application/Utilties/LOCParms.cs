@@ -306,15 +306,15 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     objCache.Dispose();
                     while (objRead.Read())
                     {
-                        string claimTypeSQL = $"SELECT DISTINCT CLAIM_TYPE_CODE FROM SYS_CLM_TYPE_RES WHERE LINE_OF_BUS_CODE = '{sLobCode}'";
-                        using (DbReader claimTypeReader = DbFactory.GetDbReader(m_sDSN, claimTypeSQL))
+                        sSQL = $"SELECT DISTINCT CLAIM_TYPE_CODE FROM SYS_CLM_TYPE_RES WHERE LINE_OF_BUS_CODE = '{sLobCode}'";
+                        using (DbReader objRead1 = DbFactory.GetDbReader(m_sDSN, sSQL))
                         {
-                            if (claimTypeReader != null)
+                            if (objRead1 != null)
                             {
-                                while (claimTypeReader.Read())
+                                while (objRead1.Read())
                                 {
                                     sSQL = $"INSERT INTO SYS_CLM_TYPE_RES (LINE_OF_BUS_CODE, RESERVE_TYPE_CODE, CLAIM_TYPE_CODE) " +
-                                        $"VALUES('{sLobCode}', '{objRead.GetValue(0)}', '{claimTypeReader.GetValue(0)}')";
+                                        $"VALUES('{objRead.GetValue(1)}', '{objRead.GetValue(0)}', '{objRead1.GetValue(0)}')";
                                     alSql.Add(sSQL);
                                 }
                             }
