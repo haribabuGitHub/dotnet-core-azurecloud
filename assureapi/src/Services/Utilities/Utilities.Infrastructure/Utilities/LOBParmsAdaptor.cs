@@ -72,7 +72,7 @@ namespace Utilities.Infrastructure
 
                 if (bValidate)
                 {
-                    p_objXmlOut = objParms.Save(p_objXmlIn, userLogin.objRiskmasterDatabase.DataSourceName);
+                    p_objXmlOut = objParms.Save(p_objXmlIn);
                 }
                 return bValidate;
             }

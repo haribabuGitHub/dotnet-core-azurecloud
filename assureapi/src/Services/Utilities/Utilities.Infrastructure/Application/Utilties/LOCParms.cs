@@ -174,31 +174,16 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// <returns>Xml containing the Reserve types</returns>
         public XmlDocument GetClaimReserveType(XmlDocument p_objDOC)
         {
-            XmlDocument objDOM;
+            XmlDocument objDOM = new ();
             string sSQL;
-            string sLobCode = "";
-            string sReserveByClaim = "";
-            string sClaimCode = "";
-            string strCodeId = string.Empty;
-            DbReader objReader;
+            StringBuilder strCodeId = new ();
+
             try
             {
-                XmlNode objNode = p_objDOC.SelectSingleNode(".//SelectedLineOfBusiness");
-                if (objNode != null && objNode.InnerText != null)
-                {
-                    sLobCode = objNode.InnerText;
-                }
-                objNode = p_objDOC.SelectSingleNode(".//ResClaimType");
-                if (objNode != null && objNode.InnerText != null)
-                {
-                    sReserveByClaim = objNode.InnerText;
-                }
-                objNode = p_objDOC.SelectSingleNode(".//SelectedClaimTypes");
-                if (objNode != null && objNode.InnerText != null)
-                {
-                    sClaimCode = objNode.InnerText;
-                }
-                objDOM = new XmlDocument();
+                string sLobCode = GetNodeInnerText(p_objDOC, ".//SelectedLineOfBusiness");
+                string sReserveByClaim = GetNodeInnerText(p_objDOC, ".//ResClaimType");
+                string sClaimCode = GetNodeInnerText(p_objDOC, ".//SelectedClaimTypes");
+
                 XmlElement objElem = objDOM.CreateElement("LOB");
                 objDOM.AppendChild(objElem);
                 XmlElement objElemParent = objDOM.CreateElement("LOBParms");
@@ -209,37 +194,44 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 objDOM.FirstChild.FirstChild.FirstChild.AppendChild(objElemParent);
                 if (Conversion.ConvertStrToBool(sReserveByClaim.Trim()))
                 {
-                  sSQL = string.Format("SELECT SYS_CLM_TYPE_RES.RESERVE_TYPE_CODE,CODES_TEXT.SHORT_CODE, CODES_TEXT.CODE_DESC FROM SYS_CLM_TYPE_RES, CODES_TEXT, CODES " +
-                    "WHERE SYS_CLM_TYPE_RES.RESERVE_TYPE_CODE = CODES_TEXT.CODE_ID AND " +
-                    "CODES_TEXT.CODE_ID = CODES.CODE_ID  AND CODES.DELETED_FLAG <> -1 AND SYS_CLM_TYPE_RES.LINE_OF_BUS_CODE = '{0}' AND SYS_CLM_TYPE_RES.CLAIM_TYPE_CODE='{1}'"  +
-                    " ORDER BY CODES_TEXT.CODE_DESC",sLobCode, sClaimCode);
+                    sSQL = string.Format("SELECT SYS_CLM_TYPE_RES.RESERVE_TYPE_CODE, CODES_TEXT.SHORT_CODE, CODES_TEXT.CODE_DESC FROM SYS_CLM_TYPE_RES, CODES_TEXT, CODES " +
+                        "WHERE SYS_CLM_TYPE_RES.RESERVE_TYPE_CODE = CODES_TEXT.CODE_ID AND " +
+                        "CODES_TEXT.CODE_ID = CODES.CODE_ID AND CODES.DELETED_FLAG <> -1 AND SYS_CLM_TYPE_RES.LINE_OF_BUS_CODE = '{0}' AND SYS_CLM_TYPE_RES.CLAIM_TYPE_CODE='{1}'" +
+                        " ORDER BY CODES_TEXT.CODE_DESC", sLobCode, sClaimCode);
                 }
                 else
                 {
-                   sSQL = string.Format("SELECT SYS_LOB_RESERVES.RESERVE_TYPE_CODE, CODES_TEXT.SHORT_CODE, CODES_TEXT.CODE_DESC " +
-                 "FROM SYS_LOB_RESERVES, CODES_TEXT, CODES " +
-                "WHERE SYS_LOB_RESERVES.RESERVE_TYPE_CODE = CODES_TEXT.CODE_ID AND " +
-                 "CODES_TEXT.CODE_ID = CODES.CODE_ID AND CODES.DELETED_FLAG <> -1 " +
-                 "AND SYS_LOB_RESERVES.LINE_OF_BUS_CODE = '{0}' " +
-                 "ORDER BY CODES_TEXT.CODE_DESC", sLobCode);
-                  
+                    sSQL = string.Format("SELECT SYS_LOB_RESERVES.RESERVE_TYPE_CODE, CODES_TEXT.SHORT_CODE, CODES_TEXT.CODE_DESC " +
+                        "FROM SYS_LOB_RESERVES, CODES_TEXT, CODES " +
+                        "WHERE SYS_LOB_RESERVES.RESERVE_TYPE_CODE = CODES_TEXT.CODE_ID AND " +
+                        "CODES_TEXT.CODE_ID = CODES.CODE_ID AND CODES.DELETED_FLAG <> -1 " +
+                        "AND SYS_LOB_RESERVES.LINE_OF_BUS_CODE = '{0}' " +
+                        "ORDER BY CODES_TEXT.CODE_DESC", sLobCode);
                 }
-                using (objReader = DbFactory.GetDbReader(m_sDSN, sSQL))
+
+                using (DbReader objReader = DbFactory.GetDbReader(m_sDSN, sSQL))
                 {
                     while (objReader.Read())
                     {
-                        strCodeId = string.Join(Conversion.ConvertObjToStr(objReader.GetValue(0)), " ", strCodeId);
+                        strCodeId.Append(Conversion.ConvertObjToStr(objReader.GetValue(0)) + " ");
                     }
                 }
+
                 XmlElement objElemTemp = objDOM.CreateElement("ReserveTypeIds");
-                objElemTemp.InnerText = strCodeId;
+                objElemTemp.InnerText = strCodeId.ToString().Trim();
                 objElemParent.AppendChild(objElemTemp);
+
                 return objDOM;
             }
             catch (Exception p_objEx)
             {
                 throw new RMAppException(Globalization.GetString("LOCParms.GetClaimReserveType.Error", m_iClientId), p_objEx);
             }
+        }
+        private static string GetNodeInnerText(XmlDocument document, string xpath)
+        {
+            XmlNode node = document.SelectSingleNode(xpath);
+            return node != null ? node.InnerText : "";
         }
 
         /// <summary>
@@ -250,63 +242,50 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         public bool UpdateSysClaimTypeReserve(XmlDocument p_objDOC)
         {
             string sSQL = "";
-            string sLobCode = "";
             int iTableId = 0;
-            LocalCache objCache;
-            string sResByClaimType = "";
             try
             {
-                XmlNode objNode = p_objDOC.SelectSingleNode(".//SelectedLineOfBusiness");
-                if (objNode != null && objNode.InnerText != null)
-                {
-                    sLobCode = objNode.InnerText;
-                }
-                objNode = p_objDOC.SelectSingleNode(".//ResClaimType");
-                if (objNode != null && objNode.InnerText != null)
-                {
-                    sResByClaimType = objNode.InnerText;
-                }
+                string sLobCode = GetNodeInnerText(p_objDOC, ".//SelectedLineOfBusiness");
+                string sResByClaimType = GetNodeInnerText(p_objDOC, ".//ResClaimType");
+                XmlNode objNode = p_objDOC.SelectSingleNode(".//ResClaimType");                
 
-                ArrayList alSql = new ArrayList();
+                ArrayList alSql = new ();
 
                 GetNodeDetails(p_objDOC, ref sSQL, ref objNode);
 
                 if (sSQL != string.Empty)
                 {
                     sSQL = sSQL[0..^1];
-                    sSQL = string.Format("UPDATE {0} SET {1} WHERE {2}", "SYS_PARMS_LOB", sSQL, " LINE_OF_BUS_CODE =" + sLobCode);
+                    sSQL = $"UPDATE SYS_PARMS_LOB SET {sSQL} WHERE LINE_OF_BUS_CODE = '{sLobCode}'";
                 }
                 alSql.Add(sSQL);
 
-                sSQL = string.Format("DELETE FROM SYS_CLM_TYPE_RES WHERE LINE_OF_BUS_CODE = '{0}'", sLobCode);
-                alSql.Add(sSQL);
+                alSql.Add($"DELETE FROM SYS_CLM_TYPE_RES WHERE LINE_OF_BUS_CODE = '{sLobCode}'");
 
                 if (!Conversion.ConvertStrToBool(sResByClaimType))
                 {
-                    sSQL = string.Format("DELETE FROM SYS_LOB_RESERVES WHERE LINE_OF_BUS_CODE = '{0}'" , sLobCode);
-                    alSql.Add(sSQL);
+                    alSql.Add($"DELETE FROM SYS_LOB_RESERVES WHERE LINE_OF_BUS_CODE = '{sLobCode}'");
 
-                    sSQL = "SELECT DISTINCT RESERVE_TYPE_CODE, LINE_OF_BUS_CODE FROM";
-                     sSQL += string.Format( " SYS_CLM_TYPE_RES WHERE LINE_OF_BUS_CODE ='{0}' " , sLobCode);
-                   
+                    sSQL = $"SELECT DISTINCT RESERVE_TYPE_CODE, LINE_OF_BUS_CODE FROM SYS_CLM_TYPE_RES WHERE LINE_OF_BUS_CODE = '{sLobCode}'";
+
                     CheckAndInsertSysClaimType(ref sSQL, sLobCode, ref iTableId, alSql);
                 }
                 else
                 {
-                    using (objCache = new LocalCache(m_sDSN, m_iClientId, localConfig, connectionStrings))
+                    using (LocalCache objCache = new (m_sDSN, m_iClientId, localConfig, connectionStrings))
+                    {
                         iTableId = objCache.GetTableId("CLAIM_TYPE");
-                   
-                    sSQL = "INSERT INTO SYS_CLM_TYPE_RES (LINE_OF_BUS_CODE, RESERVE_TYPE_CODE, CLAIM_TYPE_CODE) ";
-                    sSQL += string.Format("SELECT CODES.LINE_OF_BUS_CODE, SYS_LOB_RESERVES.RESERVE_TYPE_CODE, CODES.CODE_ID "
-                      + "FROM SYS_LOB_RESERVES, CODES WHERE CODES.LINE_OF_BUS_CODE = '{0}'" 
-                      +"AND CODES.TABLE_ID = " + iTableId.ToString()
-                    + " AND SYS_LOB_RESERVES.LINE_OF_BUS_CODE = CODES.LINE_OF_BUS_CODE");
-                    alSql.Add(sSQL);
-                 
+                    }
+
+                    alSql.Add($"INSERT INTO SYS_CLM_TYPE_RES (LINE_OF_BUS_CODE, RESERVE_TYPE_CODE, CLAIM_TYPE_CODE) " +
+                        $"SELECT CODES.LINE_OF_BUS_CODE, SYS_LOB_RESERVES.RESERVE_TYPE_CODE, CODES.CODE_ID " +
+                        $"FROM SYS_LOB_RESERVES, CODES WHERE CODES.LINE_OF_BUS_CODE = '{sLobCode}' " +
+                        $"AND CODES.TABLE_ID = {iTableId} AND SYS_LOB_RESERVES.LINE_OF_BUS_CODE = CODES.LINE_OF_BUS_CODE");
+
                 }
 
-                sSQL = "UPDATE GLOSSARY SET DTTM_LAST_UPDATE =" + Conversion.ToDbDateTime(DateTime.Now) + " WHERE SYSTEM_TABLE_NAME ='SYS_LOB_RESERVES'";
-                alSql.Add(sSQL);
+                alSql.Add($"UPDATE GLOSSARY SET DTTM_LAST_UPDATE = {Conversion.ToDbDateTime(DateTime.Now)} " +
+                            $"WHERE SYSTEM_TABLE_NAME = 'SYS_LOB_RESERVES'");
                 UTILITY.Save(alSql, m_sDSN, m_iClientId);
                 return true;
             }
@@ -318,29 +297,33 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
         private void CheckAndInsertSysClaimType(ref string sSQL, string sLobCode, ref int iTableId, ArrayList alSql)
         {
-            using DbReader objRead = DbFactory.GetDbReader(m_sDSN, sSQL);
-            if (objRead != null)
+            using (DbReader objRead = DbFactory.GetDbReader(m_sDSN, sSQL))
             {
-                LocalCache objCache = new LocalCache(m_sDSN, m_iClientId, localConfig, connectionStrings);
-                iTableId = objCache.GetTableId("CLAIM_TYPE");
-                objCache.Dispose();
-                while (objRead.Read())
+                if (objRead != null)
                 {
-                   sSQL = string.Format("SELECT DISTINCT CLAIM_TYPE_CODE FROM SYS_CLM_TYPE_RES WHERE LINE_OF_BUS_CODE ='{0}'" ,sLobCode);
-                    using (DbReader objRead1 = DbFactory.GetDbReader(m_sDSN, sSQL))
+                    LocalCache objCache = new(m_sDSN, m_iClientId, localConfig, connectionStrings);
+                    iTableId = objCache.GetTableId("CLAIM_TYPE");
+                    objCache.Dispose();
+                    while (objRead.Read())
                     {
-                        if (objRead1 != null)
+                        string claimTypeSQL = $"SELECT DISTINCT CLAIM_TYPE_CODE FROM SYS_CLM_TYPE_RES WHERE LINE_OF_BUS_CODE = '{sLobCode}'";
+                        using (DbReader claimTypeReader = DbFactory.GetDbReader(m_sDSN, claimTypeSQL))
                         {
-                            while (objRead1.Read())
+                            if (claimTypeReader != null)
                             {
-                                sSQL = "INSERT INTO SYS_CLM_TYPE_RES (LINE_OF_BUS_CODE, RESERVE_TYPE_CODE, CLAIM_TYPE_CODE) VALUES('" + objRead.GetValue(1) + "','" + objRead.GetValue(0) + "','" + objRead1.GetValue(0) + "')";
-                                alSql.Add(sSQL);
+                                while (claimTypeReader.Read())
+                                {
+                                    sSQL = $"INSERT INTO SYS_CLM_TYPE_RES (LINE_OF_BUS_CODE, RESERVE_TYPE_CODE, CLAIM_TYPE_CODE) " +
+                                        $"VALUES('{sLobCode}', '{objRead.GetValue(0)}', '{claimTypeReader.GetValue(0)}')";
+                                    alSql.Add(sSQL);
+                                }
                             }
                         }
-                    }
 
-                    sSQL = "INSERT INTO SYS_LOB_RESERVES(reserve_type_code,LINE_OF_BUS_CODE,UPDATED_BY_USER,DTTM_RCD_LAST_UPD) VALUES('" + objRead.GetValue(0) + "','" + objRead.GetValue(1) + "','" + m_sUserName + "'," + Conversion.ToDbDateTime(DateTime.Now) + ")";
-                    alSql.Add(sSQL);
+                        sSQL = $"INSERT INTO SYS_LOB_RESERVES(reserve_type_code, LINE_OF_BUS_CODE, UPDATED_BY_USER, DTTM_RCD_LAST_UPD) " +
+                            $"VALUES('{objRead.GetValue(0)}', '{objRead.GetValue(1)}', '{m_sUserName}', {Conversion.ToDbDateTime(DateTime.Now)})";
+                        alSql.Add(sSQL);
+                    }
                 }
             }
         }
@@ -354,54 +337,39 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         {
             XmlNode objNode;
             ArrayList alSql;
-            string sDupPayCriteria = "";
-            string sLobCode = "";
             SortedList objList;
-            StringBuilder sbSQL;
             string sDupDays;
             string sSQL;
             try
             {
                 alSql = new ArrayList();
-                objNode = p_objDOC.SelectSingleNode(".//DupCriteriaValues");
-                if (objNode != null && objNode.InnerText != null)
-                {
-                    sDupPayCriteria = objNode.InnerText;
-                }
-                objNode = p_objDOC.SelectSingleNode(".//LineOfBusiness");
-                if (objNode != null && objNode.InnerText != null)
-                {
-                    sLobCode = objNode.InnerText;
-                }
-                objNode = p_objDOC.SelectSingleNode(".//DupNoOfDays");
-                if (objNode != null && objNode.InnerText != null)
-                {
-                    string DupNoOfDays = objNode.InnerText;
-                    if (DupNoOfDays.Trim() == "")
-                        DupNoOfDays = "0";
+                string sDupPayCriteria = GetNodeInnerText(p_objDOC, ".//DupCriteriaValues");
+                string sLobCode = GetNodeInnerText(p_objDOC, ".//LineOfBusiness");
+                string sDupNoOfDays = GetNodeInnerText(p_objDOC, ".//DupNoOfDays");
 
-                     sSQL = string.Format("UPDATE SYS_PARMS_LOB SET DUP_NUM_DAYS=" + DupNoOfDays
-                      + ",DUP_PAY_CRITERIA=" + sDupPayCriteria + " WHERE LINE_OF_BUS_CODE= '{0}'" , sLobCode);
+                if (!string.IsNullOrEmpty(sDupNoOfDays))
+                {
+                    if (sDupNoOfDays.Trim() == "")
+                    {
+                        sDupNoOfDays = "0";
+                    }
+
+                    sSQL = $"UPDATE SYS_PARMS_LOB SET DUP_NUM_DAYS={sDupNoOfDays}, DUP_PAY_CRITERIA={sDupPayCriteria} WHERE LINE_OF_BUS_CODE='{sLobCode}'";
                     alSql.Add(sSQL);
                 }
 
-                objList = new SortedList();
-
-                sbSQL = new StringBuilder();
-                DbConnection objConn = DbFactory.GetDbConnection(m_sDSN);
-                objConn.Open();
-
-                objList.Add(0, "0 - No Additional Criteria");
-                objList.Add(1, "1 - Department and Event Date within X Days");
-                objList.Add(2, "2 - Operation Org Level and Event Date within X Days");
-                objList.Add(3, "3 - Dept, Clm Type and Event Date within X Days");
-
-                objList.Add(4, "4 - Policy Number, Claim Type and Event Date within X days");
-
-                XmlElement objElemTemp = (XmlElement)p_objDOC
-                    .SelectSingleNode("//DupClaimCriteria");
+                objList = new SortedList()
+                {
+                    { 0, "0 - No Additional Criteria" },
+                    { 1, "1 - Department and Event Date within X Days" },
+                    { 2, "2 - Operation Org Level and Event Date within X Days" },
+                    { 3, "3 - Dept, Clm Type and Event Date within X Days" },
+                    { 4, "4 - Policy Number, Claim Type and Event Date within X days" }
+                };
+                XmlElement objElemTemp = (XmlElement)p_objDOC.SelectSingleNode("//DupClaimCriteria");
                 objElemTemp.InnerText = "";
                 IDictionaryEnumerator objEnum = objList.GetEnumerator();
+                objNode = p_objDOC.SelectSingleNode(".//DupNoOfDays");
                 sDupDays = objNode?.InnerText;
 
                 while (objEnum.MoveNext())
@@ -412,7 +380,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     if (sDupPayCriteria.ToString().Equals(objEnum.Key.ToString()))
                     {
                         objElemTempTypes.SetAttribute("selected", "1");
-                        if (!sDupDays.Trim().Equals(""))
+                        if (!string.IsNullOrEmpty(sDupDays) && !string.IsNullOrWhiteSpace(sDupDays))
                         {
                             objElemTempTypes.InnerText = objElemTempTypes.InnerText.Replace("X", sDupDays);
                         }
@@ -435,32 +403,22 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         public bool SaveDupPolNoOfDays(XmlDocument p_objDOC)
         {
             string sSQL;
-            string sDupPayCriteria = string.Empty;
             string sDupFlag = string.Empty;
-            string sLobCode = string.Empty;
             try
             {
-                ArrayList alSql = new ArrayList();
-                XmlNode objNode = p_objDOC.SelectSingleNode(".//SelectedPolClaimDuplicateCriteria");
-                if (objNode != null && objNode.InnerText != null)
-                {
-                    sDupPayCriteria = objNode.InnerText;
-                }
-                objNode = p_objDOC.SelectSingleNode(".//LineOfBusiness");
-                if (objNode != null && objNode.InnerText != null)
-                {
-                    sLobCode = objNode.InnerText;
-                }
-                objNode = p_objDOC.SelectSingleNode(".//PolClaimDupXDays");
+                ArrayList alSql = new ();
+                string sDupPayCriteria = GetNodeInnerText(p_objDOC, ".//SelectedPolClaimDuplicateCriteria");
+                string sLobCode = GetNodeInnerText(p_objDOC, ".//LineOfBusiness");
+                
+                XmlNode objNode = p_objDOC.SelectSingleNode(".//PolClaimDupXDays");
                 if (Conversion.ConvertStrToBool(sDupFlag)) sDupFlag = "-1"; else sDupFlag = "0";
                 if (objNode != null && objNode.InnerText != null)
                 {
                     string PolClaimDupXDays = objNode.InnerText;
                     if (PolClaimDupXDays.Trim() == "")
                         PolClaimDupXDays = "0";
-                
-                    sSQL = string.Format("UPDATE SYS_PARMS_LOB SET POL_DUP_NUM_DAYS=" + PolClaimDupXDays
-                     + ",POL_DUP_CLM_CRITERIA=" + sDupPayCriteria + " WHERE LINE_OF_BUS_CODE= '{0}'", sLobCode);
+
+                    sSQL = $"UPDATE SYS_PARMS_LOB SET POL_DUP_NUM_DAYS={PolClaimDupXDays}, POL_DUP_CLM_CRITERIA={sDupPayCriteria} WHERE LINE_OF_BUS_CODE='{sLobCode}'";
                     alSql.Add(sSQL);
                 }
                 UTILITY.Save(alSql, m_sDSN, m_iClientId);
@@ -497,7 +455,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             SortedList objList;
             try
             {
-                SysSettings objSysSettings = new SysSettings(m_sDSN, m_iClientId, localConfig, connectionStrings);
+                SysSettings objSysSettings = new (m_sDSN, m_iClientId, localConfig, connectionStrings);
                 XmlNode objNode = p_objXmlDocument.SelectSingleNode(".//SelectedLineOfBusiness");
                 if (objNode != null && objNode.InnerText != null && !string.IsNullOrEmpty(objNode.InnerText) && objNode.InnerText != "0")
                 {
@@ -535,18 +493,9 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                         objSql = new StringBuilder();
 
                         objSql.Append("SELECT ");
+                        objSql.Append(string.Join(", ", arrFields.Cast<string>().Select(field => field[1])));
+                        objSql.Append($" FROM SYS_PARMS_LOB WHERE LINE_OF_BUS_CODE = '{sLobCode}'");
 
-                        for (int i = 0; i <= arrFields.GetUpperBound(0); i++)
-                        {
-                            if (i > 0)
-                            {
-                                objSql.Append(", ");
-                            }
-                            objSql.Append(arrFields[i, 1]);
-
-                        }
-
-                        objSql.Append(string.Format(" FROM {0} WHERE LINE_OF_BUS_CODE = {1}", "SYS_PARMS_LOB", sLobCode));
                         using (objReader = DbFactory.GetDbReader(m_sDSN, objSql.ToString()))
                         {
                             if (objReader.Read())
@@ -845,27 +794,23 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
         private void GetRSWClaimType(string sLobCode, ref string strTempElemTempTypes)
         {
-            using (DbReader objReader = DbFactory.GetDbReader(m_sDSN, "SELECT CLAIM_TYPE_CODE FROM SYS_LOB_RSW_CLAIM_TYPE WHERE LINE_OF_BUS_CODE=" + sLobCode))
+            using DbReader objReader = DbFactory.GetDbReader(m_sDSN, "SELECT CLAIM_TYPE_CODE FROM SYS_LOB_RSW_CLAIM_TYPE WHERE LINE_OF_BUS_CODE=" + sLobCode);
+            while (objReader.Read())
             {
-                while (objReader.Read())
-                {
-                    strTempElemTempTypes = string.Join(Conversion.ConvertObjToStr(objReader["CLAIM_TYPE_CODE"]), " ", strTempElemTempTypes);
-                }
+                strTempElemTempTypes = string.Join(Conversion.ConvertObjToStr(objReader["CLAIM_TYPE_CODE"]), " ", strTempElemTempTypes);
             }
         }
 
         private void GetRSWClaimStatus(string sLobCode, ref string strTempElemTempStatus)
         {
-            using (DbReader objReader = DbFactory.GetDbReader(m_sDSN, "SELECT CLAIM_STATUS_CODE FROM SYS_LOB_RSW_CLAIM_STATUS WHERE LINE_OF_BUS_CODE=" + sLobCode))
+            using DbReader objReader = DbFactory.GetDbReader(m_sDSN, "SELECT CLAIM_STATUS_CODE FROM SYS_LOB_RSW_CLAIM_STATUS WHERE LINE_OF_BUS_CODE=" + sLobCode);
+            while (objReader.Read())
             {
-                while (objReader.Read())
-                {
-                    strTempElemTempStatus = string.Join(Conversion.ConvertObjToStr(objReader["CLAIM_STATUS_CODE"]), " ", strTempElemTempStatus);
-                }
+                strTempElemTempStatus = string.Join(Conversion.ConvertObjToStr(objReader["CLAIM_STATUS_CODE"]), " ", strTempElemTempStatus);
             }
         }
 
-        private XmlElement GetNodeIncDetails(XmlDocument objDOM, DbReader objReader, XmlElement objElemParent)
+        private static XmlElement GetNodeIncDetails(XmlDocument objDOM, DbReader objReader, XmlElement objElemParent)
         {
             XmlElement objElemTemp = objDOM.CreateElement("IncClmTypeFlag");
             objElemTemp.InnerText = Conversion.ConvertObjToStr(objReader.GetValue("INC_CLM_TYPE_FLAG"));
@@ -905,7 +850,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         private void GetLOBNode(XmlDocument objDOM, XmlElement objElemTemp, DataSet objDs, ref string sLobCode, ref int iCount, ref string selectedItem)
         {
             bool bAddLOB;
-            SysSettings objSysSettings = new SysSettings(m_sDSN, m_iClientId, localConfig, connectionStrings);
+            SysSettings objSysSettings = new (m_sDSN, m_iClientId, localConfig, connectionStrings);
             foreach (DataRow dr in objDs.Tables[0].Rows)
             {
                 bAddLOB = false;
@@ -1027,7 +972,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             objElemParent.AppendChild(objElemTemp);
         }
 
-        private XmlElement GetClaimNodeDetails(XmlDocument objDOM, DataSet objDs, ref string sTemp, ref string selectedItem, XmlNode objNode, XmlElement objElemParent)
+        private static XmlElement GetClaimNodeDetails(XmlDocument objDOM, DataSet objDs, ref string sTemp, ref string selectedItem, XmlNode objNode, XmlElement objElemParent)
         {
             XmlElement objElemTemp;
             if (objNode != null && !string.IsNullOrEmpty(objNode.InnerText))
@@ -1047,7 +992,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             return objElemTemp;
         }
 
-        private string GetCollBalanceDetails(XmlDocument objDOM, ref XmlElement objElemTemp, DbReader objReader, XmlElement objElemParent)
+        private static string GetCollBalanceDetails(XmlDocument objDOM, ref XmlElement objElemTemp, DbReader objReader, XmlElement objElemParent)
         {
             string sResByClaimType;
             objElemParent.AppendChild(objElemTemp);
@@ -1134,7 +1079,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             return sResByClaimType;
         }
 
-        private bool CheckLOBFlags(bool bAddLOB, SysSettings objSysSettings, DataRow dr)
+        private static bool CheckLOBFlags(bool bAddLOB, SysSettings objSysSettings, DataRow dr)
         {
             switch (Conversion.ConvertObjToStr(dr["SHORT_CODE"]))
             {
@@ -1171,7 +1116,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             return bAddLOB;
         }
 
-        private void GetPeriodTypeList(XmlDocument objDOM, XmlElement objElemTemp, DataSet objDs, ref string selectedItem, string sDurationCode)
+        private static void GetPeriodTypeList(XmlDocument objDOM, XmlElement objElemTemp, DataSet objDs, ref string selectedItem, string sDurationCode)
         {
             if (objDs.Tables[0] != null)
             {
@@ -1281,7 +1226,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
         private DataSet GetSysResAutoAdj(XmlDocument objDOM, XmlElement objElemTemp, string sLobCode, ref string strTempAutoAdjustTypes)
         {
-            DataSet objDs = DbFactory.GetDataSet(m_sDSN, "SELECT * FROM SYS_RES_AUTOADJ WHERE LINE_OF_BUS_CODE=" + sLobCode, m_iClientId);
+            DataSet objDs = DbFactory.GetDataSet(m_sDSN, $"SELECT * FROM SYS_RES_AUTOADJ WHERE LINE_OF_BUS_CODE = {sLobCode}", m_iClientId);
             if (objDs.Tables[0] != null)
             {
 
@@ -1300,7 +1245,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
         private DataSet GetSysResColl(XmlDocument objDOM, XmlElement objElemTemp, string sLobCode, ref string strTempElemTempTypes)
         {
-            DataSet objDs = DbFactory.GetDataSet(m_sDSN, "SELECT * FROM SYS_RES_COLL_NOT_ALLOWED WHERE LINE_OF_BUS_CODE=" + sLobCode, m_iClientId);
+            DataSet objDs = DbFactory.GetDataSet(m_sDSN, $"SELECT * FROM SYS_RES_COLL_NOT_ALLOWED WHERE LINE_OF_BUS_CODE = {sLobCode}", m_iClientId);
             if (objDs.Tables[0] != null)
             {
                 foreach (DataRow dr in objDs.Tables[0].Rows)
@@ -1318,7 +1263,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
         private DataSet GetSysTransClose(XmlDocument objDOM, XmlElement objElemTemp, string sLobCode, ref string strTempElemTempTypes)
         {
-            DataSet objDs = DbFactory.GetDataSet(m_sDSN, "SELECT * FROM SYS_TRANS_CLOSE WHERE LINE_OF_BUS_CODE=" + sLobCode, m_iClientId);
+            DataSet objDs = DbFactory.GetDataSet(m_sDSN, $"SELECT * FROM SYS_TRANS_CLOSE WHERE LINE_OF_BUS_CODE = {sLobCode}", m_iClientId);
             if (objDs.Tables[0] != null)
             {
 
@@ -1335,7 +1280,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             return objDs;
         }
 
-        private void CheckClaimTypes(XmlDocument objDOM, XmlElement objElemTemp, DataSet objDs, ref string sTemp, ref string selectedItem)
+        private static void CheckClaimTypes(XmlDocument objDOM, XmlElement objElemTemp, DataSet objDs, ref string sTemp, ref string selectedItem)
         {
             if (objDs.Tables[0] != null)
             {
@@ -1361,7 +1306,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             }
         }
 
-        private XmlElement BindReserveTypes(XmlDocument objDOM, DbReader objReader, XmlElement objElemParent)
+        private static XmlElement BindReserveTypes(XmlDocument objDOM, DbReader objReader, XmlElement objElemParent)
         {
             XmlElement objElemTemp;
             if (Conversion.ConvertObjToStr(objReader.GetValue("RESTRICT_COLL_ALL_RSV_TYPE")) != "-1")
@@ -1445,7 +1390,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// </summary>
         /// <param name="p_objXmlDocument">Xml containing the Parameters for the function</param>
         /// <returns>True/False</returns>
-        public XmlDocument Save(XmlDocument p_objXmlDocument, string sDataSrcName)
+        public XmlDocument Save(XmlDocument p_objXmlDocument)
         {
             string sSql = string.Empty;
             bool sDuplicateClaimCriteriaDisabled = false;
@@ -1465,7 +1410,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 bPreviousAllocateFundsAuto = Conversion.ConvertObjToBool(DbFactory.ExecuteScalar(m_sDSN, "SELECT ALLOCATION_FUNDSAUTO FROM SYS_PARMS_LOB WHERE LINE_OF_BUS_CODE=" + sLobCode), m_iClientId);
 
                 GetNodeDetails(p_objXmlDocument, ref sSql, ref objNode);
-                ArrayList alQuery = new ArrayList();
+                ArrayList alQuery = new ();
                 if (sSql != string.Empty)
                 {
                     sSql = sSql[0..^1];
@@ -1580,7 +1525,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             }
         }
 
-        private void PolicyFields(XmlDocument p_objXmlDocument)
+        private static void PolicyFields(XmlDocument p_objXmlDocument)
         {
             XmlNode objNode = p_objXmlDocument.SelectSingleNode(".//UseEnhPol");
             SetFieldValues(objNode);
@@ -1602,7 +1547,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
         }
 
-        private void SetFieldValues(XmlNode objNode)
+        private static void SetFieldValues(XmlNode objNode)
         {
             if (objNode != null && string.IsNullOrEmpty(objNode.InnerText))
             {
@@ -1834,7 +1779,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             }
         }
 
-        private void GetNodeInnerDetails(ref string sSql, XmlNode objNode, string sValue2, ref string sTemp)
+        private static void GetNodeInnerDetails(ref string sSql, XmlNode objNode, string sValue2, ref string sTemp)
         {
             if (objNode.Attributes["type"] != null)
             {
@@ -1855,7 +1800,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         {
             try
             {
-                TaskManager objTaskManager = new TaskManager(userLogin, m_iClientId, localConfig, connectionStrings);
+                TaskManager objTaskManager = new (userLogin, m_iClientId, localConfig, connectionStrings);
                 ScheduleDetails objSchedule;                
                 int iTypeId = 0;
                 objSchedule = new ScheduleDetails
@@ -1877,7 +1822,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                         throw new RMAppException(Globalization.GetString("TaskNotFound.Error", m_iClientId));
                     }
                 }
-                StringBuilder stringBuilder = new StringBuilder("<Details><ScheduleTypeId/><ScheduleTypeText/>");
+                StringBuilder stringBuilder = new ("<Details><ScheduleTypeId/><ScheduleTypeText/>");
                 stringBuilder.AppendFormat("<LangCode>{0}</LangCode>", LanguageCode);
                 stringBuilder.Append("<CronExpression>-1</CronExpression>");
                 stringBuilder.Append("<CronType>-1</CronType>");
@@ -1905,7 +1850,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 stringBuilder.Append("<CorrectReserveHistory>False</CorrectReserveHistory>");
                 stringBuilder.AppendFormat("<FromDate>{0}</FromDate>", Conversion.ToDbDate(DateTime.Now));
                 stringBuilder.AppendFormat("<ToDate>{0}</ToDate><saved/></Details>", Conversion.ToDbDate(DateTime.Now));
-                XmlDocument inXmlDocument = new XmlDocument();
+                XmlDocument inXmlDocument = new ();
                 XmlDocument readXmlDocument;
                 inXmlDocument.LoadXml(stringBuilder.ToString());
                 objSchedule.Config = stringBuilder.ToString();
@@ -2007,7 +1952,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             }
         }
 
-        private string[] InsertReserveIncBalance(ArrayList alQuery, string sLobCode, string sPerReserveTypesBalance, string sPerReserveTypesIncurred)
+        private static string[] InsertReserveIncBalance(ArrayList alQuery, string sLobCode, string sPerReserveTypesBalance, string sPerReserveTypesIncurred)
         {
             string sSQL;
             string[] arrIds = sPerReserveTypesBalance.Split(' ');
@@ -2094,7 +2039,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             }
         }
 
-        private void SaveSysClaimTypeReserves(ArrayList p_alSql, ref string sSQL, XmlNode objNode, string sClaimType, string sLobCode)
+        private static void SaveSysClaimTypeReserves(ArrayList p_alSql, ref string sSQL, XmlNode objNode, string sClaimType, string sLobCode)
         {
             string[] arrIds;
             if (objNode != null && objNode.InnerText != null && !objNode.InnerText.Trim().Equals(""))
@@ -2176,7 +2121,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         private string CheckAndInsertReserveTypeCode(ArrayList p_alSql, string[] arrIds, string sLobCode)
         {
             string sSQL = string.Empty;
-            Dictionary<string, object> sqlParamater = new Dictionary<string, object>();
+            Dictionary<string, object> sqlParamater = new ();
             foreach (string sTemp in arrIds)
             {
                 if (!sTemp.Trim().Equals(string.Empty))
@@ -2367,10 +2312,10 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             int iCodeId = 0;
             try
             {
-                using (LocalCache objCache = new LocalCache(m_sDSN, m_iClientId, localConfig, connectionStrings))
+                using (LocalCache objCache = new (m_sDSN, m_iClientId, localConfig, connectionStrings))
                     iCodeId = Convert.ToInt32(objCache.GetCodeId("R", "MASTER_RESERVE"));
 
-                StringBuilder SQL = new StringBuilder();
+                StringBuilder SQL = new ();
                 SQL.Append("SELECT SYS_LOB_RESERVES.RESERVE_TYPE_CODE,CODES_TEXT.SHORT_CODE, CODES_TEXT.CODE_DESC FROM SYS_LOB_RESERVES, CODES_TEXT, CODES ");
                 SQL.Append(" WHERE SYS_LOB_RESERVES.RESERVE_TYPE_CODE = CODES_TEXT.CODE_ID AND CODES_TEXT.LANGUAGE_CODE = 1033 AND");
                 SQL.Append(" CODES_TEXT.CODE_ID = CODES.CODE_ID  AND CODES.DELETED_FLAG <> -1 AND CODES.RELATED_CODE_ID <> " + iCodeId + " AND SYS_LOB_RESERVES.LINE_OF_BUS_CODE = " + p_sLobCode + "");
@@ -2481,7 +2426,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             DbConnection objCon;
             bool bIsAvailable;
             DbReader objReader;
-            List<string> columnData = new List<string>();
+            List<string> columnData = new ();
             try
             {
                 XmlElement objDedResXMLEle = (XmlElement)p_objInputXMLDoc.SelectSingleNode("//DeductibleReserveMapping/AddCode");
@@ -2491,14 +2436,14 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 string sTCodeId = objDedResXMLEle.GetElementsByTagName("Tcode").Item(0).InnerText;
                 int iLOBcode = Conversion.ConvertObjToInt((objDedResXMLEle.GetElementsByTagName("LOBCode").Item(0).InnerText), m_iClientId);
 
-                StringBuilder SQL = new StringBuilder();
+                StringBuilder SQL = new ();
                 SQL.Append("SELECT DISTINCT RESERVE_TYPE_CODE FROM RESERVE_CURRENT INNER JOIN CLAIM ON RESERVE_CURRENT.CLAIM_ID = CLAIM.CLAIM_ID");
                 SQL.Append(" INNER JOIN CODES ON RESERVE_CURRENT.RESERVE_TYPE_CODE=CODES.CODE_ID INNER JOIN CODES PARENT ON CODES.RELATED_CODE_ID= PARENT.CODE_ID");
                 SQL.Append(" LEFT OUTER  JOIN FUNDS_TRANS_SPLIT FTS ON FTS.RC_ROW_ID=RESERVE_CURRENT.RC_ROW_ID");
                 SQL.Append(" LEFT OUTER  JOIN FUNDS ON FUNDS.TRANS_ID=FTS.TRANS_ID AND (FUNDS.VOID_FLAG != 0 OR FUNDS.STOP_PAY_FLAG != 0 )");//stop pay void IC changes
                 SQL.AppendFormat(" WHERE PARENT.SHORT_CODE = 'R' AND CLAIM.LINE_OF_BUS_CODE ={0} AND RESERVE_TYPE_CODE NOT IN (SELECT DED_RESERVE_TYPE_CODE FROM DED_RESERVE_MAPPING WHERE DED_RESERVE_TYPE_CODE = {1} AND LOB_CODE = {0}) AND RESERVE_TYPE_CODE = {1}", iLOBcode, sDRCodeId);
                 objReader = DbFactory.GetDbReader(m_sDSN, SQL.ToString());
-                RMAppException thisError = new RMAppException();
+                RMAppException thisError = new ();
 
                 if (objReader.Read())
                 {
@@ -2549,7 +2494,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             DbConnection objConnLob;
             string sSQLLob = string.Empty;
             DbReader objReader;
-            List<string> columnData = new List<string>();
+            List<string> columnData = new ();
             try
             {
                 XmlElement objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//DeletedCode");
@@ -2558,8 +2503,8 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
                 if (objElm != null)
                     sRowId = objElm.InnerText;
-                RMAppException thisError = new RMAppException();
-                StringBuilder SQL = new StringBuilder();
+                RMAppException thisError = new ();
+                StringBuilder SQL = new ();
                 SQL.Append(" SELECT DISTINCT RESERVE_TYPE_CODE FROM RESERVE_CURRENT");
                 SQL.Append(" LEFT OUTER  JOIN FUNDS_TRANS_SPLIT FTS ON FTS.RC_ROW_ID=RESERVE_CURRENT.RC_ROW_ID");
                 SQL.Append(" LEFT OUTER  JOIN FUNDS ON FUNDS.TRANS_ID=FTS.TRANS_ID AND (FUNDS.VOID_FLAG != 0 OR  FUNDS.STOP_PAY_FLAG != 0)");//stp pay void IC changes
@@ -2647,7 +2592,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
             try
             {
-                using (LocalCache objCache = new LocalCache(m_sDSN, m_iClientId, localConfig, connectionStrings))
+                using (LocalCache objCache = new (m_sDSN, m_iClientId, localConfig, connectionStrings))
                     iCodeId = Convert.ToInt32(objCache.GetCodeId("R", "MASTER_RESERVE"));
 
                 XmlNode objNode = p_objXmlDocument.SelectSingleNode(".//LOB");
@@ -2690,7 +2635,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         {
             string sShortCode = string.Empty;
             string sCodeDesc = string.Empty;
-            using (LocalCache objCache = new LocalCache(m_sDSN, m_iClientId, localConfig, connectionStrings))
+            using (LocalCache objCache = new (m_sDSN, m_iClientId, localConfig, connectionStrings))
             {
                 objCache.GetCodeInfo(Conversion.CastToType<int>(sCodeId, out bool success), ref sShortCode, ref sCodeDesc);
             }
