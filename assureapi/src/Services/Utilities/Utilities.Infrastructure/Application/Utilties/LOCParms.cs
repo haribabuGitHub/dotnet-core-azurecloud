@@ -448,19 +448,16 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             string sCaptionLevel = string.Empty;
             DataSet objDs;
             string sTemp = string.Empty;
-            string sLobCode = string.Empty;
+            string sLobCode;
             int iCount = 0;
             string sIsPolicySystemInterface = string.Empty;
             string selectedItem = "0";
             SortedList objList;
+            XmlNode objNode;
             try
             {
                 SysSettings objSysSettings = new (m_sDSN, m_iClientId, localConfig, connectionStrings);
-                XmlNode objNode = p_objXmlDocument.SelectSingleNode(".//SelectedLineOfBusiness");
-                if (objNode != null && objNode.InnerText != null && !string.IsNullOrEmpty(objNode.InnerText) && objNode.InnerText != "0")
-                {
-                    sLobCode = objNode.InnerText;
-                }
+                sLobCode = GetNodeInnerText(p_objXmlDocument, ".//SelectedLineOfBusiness");
                 objDOM = new XmlDocument();
                 using (objCache = new LocalCache(m_sDSN, m_iClientId, localConfig, connectionStrings))
                 {
@@ -1423,7 +1420,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 {
                     sSql = sSql[0..^1];
                     sSql = sSql + ",UPDATED_BY_USER='" + m_sUserName + "',DTTM_RCD_LAST_UPD=" + Conversion.ToDbDateTime(DateTime.Now);
-                    sSql = String.Format("UPDATE {0} SET {1} WHERE {2}", "SYS_PARMS_LOB", sSql, " LINE_OF_BUS_CODE =" + sLobCode);
+                    sSql = $"UPDATE SYS_PARMS_LOB SET {sSql} WHERE LINE_OF_BUS_CODE = {sLobCode}";
                     alQuery.Add(sSql);
                 }
                 SaveAutoOptions(alQuery, p_objXmlDocument, "SYS_TRANS_CLOSE", "AutoCloseTransTypeCodeIds");
@@ -1567,7 +1564,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         {
             if (objNode != null && Conversion.ConvertStrToBool(objNode.InnerText))
             {
-                sSql = string.Format("UPDATE SYS_PARMS_LOB SET DIS_PAY_DATE_VALIDATION = -1,UPDATED_BY_USER='" + m_sUserName + "',DTTM_RCD_LAST_UPD=" + Conversion.ToDbDateTime(DateTime.Now) + "WHERE LINE_OF_BUS_CODE ='{0}'", sLobCode);
+                sSql = $"UPDATE SYS_PARMS_LOB SET DIS_PAY_DATE_VALIDATION = -1,UPDATED_BY_USER='{m_sUserName}',DTTM_RCD_LAST_UPD={Conversion.ToDbDateTime(DateTime.Now)} WHERE LINE_OF_BUS_CODE ='{sLobCode}'";
                 bClm_AdjTxtDisabled = true;
                 alQuery.Add(sSql);
             }
@@ -1579,13 +1576,13 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             {
                 if (!Conversion.ConvertStrToBool(objNode.InnerText))
                 {
-                    sSql = string.Format("UPDATE SYS_PARMS_LOB SET IS_POLICY_FILTER = 0 ,UPDATED_BY_USER='" + m_sUserName + "',DTTM_RCD_LAST_UPD=" + Conversion.ToDbDateTime(DateTime.Now) + "WHERE LINE_OF_BUS_CODE ='{0}'", sLobCode);
+                    sSql = $"UPDATE SYS_PARMS_LOB SET IS_POLICY_FILTER = 0 ,UPDATED_BY_USER='{m_sUserName}',DTTM_RCD_LAST_UPD={Conversion.ToDbDateTime(DateTime.Now)} WHERE LINE_OF_BUS_CODE ='{sLobCode}'";
                     alQuery.Add(sSql);
                 }
                 else
                 {
-                   
-                   sSql = string.Format("UPDATE SYS_PARMS_LOB SET IS_POLICY_FILTER = -1,UPDATED_BY_USER='" + m_sUserName + "',DTTM_RCD_LAST_UPD=" + Conversion.ToDbDateTime(DateTime.Now) + "WHERE LINE_OF_BUS_CODE ='{0}'", sLobCode);
+
+                    sSql = $"UPDATE SYS_PARMS_LOB SET IS_POLICY_FILTER = -1,UPDATED_BY_USER='{m_sUserName}',DTTM_RCD_LAST_UPD={Conversion.ToDbDateTime(DateTime.Now)} WHERE LINE_OF_BUS_CODE ='{sLobCode}'";
                     alQuery.Add(sSql);
                 }
             }
@@ -1597,12 +1594,12 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 {
                     if (!Conversion.ConvertStrToBool(objNode.InnerText))
                     {
-                        sSql = string.Format("UPDATE SYS_PARMS_LOB SET USE_CLAIM_COMMENTS = 0,UPDATED_BY_USER='" + m_sUserName + "',DTTM_RCD_LAST_UPD=" + Conversion.ToDbDateTime(DateTime.Now) + "WHERE LINE_OF_BUS_CODE ='{0}'", sLobCode);
+                        sSql = $"UPDATE SYS_PARMS_LOB SET USE_CLAIM_COMMENTS = 0,UPDATED_BY_USER='{m_sUserName}',DTTM_RCD_LAST_UPD={Conversion.ToDbDateTime(DateTime.Now)} WHERE LINE_OF_BUS_CODE ='{sLobCode}'";
                         alQuery.Add(sSql);
                     }
                     else
                     {
-                        sSql = string.Format("UPDATE SYS_PARMS_LOB SET USE_CLAIM_COMMENTS = -1,UPDATED_BY_USER='" + m_sUserName + "',DTTM_RCD_LAST_UPD=" + Conversion.ToDbDateTime(DateTime.Now) + "WHERE LINE_OF_BUS_CODE ='{0}'", sLobCode);
+                        sSql = $"UPDATE SYS_PARMS_LOB SET USE_CLAIM_COMMENTS = -1,UPDATED_BY_USER='{m_sUserName}',DTTM_RCD_LAST_UPD={Conversion.ToDbDateTime(DateTime.Now)} WHERE LINE_OF_BUS_CODE ='{sLobCode}'";
                         alQuery.Add(sSql);
                     }
                 }
@@ -1616,13 +1613,13 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 if (!Conversion.ConvertStrToBool(objNode.InnerText))
                 {
 
-                    sSql = "UPDATE SYS_PARMS_LOB SET USE_ADJTEXT = 0,UPDATED_BY_USER='" + m_sUserName + "',DTTM_RCD_LAST_UPD=" + Conversion.ToDbDateTime(DateTime.Now) + "WHERE LINE_OF_BUS_CODE =" + sLobCode;
+                    sSql = $"UPDATE SYS_PARMS_LOB SET USE_ADJTEXT = 0,UPDATED_BY_USER='{m_sUserName}',DTTM_RCD_LAST_UPD={Conversion.ToDbDateTime(DateTime.Now)} WHERE LINE_OF_BUS_CODE = {sLobCode}";
                     bClm_AdjTxtDisabled = true;
                     alQuery.Add(sSql);
                 }
                 else
-                { 
-                    sSql = string.Format("UPDATE SYS_PARMS_LOB SET USE_ADJTEXT = -1 , USE_CLAIM_COMMENTS = -1,UPDATED_BY_USER='" + m_sUserName + "',DTTM_RCD_LAST_UPD=" + Conversion.ToDbDateTime(DateTime.Now) + "WHERE LINE_OF_BUS_CODE ='{0}'", sLobCode);
+                {
+                    sSql = $"UPDATE SYS_PARMS_LOB SET USE_ADJTEXT = -1 , USE_CLAIM_COMMENTS = -1,UPDATED_BY_USER='{m_sUserName}',DTTM_RCD_LAST_UPD={Conversion.ToDbDateTime(DateTime.Now)}  WHERE LINE_OF_BUS_CODE ='{sLobCode}'";
                     bClm_AdjTxtDisabled = false;
                     alQuery.Add(sSql);
                 }
@@ -1634,13 +1631,13 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             {
                 if (!Conversion.ConvertStrToBool(objNode.InnerText))
                 {
-                    sSql = string.Format("UPDATE SYS_PARMS_LOB SET USE_CLAIM_PROGRESS_NOTES = 0 , USE_CLAIM_COMMENTS = -1,UPDATED_BY_USER='" + m_sUserName + "',DTTM_RCD_LAST_UPD=" + Conversion.ToDbDateTime(DateTime.Now) + "WHERE LINE_OF_BUS_CODE ='{0}'", sLobCode);
+                    sSql = $"UPDATE SYS_PARMS_LOB SET USE_CLAIM_PROGRESS_NOTES = 0 , USE_CLAIM_COMMENTS = -1,UPDATED_BY_USER='{m_sUserName}',DTTM_RCD_LAST_UPD={Conversion.ToDbDateTime(DateTime.Now)} WHERE LINE_OF_BUS_CODE ='{sLobCode}'";
                     bClm_PrgNotesDisabled = true;
                     alQuery.Add(sSql);
                 }
                 else
                 {
-                    sSql = string.Format("UPDATE SYS_PARMS_LOB SET USE_CLAIM_PROGRESS_NOTES = -1,UPDATED_BY_USER='" + m_sUserName + "',DTTM_RCD_LAST_UPD=" + Conversion.ToDbDateTime(DateTime.Now) + "WHERE LINE_OF_BUS_CODE ='{0}'", sLobCode);
+                    sSql = $"UPDATE SYS_PARMS_LOB SET USE_CLAIM_PROGRESS_NOTES = -1,UPDATED_BY_USER='{m_sUserName}',DTTM_RCD_LAST_UPD={Conversion.ToDbDateTime(DateTime.Now)} WHERE LINE_OF_BUS_CODE ='{sLobCode}'";
                     bClm_PrgNotesDisabled = false;
                     alQuery.Add(sSql);
                 }
@@ -1651,12 +1648,12 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             {
                 if (!Conversion.ConvertStrToBool(objNode.InnerText))
                 {
-                    sSql = string.Format("UPDATE SYS_PARMS_LOB SET USE_ENH_POL_FLAG = 0 ,UPDATED_BY_USER='" + m_sUserName + "',DTTM_RCD_LAST_UPD=" + Conversion.ToDbDateTime(DateTime.Now) + "WHERE LINE_OF_BUS_CODE ='{0}'", sLobCode);
+                    sSql = $"UPDATE SYS_PARMS_LOB SET USE_ENH_POL_FLAG = 0 ,UPDATED_BY_USER='{m_sUserName}',DTTM_RCD_LAST_UPD={Conversion.ToDbDateTime(DateTime.Now)} WHERE LINE_OF_BUS_CODE ='{sLobCode}'";
                     alQuery.Add(sSql);
                 }
                 else
                 {
-                    sSql = string.Format("UPDATE SYS_PARMS_LOB SET USE_ENH_POL_FLAG = -1,UPDATED_BY_USER='" + m_sUserName + "',DTTM_RCD_LAST_UPD=" + Conversion.ToDbDateTime(DateTime.Now) + "WHERE LINE_OF_BUS_CODE ='{0}'", sLobCode);
+                    sSql = $"UPDATE SYS_PARMS_LOB SET USE_ENH_POL_FLAG = -1,UPDATED_BY_USER='{m_sUserName}',DTTM_RCD_LAST_UPD={Conversion.ToDbDateTime(DateTime.Now)} WHERE LINE_OF_BUS_CODE ='{sLobCode}'";
                     alQuery.Add(sSql);
                 }
             }
@@ -1687,7 +1684,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         {
             if (objNode != null && objNode.InnerText != null && !Conversion.ConvertStrToBool(objNode.InnerText))
             {
-                sSql = string.Format("UPDATE SYS_PARMS_LOB SET ORG_TABLE_ID=0,UPDATED_BY_USER='" + m_sUserName + "',DTTM_RCD_LAST_UPD=" + Conversion.ToDbDateTime(DateTime.Now) + "WHERE LINE_OF_BUS_CODE ='{0}'", sLobCode);
+                sSql = $"UPDATE SYS_PARMS_LOB SET ORG_TABLE_ID=0,UPDATED_BY_USER='{m_sUserName}',DTTM_RCD_LAST_UPD={Conversion.ToDbDateTime(DateTime.Now)} WHERE LINE_OF_BUS_CODE ='{sLobCode}'";
                 alQuery.Add(sSql);
             }
             objNode = p_objXmlDocument.SelectSingleNode("//WeeksPerMonth");
@@ -1696,7 +1693,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 if (objNode.InnerText == "")
                     objNode.InnerText = "0";
 
-                sSql = string.Format("UPDATE SYS_PARMS_LOB SET NO_WEEKS_PER_MONTH = " + objNode.InnerText + ",UPDATED_BY_USER='" + m_sUserName + "',DTTM_RCD_LAST_UPD=" + Conversion.ToDbDateTime(DateTime.Now) + "WHERE LINE_OF_BUS_CODE ='{0}'", sLobCode);
+                sSql = $"UPDATE SYS_PARMS_LOB SET NO_WEEKS_PER_MONTH = {objNode.InnerText} ,UPDATED_BY_USER='{m_sUserName}',DTTM_RCD_LAST_UPD={Conversion.ToDbDateTime(DateTime.Now)} WHERE LINE_OF_BUS_CODE ='{sLobCode}'";
                 alQuery.Add(sSql);
             }
             objNode = p_objXmlDocument.SelectSingleNode("//optTrigger");
@@ -1705,7 +1702,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 if (objNode.InnerText == "")
                     objNode.InnerText = "0";
 
-                sSql = string.Format("UPDATE SYS_PARMS_LOB SET EVENT_TRIGGER=" + objNode.InnerText + ",UPDATED_BY_USER='" + m_sUserName + "',DTTM_RCD_LAST_UPD= " + Conversion.ToDbDateTime(DateTime.Now) + "WHERE LINE_OF_BUS_CODE ='{0}'", sLobCode);
+                sSql = $"UPDATE SYS_PARMS_LOB SET EVENT_TRIGGER= {objNode.InnerText} ,UPDATED_BY_USER='{m_sUserName}',DTTM_RCD_LAST_UPD= {Conversion.ToDbDateTime(DateTime.Now)} WHERE LINE_OF_BUS_CODE ='{sLobCode}'";
                 alQuery.Add(sSql);
             }
         }
@@ -1716,15 +1713,15 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             {
                 if (!Conversion.ConvertStrToBool(objNode.InnerText))
                 {
-                    sSql = string.Format("UPDATE SYS_PARMS_LOB SET POL_DUP_CLM_CRITERIA=-1,POL_DUP_NUM_DAYS=0,UPDATED_BY_USER='" + m_sUserName + "',DTTM_RCD_LAST_UPD=" + Conversion.ToDbDateTime(DateTime.Now) + "WHERE LINE_OF_BUS_CODE ='{0}'", sLobCode);
+                    sSql = $"UPDATE SYS_PARMS_LOB SET POL_DUP_CLM_CRITERIA=-1,POL_DUP_NUM_DAYS=0,UPDATED_BY_USER='{m_sUserName}',DTTM_RCD_LAST_UPD={Conversion.ToDbDateTime(DateTime.Now)} WHERE LINE_OF_BUS_CODE ='{sLobCode}'";
                     sDuplicateClaimCriteriaDisabled = true;
                     alQuery.Add(sSql);
                 }
                 else
                 {
                     bDupPolClmDowFlg = true;
-                   
-                   sSql = string.Format("UPDATE SYS_PARMS_LOB SET UPDATED_BY_USER='" + m_sUserName + "',DTTM_RCD_LAST_UPD=" + Conversion.ToDbDateTime(DateTime.Now) + "WHERE LINE_OF_BUS_CODE ='{0}'", sLobCode);
+
+                    sSql = $"UPDATE SYS_PARMS_LOB SET UPDATED_BY_USER='{m_sUserName}',DTTM_RCD_LAST_UPD={Conversion.ToDbDateTime(DateTime.Now)} WHERE LINE_OF_BUS_CODE ='{sLobCode}'";
                     alQuery.Add(sSql);
                 }
             }
@@ -1736,22 +1733,19 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             {
                 if (!Conversion.ConvertStrToBool(objNode.InnerText))
                 {
-                    sSql = string.Format("UPDATE SYS_PARMS_LOB SET DUPLICATE_FLAG=0,DUP_PAY_CRITERIA=-1,DUP_NUM_DAYS=0,UPDATED_BY_USER='" + m_sUserName + "',DTTM_RCD_LAST_UPD=" + Conversion.ToDbDateTime(DateTime.Now) + "WHERE LINE_OF_BUS_CODE ='{0}'", sLobCode);
+                    sSql = $"UPDATE SYS_PARMS_LOB SET DUPLICATE_FLAG=0,DUP_PAY_CRITERIA=-1,DUP_NUM_DAYS=0,UPDATED_BY_USER='{m_sUserName}',DTTM_RCD_LAST_UPD={Conversion.ToDbDateTime(DateTime.Now)} WHERE LINE_OF_BUS_CODE ='{sLobCode}'";
                     sDuplicateClaimCriteriaDisabled = true;
                     alQuery.Add(sSql);
                 }
                 else
                 {
                     
-                    sSql = string.Format("UPDATE SYS_PARMS_LOB SET DUPLICATE_FLAG=-1,UPDATED_BY_USER='" + m_sUserName + "',DTTM_RCD_LAST_UPD=" + Conversion.ToDbDateTime(DateTime.Now) + "WHERE LINE_OF_BUS_CODE ='{0}'", sLobCode);
+                    sSql = $"UPDATE SYS_PARMS_LOB SET DUPLICATE_FLAG=-1,UPDATED_BY_USER='{m_sUserName}',DTTM_RCD_LAST_UPD={Conversion.ToDbDateTime(DateTime.Now)} WHERE LINE_OF_BUS_CODE ='{sLobCode}'";
                     alQuery.Add(sSql);
                 }
             }
-            objNode = p_objXmlDocument.SelectSingleNode(".//DupCriteriaValues");
-            if (objNode != null && objNode.InnerText != null)
-            {
-                sDupPayCriteria = objNode.InnerText;
-            }
+
+            sDupPayCriteria = GetNodeInnerText(p_objXmlDocument, ".//DupCriteriaValues");
             if (sDupPayCriteria.Trim() == "")
                 sDupPayCriteria = "0";
 
@@ -1764,8 +1758,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     if (DupNoOfDays.Trim() == "")
                         DupNoOfDays = "0";
 
-                    sSql = string.Format("UPDATE SYS_PARMS_LOB SET DUP_NUM_DAYS=" + DupNoOfDays
-                           + ",DUP_PAY_CRITERIA=" + sDupPayCriteria + ",UPDATED_BY_USER='" + m_sUserName + "',DTTM_RCD_LAST_UPD=" + Conversion.ToDbDateTime(DateTime.Now) + " WHERE LINE_OF_BUS_CODE='{0}' " , sLobCode);
+                    sSql = $"UPDATE SYS_PARMS_LOB SET DUP_NUM_DAYS={DupNoOfDays},DUP_PAY_CRITERIA={sDupPayCriteria},UPDATED_BY_USER='{m_sUserName}',DTTM_RCD_LAST_UPD={Conversion.ToDbDateTime(DateTime.Now)} WHERE LINE_OF_BUS_CODE='{sLobCode}'";
                     alQuery.Add(sSql);
                 }
             }
@@ -1865,7 +1858,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 #region Duplicacy check
 
                 int iAlreadyScheduledCount = 0;
-                sSql = string.Format("SELECT CONFIG FROM TM_SCHEDULE WHERE IS_UX_JOB = 1 AND START_DATE IS NULL AND END_DATE IS NULL AND  TASK_TYPE_ID ={0}", iTypeId);
+                sSql = $"SELECT CONFIG FROM TM_SCHEDULE WHERE IS_UX_JOB = 1 AND START_DATE IS NULL AND END_DATE IS NULL AND  TASK_TYPE_ID ={iTypeId}";
                 using (DbReader objRdr = DbFactory.ExecuteReader(sTMConnectionString, sSql))
                 {
                     while (objRdr.Read())
@@ -1925,27 +1918,12 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         {
             string[] arrIds;
             DbConnection objConn;
-            string sLobCode = string.Empty, sPerReserveTypesBalance = string.Empty, sPerReserveTypesIncurred = string.Empty;
+            string sLobCode, sPerReserveTypesBalance, sPerReserveTypesIncurred;
             try
             {
-                XmlNode objNode = p_objXmlDocument.SelectSingleNode(".//SelectedLineOfBusiness");
-
-                if (objNode != null && !string.IsNullOrEmpty(objNode.InnerText))
-                {
-                    sLobCode = objNode.InnerText;
-                }
-
-                objNode = p_objXmlDocument.SelectSingleNode(".//PerReserveTypesBalanceIds");
-                if (objNode != null && objNode.InnerText != null && !string.IsNullOrEmpty(objNode.InnerText))
-                {
-                    sPerReserveTypesBalance = objNode.InnerText;
-                }
-                objNode = p_objXmlDocument.SelectSingleNode(".//PerReserveTypesIncurredIds");
-                if (objNode != null && objNode.InnerText != null && !string.IsNullOrEmpty(objNode.InnerText))
-                {
-                    sPerReserveTypesIncurred = objNode.InnerText;
-                }
-
+                sLobCode = GetNodeInnerText(p_objXmlDocument, ".//SelectedLineOfBusiness");
+                sPerReserveTypesBalance = GetNodeInnerText(p_objXmlDocument, ".//PerReserveTypesBalanceIds");
+                sPerReserveTypesIncurred = GetNodeInnerText(p_objXmlDocument, ".//PerReserveTypesIncurredIds");
                 using (objConn = DbFactory.GetDbConnection(m_sDSN))
                 {
                     objConn.Open();
@@ -1970,7 +1948,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 {
                     if (!string.IsNullOrEmpty(item))
                     {
-                        sSQL = string.Format("INSERT INTO SYS_RES_COLL_IN_RSV_INCR_BAL values ({0},{1},-1)", sLobCode, item);
+                        sSQL = $"INSERT INTO SYS_RES_COLL_IN_RSV_INCR_BAL values ({sLobCode},{item},-1)";
                         alQuery.Add(sSQL);
                     }
                 }
@@ -1983,7 +1961,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 {
                     if (!string.IsNullOrEmpty(item))
                     {
-                        sSQL = string.Format("INSERT INTO SYS_RES_COLL_IN_RSV_INCR_BAL values ({0},{1},0)", sLobCode, item);
+                        sSQL = $"INSERT INTO SYS_RES_COLL_IN_RSV_INCR_BAL values ({sLobCode},{item},0)";
                         alQuery.Add(sSQL);
                     }
                 }
@@ -1997,30 +1975,17 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             string sSQL;
             XmlNode objNode;
             DbConnection objConn;
-            string sResByClaimType = "";
-            string sClaimType = "";
-            string sLobCode = "";
+            string sResByClaimType;
+            string sClaimType;
+            string sLobCode;
             try
             {
-                objNode = p_objDOC.SelectSingleNode(".//SelectedLineOfBusiness");
-                if (objNode != null && objNode.InnerText != null)
-                {
-                    sLobCode = objNode.InnerText;
-                }
-                objNode = p_objDOC.SelectSingleNode(".//ResClaimType");
-                if (objNode != null && objNode.InnerText != null)
-                {
-                    sResByClaimType = objNode.InnerText;
-                }
-
+                sLobCode = GetNodeInnerText(p_objDOC, ".//SelectedLineOfBusiness");
+                sResByClaimType = GetNodeInnerText(p_objDOC, ".//ResClaimType");
                 if (Conversion.ConvertStrToBool(sResByClaimType.Trim()))
                 {
-                    objNode = p_objDOC.SelectSingleNode(".//SelectedClaimTypes");
-                    if (objNode != null && objNode.InnerText != null)
-                    {
-                        sClaimType = objNode.InnerText;
-                    }
-                    sSQL = string.Format("DELETE FROM SYS_CLM_TYPE_RES WHERE LINE_OF_BUS_CODE='{0}'" + " AND claim_type_code=" + sClaimType, sLobCode);
+                    sClaimType = GetNodeInnerText(p_objDOC, ".//SelectedClaimTypes");
+                    sSQL = $"DELETE FROM SYS_CLM_TYPE_RES WHERE LINE_OF_BUS_CODE='{sLobCode}' AND claim_type_code={sClaimType}";
                     p_alSql.Add(sSQL);
                     objNode = p_objDOC.SelectSingleNode("//ReserveTypeIds");
                     SaveSysClaimTypeReserves(p_alSql, ref sSQL, objNode, sClaimType, sLobCode);
@@ -2057,7 +2022,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 {
                     if (!string.IsNullOrWhiteSpace(sTemp))
                     {
-                        sSQL = string.Format("INSERT INTO SYS_CLM_TYPE_RES(reserve_type_code,LINE_OF_BUS_CODE,claim_type_code) VALUES('" + sTemp + "','{0}','" + sClaimType + "')", sLobCode);
+                        sSQL = $"INSERT INTO SYS_CLM_TYPE_RES(reserve_type_code,LINE_OF_BUS_CODE,claim_type_code) VALUES('{sTemp}','{sLobCode}','{sClaimType}')";
 
                         p_alSql.Add(sSQL);
                     }
@@ -2077,12 +2042,11 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 {
                     if (!sTemp.Trim().Equals(""))
                     {
-                       sSQL = string.Format("SELECT RESERVE_TYPE_CODE FROM SYS_LOB_RESERVES WHERE LINE_OF_BUS_CODE='{0}'" + "AND RESERVE_TYPE_CODE=" + sTemp, sLobCode);
+                        sSQL = $"DELETE FROM SYS_CLM_TYPE_RES WHERE LINE_OF_BUS_CODE='{sLobCode}' AND claim_type_code={sTemp}";
                         using DbReader objRead = DbFactory.GetDbReader(m_sDSN, sSQL);
                         if (!objRead.Read())
                         {
-                            sSQL =string.Format ("INSERT INTO SYS_LOB_RESERVES(reserve_type_code,LINE_OF_BUS_CODE,UPDATED_BY_USER,DTTM_RCD_LAST_UPD) VALUES('"
-                            + sTemp + "','{0}','" + m_sUserName + "'," + Conversion.ToDbDateTime(DateTime.Now) + ")",sLobCode);
+                            sSQL = $"INSERT INTO SYS_LOB_RESERVES(reserve_type_code,LINE_OF_BUS_CODE,UPDATED_BY_USER,DTTM_RCD_LAST_UPD) VALUES('{sTemp}','{sLobCode}','{m_sUserName}',{Conversion.ToDbDateTime(DateTime.Now)})";
                             p_alSql.Add(sSQL);
                         }
                     }
@@ -2094,17 +2058,12 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         {
             string sSQL;
             string[] arrIds;
-            string sLobCode = string.Empty;
+            string sLobCode;
 
             try
             {
-                XmlNode objNode = p_objDOC.SelectSingleNode(".//SelectedLineOfBusiness");
-                if (objNode != null && !string.IsNullOrEmpty(objNode.InnerText))
-                {
-                    sLobCode = objNode.InnerText;
-                }
-
-                objNode = p_objDOC.SelectSingleNode("//MedicalReserveTypeIds");
+                sLobCode = GetNodeInnerText(p_objDOC, ".//SelectedLineOfBusiness");
+                XmlNode objNode = p_objDOC.SelectSingleNode("//MedicalReserveTypeIds");
                 if (objNode != null)
                 {
                     using (DbConnection objConn = DbFactory.GetDbConnection(m_sDSN))
@@ -2141,8 +2100,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     sqlParamater.Clear();
                     if (!objRead.Read())
                     {
-                        sSQL =string.Format("INSERT INTO SYS_LOB_MED_RESERVES(reserve_type_code,LINE_OF_BUS_CODE,UPDATED_BY_USER,DTTM_RCD_LAST_UPD) +" +
-                            "VALUES('" + sTemp + "',{0},'" + m_sUserName + "'," + Conversion.ToDbDateTime(DateTime.Now) + ")",sLobCode);
+                        sSQL = $"INSERT INTO SYS_LOB_MED_RESERVES(reserve_type_code,LINE_OF_BUS_CODE,UPDATED_BY_USER,DTTM_RCD_LAST_UPD) VALUES('{sTemp}',{sLobCode},'{m_sUserName}',{Conversion.ToDbDateTime(DateTime.Now)})";
                         p_alSql.Add(sSQL);
                     }
                 }
@@ -2162,19 +2120,14 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             string sSQL;
             string[] arrRSW;
             XmlNode objNode;
-            string sLobCode = string.Empty;
+            string sLobCode;
             try
             {
-                objNode = p_objDOC.SelectSingleNode(".//SelectedLineOfBusiness");
-                if (objNode != null && !string.IsNullOrEmpty(objNode.InnerText))
-                {
-                    sLobCode = objNode.InnerText;
-                }
-
+                sLobCode = GetNodeInnerText(p_objDOC, ".//SelectedLineOfBusiness");
                 objNode = p_objDOC.SelectSingleNode("//ReserveWorksheetClaimTypeIds");
                 if (objNode != null)
                 {
-                    sSQL = "DELETE from SYS_LOB_RSW_CLAIM_TYPE where LINE_OF_BUS_CODE=" + sLobCode;
+                    sSQL = $"DELETE from SYS_LOB_RSW_CLAIM_TYPE where LINE_OF_BUS_CODE={sLobCode}";
                     p_alSql.Add(sSQL);
                     if (!string.IsNullOrEmpty(objNode.InnerText) && !objNode.InnerText.Trim().Equals(string.Empty))
                     {
@@ -2183,8 +2136,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                         {
                             if (!sClaimType.Trim().Equals(string.Empty))
                             {
-                                sSQL = "INSERT INTO SYS_LOB_RSW_CLAIM_TYPE(LINE_OF_BUS_CODE,CLAIM_TYPE_CODE,UPDATED_BY_USER,DTTM_RCD_LAST_UPD) VALUES("
-                                            + sLobCode + "," + sClaimType + ",'" + m_sUserName + "','" + Conversion.ToDbDateTime(DateTime.Now) + "')";
+                                sSQL = $"INSERT INTO SYS_LOB_RSW_CLAIM_TYPE(LINE_OF_BUS_CODE,CLAIM_TYPE_CODE,UPDATED_BY_USER,DTTM_RCD_LAST_UPD) VALUES({sLobCode},{sClaimType},'{m_sUserName}','{Conversion.ToDbDateTime(DateTime.Now)}')";
                                 p_alSql.Add(sSQL);
                             }
                         }
@@ -2206,7 +2158,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             string[] arrRSW;
             if (objNode != null)
             {
-                sSQL = string.Format("DELETE from SYS_LOB_RSW_CLAIM_STATUS where LINE_OF_BUS_CODE='{0}'", sLobCode);
+                sSQL = $"DELETE from SYS_LOB_RSW_CLAIM_STATUS where LINE_OF_BUS_CODE='{sLobCode}'";
                 p_alSql.Add(sSQL);
                 if (objNode.InnerText != null && !objNode.InnerText.Trim().Equals(""))
                 {
@@ -2216,8 +2168,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     {
                         if (!sClaimStatus.Trim().Equals(""))
                         {
-                            sSQL = string.Format("INSERT INTO SYS_LOB_RSW_CLAIM_STATUS(LINE_OF_BUS_CODE,CLAIM_STATUS_CODE,UPDATED_BY_USER,DTTM_RCD_LAST_UPD)" +
-                                " VALUES('{0}'," + sClaimStatus + ",'" + m_sUserName + "','" + Conversion.ToDbDateTime(DateTime.Now) + "')",sLobCode);
+                            sSQL = $"INSERT INTO SYS_LOB_RSW_CLAIM_STATUS(LINE_OF_BUS_CODE,CLAIM_STATUS_CODE,UPDATED_BY_USER,DTTM_RCD_LAST_UPD) VALUES('{sLobCode}',{sClaimStatus},'{m_sUserName}','{Conversion.ToDbDateTime(DateTime.Now)}')";
                             p_alSql.Add(sSQL);
                         }
                     }
@@ -2346,16 +2297,12 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         {
             XmlNode objNode;
             string[] arrIds;
-            string sLobCode = string.Empty;
+            string sLobCode;
             try
             {
-                objNode = p_objDOC.SelectSingleNode(".//SelectedLineOfBusiness");
-                if (objNode != null && objNode.InnerText != null)
-                {
-                    sLobCode = objNode.InnerText;
-                }
+                sLobCode = GetNodeInnerText(p_objDOC, ".//SelectedLineOfBusiness");
                 objNode = p_objDOC.SelectSingleNode(".//DupNoOfDays");
-                string sSQL = "DELETE FROM " + p_sTableName + " WHERE LINE_OF_BUS_CODE=" + sLobCode;
+                string sSQL = $"DELETE FROM {p_sTableName} WHERE LINE_OF_BUS_CODE={sLobCode}";
                 p_alSql.Add(sSQL);
                 objNode = p_objDOC.SelectSingleNode("//" + p_sTagName);
                 if (objNode != null && objNode.InnerText != null && !objNode.InnerText.Trim().Equals(""))
@@ -2365,7 +2312,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     {
                         if (!sTemp.Trim().Equals(""))
                         {
-                            sSQL = "INSERT INTO " + p_sTableName + " VALUES('" + sTemp + "','" + sLobCode + "')";
+                            sSQL = $"INSERT INTO {p_sTableName} VALUES('{sTemp}','{sLobCode}')";
                             p_alSql.Add(sSQL);
                         }
                     }
@@ -2380,18 +2327,13 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         private void SaveCollOptions(ArrayList p_alSql, XmlDocument p_objDOC, string p_sTableName, string p_sTagName)
         {
             string[] arrIds;
-            string sLobCode = string.Empty;
+            string sLobCode;
             try
             {
-                XmlNode objNode = p_objDOC.SelectSingleNode(".//SelectedLineOfBusiness");
-                if (objNode != null && objNode.InnerText != null)
-                {
-                    sLobCode = objNode.InnerText;
-                }
-
-                string sSQL = "DELETE FROM " + p_sTableName + " WHERE LINE_OF_BUS_CODE=" + sLobCode;
+                sLobCode = GetNodeInnerText(p_objDOC, ".//SelectedLineOfBusiness");
+                string sSQL = $"DELETE FROM {p_sTableName} WHERE LINE_OF_BUS_CODE= {sLobCode}";
                 p_alSql.Add(sSQL);
-                objNode = p_objDOC.SelectSingleNode("//" + p_sTagName);
+                XmlNode objNode = p_objDOC.SelectSingleNode("//" + p_sTagName);
                 if (objNode != null && objNode.InnerText != null && !objNode.InnerText.Trim().Equals(""))
                 {
                     arrIds = objNode.InnerText.Trim().Split(' ');
@@ -2399,7 +2341,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     {
                         if (!sTemp.Trim().Equals(""))
                         {
-                            sSQL = "INSERT INTO " + p_sTableName + " VALUES('" + sTemp + "','" + sLobCode + "')";
+                            sSQL = $"INSERT INTO {p_sTableName} VALUES('{sTemp}','{sLobCode}')";
                             p_alSql.Add(sSQL);
                         }
                     }
@@ -2466,7 +2408,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 else
                 {
                     // Checking if Deductible reserve type already mapped, if yes throw error to select other option
-                    sSQL = "SELECT COUNT(DED_RESERVE_TYPE_CODE) FROM DED_RESERVE_MAPPING WHERE LOB_CODE = " + iLOBcode + " AND DED_RESERVE_TYPE_CODE= " + sDRCodeId;
+                    sSQL = $"SELECT COUNT(DED_RESERVE_TYPE_CODE) FROM DED_RESERVE_MAPPING WHERE LOB_CODE = {iLOBcode} AND DED_RESERVE_TYPE_CODE= {sDRCodeId}";
                     bIsAvailable = Conversion.ConvertObjToInt(DbFactory.ExecuteScalar(m_sDSN, sSQL), m_iClientId) > 0;
 
                     if (bIsAvailable)
@@ -2534,7 +2476,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     objConn.Open();
 
                     if (sRowId != "")
-                        sSQL = "DELETE FROM DED_RESERVE_MAPPING  WHERE LOB_CODE= " + sLobId + " AND ROW_ID IN(" + sRowId + ")";
+                        sSQL = $"DELETE FROM DED_RESERVE_MAPPING  WHERE LOB_CODE= {sLobId} AND ROW_ID IN({sRowId})";
 
                     objConn.ExecuteNonQuery(sSQL);
                 }
@@ -2543,7 +2485,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 objConnLob.Open();
                 if (sLobId != "")
                 {
-                    sSQLLob = "UPDATE SYS_PARMS_LOB SET ALLOW_TO_APPLY_DED = 0  WHERE LINE_OF_BUS_CODE= " + sLobId + "";
+                    sSQLLob = $"UPDATE SYS_PARMS_LOB SET ALLOW_TO_APPLY_DED = 0  WHERE LINE_OF_BUS_CODE= {sLobId}";
                 }
                 objConnLob.ExecuteNonQuery(sSQLLob);
 
@@ -2566,7 +2508,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 XmlNode objElemParent = objDOM.CreateElement("ReserveMapping");
                 objDOM.AppendChild(objElemParent);
 
-                string sSQL = string.Format("SELECT ROW_ID,RESERVE_TYPE_CODE,DED_RESERVE_TYPE_CODE, RESERVE_SUB_TYPE_CODE, DED_TRANS_TYPE_CODE FROM DED_RESERVE_MAPPING WHERE LOB_CODE='{0}'" ,LobCode);
+                string sSQL = $"SELECT ROW_ID,RESERVE_TYPE_CODE,DED_RESERVE_TYPE_CODE, RESERVE_SUB_TYPE_CODE, DED_TRANS_TYPE_CODE FROM DED_RESERVE_MAPPING WHERE LOB_CODE='{LobCode}'";
                 using (objReader = DbFactory.GetDbReader(m_sDSN, sSQL))
                 {
                     while (objReader.Read())
@@ -2595,7 +2537,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             XmlDocument objDOM;
             StringBuilder sSQL;
             DbReader objReader;
-            string p_iLOBCode = string.Empty;
+            string p_iLOBCode;
             int iCodeId = 0;
 
             try
@@ -2603,11 +2545,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 using (LocalCache objCache = new (m_sDSN, m_iClientId, localConfig, connectionStrings))
                     iCodeId = Convert.ToInt32(objCache.GetCodeId("R", "MASTER_RESERVE"));
 
-                XmlNode objNode = p_objXmlDocument.SelectSingleNode(".//LOB");
-                if (objNode != null && objNode.InnerText != null)
-                {
-                    p_iLOBCode = objNode.InnerText;
-                }
+                p_iLOBCode = GetNodeInnerText(p_objXmlDocument, ".//LOB");
                 objDOM = new XmlDocument();
                 XmlElement objElemParent = objDOM.CreateElement("Reserves");
                 objDOM.AppendChild(objElemParent);
