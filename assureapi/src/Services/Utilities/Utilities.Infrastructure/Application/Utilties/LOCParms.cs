@@ -493,7 +493,15 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                         objSql = new StringBuilder();
 
                         objSql.Append("SELECT ");
-                        objSql.Append(string.Join(", ", arrFields.Cast<string>().Select(field => field[1])));
+                        for (int i = 0; i <= arrFields.GetUpperBound(0); i++)
+                        {
+                            if (i > 0)
+                            {
+                                objSql.Append(", ");
+                            }
+                            objSql.Append(arrFields[i, 1]);
+
+                        }
                         objSql.Append($" FROM SYS_PARMS_LOB WHERE LINE_OF_BUS_CODE = '{sLobCode}'");
 
                         using (objReader = DbFactory.GetDbReader(m_sDSN, objSql.ToString()))
