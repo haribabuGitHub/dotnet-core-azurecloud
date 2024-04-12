@@ -297,33 +297,31 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
         private void CheckAndInsertSysClaimType(ref string sSQL, string sLobCode, ref int iTableId, ArrayList alSql)
         {
-            using (DbReader objRead = DbFactory.GetDbReader(m_sDSN, sSQL))
+            using DbReader objRead = DbFactory.GetDbReader(m_sDSN, sSQL);
+            if (objRead != null)
             {
-                if (objRead != null)
+                LocalCache objCache = new(m_sDSN, m_iClientId, localConfig, connectionStrings);
+                iTableId = objCache.GetTableId("CLAIM_TYPE");
+                objCache.Dispose();
+                while (objRead.Read())
                 {
-                    LocalCache objCache = new(m_sDSN, m_iClientId, localConfig, connectionStrings);
-                    iTableId = objCache.GetTableId("CLAIM_TYPE");
-                    objCache.Dispose();
-                    while (objRead.Read())
+                    sSQL = $"SELECT DISTINCT CLAIM_TYPE_CODE FROM SYS_CLM_TYPE_RES WHERE LINE_OF_BUS_CODE = '{sLobCode}'";
+                    using (DbReader objRead1 = DbFactory.GetDbReader(m_sDSN, sSQL))
                     {
-                        sSQL = $"SELECT DISTINCT CLAIM_TYPE_CODE FROM SYS_CLM_TYPE_RES WHERE LINE_OF_BUS_CODE = '{sLobCode}'";
-                        using (DbReader objRead1 = DbFactory.GetDbReader(m_sDSN, sSQL))
+                        if (objRead1 != null)
                         {
-                            if (objRead1 != null)
+                            while (objRead1.Read())
                             {
-                                while (objRead1.Read())
-                                {
-                                    sSQL = $"INSERT INTO SYS_CLM_TYPE_RES (LINE_OF_BUS_CODE, RESERVE_TYPE_CODE, CLAIM_TYPE_CODE) " +
-                                        $"VALUES('{objRead.GetValue(1)}', '{objRead.GetValue(0)}', '{objRead1.GetValue(0)}')";
-                                    alSql.Add(sSQL);
-                                }
+                                sSQL = $"INSERT INTO SYS_CLM_TYPE_RES (LINE_OF_BUS_CODE, RESERVE_TYPE_CODE, CLAIM_TYPE_CODE) " +
+                                    $"VALUES('{objRead.GetValue(1)}', '{objRead.GetValue(0)}', '{objRead1.GetValue(0)}')";
+                                alSql.Add(sSQL);
                             }
                         }
-
-                        sSQL = $"INSERT INTO SYS_LOB_RESERVES(reserve_type_code, LINE_OF_BUS_CODE, UPDATED_BY_USER, DTTM_RCD_LAST_UPD) " +
-                            $"VALUES('{objRead.GetValue(0)}', '{objRead.GetValue(1)}', '{m_sUserName}', {Conversion.ToDbDateTime(DateTime.Now)})";
-                        alSql.Add(sSQL);
                     }
+
+                    sSQL = $"INSERT INTO SYS_LOB_RESERVES(reserve_type_code, LINE_OF_BUS_CODE, UPDATED_BY_USER, DTTM_RCD_LAST_UPD) " +
+                        $"VALUES('{objRead.GetValue(0)}', '{objRead.GetValue(1)}', '{m_sUserName}', {Conversion.ToDbDateTime(DateTime.Now)})";
+                    alSql.Add(sSQL);
                 }
             }
         }
