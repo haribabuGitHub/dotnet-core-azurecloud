@@ -15,6 +15,7 @@ namespace Claims.CommonAPI
     using Utilities.Application;
     using Claims.Core.Installers;
     using NetCore.AutoRegisterDi;
+    using Claims.Core.Middleware;
 
     /// <summary>
     /// The startup class.
@@ -82,6 +83,7 @@ namespace Claims.CommonAPI
             app.UseRouting();
             app.UseAuthentication();
             app.UseAuthorization();
+            app.UseOpenConnectionLogs(this.Configuration);
             app.UseEndpoints(endpoints =>
             {
                 endpoints.MapControllers();

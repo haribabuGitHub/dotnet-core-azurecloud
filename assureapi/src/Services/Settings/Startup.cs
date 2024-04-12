@@ -9,6 +9,7 @@ namespace SharedFileAPI
     using Microsoft.Extensions.DependencyInjection;
     using Microsoft.Extensions.Hosting;
     using Serilog;
+    using Claims.Core.Middleware;
 
     /// <summary>
     /// The startup class.
@@ -59,7 +60,7 @@ namespace SharedFileAPI
             app.UseRouting();
             app.UseAuthentication();
             app.UseAuthorization();
-
+            app.UseOpenConnectionLogs(this.Configuration);
             app.UseEndpoints(endpoints =>
             {
                 endpoints.MapControllers();

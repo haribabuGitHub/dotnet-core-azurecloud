@@ -2,6 +2,7 @@ namespace ClaimsAPI
 {
     using Claims.Core.Handlers;
     using Claims.Core.Installers;
+    using Claims.Core.Middleware;
     using Claims.Infrastructure;
     using Microsoft.AspNetCore.Builder;
     using Microsoft.AspNetCore.Hosting;
@@ -71,6 +72,7 @@ namespace ClaimsAPI
             app.UseRouting();
             app.UseAuthentication();
             app.UseAuthorization();
+            app.UseOpenConnectionLogs(this.Configuration);
             app.UseEndpoints(endpoints =>
             {
                 endpoints.MapControllers();

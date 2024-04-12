@@ -6,6 +6,7 @@ namespace Utilities.API
 {
     using Claims.Core.Handlers;
     using Claims.Core.Installers;
+    using Claims.Core.Middleware;
     using Microsoft.AspNetCore.Builder;
     using Microsoft.AspNetCore.Hosting;
     using Microsoft.AspNetCore.Http;
@@ -67,12 +68,11 @@ namespace Utilities.API
 
             app.UseHttpsRedirection();
             app.UseSerilogRequestLogging();
-            //New Change for including utilities
             app.UsePathBase(new PathString("/utilities"));
             app.UseRouting();
             app.UseAuthentication();
             app.UseAuthorization();
-
+            app.UseOpenConnectionLogs(this.Configuration);
             app.UseEndpoints(endpoints =>
             {
                 endpoints.MapControllers();

@@ -15,6 +15,7 @@ namespace FileUpload.API
     using Microsoft.AspNetCore.Http;
     using Microsoft.Extensions.Logging;
     using Serilog;
+    using Claims.Core.Middleware;
 
     public class Startup
     {
@@ -59,6 +60,7 @@ namespace FileUpload.API
             app.UseRouting();
             app.UseAuthentication();
             app.UseAuthorization();
+            app.UseOpenConnectionLogs(this.Configuration);
             app.UseEndpoints(endpoints =>
             {
                 endpoints.MapControllers();

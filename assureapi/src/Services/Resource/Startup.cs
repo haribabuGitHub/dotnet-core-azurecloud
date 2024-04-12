@@ -5,6 +5,7 @@ namespace Claims.ResourceAPI
 {
     using Claims.Core.Handlers;
     using Claims.Core.Installers;
+    using Claims.Core.Middleware;
     using Microsoft.AspNetCore.Builder;
     using Microsoft.AspNetCore.Hosting;
     using Microsoft.AspNetCore.Http;
@@ -68,6 +69,7 @@ namespace Claims.ResourceAPI
             app.UseRouting();
             app.UseAuthentication();
             app.UseAuthorization();
+            app.UseOpenConnectionLogs(this.Configuration);
             app.UseEndpoints(endpoints =>
             {
                 endpoints.MapControllers();
