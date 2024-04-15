@@ -45,7 +45,7 @@ namespace Utilities.API.Helpers.TaskManager
             { "completedwitherror", "#DC3506" },
             { "aborted", "#6C757D" },
             { "archivejobs", "#0DCAF0" },
-            { "completedwithvalidationerrors", "#8ddb9f" }
+            { "completedwithvalidationerrors", "#8DDB9F" },
         };
 
         /// <summary>
@@ -257,7 +257,7 @@ namespace Utilities.API.Helpers.TaskManager
                     objDashBoardJobData.FilteredJobsName.Add(objDbReader.GetString("JOB_STATE").Replace(" ", string.Empty).Trim().ToLower());
                 }
 
-                lstJobData.Add(new DashboardJobData { Data = lstStringData, Label = this.GetTaskName(taskTypeId, userLogin.ConnectionStrings.TaskManagerDataSource), BackgroundColor = new List<string> { "#198722", "#DC3506", "#6C757D", "#8ddb9f" } });
+                lstJobData.Add(new DashboardJobData { Data = lstStringData, Label = this.GetTaskName(taskTypeId, userLogin.ConnectionStrings.TaskManagerDataSource), BackgroundColor = new List<string> { "#198722", "#DC3506", "#6C757D", "#8DDB9F" } });
                 objDashBoardJobData.FilteredJobsData = new DashboardJobDatasets
                 {
                     Datasets = lstJobData,
