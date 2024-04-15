@@ -66,7 +66,7 @@
             {
                 loggingPath = AppDomain.CurrentDomain.BaseDirectory;
             }
-
+            loggingPath = Path.Combine(loggingPath, "openconnlogs");
             List<string> files = Directory.GetFiles(loggingPath).Where(x => x.EndsWith(".log")).ToList();
             files.ForEach(file => System.IO.File.Delete(file));
             await context.Response.WriteAsync("Logs deleted successfully.");
@@ -85,6 +85,7 @@
             {
                 loggingPath = AppDomain.CurrentDomain.BaseDirectory;
             }
+            loggingPath = Path.Combine(loggingPath, "openconnlogs");
             string filename = context.Request.Path.Value.Replace("/", string.Empty);
             string logFilesPath = Path.Combine(loggingPath, $"{filename}.log");
             if (!File.Exists(logFilesPath))
@@ -115,7 +116,7 @@
             {
                 loggingPath = AppDomain.CurrentDomain.BaseDirectory;
             }
-
+            loggingPath = Path.Combine(loggingPath, "openconnlogs");
             List<string> files = Directory.GetFiles(loggingPath).Where(x => x.EndsWith(".log")).ToList();
             List<string> logFiles = new List<string>();
             files.ForEach(file => logFiles.Add(Path.GetFileName(file)));
