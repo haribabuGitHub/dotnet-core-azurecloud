@@ -236,10 +236,7 @@ namespace Claims.Scheduler
 #pragma warning restore S3885 // "Assembly.Load" should be used
                             type = assembly.GetType($"Claims.Scheduler.{assemblyName}.{assemblyName}", true);
                             method = type.GetMethod("Execute");
-                            if(assemblyName== "ImportTools" || assemblyName == "ExtractTool")
-                            {
-                                isDataAnalyticJob = true;
-                            }
+                            SetDataAnalyticJob(assemblyName, ref isDataAnalyticJob);
                         }
                         else
                         {
@@ -275,6 +272,14 @@ namespace Claims.Scheduler
             }, TaskCreationOptions.LongRunning));
 
             taskInQueue.Remove($"{sJobName}_{clientId}");
+        }
+
+        private static void SetDataAnalyticJob(string assemblyName, ref bool isDataAnalyticJob)
+        {
+            if (assemblyName == "ImportTools" || assemblyName == "ExtractTool")
+            {
+                isDataAnalyticJob = true;
+            }
         }
 
         private string CheckTaskName(string sJobName, string CustomTaskType)
