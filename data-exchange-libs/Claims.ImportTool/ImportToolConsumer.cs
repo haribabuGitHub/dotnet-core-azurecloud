@@ -105,7 +105,6 @@ namespace Claims.ImportTools
 
         public int InitiateImportProcess(Dictionary<string, string> args, Microsoft.Extensions.Logging.ILogger jobLogger)
         {
-            string response;
             try
             {
                 Globals.Logger = jobLogger;
@@ -159,7 +158,7 @@ namespace Claims.ImportTools
 
                 if (Globals.JobId > 0)
                 {
-                    response= AttachTMfiles();
+                    AttachTMfiles();
                     var objDiary = serviceProvider.GetService<IDiary>();
                     objDiary.CreateDiaryDataVerification(Globals);
                     objDiary.CreateDiaryForValidation(Globals);//psable added for dairy send changes
@@ -193,7 +192,7 @@ namespace Claims.ImportTools
 
             }
         }
-        private dynamic AttachTMfiles()
+        private void AttachTMfiles()
         {
             List<TaskManagerLogsModel> listTaskManagerLogsModel = new List<TaskManagerLogsModel>();
             
@@ -280,10 +279,13 @@ namespace Claims.ImportTools
                 {
                     CommonService Common = new CommonService();
                     string sURL = Globals.appsettingsConfig.rmAApiUrl + Path.AltDirectorySeparatorChar + "taskmanager/logs";
-                    string response= Common.CallAPI(sURL, "POST", listTaskManagerLogsModel, Globals).Result;
-                    return response;
+                    var response= Common.CallAPI(sURL, "POST", listTaskManagerLogsModel, Globals).Result;
+                    ApiMessage apiMsg = JsonConvert.DeserializeObject<ApiMessage>(response);
+                    if (apiMsg != null && !string.IsNullOrEmpty(apiMsg.Message))
+                    {
+                        LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.ImportTool.AttachTmJob", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString())+ apiMsg.Message, (int)LoggingProcess.LogType.Error, Globals);
+                    }
                 }
-                return null;
             }
             catch (Exception e)
             {
