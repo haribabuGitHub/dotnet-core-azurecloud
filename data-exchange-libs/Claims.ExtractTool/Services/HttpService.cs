@@ -6,6 +6,7 @@ using System.Threading.Tasks;
 using Claims.ExtractTool.Models;
 using Newtonsoft.Json;
 using Claims.Models;
+using Claims.ImportExtract.Models;
 
 namespace Claims.ExtractTool.Services
 {
@@ -78,6 +79,7 @@ namespace Claims.ExtractTool.Services
             if (apiMsg != null && !string.IsNullOrEmpty(apiMsg.Message))
             {
                 _logService.AddProcessLog(apiMsg.Message, (int)LogType.Error);
+                _globals.ExtractToolCompletionCodes.Add(SchedulerJobStatusCodes.CompletedWithErrors);
             }
             return JsonConvert.DeserializeObject<T>(result);
         }

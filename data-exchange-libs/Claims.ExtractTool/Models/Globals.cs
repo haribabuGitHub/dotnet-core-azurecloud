@@ -1,4 +1,5 @@
 ﻿using Claims.ExtractTool.Interfaces;
+using Claims.ImportExtract.Models;
 using System.Collections.Generic;
 
 namespace Claims.ExtractTool.Models
@@ -78,7 +79,7 @@ namespace Claims.ExtractTool.Models
         /// <summary>
         /// Completion Codes for Exytract Tool through out execution. if error code failure is added ateleast once by any of the routines, we will amrk the execution as error in job staus.
         /// </summary>
-        public List<int> ExtractToolCompletionCodes { get; set; } = new List<int>();
+        public List<SchedulerJobStatusCodes> ExtractToolCompletionCodes { get; set; } = new List<SchedulerJobStatusCodes>();
     }
 
 }

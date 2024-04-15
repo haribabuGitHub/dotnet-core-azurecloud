@@ -45,6 +45,7 @@ namespace Utilities.API.Helpers.TaskManager
             { "completedwitherror", "#DC3506" },
             { "aborted", "#6C757D" },
             { "archivejobs", "#0DCAF0" },
+            { "completedwithvalidationerrors", "#8DDB9F" },
         };
 
         /// <summary>
@@ -56,6 +57,7 @@ namespace Utilities.API.Helpers.TaskManager
             { "running", "warning" },
             { "completed", "success" },
             { "completedwitherror", "danger" },
+            { "completedwithvalidationerrors", "validation" },
             { "aborted", "secondary" },
             { "archivejobs", "info" },
         };
@@ -141,6 +143,7 @@ namespace Utilities.API.Helpers.TaskManager
                 this.GetMLText("lblCompletedJobInfo", PageIdentifier,  userLogin, localCache),
                 this.GetMLText("lblErrorJobInfo", PageIdentifier,  userLogin, localCache),
                 this.GetMLText("lblAbortedJobInfo", PageIdentifier,  userLogin, localCache),
+                this.GetMLText("lblValidationErrorJobInfo", PageIdentifier,  userLogin, localCache),
                 this.GetMLText("lblArchivedJobInfo", PageIdentifier,  userLogin, localCache),
             };
 
@@ -157,7 +160,7 @@ namespace Utilities.API.Helpers.TaskManager
                 Count = dateTimes.Count,
             });
 
-            string sSQL = "SELECT JOB_STATE,JOB_STATE_ID FROM TM_JOB_STATE WHERE JOB_STATE_ID IN (2,3,4,6)";
+            string sSQL = "SELECT JOB_STATE,JOB_STATE_ID FROM TM_JOB_STATE WHERE JOB_STATE_ID IN (2,3,4,6,8)";
             var jobStates = new List<(int jobStateId, string state)>();
             using (DbReader reader = DbFactory.GetDbReader(userLogin.ConnectionStrings.TaskManagerDataSource, sSQL))
             {
@@ -219,7 +222,7 @@ namespace Utilities.API.Helpers.TaskManager
                         },
                     Labels = graphLabel,
                 },
-                Description = graphDescription[4],
+                Description = graphDescription[5],
             });
 
             lstBindList.ForEach(x => x.Color = this.jobDashboardColor[x.Name]);
@@ -239,7 +242,7 @@ namespace Utilities.API.Helpers.TaskManager
         {
             DashBoardJobData objDashBoardJobData = new DashBoardJobData();
             int jobsInterval = this.GetInterval(jobsIntervalType);
-            string sSQL = "SELECT JOB_STATE,JOB_STATE_ID FROM TM_JOB_STATE WHERE JOB_STATE_ID IN (3,4,6)";
+            string sSQL = "SELECT JOB_STATE,JOB_STATE_ID FROM TM_JOB_STATE WHERE JOB_STATE_ID IN (3,4,6,8)";
             using LocalCache localCache = new LocalCache(userLogin.objRiskmasterDatabase.ConnectionString, userLogin.ClientId, userLogin.Configuration, userLogin.ConnectionStrings);
             using (DbReader objDbReader = DbFactory.GetDbReader(userLogin.ConnectionStrings.TaskManagerDataSource, sSQL))
             {
@@ -254,7 +257,7 @@ namespace Utilities.API.Helpers.TaskManager
                     objDashBoardJobData.FilteredJobsName.Add(objDbReader.GetString("JOB_STATE").Replace(" ", string.Empty).Trim().ToLower());
                 }
 
-                lstJobData.Add(new DashboardJobData { Data = lstStringData, Label = this.GetTaskName(taskTypeId, userLogin.ConnectionStrings.TaskManagerDataSource), BackgroundColor = new List<string> { "#198722", "#DC3506", "#6C757D" } });
+                lstJobData.Add(new DashboardJobData { Data = lstStringData, Label = this.GetTaskName(taskTypeId, userLogin.ConnectionStrings.TaskManagerDataSource), BackgroundColor = new List<string> { "#198722", "#DC3506", "#6C757D", "#8DDB9F" } });
                 objDashBoardJobData.FilteredJobsData = new DashboardJobDatasets
                 {
                     Datasets = lstJobData,

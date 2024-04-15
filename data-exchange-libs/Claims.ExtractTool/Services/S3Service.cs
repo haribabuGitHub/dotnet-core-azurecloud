@@ -4,6 +4,7 @@ using Amazon.S3.Model;
 using Claims.Common;
 using Claims.ExtractTool.Interfaces;
 using Claims.ExtractTool.Models;
+using Claims.ImportExtract.Models;
 using System;
 using System.IO;
 using System.Threading.Tasks;
@@ -73,7 +74,7 @@ namespace Claims.ExtractTool.Services
             }
             catch(Exception ex)
             {
-                _globals.ExtractToolCompletionCodes.Add((int)ExtractToolCompletionCode.Failure);
+                _globals.ExtractToolCompletionCodes.Add(SchedulerJobStatusCodes.CompletedWithErrors);
                 _logService.AddProcessLog(Globalization.GetString("Claims.Scheduler.ExtractTool.S3DetailsIncorrect", Convert.ToInt32(_globals.ClientId), _globals.LanguageCode) + ex.Message, (int)LogType.Error);                                
             }
             finally

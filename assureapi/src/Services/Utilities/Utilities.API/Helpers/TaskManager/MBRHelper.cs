@@ -34,6 +34,8 @@ namespace Utilities.API.Helpers.TaskManager
         /// <returns>return true or false.</returns>
         public bool SaveMBR(int scheduleId, Mbr mbr, UserLogin userLogin, IConfiguration configKeys)
         {
+            mbr.ClaimExportLastRunDate = string.IsNullOrEmpty(mbr.ClaimExportLastRunDate) ? mbr.ClaimExportLastRunDate : Conversion.GetDate(Conversion.GetDateInServerFormat(mbr.ClaimExportLastRunDate, userLogin.objUser.NlsCode.ToString(), userLogin.ClientId, userLogin.Configuration, userLogin.ConnectionStrings));
+            mbr.ExportDateOnUIForEntity = string.IsNullOrEmpty(mbr.ExportDateOnUIForEntity) ? mbr.ExportDateOnUIForEntity : Conversion.GetDate(Conversion.GetDateInServerFormat(mbr.ExportDateOnUIForEntity, userLogin.objUser.NlsCode.ToString(), userLogin.ClientId, userLogin.Configuration, userLogin.ConnectionStrings));
             string UploadId = string.Empty;
             if (scheduleId != mbr.TaskManager.ScheduleId)
             {

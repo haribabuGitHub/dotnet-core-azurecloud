@@ -229,6 +229,7 @@ namespace Utilities.API.Controllers.Taskmanager
 
                 case "completed":
                 case "completedwitherror":
+                case "completedwithvalidationerrors":
                 case "aborted":
                 case "archivejobs":
                     {

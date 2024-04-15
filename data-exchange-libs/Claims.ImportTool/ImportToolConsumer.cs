@@ -1,4 +1,5 @@
 ﻿using Claims.Common;
+using Claims.ImportExtract.Models;
 using Claims.ImportTools.Helpers;
 using ImportTools.Helpers;
 using ImportTools.Interfaces;
@@ -102,11 +103,9 @@ namespace Claims.ImportTools
             }
         }
 
-        public dynamic InitiateImportProcess(Dictionary<string, string> args, Microsoft.Extensions.Logging.ILogger jobLogger)
+        public int InitiateImportProcess(Dictionary<string, string> args, Microsoft.Extensions.Logging.ILogger jobLogger)
         {
-            string response = string.Empty;
-
-
+            string response;
             try
             {
                 Globals.Logger = jobLogger;
@@ -165,6 +164,18 @@ namespace Claims.ImportTools
                     objDiary.CreateDiaryDataVerification(Globals);
                     objDiary.CreateDiaryForValidation(Globals);//psable added for dairy send changes
                 }
+                if (Globals.validationerrorcount > 0)
+                {
+                    return (int)SchedulerJobStatusCodes.CompletedWithValidationErrors;
+                }
+                else if (Globals.importerrorcount > 0) 
+                {
+                    return (int)SchedulerJobStatusCodes.CompletedWithErrors;
+                }
+                else
+                {
+                    return (int)SchedulerJobStatusCodes.Completed;
+                }
             }
 
             catch (Exception ex)
@@ -181,7 +192,6 @@ namespace Claims.ImportTools
                 }
 
             }
-            return response;
         }
         private dynamic AttachTMfiles()
         {
