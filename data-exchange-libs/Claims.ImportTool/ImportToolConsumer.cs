@@ -1,4 +1,5 @@
 ﻿using Claims.Common;
+using Claims.ExceptionTypes;
 using Claims.ImportExtract.Models;
 using Claims.ImportTools.Helpers;
 using ImportTools.Helpers;
@@ -196,9 +197,6 @@ namespace Claims.ImportTools
         {
             List<TaskManagerLogsModel> listTaskManagerLogsModel = new List<TaskManagerLogsModel>();
             
-            try
-            {
-
                 TaskManagerLogsModel TaskManagerLogsModel;
 
                 if (File.Exists(Globals.FileName) && (!string.IsNullOrEmpty(Globals.Inputfilename)))
@@ -283,15 +281,10 @@ namespace Claims.ImportTools
                     ApiMessage apiMsg = JsonConvert.DeserializeObject<ApiMessage>(response);
                     if (apiMsg != null && !string.IsNullOrEmpty(apiMsg.Message))
                     {
-                        LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.ImportTool.AttachTmJob", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString())+ apiMsg.Message, (int)LoggingProcess.LogType.Error, Globals);
+                        throw new RMAppException(Globalization.GetString("Claims.Scheduler.ImportTool.AttachTmJob", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()) + apiMsg.Message);
                     }
                 }
-            }
-            catch (Exception e)
-            {
-                LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.ImportTool.Exception", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()) + e.Message, (int)LoggingProcess.LogType.Error, Globals);
-                throw;
-            }
+            
         }
 
 
