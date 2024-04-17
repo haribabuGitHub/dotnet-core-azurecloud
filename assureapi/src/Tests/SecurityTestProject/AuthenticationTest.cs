@@ -1,4 +1,5 @@
-﻿using Claims.Security.Authentication;
+﻿using Claims.Models;
+using Claims.Security.Authentication;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using NUnit.Framework;
@@ -16,7 +17,7 @@ namespace SecurityTestProject
         string dummyPassword = string.Empty;
 
         private static IConfiguration configuration;
-
+        private readonly ConnectionStrings connectionStrings;
         private static IConfigurationRoot configurationRoot
         {
             get
@@ -52,21 +53,21 @@ namespace SecurityTestProject
         [Test]
         public void TestSuccessAuthentication()
         {
-            bool encryptStr = MembershipProviderFactory.AuthenticateUser(securityConStr, userName, password, out string message, 0);
+            bool encryptStr = MembershipProviderFactory.AuthenticateUser(securityConStr, userName, password, out string message, 0,connectionStrings);
             Assert.True(encryptStr, "Authentication failed for valid user");
         }
 
         [Test]
         public void TestFailureAuthentication()
         {
-            bool encryptStr = MembershipProviderFactory.AuthenticateUser(securityConStr, userName, dummyPassword, out string message, 0);
+            bool encryptStr = MembershipProviderFactory.AuthenticateUser(securityConStr, userName, dummyPassword, out string message, 0, connectionStrings);
             Assert.False(encryptStr, "Authentication passed for invalid user");
         }
 
         [Test]
         public void TestExceptionAuthentication()
         {
-            Assert.Throws<ArgumentNullException>(() => MembershipProviderFactory.AuthenticateUser(securityConStr, string.Empty, password, out string message, 0), "Authentication validated without user name");
+            Assert.Throws<ArgumentNullException>(() => MembershipProviderFactory.AuthenticateUser(securityConStr, string.Empty, password, out string message, 0,connectionStrings), "Authentication validated without user name");
         }
     }
 }
