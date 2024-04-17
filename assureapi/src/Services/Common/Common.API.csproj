@@ -60,7 +60,7 @@
     <PackageReference Include="Steeltoe.Extensions.Logging.DynamicLogger" Version="$(SteeltoeExtensionsLoggingDynamicLogger)" />
     <PackageReference Include="Steeltoe.Management.EndpointCore" Version="$(SteeltoeManagementEndpointCore)" />
     <PackageReference Include="Steeltoe.Management.TracingCore" Version="$(SteeltoeManagementTracingCore)" />
-  </ItemGroup>
+  </ItemGroup>  
   <ItemGroup>
     <ProjectReference Include="..\Claims\ClaimsAPI\Claims.API.csproj" />
     <ProjectReference Include="..\Codes\Codes.API.csproj" />
@@ -73,5 +73,11 @@
     <ProjectReference Include="..\Search\Search.API\Search.API.csproj" />
     <ProjectReference Include="..\Settings\Settings.API.csproj" />
     <ProjectReference Include="..\Utilities\Utilities.API\Utilities.API.csproj" />
+  </ItemGroup>
+  
+  <ItemGroup>
+    <None Update="appsettings.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
   </ItemGroup>
 </Project>

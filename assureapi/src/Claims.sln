@@ -248,7 +248,7 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "ClaimsUtilitiesImportFeeSch
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "ClaimsUtilitiesFeeScheduleTestProject", "Tests\ClaimsUtilitiesFeeScheduleTestProject\ClaimsUtilitiesFeeScheduleTestProject.csproj", "{6ABF5EB9-1D0E-4631-972E-D2DDC48EED38}"
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "BrsSettingsTestCases", "..\BrsSettingsTestCases\BrsSettingsTestCases.csproj", "{B4B9FFDA-23BD-4D41-A3CE-FA557B73CDAA}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "BrsSettingsTestCases", "Tests\BrsSettingsTestCases\BrsSettingsTestCases.csproj", "{B4B9FFDA-23BD-4D41-A3CE-FA557B73CDAA}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ClaimsUtilitiesWebLinksSetupTestProject", "Tests\ClaimsUtilitiesWebLinksSetupTestProject\ClaimsUtilitiesWebLinksSetupTestProject.csproj", "{E90F0AB5-EBC6-4204-BC32-5D8EB70AB558}"
 EndProject

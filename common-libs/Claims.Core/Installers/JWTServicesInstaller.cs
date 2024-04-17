@@ -46,6 +46,7 @@
             })
                             .AddJwtBearer(options =>
                             {
+                                options.UseSecurityTokenValidators = true;
                                 options.Events = new JwtBearerEvents
                                 {
                                     OnTokenValidated = context =>
