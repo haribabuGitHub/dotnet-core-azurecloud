@@ -62,7 +62,7 @@ namespace ImportToolPostgreTest
         {
             PostgreTables postgreTable = new PostgreTables();
             OkObjectResult result =  controller.PostGreCreateTables(postgreTable) as OkObjectResult;
-            Assert.AreEqual(200, result.StatusCode);
+            Assert.Equals(200, result.StatusCode);
         }
     }
 }
