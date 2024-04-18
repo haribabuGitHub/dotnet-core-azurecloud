@@ -17,10 +17,8 @@
     {
         public static IApplicationBuilder UseOpenConnectionLogs(this IApplicationBuilder app, IConfiguration configuration)
         {
-            if (app == null)
-            {
-                throw new ArgumentNullException(nameof(app));
-            }
+            ArgumentNullException.ThrowIfNull(app);
+
             app.Map("/openconlogs", nextAction =>
             {
                 nextAction.MapWhen(context => context.Request.Method.Equals("GET") && string.IsNullOrEmpty(context.Request.Path.Value),
@@ -95,9 +93,9 @@
 
             FileInfo fileInfo = new FileInfo(logFilesPath);
             context.Response.Clear();
-            context.Response.Headers.Add("Content-Disposition", "attachment;filename=" + fileInfo.Name);
-            context.Response.Headers.Add("Content-Length", fileInfo.Length.ToString());
-            context.Response.Headers.Add("Content-Transfer-Encoding", "binary");
+            context.Response.Headers.Append("Content-Disposition", "attachment;filename=" + fileInfo.Name);
+            context.Response.Headers.Append("Content-Length", fileInfo.Length.ToString());
+            context.Response.Headers.Append("Content-Transfer-Encoding", "binary");
             new FileExtensionContentTypeProvider().Mappings.TryGetValue(fileInfo.Extension, out var contenttype);
             context.Response.ContentType = contenttype ?? "application/octet-stream";
             await context.Response.SendFileAsync(fileInfo.FullName);
