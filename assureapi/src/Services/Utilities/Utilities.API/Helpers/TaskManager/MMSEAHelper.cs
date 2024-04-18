@@ -58,6 +58,9 @@ namespace Utilities.API.Helpers.TaskManager
                 ModuleName = TMConstants.MMSEAConst,
                 ConfigUserId = 0,
                 ConfigName = TMConstants.MMSEAConst,
+                UploadId = mmsea.UploadId,
+                ReadFileFromConfiguredPath = mmsea.ReadFileFromConfiguredPath,
+                ImportFileName = mmsea.FileName,
             };
 
             if (mmsea.TaskManager.SubTaskType.ToUpper() == TMConstants.SubTaskImport)
@@ -94,6 +97,7 @@ namespace Utilities.API.Helpers.TaskManager
                     mmsea = JsonConvert.DeserializeObject<Mmsea>(optionSet.ConfigJson);
                     mmsea.OptionSetName = optionSet.OptionSetName;
                     mmsea.TaskManager.SubTaskType = optionSet.SubTaskNameId;
+                    SetValueReadFileFromConfiguredPath(mmsea);
                 }
                 catch (Exception)
                 {
@@ -125,6 +129,14 @@ namespace Utilities.API.Helpers.TaskManager
             }
 
             return mmsea;
+        }
+
+        private static void SetValueReadFileFromConfiguredPath(Mmsea mmsea)
+        {
+            if (string.IsNullOrEmpty(mmsea.UploadId) && !string.IsNullOrEmpty(mmsea.FileName))
+            {
+                mmsea.ReadFileFromConfiguredPath = true;
+            }
         }
 
         /// <summary>
@@ -429,6 +441,12 @@ namespace Utilities.API.Helpers.TaskManager
             LocalCache objCache = new LocalCache(userLogin.objRiskmasterDatabase.ConnectionString, userLogin.ClientId, userLogin.Configuration, userLogin.ConnectionStrings);
             objRequest.ImportTaskTypeList = objHelper.GetCodeListData("IMPORT_TASK_TYPE", userLogin.objRiskmasterDatabase.ConnectionString, tasktypeSCodes);
             objRequest.ImportTypeList = objHelper.GetCodeListData("IMPORT_TYPE", userLogin.objRiskmasterDatabase.ConnectionString, importTypeSCodes);
+            if (objRequest.TaskManager.OptionSetId == 0)
+            {
+                objRequest.UploadId = string.Empty;
+                objRequest.ReadFileFromConfiguredPath = false;
+                objRequest.FileName = string.Empty;
+            }
 
             if (objRequest.ImportTaskTypeList.Count == 1)
             {
