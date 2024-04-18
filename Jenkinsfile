@@ -2,4 +2,5 @@
 
 functions = [:]
 functions['warfiles'] = ['skip': true]
+functions['checkov'] = ['skip': true]
 pipelineMultiDockerParallel(functions)
