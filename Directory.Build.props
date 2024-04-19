@@ -39,7 +39,7 @@
 	 <MicrosoftVisualStudioAzureContainersToolsTargets>1.18.1</MicrosoftVisualStudioAzureContainersToolsTargets>
     <MicrosoftExtensionsHttp>8.0.0</MicrosoftExtensionsHttp>
     <SSHNET>2020.0.2</SSHNET>
-    <MongoDBDriver>2.19.0</MongoDBDriver>
+    <MongoDBDriver>2.25.0</MongoDBDriver>
     <SystemDataOleDb>8.0.0</SystemDataOleDb>
     <EnterpriseLibraryDataNetCore>6.3.2</EnterpriseLibraryDataNetCore>
     <NJsonSchema>10.8.0</NJsonSchema>
