@@ -43,7 +43,7 @@
     <SystemDataOleDb>8.0.0</SystemDataOleDb>
     <EnterpriseLibraryDataNetCore>6.3.2</EnterpriseLibraryDataNetCore>
     <NJsonSchema>10.8.0</NJsonSchema>
-    <OracleManagedDataAccessCore>3.21.100</OracleManagedDataAccessCore>
+    <OracleManagedDataAccessCore>3.21.140</OracleManagedDataAccessCore>
     <Serilog>3.1.1</Serilog>
     <StyleCopAnalyzers>1.1.118</StyleCopAnalyzers>
     <MicrosoftExtensionsLoggingDebug>8.0.0</MicrosoftExtensionsLoggingDebug>
