@@ -34,4 +34,4 @@ COPY --from=publish /app/publish .
 COPY ["assureapi/src/riskmaster", "riskmaster/"]
 COPY ["data-exchange-libs/Claims.ImportTool/ImportResources", "ImportResources/"]
 COPY ["data-exchange-libs/Claims.ExtractTool/ExtractResources", "ExtractResources/"]
-#ENTRYPOINT ["dotnet", "Utilities.API.dll"]
+ENTRYPOINT ["dotnet", "Utilities.API.dll"]
