@@ -36,14 +36,14 @@
     <AWSSDKS3>3.7.307.16</AWSSDKS3>
     <DocumentFormatOpenXml>2.19.0</DocumentFormatOpenXml>
     <MicrosoftExtensionsHosting>8.0.0</MicrosoftExtensionsHosting>
-	 <MicrosoftVisualStudioAzureContainersToolsTargets>1.18.1</MicrosoftVisualStudioAzureContainersToolsTargets>
+    <MicrosoftVisualStudioAzureContainersToolsTargets>1.18.1</MicrosoftVisualStudioAzureContainersToolsTargets>
     <MicrosoftExtensionsHttp>8.0.0</MicrosoftExtensionsHttp>
     <SSHNET>2020.0.2</SSHNET>
     <MongoDBDriver>2.25.0</MongoDBDriver>
     <SystemDataOleDb>8.0.0</SystemDataOleDb>
     <EnterpriseLibraryDataNetCore>6.3.2</EnterpriseLibraryDataNetCore>
     <NJsonSchema>10.8.0</NJsonSchema>
-    <OracleManagedDataAccessCore>3.21.140</OracleManagedDataAccessCore>
+    <OracleManagedDataAccessCore>3.21.100</OracleManagedDataAccessCore>
     <Serilog>3.1.1</Serilog>
     <StyleCopAnalyzers>1.1.118</StyleCopAnalyzers>
     <MicrosoftExtensionsLoggingDebug>8.0.0</MicrosoftExtensionsLoggingDebug>
