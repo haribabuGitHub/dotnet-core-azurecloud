@@ -5,6 +5,7 @@ namespace Utilities.Application.Models.TaskManager
 {
     using Claims.Models;    
     using System.Collections.Generic;
+    using System.Runtime.InteropServices;
     using System.Xml.Serialization;
 
     public class PositivePay : OptionSetCommonModel
@@ -12,6 +13,10 @@ namespace Utilities.Application.Models.TaskManager
         public PositivePay()
         {
             this.TaskManager = new TaskManagers();
+
+            this.UploadId = string.Empty;
+            this.ReadFileFromConfiguredPath = false;
+            this.PlatformType = RuntimeInformation.IsOSPlatform(OSPlatform.Linux) ? "linux" : "windows";
         }
 
         [XmlIgnore]
@@ -152,5 +157,24 @@ namespace Utilities.Application.Models.TaskManager
         [ImportOptionsetPropertyAttribute]
         public int ExcludedProcessorCount { get; set;}
 
+
+        /// <summary>
+        /// Gets or sets UploadId.
+        /// </summary>
+        [OptionsetPropertyAttribute]
+        [ImportOptionsetProperty]
+        public string UploadId { get; set; }
+
+        /// <summary>
+        /// Gets or sets Platform Type.
+        /// </summary>
+        [OptionsetPropertyAttribute]
+        public string PlatformType { get; set; }
+
+        /// <summary>
+        /// Gets or sets check box.
+        /// </summary>
+        [OptionsetPropertyAttribute]
+        public bool ReadFileFromConfiguredPath { get; set; }
     }
 }

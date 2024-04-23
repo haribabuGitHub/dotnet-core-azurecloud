@@ -31,6 +31,7 @@ namespace Utilities.API.Helpers.TaskManager
         /// <returns>return true or false.</returns>
         public bool SavePositivePay(int scheduleId, PositivePay ppy, UserLogin userLogin, IConfiguration configKeys)
         {
+            string uploadId = string.Empty;
             if (scheduleId != ppy.TaskManager.ScheduleId)
             {
                 throw new RMAppException(Globalization.GetString("TaskUpdate.InvalidScheduleId.Error", userLogin.ClientId));
@@ -52,6 +53,9 @@ namespace Utilities.API.Helpers.TaskManager
                 SubTaskNameId = ppy.TaskManager.SubTaskType,
                 ModuleName = TMConstants.PPYConst,
                 ConfigName = TMConstants.PostitivePayTaskNameConst,
+                UploadId = ppy.UploadId,
+                ReadFileFromConfiguredPath = ppy.ReadFileFromConfiguredPath,
+                ImportFileName = ppy.Filename,
             };
 
             if (ppy.TaskManager.SubTaskType.ToUpper() == TMConstants.SubTaskExtract)
@@ -97,6 +101,7 @@ namespace Utilities.API.Helpers.TaskManager
                     ppy = JsonConvert.DeserializeObject<PositivePay>(optionSet.ConfigJson);
                     ppy.OptionSetName = optionSet.OptionSetName;
                     ppy.TaskManager.SubTaskType = optionSet.SubTaskNameId;
+                    SetValueReadFileFromConfiguredPath(ppy);
                 }
                 catch (Exception)
                 {
@@ -143,7 +148,9 @@ namespace Utilities.API.Helpers.TaskManager
 
             objRequest.ImportTaskTypeList = objHelper.GetCodeListData("IMPORT_TASK_TYPE", userlogin.objRiskmasterDatabase.ConnectionString, tasktypeSCodes);
             objRequest.ImportTypeList = objHelper.GetCodeListData("IMPORT_TYPE", userlogin.objRiskmasterDatabase.ConnectionString, importTypeSCodes);
-
+            objRequest.UploadId = string.Empty;
+            objRequest.ReadFileFromConfiguredPath = false;
+            objRequest.Filename = string.Empty;
             if (objRequest.ImportTaskTypeList.Count == 1)
             {
                 objRequest.ImportTaskType = objRequest.ImportTaskTypeList[0].Label;
@@ -162,6 +169,14 @@ namespace Utilities.API.Helpers.TaskManager
                 objCache.GetCodeInfo(objRequest.ModeTypeA.Id, ref shortCode, ref codeDesc);
                 objRequest.ModeTypeA.ShortCode = shortCode;
                 objRequest.ModeTypeA.Desc = codeDesc;
+            }
+        }
+
+        private static void SetValueReadFileFromConfiguredPath(PositivePay ppy)
+        {
+            if (string.IsNullOrEmpty(ppy.UploadId) && !string.IsNullOrEmpty(ppy.Filename))
+            {
+                ppy.ReadFileFromConfiguredPath = true;
             }
         }
 
