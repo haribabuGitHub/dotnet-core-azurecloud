@@ -55,7 +55,7 @@ namespace Utilities.API.Helpers.TaskManager
                 ConfigName = TMConstants.PostitivePayTaskNameConst,
                 UploadId = ppy.UploadId,
                 ReadFileFromConfiguredPath = ppy.ReadFileFromConfiguredPath,
-                ImportFileName = ppy.Filename,
+                ImportFileName = ppy.FileName,
             };
 
             if (ppy.TaskManager.SubTaskType.ToUpper() == TMConstants.SubTaskExtract)
@@ -150,7 +150,7 @@ namespace Utilities.API.Helpers.TaskManager
             objRequest.ImportTypeList = objHelper.GetCodeListData("IMPORT_TYPE", userlogin.objRiskmasterDatabase.ConnectionString, importTypeSCodes);
             objRequest.UploadId = string.Empty;
             objRequest.ReadFileFromConfiguredPath = false;
-            objRequest.Filename = string.Empty;
+            objRequest.FileName = string.Empty;
             if (objRequest.ImportTaskTypeList.Count == 1)
             {
                 objRequest.ImportTaskType = objRequest.ImportTaskTypeList[0].Label;
@@ -174,7 +174,7 @@ namespace Utilities.API.Helpers.TaskManager
 
         private static void SetValueReadFileFromConfiguredPath(PositivePay ppy)
         {
-            if (string.IsNullOrEmpty(ppy.UploadId) && !string.IsNullOrEmpty(ppy.Filename))
+            if (string.IsNullOrEmpty(ppy.UploadId) && !string.IsNullOrEmpty(ppy.FileName))
             {
                 ppy.ReadFileFromConfiguredPath = true;
             }
@@ -229,7 +229,7 @@ namespace Utilities.API.Helpers.TaskManager
             dictParams = objHelper.SetOptionsetFieldParam("FUNDS|FUNDS|AMOUNT", ">", "Payment Search->Funds->Funds->Check Amount", TMConstants.CurrencyFieldType, "0", string.Empty);
             filterCriteria.SearchFields.Add(objHelper.AddOptionsetField(dictParams, string.Empty, null));
 
-            filterCriteria.AdditionalSettings.Add(objHelper.SetAdditionalSettings("FileName", ppy.Filename));
+            filterCriteria.AdditionalSettings.Add(objHelper.SetAdditionalSettings("FileName", ppy.FileName));
 
             if (bankFormat == "BNY")
             {
@@ -262,7 +262,7 @@ namespace Utilities.API.Helpers.TaskManager
             dictParams = objHelper.SetOptionsetFieldParam("FUNDS|FUNDS|AMOUNT", ">", "Payment Search->Funds->Funds->Check Amount", TMConstants.CurrencyFieldType, "0", string.Empty);
             filterCriteria.SearchFields.Add(objHelper.AddOptionsetField(dictParams, string.Empty, null));
 
-            filterCriteria.AdditionalSettings.Add(objHelper.SetAdditionalSettings("FileName", ppy.Filename));
+            filterCriteria.AdditionalSettings.Add(objHelper.SetAdditionalSettings("FileName", ppy.FileName));
 
             if (bankFormat == "BNY")
             {

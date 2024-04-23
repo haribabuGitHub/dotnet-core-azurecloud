@@ -36,7 +36,7 @@ namespace Utilities.Application.Models.TaskManager
 
         [OptionsetPropertyAttribute]
         [ImportOptionsetPropertyAttribute] //sbose34 changes for RMA-100727
-        public string Filename { get; set; }
+        public string FileName { get; set; }
 
         [OptionsetPropertyAttribute]
         public string Companyname { get; set; } = string.Empty;
