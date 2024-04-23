@@ -3255,6 +3255,37 @@ namespace Claims.Cache
             return string.Empty;
         }
 
+        public Hashtable SuppHashTable()
+        {
+            Hashtable htSuppFields = new Hashtable();
+            try
+            {
+                string sKey = $"SUPP_HASH";
+                if (m_Cache.ContainsSmsKey(sKey))
+                {
+                    return m_Cache.RetriveValue<Hashtable>(sKey);
+                }
+
+                using (DbConnection objSecurityConn = DbFactory.GetDbConnection(this.DbConnectionString))
+                {
+                    objSecurityConn.Open();
+                    using DbReader objReader = objSecurityConn.ExecuteReader("SELECT FUNC_ID FROM FUNCTION_LIST WHERE FUNCTION_NAME = 'Supplemental Fields'");
+                    while (objReader.Read())
+                    {
+                        htSuppFields.Add(objReader.GetInt("FUNC_ID"), true);
+                    }
+                }
+
+                m_Cache.Add(sKey, htSuppFields);
+            }
+            catch (Exception e)
+            {
+                throw new SecuritySettingException(Globalization.GetString("UserLogin.PopulateSecurityHashTable.CannotGetSecSettings", m_iClientId), e);
+            }
+
+            return htSuppFields;
+        }
+
         #endregion
     }
 }
