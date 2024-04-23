@@ -535,20 +535,10 @@ namespace Claims.Security
         /// <returns>It returns the hash table object for Supplementals</returns>
         private Hashtable PopulateSuppHashTable()
         {
-            Hashtable htSuppFields = new Hashtable();
-
             try
             {
-                using (DbConnection objSecurityConn = DbFactory.GetDbConnection(securityConnectionString))
-                {
-                    objSecurityConn.Open();
-                    using DbReader objReader = objSecurityConn.ExecuteReader("SELECT FUNC_ID FROM FUNCTION_LIST WHERE FUNCTION_NAME = 'Supplemental Fields'");
-                    while (objReader.Read())
-                    {
-                        htSuppFields.Add(objReader.GetInt("FUNC_ID"), true);
-                    }
-                }
-                return htSuppFields;
+                LocalCache localCache = new LocalCache(securityConnectionString, this.ClientId, this.configuration, this.connectionStrings);
+                return localCache.SuppHashTable();
             }
             catch (Exception e)
             {
