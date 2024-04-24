@@ -90,7 +90,7 @@
     <SystemDirectoryServicesAccountManagement>8.0.0</SystemDirectoryServicesAccountManagement>
   </PropertyGroup>
   <PropertyGroup Label="Claims Package Versions">
-    <ClaimsDbContext>10.0.0</ClaimsDbContext>
+    <ClaimsDbContext>10.1.0</ClaimsDbContext>
   </PropertyGroup>
   <PropertyGroup Label="Package information">
     <Authors>DXC Technology</Authors>
