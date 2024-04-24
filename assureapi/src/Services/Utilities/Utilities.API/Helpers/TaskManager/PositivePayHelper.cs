@@ -118,6 +118,7 @@ namespace Utilities.API.Helpers.TaskManager
                 }
             }
 
+            ppy.TaskManager.OptionSetId = optionsetId;
             if (string.IsNullOrEmpty(subTaskType))
             {
                 subTaskType = ppy.TaskManager.SubTaskType;
@@ -125,7 +126,7 @@ namespace Utilities.API.Helpers.TaskManager
 
             if (subTaskType.ToUpper() == TMConstants.SubTaskImport)
             {
-                this.BindImportData(ppy, userLogin);
+                this.BindImportData(ppy, userLogin, ppy.TaskManager.OptionSetId);
             }
 
             return ppy;
@@ -136,7 +137,8 @@ namespace Utilities.API.Helpers.TaskManager
         /// </summary>
         /// <param name="objRequest">objRequest.</param>
         /// <param name="userlogin">userlogin.</param>
-        public void BindImportData(PositivePay objRequest, UserLogin userlogin)
+        /// <param name="optionsetId">optionsetId.</param>
+        public void BindImportData(PositivePay objRequest, UserLogin userlogin, int optionsetId)
         {
             List<string> tasktypeSCodes = new List<string>();
             List<string> importTypeSCodes = new List<string>();
@@ -149,8 +151,13 @@ namespace Utilities.API.Helpers.TaskManager
             objRequest.ImportTaskTypeList = objHelper.GetCodeListData("IMPORT_TASK_TYPE", userlogin.objRiskmasterDatabase.ConnectionString, tasktypeSCodes);
             objRequest.ImportTypeList = objHelper.GetCodeListData("IMPORT_TYPE", userlogin.objRiskmasterDatabase.ConnectionString, importTypeSCodes);
             objRequest.UploadId = string.Empty;
-            objRequest.ReadFileFromConfiguredPath = false;
-            objRequest.FileName = string.Empty;
+
+            if (optionsetId == 0)
+            {
+                objRequest.ReadFileFromConfiguredPath = false;
+                objRequest.FileName = string.Empty;
+            }
+
             if (objRequest.ImportTaskTypeList.Count == 1)
             {
                 objRequest.ImportTaskType = objRequest.ImportTaskTypeList[0].Label;
