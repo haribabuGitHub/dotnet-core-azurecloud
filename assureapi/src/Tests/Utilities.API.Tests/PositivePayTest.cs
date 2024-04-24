@@ -121,7 +121,7 @@ namespace Utilities.API.Tests
             PositivePay ppy = new PositivePay
             {
                 OptionSetName = "testoptionSet",
-                Filename = "abc",
+                FileName = "abc",
             };
 
             ppy.TaskManager.OptionSetId = 0;
@@ -130,7 +130,7 @@ namespace Utilities.API.Tests
             Assert.AreEqual(200, result.StatusCode);
             Assert.IsNotNull(result.Value, "the response is ok");
             Assert.AreEqual("testoptionSet", listResponse.OptionSetName);
-            Assert.AreEqual("abc", listResponse.Filename);
+            Assert.AreEqual("abc", listResponse.FileName);
             Assert.Pass();
         }
 
@@ -143,7 +143,7 @@ namespace Utilities.API.Tests
             PositivePay ppy = new PositivePay
             {
                 OptionSetName = "testoption",
-                Filename = "abc",
+                FileName = "abc",
             };
             ppy.TaskManager.OptionSetId = 0;
             OkObjectResult result = this.controller.UpdatePositivePay(0, ppy) as OkObjectResult;
@@ -151,7 +151,7 @@ namespace Utilities.API.Tests
             Assert.AreEqual(200, result.StatusCode);
             Assert.IsNotNull(result.Value, "the response is ok");
             Assert.AreEqual("testoption", listResponse.OptionSetName);
-            Assert.AreEqual("abc", listResponse.Filename);
+            Assert.AreEqual("abc", listResponse.FileName);
             Assert.Pass();
         }
     }
