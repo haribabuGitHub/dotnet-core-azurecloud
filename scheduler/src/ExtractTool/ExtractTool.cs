@@ -118,7 +118,8 @@ namespace Claims.Scheduler.ExtractTool
             dictParamns.Add("TASK_TYPE_ID", Convert.ToInt32(GetValueFromDictionary("taskid")));
             dictParamns.Add("SUB_TASK_ID", Convert.ToInt32(GetValueFromDictionary("subtaskid")));
             dictParamns.Add("DSN_ID", oUserLogin.DatabaseId);
-            string sql = "SELECT CONFIG_ID,CONFIG_JSON FROM DATA_INTEGRATOR_CONFIG WHERE TASK_TYPE_ID=~TASK_TYPE_ID~ AND SUB_TASK_ID = ~SUB_TASK_ID~ AND DSNID=~DSN_ID~  AND IS_DELETED=0";
+            dictParamns.Add("USERID", oUserLogin.UserId);
+            string sql = "SELECT CONFIG_ID,CONFIG_JSON FROM DATA_INTEGRATOR_CONFIG WHERE TASK_TYPE_ID=~TASK_TYPE_ID~ AND SUB_TASK_ID = ~SUB_TASK_ID~ AND DSNID=~DSN_ID~ AND USERID=~USERID~ AND IS_DELETED=0";
             using (DbReader reader = DbFactory.ExecuteReader(this.oUserLogin.ConnectionStrings.TaskManagerDataSource, sql.ToString(), dictParamns))
             {
                 if (reader.Read())
