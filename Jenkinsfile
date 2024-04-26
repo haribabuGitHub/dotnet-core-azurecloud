@@ -25,6 +25,6 @@ functions = [:]
 functions['warfiles'] = ['skip': true]
 /* set 'checkov' to 'false' during release end, otherwise build takes time
 The bellow line is responcable to send checkOV scan results via email
-functions['checkov'] = ['skip': false]*/
-functions['build'] = ['skip': false, 'func': this.&addCustomStage]
+functions['checkov'] = ['skip': false]
+functions['build'] = ['skip': false, 'func': this.&addCustomStage]*/
 pipelineMultiDockerParallel(functions)
