@@ -14,6 +14,7 @@ namespace Claims.ExtractTool.Models
         public List<OptionSetExtractRecordsDetails> optionSetExtractRecordsDetails { get; set; }
         public DiarySettings DiarySettings { get; set; }
         public bool IgnoreSearchExecution { get; set; } = false;
+        public int OptionSetId { get; set; }
     }
 
     public class ExtractOptionSetCollection

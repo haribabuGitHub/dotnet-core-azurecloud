@@ -48,16 +48,16 @@ namespace Claims.Scheduler.ExtractTool
                 if(response != null && response.TryGetValue("completioncode",out completionResp))
                 {
                     completionResp = response["completioncode"];
-                    if(completionResp != null && completionResp.CompletionCode == SchedulerJobStatusCodes.CompletedWithErrors) {
+                    if (completionResp != null && completionResp.CompletionCode == SchedulerJobStatusCodes.CompletedWithErrors)
+                    {
                         throw new RMAppException();
                     }
-                    if (completionResp != null && (completionResp.CompletionCode == SchedulerJobStatusCodes.CompletedWithValidationErrors || completionResp.CompletionCode == SchedulerJobStatusCodes.Completed))
+                    if (completionResp != null && (completionResp.CompletionCode == SchedulerJobStatusCodes.Completed))
                     {
-                        UpdateLastRunDAte();
+                        UpdateLastRunDate();
                         return (int)completionResp.CompletionCode;
                     }
                 }
-                UpdateLastRunDAte();
                 return (int)SchedulerJobStatusCodes.Completed;
             }
             catch(Exception ex)
@@ -67,7 +67,7 @@ namespace Claims.Scheduler.ExtractTool
             }
         }
 
-        private void UpdateLastRunDAte()
+        public void UpdateLastRunDAte()
         {
             string module = GetValueFromDictionary("module");
             string submodule = GetValueFromDictionary("submodule");
@@ -140,6 +140,11 @@ namespace Claims.Scheduler.ExtractTool
             dictParam.Add("CONFIG_JSON", config);
             dictParam.Add("CONFIG_ID", configId);           
             DbFactory.ExecuteNonQuery(this.oUserLogin.ConnectionStrings.TaskManagerDataSource, sqlins, dictParam);
+        }
+        private void UpdateLastRunDate()
+        {
+            string sql = string.Format("UPDATE TM_OPTIONSET SET DTTM_LAST_RUN={0} WHERE OPTIONSET_ID={1}", DateTime.Now.ToString("yyyyMMdd"), GetValueFromDictionary("optionsetid"));
+            DbFactory.ExecuteNonQuery(this.oUserLogin.ConnectionStrings.TaskManagerDataSource, sql);
         }
     }
 }

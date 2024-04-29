@@ -828,6 +828,7 @@
       "groupBy": "AccountNumber",
       "DisplayTrailerRecord": true,
       "DoNotFormatCurrencyAmount": true,
+      "UpdateSearchCriteriaRuleEngine": true,
       "PrimaryFields": [ "Check Control Number" ],
       "displayFields": [
         {
@@ -1026,6 +1027,7 @@
       "postextractruleengine": false,
       "DisplayTrailerRecord": false,
       "DoNotFormatCurrencyAmount": true,
+      "UpdateSearchCriteriaRuleEngine": true,
       "sortcolumns": "ccf2b89e7ea4a867fc834a63fccd7d3747e1a81aae0626e6, ccf2b89e7ea4a867fc834a63fccd7d37fa812948bcc077c0",
       "PrimaryFields": [ "Check Control Number" ],
       "displayFields": [
@@ -1172,6 +1174,7 @@
       "searchName": "",
       "preextractruleengine": true,
       "postextractruleengine": false,
+      "UpdateSearchCriteriaRuleEngine": true,
       "DisplayTrailerRecord": false,
       "groupBy": "AccountNumber",
       "DoNotFormatCurrencyAmount": true,
@@ -1342,6 +1345,7 @@
       "donotformatcurrencyamount": true,
       "DisplayTrailerRecord": true,
       "DisplayHeaderRecord": true,
+      "UpdateSearchCriteriaRuleEngine": true,
       "sortcolumns": "ccf2b89e7ea4a867fc834a63fccd7d3747e1a81aae0626e6, ccf2b89e7ea4a867fc834a63fccd7d37fa812948bcc077c0",
       "PrimaryFields": [ "Check Control Number" ],
       "headerRecords": [
@@ -1555,6 +1559,7 @@
       "postextractruleengine": false,
       "groupBy": "AccountNumber",
       "DoNotFormatCurrencyAmount": true,
+      "UpdateSearchCriteriaRuleEngine": true,
       "sortcolumns": "ccf2b89e7ea4a867fc834a63fccd7d3747e1a81aae0626e6, ccf2b89e7ea4a867fc834a63fccd7d37fa812948bcc077c0",
       "DisplayTrailerRecord": true,
       "PrimaryFields": [ "AccountNumber" ],
@@ -1744,6 +1749,7 @@
       "postextractruleengine": false,
       "groupBy": "AccountNumber",
       "DoNotFormatCurrencyAmount": true,
+      "UpdateSearchCriteriaRuleEngine": true,
       "sortcolumns": "ccf2b89e7ea4a867fc834a63fccd7d3747e1a81aae0626e6, ccf2b89e7ea4a867fc834a63fccd7d37fa812948bcc077c0",
       "PrimaryFields": [ "AccountNumber" ],
       "displayFields": [
@@ -1903,6 +1909,7 @@
       "DisplayHeaderRecord": true,
       "DoNotFormatCurrencyAmount": true,
       "preextractruleengine": true,
+      "UpdateSearchCriteriaRuleEngine": true,
       "sortcolumns": "ccf2b89e7ea4a867fc834a63fccd7d3747e1a81aae0626e6, ccf2b89e7ea4a867fc834a63fccd7d37fa812948bcc077c0",
       "PrimaryFields": [ "CheckNumber" ],
       "headerRecords": [
@@ -2085,6 +2092,7 @@
       "donotformatcurrencyamount": true,
       "DisplayTrailerRecord": false,
       "DisplayHeaderRecord": false,
+      "UpdateSearchCriteriaRuleEngine": true,
       "groupBy": "AccountNumber",
       "sortcolumns": "ccf2b89e7ea4a867fc834a63fccd7d3747e1a81aae0626e6, ccf2b89e7ea4a867fc834a63fccd7d37fa812948bcc077c0",
       "PrimaryFields": [ "CheckNumber" ],
@@ -2241,6 +2249,7 @@
       "donotformatcurrencyamount": true,
       "DisplayTrailerRecord": true,
       "DisplayHeaderRecord": false,
+      "UpdateSearchCriteriaRuleEngine": true,
       "sortcolumns": "ccf2b89e7ea4a867fc834a63fccd7d3747e1a81aae0626e6, ccf2b89e7ea4a867fc834a63fccd7d37fa812948bcc077c0",
       "PrimaryFields": [ "CheckNumber" ],
       "displayFields": [
@@ -2416,6 +2425,7 @@
       "sortcolumns": "ccf2b89e7ea4a867fc834a63fccd7d3747e1a81aae0626e6, ccf2b89e7ea4a867fc834a63fccd7d37fa812948bcc077c0",
       "groupBy": "AccountNumber",
       "preextractruleengine": true,
+      "UpdateSearchCriteriaRuleEngine": true,
       "PrimaryFields": [ "CheckNumber" ],
       "headerRecords": [
         {
@@ -2619,6 +2629,7 @@
       "searchName": "",
       "DisplayTrailerRecord": false,
       "DoNotFormatCurrencyAmount": true,
+      "UpdateSearchCriteriaRuleEngine": true,
       "sortcolumns": "ccf2b89e7ea4a867fc834a63fccd7d3747e1a81aae0626e6, ccf2b89e7ea4a867fc834a63fccd7d37fa812948bcc077c0",
       "groupBy": "AccountNumber",
       "DisplayHeaderRecord": true,
@@ -2828,6 +2839,7 @@
       "groupBy": "AccountNumber",
       "DisplayTrailerRecord": false,
       "DoNotFormatCurrencyAmount": true,
+      "UpdateSearchCriteriaRuleEngine": true,
       "PrimaryFields": [ "CheckNumber" ],
       "displayFields": [
         {
@@ -2975,6 +2987,7 @@
       "searchName": "",
       "DisplayTrailerRecord": true,
       "DoNotFormatCurrencyAmount": true,
+      "UpdateSearchCriteriaRuleEngine": true,
       "sortcolumns": "ccf2b89e7ea4a867fc834a63fccd7d3747e1a81aae0626e6, ccf2b89e7ea4a867fc834a63fccd7d37fa812948bcc077c0",
       "groupBy": "AccountNumber",
       "DisplayHeaderRecord": true,
@@ -3179,6 +3192,7 @@
       "searchCategory": "funds",
       "searchName": "",
       "DoNotFormatCurrencyAmount": true,
+      "UpdateSearchCriteriaRuleEngine": true,
       "sortcolumns": "ccf2b89e7ea4a867fc834a63fccd7d3747e1a81aae0626e6, ccf2b89e7ea4a867fc834a63fccd7d37fa812948bcc077c0",
       "DisplayHeaderRecord": true,
       "DisplayTrailerRecord": true,
@@ -3508,6 +3522,7 @@
       "searchCategory": "funds",
       "searchName": "",
       "DoNotFormatCurrencyAmount": true,
+      "UpdateSearchCriteriaRuleEngine": true,
       "sortcolumns": "ccf2b89e7ea4a867fc834a63fccd7d3747e1a81aae0626e6, ccf2b89e7ea4a867fc834a63fccd7d37fa812948bcc077c0",
       "DisplayHeaderRecord": true,
       "DisplayTrailerRecord": true,
@@ -3833,6 +3848,7 @@
       "groupBy": "AccountNumber",
       "DisplayTrailerRecord": false,
       "DoNotFormatCurrencyAmount": true,
+      "UpdateSearchCriteriaRuleEngine": true,
       "sortcolumns": "ccf2b89e7ea4a867fc834a63fccd7d3747e1a81aae0626e6, ccf2b89e7ea4a867fc834a63fccd7d37fa812948bcc077c0",
       "JoinCharactor": ",",
       "PrimaryFields": [ "CheckNumber" ],
@@ -3979,6 +3995,7 @@
       "searchName": "",
       "DisplayTrailerRecord": true,
       "DoNotFormatCurrencyAmount": true,
+      "UpdateSearchCriteriaRuleEngine": true,
       "sortcolumns": "ccf2b89e7ea4a867fc834a63fccd7d3747e1a81aae0626e6, ccf2b89e7ea4a867fc834a63fccd7d37fa812948bcc077c0",
       "groupBy": "PayeeEid",
       "DisplayHeaderRecord": true,
