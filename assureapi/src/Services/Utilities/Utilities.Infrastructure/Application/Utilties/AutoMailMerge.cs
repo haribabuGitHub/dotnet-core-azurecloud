@@ -1270,9 +1270,9 @@ namespace Utilities.Application.MailMerge
                 GetInputDataForSave(ref paramTemplate, autoMailMergeWizard);
 
 
-                DbConnection objConn = DbFactory.GetDbConnection(m_sConnStr);
+                using DbConnection objConn = DbFactory.GetDbConnection(m_sConnStr);
                 objConn.Open();
-                DbCommand objCommand = objConn.CreateCommand();
+                using DbCommand objCommand = objConn.CreateCommand();
                 objTran = objConn.BeginTransaction();
                 objCommand.Transaction = objTran;
 
