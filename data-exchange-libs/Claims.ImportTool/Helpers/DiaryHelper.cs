@@ -132,9 +132,9 @@ namespace ImportTools.Helpers
                 entryName = Globals.ImportTaskType + " Job for Job Id " + Globals.JobId + "  failed.";
             }
 
-            string rmUserID = (string)((IDictionary<string, object>)list.InputObject)["rmUserID"];
-            
-            SendDairy(Globals, sdiarynotes, Globals.Metadata.AttachTableToDiary, AttachTableId, entryName, rmUserID, IsAttached);
+            ((IDictionary<string, object>)list.InputObject).TryGetValue("rmUserID", out object rmUserID);
+
+            SendDairy(Globals, sdiarynotes, Globals.Metadata.AttachTableToDiary, AttachTableId, entryName, (string)rmUserID, IsAttached);
             
         }
 
