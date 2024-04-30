@@ -111,6 +111,7 @@
             })
                             .AddJwtBearer("Bearer", options =>
                             {
+                                options.UseSecurityTokenValidators = true;
                                 options.TokenValidationParameters = new TokenValidationParameters
                                 {
                                     ValidIssuer = validIssuer,
