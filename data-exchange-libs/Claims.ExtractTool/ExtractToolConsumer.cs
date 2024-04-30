@@ -232,6 +232,7 @@ namespace Claims.ExtractTool
                 oGlobals.JobId = !DicParms.ContainsKey("jobid") ? 0 : Convert.ToInt32(GetValueFromDictionary(DicParms, "jobid"));
                 oGlobals.FileLocationDetails = GetValueFromDictionary(DicParms, "fc");
                 oGlobals.FileLocationType = GetValueFromDictionary(DicParms, "fl");
+                oGlobals.LastRunDate = GetValueFromDictionary(DicParms, "LastRunDate");
             }
 
             oGlobals.OptionSetId = !DicParms.ContainsKey("optionsetid") ? "0" : GetValueFromDictionary(DicParms, "optionsetid");

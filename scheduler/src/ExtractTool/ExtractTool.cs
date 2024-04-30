@@ -41,6 +41,7 @@ namespace Claims.Scheduler.ExtractTool
                 this.parms.Add("SearchAPI", configKeys.GetValue<string>("SearchAPI"));
                 this.parms.Add("DataAnalyticsAPI", configKeys.GetValue<string>("DataAnalyticsAPI"));
                 this.parms.Add("HTTPClientTimeOut", configKeys.GetValue<string>("HTTPClientTimeOut"));
+                this.parms.Add("LastRunDate", GetLastRunDate());
                 languageCode = oUserLogin.objUser.NlsCode;
                 ExtractToolConsumer consumer = new ExtractToolConsumer();
                 ExtractToolResponse completionResp;
@@ -145,6 +146,12 @@ namespace Claims.Scheduler.ExtractTool
         {
             string sql = string.Format("UPDATE TM_OPTIONSET SET DTTM_LAST_RUN={0} WHERE OPTIONSET_ID={1}", DateTime.Now.ToString("yyyyMMdd"), GetValueFromDictionary("optionsetid"));
             DbFactory.ExecuteNonQuery(this.oUserLogin.ConnectionStrings.TaskManagerDataSource, sql);
+        }
+        private string GetLastRunDate()
+        {
+            string sql = string.Format("SELECT DTTM_LAST_RUN FROM TM_OPTIONSET WHERE OPTIONSET_ID={0}", GetValueFromDictionary("optionsetid"));
+            string lastRunDate = Convert.ToString(DbFactory.ExecuteScalar(this.oUserLogin.ConnectionStrings.TaskManagerDataSource, sql));
+            return lastRunDate;
         }
     }
 }

@@ -80,6 +80,11 @@ namespace Claims.ExtractTool.Models
         /// Completion Codes for Exytract Tool through out execution. if error code failure is added ateleast once by any of the routines, we will amrk the execution as error in job staus.
         /// </summary>
         public List<SchedulerJobStatusCodes> ExtractToolCompletionCodes { get; set; } = new List<SchedulerJobStatusCodes>();
+		
+		/// <summary>
+        /// Gets or Sets the Last Run Date For the Option Set.
+        /// </summary>
+        public string LastRunDate { get; set; }
     }
 
 }

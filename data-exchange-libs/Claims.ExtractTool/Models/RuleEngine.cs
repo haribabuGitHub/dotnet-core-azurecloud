@@ -17,6 +17,6 @@ namespace Claims.ExtractTool.Models
         public Dictionary<string, List<string>> Errors { get; set; }
         public dynamic tmpRuleEngineObject { get; set; }
         public dynamic Mapping { get; set; }
-        public dynamic ChildResultList { get; set; }
+        public dynamic ChildResultList { get; set; }       
     }
 }
