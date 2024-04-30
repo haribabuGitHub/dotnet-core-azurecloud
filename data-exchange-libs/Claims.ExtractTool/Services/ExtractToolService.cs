@@ -9,7 +9,7 @@ using Claims.ExtractTool.Models;
 using Microsoft.Extensions.Options;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
-using Mapping = Claims.ExtractTool.Models.Mapping;
+
 namespace Claims.ExtractTool.Services
 {
     public class ExtractToolService : IExtractToolService
@@ -146,7 +146,8 @@ namespace Claims.ExtractTool.Services
                     
 
                     _Globals.OptionSet = _Globals.OptionSetCollection.FirstOrDefault(x => x.Identifier == _mapping.Identifier);
-
+                    _Globals.OptionSet.OptionSetId = Convert.ToInt32(_Globals.OptionSetId);
+                    _Globals.OptionSet.LastRunDate = _Globals.LastRunDate;
                     if (_Globals.OptionSet != null)
                     {
                         _mapping.ExtractRecordsDetails.ForEach(extractRecords =>
@@ -215,6 +216,7 @@ namespace Claims.ExtractTool.Services
         }
         private AssureClaimsResponse<SearchResult> GetSearchAPIResult(Mapping _mapping, ExtractOptionset OptionSet, ExtractRecord _extractRecord)
         {
+            OptionSet = this.UpdateOptionSetForSerach(_mapping, OptionSet);
             AssureClaimsResponse<SearchResult> finalResults = new AssureClaimsResponse<SearchResult>() { Response = new SearchResult() };
             var ExtractOptionSet = OptionSet.optionSetExtractRecordsDetails.FirstOrDefault(x => x.ExtractIdentifier == _extractRecord.ExtractIdentifier);
             if (ExtractOptionSet != null)
@@ -243,6 +245,19 @@ namespace Claims.ExtractTool.Services
             }           
 
             return finalResults;
+        }
+        private ExtractOptionset UpdateOptionSetForSerach(Mapping _mapping, ExtractOptionset OptionSet)
+        {
+            if (_mapping.UpdateSearchCriteriaRuleEngine)
+            {
+                RuleEngine searchCriteriaResponse = ProcessSearchCriteriaUpdateRuleEngineEvent(_mapping, OptionSet);
+                if (searchCriteriaResponse != null)
+                {
+                    JObject jOpSet = (JObject)searchCriteriaResponse.OptionSet;
+                    OptionSet = JsonConvert.DeserializeObject<ExtractOptionset>(jOpSet.ToString());
+                }
+            }   
+            return OptionSet;
         }
         private void GetFinalResultList(ExtractOptionset OptionSet,string url, SearchMain search, AssureClaimsResponse<SearchResult> finalResults)
         {
@@ -494,6 +509,25 @@ namespace Claims.ExtractTool.Services
                 ValidationError = errors["validationerrors"];
             }
             return ValidationError;
+        }
+        private RuleEngine ProcessSearchCriteriaUpdateRuleEngineEvent(Mapping _mapping, ExtractOptionset OptionSet)
+        {
+            if (_mapping.UpdateSearchCriteriaRuleEngine)
+            {
+                var ruleEngineExtract = new RuleEngine
+                {
+                    OptionSet = OptionSet,                    
+                    Errors = new Dictionary<string, List<string>>(),
+                    tmpRuleEngineObject = tmpRuleEngineObject,
+                    Mapping = _mapping
+                };
+                ruleEngineExtract.Errors.Add("UpdateSearchCriteriaValidationErrors", new List<string>());
+                return _claimsService.CallRiskmasterAPI<RuleEngine>("/extracttoolupdateserachcriteria", HttpMethod.Post, ruleEngineExtract).Result;
+            }
+            else
+            {
+                return null;
+            }
         }
         private RuleEngine ProcessPreExtractEvents(AssureClaimsResponse<SearchResult> result, Mapping _mapping, Dictionary<string, AssureClaimsResponse<SearchResult>> dChildSearchResultList)
         {
