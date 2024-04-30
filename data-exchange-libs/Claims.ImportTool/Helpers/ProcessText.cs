@@ -23,8 +23,8 @@ namespace ImportTools.Helpers
 
         public bool ProcessData(char separator, Globals Globals)
         {
-            BaseHelper objBasehelp = new BaseHelper(true, _DbLayer, _Logger, Globals);
             LoggingProcess.ProcessLogger(string.Format(Globalization.GetString("Claims.Scheduler.ImportTool.ReadFile", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()), Globals.ReadFileFrom), (int)LoggingProcess.LogType.Information, Globals);
+            BaseHelper objBasehelp = new BaseHelper(true, _DbLayer, _Logger, Globals);
             //variables declaration for reading file
             DataTable DataTable = new DataTable();
             DataRow dr = DataTable.NewRow();
