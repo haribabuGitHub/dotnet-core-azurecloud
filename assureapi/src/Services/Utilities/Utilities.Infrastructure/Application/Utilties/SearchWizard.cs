@@ -26,9 +26,23 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
     {
 
         /// <summary>
-        /// User Id
+		/// IConfiguration Service
+		/// </summary>
+		private IConfiguration configKeys;
+
+        /// <summary>
+        /// Connection String List property
         /// </summary>
-        string m_sUser = "";
+        private ConnectionStrings connectionStrings;
+
+        private int m_iClientId = 0;
+
+        /// <summary>
+        /// Dsn ID
+        /// </summary>
+        int m_iDSNId = 0;
+
+        int m_iGroupId = 0;
 
         /// <summary>
         /// Connection String
@@ -41,34 +55,11 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         string m_sSecDsn = "";
 
         /// <summary>
-        /// Dsn ID
+        /// User Id
         /// </summary>
-        int m_iDSNId = 0;
-        int m_iGroupId = 0;
-
-        private int m_iClientId = 0;
+        string m_sUser = "";
         string m_sViewConnString = string.Empty;
-
-        /// <summary>
-		/// IConfiguration Service
-		/// </summary>
-		private IConfiguration configKeys;
-
-        /// <summary>
-        /// Connection String List property
-        /// </summary>
-        private ConnectionStrings connectionStrings;
-
         private ConfigurationInfo objConfig;
-
-        private struct MultiParamStruct
-        {
-            public bool bUseEnhPolForGL;
-            public bool bUseEnhPolForAL;
-            public bool bUseEnhPolForPC;
-            public bool bUseEnhPolForWC;
-            public int iCatId;
-        }
 
         /// <summary>
         /// Default Constructor
@@ -94,16 +85,70 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         }
 
         /// <summary>
-        /// Get method returns the data for Search Wizard. This function works for both a new and existing
-        /// search view. If view id is present it picks that data only.
+        /// Append User And Group Attributes
         /// </summary>
-        /// <param name="p_objXmlDocument">Input xml structure document</param>
-        /// <returns>Xml Document with Data</returns>
-        public XmlDocument GetStep1_old(XmlDocument p_objXmlDoc)
+        /// <param name="objElm"></param>
+        /// <param name="p_objXmlDoc"></param>
+        public void AppendUserGroupAttributes(XmlElement objElm, XmlDocument p_objXmlDoc)
         {
-            int iViewId = 0;
-            int iCatId = 0;
+            string sCodeIds = "";
+            string[] arrCodes = { "" };
+            string[] arrAttributes = { "" };
+            string sTemp = "";
+            XmlElement objRowTxt = null;
+
+            XmlElement objNewElm = (XmlElement)p_objXmlDoc.SelectSingleNode("//UserGroupList");
+            if (objNewElm != null)
+            {
+                sCodeIds = objNewElm.InnerText;
+                if (sCodeIds.Trim() != "")
+                {
+                    arrCodes = new string[1];
+                    if (sCodeIds.Contains("|"))
+                        arrCodes = sCodeIds.Split('|');
+                    else
+                        arrCodes[0] = sCodeIds;
+
+                    for (int i = 0; i < arrCodes.Length; i++)
+                    {
+                        sTemp = arrCodes[i].Trim();
+                        arrAttributes = new string[1];
+                        if (sTemp.Contains("_"))
+                            arrAttributes = sTemp.Split('_');
+                        else
+                            arrAttributes[0] = sTemp;
+
+                        objRowTxt = p_objXmlDoc.CreateElement("rowtext");
+                        objRowTxt.SetAttribute("type", arrAttributes[0]);
+                        objRowTxt.SetAttribute("id", arrAttributes[1]);
+                        objRowTxt.SetAttribute("title", arrAttributes[2]);
+
+                        objElm.AppendChild(objRowTxt);
+                    }
+                }
+            }
+
+        }
+
+        /// <summary>
+        /// Created by Parijat inorder to meet the r5 needs
+        /// </summary>
+        /// <param name="p_objXmlDoc"></param>
+        /// <returns></returns>
+        public XmlDocument GetAdmTrckStep(XmlDocument p_objXmlDoc)
+        {
             XmlElement objElm = null;
+            LocalCache objCache = null;
+            string sSQL = "";
+            string sTableName = "";
+            int iViewId = 0;
+            int iTableId = 0;
+            string sSQLRetrieve = "";
+            string sLangCode = string.Empty;
+            string sPageId = string.Empty;
+            Dictionary<string, string> strDictParams2n3 = new Dictionary<string, string>();
+            Dictionary<string, string> strDictResourceValues = new Dictionary<string, string>();
+            int iLangCode = 0;
 
             try
             {
@@ -111,13 +156,115 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 if (objElm != null)
                     iViewId = Conversion.ConvertStrToInteger(objElm.InnerText);
 
-                if (iViewId > 0)
-                {
-                    iCatId = GetStep1OldViewData(p_objXmlDoc, iViewId);
-                }
-                GetStep1OldSqlData(p_objXmlDoc, iCatId);
-                return p_objXmlDoc;
+                sLangCode = ((XmlElement)p_objXmlDoc.SelectSingleNode("//LangId")).InnerText;
+                objElm = ((XmlElement)p_objXmlDoc.SelectSingleNode("//PageId"));
+                if (objElm != null)
+                    sPageId = objElm.InnerText;
+                iLangCode = Convert.ToInt32(sLangCode);
 
+                if (!strDictParams2n3.ContainsKey("PageId"))
+                    strDictParams2n3.Add("PageId", sPageId);
+                sSQL = string.Format("SELECT RESOURCE_KEY, RESOURCE_VALUE FROM LOCAL_RESOURCE WHERE PAGE_ID=~PageId~ AND LANGUAGE_ID={0}", Convert.ToInt32(iLangCode));
+                using (DbReader objRdr = DbFactory.ExecuteReader(m_sViewConnString, sSQL.ToString(), strDictParams2n3))
+                {
+                    while (objRdr.Read())
+                    {
+                        strDictResourceValues.Add(Conversion.ConvertObjToStr(objRdr.GetValue(0)), Conversion.ConvertObjToStr(objRdr.GetValue(1)));
+                    }
+                }
+                objCache = new LocalCache(m_sConnStr, m_iClientId, configKeys, connectionStrings);
+                objElm = (XmlElement)p_objXmlDoc.SelectSingleNode("//AdmTable");
+                if (objElm != null)
+                    sTableName = objElm.GetAttribute("sysname");
+                if (sTableName != "")
+                {
+                    iTableId = objCache.GetTableId(sTableName);
+                }
+
+                sSQLRetrieve = @"SELECT 5000000 + GLOSSARY.TABLE_ID*20 FUNC_ID,GLOSSARY.SYSTEM_TABLE_NAME, GLOSSARY_TEXT.TABLE_NAME FROM GLOSSARY, GLOSSARY_TEXT WHERE GLOSSARY.GLOSSARY_TYPE_CODE IN (468," + objCache.GetCodeId("12", "GLOSSARY_TYPES");
+                sSQLRetrieve += @" ) AND GLOSSARY_TEXT.TABLE_ID=GLOSSARY.TABLE_ID AND GLOSSARY_TEXT.LANGUAGE_CODE=1033   ORDER BY TABLE_NAME";
+                StringBuilder sbGetvalue = new StringBuilder();
+
+                using (DbReader objRdr = DbFactory.GetDbReader(m_sConnStr, sSQLRetrieve))
+                {
+                    while (objRdr.Read())
+                    {
+                        sbGetvalue.Append(Conversion.ConvertObjToStr(objRdr.GetValue(0)) + ",");
+                    }
+                }
+
+                GetAdmTrckStepSqlData(p_objXmlDoc, objElm, objCache, strDictResourceValues, iTableId);
+                return p_objXmlDoc;
+            }
+            catch (RMAppException)
+            {
+                throw;
+            }
+            catch (Exception p_objEx)
+            {
+
+                throw new RMAppException(Globalization.GetString("SearchWizard.Get.GetErr", m_iClientId), p_objEx);
+            }
+            finally
+            {
+                objElm = null;
+                if (objCache != null)
+                    objCache.Dispose();
+            }
+        }
+
+        /// <summary>
+        /// Populates the tab for Admin Tracking
+        /// </summary>
+        /// <param name="p_objXmlDocument">Input xml structure document</param>
+        /// <returns>Xml Document with Data</returns>
+        public XmlDocument GetAdmTrckStep_Old(XmlDocument p_objXmlDoc)
+        {
+            XmlElement objElm = null;
+            XmlElement objNewElm = null;
+            LocalCache objCache = null;
+            DbReader objRdr = null;
+            string sSQL = "";
+            string sTableName = "";
+            int iViewId = 0;
+            int iTableId = 0;
+            try
+            {
+                objElm = (XmlElement)p_objXmlDoc.SelectSingleNode("//ViewID");
+                if (objElm != null)
+                    iViewId = Conversion.ConvertStrToInteger(objElm.InnerText);
+
+
+                objElm = (XmlElement)p_objXmlDoc.SelectSingleNode("//control[@name='AdmTable']");
+                if (objElm != null)
+                    sTableName = objElm.GetAttribute("sysname");
+                if (sTableName != "")
+                {
+                    objCache = new LocalCache(m_sConnStr, m_iClientId, configKeys, connectionStrings);
+                    iTableId = objCache.GetTableId(sTableName);
+                }
+
+                sSQL = @"SELECT GLOSSARY.TABLE_ID,GLOSSARY.SYSTEM_TABLE_NAME, GLOSSARY_TEXT.TABLE_NAME 
+							FROM GLOSSARY, GLOSSARY_TEXT WHERE 
+							GLOSSARY.GLOSSARY_TYPE_CODE=468  AND 
+							GLOSSARY_TEXT.TABLE_ID=GLOSSARY.TABLE_ID AND 
+							GLOSSARY_TEXT.LANGUAGE_CODE=1033 ORDER BY TABLE_NAME";
+                objRdr = DbFactory.GetDbReader(m_sConnStr, sSQL);
+
+                while (objRdr.Read())
+                {
+                    objNewElm = p_objXmlDoc.CreateElement("level");
+                    objNewElm.SetAttribute("id", objRdr.GetInt("TABLE_ID").ToString());
+                    objNewElm.SetAttribute("name", objRdr.GetString("TABLE_NAME"));
+                    objNewElm.SetAttribute("sysname", objRdr.GetString("SYSTEM_TABLE_NAME"));
+                    if (objRdr.GetInt("TABLE_ID").ToString() == iTableId.ToString())
+                        objNewElm.SetAttribute("selected", "1");
+                    else
+                        objNewElm.SetAttribute("selected", "0");
+                    if (objElm != null)
+                        objElm.AppendChild(objNewElm);
+                }
+                return p_objXmlDoc;
             }
             catch (RMAppException)
             {
@@ -130,6 +277,12 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             finally
             {
                 objElm = null;
+                objNewElm = null;
+                if (objCache != null)
+                    objCache.Dispose();
+                if (objRdr != null)
+                    objRdr.Dispose();
+
             }
         }
 
@@ -210,6 +363,136 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             finally
             {
                 objElm = null;
+            }
+        }
+
+        /// <summary>
+        /// Get method returns the data for Search Wizard. This function works for both a new and existing
+        /// search view. If view id is present it picks that data only.
+        /// </summary>
+        /// <param name="p_objXmlDocument">Input xml structure document</param>
+        /// <returns>Xml Document with Data</returns>
+        public XmlDocument GetStep1_old(XmlDocument p_objXmlDoc)
+        {
+            int iViewId = 0;
+            int iCatId = 0;
+            XmlElement objElm = null;
+
+            try
+            {
+                objElm = (XmlElement)p_objXmlDoc.SelectSingleNode("//ViewID");
+                if (objElm != null)
+                    iViewId = Conversion.ConvertStrToInteger(objElm.InnerText);
+
+                if (iViewId > 0)
+                {
+                    iCatId = GetStep1OldViewData(p_objXmlDoc, iViewId);
+                }
+                GetStep1OldSqlData(p_objXmlDoc, iCatId);
+                return p_objXmlDoc;
+
+            }
+            catch (RMAppException)
+            {
+                throw;
+            }
+            catch (Exception p_objEx)
+            {
+                throw new RMAppException(Globalization.GetString("SearchWizard.Get.GetErr", m_iClientId), p_objEx);
+            }
+            finally
+            {
+                objElm = null;
+            }
+        }
+
+        /// <summary>
+        /// to meet the r5 needs
+        /// </summary>
+        /// <param name="p_objXmlDoc"></param>
+        /// <returns></returns>
+        public XmlDocument GetStep2n3(XmlDocument p_objXmlDoc)
+        {
+            int iViewId = 0;
+            int iCatId = 0;
+            XmlElement objElm = null;
+            SysSettings objSys = null;
+            XmlElement objFldsToSrch = null;
+            XmlElement objFldsToDisp = null;
+            XmlElement objFirstAccessStep2 = null;
+            XmlElement objFirstAccessStep3 = null;
+            bool bUseMulAddresses = false;
+
+            string sLangCode = string.Empty;
+            StringBuilder sql = null;
+            int iLangCode = 0;
+            string sPageId = string.Empty;
+            Dictionary<string, string> strDictResourceValues = new Dictionary<string, string>();
+
+            try
+            {
+                sLangCode = ((XmlElement)p_objXmlDoc.SelectSingleNode("//LangId")).InnerText;
+                objElm = ((XmlElement)p_objXmlDoc.SelectSingleNode("//PageId"));
+
+                sPageId = objElm != null ? objElm.InnerText : string.Empty;
+
+                iLangCode = Convert.ToInt32(sLangCode);
+                objSys = new SysSettings(m_sConnStr, m_iClientId, configKeys, connectionStrings);//dvatsa
+
+                bUseMulAddresses = objSys.UseMultipleAddresses;
+
+                objElm = (XmlElement)p_objXmlDoc.SelectSingleNode("//ViewID");
+
+                iViewId = objElm != null ? Conversion.ConvertStrToInteger(objElm.InnerText) : 0;
+
+                objElm = (XmlElement)p_objXmlDoc.SelectSingleNode("//SelectedSearchTypeId");
+
+                iCatId = objElm != null ? Conversion.ConvertStrToInteger(objElm.InnerText) : 0;
+
+                SetParentSrchAttribute(iLangCode, iCatId, p_objXmlDoc, sPageId, objSys, bUseMulAddresses, ref strDictResourceValues);
+
+                objElm = (XmlElement)p_objXmlDoc.SelectSingleNode("//Label2");
+                objFirstAccessStep2 = (XmlElement)p_objXmlDoc.SelectSingleNode("//Step2FirstAccess");
+                objFirstAccessStep3 = (XmlElement)p_objXmlDoc.SelectSingleNode("//Step4FirstAccess");
+
+                if ((iViewId > 0 || iViewId <= -100) && (objFirstAccessStep2.InnerText == "true" || objFirstAccessStep3.InnerText == "true") && (objElm.InnerText == p_objXmlDoc.SelectSingleNode("//OriginalType").InnerText) && (!(iCatId == 20 && p_objXmlDoc.SelectSingleNode("//Label3").InnerText == "changed")))
+                {
+                    objFldsToDisp = (XmlElement)p_objXmlDoc.SelectSingleNode("//FldsToDisp");
+                    objFldsToSrch = (XmlElement)p_objXmlDoc.SelectSingleNode("//FldsToSrch");
+                    sql = new StringBuilder();
+                    sql = sql.Append("SELECT SEARCH_VIEW_DEF.SEQ_NUM AS SEQNUM, SEARCH_VIEW_DEF.FIELD_ID,USER_PROMPT FIELD_DESC, ITEM_TYPE, SUPP_FIELD_FLAG, QUERY_FIELD_TYPE, SEARCH_VIEW_DEF.IS_REQUIRED  ");
+                    if (iCatId != 20)
+                    {
+                        sql = sql.Append(",'' DISPLAY_CAT ");
+                    }
+                    sql = sql.Append(" FROM SEARCH_VIEW_DEF ");
+                    sql = sql.Append(" JOIN SUPP_DICTIONARY ON SEARCH_VIEW_DEF.FIELD_ID=SUPP_DICTIONARY.FIELD_ID AND SUPP_FIELD_FLAG=-1 AND DELETE_FLAG <> -1");
+
+                    sql = sql.AppendFormat(" AND SEARCH_VIEW_DEF.VIEW_ID ={0}", iViewId);
+
+                    if (iCatId != 20)
+                    {
+                        sql = sql.Append(" UNION SELECT SEARCH_VIEW_DEF.SEQ_NUM AS SEQNUM, SEARCH_VIEW_DEF.FIELD_ID, FIELD_DESC, ITEM_TYPE, SUPP_FIELD_FLAG, QUERY_FIELD_TYPE , SEARCH_VIEW_DEF.IS_REQUIRED , SEARCH_DICTIONARY.DISPLAY_CAT ");
+                        sql = sql.Append(" FROM SEARCH_VIEW_DEF, SEARCH_DICTIONARY");
+                        sql = sql.AppendFormat(" WHERE SEARCH_VIEW_DEF.FIELD_ID=SEARCH_DICTIONARY.FIELD_ID AND SUPP_FIELD_FLAG=0 AND SEARCH_DICTIONARY.IS_UX<>1 AND SEARCH_VIEW_DEF.VIEW_ID ={0} ", iViewId);
+                    }
+                    sql = sql.Append(" ORDER BY SEQNUM");
+                    SetUpdateFldsToDispAttributes(iCatId, sql, p_objXmlDoc, objFirstAccessStep2, objFirstAccessStep3, objSys, strDictResourceValues);
+                }
+
+                if (objElm.InnerText == p_objXmlDoc.SelectSingleNode("//OriginalType").InnerText)
+                {
+                    SetAttributeFldsToDisplay(p_objXmlDoc, objFirstAccessStep2, objFirstAccessStep3, iViewId);
+                }
+                return p_objXmlDoc;
+            }
+            catch (RMAppException)
+            {
+                throw;
+            }
+            catch (Exception p_objEx)
+            {
+                throw new RMAppException(Globalization.GetString("SearchWizard.Get.GetErr", m_iClientId), p_objEx);
             }
         }
 
@@ -310,130 +593,336 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         }
 
         /// <summary>
-        /// SetAttributeFldsToDisplay
+        /// Created By Parijat --Inorder to meet the R5 needs
         /// </summary>
         /// <param name="p_objXmlDoc"></param>
-        /// <param name="objFirstAccessStep2">Input params</param>
-        /// <param name="objFirstAccessStep3">Input params</param>
-        /// <param name="iViewId">Input params View Id</param>
-        public void SetAttributeFldsToDisplay(XmlDocument p_objXmlDoc,XmlElement objFirstAccessStep2 ,XmlElement objFirstAccessStep3,int iViewId)
-		{
-			XmlElement objElm = null;
+        /// <returns></returns>
+        public XmlDocument GetStep4(XmlDocument p_objXmlDoc)
+        {
+            int iCatId = 0;
+            int iViewId = 0;
+            XmlElement objElm = null;
+            XmlElement objPrevType = null;
+            XmlElement objCurrType = null;
+            XmlElement objFirstAccess = null;
 
-            if (objFirstAccessStep2.InnerText == "false")
+            try
             {
-                SetFldsToSrchAppendChild(p_objXmlDoc);
-            }
-            if (objFirstAccessStep3.InnerText == "false")
-            {
-                objElm = (XmlElement)p_objXmlDoc.SelectSingleNode("//control[@name='DispList']");
-                SetFldsToDispAppendChild(p_objXmlDoc, objElm);
-            }
-            if (iViewId == 0 && objFirstAccessStep3.InnerText == "true")
-            {
-                objElm = (XmlElement)p_objXmlDoc.SelectSingleNode("//control[@name='SrchList']");
-                SetFldsToDispAppendChild(p_objXmlDoc, objElm);
-            }
-        }
+                objElm = (XmlElement)p_objXmlDoc.SelectSingleNode("//ViewID");
+                iViewId = objElm != null ? Conversion.ConvertStrToInteger(objElm.InnerText) : 0;
 
-        /// <summary>
-        /// SetFldsToDispAppendChild
-        /// </summary>
-        /// <param name="p_objXmlDoc"></param>
-        /// <param name="objElm"></param>
-        public void SetFldsToDispAppendChild(XmlDocument p_objXmlDoc,XmlElement objElm)
-		{
-			XmlElement objNewElm = null;
-			string sCodeIds = "";
-			string[] arrCodes = { "" };
-			string[] arrAttributes = { "" };
-			string sTemp = "";
-			XmlElement objFldsToDisp = null;
-			
-			objFldsToDisp = (XmlElement)p_objXmlDoc.SelectSingleNode("//control[@name='FldsToDisp']");
-			
-			if (objElm != null)
-			{
-				sCodeIds = objElm.InnerText;
-				if (sCodeIds.Trim() != "")
-				{
-					arrCodes = new string[1];
-                    if (sCodeIds.Contains("|"))
-                    {
-                        arrCodes = sCodeIds.Split('|');
-                    }
-                    else
-                        arrCodes[0] = sCodeIds;
+                objElm = (XmlElement)p_objXmlDoc.SelectSingleNode("//SelectedSearchTypeId");
+                iCatId = objElm != null ? Conversion.ConvertStrToInteger(objElm.InnerText) : 0;
 
-                    for (int i = 0; i < arrCodes.Length; i++)
-                    {
-                        sTemp = arrCodes[i].Trim();
-                        arrAttributes = new string[1];
-                        if (sTemp.Contains("_"))
-                            arrAttributes = sTemp.Split('_');
-                        else
-                            arrAttributes[0] = sTemp;
+                LoadGroupUserList(p_objXmlDoc);
 
-                        objNewElm = p_objXmlDoc.CreateElement("FieldToDisplay");
-                        objNewElm.SetAttribute("id", arrAttributes[0]);
-                        objNewElm.SetAttribute("name", arrAttributes[1]);
-                        objNewElm.SetAttribute("itemtype", "1");
-                        objNewElm.SetAttribute("suppflag", arrAttributes[2]);
-                        objNewElm.SetAttribute("querytype", arrAttributes[3]);
+                objPrevType = (XmlElement)p_objXmlDoc.SelectSingleNode("//OriginalType");
+                objCurrType = (XmlElement)p_objXmlDoc.SelectSingleNode("//Label2");
+                objFirstAccess = (XmlElement)p_objXmlDoc.SelectSingleNode("//Step5FirstAccess");
 
-                        objFldsToDisp.AppendChild(objNewElm);
-                    }
-                }
-            }
-        }
-
-        /// <summary>
-        /// SetFldsToSrchAppendChild
-        /// </summary>
-        /// <param name="p_objXmlDoc"></param>
-        public void SetFldsToSrchAppendChild(XmlDocument p_objXmlDoc)
-		{
-			XmlElement objNewElm = null;
-			string sCodeIds = "";
-			string[] arrCodes = { "" };
-			string[] arrAttributes = { "" };
-			string sTemp = "";
-			XmlElement objFldsToSrch = null;
-			XmlElement objElm = null;
-
-            objFldsToSrch = (XmlElement)p_objXmlDoc.SelectSingleNode("//control[@name='FldsToSrch']");
-            objElm = (XmlElement)p_objXmlDoc.SelectSingleNode("//control[@name='SrchList']");
-            if (objElm != null)
-            {
-                sCodeIds = objElm.InnerText;
-                if (sCodeIds.Trim() != "")
+                if (iViewId > 0 || iViewId <= -100)
                 {
-                    arrCodes = new string[1];
-
-                    if (sCodeIds.Contains("|"))
-                        arrCodes = sCodeIds.Split('|');
-                    else
-                        arrCodes[0] = sCodeIds;
-
-                    for (int i = 0; i < arrCodes.Length; i++)
-                    {
-                        sTemp = arrCodes[i].Trim();
-                        arrAttributes = new string[1];
-                        if (sTemp.Contains("_"))
-                            arrAttributes = sTemp.Split('_');
-                        else
-                            arrAttributes[0] = sTemp;
-
-                        objNewElm = p_objXmlDoc.CreateElement("FieldToSearch");
-                        objNewElm.SetAttribute("id", arrAttributes[0]);
-                        objNewElm.SetAttribute("name", arrAttributes[1]);
-                        objNewElm.SetAttribute("itemtype", "0");
-                        objNewElm.SetAttribute("suppflag", arrAttributes[2]);
-                        objNewElm.SetAttribute("querytype", arrAttributes[3]);
-
-                        objFldsToSrch.AppendChild(objNewElm);
-                    }
+                    SetFirstAccessAttributes(iCatId, iViewId, p_objXmlDoc);
                 }
+                else if (objFirstAccess.InnerText == "false" && objPrevType.InnerText == objCurrType.InnerText)
+                {
+                    objElm = (XmlElement)p_objXmlDoc.SelectSingleNode("//UsersPermitted/listrow");
+                    AppendUserGroupAttributes(objElm, p_objXmlDoc);
+                    objElm = (XmlElement)p_objXmlDoc.SelectSingleNode("//AllUsers");
+
+                    objElm = objElm.InnerText == "SelectUsers" ? (XmlElement)p_objXmlDoc.SelectSingleNode("//SelectUsersSelected") : (XmlElement)p_objXmlDoc.SelectSingleNode("//AllUsersSelected");
+                    if (objElm != null)
+                        objElm.InnerText = "1";
+                }
+                else
+                {
+                    objElm = (XmlElement)p_objXmlDoc.SelectSingleNode("//AllUsersSelected");
+                    if (objElm != null)
+                        objElm.InnerText = "1";
+                }
+                return p_objXmlDoc;
+            }
+            catch (RMAppException)
+            {
+                throw;
+            }
+            catch (Exception p_objEx)
+            {
+                throw new RMAppException(Globalization.GetString("SearchWizard.Get.GetErr", m_iClientId), p_objEx);
+            }
+            finally
+            {
+                objElm = null;
+                objPrevType = null;
+                objCurrType = null;
+                objFirstAccess = null;
+            }
+        }
+
+        /// <summary>
+        /// Populates the tab for Users and Groups
+        /// </summary>
+        /// <param name="p_objXmlDocument">Input xml structure document</param>
+        /// <returns>Xml Document with Data</returns>
+        public XmlDocument GetStep4_Old(XmlDocument p_objXmlDoc)
+        {
+            int iCatId = 0;
+            int iViewId = 0;
+            XmlElement objElm = null;
+            XmlElement objPrevType = null;
+            XmlElement objCurrType = null;
+            XmlElement objFirstAccess = null;
+
+            try
+            {
+
+                objElm = (XmlElement)p_objXmlDoc.SelectSingleNode("//ViewID");
+                iViewId = objElm != null ? Conversion.ConvertStrToInteger(objElm.InnerText) : 0;
+
+                objElm = (XmlElement)p_objXmlDoc.SelectSingleNode("//control[@name='SearchType']/level[@selected='1']");
+                iCatId = objElm != null ? Conversion.ConvertStrToInteger(objElm.GetAttribute("id")) : 0;
+
+                LoadGroupUserList(p_objXmlDoc);
+
+                objPrevType = (XmlElement)p_objXmlDoc.SelectSingleNode("//control[@name='OriginalType']");
+                objCurrType = (XmlElement)p_objXmlDoc.SelectSingleNode("//control[@name='Label2']");
+                objFirstAccess = (XmlElement)p_objXmlDoc.SelectSingleNode("//Step5/control[@name='FirstAccess']");
+
+                if (iViewId > 0)
+                {
+                    SetFirstAccessAttributes(iCatId, iViewId, p_objXmlDoc);
+                }
+                else if (objFirstAccess.InnerText == "false" && objPrevType.InnerText == objCurrType.InnerText)
+                {
+                    objElm = (XmlElement)p_objXmlDoc.SelectSingleNode("//control[@name='UsersPermitted']/listrow");
+                    AppendUserGroupAttributes(objElm, p_objXmlDoc);
+                    objElm = (XmlElement)p_objXmlDoc.SelectSingleNode("//control[@name='AllUsers']");
+                    if (objElm.InnerText == "SelectUsers")
+                        objElm = (XmlElement)p_objXmlDoc.SelectSingleNode("//control[@name='SelectUsers']");
+                    if (objElm != null)
+                        objElm.SetAttribute("selected", "1");
+                }
+                else
+                {
+                    objElm = (XmlElement)p_objXmlDoc.SelectSingleNode("//control[@name='AllUsers']");
+                    if (objElm != null)
+                        objElm.SetAttribute("selected", "1");
+                }
+                return p_objXmlDoc;
+            }
+            catch (RMAppException)
+            {
+                throw;
+            }
+            catch (Exception p_objEx)
+            {
+                throw new RMAppException(Globalization.GetString("SearchWizard.Get.GetErr", m_iClientId), p_objEx);//dvatsa
+            }
+            finally
+            {
+                objElm = null;
+                objPrevType = null;
+                objCurrType = null;
+                objFirstAccess = null;
+            }
+        }
+
+        /// <summary>
+        ///to meet the R5 needs
+        /// </summary>
+        /// <param name="p_objXmlDoc"></param>
+        /// <returns></returns>
+        public XmlDocument Save(XmlDocument p_objXmlDoc)
+        {
+            int iViewId = 0;
+            int iAdmTableId = 0;
+            int iSearchType = 0;
+            string sSearchName = "";
+            string sSearchDesc = "";
+            string sAdmTable = "";
+            int iDefaultCheckBoxValue = 0;
+            LocalCache objCache = null;
+            DbTransaction objTran = null;
+            DbCommand objCommand = null;
+            int iDynamicSearchValue = 0;
+
+            try
+            {
+                using (DbConnection objConn = DbFactory.GetDbConnection(m_sConnStr))
+                {
+                    objConn.Open();
+                    objCommand = objConn.CreateCommand();
+                    objTran = objConn.BeginTransaction();
+                    objCommand.Transaction = objTran;
+                    objCommand.CommandType = CommandType.Text;
+                    if (p_objXmlDoc.SelectSingleNode("//DefaultChkboxValue").InnerText == "True")
+                    {
+                        iDefaultCheckBoxValue = 1;
+                    }
+                    if (p_objXmlDoc.SelectSingleNode("//ChkDynamicSearch").InnerText == "True")
+                    {
+                        iDynamicSearchValue = 1;
+                    }
+                    iViewId = Conversion.ConvertStrToInteger(p_objXmlDoc.SelectSingleNode("//ViewID").InnerText);
+                    sSearchName = p_objXmlDoc.SelectSingleNode("//SearchName").InnerText;
+
+                    sSearchDesc = p_objXmlDoc.SelectSingleNode("//SearchDesc").InnerText;
+                    if (p_objXmlDoc.SelectSingleNode("//SelectedSearchTypeId").InnerText != "")
+                        iSearchType = Conversion.ConvertStrToInteger(p_objXmlDoc.SelectSingleNode("//SelectedSearchTypeId").InnerText);
+
+                    if (iSearchType == 20)
+                    {
+                        objCache = new LocalCache(m_sConnStr, m_iClientId, configKeys, connectionStrings);
+
+                        if (p_objXmlDoc.SelectSingleNode("//AdmTableSelectedId").InnerText != "")
+                            iAdmTableId = Conversion.ConvertStrToInteger(p_objXmlDoc.SelectSingleNode("//AdmTableSelectedId").InnerText);
+                        sAdmTable = objCache.GetTableName(iAdmTableId);
+                    }
+                    if (iViewId == 0)
+                        iViewId = Claims.Common.Utilities.GetNextUID(m_sConnStr, "SEARCH_VIEW", m_iClientId);
+
+                    objCommand.CommandText = "DELETE FROM SEARCH_VIEW WHERE VIEW_ID = " + iViewId;
+                    objCommand.ExecuteNonQuery();
+                    objCommand.CommandText = "INSERT INTO SEARCH_VIEW(VIEW_ID,CAT_ID,VIEW_NAME,VIEW_DESC,VIEW_AT_TABLE,CHECKBOX_FLAG, " +
+                    "DTTM_RCD_ADDED, DTTM_RCD_LAST_UPD, ADDED_BY_USER, UPDATED_BY_USER, DYNAMIC_SEARCH) VALUES (" +
+                        iViewId + "," + iSearchType + ",~VIEW_NAME~, ~VIEW_DESC~ ,~VIEW_AT_TABLE~," + iDefaultCheckBoxValue +
+                        ",'" + Conversion.ToDbDateTime(DateTime.Now) + "', '" + Conversion.ToDbDateTime(DateTime.Now) + "','" +
+                    m_sUser + "', '" + m_sUser + "'," + iDynamicSearchValue + ")";
+                    DbParameter oParam = objCommand.CreateParameter();
+                    oParam.ParameterName = "VIEW_NAME";
+                    oParam.Value = sSearchName;
+                    objCommand.Parameters.Add(oParam);
+                    oParam = objCommand.CreateParameter();
+                    oParam.ParameterName = "VIEW_DESC";
+                    oParam.Value = sSearchDesc;
+                    objCommand.Parameters.Add(oParam);
+                    oParam = objCommand.CreateParameter();
+                    oParam.ParameterName = "VIEW_AT_TABLE";
+                    oParam.Value = sAdmTable;
+                    objCommand.Parameters.Add(oParam);
+                    objCommand.ExecuteNonQuery();
+
+                    objCommand.CommandText = "DELETE FROM SEARCH_VIEW_DEF WHERE VIEW_ID = " + iViewId;
+                    objCommand.ExecuteNonQuery();
+                    SaveXml(p_objXmlDoc, objCommand, iViewId);
+                    SaveInnerXml(p_objXmlDoc, objCommand, iViewId);
+                    DeleteSavedGridStateForAllUsers(iViewId);
+                    objTran.Commit();
+                }
+
+                return p_objXmlDoc;
+            }
+            catch (Exception p_objEx)
+            {
+                if (objTran != null)
+                    objTran.Rollback();
+
+                throw new RMAppException(Globalization.GetString("SearchWizard.Save.SaveErr", m_iClientId), p_objEx);
+            }
+            finally
+            {
+                objCommand = null;
+                if (objTran != null)
+                {
+                    objTran.Dispose();
+                }
+                if (objCache != null)
+                {
+                    objCache.Dispose();
+                }
+            }
+        }
+
+        /// <summary>
+        /// Saves the data for Search Wizard
+        /// </summary>
+        /// <param name="p_objXmlDoc">Input xml document with data</param>
+        /// <returns>Returns the saved xml data</returns>
+        public XmlDocument Save_Old(XmlDocument p_objXmlDoc)
+        {
+            int iViewId = 0;
+            int iAdmTableId = 0;
+            int iSearchType = 0;
+            string sSearchName = "";
+            string sSearchDesc = "";
+            string sAdmTable = "";
+            LocalCache objCache = null;
+            XmlElement objElm = null;
+            DbTransaction objTran = null;
+            DbCommand objCommand = null;
+
+            try
+            {
+                using (DbConnection objConn = DbFactory.GetDbConnection(m_sConnStr))
+                {
+                    objConn.Open();
+                    objCommand = objConn.CreateCommand();
+                    objTran = objConn.BeginTransaction();
+                    objCommand.Transaction = objTran;
+                    objCommand.CommandType = CommandType.Text;
+
+                    iViewId = Conversion.ConvertStrToInteger(p_objXmlDoc.SelectSingleNode("//ViewID").InnerText);
+                    sSearchName = p_objXmlDoc.SelectSingleNode("//control[@name='SearchName']").InnerText;
+                    sSearchDesc = p_objXmlDoc.SelectSingleNode("//control[@name='SearchDesc']").InnerText;
+                    iSearchType = Conversion.ConvertObjToInt(((XmlElement)p_objXmlDoc.SelectSingleNode(", m_iClientId//control[@name='SearchType']/level[@selected='1']")).GetAttribute("id"), m_iClientId);
+
+                    if (iSearchType == 20)
+                    {
+                        objCache = new LocalCache(m_sConnStr, m_iClientId, configKeys, connectionStrings);
+                        objElm = (XmlElement)p_objXmlDoc.SelectSingleNode("//control[@name='AdmTable']/level[@selected='1']");
+                        if (objElm != null)
+                        {
+                            iAdmTableId = Conversion.ConvertStrToInteger(objElm.GetAttribute("id"));
+                        }
+
+                        sAdmTable = objCache.GetTableName(iAdmTableId);
+                    }
+
+                    if (iViewId == 0)
+                    {
+                        iViewId = Claims.Common.Utilities.GetNextUID(m_sConnStr, "SEARCH_VIEW", m_iClientId);
+                    }
+
+                    // Commit SEARCH_VIEW record
+                    objCommand.CommandText = "DELETE FROM SEARCH_VIEW WHERE VIEW_ID = " + iViewId;
+                    objCommand.ExecuteNonQuery();
+                    objCommand.CommandText = "INSERT INTO SEARCH_VIEW(VIEW_ID,CAT_ID,VIEW_NAME,VIEW_DESC,VIEW_AT_TABLE) VALUES (" +
+                        iViewId + "," + iSearchType + ",'" + sSearchName + "','" + sSearchDesc + "','" + sAdmTable + "')";
+                    objCommand.ExecuteNonQuery();
+
+                    // Write SEARCH_VIEW_DEF field records
+                    objCommand.CommandText = "DELETE FROM SEARCH_VIEW_DEF WHERE VIEW_ID = " + iViewId;
+                    objCommand.ExecuteNonQuery();
+                }
+
+                SaveXml(p_objXmlDoc, objCommand, iViewId);
+                SaveInnerXml(p_objXmlDoc, objCommand, iViewId);
+
+                objTran.Commit();
+                return p_objXmlDoc;
+            }
+            catch (Exception p_objEx)
+            {
+                if (objTran != null)
+                {
+                    objTran.Rollback();
+                }
+
+                throw new RMAppException(Globalization.GetString("SearchWizard.Save.SaveErr", m_iClientId), p_objEx);
+            }
+            finally
+            {
+                objCommand = null;
+                if (objTran != null)
+                {
+                    objTran.Dispose();
+                }
+                if (objCache != null)
+                {
+                    objCache.Dispose();
+                }
+
+                objElm = null;
             }
         }
 
@@ -446,10 +935,10 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// <param name="objFirstAccessStep3"></param>
         /// <param name="objFldsToDisp"></param>
         /// <param name="objFldsToSrch"></param>
-        public void SetAttributeFieldToSearch(XmlDocument p_objXmlDoc, string sSQL,XmlElement objFirstAccessStep2, XmlElement objFirstAccessStep3, XmlElement objFldsToDisp, XmlElement objFldsToSrch)
-		{
-			XmlElement objNewElm = null;
-			string sFieldName = string.Empty;
+        public void SetAttributeFieldToSearch(XmlDocument p_objXmlDoc, string sSQL, XmlElement objFirstAccessStep2, XmlElement objFirstAccessStep3, XmlElement objFldsToDisp, XmlElement objFldsToSrch)
+        {
+            XmlElement objNewElm = null;
+            string sFieldName = string.Empty;
 
             using DbReader objRdr = DbFactory.GetDbReader(m_sConnStr, sSQL);
             while (objRdr.Read())
@@ -483,20 +972,47 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         }
 
         /// <summary>
+        /// SetAttributeFldsToDisplay
+        /// </summary>
+        /// <param name="p_objXmlDoc"></param>
+        /// <param name="objFirstAccessStep2">Input params</param>
+        /// <param name="objFirstAccessStep3">Input params</param>
+        /// <param name="iViewId">Input params View Id</param>
+        public void SetAttributeFldsToDisplay(XmlDocument p_objXmlDoc, XmlElement objFirstAccessStep2, XmlElement objFirstAccessStep3, int iViewId)
+        {
+            XmlElement objElm = null;
+
+            if (objFirstAccessStep2.InnerText == "false")
+            {
+                SetFldsToSrchAppendChild(p_objXmlDoc);
+            }
+            if (objFirstAccessStep3.InnerText == "false")
+            {
+                objElm = (XmlElement)p_objXmlDoc.SelectSingleNode("//control[@name='DispList']");
+                SetFldsToDispAppendChild(p_objXmlDoc, objElm);
+            }
+            if (iViewId == 0 && objFirstAccessStep3.InnerText == "true")
+            {
+                objElm = (XmlElement)p_objXmlDoc.SelectSingleNode("//control[@name='SrchList']");
+                SetFldsToDispAppendChild(p_objXmlDoc, objElm);
+            }
+        }
+
+        /// <summary>
         /// SetAttributeParentSrch
         /// </summary>
         /// <param name="sSQL"></param>
         /// <param name="objAvlSrch"></param>
         /// <param name="objAvlDisp"></param>
         /// <param name="p_objXmlDoc"></param>
-        public void SetAttributeParentSrch(string sSQL, XmlElement objAvlSrch, XmlElement objAvlDisp,XmlDocument p_objXmlDoc)
-		{
-			string sCatName = "";            
-			XmlElement objParentSrch = null;
-			XmlElement objParentDisp = null;
-			XmlElement objNewElm = null;
-			string sFieldName = "";
-			int iFieldId = 0;
+        public void SetAttributeParentSrch(string sSQL, XmlElement objAvlSrch, XmlElement objAvlDisp, XmlDocument p_objXmlDoc)
+        {
+            string sCatName = "";
+            XmlElement objParentSrch = null;
+            XmlElement objParentDisp = null;
+            XmlElement objNewElm = null;
+            string sFieldName = "";
+            int iFieldId = 0;
 
             using DbReader objRdr = DbFactory.GetDbReader(m_sConnStr, sSQL);
             while (objRdr.Read())
@@ -571,17 +1087,17 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// <param name="objAvlSrch"></param>
         /// <param name="objAvlDisp"></param>
         public void SetAttributParentDisp(XmlDocument p_objXmlDoc, XmlElement objAvlSrch, XmlElement objAvlDisp)
-		{
-			int iTableId = 0;
-			string sTableName = "";
-			LocalCache objCache = null;
-			string sSQL = string.Empty;
-			XmlElement objElm = null;
-			XmlElement objParentSrch = null;
-			XmlElement objParentDisp = null;
-			XmlElement objNewElm = null;
-			string sFieldName = "";
-			int iFieldId = 0;
+        {
+            int iTableId = 0;
+            string sTableName = "";
+            LocalCache objCache = null;
+            string sSQL = string.Empty;
+            XmlElement objElm = null;
+            XmlElement objParentSrch = null;
+            XmlElement objParentDisp = null;
+            XmlElement objNewElm = null;
+            string sFieldName = "";
+            int iFieldId = 0;
 
             objCache = new LocalCache(m_sConnStr, m_iClientId, configKeys, connectionStrings);
             objElm = (XmlElement)p_objXmlDoc.SelectSingleNode("//control[@name='AdmTable']/level[@selected='1']");
@@ -634,120 +1150,309 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         }
 
         /// <summary>
-        /// to meet the r5 needs
+        /// Set Continue Execution
         /// </summary>
-        /// <param name="p_objXmlDoc"></param>
+        /// <param name="sFieldsCollection"></param>
+        /// <param name="objSys"></param>
+        /// <param name="iCatId"></param>
+        /// <param name="sCatName"></param>
         /// <returns></returns>
-        public XmlDocument GetStep2n3(XmlDocument p_objXmlDoc)
+        public bool SetContinueExecution(Dictionary<string, string> sFieldsCollection, SysSettings objSys, int iCatId, string sCatName)
         {
-            int iViewId = 0;
-            int iCatId = 0;
-            XmlElement objElm = null;
-            SysSettings objSys = null;
-            XmlElement objFldsToSrch = null;
-            XmlElement objFldsToDisp = null;
-            XmlElement objFirstAccessStep2 = null;
-            XmlElement objFirstAccessStep3 = null;
-            bool bUseMulAddresses = false;
+            bool isCoutinue = false;
+            string sFieldName = sFieldsCollection.FirstOrDefault(x => x.Key.Contains("FIELD_NAME")).Value;
+            string sFieldType = sFieldsCollection.FirstOrDefault(x => x.Key.Contains("FIELD_TABLE")).Value;
 
-            string sLangCode = string.Empty;
-            StringBuilder sql = null;
-            int iLangCode = 0;
-            string sPageId = string.Empty;
-            Dictionary<string, string> strDictResourceValues = new Dictionary<string, string>();
-
-            try
+            if (objSys.UseMultiCurrency == 0 && (sFieldName == "CLAIM_CURRENCY_AMOUNT" || sFieldName == "PMT_CURRENCY_AMOUNT" || sFieldName == "PMT_CURRENCY_INVOICE_AMOUNT" || sFieldName == "PMT_CURRENCY_AUTO_DISCOUNT" || sFieldName == "CLAIM_CURRENCY_INVOICE_AMOUNT" || sFieldName == "CLAIM_CURRENCY_AUTO_DISCOUNT") || (iCatId == 7 && sFieldName == "IS_FIRST_FINAL") || (sCatName == "Liability Info") || (sFieldType == "ENTITY_X_CATEGORY" && sCatName == "Entity/People Info" && !objSys.UseEntityRole))
             {
-                sLangCode = ((XmlElement)p_objXmlDoc.SelectSingleNode("//LangId")).InnerText;
-                objElm = ((XmlElement)p_objXmlDoc.SelectSingleNode("//PageId"));
-
-                sPageId = objElm != null ? objElm.InnerText : string.Empty;
-
-                iLangCode = Convert.ToInt32(sLangCode);
-                objSys = new SysSettings(m_sConnStr, m_iClientId, configKeys, connectionStrings);//dvatsa
-
-                bUseMulAddresses = objSys.UseMultipleAddresses;
-
-                objElm = (XmlElement)p_objXmlDoc.SelectSingleNode("//ViewID");
-
-                iViewId = objElm != null ? Conversion.ConvertStrToInteger(objElm.InnerText) : 0;
-
-                objElm = (XmlElement)p_objXmlDoc.SelectSingleNode("//SelectedSearchTypeId");
-
-                iCatId = objElm != null ? Conversion.ConvertStrToInteger(objElm.InnerText) : 0;
-
-                SetParentSrchAttribute(iLangCode, iCatId, p_objXmlDoc, sPageId, objSys, bUseMulAddresses,ref strDictResourceValues);
-
-                objElm = (XmlElement)p_objXmlDoc.SelectSingleNode("//Label2");
-                objFirstAccessStep2 = (XmlElement)p_objXmlDoc.SelectSingleNode("//Step2FirstAccess");
-                objFirstAccessStep3 = (XmlElement)p_objXmlDoc.SelectSingleNode("//Step4FirstAccess");
-
-                if ((iViewId > 0 || iViewId <= -100) && (objFirstAccessStep2.InnerText == "true" || objFirstAccessStep3.InnerText == "true") && (objElm.InnerText == p_objXmlDoc.SelectSingleNode("//OriginalType").InnerText) && (!(iCatId == 20 && p_objXmlDoc.SelectSingleNode("//Label3").InnerText == "changed")))
-                {
-                    objFldsToDisp = (XmlElement)p_objXmlDoc.SelectSingleNode("//FldsToDisp");
-                    objFldsToSrch = (XmlElement)p_objXmlDoc.SelectSingleNode("//FldsToSrch");
-                    sql = new StringBuilder();
-                    sql = sql.Append("SELECT SEARCH_VIEW_DEF.SEQ_NUM AS SEQNUM, SEARCH_VIEW_DEF.FIELD_ID,USER_PROMPT FIELD_DESC, ITEM_TYPE, SUPP_FIELD_FLAG, QUERY_FIELD_TYPE, SEARCH_VIEW_DEF.IS_REQUIRED  ");
-                    if (iCatId != 20)
-                    {
-                        sql = sql.Append(",'' DISPLAY_CAT ");
-                    }
-                    sql = sql.Append(" FROM SEARCH_VIEW_DEF ");
-                    sql = sql.Append(" JOIN SUPP_DICTIONARY ON SEARCH_VIEW_DEF.FIELD_ID=SUPP_DICTIONARY.FIELD_ID AND SUPP_FIELD_FLAG=-1 AND DELETE_FLAG <> -1");
-
-                    sql = sql.AppendFormat(" AND SEARCH_VIEW_DEF.VIEW_ID ={0}", iViewId);
-
-                    if (iCatId != 20)
-                    {
-                        sql = sql.Append(" UNION SELECT SEARCH_VIEW_DEF.SEQ_NUM AS SEQNUM, SEARCH_VIEW_DEF.FIELD_ID, FIELD_DESC, ITEM_TYPE, SUPP_FIELD_FLAG, QUERY_FIELD_TYPE , SEARCH_VIEW_DEF.IS_REQUIRED , SEARCH_DICTIONARY.DISPLAY_CAT ");
-                        sql = sql.Append(" FROM SEARCH_VIEW_DEF, SEARCH_DICTIONARY");
-                        sql = sql.AppendFormat(" WHERE SEARCH_VIEW_DEF.FIELD_ID=SEARCH_DICTIONARY.FIELD_ID AND SUPP_FIELD_FLAG=0 AND SEARCH_DICTIONARY.IS_UX<>1 AND SEARCH_VIEW_DEF.VIEW_ID ={0} ", iViewId);
-                    }
-                    sql = sql.Append(" ORDER BY SEQNUM");
-                    SetUpdateFldsToDispAttributes(iCatId, sql, p_objXmlDoc, objFirstAccessStep2, objFirstAccessStep3, objSys, strDictResourceValues);
-                }
-
-                if (objElm.InnerText == p_objXmlDoc.SelectSingleNode("//OriginalType").InnerText)
-                {
-                    SetAttributeFldsToDisplay(p_objXmlDoc, objFirstAccessStep2, objFirstAccessStep3, iViewId);
-                }
-                return p_objXmlDoc;
+                isCoutinue = true;
             }
-            catch (RMAppException)
-            {
-                throw;
-            }
-            catch (Exception p_objEx)
-            {
-                throw new RMAppException(Globalization.GetString("SearchWizard.Get.GetErr", m_iClientId), p_objEx);
-            }            
+            return isCoutinue;
+
         }
 
         /// <summary>
-        /// Set Update FldsToDispAttributes
+        /// Set FirstAccess Attributes
         /// </summary>
         /// <param name="iCatId"></param>
-        /// <param name="sql"></param>
         /// <param name="iViewId"></param>
         /// <param name="p_objXmlDoc"></param>
-        /// <param name="objFirstAccessStep2"></param>
-        /// <param name="objFirstAccessStep3"></param>
-        /// <param name="strDictResourceValues"></param>        public void SetUpdateFldsToDispAttributes(int iCatId, StringBuilder sql, XmlDocument p_objXmlDoc, XmlElement objFirstAccessStep2, XmlElement objFirstAccessStep3, SysSettings objSys, Dictionary<string, string> strDictResourceValues)
+        public void SetFirstAccessAttributes(int iCatId, int iViewId, XmlDocument p_objXmlDoc)
         {
-            XmlElement objFldsToDisp = null;
-            XmlElement objFldsToSrch = null;
-            bool bUseMulAddresses = false;
-            List<int> arrAddressFields = new List<int>();
-            int result = 0;
-            bUseMulAddresses = objSys.UseMultipleAddresses;
-            objFldsToDisp = (XmlElement)p_objXmlDoc.SelectSingleNode("//FldsToDisp");
-            objFldsToSrch = (XmlElement)p_objXmlDoc.SelectSingleNode("//FldsToSrch");
+            XmlElement objPrevType = null;
+            XmlElement objCurrType = null;
+            XmlElement objFirstAccess = null;
+            XmlElement objElm = null;
 
-            using DbReader objRdr = DbFactory.GetDbReader(m_sConnStr, sql.ToString());
+            objPrevType = (XmlElement)p_objXmlDoc.SelectSingleNode("//OriginalType");
+            objCurrType = (XmlElement)p_objXmlDoc.SelectSingleNode("//Label2");
+            objFirstAccess = (XmlElement)p_objXmlDoc.SelectSingleNode("//Step5FirstAccess");
+
+            if (objFirstAccess.InnerText == "true" && objPrevType.InnerText == objCurrType.InnerText)
+            {
+                SetSelectedUsersAttributes(iCatId, iViewId, p_objXmlDoc);
+            }
+            else if (objFirstAccess.InnerText == "false" && objPrevType.InnerText == objCurrType.InnerText)
+            {
+                objElm = (XmlElement)p_objXmlDoc.SelectSingleNode("//UsersPermitted/listrow");
+                AppendUserGroupAttributes(objElm, p_objXmlDoc);
+                objElm = (XmlElement)p_objXmlDoc.SelectSingleNode("//AllUsers");
+
+                objElm = objElm.InnerText == "SelectUsers" ? (XmlElement)p_objXmlDoc.SelectSingleNode("//SelectUsersSelected") : (XmlElement)p_objXmlDoc.SelectSingleNode("//AllUsersSelected");
+                if (objElm != null)
+                    objElm.InnerText = "1";
+            }
+            else
+            {
+                objElm = (XmlElement)p_objXmlDoc.SelectSingleNode("//AllUsersSelected");
+                if (objElm != null)
+                    objElm.InnerText = "1";
+            }
+
+        }
+
+        /// <summary>
+        /// SetFldsToDispAppendChild
+        /// </summary>
+        /// <param name="p_objXmlDoc"></param>
+        /// <param name="objElm"></param>
+        public void SetFldsToDispAppendChild(XmlDocument p_objXmlDoc, XmlElement objElm)
+        {
+            XmlElement objNewElm = null;
+            string sCodeIds = "";
+            string[] arrCodes = { "" };
+            string[] arrAttributes = { "" };
+            string sTemp = "";
+            XmlElement objFldsToDisp = null;
+
+            objFldsToDisp = (XmlElement)p_objXmlDoc.SelectSingleNode("//control[@name='FldsToDisp']");
+
+            if (objElm != null)
+            {
+                sCodeIds = objElm.InnerText;
+                if (sCodeIds.Trim() != "")
+                {
+                    arrCodes = new string[1];
+                    if (sCodeIds.Contains("|"))
+                    {
+                        arrCodes = sCodeIds.Split('|');
+                    }
+                    else
+                        arrCodes[0] = sCodeIds;
+
+                    for (int i = 0; i < arrCodes.Length; i++)
+                    {
+                        sTemp = arrCodes[i].Trim();
+                        arrAttributes = new string[1];
+                        if (sTemp.Contains("_"))
+                            arrAttributes = sTemp.Split('_');
+                        else
+                            arrAttributes[0] = sTemp;
+
+                        objNewElm = p_objXmlDoc.CreateElement("FieldToDisplay");
+                        objNewElm.SetAttribute("id", arrAttributes[0]);
+                        objNewElm.SetAttribute("name", arrAttributes[1]);
+                        objNewElm.SetAttribute("itemtype", "1");
+                        objNewElm.SetAttribute("suppflag", arrAttributes[2]);
+                        objNewElm.SetAttribute("querytype", arrAttributes[3]);
+
+                        objFldsToDisp.AppendChild(objNewElm);
+                    }
+                }
+            }
+        }
+
+        /// <summary>
+        /// SetFldsToSrchAppendChild
+        /// </summary>
+        /// <param name="p_objXmlDoc"></param>
+        public void SetFldsToSrchAppendChild(XmlDocument p_objXmlDoc)
+        {
+            XmlElement objNewElm = null;
+            string sCodeIds = "";
+            string[] arrCodes = { "" };
+            string[] arrAttributes = { "" };
+            string sTemp = "";
+            XmlElement objFldsToSrch = null;
+            XmlElement objElm = null;
+
+            objFldsToSrch = (XmlElement)p_objXmlDoc.SelectSingleNode("//control[@name='FldsToSrch']");
+            objElm = (XmlElement)p_objXmlDoc.SelectSingleNode("//control[@name='SrchList']");
+            if (objElm != null)
+            {
+                sCodeIds = objElm.InnerText;
+                if (sCodeIds.Trim() != "")
+                {
+                    arrCodes = new string[1];
+
+                    if (sCodeIds.Contains("|"))
+                        arrCodes = sCodeIds.Split('|');
+                    else
+                        arrCodes[0] = sCodeIds;
+
+                    for (int i = 0; i < arrCodes.Length; i++)
+                    {
+                        sTemp = arrCodes[i].Trim();
+                        arrAttributes = new string[1];
+                        if (sTemp.Contains("_"))
+                            arrAttributes = sTemp.Split('_');
+                        else
+                            arrAttributes[0] = sTemp;
+
+                        objNewElm = p_objXmlDoc.CreateElement("FieldToSearch");
+                        objNewElm.SetAttribute("id", arrAttributes[0]);
+                        objNewElm.SetAttribute("name", arrAttributes[1]);
+                        objNewElm.SetAttribute("itemtype", "0");
+                        objNewElm.SetAttribute("suppflag", arrAttributes[2]);
+                        objNewElm.SetAttribute("querytype", arrAttributes[3]);
+
+                        objFldsToSrch.AppendChild(objNewElm);
+                    }
+                }
+            }
+        }
+
+        /// <summary>
+        /// Set GroupsPermitted Attributes
+        /// </summary>
+        /// <param name="p_objXmlDoc"></param>
+        /// <param name="iViewId"></param>
+        public void SetGroupsPermittedAttributes(XmlDocument p_objXmlDoc, int iViewId)
+        {
+            XmlElement objElm = null;
+            DbReader objRdr = null;
+            string sSQL = "";
+            XmlElement objRowTxt = null;
+
+            sSQL = "SELECT * FROM SEARCH_VIEW_PERM WHERE VIEW_ID = " + iViewId;
+            objRdr = DbFactory.GetDbReader(m_sConnStr, sSQL);
             while (objRdr.Read())
             {
-                if (!bUseMulAddresses)
+                if (objRdr.GetInt32("USER_ID") != 0)
                 {
+                    objElm = (XmlElement)p_objXmlDoc.SelectSingleNode("//UsersPermitted/listrow");
+                    XmlElement objNewElm = (XmlElement)p_objXmlDoc.SelectSingleNode("//Users/listrow/rowtext[@id='" + objRdr.GetInt32("USER_ID").ToString() + "']");
+                    if (objNewElm != null)
+                    {
+                        objRowTxt = p_objXmlDoc.CreateElement("rowtext");
+                        objRowTxt.SetAttribute("type", "user");
+                        objRowTxt.SetAttribute("id", objRdr.GetInt32("USER_ID").ToString());
+                        objRowTxt.SetAttribute("title", objNewElm.GetAttribute("title"));
+                        objElm.AppendChild(objRowTxt);
+                        objNewElm = null;
+                    }
+                }
+                else if (objRdr.GetInt32("GROUP_ID") != 0)
+                {
+                    objElm = (XmlElement)p_objXmlDoc.SelectSingleNode("//GroupsPermitted/listrow");
+                    XmlElement objNewElm = (XmlElement)p_objXmlDoc.SelectSingleNode("//Groups/listrow/rowtext[@id='" + objRdr.GetInt32("GROUP_ID").ToString() + "']");
+                    if (objNewElm != null)
+                    {
+                        objRowTxt = p_objXmlDoc.CreateElement("rowtext");
+                        objRowTxt.SetAttribute("type", "group");
+                        objRowTxt.SetAttribute("id", objRdr.GetInt32("GROUP_ID").ToString());
+                        objRowTxt.SetAttribute("title", objNewElm.GetAttribute("title"));
+                        objElm.AppendChild(objRowTxt);
+                        objNewElm = null;
+                    }
+                }
+            }
+            objRdr.Dispose();
+        }
+
+        /// <summary>
+        /// Set objAvl DispAttributes
+        /// </summary>
+        /// <param name="sFieldsCollection"></param>
+        /// <param name="p_objXmlDoc"></param>
+        /// <param name="objParentSrch"></param>
+        /// <param name="objParentDisp"></param>
+        /// <param name="sCatName"></param>
+        /// <param name="strDictResourceValues"></param>	
+        public void SetobjAvlDispAttributes(Dictionary<string, string> sFieldsCollection, XmlDocument p_objXmlDoc, ref XmlElement objParentSrch, ref XmlElement objParentDisp, string sCatName, Dictionary<string, string> strDictResourceValues)
+        {
+            const string SearchKeyword = "srh";
+            string sResourceVal = string.Empty;
+            string sFieldType = string.Empty;
+            string sFieldTable = string.Empty;
+
+            sFieldType = sFieldsCollection.FirstOrDefault(x => x.Key.Contains("FIELD_TYPE")).Value.ToString();
+            sFieldTable = sFieldsCollection.FirstOrDefault(x => x.Key.Contains("FIELD_TABLE")).Value;
+            XmlElement objAvlSrch = null;
+            XmlElement objAvlDisp = null;
+            objAvlSrch = (XmlElement)p_objXmlDoc.SelectSingleNode("//FldsAvlSrch");
+            objAvlDisp = (XmlElement)p_objXmlDoc.SelectSingleNode("//FldsAvlDisp");
+            if (objParentSrch == null)
+            {
+                objParentSrch = p_objXmlDoc.CreateElement("DisplayCategory");
+                objParentSrch.SetAttribute("id", sFieldType);
+                strDictResourceValues.TryGetValue(SearchKeyword + Regex.Replace(sCatName, "[^a-zA-Z0-9]+", "").Replace(" ", ""), out sResourceVal);
+                objParentSrch.SetAttribute("name", sResourceVal ?? sCatName);
+                objParentSrch.SetAttribute("defaultname", sCatName);
+                objParentSrch.SetAttribute("table", sFieldTable);
+                objAvlSrch.AppendChild(objParentSrch);
+            }
+            if (objParentDisp == null)
+            {
+                objParentDisp = p_objXmlDoc.CreateElement("DisplayCategory");
+                objParentDisp.SetAttribute("id", sFieldType);
+                strDictResourceValues.TryGetValue(SearchKeyword + Regex.Replace(sCatName, "[^a-zA-Z0-9]+", "").Replace(" ", ""), out sResourceVal);
+                objParentDisp.SetAttribute("name", sResourceVal ?? sCatName);
+                objParentDisp.SetAttribute("defaultname", sCatName);
+                objParentDisp.SetAttribute("table", sFieldTable);
+                objAvlDisp.AppendChild(objParentDisp);
+            }
+
+        }
+
+        /// <summary>
+        /// Set ParentDispAttribute
+        /// </summary>
+        /// <param name="sSQL"></param>
+        /// <param name="iLangCode"></param>
+        /// <param name="iCatId"></param>
+        /// <param name="p_objXmlDoc"></param>
+        /// <param name="sPageId"></param>
+        /// <param name="objSys"></param>
+        /// <param name="bUseMulAddresses"></param>
+        public void SetParentDispAttribute(string sSQL, int iCatId, XmlDocument p_objXmlDoc, SysSettings objSys, bool bUseMulAddresses, Dictionary<string, string> strDictResourceValues)
+        {
+            bool bUseEntityApproval = false;
+            XmlElement objParentSrch = null;
+            XmlElement objParentDisp = null;
+            XmlElement objAvlSrch = null;
+            XmlElement objAvlDisp = null;
+
+            string sCatName = "";
+            string sFieldType = "";
+
+            List<int> arrAddressFields = new List<int>();
+
+            bUseEntityApproval = objSys.UseEntityApproval;
+            objAvlSrch = (XmlElement)p_objXmlDoc.SelectSingleNode("//FldsAvlSrch");
+            objAvlDisp = (XmlElement)p_objXmlDoc.SelectSingleNode("//FldsAvlDisp");
+
+            using DbReader objRdr = DbFactory.GetDbReader(m_sConnStr, sSQL);
+            while (objRdr.Read())
+            {
+                Dictionary<string, string> sFieldsCollection = new Dictionary<string, string>
+                    {
+                        { "FIELD_ID", objRdr.GetInt32("FIELD_ID").ToString() },
+                        { "FIELD_DESC", objRdr.GetString("FIELD_DESC").ToString() },
+                        { "FIELD_TYPE", objRdr.GetInt32("FIELD_TYPE").ToString() },
+                        { "FIELD_NAME", objRdr.GetString("FIELD_NAME").ToString() },
+                        {"FIELD_TABLE,", objRdr.GetString("FIELD_TABLE").ToString()}
+                    };
+
+                sCatName = objRdr.GetString("DISPLAY_CAT").ToString();
+                sFieldType = objRdr.GetString("FIELD_TABLE").ToString();
+
+                if (SetContinueExecution(sFieldsCollection, objSys, iCatId, sCatName))
+                    continue;
+
+                if (((String.Compare(sFieldType, "entity_x_addresses", true) == 0 || String.Compare(sFieldType, "address", true) == 0) && !bUseMulAddresses) || objRdr.GetString("FIELD_NAME").ToString().ToUpper() == "ENTITY_APPROVAL_STATUS" && !bUseEntityApproval)
+                {
+                    arrAddressFields.Add(objRdr.GetInt32("FIELD_ID"));
                     switch (iCatId)
                     {
                         case 3:
@@ -756,164 +1461,50 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                         case 9:
                         case 10:
                         case 27:
-                            result = arrAddressFields.FirstOrDefault(s => s == objRdr.GetInt32("FIELD_ID"));
-                            if (result > 0)
-                                continue;
-                            break;
+                            arrAddressFields.Add(objRdr.GetInt32("FIELD_ID"));
+                            continue;
                     }
                 }
-                Dictionary<string, string> dCollectionFileds = SearchFields(iCatId, objRdr);
-                if (objRdr.GetInt32("ITEM_TYPE") == 0 && objFirstAccessStep2.InnerText == "true")
-                {
-                    SetValuesobjFldsToSrch(p_objXmlDoc, iCatId, objFldsToSrch, dCollectionFileds, strDictResourceValues);
-                }
-                else if (objRdr.GetInt32("ITEM_TYPE") != 0 && objFirstAccessStep3.InnerText == "true")
-                {
-                    SetValueFldsToDispAttributes(p_objXmlDoc, iCatId, objFldsToDisp, dCollectionFileds, strDictResourceValues);
-                }
+                objParentSrch = (XmlElement)objAvlSrch.SelectSingleNode("./DisplayCategory[@defaultname='" + sCatName + "']");
+                objParentDisp = (XmlElement)objAvlDisp.SelectSingleNode("./DisplayCategory[@defaultname='" + sCatName + "']");
 
-            }
-        }
+                SetobjAvlDispAttributes(sFieldsCollection, p_objXmlDoc, ref objParentSrch, ref objParentDisp, sCatName, strDictResourceValues);
 
-        /// <summary>
-        /// Search Fields.
-        /// </summary>
-        /// <param name="iCatId">Category Id.</param>
-        /// <param name="objRdr">Reader Object.</param>
-        /// <returns></returns>
-        private static Dictionary<string, string> SearchFields(int iCatId, DbReader objRdr)
-        {
-            return new Dictionary<string, string>{
-                    { "QUERY_FIELD_TYPE", objRdr.GetInt32("QUERY_FIELD_TYPE").ToString() },
-                    { "ITEM_TYPE", objRdr.GetInt32("ITEM_TYPE").ToString() },
-                    { "SUPP_FIELD_FLAG", objRdr.GetInt32("SUPP_FIELD_FLAG").ToString() },
-                    { "IS_REQUIRED", objRdr.GetInt16("IS_REQUIRED").ToString() },
-                    { "DISPLAY_CAT", iCatId != 20 ? objRdr.GetString("DISPLAY_CAT").ToString() : string.Empty },
-                    { "FIELD_DESC", objRdr.GetString("FIELD_DESC").ToString() },
-                    { "FIELD_ID", objRdr.GetInt32("FIELD_ID").ToString() }
-                };
-        }
-
-        /// <summary>
-        /// Set Value FldsToDispAttributes
-        /// </summary>
-        /// <param name="p_objXmlDoc"></param>
-        /// <param name="iCatId"></param>
-        /// <param name="objFldsToDisp"></param>
-        /// <param name="dCollectionFileds"></param>
-        public void SetValueFldsToDispAttributes(XmlDocument p_objXmlDoc, int iCatId, XmlElement objFldsToDisp, Dictionary<string, string> dCollectionFileds, Dictionary<string, string> strDictResourceValues)
-        {
-            XmlElement objNewElm = null;
-            string sFieldName = string.Empty;
-            string sResourceVal = string.Empty;
-            string sCatName = string.Empty;
-            string sTableName = string.Empty;
-            const string SearchKeyword = "srh";
-            objNewElm = p_objXmlDoc.CreateElement("FieldToDisplay");
-            objNewElm.SetAttribute("id", dCollectionFileds.FirstOrDefault(x => x.Key.Contains("FIELD_ID")).Value.ToString());
-            sFieldName = dCollectionFileds.FirstOrDefault(x => x.Key.Contains("FIELD_DESC")).Value.ToString();
-            sFieldName = sFieldName.Replace("_", " ");
-            if (iCatId != 20)
-            {
-                if (!string.IsNullOrEmpty(dCollectionFileds.FirstOrDefault(x => x.Key.Contains("DISPLAY_CAT")).Value) && dCollectionFileds.FirstOrDefault(x => x.Key.Contains("DISPLAY_CAT")).Value != null && iCatId != 20)
-                {
-                    sCatName = (iCatId != 20 ? dCollectionFileds.FirstOrDefault(x => x.Key.Contains("DISPLAY_CAT")).Value : sTableName);
-                    strDictResourceValues.TryGetValue(SearchKeyword + Regex.Replace(sCatName, "[^a-zA-Z0-9]+", "").Replace(" ", "") + Regex.Replace(sFieldName, "[^a-zA-Z0-9]+", "").Replace(" ", ""), out sResourceVal);
-                }
+                if (objRdr.GetInt32("FIELD_TYPE") != 8)
+                    SetParentSrchUseEnhPol(p_objXmlDoc, sCatName, ref objParentSrch, ref objParentDisp, strDictResourceValues, sFieldsCollection);
                 else
-                {
-                    sResourceVal = null;
-                }
+                    SetParentSrchAttributes(sSQL, sFieldsCollection, sCatName, p_objXmlDoc, ref objAvlSrch, ref objAvlDisp, strDictResourceValues);
             }
-            else
-            {
-                sCatName = (iCatId != 20 ? dCollectionFileds.FirstOrDefault(x => x.Key.Contains("DISPLAY_CAT")).Value : sTableName);
-                strDictResourceValues.TryGetValue(SearchKeyword + Regex.Replace(sCatName, "[^a-zA-Z0-9]+", "").Replace(" ", "") + Regex.Replace(sFieldName, "[^a-zA-Z0-9]+", "").Replace(" ", ""), out sResourceVal);
-            }
-            objNewElm.SetAttribute("name", sResourceVal ?? sFieldName);
-            objNewElm.SetAttribute("itemtype", dCollectionFileds.FirstOrDefault(x => x.Key.Contains("ITEM_TYPE")).Value.ToString());
-            objNewElm.SetAttribute("suppflag", dCollectionFileds.FirstOrDefault(x => x.Key.Contains("SUPP_FIELD_FLAG")).Value.ToString());
-            objNewElm.SetAttribute("required", dCollectionFileds.FirstOrDefault(x => x.Key.Contains("IS_REQUIRED")).Value.ToString());
-
-            if (Convert.ToInt32(dCollectionFileds.FirstOrDefault(x => x.Key.Contains("SUPP_FIELD_FLAG")).Value) != -1)
-                objNewElm.SetAttribute("querytype", dCollectionFileds.FirstOrDefault(x => x.Key.Contains("QUERY_FIELD_TYPE")).Value.ToString());
-            else
-                objNewElm.SetAttribute("querytype", "0");
-            objFldsToDisp.AppendChild(objNewElm);
         }
 
         /// <summary>
-        /// Set ValuesobjFldsToSrch
+        /// Set Parent SrchAttribute
         /// </summary>
-        /// <param name="p_objXmlDoc"></param>
+        /// <param name="iLangCode"></param>
         /// <param name="iCatId"></param>
-        /// <param name="objFldsToSrch"></param>
-        /// <param name="dCollectionFileds"></param>
-        public void SetValuesobjFldsToSrch(XmlDocument p_objXmlDoc, int iCatId, XmlElement objFldsToSrch, Dictionary<string, string> dCollectionFileds, Dictionary<string, string> strDictResourceValues)
+        /// <param name="p_objXmlDoc"></param>
+        /// <param name="sPageId"></param>
+        /// <param name="objSys"></param>
+        /// <param name="bUseMulAddresses"></param>		
+        public void SetParentSrchAttribute(int iLangCode, int iCatId, XmlDocument p_objXmlDoc, string sPageId, SysSettings objSys, bool bUseMulAddresses, ref Dictionary<string, string> strDictResourceValues)
         {
-            XmlElement objNewElm = null;
-            string sFieldName = string.Empty;
+            string sSQL = string.Empty;
+            string sTableName = "";
             string sResourceVal = string.Empty;
-            string sCatName = string.Empty;
-            string sTableName = string.Empty;
+            int iFieldId = 0;
+            XmlElement objElm = null;
+            XmlElement objNewElm = null;
+            XmlElement objParentSrch = null;
+            XmlElement objParentDisp = null;
+            LocalCache objCache = null;
             const string SearchKeyword = "srh";
-            
-            objNewElm = p_objXmlDoc.CreateElement("FieldToSearch");
-            objNewElm.SetAttribute("id", dCollectionFileds.FirstOrDefault(x => x.Key.Contains("FIELD_ID")).Value.ToString());
-
-
-            sFieldName = dCollectionFileds.FirstOrDefault(x => x.Key.Contains("FIELD_DESC")).Value.ToString();
-            sFieldName = sFieldName.Replace("_", " ");
-            if (iCatId != 20)
-            {
-
-                if (!string.IsNullOrEmpty(dCollectionFileds.FirstOrDefault(x => x.Key.Contains("DISPLAY_CAT")).Value) && dCollectionFileds.FirstOrDefault(x => x.Key.Contains("DISPLAY_CAT")).Value != null && iCatId != 20)
-                {
-                    sCatName = (iCatId != 20 ? dCollectionFileds.FirstOrDefault(x => x.Key.Contains("DISPLAY_CAT")).Value : sTableName);
-                    strDictResourceValues.TryGetValue(SearchKeyword + Regex.Replace(sCatName, "[^a-zA-Z0-9]+", "").Replace(" ", "") + Regex.Replace(sFieldName, "[^a-zA-Z0-9]+", "").Replace(" ", ""), out sResourceVal);
-                }
-                else
-                {
-                    sResourceVal = null;
-                }
-            }
-            else
-            {
-                sCatName = (iCatId != 20 ? dCollectionFileds.FirstOrDefault(x => x.Key.Contains("DISPLAY_CAT")).Value : sTableName);
-                strDictResourceValues.TryGetValue(SearchKeyword + Regex.Replace(sCatName, "[^a-zA-Z0-9]+", "").Replace(" ", "") + Regex.Replace(sFieldName, "[^a-zA-Z0-9]+", "").Replace(" ", ""), out sResourceVal);
-            }
-            objNewElm.SetAttribute("name", sResourceVal ?? sFieldName);
-
-            objNewElm.SetAttribute("itemtype", dCollectionFileds.FirstOrDefault(x => x.Key.Contains("ITEM_TYPE")).Value.ToString());
-            objNewElm.SetAttribute("suppflag", dCollectionFileds.FirstOrDefault(x => x.Key.Contains("SUPP_FIELD_FLAG")).Value.ToString());
-            objNewElm.SetAttribute("required", dCollectionFileds.FirstOrDefault(x => x.Key.Contains("IS_REQUIRED")).Value);
-
-            if (Convert.ToInt32(dCollectionFileds.FirstOrDefault(x => x.Key.Contains("SUPP_FIELD_FLAG")).Value) != -1)
-                objNewElm.SetAttribute("querytype", dCollectionFileds.FirstOrDefault(x => x.Key.Contains("QUERY_FIELD_TYPE")).Value.ToString());
-            else
-                objNewElm.SetAttribute("querytype", "0");
-            objFldsToSrch.AppendChild(objNewElm);
-        }
-
-		/// <summary>		/// Set Parent SrchAttribute		/// </summary>		/// <param name="iLangCode"></param>		/// <param name="iCatId"></param>		/// <param name="p_objXmlDoc"></param>		/// <param name="sPageId"></param>		/// <param name="objSys"></param>		/// <param name="bUseMulAddresses"></param>		        public void SetParentSrchAttribute(int iLangCode, int iCatId, XmlDocument p_objXmlDoc, string sPageId, SysSettings objSys,bool bUseMulAddresses, ref Dictionary<string, string> strDictResourceValues)
-		{				
-			string sSQL = string.Empty;            
-			string sTableName = "";
-			string sResourceVal = string.Empty;
-			int iFieldId = 0;
-			XmlElement objElm = null;
-			XmlElement objNewElm = null;
-			XmlElement objParentSrch = null;
-			XmlElement objParentDisp = null;                       
-			LocalCache objCache = null;
-			const string SearchKeyword = "srh";
-			int iTableId = 0;            
-			XmlElement objAvlSrch = null;
-			XmlElement objAvlDisp = null;			
-			string sFieldName = "";
-			Dictionary<string, string> strDictParams2n3 = new Dictionary<string, string>();
-			objAvlSrch = (XmlElement)p_objXmlDoc.SelectSingleNode("//FldsAvlSrch");
-			objAvlDisp = (XmlElement)p_objXmlDoc.SelectSingleNode("//FldsAvlDisp");            
+            int iTableId = 0;
+            XmlElement objAvlSrch = null;
+            XmlElement objAvlDisp = null;
+            string sFieldName = "";
+            Dictionary<string, string> strDictParams2n3 = new Dictionary<string, string>();
+            objAvlSrch = (XmlElement)p_objXmlDoc.SelectSingleNode("//FldsAvlSrch");
+            objAvlDisp = (XmlElement)p_objXmlDoc.SelectSingleNode("//FldsAvlDisp");
 
             if (!strDictParams2n3.ContainsKey("PageId"))
                 strDictParams2n3.Add("PageId", sPageId);
@@ -999,68 +1590,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             }
         }
 
-        /// <summary>        /// Set ParentDispAttribute        /// </summary>        /// <param name="sSQL"></param>        /// <param name="iLangCode"></param>        /// <param name="iCatId"></param>        /// <param name="p_objXmlDoc"></param>        /// <param name="sPageId"></param>        /// <param name="objSys"></param>        /// <param name="bUseMulAddresses"></param>        public void SetParentDispAttribute(string sSQL, int iCatId, XmlDocument p_objXmlDoc, SysSettings objSys, bool bUseMulAddresses, Dictionary<string, string> strDictResourceValues)
-        {
-            bool bUseEntityApproval = false;
-            XmlElement objParentSrch = null;
-            XmlElement objParentDisp = null;
-            XmlElement objAvlSrch = null;
-            XmlElement objAvlDisp = null;
-
-            string sCatName = "";
-            string sFieldType = "";
-
-            List<int> arrAddressFields = new List<int>();
-
-            bUseEntityApproval = objSys.UseEntityApproval;
-            objAvlSrch = (XmlElement)p_objXmlDoc.SelectSingleNode("//FldsAvlSrch");
-            objAvlDisp = (XmlElement)p_objXmlDoc.SelectSingleNode("//FldsAvlDisp");
-
-            using DbReader objRdr = DbFactory.GetDbReader(m_sConnStr, sSQL);
-            while (objRdr.Read())
-            {
-                Dictionary<string, string> sFieldsCollection = new Dictionary<string, string>
-                    {
-                        { "FIELD_ID", objRdr.GetInt32("FIELD_ID").ToString() },
-                        { "FIELD_DESC", objRdr.GetString("FIELD_DESC").ToString() },
-                        { "FIELD_TYPE", objRdr.GetInt32("FIELD_TYPE").ToString() },
-                        { "FIELD_NAME", objRdr.GetString("FIELD_NAME").ToString() },
-                        {"FIELD_TABLE,", objRdr.GetString("FIELD_TABLE").ToString()}
-                    };
-
-                sCatName = objRdr.GetString("DISPLAY_CAT").ToString();
-                sFieldType = objRdr.GetString("FIELD_TABLE").ToString();
-
-                if (SetContinueExecution(sFieldsCollection, objSys, iCatId, sCatName))
-                    continue;
-
-                if (((String.Compare(sFieldType, "entity_x_addresses", true) == 0 || String.Compare(sFieldType, "address", true) == 0) && !bUseMulAddresses) || objRdr.GetString("FIELD_NAME").ToString().ToUpper() == "ENTITY_APPROVAL_STATUS" && !bUseEntityApproval)
-                {
-                    arrAddressFields.Add(objRdr.GetInt32("FIELD_ID"));
-                    switch (iCatId)
-                    {
-                        case 3:
-                        case 4:
-                        case 8:
-                        case 9:
-                        case 10:
-                        case 27:
-                            arrAddressFields.Add(objRdr.GetInt32("FIELD_ID"));
-                            continue;
-                    }
-                }
-                objParentSrch = (XmlElement)objAvlSrch.SelectSingleNode("./DisplayCategory[@defaultname='" + sCatName + "']");
-                objParentDisp = (XmlElement)objAvlDisp.SelectSingleNode("./DisplayCategory[@defaultname='" + sCatName + "']");
-
-                SetobjAvlDispAttributes(sFieldsCollection, p_objXmlDoc,ref objParentSrch,ref objParentDisp, sCatName, strDictResourceValues);
-
-                if (objRdr.GetInt32("FIELD_TYPE") != 8)
-                    SetParentSrchUseEnhPol(p_objXmlDoc, sCatName,ref objParentSrch,ref objParentDisp, strDictResourceValues, sFieldsCollection);
-                else
-                    SetParentSrchAttributes(sSQL, sFieldsCollection, sCatName, p_objXmlDoc,ref objAvlSrch,ref objAvlDisp, strDictResourceValues);
-            }
-        }
-
         /// <summary>
         /// Set Parent SrchAttributes
         /// </summary>
@@ -1070,7 +1599,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// <param name="p_objXmlDoc"></param>
         /// <param name="objAvlSrch"></param>
         /// <param name="objAvlDisp"></param>
-        public void SetParentSrchAttributes(string sSQL, Dictionary<string, string> sFieldsCollection, string sCatName, XmlDocument p_objXmlDoc,ref XmlElement objAvlSrch,ref XmlElement objAvlDisp, Dictionary<string, string> strDictResourceValues)
+        public void SetParentSrchAttributes(string sSQL, Dictionary<string, string> sFieldsCollection, string sCatName, XmlDocument p_objXmlDoc, ref XmlElement objAvlSrch, ref XmlElement objAvlDisp, Dictionary<string, string> strDictResourceValues)
         {
             const string SearchKeyword = "srh";
             string sResourceVal = string.Empty;
@@ -1125,73 +1654,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         }
 
         /// <summary>
-        /// Set Continue Execution
-        /// </summary>
-        /// <param name="sFieldsCollection"></param>
-        /// <param name="objSys"></param>
-        /// <param name="iCatId"></param>
-        /// <param name="sCatName"></param>
-        /// <returns></returns>
-        public bool SetContinueExecution(Dictionary<string, string> sFieldsCollection, SysSettings objSys, int iCatId, string sCatName)
-        {
-            bool isCoutinue = false;
-            string sFieldName = sFieldsCollection.FirstOrDefault(x => x.Key.Contains("FIELD_NAME")).Value;
-            string sFieldType = sFieldsCollection.FirstOrDefault(x => x.Key.Contains("FIELD_TABLE")).Value;
-
-            if (objSys.UseMultiCurrency == 0 && (sFieldName == "CLAIM_CURRENCY_AMOUNT" || sFieldName == "PMT_CURRENCY_AMOUNT" || sFieldName == "PMT_CURRENCY_INVOICE_AMOUNT" || sFieldName == "PMT_CURRENCY_AUTO_DISCOUNT" || sFieldName == "CLAIM_CURRENCY_INVOICE_AMOUNT" || sFieldName == "CLAIM_CURRENCY_AUTO_DISCOUNT") || (iCatId == 7 && sFieldName == "IS_FIRST_FINAL") || (sCatName == "Liability Info") || (sFieldType == "ENTITY_X_CATEGORY" && sCatName == "Entity/People Info" && !objSys.UseEntityRole))
-            {
-                isCoutinue = true;
-            }
-            return isCoutinue;
-
-        }
-
-        /// <summary>
-        /// Set objAvl DispAttributes
-        /// </summary>
-        /// <param name="sFieldsCollection"></param>
-        /// <param name="p_objXmlDoc"></param>
-        /// <param name="objParentSrch"></param>
-        /// <param name="objParentDisp"></param>
-        /// <param name="sCatName"></param>
-        /// <param name="strDictResourceValues"></param>	
-        public void SetobjAvlDispAttributes(Dictionary<string, string> sFieldsCollection, XmlDocument p_objXmlDoc,ref XmlElement objParentSrch,ref XmlElement objParentDisp, string sCatName, Dictionary<string, string> strDictResourceValues)
-        {
-            const string SearchKeyword = "srh";
-            string sResourceVal = string.Empty;
-            string sFieldType = string.Empty;
-            string sFieldTable = string.Empty;
-
-            sFieldType = sFieldsCollection.FirstOrDefault(x => x.Key.Contains("FIELD_TYPE")).Value.ToString();
-            sFieldTable = sFieldsCollection.FirstOrDefault(x => x.Key.Contains("FIELD_TABLE")).Value;
-            XmlElement objAvlSrch = null;
-            XmlElement objAvlDisp = null;
-            objAvlSrch = (XmlElement)p_objXmlDoc.SelectSingleNode("//FldsAvlSrch");
-            objAvlDisp = (XmlElement)p_objXmlDoc.SelectSingleNode("//FldsAvlDisp");
-            if (objParentSrch == null)
-            {
-                objParentSrch = p_objXmlDoc.CreateElement("DisplayCategory");
-                objParentSrch.SetAttribute("id", sFieldType);
-                strDictResourceValues.TryGetValue(SearchKeyword + Regex.Replace(sCatName, "[^a-zA-Z0-9]+", "").Replace(" ", ""), out sResourceVal);
-                objParentSrch.SetAttribute("name", sResourceVal ?? sCatName);
-                objParentSrch.SetAttribute("defaultname", sCatName);
-                objParentSrch.SetAttribute("table", sFieldTable);
-                objAvlSrch.AppendChild(objParentSrch);
-            }
-            if (objParentDisp == null)
-            {
-                objParentDisp = p_objXmlDoc.CreateElement("DisplayCategory");
-                objParentDisp.SetAttribute("id", sFieldType);
-                strDictResourceValues.TryGetValue(SearchKeyword + Regex.Replace(sCatName, "[^a-zA-Z0-9]+", "").Replace(" ", ""), out sResourceVal);
-                objParentDisp.SetAttribute("name", sResourceVal ?? sCatName);
-                objParentDisp.SetAttribute("defaultname", sCatName);
-                objParentDisp.SetAttribute("table", sFieldTable);
-                objAvlDisp.AppendChild(objParentDisp);
-            }
-
-        }
-
-        /// <summary>
         /// Set ParentSrch UseEnhPol
         /// </summary>
         /// <param name="p_objXmlDoc"></param>
@@ -1199,13 +1661,14 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// <param name="objParentSrch"></param>
         /// <param name="objParentDisp"></param>
         /// <param name="strDictResourceValues"></param>
-        /// <param name="sFieldsCollection"></param>        public void SetParentSrchUseEnhPol(XmlDocument p_objXmlDoc, string sCatName,ref XmlElement objParentSrch,ref XmlElement objParentDisp, Dictionary<string, string> strDictResourceValues, Dictionary<string, string> sFieldsCollection)
+        /// <param name="sFieldsCollection"></param>
+        public void SetParentSrchUseEnhPol(XmlDocument p_objXmlDoc, string sCatName, ref XmlElement objParentSrch, ref XmlElement objParentDisp, Dictionary<string, string> strDictResourceValues, Dictionary<string, string> sFieldsCollection)
         {
             XmlElement objChkDisplay = null;
             XmlElement objNewElm = null;
             string sFieldName = string.Empty;
             string sResourceVal = string.Empty;
-            
+
             ArrayList sMultiCurr = new ArrayList
             {
                 "PMT_CURRENCY_AMOUNT",
@@ -1248,202 +1711,34 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             }
         }
 
-
         /// <summary>
-        /// Populates the tab for Users and Groups
+        /// Set SelectedUsers Attributes
         /// </summary>
-        /// <param name="p_objXmlDocument">Input xml structure document</param>
-        /// <returns>Xml Document with Data</returns>
-        public XmlDocument GetStep4_Old(XmlDocument p_objXmlDoc)
-        {
-            int iCatId = 0;
-            int iViewId = 0;
-            XmlElement objElm = null;
-            XmlElement objPrevType = null;
-            XmlElement objCurrType = null;
-            XmlElement objFirstAccess = null;
-
-            try
-            {
-
-                objElm = (XmlElement)p_objXmlDoc.SelectSingleNode("//ViewID");
-                iViewId = objElm != null ? Conversion.ConvertStrToInteger(objElm.InnerText) : 0;
-
-                objElm = (XmlElement)p_objXmlDoc.SelectSingleNode("//control[@name='SearchType']/level[@selected='1']");
-                iCatId = objElm != null ? Conversion.ConvertStrToInteger(objElm.GetAttribute("id")) : 0;
-
-                LoadGroupUserList(p_objXmlDoc);
-
-                objPrevType = (XmlElement)p_objXmlDoc.SelectSingleNode("//control[@name='OriginalType']");
-                objCurrType = (XmlElement)p_objXmlDoc.SelectSingleNode("//control[@name='Label2']");
-                objFirstAccess = (XmlElement)p_objXmlDoc.SelectSingleNode("//Step5/control[@name='FirstAccess']");
-
-                if (iViewId > 0)
-                {
-                    SetFirstAccessAttributes(iCatId, iViewId, p_objXmlDoc);
-                }
-                else if (objFirstAccess.InnerText == "false" && objPrevType.InnerText == objCurrType.InnerText)
-                {
-                    objElm = (XmlElement)p_objXmlDoc.SelectSingleNode("//control[@name='UsersPermitted']/listrow");
-                    AppendUserGroupAttributes(objElm, p_objXmlDoc);
-                    objElm = (XmlElement)p_objXmlDoc.SelectSingleNode("//control[@name='AllUsers']");
-                    if (objElm.InnerText == "SelectUsers")
-                        objElm = (XmlElement)p_objXmlDoc.SelectSingleNode("//control[@name='SelectUsers']");
-                    if (objElm != null)
-                        objElm.SetAttribute("selected", "1");
-                }
-                else
-                {
-                    objElm = (XmlElement)p_objXmlDoc.SelectSingleNode("//control[@name='AllUsers']");
-                    if (objElm != null)
-                        objElm.SetAttribute("selected", "1");
-                }
-                return p_objXmlDoc;
-            }
-            catch (RMAppException)
-            {
-                throw;
-            }
-            catch (Exception p_objEx)
-            {
-                throw new RMAppException(Globalization.GetString("SearchWizard.Get.GetErr", m_iClientId), p_objEx);//dvatsa
-            }
-            finally
-            {
-                objElm = null;
-                objPrevType = null;
-                objCurrType = null;
-                objFirstAccess = null;
-            }
-        }
-
-        /// <summary>
-        /// Created By Parijat --Inorder to meet the R5 needs
-        /// </summary>
+        /// <param name="iCatId"></param>
+        /// <param name="iViewId"></param>
         /// <param name="p_objXmlDoc"></param>
-        /// <returns></returns>
-        public XmlDocument GetStep4(XmlDocument p_objXmlDoc)
+        public void SetSelectedUsersAttributes(int iCatId, int iViewId, XmlDocument p_objXmlDoc)
         {
-            int iCatId = 0;
-            int iViewId = 0;
             XmlElement objElm = null;
-            XmlElement objPrevType = null;
-            XmlElement objCurrType = null;
-            XmlElement objFirstAccess = null;
-
-            try
+            if (!(iCatId == 20 && p_objXmlDoc.SelectSingleNode("//Label3").InnerText == "changed"))
             {
-                objElm = (XmlElement)p_objXmlDoc.SelectSingleNode("//ViewID");
-                iViewId = objElm != null ? Conversion.ConvertStrToInteger(objElm.InnerText) : 0;
-
-                objElm = (XmlElement)p_objXmlDoc.SelectSingleNode("//SelectedSearchTypeId");
-                iCatId = objElm != null ? Conversion.ConvertStrToInteger(objElm.InnerText) : 0;
-
-                LoadGroupUserList(p_objXmlDoc);
-
-                objPrevType = (XmlElement)p_objXmlDoc.SelectSingleNode("//OriginalType");
-                objCurrType = (XmlElement)p_objXmlDoc.SelectSingleNode("//Label2");
-                objFirstAccess = (XmlElement)p_objXmlDoc.SelectSingleNode("//Step5FirstAccess");
-
-                if (iViewId > 0 || iViewId <= -100)
-                {
-                    SetFirstAccessAttributes(iCatId, iViewId, p_objXmlDoc);
-                }
-                else if (objFirstAccess.InnerText == "false" && objPrevType.InnerText == objCurrType.InnerText)
-                {
-                    objElm = (XmlElement)p_objXmlDoc.SelectSingleNode("//UsersPermitted/listrow");
-                    AppendUserGroupAttributes(objElm, p_objXmlDoc);
-                    objElm = (XmlElement)p_objXmlDoc.SelectSingleNode("//AllUsers");
-
-                    objElm = objElm.InnerText == "SelectUsers" ? (XmlElement)p_objXmlDoc.SelectSingleNode("//SelectUsersSelected") : (XmlElement)p_objXmlDoc.SelectSingleNode("//AllUsersSelected");
-                    if (objElm != null)
-                        objElm.InnerText = "1";
-                }
-                else
+                string sSQL = "SELECT * FROM SEARCH_VIEW_PERM WHERE VIEW_ID = " + iViewId + " AND USER_ID = 0 AND GROUP_ID = 0";
+                using DbReader objRdr = DbFactory.GetDbReader(m_sConnStr, sSQL);
+                if (objRdr.Read())
                 {
                     objElm = (XmlElement)p_objXmlDoc.SelectSingleNode("//AllUsersSelected");
                     if (objElm != null)
                         objElm.InnerText = "1";
                 }
-                return p_objXmlDoc;
-            }
-            catch (RMAppException)
-            {
-                throw;
-            }
-            catch (Exception p_objEx)
-            {
-                throw new RMAppException(Globalization.GetString("SearchWizard.Get.GetErr", m_iClientId), p_objEx);
-            }
-            finally
-            {
-                objElm = null;
-                objPrevType = null;
-                objCurrType = null;
-                objFirstAccess = null;
-            }
-        }
-
-		/// <summary>		/// Set FirstAccess Attributes		/// </summary>		/// <param name="iCatId"></param>		/// <param name="iViewId"></param>		/// <param name="p_objXmlDoc"></param>		public void SetFirstAccessAttributes(int iCatId,int iViewId, XmlDocument p_objXmlDoc)
-		{
-			XmlElement objPrevType = null;
-			XmlElement objCurrType = null;
-			XmlElement objFirstAccess = null;
-			XmlElement objElm = null;
-
-            objPrevType = (XmlElement)p_objXmlDoc.SelectSingleNode("//OriginalType");
-            objCurrType = (XmlElement)p_objXmlDoc.SelectSingleNode("//Label2");
-            objFirstAccess = (XmlElement)p_objXmlDoc.SelectSingleNode("//Step5FirstAccess");
-
-            if (objFirstAccess.InnerText == "true" && objPrevType.InnerText == objCurrType.InnerText)
-            {
-                SetSelectedUsersAttributes(iCatId, iViewId, p_objXmlDoc);
-            }
-            else if (objFirstAccess.InnerText == "false" && objPrevType.InnerText == objCurrType.InnerText)
-            {
-                objElm = (XmlElement)p_objXmlDoc.SelectSingleNode("//UsersPermitted/listrow");
-                AppendUserGroupAttributes(objElm, p_objXmlDoc);
-                objElm = (XmlElement)p_objXmlDoc.SelectSingleNode("//AllUsers");
-
-                objElm = objElm.InnerText == "SelectUsers" ? (XmlElement)p_objXmlDoc.SelectSingleNode("//SelectUsersSelected") : (XmlElement)p_objXmlDoc.SelectSingleNode("//AllUsersSelected");
-                if (objElm != null)
-                    objElm.InnerText = "1";
-            }
-            else
-            {
-                objElm = (XmlElement)p_objXmlDoc.SelectSingleNode("//AllUsersSelected");
-                if (objElm != null)
-                    objElm.InnerText = "1";
-            }
-
-        }
-
-		/// <summary>		/// Set SelectedUsers Attributes		/// </summary>		/// <param name="iCatId"></param>		/// <param name="iViewId"></param>		/// <param name="p_objXmlDoc"></param>		public void SetSelectedUsersAttributes(int iCatId, int iViewId, XmlDocument p_objXmlDoc)
-		{
-			XmlElement objElm = null;
-			DbReader objRdr = null;
-			string sSQL = "";
-						
-			if (!(iCatId == 20 && p_objXmlDoc.SelectSingleNode("//Label3").InnerText == "changed"))
-			{
-				sSQL = "SELECT * FROM SEARCH_VIEW_PERM WHERE VIEW_ID = " + iViewId + " AND USER_ID = 0 AND GROUP_ID = 0";
-				objRdr = DbFactory.GetDbReader(m_sConnStr, sSQL);
-				if (objRdr.Read())
-				{
-					objElm = (XmlElement)p_objXmlDoc.SelectSingleNode("//AllUsersSelected");
-					if (objElm != null)
-						objElm.InnerText = "1";
-				}
-				else
-				{
-					objElm = (XmlElement)p_objXmlDoc.SelectSingleNode("//SelectUsersSelected");
+                else
+                {
+                    objElm = (XmlElement)p_objXmlDoc.SelectSingleNode("//SelectUsersSelected");
                     if (objElm != null)
                     {
                         objElm.InnerText = "1";
                     }
 
                     SetGroupsPermittedAttributes(p_objXmlDoc, iViewId);
-
                 }
             }
             else
@@ -1452,254 +1747,391 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 if (objElm != null)
                     objElm.InnerText = "1";
             }
-
         }
 
-		/// <summary>		/// Set GroupsPermitted Attributes		/// </summary>		/// <param name="p_objXmlDoc"></param>		/// <param name="iViewId"></param>		public void SetGroupsPermittedAttributes(XmlDocument p_objXmlDoc,int iViewId)
-		{
-			XmlElement objElm = null;
-			DbReader objRdr = null;
-			string sSQL = "";
-			XmlElement objRowTxt = null;
+        /// <summary>
+        /// Set Update FldsToDispAttributes
+        /// </summary>
+        /// <param name="iCatId"></param>
+        /// <param name="sql"></param>
+        /// <param name="iViewId"></param>
+        /// <param name="p_objXmlDoc"></param>
+        /// <param name="objFirstAccessStep2"></param>
+        /// <param name="objFirstAccessStep3"></param>
+        /// <param name="strDictResourceValues"></param>
+        public void SetUpdateFldsToDispAttributes(int iCatId, StringBuilder sql, XmlDocument p_objXmlDoc, XmlElement objFirstAccessStep2, XmlElement objFirstAccessStep3, SysSettings objSys, Dictionary<string, string> strDictResourceValues)
+        {
+            XmlElement objFldsToDisp = null;
+            XmlElement objFldsToSrch = null;
+            bool bUseMulAddresses = false;
+            List<int> arrAddressFields = new List<int>();
+            int result = 0;
+            bUseMulAddresses = objSys.UseMultipleAddresses;
+            objFldsToDisp = (XmlElement)p_objXmlDoc.SelectSingleNode("//FldsToDisp");
+            objFldsToSrch = (XmlElement)p_objXmlDoc.SelectSingleNode("//FldsToSrch");
 
-            sSQL = "SELECT * FROM SEARCH_VIEW_PERM WHERE VIEW_ID = " + iViewId;
-            objRdr = DbFactory.GetDbReader(m_sConnStr, sSQL);
+            using DbReader objRdr = DbFactory.GetDbReader(m_sConnStr, sql.ToString());
             while (objRdr.Read())
             {
-                if (objRdr.GetInt32("USER_ID") != 0)
+                if (!bUseMulAddresses)
                 {
-                    objElm = (XmlElement)p_objXmlDoc.SelectSingleNode("//UsersPermitted/listrow");
-                    XmlElement objNewElm = (XmlElement)p_objXmlDoc.SelectSingleNode("//Users/listrow/rowtext[@id='" + objRdr.GetInt32("USER_ID").ToString() + "']");
-                    if (objNewElm != null)
+                    switch (iCatId)
                     {
-                        objRowTxt = p_objXmlDoc.CreateElement("rowtext");
-                        objRowTxt.SetAttribute("type", "user");
-                        objRowTxt.SetAttribute("id", objRdr.GetInt32("USER_ID").ToString());
-                        objRowTxt.SetAttribute("title", objNewElm.GetAttribute("title"));
-                        objElm.AppendChild(objRowTxt);
-                        objNewElm = null;
+                        case 3:
+                        case 4:
+                        case 8:
+                        case 9:
+                        case 10:
+                        case 27:
+                            result = arrAddressFields.FirstOrDefault(s => s == objRdr.GetInt32("FIELD_ID"));
+                            if (result > 0)
+                                continue;
+                            break;
                     }
                 }
-                else if (objRdr.GetInt32("GROUP_ID") != 0)
+                Dictionary<string, string> dCollectionFileds = SearchFields(iCatId, objRdr);
+                if (objRdr.GetInt32("ITEM_TYPE") == 0 && objFirstAccessStep2.InnerText == "true")
                 {
-                    objElm = (XmlElement)p_objXmlDoc.SelectSingleNode("//GroupsPermitted/listrow");
-                    XmlElement objNewElm = (XmlElement)p_objXmlDoc.SelectSingleNode("//Groups/listrow/rowtext[@id='" + objRdr.GetInt32("GROUP_ID").ToString() + "']");
-                    if (objNewElm != null)
-                    {
-                        objRowTxt = p_objXmlDoc.CreateElement("rowtext");
-                        objRowTxt.SetAttribute("type", "group");
-                        objRowTxt.SetAttribute("id", objRdr.GetInt32("GROUP_ID").ToString());
-                        objRowTxt.SetAttribute("title", objNewElm.GetAttribute("title"));
-                        objElm.AppendChild(objRowTxt);
-                        objNewElm = null;
-                    }
+                    SetValuesobjFldsToSrch(p_objXmlDoc, iCatId, objFldsToSrch, dCollectionFileds, strDictResourceValues);
                 }
+                else if (objRdr.GetInt32("ITEM_TYPE") != 0 && objFirstAccessStep3.InnerText == "true")
+                {
+                    SetValueFldsToDispAttributes(p_objXmlDoc, iCatId, objFldsToDisp, dCollectionFileds, strDictResourceValues);
+                }
+
             }
-            objRdr.Dispose();
-        }
-
-		/// <summary>		/// Append User And Group Attributes		/// </summary>		/// <param name="objElm"></param>		/// <param name="p_objXmlDoc"></param>		public void AppendUserGroupAttributes(XmlElement objElm, XmlDocument p_objXmlDoc)
-		{
-			string sCodeIds = "";
-			string[] arrCodes = { "" };
-			string[] arrAttributes = { "" };
-			string sTemp = "";
-			XmlElement objRowTxt = null;
-
-            XmlElement objNewElm = (XmlElement)p_objXmlDoc.SelectSingleNode("//UserGroupList");
-            if (objNewElm != null)
-            {
-                sCodeIds = objNewElm.InnerText;
-                if (sCodeIds.Trim() != "")
-                {
-                    arrCodes = new string[1];
-                    if (sCodeIds.Contains("|"))
-                        arrCodes = sCodeIds.Split('|');
-                    else
-                        arrCodes[0] = sCodeIds;
-
-                    for (int i = 0; i < arrCodes.Length; i++)
-                    {
-                        sTemp = arrCodes[i].Trim();
-                        arrAttributes = new string[1];
-                        if (sTemp.Contains("_"))
-                            arrAttributes = sTemp.Split('_');
-                        else
-                            arrAttributes[0] = sTemp;
-
-                        objRowTxt = p_objXmlDoc.CreateElement("rowtext");
-                        objRowTxt.SetAttribute("type", arrAttributes[0]);
-                        objRowTxt.SetAttribute("id", arrAttributes[1]);
-                        objRowTxt.SetAttribute("title", arrAttributes[2]);
-
-                        objElm.AppendChild(objRowTxt);
-                    }
-                }
-            }
-
         }
 
         /// <summary>
-        /// Populates the tab for Admin Tracking
-        /// </summary>
-        /// <param name="p_objXmlDocument">Input xml structure document</param>
-        /// <returns>Xml Document with Data</returns>
-        public XmlDocument GetAdmTrckStep_Old(XmlDocument p_objXmlDoc)
-        {
-            XmlElement objElm = null;
-            XmlElement objNewElm = null;
-            LocalCache objCache = null;
-            DbReader objRdr = null;
-            string sSQL = "";
-            string sTableName = "";
-            int iViewId = 0;
-            int iTableId = 0;
-            try
-            {
-                objElm = (XmlElement)p_objXmlDoc.SelectSingleNode("//ViewID");
-                if (objElm != null)
-                    iViewId = Conversion.ConvertStrToInteger(objElm.InnerText);
-
-
-                objElm = (XmlElement)p_objXmlDoc.SelectSingleNode("//control[@name='AdmTable']");
-                if (objElm != null)
-                    sTableName = objElm.GetAttribute("sysname");
-                if (sTableName != "")
-                {
-                    objCache = new LocalCache(m_sConnStr, m_iClientId, configKeys, connectionStrings);
-                    iTableId = objCache.GetTableId(sTableName);
-                }
-
-                sSQL = @"SELECT GLOSSARY.TABLE_ID,GLOSSARY.SYSTEM_TABLE_NAME, GLOSSARY_TEXT.TABLE_NAME 
-							FROM GLOSSARY, GLOSSARY_TEXT WHERE 
-							GLOSSARY.GLOSSARY_TYPE_CODE=468  AND 
-							GLOSSARY_TEXT.TABLE_ID=GLOSSARY.TABLE_ID AND 
-							GLOSSARY_TEXT.LANGUAGE_CODE=1033 ORDER BY TABLE_NAME";
-                objRdr = DbFactory.GetDbReader(m_sConnStr, sSQL);
-
-                while (objRdr.Read())
-                {
-                    objNewElm = p_objXmlDoc.CreateElement("level");
-                    objNewElm.SetAttribute("id", objRdr.GetInt("TABLE_ID").ToString());
-                    objNewElm.SetAttribute("name", objRdr.GetString("TABLE_NAME"));
-                    objNewElm.SetAttribute("sysname", objRdr.GetString("SYSTEM_TABLE_NAME"));
-                    if (objRdr.GetInt("TABLE_ID").ToString() == iTableId.ToString())
-                        objNewElm.SetAttribute("selected", "1");
-                    else
-                        objNewElm.SetAttribute("selected", "0");
-					if (objElm != null)
-                    objElm.AppendChild(objNewElm);
-                }
-                return p_objXmlDoc;
-            }
-			catch (RMAppException)
-            {
-				throw;
-            }
-            catch (Exception p_objEx)
-            {
-                throw new RMAppException(Globalization.GetString("SearchWizard.Get.GetErr", m_iClientId), p_objEx);
-            }
-            finally
-            {
-                objElm = null;
-                objNewElm = null;
-                if (objCache != null)
-                    objCache.Dispose();
-                if (objRdr != null)
-                    objRdr.Dispose();
-
-            }
-        }
-        /// <summary>
-        /// Created by Parijat inorder to meet the r5 needs
+        /// Set Value FldsToDispAttributes
         /// </summary>
         /// <param name="p_objXmlDoc"></param>
-        /// <returns></returns>
-        public XmlDocument GetAdmTrckStep(XmlDocument p_objXmlDoc)
+        /// <param name="iCatId"></param>
+        /// <param name="objFldsToDisp"></param>
+        /// <param name="dCollectionFileds"></param>
+        public void SetValueFldsToDispAttributes(XmlDocument p_objXmlDoc, int iCatId, XmlElement objFldsToDisp, Dictionary<string, string> dCollectionFileds, Dictionary<string, string> strDictResourceValues)
         {
-            XmlElement objElm = null;
-            LocalCache objCache = null;
-            string sSQL = "";
-            string sTableName = "";
-            int iViewId = 0;
-            int iTableId = 0;
-            string sSQLRetrieve = "";
-            string sLangCode = string.Empty;
-            string sPageId = string.Empty;
-            Dictionary<string, string> strDictParams2n3 = new Dictionary<string, string>();
-            Dictionary<string, string> strDictResourceValues = new Dictionary<string, string>();
-            int iLangCode = 0;
+            XmlElement objNewElm = null;
+            string sFieldName = string.Empty;
+            string sResourceVal = string.Empty;
+            string sCatName = string.Empty;
+            string sTableName = string.Empty;
+            const string SearchKeyword = "srh";
+            objNewElm = p_objXmlDoc.CreateElement("FieldToDisplay");
+            objNewElm.SetAttribute("id", dCollectionFileds.FirstOrDefault(x => x.Key.Contains("FIELD_ID")).Value.ToString());
+            sFieldName = dCollectionFileds.FirstOrDefault(x => x.Key.Contains("FIELD_DESC")).Value.ToString();
+            sFieldName = sFieldName.Replace("_", " ");
+            if (iCatId != 20)
+            {
+                if (!string.IsNullOrEmpty(dCollectionFileds.FirstOrDefault(x => x.Key.Contains("DISPLAY_CAT")).Value) && dCollectionFileds.FirstOrDefault(x => x.Key.Contains("DISPLAY_CAT")).Value != null && iCatId != 20)
+                {
+                    sCatName = (iCatId != 20 ? dCollectionFileds.FirstOrDefault(x => x.Key.Contains("DISPLAY_CAT")).Value : sTableName);
+                    strDictResourceValues.TryGetValue(SearchKeyword + Regex.Replace(sCatName, "[^a-zA-Z0-9]+", "").Replace(" ", "") + Regex.Replace(sFieldName, "[^a-zA-Z0-9]+", "").Replace(" ", ""), out sResourceVal);
+                }
+                else
+                {
+                    sResourceVal = null;
+                }
+            }
+            else
+            {
+                sCatName = (iCatId != 20 ? dCollectionFileds.FirstOrDefault(x => x.Key.Contains("DISPLAY_CAT")).Value : sTableName);
+                strDictResourceValues.TryGetValue(SearchKeyword + Regex.Replace(sCatName, "[^a-zA-Z0-9]+", "").Replace(" ", "") + Regex.Replace(sFieldName, "[^a-zA-Z0-9]+", "").Replace(" ", ""), out sResourceVal);
+            }
+            objNewElm.SetAttribute("name", sResourceVal ?? sFieldName);
+            objNewElm.SetAttribute("itemtype", dCollectionFileds.FirstOrDefault(x => x.Key.Contains("ITEM_TYPE")).Value.ToString());
+            objNewElm.SetAttribute("suppflag", dCollectionFileds.FirstOrDefault(x => x.Key.Contains("SUPP_FIELD_FLAG")).Value.ToString());
+            objNewElm.SetAttribute("required", dCollectionFileds.FirstOrDefault(x => x.Key.Contains("IS_REQUIRED")).Value.ToString());
 
+            if (Convert.ToInt32(dCollectionFileds.FirstOrDefault(x => x.Key.Contains("SUPP_FIELD_FLAG")).Value) != -1)
+                objNewElm.SetAttribute("querytype", dCollectionFileds.FirstOrDefault(x => x.Key.Contains("QUERY_FIELD_TYPE")).Value.ToString());
+            else
+                objNewElm.SetAttribute("querytype", "0");
+            objFldsToDisp.AppendChild(objNewElm);
+        }
+
+        /// <summary>
+        /// Set ValuesobjFldsToSrch
+        /// </summary>
+        /// <param name="p_objXmlDoc"></param>
+        /// <param name="iCatId"></param>
+        /// <param name="objFldsToSrch"></param>
+        /// <param name="dCollectionFileds"></param>
+        public void SetValuesobjFldsToSrch(XmlDocument p_objXmlDoc, int iCatId, XmlElement objFldsToSrch, Dictionary<string, string> dCollectionFileds, Dictionary<string, string> strDictResourceValues)
+        {
+            XmlElement objNewElm = null;
+            string sFieldName = string.Empty;
+            string sResourceVal = string.Empty;
+            string sCatName = string.Empty;
+            string sTableName = string.Empty;
+            const string SearchKeyword = "srh";
+
+            objNewElm = p_objXmlDoc.CreateElement("FieldToSearch");
+            objNewElm.SetAttribute("id", dCollectionFileds.FirstOrDefault(x => x.Key.Contains("FIELD_ID")).Value.ToString());
+
+
+            sFieldName = dCollectionFileds.FirstOrDefault(x => x.Key.Contains("FIELD_DESC")).Value.ToString();
+            sFieldName = sFieldName.Replace("_", " ");
+            if (iCatId != 20)
+            {
+
+                if (!string.IsNullOrEmpty(dCollectionFileds.FirstOrDefault(x => x.Key.Contains("DISPLAY_CAT")).Value) && dCollectionFileds.FirstOrDefault(x => x.Key.Contains("DISPLAY_CAT")).Value != null && iCatId != 20)
+                {
+                    sCatName = (iCatId != 20 ? dCollectionFileds.FirstOrDefault(x => x.Key.Contains("DISPLAY_CAT")).Value : sTableName);
+                    strDictResourceValues.TryGetValue(SearchKeyword + Regex.Replace(sCatName, "[^a-zA-Z0-9]+", "").Replace(" ", "") + Regex.Replace(sFieldName, "[^a-zA-Z0-9]+", "").Replace(" ", ""), out sResourceVal);
+                }
+                else
+                {
+                    sResourceVal = null;
+                }
+            }
+            else
+            {
+                sCatName = (iCatId != 20 ? dCollectionFileds.FirstOrDefault(x => x.Key.Contains("DISPLAY_CAT")).Value : sTableName);
+                strDictResourceValues.TryGetValue(SearchKeyword + Regex.Replace(sCatName, "[^a-zA-Z0-9]+", "").Replace(" ", "") + Regex.Replace(sFieldName, "[^a-zA-Z0-9]+", "").Replace(" ", ""), out sResourceVal);
+            }
+            objNewElm.SetAttribute("name", sResourceVal ?? sFieldName);
+
+            objNewElm.SetAttribute("itemtype", dCollectionFileds.FirstOrDefault(x => x.Key.Contains("ITEM_TYPE")).Value.ToString());
+            objNewElm.SetAttribute("suppflag", dCollectionFileds.FirstOrDefault(x => x.Key.Contains("SUPP_FIELD_FLAG")).Value.ToString());
+            objNewElm.SetAttribute("required", dCollectionFileds.FirstOrDefault(x => x.Key.Contains("IS_REQUIRED")).Value);
+
+            if (Convert.ToInt32(dCollectionFileds.FirstOrDefault(x => x.Key.Contains("SUPP_FIELD_FLAG")).Value) != -1)
+                objNewElm.SetAttribute("querytype", dCollectionFileds.FirstOrDefault(x => x.Key.Contains("QUERY_FIELD_TYPE")).Value.ToString());
+            else
+                objNewElm.SetAttribute("querytype", "0");
+            objFldsToSrch.AppendChild(objNewElm);
+        }
+
+        /// <summary>
+        /// Search Fields.
+        /// </summary>
+        /// <param name="iCatId">Category Id.</param>
+        /// <param name="objRdr">Reader Object.</param>
+        /// <returns></returns>
+        private static Dictionary<string, string> SearchFields(int iCatId, DbReader objRdr)
+        {
+            return new Dictionary<string, string>{
+                    { "QUERY_FIELD_TYPE", objRdr.GetInt32("QUERY_FIELD_TYPE").ToString() },
+                    { "ITEM_TYPE", objRdr.GetInt32("ITEM_TYPE").ToString() },
+                    { "SUPP_FIELD_FLAG", objRdr.GetInt32("SUPP_FIELD_FLAG").ToString() },
+                    { "IS_REQUIRED", objRdr.GetInt16("IS_REQUIRED").ToString() },
+                    { "DISPLAY_CAT", iCatId != 20 ? objRdr.GetString("DISPLAY_CAT").ToString() : string.Empty },
+                    { "FIELD_DESC", objRdr.GetString("FIELD_DESC").ToString() },
+                    { "FIELD_ID", objRdr.GetInt32("FIELD_ID").ToString() }
+                };
+        }
+
+        /// <summary>
+        /// Deletes the state of the saved grid for all the users
+        /// </summary>
+        /// <param name="viewId">The view identifier.</param>
+        private void DeleteSavedGridStateForAllUsers(int viewId)
+        {
+            StringBuilder strSQL = null;
+            string p_sGridId = string.Empty;
+            Dictionary<string, object> dictParams = null;
             try
             {
-                objElm = (XmlElement)p_objXmlDoc.SelectSingleNode("//ViewID");
-                if (objElm != null)
-                    iViewId = Conversion.ConvertStrToInteger(objElm.InnerText);
-
-                sLangCode = ((XmlElement)p_objXmlDoc.SelectSingleNode("//LangId")).InnerText;
-                objElm = ((XmlElement)p_objXmlDoc.SelectSingleNode("//PageId"));
-                if (objElm != null)
-                    sPageId = objElm.InnerText;
-                iLangCode = Convert.ToInt32(sLangCode);
-
-                if (!strDictParams2n3.ContainsKey("PageId"))
-                    strDictParams2n3.Add("PageId", sPageId);
-                sSQL = string.Format("SELECT RESOURCE_KEY, RESOURCE_VALUE FROM LOCAL_RESOURCE WHERE PAGE_ID=~PageId~ AND LANGUAGE_ID={0}", Convert.ToInt32(iLangCode));
-                using (DbReader objRdr = DbFactory.ExecuteReader(m_sViewConnString, sSQL.ToString(), strDictParams2n3))
-                {
-                    while (objRdr.Read())
-                    {
-                        strDictResourceValues.Add(Conversion.ConvertObjToStr(objRdr.GetValue(0)), Conversion.ConvertObjToStr(objRdr.GetValue(1)));
-                    }
-                }
-                objCache = new LocalCache(m_sConnStr, m_iClientId, configKeys, connectionStrings);
-                objElm = (XmlElement)p_objXmlDoc.SelectSingleNode("//AdmTable");
-                if (objElm != null)
-                    sTableName = objElm.GetAttribute("sysname");
-                if (sTableName != "")
-                {
-                    iTableId = objCache.GetTableId(sTableName);
-                }
-
-                sSQLRetrieve = @"SELECT 5000000 + GLOSSARY.TABLE_ID*20 FUNC_ID,GLOSSARY.SYSTEM_TABLE_NAME, GLOSSARY_TEXT.TABLE_NAME FROM GLOSSARY, GLOSSARY_TEXT WHERE GLOSSARY.GLOSSARY_TYPE_CODE IN (468," + objCache.GetCodeId("12", "GLOSSARY_TYPES");
-                sSQLRetrieve += @" ) AND GLOSSARY_TEXT.TABLE_ID=GLOSSARY.TABLE_ID AND GLOSSARY_TEXT.LANGUAGE_CODE=1033   ORDER BY TABLE_NAME";
-                StringBuilder sbGetvalue = new StringBuilder();
-
-                using (DbReader objRdr = DbFactory.GetDbReader(m_sConnStr, sSQLRetrieve))
-                {
-                    while (objRdr.Read())
-                    {
-                        sbGetvalue.Append(Conversion.ConvertObjToStr(objRdr.GetValue(0)) + ",");
-                    }
-                }
-                string sFuncId = sbGetvalue.ToString();
-                if (!string.IsNullOrEmpty(sFuncId))
-                {
-                    sFuncId = sFuncId[0..^2];
-                }
-                sSQL = @" SELECT * FROM GROUP_PERMISSIONS WHERE FUNC_ID IN(" + sFuncId + ")";
-
-                DbFactory.GetDbReader(m_sConnStr, sSQL);
-
-                GetAdmTrckStepSqlData(p_objXmlDoc, objElm, objCache, strDictResourceValues, iTableId);
-                return p_objXmlDoc;
+                string p_ViewConstring = this.objConfig.GetViewConnectionString(this.m_iClientId);
+                p_sGridId = "search_" + viewId;
+                strSQL = new StringBuilder();
+                dictParams = new Dictionary<string, object>();
+                strSQL.AppendFormat("DELETE FROM USER_GRID_STATE WHERE GRIDID={0} AND DSNID={1}", "~GRIDID~", "~DSNID~");
+                dictParams.Add("GRIDID", p_sGridId);
+                dictParams.Add("DSNID", this.m_iDSNId);
+                DbFactory.ExecuteNonQuery(p_ViewConstring, strSQL.ToString(), dictParams);
             }
-            catch (RMAppException)
+            catch (Exception)
             {
                 throw;
             }
-            catch (Exception p_objEx)
-            {
-
-                throw new RMAppException(Globalization.GetString("SearchWizard.Get.GetErr", m_iClientId), p_objEx);
-            }
             finally
             {
-                objElm = null;
-                if (objCache != null)
-                    objCache.Dispose();
+                strSQL = null;
+                dictParams = null;
             }
+        }
+
+        private void GetAdmTrckStepSqlData(XmlDocument p_objXmlDoc, XmlElement objElm, LocalCache objCache, Dictionary<string, string> strDictResourceValues, int iTableId)
+        {
+            string sQl = "";
+            const string SearchKeyword = "srh";
+            XmlElement objNewElm = null;
+            string sResourceVal = string.Empty;
+
+
+            sQl = @"SELECT GLOSSARY.TABLE_ID, GLOSSARY.SYSTEM_TABLE_NAME, GLOSSARY_TEXT.TABLE_NAME FROM GROUP_PERMISSIONS,GLOSSARY_TEXT,GLOSSARY WHERE GROUP_PERMISSIONS.FUNC_ID =  5000000 + GLOSSARY.TABLE_ID*20	AND	GLOSSARY.GLOSSARY_TYPE_CODE IN (468," + objCache.GetCodeId("12", "GLOSSARY_TYPES") + ") AND GLOSSARY_TEXT.TABLE_ID=GLOSSARY.TABLE_ID AND GLOSSARY_TEXT.LANGUAGE_CODE=1033 AND GROUP_PERMISSIONS.GROUP_ID =" + m_iGroupId + " ORDER BY TABLE_NAME";
+            using DbReader objRdr = DbFactory.GetDbReader(m_sConnStr, sQl);
+            while (objRdr.Read())
+            {
+                objNewElm = p_objXmlDoc.CreateElement("level");
+                objNewElm.SetAttribute("id", objRdr.GetInt("TABLE_ID").ToString());
+
+                strDictResourceValues.TryGetValue(SearchKeyword + Regex.Replace(objRdr.GetString("TABLE_NAME"), "[^a-zA-Z0-9]+", "").Replace(" ", ""), out sResourceVal);
+                objNewElm.SetAttribute("name", sResourceVal ?? objRdr.GetString("TABLE_NAME"));
+                objNewElm.SetAttribute("sysname", objRdr.GetString("SYSTEM_TABLE_NAME"));
+                if (objRdr.GetInt("TABLE_ID").ToString() == iTableId.ToString())
+                    objNewElm.SetAttribute("selected", "1");
+                else
+                    objNewElm.SetAttribute("selected", "0");
+                objElm.AppendChild(objNewElm);
+            }
+        }
+
+        private void GetStep1OldSqlData(XmlDocument p_objXmlDoc, int iCatId)
+        {
+            XmlElement objNewElm = null;
+            XmlElement objElm = null;
+            bool bUseEnhPol = false;
+            SysSettings objSys = null;
+            string sSQL = "";
+
+
+            objElm = (XmlElement)p_objXmlDoc.SelectSingleNode("//control[@name='SearchType']");
+            sSQL = "SELECT CAT_ID,CAT_NAME FROM SEARCH_CAT ORDER BY CAT_ID";
+            using DbReader objRdr = DbFactory.GetDbReader(m_sConnStr, sSQL);
+            objSys = new SysSettings(m_sConnStr, m_iClientId, configKeys, connectionStrings);
+            bUseEnhPol = Conversion.ConvertLongToBool(objSys.UseEnhPolFlag, m_iClientId);
+            while (objRdr.Read())
+            {
+                if (bUseEnhPol && (objRdr.GetInt32("CAT_ID").ToString() == (string)"6"))
+                {
+                    continue;
+                }
+                if (!bUseEnhPol && (objRdr.GetInt32("CAT_ID").ToString() == (string)"21"))
+                {
+                    continue;
+                }
+                objNewElm = p_objXmlDoc.CreateElement("level");
+                objNewElm.SetAttribute("id", objRdr.GetInt32("CAT_ID").ToString());
+                objNewElm.SetAttribute("name", objRdr.GetString("CAT_NAME").ToString());
+                if (objRdr.GetInt32("CAT_ID").ToString() == iCatId.ToString())
+                    objNewElm.SetAttribute("selected", "1");
+                else
+                    objNewElm.SetAttribute("selected", "0");
+                objElm.AppendChild(objNewElm);
+            }
+        }
+
+        private int GetStep1OldViewData(XmlDocument p_objXmlDoc, int iViewId)
+        {
+            int iCatId = 0;
+            string sSQL = "";
+            XmlElement objElm = null;
+
+            sSQL = "SELECT * FROM SEARCH_VIEW WHERE VIEW_ID = " + iViewId;
+            using (DbReader objRdr = DbFactory.GetDbReader(m_sConnStr, sSQL))
+            {
+                if (objRdr.Read())
+                {
+                    iCatId = objRdr.GetInt32("CAT_ID");
+                    objElm = (XmlElement)p_objXmlDoc.SelectSingleNode("//control[@name='SearchName']");
+                    if (objElm != null)
+                    {
+                        objElm.InnerText = objRdr.GetString("VIEW_NAME");
+                    }
+
+                    objElm = (XmlElement)p_objXmlDoc.SelectSingleNode("//control[@name='SearchDesc']");
+                    if (objElm != null)
+                    {
+                        objElm.InnerText = objRdr.GetString("VIEW_DESC");
+                    }
+
+                    if (objRdr.GetString("VIEW_AT_TABLE") != "")
+                    {
+                        objElm = (XmlElement)p_objXmlDoc.SelectSingleNode("//control[@name='AdmTable']");
+                        if (objElm != null)
+                            objElm.SetAttribute("sysname", objRdr.GetString("VIEW_AT_TABLE"));
+                    }
+                }
+            }
+
+            return iCatId;
+        }
+
+        private void GetStep1SqlData(XmlDocument p_objXmlDoc, XmlElement objElm,
+        DbReader objRdr, Dictionary<string, string> strDictResourceValues, MultiParamStruct multiParamStruct)
+        {
+            XmlElement objNewElm = null;
+            int iSearchCatId = 0;
+            string sCATName = string.Empty;
+            string sResourceVal = string.Empty;
+            const string SearchKeyword = "srh";
+
+            while (objRdr.Read())
+            {
+                iSearchCatId = Conversion.ConvertObjToInt(objRdr.GetInt32("CAT_ID"), m_iClientId);
+                if (multiParamStruct.bUseEnhPolForAL && multiParamStruct.bUseEnhPolForGL && multiParamStruct.bUseEnhPolForPC && multiParamStruct.bUseEnhPolForWC && iSearchCatId.ToString() == "6")
+                {
+                    continue;
+                }
+                if (!multiParamStruct.bUseEnhPolForAL && !multiParamStruct.bUseEnhPolForGL && !multiParamStruct.bUseEnhPolForPC && !multiParamStruct.bUseEnhPolForWC && iSearchCatId.ToString() == "21")
+                {
+                    continue;
+                }
+
+                objNewElm = p_objXmlDoc.CreateElement("level");
+                objNewElm.SetAttribute("id", objRdr.GetInt32("CAT_ID").ToString());
+                sCATName = objRdr.GetString("CAT_NAME");
+                strDictResourceValues.TryGetValue(SearchKeyword + Regex.Replace(sCATName, "[^a-zA-Z0-9]+", "").Replace(" ", ""), out sResourceVal);
+                objNewElm.SetAttribute("name", sResourceVal ?? sCATName);
+                if (objRdr.GetInt32("CAT_ID").ToString() == multiParamStruct.iCatId.ToString())
+                {
+                    objNewElm.SetAttribute("selected", "1");
+                }
+                else
+                {
+                    objNewElm.SetAttribute("selected", "0");
+                }
+                objElm.AppendChild(objNewElm);
+            }
+        }
+
+        private int GetStep1ViewData(XmlDocument p_objXmlDoc, int iViewId)
+        {
+            int iCatId = 0;
+            string sSQL = "";
+            XmlElement objElm = null;
+
+            sSQL = "SELECT * FROM SEARCH_VIEW WHERE VIEW_ID = " + iViewId;
+            using (DbReader objRdr = DbFactory.GetDbReader(m_sConnStr, sSQL))
+            {
+                if (objRdr.Read())
+                {
+                    iCatId = objRdr.GetInt32("CAT_ID");
+                    objElm = (XmlElement)p_objXmlDoc.SelectSingleNode("//SearchName");
+                    if (objElm != null)
+                    {
+                        objElm.InnerText = objRdr.GetString("VIEW_NAME");
+                    }
+
+                    objElm = (XmlElement)p_objXmlDoc.SelectSingleNode("//SearchDesc");
+                    if (objElm != null)
+                    {
+                        objElm.InnerText = objRdr.GetString("VIEW_DESC");
+                    }
+
+                    if (objRdr.GetString("VIEW_AT_TABLE") != "")
+                    {
+                        objElm = (XmlElement)p_objXmlDoc.SelectSingleNode("//AdmTable");
+                        if (objElm != null)
+                            objElm.SetAttribute("sysname", objRdr.GetString("VIEW_AT_TABLE"));
+                    }
+
+                    objElm = (XmlElement)p_objXmlDoc.SelectSingleNode("//DefaultChkboxValue");
+                    if (objElm != null)
+                    {
+                        objElm.InnerText = objRdr.GetBoolean("CHECKBOX_FLAG").ToString();
+                    }
+                    objElm = (XmlElement)p_objXmlDoc.SelectSingleNode("//ChkDynamicSearch");
+                    if (objElm != null)
+                    {
+                        objElm.InnerText = objRdr.GetBoolean("DYNAMIC_SEARCH").ToString();
+                    }
+                }
+            }
+            return iCatId;
         }
 
         /// <summary>
@@ -1763,557 +2195,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             }
         }
 
-        /// <summary>
-        ///to meet the R5 needs
-        /// </summary>
-        /// <param name="p_objXmlDoc"></param>
-        /// <returns></returns>
-        public XmlDocument Save(XmlDocument p_objXmlDoc)
-        {
-            int iViewId = 0;
-            int iAdmTableId = 0;
-            int iSearchType = 0;
-            string sSearchName = "";
-            string sSearchDesc = "";
-            string sAdmTable = "";
-            int iDefaultCheckBoxValue = 0;
-            LocalCache objCache = null;
-            DbTransaction objTran = null;
-            DbCommand objCommand = null;
-            int iDynamicSearchValue = 0;
-
-            try
-            {
-                using (DbConnection objConn = DbFactory.GetDbConnection(m_sConnStr))
-                {
-                    objConn.Open();
-                    objCommand = objConn.CreateCommand();
-                    objTran = objConn.BeginTransaction();
-                    objCommand.Transaction = objTran;
-                    objCommand.CommandType = CommandType.Text;
-                    if (p_objXmlDoc.SelectSingleNode("//DefaultChkboxValue").InnerText == "True")
-                    {
-                        iDefaultCheckBoxValue = 1;
-                    }
-                    if (p_objXmlDoc.SelectSingleNode("//ChkDynamicSearch").InnerText == "True")
-                    {
-                        iDynamicSearchValue = 1;
-                    }
-                    iViewId = Conversion.ConvertStrToInteger(p_objXmlDoc.SelectSingleNode("//ViewID").InnerText);
-                    sSearchName = p_objXmlDoc.SelectSingleNode("//SearchName").InnerText;
-
-                    sSearchDesc = p_objXmlDoc.SelectSingleNode("//SearchDesc").InnerText;
-                    if (p_objXmlDoc.SelectSingleNode("//SelectedSearchTypeId").InnerText != "")
-                        iSearchType = Conversion.ConvertStrToInteger(p_objXmlDoc.SelectSingleNode("//SelectedSearchTypeId").InnerText);
-
-                    if (iSearchType == 20)
-                    {
-                        objCache = new LocalCache(m_sConnStr, m_iClientId, configKeys, connectionStrings);
-
-                        if (p_objXmlDoc.SelectSingleNode("//AdmTableSelectedId").InnerText != "")
-                            iAdmTableId = Conversion.ConvertStrToInteger(p_objXmlDoc.SelectSingleNode("//AdmTableSelectedId").InnerText);
-                        sAdmTable = objCache.GetTableName(iAdmTableId);                        
-                    }
-                    if (iViewId == 0)
-                        iViewId = Claims.Common.Utilities.GetNextUID(m_sConnStr, "SEARCH_VIEW", m_iClientId);
-
-                    objCommand.CommandText = "DELETE FROM SEARCH_VIEW WHERE VIEW_ID = " + iViewId;
-                    objCommand.ExecuteNonQuery();
-                    objCommand.CommandText = "INSERT INTO SEARCH_VIEW(VIEW_ID,CAT_ID,VIEW_NAME,VIEW_DESC,VIEW_AT_TABLE,CHECKBOX_FLAG, " +
-                    "DTTM_RCD_ADDED, DTTM_RCD_LAST_UPD, ADDED_BY_USER, UPDATED_BY_USER, DYNAMIC_SEARCH) VALUES (" +
-                        iViewId + "," + iSearchType + ",~VIEW_NAME~, ~VIEW_DESC~ ,~VIEW_AT_TABLE~," + iDefaultCheckBoxValue +
-                        ",'" + Conversion.ToDbDateTime(DateTime.Now) + "', '" + Conversion.ToDbDateTime(DateTime.Now) + "','" +
-                    m_sUser + "', '" + m_sUser + "'," + iDynamicSearchValue + ")";
-                    DbParameter oParam = objCommand.CreateParameter();
-                    oParam.ParameterName = "VIEW_NAME";
-                    oParam.Value = sSearchName;
-                    objCommand.Parameters.Add(oParam);
-                    oParam = objCommand.CreateParameter();
-                    oParam.ParameterName = "VIEW_DESC";
-                    oParam.Value = sSearchDesc;
-                    objCommand.Parameters.Add(oParam);
-                    oParam = objCommand.CreateParameter();
-                    oParam.ParameterName = "VIEW_AT_TABLE";
-                    oParam.Value = sAdmTable;
-                    objCommand.Parameters.Add(oParam);
-                    objCommand.ExecuteNonQuery();
-
-                    objCommand.CommandText = "DELETE FROM SEARCH_VIEW_DEF WHERE VIEW_ID = " + iViewId;
-                    objCommand.ExecuteNonQuery();
-                    SaveXml(p_objXmlDoc, objCommand, iViewId);
-                    SaveInnerXml(p_objXmlDoc, objCommand, iViewId);
-                    DeleteSavedGridStateForAllUsers(iViewId);
-                    objTran.Commit();
-                }
-             
-                return p_objXmlDoc;
-            }
-            catch (Exception p_objEx)
-            {
-                if (objTran != null)
-                    objTran.Rollback();
-
-                throw new RMAppException(Globalization.GetString("SearchWizard.Save.SaveErr", m_iClientId), p_objEx);
-            }
-            finally
-            {
-                objCommand = null;
-                if (objTran != null)
-                {
-                    objTran.Dispose();
-                }
-                if (objCache != null)
-                {
-                    objCache.Dispose();
-                }
-            }
-        }
-
-        /// <summary>
-        /// Saves the data for Search Wizard
-        /// </summary>
-        /// <param name="p_objXmlDoc">Input xml document with data</param>
-        /// <returns>Returns the saved xml data</returns>
-        public XmlDocument Save_Old(XmlDocument p_objXmlDoc)
-        {
-            int iViewId = 0;
-            int iAdmTableId = 0;
-            int iSearchType = 0;
-            string sSearchName = "";
-            string sSearchDesc = "";
-            string sAdmTable = "";
-            LocalCache objCache = null;
-            XmlElement objElm = null;
-            DbTransaction objTran = null;
-            DbCommand objCommand = null;
-
-            try
-            {
-                using (DbConnection objConn = DbFactory.GetDbConnection(m_sConnStr))
-                {
-                    objConn.Open();
-                    objCommand = objConn.CreateCommand();
-                    objTran = objConn.BeginTransaction();
-                    objCommand.Transaction = objTran;
-                    objCommand.CommandType = CommandType.Text;
-
-                    iViewId = Conversion.ConvertStrToInteger(p_objXmlDoc.SelectSingleNode("//ViewID").InnerText);
-                    sSearchName = p_objXmlDoc.SelectSingleNode("//control[@name='SearchName']").InnerText;
-                    sSearchDesc = p_objXmlDoc.SelectSingleNode("//control[@name='SearchDesc']").InnerText;
-                    iSearchType = Conversion.ConvertObjToInt(((XmlElement)p_objXmlDoc.SelectSingleNode(", m_iClientId//control[@name='SearchType']/level[@selected='1']")).GetAttribute("id"), m_iClientId);
-
-                    if (iSearchType == 20)
-                    {
-                        objCache = new LocalCache(m_sConnStr, m_iClientId, configKeys, connectionStrings);
-                        objElm = (XmlElement)p_objXmlDoc.SelectSingleNode("//control[@name='AdmTable']/level[@selected='1']");
-                        if (objElm != null)
-                        {
-                            iAdmTableId = Conversion.ConvertStrToInteger(objElm.GetAttribute("id"));
-                        }
-
-                        sAdmTable = objCache.GetTableName(iAdmTableId);                        
-                    }
-
-                    if (iViewId == 0)
-                    {
-                        iViewId = Claims.Common.Utilities.GetNextUID(m_sConnStr, "SEARCH_VIEW", m_iClientId);
-                    }
-
-                    // Commit SEARCH_VIEW record
-                    objCommand.CommandText = "DELETE FROM SEARCH_VIEW WHERE VIEW_ID = " + iViewId;
-                    objCommand.ExecuteNonQuery();
-                    objCommand.CommandText = "INSERT INTO SEARCH_VIEW(VIEW_ID,CAT_ID,VIEW_NAME,VIEW_DESC,VIEW_AT_TABLE) VALUES (" +
-                        iViewId + "," + iSearchType + ",'" + sSearchName + "','" + sSearchDesc + "','" + sAdmTable + "')";
-                    objCommand.ExecuteNonQuery();
-
-                    // Write SEARCH_VIEW_DEF field records
-                    objCommand.CommandText = "DELETE FROM SEARCH_VIEW_DEF WHERE VIEW_ID = " + iViewId;
-                    objCommand.ExecuteNonQuery();
-                }
-
-                SaveXml(p_objXmlDoc, objCommand, iViewId);
-                SaveInnerXml(p_objXmlDoc, objCommand, iViewId);
-
-                objTran.Commit();
-                return p_objXmlDoc;
-            }
-            catch (Exception p_objEx)
-            {
-                if (objTran != null)
-                {
-                    objTran.Rollback();
-                }
-
-                throw new RMAppException(Globalization.GetString("SearchWizard.Save.SaveErr", m_iClientId), p_objEx);
-            }
-            finally
-            {
-                objCommand = null;
-                if (objTran != null)
-                {
-                    objTran.Dispose();
-                }
-                if (objCache != null)
-                {
-                    objCache.Dispose();
-                }
-
-                objElm = null;
-            }
-        }
-
-        /// <summary>
-        /// Deletes the state of the saved grid for all the users
-        /// </summary>
-        /// <param name="viewId">The view identifier.</param>
-        private void DeleteSavedGridStateForAllUsers(int viewId)
-        {
-            StringBuilder strSQL = null;
-            string p_sGridId = string.Empty;
-            Dictionary<string, object> dictParams = null;
-            try
-            {
-                string p_ViewConstring = this.objConfig.GetViewConnectionString(this.m_iClientId);
-                p_sGridId = "search_" + viewId;
-                strSQL = new StringBuilder();
-                dictParams = new Dictionary<string, object>();
-                strSQL.AppendFormat("DELETE FROM USER_GRID_STATE WHERE GRIDID={0} AND DSNID={1}", "~GRIDID~", "~DSNID~");
-                dictParams.Add("GRIDID", p_sGridId);
-                dictParams.Add("DSNID", this.m_iDSNId);
-                DbFactory.ExecuteNonQuery(p_ViewConstring, strSQL.ToString(), dictParams);
-            }
-			catch (Exception)
-            {
-				throw;
-            }
-            finally
-            {
-                strSQL = null;
-                dictParams = null;
-            }
-        }
-
-        private void GetAdmTrckStepSqlData(XmlDocument p_objXmlDoc, XmlElement objElm, LocalCache objCache, Dictionary<string, string> strDictResourceValues, int iTableId)
-        {
-            string sQl = "";
-            const string SearchKeyword = "srh";
-            XmlElement objNewElm = null;
-            string sResourceVal = string.Empty;
-
-            
-            sQl = @"SELECT GLOSSARY.TABLE_ID, GLOSSARY.SYSTEM_TABLE_NAME, GLOSSARY_TEXT.TABLE_NAME FROM GROUP_PERMISSIONS,GLOSSARY_TEXT,GLOSSARY WHERE GROUP_PERMISSIONS.FUNC_ID =  5000000 + GLOSSARY.TABLE_ID*20	AND	GLOSSARY.GLOSSARY_TYPE_CODE IN (468," + objCache.GetCodeId("12", "GLOSSARY_TYPES") + ") AND GLOSSARY_TEXT.TABLE_ID=GLOSSARY.TABLE_ID AND GLOSSARY_TEXT.LANGUAGE_CODE=1033 AND GROUP_PERMISSIONS.GROUP_ID =" + m_iGroupId + " ORDER BY TABLE_NAME";
-			using DbReader objRdr = DbFactory.GetDbReader(m_sConnStr, sQl);
-			while (objRdr.Read())
-			{
-				objNewElm = p_objXmlDoc.CreateElement("level");
-				objNewElm.SetAttribute("id", objRdr.GetInt("TABLE_ID").ToString());
-
-				strDictResourceValues.TryGetValue(SearchKeyword + Regex.Replace(objRdr.GetString("TABLE_NAME"), "[^a-zA-Z0-9]+", "").Replace(" ", ""), out sResourceVal);
-				objNewElm.SetAttribute("name", sResourceVal ?? objRdr.GetString("TABLE_NAME"));
-				objNewElm.SetAttribute("sysname", objRdr.GetString("SYSTEM_TABLE_NAME"));
-				if (objRdr.GetInt("TABLE_ID").ToString() == iTableId.ToString())
-					objNewElm.SetAttribute("selected", "1");
-				else
-					objNewElm.SetAttribute("selected", "0");
-				objElm.AppendChild(objNewElm);
-			}			
-        }
-
-        private int GetStep1OldViewData(XmlDocument p_objXmlDoc, int iViewId)
-        {
-            int iCatId = 0;
-            string sSQL = "";
-            XmlElement objElm = null;
-            
-            sSQL = "SELECT * FROM SEARCH_VIEW WHERE VIEW_ID = " + iViewId;
-            using (DbReader objRdr = DbFactory.GetDbReader(m_sConnStr, sSQL))
-            {
-                if (objRdr.Read())
-                {
-                    iCatId = objRdr.GetInt32("CAT_ID");
-                    objElm = (XmlElement)p_objXmlDoc.SelectSingleNode("//control[@name='SearchName']");
-                    if (objElm != null)
-                    {
-                        objElm.InnerText = objRdr.GetString("VIEW_NAME");
-                    }
-
-                    objElm = (XmlElement)p_objXmlDoc.SelectSingleNode("//control[@name='SearchDesc']");
-                    if (objElm != null)
-                    {
-                        objElm.InnerText = objRdr.GetString("VIEW_DESC");
-                    }
-
-                    if (objRdr.GetString("VIEW_AT_TABLE") != "")
-                    {
-                        objElm = (XmlElement)p_objXmlDoc.SelectSingleNode("//control[@name='AdmTable']");
-                        if (objElm != null)
-                            objElm.SetAttribute("sysname", objRdr.GetString("VIEW_AT_TABLE"));
-                    }
-                }
-            }
-
-                return iCatId;
-        }
-
-        private void GetStep1OldSqlData(XmlDocument p_objXmlDoc, int iCatId)
-        {
-            XmlElement objNewElm = null;
-            XmlElement objElm = null;
-            bool bUseEnhPol = false;
-            SysSettings objSys = null;
-            string sSQL = "";
-
-            
-            objElm = (XmlElement)p_objXmlDoc.SelectSingleNode("//control[@name='SearchType']");
-            sSQL = "SELECT CAT_ID,CAT_NAME FROM SEARCH_CAT ORDER BY CAT_ID";
-			using DbReader objRdr = DbFactory.GetDbReader(m_sConnStr, sSQL);
-			objSys = new SysSettings(m_sConnStr, m_iClientId, configKeys, connectionStrings);
-			bUseEnhPol = Conversion.ConvertLongToBool(objSys.UseEnhPolFlag, m_iClientId);
-            while (objRdr.Read())
-            {
-                if (bUseEnhPol && (objRdr.GetInt32("CAT_ID").ToString() == (string)"6"))
-                {
-                    continue;
-                }
-                if (!bUseEnhPol && (objRdr.GetInt32("CAT_ID").ToString() == (string)"21"))
-                {
-                    continue;
-                }
-                        objNewElm = p_objXmlDoc.CreateElement("level");
-                        objNewElm.SetAttribute("id", objRdr.GetInt32("CAT_ID").ToString());
-                        objNewElm.SetAttribute("name", objRdr.GetString("CAT_NAME").ToString());
-                        if (objRdr.GetInt32("CAT_ID").ToString() == iCatId.ToString())
-                            objNewElm.SetAttribute("selected", "1");
-                        else
-                            objNewElm.SetAttribute("selected", "0");
-                        objElm.AppendChild(objNewElm);
-                }
-            }
-
-        private int GetStep1ViewData(XmlDocument p_objXmlDoc, int iViewId)
-        {
-            int iCatId = 0;
-            string sSQL = "";
-            XmlElement objElm = null;
-            
-            sSQL = "SELECT * FROM SEARCH_VIEW WHERE VIEW_ID = " + iViewId;
-            using (DbReader objRdr = DbFactory.GetDbReader(m_sConnStr, sSQL))
-            {
-                if (objRdr.Read())
-                {
-                    iCatId = objRdr.GetInt32("CAT_ID");
-                    objElm = (XmlElement)p_objXmlDoc.SelectSingleNode("//SearchName");
-                    if (objElm != null)
-                    {
-                        objElm.InnerText = objRdr.GetString("VIEW_NAME");
-                    }
-
-                    objElm = (XmlElement)p_objXmlDoc.SelectSingleNode("//SearchDesc");
-                    if (objElm != null)
-                    {
-                        objElm.InnerText = objRdr.GetString("VIEW_DESC");
-                    }
-
-                    if (objRdr.GetString("VIEW_AT_TABLE") != "")
-                    {
-                        objElm = (XmlElement)p_objXmlDoc.SelectSingleNode("//AdmTable");
-                        if (objElm != null)
-                            objElm.SetAttribute("sysname", objRdr.GetString("VIEW_AT_TABLE"));
-                    }
-
-                    objElm = (XmlElement)p_objXmlDoc.SelectSingleNode("//DefaultChkboxValue");
-                    if (objElm != null)
-                    {
-                        objElm.InnerText = objRdr.GetBoolean("CHECKBOX_FLAG").ToString();
-                    }
-                    objElm = (XmlElement)p_objXmlDoc.SelectSingleNode("//ChkDynamicSearch");
-                    if (objElm != null)
-                    {
-                        objElm.InnerText = objRdr.GetBoolean("DYNAMIC_SEARCH").ToString();
-                    }
-                }
-            }
-                return iCatId;
-        }
-
-        private void GetStep1SqlData(XmlDocument p_objXmlDoc, XmlElement objElm,
-        DbReader objRdr, Dictionary<string, string> strDictResourceValues, MultiParamStruct multiParamStruct)
-        {
-            XmlElement objNewElm = null;
-            int iSearchCatId = 0;
-            string sCATName = string.Empty;
-            string sResourceVal = string.Empty;
-            const string SearchKeyword = "srh";
-
-            while (objRdr.Read())
-            {
-                iSearchCatId = Conversion.ConvertObjToInt(objRdr.GetInt32("CAT_ID"), m_iClientId);
-                if (multiParamStruct.bUseEnhPolForAL && multiParamStruct.bUseEnhPolForGL && multiParamStruct.bUseEnhPolForPC && multiParamStruct.bUseEnhPolForWC && iSearchCatId.ToString() == "6")
-                {
-                    continue;
-                }
-                if (!multiParamStruct.bUseEnhPolForAL && !multiParamStruct.bUseEnhPolForGL && !multiParamStruct.bUseEnhPolForPC && !multiParamStruct.bUseEnhPolForWC && iSearchCatId.ToString() == "21")
-                {
-                    continue;
-                }
-
-                objNewElm = p_objXmlDoc.CreateElement("level");
-                objNewElm.SetAttribute("id", objRdr.GetInt32("CAT_ID").ToString());
-                sCATName = objRdr.GetString("CAT_NAME");
-                strDictResourceValues.TryGetValue(SearchKeyword + Regex.Replace(sCATName, "[^a-zA-Z0-9]+", "").Replace(" ", ""), out sResourceVal);
-                objNewElm.SetAttribute("name", sResourceVal ?? sCATName);
-                if (objRdr.GetInt32("CAT_ID").ToString() == multiParamStruct.iCatId.ToString())
-                {
-                    objNewElm.SetAttribute("selected", "1");
-                }
-                else
-                {
-                    objNewElm.SetAttribute("selected", "0");
-                }
-                objElm.AppendChild(objNewElm);
-            }
-        }
-
-        private void SaveXml(XmlDocument p_objXmlDoc, DbCommand objCommand, int iViewId)
-        {
-            XmlElement objElm = null;
-            string sCodeIds = "";
-            string[] arrCodes;
-
-            objElm = (XmlElement)p_objXmlDoc.SelectSingleNode("//SrchList");
-            if (objElm != null)
-            {
-                sCodeIds = objElm.InnerText;
-                if (sCodeIds.Trim() != "")
-                {
-                    arrCodes = new string[1];
-                    if (sCodeIds.Contains("|"))
-                        arrCodes = sCodeIds.Split('|');
-                    else
-                        arrCodes[0] = sCodeIds;
-                    SaveData(objCommand, arrCodes, iViewId);
-                }
-            }
-
-        }
-
-        private void SaveData(DbCommand objCommand, string[] arrCodes, int iViewId)
-        {
-            int iSeqNo = 0;
-            string sIsRequired;
-            string sTemp;
-            string[] arrAttributes;
-
-            
-            for (int i = 0; i < arrCodes.Length; i++)
-            {
-                sIsRequired = "0";
-                sTemp = arrCodes[i].Trim();
-                arrAttributes = new string[1];
-                if (sTemp.Contains("_"))
-                    arrAttributes = sTemp.Split('_');
-                else
-                    arrAttributes[0] = sTemp;
-                if (sTemp.Contains("^"))
-                {
-                    sIsRequired = "-" + sTemp.Substring(0, 1);                    
-                    arrAttributes[0] = arrAttributes[0].Substring(2);
-                }
-
-                    int iFieldId = Conversion.ConvertStrToInteger(arrAttributes[0]);
-                    int iSupFldFlg = Conversion.ConvertStrToInteger(arrAttributes[2]);
-
-                    if (iSupFldFlg == 0)
-                    {
-                        objCommand.CommandText = "INSERT INTO SEARCH_VIEW_DEF(VIEW_ID,FIELD_ID,SEQ_NUM,ITEM_TYPE,SUPP_FIELD_FLAG, QUERY_FIELD_TYPE, IS_REQUIRED) VALUES (" +
-                            iViewId + "," + iFieldId + "," + (iSeqNo + 1) + ",0,0," + Conversion.ConvertStrToInteger(arrAttributes[3]) + "," + sIsRequired + ")";
-                        objCommand.ExecuteNonQuery();
-                    }
-                    else
-                    {
-                        objCommand.CommandText = "INSERT INTO SEARCH_VIEW_DEF(VIEW_ID,FIELD_ID,SEQ_NUM,ITEM_TYPE,SUPP_FIELD_FLAG,IS_REQUIRED) VALUES (" +
-                            iViewId + "," + iFieldId + "," + (iSeqNo + 1) + ",0,-1," + sIsRequired + ")";
-                        objCommand.ExecuteNonQuery();
-                    }
-                    iSeqNo++;
-            }
-        }
-
-        private void SaveInnerXml(XmlDocument p_objXmlDoc, DbCommand objCommand, int iViewId)
-        {
-            XmlElement objElm = null;
-            string sCodeIds = "";
-            string[] arrCodes;
-
-            objElm = (XmlElement)p_objXmlDoc.SelectSingleNode("//DispList");
-            if (objElm != null)
-            {
-                sCodeIds = objElm.InnerText;
-                if (sCodeIds.Trim() != "")
-                {
-                    arrCodes = new string[1];
-                    if (sCodeIds.Contains("|"))
-                        arrCodes = sCodeIds.Split('|');
-                    else
-                        arrCodes[0] = sCodeIds;
-                    SaveDispListData(objCommand, arrCodes, iViewId);
-
-                }
-            }
-
-            objCommand.CommandText = "DELETE FROM SEARCH_VIEW_PERM WHERE VIEW_ID = " + iViewId;
-            objCommand.ExecuteNonQuery();
-
-            objElm = (XmlElement)p_objXmlDoc.SelectSingleNode("//AllUsers");
-            if (objElm.InnerText == "AllUsers")
-            {
-                objCommand.CommandText = "INSERT INTO SEARCH_VIEW_PERM(VIEW_ID,USER_ID,GROUP_ID) VALUES (" + iViewId + ",0,0)";
-                objCommand.ExecuteNonQuery();
-            }
-            else
-            {
-                SaveAllUsersData(p_objXmlDoc, objCommand, iViewId);
-            }
-        }
-
-        private void SaveDispListData(DbCommand objCommand, string[] arrCodes, int iViewId)
-        {
-            int iSeqNo = 0;
-            string sTemp = "";
-            string[] arrAttributes;
-
-            for (int i = 0; i < arrCodes.Length; i++)
-            {
-                sTemp = arrCodes[i].Trim();
-                arrAttributes = new string[1];
-                if (sTemp.Contains("_"))
-                    arrAttributes = sTemp.Split('_');
-                else
-                    arrAttributes[0] = sTemp;
-                if (sTemp.Contains("^"))
-                {
-                    arrAttributes[0] = arrAttributes[0].Substring(2);
-                }
-                int iFieldId = Conversion.ConvertStrToInteger(arrAttributes[0]);
-                int iSupFldFlg = Conversion.ConvertStrToInteger(arrAttributes[2]);
-
-                if (iSupFldFlg == 0)
-                {
-
-                    objCommand.CommandText = "INSERT INTO SEARCH_VIEW_DEF(VIEW_ID,FIELD_ID,SEQ_NUM,ITEM_TYPE,SUPP_FIELD_FLAG, QUERY_FIELD_TYPE) VALUES (" +
-                            iViewId + "," + iFieldId + "," + (iSeqNo + 1) + ",1,0,null" + ")";
-                    objCommand.ExecuteNonQuery();
-                }
-                else
-                {
-                    objCommand.CommandText = "INSERT INTO SEARCH_VIEW_DEF(VIEW_ID,FIELD_ID,SEQ_NUM,ITEM_TYPE,SUPP_FIELD_FLAG) VALUES (" +
-                        iViewId + "," + iFieldId + "," + (iSeqNo + 1) + ",1,-1)";
-                    objCommand.ExecuteNonQuery();
-                }
-                iSeqNo++;
-            }
-
-        }
         private void SaveAllUsersData(XmlDocument p_objXmlDoc, DbCommand objCommand, int iViewId)
         {
             XmlElement objElm = null;
@@ -2358,6 +2239,147 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     iViewId + ",0," + Conversion.ConvertStrToInteger(arrAttributes[1]) + ")";
 
             objCommand.ExecuteNonQuery();
+        }
+
+        private void SaveData(DbCommand objCommand, string[] arrCodes, int iViewId)
+        {
+            int iSeqNo = 0;
+            string sIsRequired;
+            string sTemp;
+            string[] arrAttributes;
+
+
+            for (int i = 0; i < arrCodes.Length; i++)
+            {
+                sIsRequired = "0";
+                sTemp = arrCodes[i].Trim();
+                arrAttributes = new string[1];
+                if (sTemp.Contains("_"))
+                    arrAttributes = sTemp.Split('_');
+                else
+                    arrAttributes[0] = sTemp;
+                if (sTemp.Contains("^"))
+                {
+                    sIsRequired = "-" + sTemp.Substring(0, 1);
+                    arrAttributes[0] = arrAttributes[0].Substring(2);
+                }
+
+                int iFieldId = Conversion.ConvertStrToInteger(arrAttributes[0]);
+                int iSupFldFlg = Conversion.ConvertStrToInteger(arrAttributes[2]);
+
+                if (iSupFldFlg == 0)
+                {
+                    objCommand.CommandText = "INSERT INTO SEARCH_VIEW_DEF(VIEW_ID,FIELD_ID,SEQ_NUM,ITEM_TYPE,SUPP_FIELD_FLAG, QUERY_FIELD_TYPE, IS_REQUIRED) VALUES (" +
+                        iViewId + "," + iFieldId + "," + (iSeqNo + 1) + ",0,0," + Conversion.ConvertStrToInteger(arrAttributes[3]) + "," + sIsRequired + ")";
+                    objCommand.ExecuteNonQuery();
+                }
+                else
+                {
+                    objCommand.CommandText = "INSERT INTO SEARCH_VIEW_DEF(VIEW_ID,FIELD_ID,SEQ_NUM,ITEM_TYPE,SUPP_FIELD_FLAG,IS_REQUIRED) VALUES (" +
+                        iViewId + "," + iFieldId + "," + (iSeqNo + 1) + ",0,-1," + sIsRequired + ")";
+                    objCommand.ExecuteNonQuery();
+                }
+                iSeqNo++;
+            }
+        }
+
+        private void SaveDispListData(DbCommand objCommand, string[] arrCodes, int iViewId)
+        {
+            int iSeqNo = 0;
+            string sTemp = "";
+            string[] arrAttributes;
+
+            for (int i = 0; i < arrCodes.Length; i++)
+            {
+                sTemp = arrCodes[i].Trim();
+                arrAttributes = new string[1];
+                if (sTemp.Contains("_"))
+                    arrAttributes = sTemp.Split('_');
+                else
+                    arrAttributes[0] = sTemp;
+                if (sTemp.Contains("^"))
+                {
+                    arrAttributes[0] = arrAttributes[0].Substring(2);
+                }
+                int iFieldId = Conversion.ConvertStrToInteger(arrAttributes[0]);
+                int iSupFldFlg = Conversion.ConvertStrToInteger(arrAttributes[2]);
+
+                if (iSupFldFlg == 0)
+                {
+
+                    objCommand.CommandText = "INSERT INTO SEARCH_VIEW_DEF(VIEW_ID,FIELD_ID,SEQ_NUM,ITEM_TYPE,SUPP_FIELD_FLAG, QUERY_FIELD_TYPE) VALUES (" +
+                            iViewId + "," + iFieldId + "," + (iSeqNo + 1) + ",1,0,null" + ")";
+                    objCommand.ExecuteNonQuery();
+                }
+                else
+                {
+                    objCommand.CommandText = "INSERT INTO SEARCH_VIEW_DEF(VIEW_ID,FIELD_ID,SEQ_NUM,ITEM_TYPE,SUPP_FIELD_FLAG) VALUES (" +
+                        iViewId + "," + iFieldId + "," + (iSeqNo + 1) + ",1,-1)";
+                    objCommand.ExecuteNonQuery();
+                }
+                iSeqNo++;
+            }
+
+        }
+
+        private void SaveInnerXml(XmlDocument p_objXmlDoc, DbCommand objCommand, int iViewId)
+        {
+            XmlElement objElm = null;
+            string sCodeIds = "";
+            string[] arrCodes;
+
+            objElm = (XmlElement)p_objXmlDoc.SelectSingleNode("//DispList");
+            if (objElm != null)
+            {
+                sCodeIds = objElm.InnerText;
+                if (sCodeIds.Trim() != "")
+                {
+                    arrCodes = new string[1];
+                    if (sCodeIds.Contains("|"))
+                        arrCodes = sCodeIds.Split('|');
+                    else
+                        arrCodes[0] = sCodeIds;
+                    SaveDispListData(objCommand, arrCodes, iViewId);
+
+                }
+            }
+
+            objCommand.CommandText = "DELETE FROM SEARCH_VIEW_PERM WHERE VIEW_ID = " + iViewId;
+            objCommand.ExecuteNonQuery();
+
+            objElm = (XmlElement)p_objXmlDoc.SelectSingleNode("//AllUsers");
+            if (objElm.InnerText == "AllUsers")
+            {
+                objCommand.CommandText = "INSERT INTO SEARCH_VIEW_PERM(VIEW_ID,USER_ID,GROUP_ID) VALUES (" + iViewId + ",0,0)";
+                objCommand.ExecuteNonQuery();
+            }
+            else
+            {
+                SaveAllUsersData(p_objXmlDoc, objCommand, iViewId);
+            }
+        }
+
+        private void SaveXml(XmlDocument p_objXmlDoc, DbCommand objCommand, int iViewId)
+        {
+            XmlElement objElm = null;
+            string sCodeIds = "";
+            string[] arrCodes;
+
+            objElm = (XmlElement)p_objXmlDoc.SelectSingleNode("//SrchList");
+            if (objElm != null)
+            {
+                sCodeIds = objElm.InnerText;
+                if (sCodeIds.Trim() != "")
+                {
+                    arrCodes = new string[1];
+                    if (sCodeIds.Contains("|"))
+                        arrCodes = sCodeIds.Split('|');
+                    else
+                        arrCodes[0] = sCodeIds;
+                    SaveData(objCommand, arrCodes, iViewId);
+                }
+            }
+
         }
 
         private void SetSubParentUseEnhancePol(XmlDocument p_objXmlDoc, Dictionary<string, string> sFieldsCollection, Dictionary<string, string> strDictResourceValues, string sCatName, ref XmlElement objParentSrch, ref XmlElement objParentDisp)
@@ -2409,6 +2431,15 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 objParentSrch.AppendChild(objNewElm);
                 objParentDisp.AppendChild(objNewElm);
             }
+        }
+
+        private struct MultiParamStruct
+        {
+            public bool bUseEnhPolForAL;
+            public bool bUseEnhPolForGL;
+            public bool bUseEnhPolForPC;
+            public bool bUseEnhPolForWC;
+            public int iCatId;
         }
     }
 }
