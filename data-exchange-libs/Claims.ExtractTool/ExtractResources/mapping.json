@@ -4781,7 +4781,8 @@
               "exportformat": "EXCEL",
               "exportfolder": "TextPortAPFiles",
               "exportfilename": "1099Org",
-              "logfilename": "1099Log",
+              "validationlogfilename": "1099ValidationLog",
+              "informationlogfilename": "1099Log",
               "createjobfolder": false,
               "CopyJobLogs": false,
               "AppendDateTime": true

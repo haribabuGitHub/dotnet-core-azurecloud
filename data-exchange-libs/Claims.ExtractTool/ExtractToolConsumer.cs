@@ -89,6 +89,8 @@ namespace Claims.ExtractTool
                 {
                     logService.WriteProcessLog(null);
                     logService.WriteValidationLog(null);
+                    logService.WriteInformationLog(null);
+
                 }
                 throw;
             }
@@ -395,6 +397,7 @@ namespace Claims.ExtractTool
             oGlobals.ValidationLogCollection = new List<string>();
             oGlobals.ProcessLogFileName = "Processlog.txt";
             oGlobals.ValidationLogFileName = "ValidationErrors.txt";
+            oGlobals.InformationLogFileName = "1099Log.txt";
             oGlobals.TotalRows = 0;//pending
             oGlobals.ExtractFileDetails = new List<FileDetails>();
             oGlobals.APIResponse = new Dictionary<string, ExtractToolResponse>();

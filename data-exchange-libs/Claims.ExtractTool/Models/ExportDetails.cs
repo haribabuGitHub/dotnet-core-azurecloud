@@ -42,6 +42,8 @@
         /// </summary>
         public bool CopyJobLogs { get; set; } = false;
 
-        public string LogFileName { get; set; }
+        public string ValidationLogFileName { get; set; }
+        public string InformationLogFileName { get; set; }
+
     }
 }

@@ -471,6 +471,7 @@ namespace Claims.ExtractTool.Services
                     _logService.AddProcessLog(Globalization.GetString("Claims.Scheduler.ExtractTool.ErrorForPreExtract", Convert.ToInt32(_Globals.ClientId), _Globals.LanguageCode) + _helper.GetCommaSeparatedString(GetScriptErrors(preResponse.Errors)), (int)LogType.Error);
                 }
                 AddScriptValidationLogs(preResponse.Errors);
+                AddScriptInformationLogs(preResponse.Errors);
             }
         }
         private void WriteBlankFilesWhenNoData(Mapping _mapping, Dictionary<string, IFormatterService> ExportFormmaters)
@@ -479,14 +480,26 @@ namespace Claims.ExtractTool.Services
         }
         private void AddScriptValidationLogs(Dictionary<string, List<string>> logs)
         {
-            foreach (var logKey in logs.Select(logKey => logKey.Key))
+            var logList = logs.Select(logKey => logKey.Key).Where(logKey => _Globals.ExtractValidationLogKeys.Contains(logKey)).Select(logKey => logs[logKey].Select(log => (logKey, log))).ToList();
+            if (logList.Count > 0)
             {
-              
-                foreach (var log in logs[logKey])
+                foreach (var validationlog in logList.SelectMany(x => x).Select(x => x).Select(x => x))
                 {
-                    _logService.AddValidationLog(log, logKey);
+                    _logService.AddValidationLog(validationlog.log, validationlog.logKey);
+
                 }
-                
+            }
+        }
+        private void AddScriptInformationLogs(Dictionary<string, List<string>> logs)
+        {
+            var logList = logs.Select(logKey => logKey.Key).Where(logKey => _Globals.ExtractInformationLogKeys.Contains(logKey)).Select(logKey => logs[logKey].Select(log => (logKey, log))).ToList();
+            if (logList.Count > 0)
+            {
+                foreach (var informationlog in logList.SelectMany(x => x).Select(x => x).Select(x => x))
+                {
+                    _logService.AddInformationLog(informationlog.log, informationlog.logKey);
+
+                }
             }
         }
         private static bool ShouldAddDisplayField(string FieldLink, bool SendToSearchApi)
@@ -571,6 +584,8 @@ namespace Claims.ExtractTool.Services
                     _logService.AddProcessLog(Globalization.GetString("Claims.Scheduler.ExtractTool.PostExtractEvents", Convert.ToInt32(_Globals.ClientId), _Globals.LanguageCode) + _helper.GetCommaSeparatedString(GetScriptErrors(reResponsePostExtract.Errors)),(int)LogType.Error);
                     }
                     AddScriptValidationLogs(reResponsePostExtract.Errors);
+                    AddScriptInformationLogs(reResponsePostExtract.Errors);
+
                 }
             }   
         }
@@ -744,13 +759,19 @@ namespace Claims.ExtractTool.Services
                 _helper.ReplacePropertyWithDynamicValue(ref FileNAme);
                 x.ExportFileName = FileNAme;
                 ExportFormmaters[x.ExportFormat].WriteDocument(x);
-                if (!string.IsNullOrEmpty(x.LogFileName))
+                if (!string.IsNullOrEmpty(x.ValidationLogFileName))
                 {
-                    _Globals.ValidationLogFileName = x.LogFileName.Replace(".", "") + ".txt";
+                    _Globals.ValidationLogFileName = x.ValidationLogFileName.Replace(".", "") + ".txt";
+                }
+                if (!string.IsNullOrEmpty(x.InformationLogFileName))
+                {
+                    _Globals.InformationLogFileName = x.InformationLogFileName.Replace(".", "") + ".txt";
                 }
 
                 _logService.WriteProcessLog(x);
                 _logService.WriteValidationLog(x);
+                _logService.WriteInformationLog(x);
+
                 if (x.CopyJobLogs && !_Globals.IsAPIExport)
                 {
                     _fileService.UploadLogFiles(x);

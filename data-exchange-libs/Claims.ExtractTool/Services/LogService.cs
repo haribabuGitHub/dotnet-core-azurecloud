@@ -13,6 +13,7 @@ namespace Claims.ExtractTool.Services
     {        
         private readonly List<string> ProcessLogCollection;
         private readonly Dictionary<string, List<string>> ValidationLogCollection;        
+        private readonly Dictionary<string, List<string>> InformationLogCollection;
         private readonly Globals _globals;
         public ILogger Logger { get; set; }
         public LogService(Globals globals, ILogger logger)
@@ -21,6 +22,7 @@ namespace Claims.ExtractTool.Services
             _globals = globals;            
             ProcessLogCollection = _globals.ProcessLogCollection;
             ValidationLogCollection = new Dictionary<string, List<string>>(StringComparer.CurrentCultureIgnoreCase);            
+            InformationLogCollection = new Dictionary<string, List<string>>(StringComparer.CurrentCultureIgnoreCase);
         }        
         
         private string AppendDateTimeToFileName(string FileNameWithExtension, ExportDetails ExportDetails)
@@ -121,6 +123,49 @@ namespace Claims.ExtractTool.Services
             }
         }
 
+        public void WriteInformationLog(ExportDetails exportDetails)
+        {
+
+            if (_globals.IsAPIExport)
+            {
+                if (_globals.APIResponse.TryGetValue(_globals.Module, out ExtractToolResponse globalsmodule))
+                {
+                    globalsmodule.InformationLogs = InformationLogCollection;
+                }
+                else
+                {
+                    ExtractToolResponse modelresponse = new ExtractToolResponse();
+                    modelresponse.InformationLogs = InformationLogCollection;
+                    _globals.APIResponse.Add(_globals.Module, modelresponse);
+                }
+            }
+            else
+            {
+                string OutputLogDirectory = _globals.AppSettings.OutputLogDirectory;
+                if (InformationLogCollection.Count > 0 && !Directory.Exists(OutputLogDirectory))
+                {
+                    Directory.CreateDirectory(OutputLogDirectory);
+                }
+                string FileName = _globals.InformationLogFileName;
+                if (exportDetails != null && exportDetails.AppendDateTime)
+                {
+                    FileName = FileName = AppendDateTimeToFileName(_globals.InformationLogFileName, exportDetails);
+                }
+                var outfile = Path.Join(OutputLogDirectory, FileName);
+                List<string> informationLogs = GetInformationLogCollectionFromDictionary();
+                if (InformationLogCollection.Count > 0)
+                {
+                    File.AppendAllLines(outfile, informationLogs);
+                }
+                if (!_globals.ExtractFileDetails.Any(x => x.FileName.Contains(FileName)))
+                {
+                    _globals.ExtractFileDetails.Add(new FileDetails() { FileName = FileName, FileTypeEnum = Enums.FileType.LOG, FullFilePath = outfile });
+                }
+
+                InformationLogCollection.Clear();
+            }
+        }
+
         private List<string> GetValidationLogCollectionFromDictionary()
         {
             List<string> validationLogs = new List<string>();
@@ -129,6 +174,16 @@ namespace Claims.ExtractTool.Services
                 validationLogs.AddRange(logs.Value);
             }
             return validationLogs;
+        }
+
+        private List<string> GetInformationLogCollectionFromDictionary()
+        {
+            List<string> informationLogs = new List<string>();
+            foreach (KeyValuePair<string, List<string>> logs in InformationLogCollection)
+            {
+                informationLogs.AddRange(logs.Value);
+            }
+            return informationLogs;
         }
 
         /// <summary>
@@ -180,6 +235,25 @@ namespace Claims.ExtractTool.Services
             }            
             
         }        
+
+        /// <summary>
+        /// Generates information log. 
+        /// </summary>
+        /// <param name="content">the information message.</param>
+        /// <param name="UniqueKeyValue">the unique key or primary key or unique identifier for which the log is being generated.</param>
+        public void AddInformationLog(string content, string UniqueKeyValue)
+        {
+            if (InformationLogCollection.TryGetValue(UniqueKeyValue, out List<string> value))
+            {
+                List<string> informationLogs = value;
+                informationLogs.Add(content);
+            }
+            else
+            {
+                InformationLogCollection.Add(UniqueKeyValue, new List<string>() { content });
+            }
+
+        }
 
         public List<string> GetValidationLogs(string UniqueValue)
         {
