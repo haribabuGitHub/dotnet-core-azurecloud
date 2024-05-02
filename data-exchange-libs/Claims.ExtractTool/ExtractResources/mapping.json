@@ -4790,7 +4790,8 @@
             {
               "exportformat": "FIXEDLENGTH",
               "exportfilename": "1099Org",
-              "logfilename": "1099Log",
+              "validationlogfilename": "1099ValidationLog",
+              "informationlogfilename": "1099Log",
               "createjobfolder": false,
               "CopyJobLogs": false,
               "AppendDateTime": true
@@ -4889,7 +4890,8 @@
               "exportformat": "EXCEL",
               "exportfolder": "TextPortAPFiles",
               "exportfilename": "1099Payees",
-              "logfilename": "1099Log",
+              "validationlogfilename": "1099ValidationLog",
+              "informationlogfilename": "1099Log",
               "createjobfolder": false,
               "CopyJobLogs": false,
               "AppendDateTime": true
@@ -4897,7 +4899,8 @@
             {
               "exportformat": "FIXEDLENGTH",
               "exportfilename": "1099Payees",
-              "logfilename": "1099Log",
+              "validationlogfilename": "1099ValidationLog",
+              "informationlogfilename": "1099Log",
               "createjobfolder": false,
               "CopyJobLogs": false,
               "AppendDateTime": true
@@ -5085,7 +5088,8 @@
               "exportformat": "EXCEL",
               "exportfolder": "TextPortAPFiles",
               "exportfilename": "1099Data",
-              "logfilename": "1099Log",
+              "validationlogfilename": "1099ValidationLog",
+              "informationlogfilename": "1099Log",
               "createjobfolder": false,
               "CopyJobLogs": false,
               "AppendDateTime": true
@@ -5094,7 +5098,8 @@
               "exportformat": "FIXEDLENGTH",
               "exportfolder": "",
               "exportfilename": "1099Data",
-              "logfilename": "1099Log",
+              "validationlogfilename": "1099ValidationLog",
+              "informationlogfilename": "1099Log",
               "createjobfolder": false,
               "CopyJobLogs": false,
               "AppendDateTime": true
@@ -5173,7 +5178,8 @@
               "exportformat": "EXCEL",
               "exportfolder": "TextPortAPFiles",
               "exportfilename": "1099Nec",
-              "logfilename": "1099Log",
+              "validationlogfilename": "1099ValidationLog",
+              "informationlogfilename": "1099Log",
               "createjobfolder": false,
               "CopyJobLogs": false,
               "AppendDateTime": true
@@ -5181,7 +5187,8 @@
             {
               "exportformat": "FIXEDLENGTH",
               "exportfilename": "1099Nec",
-              "logfilename": "1099Log",
+              "validationlogfilename": "1099ValidationLog",
+              "informationlogfilename": "1099Log",
               "createjobfolder": false,
               "CopyJobLogs": false,
               "AppendDateTime": true
@@ -9318,7 +9325,8 @@
           "exportformat": "FIXEDLENGTH",
           "exportfolder": "",
           "exportfilename": "HR_INTERFACE_Export",
-          "logfilename": "HR_INTERFACE_Log",
+          "validationlogfilename": "HR_INTERFACE_Validation_Log",
+          "informationlogfilename": "HR_INTERFACE_Log",
           "appendDateTime": true,
           "exportFileExtention": "",
           "createjobfolder": false,
