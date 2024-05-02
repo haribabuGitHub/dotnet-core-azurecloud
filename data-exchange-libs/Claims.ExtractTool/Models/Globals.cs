@@ -10,6 +10,7 @@ namespace Claims.ExtractTool.Models
         public string MappingFile { get; set; }
         public string ProcessLogFileName { get; set; }
         public string ValidationLogFileName { get; set; }
+        public string InformationLogFileName { get; set; }
         public bool IsSilentmode { get; set; }
         public string OptionsetJson { get; set; }
         public List<ExtractOptionset> OptionSetCollection { get; set; }
@@ -80,6 +81,8 @@ namespace Claims.ExtractTool.Models
         /// Completion Codes for Exytract Tool through out execution. if error code failure is added ateleast once by any of the routines, we will amrk the execution as error in job staus.
         /// </summary>
         public List<SchedulerJobStatusCodes> ExtractToolCompletionCodes { get; set; } = new List<SchedulerJobStatusCodes>();
+        public List<string> ExtractValidationLogKeys { get; set; } = new List<string>{"preExtractValidationLogs", "postExtractValidationLogs"};
+        public List<string> ExtractInformationLogKeys { get; set; } = new List<string>{ "preExtractInformationLogs", "postExtractInformationLogs" };
 		
 		/// <summary>
         /// Gets or Sets the Last Run Date For the Option Set.
