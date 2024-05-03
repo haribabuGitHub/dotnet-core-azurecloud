@@ -53,6 +53,10 @@ namespace Claims.Scheduler.ExtractTool
                     {
                         throw new RMAppException();
                     }
+                    if (completionResp != null && (completionResp.CompletionCode == SchedulerJobStatusCodes.CompletedWithValidationErrors))
+                    {
+                        return (int)completionResp.CompletionCode;
+                    }
                     if (completionResp != null && (completionResp.CompletionCode == SchedulerJobStatusCodes.Completed))
                     {
                         UpdateLastRunDate();
