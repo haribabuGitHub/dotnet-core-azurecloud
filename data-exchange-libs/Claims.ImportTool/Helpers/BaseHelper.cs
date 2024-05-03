@@ -40,7 +40,10 @@ namespace ImportTools.Helpers
                     Globals.Metadata = new MappingConfigMetadataContent();
                     ReadConfig(Globals);
                     SetFileExtensionIfnotExist(Globals);
-                    Globals.ReadFileFrom = Globals.FileLocationType.ToUpper();
+                    if (string.IsNullOrEmpty(Globals.ReadFileFrom))
+                    {
+                        Globals.ReadFileFrom = Globals.FileLocationType.ToUpper();
+                    }
                     switch (Globals.FileLocationType.ToUpper())
                     {
                         case "SHAREDPATH":
