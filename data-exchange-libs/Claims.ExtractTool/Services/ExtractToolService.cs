@@ -480,7 +480,7 @@ namespace Claims.ExtractTool.Services
         }
         private void AddScriptValidationLogs(Dictionary<string, List<string>> logs)
         {
-            var logList = logs.Select(logKey => logKey.Key).Where(logKey => _Globals.ExtractValidationLogKeys.Contains(logKey)).Select(logKey => logs[logKey].Select(log => (logKey, log))).ToList();
+            var logList = logs.Select(logKey => logKey.Key).Where(logKey => _Globals.ExtractValidationLogKeys.Any(x => x.Contains(logKey.Split('_')[0]))).Select(logKey => logs[logKey].Select(log => (logKey, log))).ToList();
             if (logList.Count > 0)
             {
                 foreach (var validationlog in logList.SelectMany(x => x).Select(x => x).Select(x => x))
@@ -492,7 +492,7 @@ namespace Claims.ExtractTool.Services
         }
         private void AddScriptInformationLogs(Dictionary<string, List<string>> logs)
         {
-            var logList = logs.Select(logKey => logKey.Key).Where(logKey => _Globals.ExtractInformationLogKeys.Contains(logKey)).Select(logKey => logs[logKey].Select(log => (logKey, log))).ToList();
+            var logList = logs.Select(logKey => logKey.Key).Where(logKey => _Globals.ExtractInformationLogKeys.Any(x => x.Contains(logKey.Split('_')[0]))).Select(logKey => logs[logKey].Select(log => (logKey, log))).ToList();
             if (logList.Count > 0)
             {
                 foreach (var informationlog in logList.SelectMany(x => x).Select(x => x).Select(x => x))
