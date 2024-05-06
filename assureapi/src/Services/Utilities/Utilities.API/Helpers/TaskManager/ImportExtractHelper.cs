@@ -423,32 +423,6 @@ namespace Utilities.API.Helpers.TaskManager
         }
 
         /// <summary>
-        /// GetLastRunDate.
-        /// </summary>
-        /// <param name="lastRunDate">lastRunDate.</param>
-        /// <param name="exportDateOnUI">exportDateOnUI.</param>
-        /// <param name="objUser">objUser.</param>
-        /// <returns>last run date in yyyymmdd.</returns>
-        public string GetLastRunDate(string lastRunDate, string exportDateOnUI, UserLogin objUser)
-        {
-            string fromDate;
-            if (!string.IsNullOrEmpty(exportDateOnUI))
-            {
-                fromDate = exportDateOnUI;
-            }
-            else if (string.IsNullOrEmpty(lastRunDate))
-            {
-                fromDate = string.Empty;
-            }
-            else
-            {
-                DateTime dt = Convert.ToDateTime(Conversion.GetDateInServerFormat(lastRunDate, objUser.objUser.NlsCode.ToString(), objUser.ClientId, null, null));
-                fromDate = Conversion.ToDbDate(dt);
-            }
-
-            return fromDate;
-        }
-
         /// <summary>
         /// SetAdditionalSettings.
         /// </summary>

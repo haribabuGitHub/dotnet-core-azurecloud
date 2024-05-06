@@ -206,6 +206,7 @@
           "copyjoblogs": false
         }
       ],
+      "UpdateSearchCriteriaRuleEngine": true,
       "displayColumnHeads": false,
       "searchCategory": "claim",
       "searchName": "",
@@ -644,6 +645,7 @@
           "copyjoblogs": false
         }
       ],
+      "UpdateSearchCriteriaRuleEngine": true,
       "displayColumnHeads": true,
       "searchCategory": "entity",
       "searchName": "",
