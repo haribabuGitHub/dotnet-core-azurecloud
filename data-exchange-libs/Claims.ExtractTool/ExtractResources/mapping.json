@@ -9818,6 +9818,7 @@
           "exportformat": "FIXEDLENGTH",
           "exportfolder": "",
           "exportfilename": "HR_INTERFACE_Log",
+          "validationlogfilename": "HR_INTERFACE_Validation_Log",
           "appendDateTime": true,
           "exportFileExtention": "txt",
           "createjobfolder": false,
