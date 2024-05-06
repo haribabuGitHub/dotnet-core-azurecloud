@@ -98,8 +98,10 @@ namespace Utilities.API.Helpers.TaskManager
                     mbr = JsonConvert.DeserializeObject<Mbr>(optionSet.ConfigJson);
                     mbr.OptionSetName = optionSet.OptionSetName;
                     mbr.TaskManager.SubTaskType = optionSet.SubTaskNameId;
-                    mbr.ClaimExportLastRunDate = string.IsNullOrEmpty(mbr.ClaimExportLastRunDate) ? mbr.ClaimExportLastRunDate : Conversion.GetUIDate(mbr.ClaimExportLastRunDate, userLogin.objUser.NlsCode.ToString(), userLogin.ClientId, userLogin.Configuration, userLogin.ConnectionStrings);
-                    mbr.ExportDateOnUIForEntity = string.IsNullOrEmpty(mbr.ExportDateOnUIForEntity) ? mbr.ExportDateOnUIForEntity : Conversion.GetUIDate(mbr.ExportDateOnUIForEntity, userLogin.objUser.NlsCode.ToString(), userLogin.ClientId, userLogin.Configuration, userLogin.ConnectionStrings);
+                    string claimLastRunDate = this.GetLastRunDateFromDatabase(optionSet.TaskTypeId, optionSet.SubTaskTypeId, optionSet.OptionSetId, "CLAIM", userLogin);
+                    string entityLastRunDate = this.GetLastRunDateFromDatabase(optionSet.TaskTypeId, optionSet.SubTaskTypeId, optionSet.OptionSetId, "ENTITY", userLogin);
+                    mbr.ExportDateOnUIForEntity = string.IsNullOrEmpty(entityLastRunDate) ? entityLastRunDate : Conversion.GetUIDate(entityLastRunDate, userLogin.objUser.NlsCode.ToString(), userLogin.ClientId, userLogin.Configuration, userLogin.ConnectionStrings);
+                    mbr.ClaimExportLastRunDate = string.IsNullOrEmpty(claimLastRunDate) ? claimLastRunDate : Conversion.GetUIDate(claimLastRunDate, userLogin.objUser.NlsCode.ToString(), userLogin.ClientId, userLogin.Configuration, userLogin.ConnectionStrings);
                     SetValueReadFileFromConfiguredPath(mbr);
                 }
                 catch (Exception)
@@ -338,7 +340,7 @@ namespace Utilities.API.Helpers.TaskManager
                 filterCriteria.AdditionalSettings.Add(objHelper.SetAdditionalSettings("removessn", mbr.RemoveSSN));
             }
 
-            string fromDate = objHelper.GetLastRunDate(mbr.ClaimExportLastRunDate, mbr.ExportDateOnUIForClaim, objUser);
+            string fromDate = mbr.ExportDateOnUIForClaim;
 
             // CLAIM | CLAIM | DTTM_RCD_LAST_UPD
             dictParams = objHelper.SetOptionsetFieldParam("CLAIM|CLAIM|DTTM_RCD_LAST_UPD", ">=", "Claim Search->Claim->Claim Info->Claim Last Updated Date", TMConstants.DateFieldType, fromDate, string.Empty);
@@ -386,10 +388,9 @@ namespace Utilities.API.Helpers.TaskManager
             // ENTITY|ENTITY_SUPP|ATTY_SUF_TEXT
             filterCriteria.DisplayFields.Add(objHelper.AddOptionsetDisplayField("ENTITY|ENTITY_SUPP|ATTY_SUF_TEXT", mbr.IncludeSuffix, "People/Entity Search->Entity (All People/Org./Entities) Supplemental->Entity Supplemental->Entity Suffix"));
 
-            string fromDate = objHelper.GetLastRunDate(mbr.ExportDateOnUIForEntity, mbr.ExportFromDate, objUser);
 
             // ENTITY|ENTITY|DTTM_RCD_LAST_UPD
-            dictParams = objHelper.SetOptionsetFieldParam("ENTITY|ENTITY|DTTM_RCD_LAST_UPD", ">=", "People/Entity Search->ENTITY->Entity/People Info->Entity Last Updated Date", TMConstants.DateFieldType, fromDate, string.Empty);
+            dictParams = objHelper.SetOptionsetFieldParam("ENTITY|ENTITY|DTTM_RCD_LAST_UPD", ">=", "People/Entity Search->ENTITY->Entity/People Info->Entity Last Updated Date", TMConstants.DateFieldType, string.Empty, string.Empty);
             filterCriteria.SearchFields.Add(objHelper.AddOptionsetField(dictParams, string.Empty, null));
 
             // ENTITY|ENTITY|ENTITY_TABLE_ID\
@@ -428,6 +429,46 @@ namespace Utilities.API.Helpers.TaskManager
                 mbr.ClaimExportLastRunDate = string.IsNullOrEmpty(mbrNew.ClaimExportLastRunDate) ? mbrNew.ClaimExportLastRunDate : Conversion.GetUIDate(mbrNew.ClaimExportLastRunDate, userLogin.objUser.NlsCode.ToString(), userLogin.ClientId, userLogin.Configuration, userLogin.ConnectionStrings);
                 mbr.ExportDateOnUIForEntity = string.IsNullOrEmpty(mbrNew.ExportDateOnUIForEntity) ? mbrNew.ExportDateOnUIForEntity : Conversion.GetUIDate(mbrNew.ExportDateOnUIForEntity, userLogin.objUser.NlsCode.ToString(), userLogin.ClientId, userLogin.Configuration, userLogin.ConnectionStrings);
             }
+        }
+        /// <summary>
+        /// Gets Last Run Date for selected task from database
+        /// </summary>
+        /// <param name="taskTypeId">Task Type Id.</param>
+        /// <param name="subTaskId">Sub Task Id.</param>
+        /// <param name="objUser">User login object.</param>
+        /// <returns>Returns date in db format (yymmdd)</returns>
+
+        private string GetLastRunDateFromDatabase(int taskTypeId, int subTaskId, int optionSetId, string claimOrEntityExtract, UserLogin objUser)
+        {
+            string sql = string.Empty;
+            if (optionSetId > 0)
+            {
+                sql = string.Format("SELECT DTTM_LAST_RUN FROM TM_OPTIONSET WHERE OPTIONSET_ID={0}", optionSetId);
+            }
+            else
+            {
+                string moduleName = string.Empty;
+                if (claimOrEntityExtract.ToUpper() == "CLAIM")
+                {
+                    moduleName = "MBR-CLAIM";
+                }
+                else
+                {
+                    moduleName = "MBR-ENTITY";
+                }
+
+                if (!DbFactory.IsOracleDatabase(objUser.objRiskmasterDatabase.ConnectionString))
+                {
+                    sql = string.Format("SELECT TOP 1 DTTM_LAST_RUN FROM TM_OPTIONSET WHERE TASK_TYPE={0} AND SUB_TASK_ID={1} AND DSNID={2} AND JSON_STRING LIKE '%{3}%' AND DTTM_LAST_RUN IS NOT NULL ORDER BY OPTIONSET_ID DESC", taskTypeId, subTaskId, objUser.objRiskmasterDatabase.DataSourceId, moduleName);
+                }
+                else
+                {
+                    sql = string.Format("SELECT DTTM_LAST_RUN FROM TM_OPTIONSET WHERE ROWNUM = 1 AND TASK_TYPE={0} AND SUB_TASK_ID={1} AND DSNID={2} AND JSON_STRING LIKE '%{3}%' AND DTTM_LAST_RUN IS NOT NULL ORDER BY OPTIONSET_ID DESC", taskTypeId, subTaskId, objUser.objRiskmasterDatabase.DataSourceId, moduleName);
+                }
+            }
+
+            string lastRunDate = Convert.ToString(DbFactory.ExecuteScalar(objUser.ConnectionStrings.TaskManagerDataSource, sql));
+            return lastRunDate;
         }
     }
 }
