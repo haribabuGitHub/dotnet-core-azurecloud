@@ -121,6 +121,13 @@ namespace Utilities.API.Helpers.TaskManager
 
             if (subTaskType.ToUpper() == TMConstants.SubTaskImport)
             {
+                if (optionsetId == 0)
+                {
+                    mmsea.UploadId = string.Empty;
+                    mmsea.ReadFileFromConfiguredPath = false;
+                    mmsea.FileName = string.Empty;
+                }
+
                 this.BindImportData(mmsea, userLogin);
             }
             else
@@ -441,13 +448,6 @@ namespace Utilities.API.Helpers.TaskManager
             LocalCache objCache = new LocalCache(userLogin.objRiskmasterDatabase.ConnectionString, userLogin.ClientId, userLogin.Configuration, userLogin.ConnectionStrings);
             objRequest.ImportTaskTypeList = objHelper.GetCodeListData("IMPORT_TASK_TYPE", userLogin.objRiskmasterDatabase.ConnectionString, tasktypeSCodes);
             objRequest.ImportTypeList = objHelper.GetCodeListData("IMPORT_TYPE", userLogin.objRiskmasterDatabase.ConnectionString, importTypeSCodes);
-            if (objRequest.TaskManager.OptionSetId == 0)
-            {
-                objRequest.UploadId = string.Empty;
-                objRequest.ReadFileFromConfiguredPath = false;
-                objRequest.FileName = string.Empty;
-            }
-
             if (objRequest.ImportTaskTypeList.Count == 1)
             {
                 objRequest.ImportTaskType = objRequest.ImportTaskTypeList[0].Label;
