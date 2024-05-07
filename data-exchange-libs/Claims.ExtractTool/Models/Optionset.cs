@@ -15,7 +15,6 @@ namespace Claims.ExtractTool.Models
         public DiarySettings DiarySettings { get; set; }
         public bool IgnoreSearchExecution { get; set; } = false;
         public int OptionSetId { get; set; }
-        public string LastRunDate { get; set; }
     }
 
     public class ExtractOptionSetCollection
