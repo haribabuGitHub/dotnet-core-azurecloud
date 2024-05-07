@@ -7,7 +7,6 @@ using Claims.Models;
 using Claims.Security;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
-using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
 using Claims.ImportExtract.Models;
