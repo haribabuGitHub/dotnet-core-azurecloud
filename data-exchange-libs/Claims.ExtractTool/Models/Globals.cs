@@ -87,7 +87,6 @@ namespace Claims.ExtractTool.Models
 		/// <summary>
         /// Gets or Sets the Last Run Date For the Option Set.
         /// </summary>
-        public string LastRunDate { get; set; }
     }
 
 }

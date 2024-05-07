@@ -147,7 +147,6 @@ namespace Claims.ExtractTool.Services
 
                     _Globals.OptionSet = _Globals.OptionSetCollection.FirstOrDefault(x => x.Identifier == _mapping.Identifier);
                     _Globals.OptionSet.OptionSetId = Convert.ToInt32(_Globals.OptionSetId);
-                    _Globals.OptionSet.LastRunDate = _Globals.LastRunDate;
                     if (_Globals.OptionSet != null)
                     {
                         _mapping.ExtractRecordsDetails.ForEach(extractRecords =>
