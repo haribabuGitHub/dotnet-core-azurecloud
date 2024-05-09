@@ -1177,6 +1177,10 @@ namespace Claims.CodesAPI.Helpers
                     case "cust_rate":
                         this.CustRate(dtCodes, lStartAt, p_sSortColumn, p_sSortOrder, p_bShowCodesInMultiplePages, mAX_CODES_PER_PAGE, ref retCodes);
                         break;
+                    case "claim_type":
+                        var inputParameters = (dtCodes, lStartAt, p_sSortColumn, p_sSortOrder, p_bShowCodesInMultiplePages, mAX_CODES_PER_PAGE, retCodes, parentCodefilter, p_lPageNumber, bOracleCaseInSensitive, isOracleDb, lRecordCount, lPageCount, p_sTableName, p_sFormName);
+                        this.ClaimTypeCode(inputParameters);
+                        break;
                     case "states":
                         Tuple<long, string, string, bool, int, string, int> parametersValue = new Tuple<long, string, string, bool, int, string, int>(lStartAt, p_sSortColumn, p_sSortOrder, p_bShowCodesInMultiplePages, mAX_CODES_PER_PAGE, parentCodefilter, iClaimid);
                         this.StateCodes(dtCodes, parametersValue, bOracleCaseInSensitive, isOracleDb, p_lPageNumber, ref retCodes);
@@ -1262,6 +1266,73 @@ namespace Claims.CodesAPI.Helpers
             }
 
             return retCodes;
+        }
+
+        private void ClaimTypeCode((DataTable dtCodes, long lStartAt, string p_sSortColumn, string p_sSortOrder, bool p_bShowCodesInMultiplePages, int mAX_CODES_PER_PAGE, CodeListType retCodes, string parentCodefilter, long p_lPageNumber, bool bOracleCaseInSensitive, bool isOracleDb, object lRecordCount, object lPageCount, string p_sTableName, string p_sFormName) inputParameters)
+        {
+            DataTable dtCodes = inputParameters.dtCodes;
+            long lStartAt = inputParameters.lStartAt;
+            string p_sSortColumn = inputParameters.p_sSortColumn;
+            string p_sSortOrder = inputParameters.p_sSortOrder;
+            bool p_bShowCodesInMultiplePages = inputParameters.p_bShowCodesInMultiplePages;
+            int mAX_CODES_PER_PAGE = inputParameters.mAX_CODES_PER_PAGE;
+            CodeListType retCodes = inputParameters.retCodes;
+            string parentCodefilter = inputParameters.parentCodefilter;
+            long p_lPageNumber = inputParameters.p_lPageNumber;
+            bool bOracleCaseInSensitive = inputParameters.bOracleCaseInSensitive;
+            bool isOracleDb = inputParameters.isOracleDb;
+            object lRecordCount = inputParameters.lRecordCount;
+            object lPageCount = inputParameters.lPageCount;
+            string p_sTableName = inputParameters.p_sTableName;
+            string p_sFormName = inputParameters.p_sFormName;
+            string sShortCode = string.Empty;
+            string sCodeDesc;
+            for (int i = 0; i < dtCodes.Rows.Count; i++)
+            {
+                sCodeDesc = Conversion.ConvertObjToStr(dtCodes.Rows[i][3]);
+                sCodeDesc = sCodeDesc.Replace((char)34, ' ');
+                dtCodes.Rows[i][1] = sCodeDesc;
+            }
+
+            SortingAndPaging(ref dtCodes, lStartAt, p_sSortColumn, p_sSortOrder, p_bShowCodesInMultiplePages, mAX_CODES_PER_PAGE);
+            for (int i = 0; i < dtCodes.Rows.Count; i++)
+            {
+                CodeType tmpcode = new CodeType();
+                string sCodeId = Conversion.ConvertObjToStr(dtCodes.Rows[i][2]);
+                string sParentCode = Conversion.ConvertObjToStr(dtCodes.Rows[i][5]);
+                sParentCode = sParentCode.Replace((char)34, ' ');
+                tmpcode.Id = Conversion.ConvertStrToInteger(sCodeId);
+                tmpcode.ParentShortCode = sParentCode.ToString();
+                sShortCode = Conversion.ConvertObjToStr(dtCodes.Rows[i][3]);
+                sCodeDesc = Conversion.ConvertObjToStr(dtCodes.Rows[i][4]);
+                sCodeDesc = sCodeDesc.Replace((char)34, ' ');
+                sParentCode = sParentCode.Replace((char)34, ' ');
+                tmpcode.Id = Conversion.ConvertStrToInteger(sCodeId);
+                tmpcode.Desc = sCodeDesc;
+                tmpcode.ParentShortCode = sParentCode;
+                tmpcode.ParentDesc = this.LocalCache.GetCodeDesc(this.LocalCache.GetRelatedCodeId(Conversion.ConvertStrToInteger(sCodeId)));
+                tmpcode.ShortCode = sShortCode;
+                tmpcode.Parent = sParentCode + " " + tmpcode.ParentDesc;
+                retCodes.Codes.Add(tmpcode);
+            }
+
+            if (this.IsSortColumnWithFilter(parentCodefilter, p_sSortColumn))
+            {
+                this.StateCodeListWithFilter(bOracleCaseInSensitive, isOracleDb, parentCodefilter, ref retCodes);
+                lStartAt = this.GetPageSize(p_lPageNumber, mAX_CODES_PER_PAGE, retCodes.Codes.Count, out long pageCount);
+                lPageCount = pageCount;
+                lRecordCount = retCodes.Codes.Count;
+                dtCodes = this.ToDataTable(retCodes.Codes);
+                this.GetSortColumn(ref p_sSortColumn);
+                SortingAndPaging(ref dtCodes, lStartAt, p_sSortColumn, p_sSortOrder, p_bShowCodesInMultiplePages, mAX_CODES_PER_PAGE);
+                retCodes.Codes = ToListof<CodeType>(dtCodes);
+            }
+
+            retCodes.RecordCount = lRecordCount.ToString();
+            retCodes.PageCount = lPageCount.ToString();
+            retCodes.TableName = p_sTableName;
+            retCodes.FormName = p_sFormName;
+            this.SetPages((long)lPageCount, p_lPageNumber, ref retCodes);
         }
 
         private void GetReturnCodes(CodeListType retCodes, DataTable dtCodes, ref string sCodeId, ref string sCodeDesc, ref string sShortCode)
