@@ -390,7 +390,7 @@ namespace Utilities.API.Helpers.TaskManager
 
 
             // ENTITY|ENTITY|DTTM_RCD_LAST_UPD
-            dictParams = objHelper.SetOptionsetFieldParam("ENTITY|ENTITY|DTTM_RCD_LAST_UPD", ">=", "People/Entity Search->ENTITY->Entity/People Info->Entity Last Updated Date", TMConstants.DateFieldType, string.Empty, string.Empty);
+            dictParams = objHelper.SetOptionsetFieldParam("ENTITY|ENTITY|DTTM_RCD_LAST_UPD", ">=", "People/Entity Search->ENTITY->Entity/People Info->Entity Last Updated Date", TMConstants.DateFieldType, mbr.ExportDateOnUIForEntity, string.Empty);
             filterCriteria.SearchFields.Add(objHelper.AddOptionsetField(dictParams, string.Empty, null));
 
             // ENTITY|ENTITY|ENTITY_TABLE_ID\
