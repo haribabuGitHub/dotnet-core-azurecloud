@@ -257,6 +257,17 @@ namespace Claims.ExtractTool.Services
 
         public List<string> GetValidationLogs(string UniqueValue)
         {
+            var logList = ValidationLogCollection.Select(logKey => logKey.Key).Where(logKey => _globals.ExtractValidationLogKeys.Any(x => x.Contains(logKey.Split('_')[0]))).Select(logKey => ValidationLogCollection[logKey].Select(log => (logKey, log))).ToList();
+            if(logList.Count > 0)
+            {
+                List<string> UniqueValueLogList= new List<string>();
+                var vLogList= ValidationLogCollection.Select(logKey => logKey.Key).Where(logKey =>logKey.EndsWith(UniqueValue)).Select(logKey => ValidationLogCollection[logKey].Select(log => (logKey, log))).ToList();
+                foreach(var logDetail in vLogList.SelectMany(x => x))
+                {
+                    UniqueValueLogList.Add(logDetail.log);
+                }
+                return UniqueValueLogList;
+            }
             return ValidationLogCollection.TryGetValue(UniqueValue, out List<string> value) ? value : new List<string>();
         }       
 
