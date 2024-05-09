@@ -146,9 +146,9 @@ namespace Claims.ExtractTool.Services
                     
 
                     _Globals.OptionSet = _Globals.OptionSetCollection.FirstOrDefault(x => x.Identifier == _mapping.Identifier);
-                    _Globals.OptionSet.OptionSetId = Convert.ToInt32(_Globals.OptionSetId);
                     if (_Globals.OptionSet != null)
                     {
+                        _Globals.OptionSet.OptionSetId = Convert.ToInt32(_Globals.OptionSetId);
                         _mapping.ExtractRecordsDetails.ForEach(extractRecords =>
                         {
                             #region Set Search API Details
