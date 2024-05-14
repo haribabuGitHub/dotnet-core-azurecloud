@@ -231,7 +231,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         private static string GetNodeInnerText(XmlDocument document, string xpath)
         {
             XmlNode node = document.SelectSingleNode(xpath);
-            return node != null ? node.InnerText : "";
+            return node != null ? node.InnerText : string.Empty;
         }
 
         /// <summary>
