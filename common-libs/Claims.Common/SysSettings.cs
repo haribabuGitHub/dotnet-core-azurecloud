@@ -6498,23 +6498,6 @@ namespace Claims.Settings
             }
         }
 
-
-        public int ClaimantLength
-        {
-            get
-            {
-                int m_iClaimantLength = (Conversion.CastToType<Int32>(RetrieveSystemSettings("CLAIMANT_LENGTH"), out blnSuccess)) == 0 ? 0 : Convert.ToInt32(RetrieveSystemSettings("CLAIMANT_LENGTH"));
-                if (blnSuccess)
-                    return m_iClaimantLength;
-                RaiseCastFaliure();
-                return default;
-            }
-            set
-            {
-                AssignSystemSettings("CLAIMANT_LENGTH", value.ToString(), false);
-            }
-        }
-
         public int BaseCurrencyType
         {
             get
@@ -6996,21 +6979,6 @@ namespace Claims.Settings
                 return default;
             }
         }
-
-        public bool UseStagingPolicySystem
-        {
-            get
-            {
-
-                bool m_bUseStagingPolicySystem = Conversion.CastToType<Int32>(RetrieveSystemSettings("USE_STAGING_POL_SYS"), out blnSuccess) != 0;
-                if (blnSuccess)
-                    return m_bUseStagingPolicySystem;
-                RaiseCastFaliure();
-                return default;
-            }
-        }
-
-
 
         /// <summary>
         /// Property to access m_bAllowNotesAtClaimant
