@@ -19,7 +19,6 @@ namespace Utilities.API.Helpers
     using Claims.Security.Encryption;
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.Logging;
-    using Microsoft.Extensions.Primitives;
     using Newtonsoft.Json;
     using Newtonsoft.Json.Linq;
     using Utilities.Application.Models;
@@ -96,13 +95,11 @@ namespace Utilities.API.Helpers
             try
             {
                 StringBuilder sql = new StringBuilder();
-                sql.Append("SELECT DISTINCT RC.RESERVE_TYPE_CODE FROM RESERVE_CURRENT RC INNER JOIN CLAIM ON RESERVE_CURRENT.CLAIM_ID = CLAIM.CLAIM_ID");
-                sql.Append(" INNER JOIN CODES ON RC.RESERVE_TYPE_CODE=CODES.CODE_ID INNER JOIN CODES PARENT ON CODES.RELATED_CODE_ID= PARENT.CODE_ID");
-                sql.Append(" LEFT OUTER  JOIN FUNDS_TRANS_SPLIT FTS ON FTS.RC_ROW_ID=RC.RC_ROW_ID");
+                sql.Append("SELECT DISTINCT RESERVE_TYPE_CODE FROM RESERVE_CURRENT INNER JOIN CLAIM ON RESERVE_CURRENT.CLAIM_ID = CLAIM.CLAIM_ID");
+                sql.Append(" INNER JOIN CODES ON RESERVE_CURRENT.RESERVE_TYPE_CODE=CODES.CODE_ID INNER JOIN CODES PARENT ON CODES.RELATED_CODE_ID= PARENT.CODE_ID");
+                sql.Append(" LEFT OUTER  JOIN FUNDS_TRANS_SPLIT FTS ON FTS.RC_ROW_ID=RESERVE_CURRENT.RC_ROW_ID");
                 sql.Append(" LEFT OUTER  JOIN FUNDS ON FUNDS.TRANS_ID=FTS.TRANS_ID AND (FUNDS.VOID_FLAG != 0 OR FUNDS.STOP_PAY_FLAG != 0 )");
-                sql.Append(" JOIN DED_RESERVE_MAPPING ON RC.RESERVE_TYPE_CODE <> DED_RESERVE_TYPE_CODE ON " + "PARENT.SHORT_CODE = 'R' " +
-                    "AND CLAIM.LINE_OF_BUS_CODE = ~LOBCODE~" +
-                    " LOB_CODE = ~LOBCODE1~ AND DED_RESERVE_TYPE_CODE = ~DedResCODE~) AND RESERVE_TYPE_CODE = ~DedResCODE1~");
+                sql.Append(" WHERE PARENT.SHORT_CODE = 'R' AND CLAIM.LINE_OF_BUS_CODE = ~LOBCODE~ AND RESERVE_TYPE_CODE NOT IN (SELECT DED_RESERVE_TYPE_CODE FROM DED_RESERVE_MAPPING WHERE LOB_CODE = ~LOBCODE1~ AND DED_RESERVE_TYPE_CODE = ~DedResCODE~) AND RESERVE_TYPE_CODE = ~DedResCODE1~");
                 dictParams.Add("LOBCODE", lobCode);
                 dictParams.Add("LOBCODE1", lobCode);
                 dictParams.Add("DedResCODE", objDeductibleReserveMapping.DeductibleReserveTypeId);
