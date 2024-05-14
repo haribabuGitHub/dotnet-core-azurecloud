@@ -131,12 +131,11 @@ namespace Utilities.Infrastructure
         private bool Validate(XmlDocument p_objXmlIn, ref BusinessAdaptorErrors p_objErrOut)
         {
             string sLobCode = string.Empty;
-            XmlNode objNode = null;
             bool bValidateFail = false;
             try
             {
 
-                objNode = p_objXmlIn.SelectSingleNode(".//AllowToApplyDedPayments");
+                XmlNode objNode = p_objXmlIn.SelectSingleNode(".//AllowToApplyDedPayments");
 
                 if (objNode != null && string.Compare(objNode.InnerText.ToString(), "true", true) == 0)
                 {
@@ -174,10 +173,9 @@ namespace Utilities.Infrastructure
         /// <returns>Success -True or Failure -false in execution of the function</returns>
         public bool UpdateSysClaimTypeReserve(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
         {
-			LocParms objParms=null;	
             try
             {
-                objParms = new LocParms(connectionString, userLogin.LoginName, base.ClientId, configKeys, connectionStringKeys, userLogin);
+                LocParms objParms = new(connectionString, userLogin.LoginName, base.ClientId, configKeys, connectionStringKeys, userLogin);
                 objParms.UpdateSysClaimTypeReserve(p_objXmlIn);
                 return true;
             }

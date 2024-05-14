@@ -784,33 +784,6 @@ namespace Utilities.Application.Models
         public string DeductibleReservesTypeIds { get; set; }
 
         /// <summary>
-        /// Gets or sets a value indicating whether [DedRecReserveTypeMapping].
-        /// </summary>
-        /// <value>
-        ///   <c>true</c> if [DedRecReserveTypeMapping]; otherwise, <c>false</c>.
-        /// </value>
-        [Mapping(rmARef = "/Instance/Document/LOB/LOBParms/Options/DeductibleOptions/systemcontrol[@name ='DedRecReserveTypeMapping']")]
-        public Codes DedRecReserveTypeMapping { get; set; }
-
-        /// <summary>
-        /// Gets or sets a value indicating whether [ReserveSubTypeMapping].
-        /// </summary>
-        /// <value>
-        ///   <c>true</c> if [ReserveSubTypeMapping]; otherwise, <c>false</c>.
-        /// </value>
-        [Mapping(rmARef = "/Instance/Document/LOB/LOBParms/Options/DeductibleOptions/systemcontrol[@name ='ReserveSubTypeMapping']")]
-        public Codes ReserveSubTypeMapping { get; set; }
-
-        /// <summary>
-        /// Gets or sets a value indicating whether [DedRecTransactionTypeMapping].
-        /// </summary>
-        /// <value>
-        ///   <c>true</c> if [DedRecTransactionTypeMapping]; otherwise, <c>false</c>.
-        /// </value>
-        [Mapping(rmARef = "/Instance/Document/LOB/LOBParms/Options/DeductibleOptions/systemcontrol[@name ='DedRecTransactionTypeMapping']")]
-        public Codes DedRecTransactionTypeMapping { get; set; }
-
-        /// <summary>
         /// Gets or sets a value indicating whether [PreventPrintZeroCheck].
         /// </summary>
         /// <value>
