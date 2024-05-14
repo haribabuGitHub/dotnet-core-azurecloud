@@ -77,8 +77,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             {"AllowToApplyDedPayments", "ALLOW_TO_APPLY_DED"},
             {"DedRecTransactionType", "DED_REC_TRANS_TYPE"},
             {"DedRecReserveType", "DED_REC_RESERVE_TYPE"},
-            {"DedRecTransactionTypeMapping", "DED_REC_TRANS_TYPE"},
-            {"DedRecReserveTypeMapping", "DED_REC_RESERVE_TYPE"},
             {"ShowRecoveryReserveRowWhenDeductibleIsOn", "SHOW_RECOVERY_RESERVE_ROW"},
             {"DedRecoveryIdentifierChar", "DED_RECOVERY_IDENTIFIER_CHAR"},
             {"EnableDiminishingDedFirstParty", "DIM_DED_FP_FLAG"},
