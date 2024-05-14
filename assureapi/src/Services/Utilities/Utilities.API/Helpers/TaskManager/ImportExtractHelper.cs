@@ -677,13 +677,13 @@ namespace Utilities.API.Helpers.TaskManager
             dbWriter.Fields.Add("JSON_STRING", importExtractOptionSetJson);
             dbWriter.Fields.Add("DSNID", this.objUser.objRiskmasterDatabase.DataSourceId);
             dbWriter.Fields.Add("TASK_TYPE", options.TaskTypeId);
-            dbWriter.Fields.Add("DTTM_LAST_RUN", null);
             dbWriter.Fields.Add("CONFIG_JSON", options.OptionSetJson);
             dbWriter.Fields.Add("SUB_TASK_ID", options.SubTaskTypeId);
             dbWriter.Fields.Add("SUPP_CONFIG_JSON", options.SuppConfigJson);
 
             if (iOptionsetId == 0)
             {
+                dbWriter.Fields.Add("DTTM_LAST_RUN", null);
                 iOptionsetId = this.GetNextOptionsetId();
                 dbWriter.Fields.Add("OPTIONSET_ID", iOptionsetId);
             }
