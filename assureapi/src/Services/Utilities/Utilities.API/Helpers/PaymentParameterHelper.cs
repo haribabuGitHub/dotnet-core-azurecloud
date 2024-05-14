@@ -66,8 +66,6 @@ namespace Utilities.API.Helpers
         /// <param name="logger">Logger.</param>
         internal void LoadPaymentParameter(PaymentParameter objPaymentParameter, UserLogin objUserLogin, IConfiguration configKeys, ConnectionStrings connectionStringKeys, string authToken, ILogger logger)
         {
-            objPaymentParameter.SelectedLob = Convert.ToInt32(objPaymentParameter.LobList.FirstOrDefault()["value"]);
-            objPaymentParameter.SelectedPolicyLob = Convert.ToInt32(objPaymentParameter.PolicyLobList.FirstOrDefault()?["value"]);
             UtilitiesHelper objUtilitiesHelper = new UtilitiesHelper();
             using (LocalCache objCache = new LocalCache(objUserLogin.objRiskmasterDatabase.ConnectionString, objUserLogin.ClientId, configKeys, connectionStringKeys))
             {
@@ -170,12 +168,6 @@ namespace Utilities.API.Helpers
             foreach (Codes code in objPaymentParameter.TransactionTypeCodesList)
             {
                 objPaymentParameter.TransactionTypeCodeIds += code.Id + " ";
-            }
-
-            objPaymentParameter.DistributionTypeId = string.Empty;
-            foreach (IDictionary<string, object> code in objPaymentParameter.DistributionTypeList)
-            {
-                objPaymentParameter.DistributionTypeId += code.FirstOrDefault().Key + " ";
             }
         }
 
