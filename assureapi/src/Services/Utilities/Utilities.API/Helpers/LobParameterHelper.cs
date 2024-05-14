@@ -223,8 +223,8 @@ namespace Utilities.API.Helpers
         /// <param name="connectionStringKeys">connectionString List.</param>
         internal void LoadReserveType(LobParameter objLobParameter, UserLogin objUserLogin, IConfiguration configKeys, ConnectionStrings connectionStringKeys)
         {
-            UtilitiesHelper objUtilitiesHelper = new UtilitiesHelper();
-            using LocalCache objCache = new LocalCache(objUserLogin.objRiskmasterDatabase.ConnectionString, objUserLogin.ClientId, configKeys, connectionStringKeys);
+            UtilitiesHelper objUtilitiesHelper = new ();
+            using LocalCache objCache = new (objUserLogin.objRiskmasterDatabase.ConnectionString, objUserLogin.ClientId, configKeys, connectionStringKeys);
             objLobParameter.ReserveTypeCodeList = objUtilitiesHelper.SetCodeListInfo(objLobParameter.ReserveTypeCodeIds, objCache);
         }
 
