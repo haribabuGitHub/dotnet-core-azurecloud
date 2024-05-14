@@ -1,5 +1,4 @@
-﻿// <copyright file="LobParameterHelper.cs" company="PlaceholderCompany">
-// Copyright (c) PlaceholderCompany. All rights reserved.
+﻿// Copyright (c) PlaceholderCompany. All rights reserved.
 // </copyright>
 
 namespace Utilities.API.Helpers
@@ -20,6 +19,7 @@ namespace Utilities.API.Helpers
     using Claims.Security.Encryption;
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.Logging;
+    using Microsoft.Extensions.Primitives;
     using Newtonsoft.Json;
     using Newtonsoft.Json.Linq;
     using Utilities.Application.Models;
@@ -76,10 +76,6 @@ namespace Utilities.API.Helpers
 
                 return lstDeductibleReserveMapping;
             }
-            catch (RMAppException)
-            {
-                throw;
-            }
             catch (Exception p_objEx)
             {
                 throw new RMAppException(Globalization.GetString("PolicyCodeMapping.Get.Error", objUserLogin.ClientId), p_objEx);
@@ -100,11 +96,13 @@ namespace Utilities.API.Helpers
             try
             {
                 StringBuilder sql = new StringBuilder();
-                sql.Append("SELECT DISTINCT RESERVE_TYPE_CODE FROM RESERVE_CURRENT INNER JOIN CLAIM ON RESERVE_CURRENT.CLAIM_ID = CLAIM.CLAIM_ID");
-                sql.Append(" INNER JOIN CODES ON RESERVE_CURRENT.RESERVE_TYPE_CODE=CODES.CODE_ID INNER JOIN CODES PARENT ON CODES.RELATED_CODE_ID= PARENT.CODE_ID");
-                sql.Append(" LEFT OUTER  JOIN FUNDS_TRANS_SPLIT FTS ON FTS.RC_ROW_ID=RESERVE_CURRENT.RC_ROW_ID");
+                sql.Append("SELECT DISTINCT RC.RESERVE_TYPE_CODE FROM RESERVE_CURRENT RC INNER JOIN CLAIM ON RESERVE_CURRENT.CLAIM_ID = CLAIM.CLAIM_ID");
+                sql.Append(" INNER JOIN CODES ON RC.RESERVE_TYPE_CODE=CODES.CODE_ID INNER JOIN CODES PARENT ON CODES.RELATED_CODE_ID= PARENT.CODE_ID");
+                sql.Append(" LEFT OUTER  JOIN FUNDS_TRANS_SPLIT FTS ON FTS.RC_ROW_ID=RC.RC_ROW_ID");
                 sql.Append(" LEFT OUTER  JOIN FUNDS ON FUNDS.TRANS_ID=FTS.TRANS_ID AND (FUNDS.VOID_FLAG != 0 OR FUNDS.STOP_PAY_FLAG != 0 )");
-                sql.Append(" WHERE PARENT.SHORT_CODE = 'R' AND CLAIM.LINE_OF_BUS_CODE = ~LOBCODE~ AND RESERVE_TYPE_CODE NOT IN (SELECT DED_RESERVE_TYPE_CODE FROM DED_RESERVE_MAPPING WHERE LOB_CODE = ~LOBCODE1~ AND DED_RESERVE_TYPE_CODE = ~DedResCODE~) AND RESERVE_TYPE_CODE = ~DedResCODE1~");
+                sql.Append(" JOIN DED_RESERVE_MAPPING ON RC.RESERVE_TYPE_CODE <> DED_RESERVE_TYPE_CODE ON " + "PARENT.SHORT_CODE = 'R' " +
+                    "AND CLAIM.LINE_OF_BUS_CODE = ~LOBCODE~" +
+                    " LOB_CODE = ~LOBCODE1~ AND DED_RESERVE_TYPE_CODE = ~DedResCODE~) AND RESERVE_TYPE_CODE = ~DedResCODE1~");
                 dictParams.Add("LOBCODE", lobCode);
                 dictParams.Add("LOBCODE1", lobCode);
                 dictParams.Add("DedResCODE", objDeductibleReserveMapping.DeductibleReserveTypeId);
@@ -150,10 +148,6 @@ namespace Utilities.API.Helpers
                 }
 
                 return true;
-            }
-            catch (RMAppException)
-            {
-                throw;
             }
             catch (Exception p_objExp)
             {
@@ -204,10 +198,6 @@ namespace Utilities.API.Helpers
 
                 return true;
             }
-            catch (RMAppException)
-            {
-                throw;
-            }
             catch (Exception p_objEx)
             {
                 throw new RMAppException(Globalization.GetString("PolicyCodeMapping.Delete.Error", objUserLogin.ClientId), p_objEx);
@@ -223,8 +213,8 @@ namespace Utilities.API.Helpers
         /// <param name="connectionStringKeys">connectionString List.</param>
         internal void LoadReserveType(LobParameter objLobParameter, UserLogin objUserLogin, IConfiguration configKeys, ConnectionStrings connectionStringKeys)
         {
-            UtilitiesHelper objUtilitiesHelper = new ();
-            using LocalCache objCache = new (objUserLogin.objRiskmasterDatabase.ConnectionString, objUserLogin.ClientId, configKeys, connectionStringKeys);
+            UtilitiesHelper objUtilitiesHelper = new UtilitiesHelper();
+            using LocalCache objCache = new LocalCache(objUserLogin.objRiskmasterDatabase.ConnectionString, objUserLogin.ClientId, configKeys, connectionStringKeys);
             objLobParameter.ReserveTypeCodeList = objUtilitiesHelper.SetCodeListInfo(objLobParameter.ReserveTypeCodeIds, objCache);
         }
 
@@ -334,9 +324,6 @@ namespace Utilities.API.Helpers
                     break;
                 case 1:
                     objLobParameter.CloseSetNegativeReserveToZero = -1;
-                    break;
-                case 3:
-                    objLobParameter.CloseSetReserveToZero = -1;
                     break;
             }
 
@@ -469,10 +456,6 @@ namespace Utilities.API.Helpers
 
                 return this.GetDuplicateClaimCriteriaList(dupCriteriaSelected, dupNoOfDays, resoureItem);
             }
-            catch (RMAppException)
-            {
-                throw;
-            }
             catch (Exception p_objEx)
             {
                 throw new RMAppException(Globalization.GetString("LOCParms.SaveDupNoOfDays.Error", objUserLogin.ClientId), p_objEx);
@@ -525,10 +508,6 @@ namespace Utilities.API.Helpers
                 }
 
                 return this.GetPolicyDuplicateCriteriaList(polDupCriteriaSelected, polDupNoOfDays, resoureItem);
-            }
-            catch (RMAppException)
-            {
-                throw;
             }
             catch (Exception p_objEx)
             {
@@ -727,13 +706,9 @@ namespace Utilities.API.Helpers
             {
                 return 0;
             }
-            else if (objLobParameter.CloseSetNegativeReserveToZero == -1)
-            {
-                return 1;
-            }
             else
             {
-                return 3;
+                return 1;
             }
         }
     }

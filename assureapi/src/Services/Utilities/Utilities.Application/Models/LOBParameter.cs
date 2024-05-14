@@ -1,5 +1,4 @@
-﻿
-using Claims.Models;
+﻿using Claims.Models;
 using Newtonsoft.Json;
 using System.Collections.Generic;
 
@@ -16,16 +15,6 @@ namespace Utilities.Application.Models
         [Mapping(rmARef = "/Instance/Document/LOB/LOBParms/SelectedLineOfBusiness")]
         [JsonIgnore]
         public int LineOfBusiness { get; set; }
-
-        /// <summary>
-        /// Gets or sets CloseSet Reserve To Zero option.
-        /// </summary>
-        /// <value>
-        /// The CloseSet Reserve To Zero option.
-        /// </value>
-        [Mapping(rmARef = "/Instance/Document/LOB/LOBParms/Options/ReserveOptions/optClosedReserves1")]
-        [JsonIgnore]
-        public int CloseSetReserveToZero { get; set; }
 
         /// <summary>
         /// Gets or sets CloseSet NegativeReserve To Zero option.
@@ -138,15 +127,6 @@ namespace Utilities.Application.Models
         public bool AutoAdjustPerReserve { get; set; }
 
         /// <summary>
-        /// Gets or sets the AutoAdjustReserve Option.
-        /// </summary>
-        /// <value>
-        /// The AutoAdjustReserve Option.
-        /// </value>
-        [Mapping(rmARef = "/Instance/Document/LOB/LOBParms/Options/ReserveOptions/RsvAdjType")]
-        public int AutoAdjustReserveOptions { get; set; }
-
-        /// <summary>
         /// Gets or sets the AutoAdjustReserveOptionsList.
         /// </summary>
         /// <value>
@@ -224,7 +204,7 @@ namespace Utilities.Application.Models
         /// </value>
         [Mapping(rmARef = "/Instance/Document/LOB/LOBParms/Options/ReserveOptions/PreventCollectionForAllRsvTypes")]
         public bool PreventCollectionsForReserve { get; set; }
-         /// <summary>
+        /// <summary>
         /// Gets or sets a value indicating whether [AllowCollectionsForAssociateReserve].
         /// </summary>
         /// <value>
@@ -320,8 +300,8 @@ namespace Utilities.Application.Models
         ///   Org Hierarchy List.
         /// </value>
         //[Mapping(rmARef = "/Instance/Document/LOB/LOBParms/Options/ClaimOptions/LevelTypes", RowNodeName = "Types")]
-		[Mapping(rmARef = "/Instance/Document/LOB/LOBParms/Options/ClaimOptions/LevelTypes")]
-		public int OrgLevel { get; set; }
+        [Mapping(rmARef = "/Instance/Document/LOB/LOBParms/Options/ClaimOptions/LevelTypes")]
+        public int OrgLevel { get; set; }
 
         /// <summary>
         /// Gets or sets Selected Org Hierarchy.
@@ -330,8 +310,8 @@ namespace Utilities.Application.Models
         ///   Selected Org Hierarchy.
         /// </value>
         [Mapping(rmARef = "/Instance/Document/LOB/LOBParms/Options/ClaimOptions/LevelTypesList", RowNodeName = "Types")]
-		public List<Dictionary<string, object>> OrgLevelList { get; set; }
-       
+        public List<Dictionary<string, object>> OrgLevelList { get; set; }
+
 
         /// <summary>
         /// Gets or sets a value indicating whether [CheckDuplicateClaim].
@@ -420,8 +400,8 @@ namespace Utilities.Application.Models
         ///   Selected ClaimDuration.
         /// </value>
         [Mapping(rmARef = "/Instance/Document/LOB/LOBParms/Options/ClaimOptions/PeriodTypesList", RowNodeName = "Types")]
-       
-		 public List<Dictionary<string, object>> ClaimDurationList { get; set; }
+
+        public List<Dictionary<string, object>> ClaimDurationList { get; set; }
 
         /// <summary>
         /// Gets or sets WeeksPerMonth.
@@ -439,7 +419,7 @@ namespace Utilities.Application.Models
         ///   OrgForClaimCaptionLevel List.
         /// </value>
         //[Mapping(rmARef = "/Instance/Document/LOB/LOBParms/Options/ClaimOptions/CaptionTypes", RowNodeName = "Types")]
-		[Mapping(rmARef = "/Instance/Document/LOB/LOBParms/Options/ClaimOptions/CaptionTypes")]
+        [Mapping(rmARef = "/Instance/Document/LOB/LOBParms/Options/ClaimOptions/CaptionTypes")]
         public int OrgForClaimCaptionLevel { get; set; }
 
         /// <summary>
@@ -449,8 +429,8 @@ namespace Utilities.Application.Models
         ///   Selected OrgForClaimCaptionLevel.
         /// </value>
         [Mapping(rmARef = "/Instance/Document/LOB/LOBParms/Options/ClaimOptions/CaptionTypesList", RowNodeName = "Types")]
-        
-		public List<Dictionary<string, object>> OrgForClaimCaptionLevelList { get; set; }
+
+        public List<Dictionary<string, object>> OrgForClaimCaptionLevelList { get; set; }
 
         /// <summary>
         /// Gets or sets a value indicating whether [UseISOClaimSubmission].

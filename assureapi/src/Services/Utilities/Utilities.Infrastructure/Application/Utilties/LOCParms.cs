@@ -16,6 +16,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
     using Claims.Security;
     using Claims.Settings;
     using Microsoft.Extensions.Configuration;
+    using MongoDB.Driver;
     using Conversion = Claims.Common.Conversion;
 
     /// <summary>
@@ -542,9 +543,9 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
                                 iTableId = objCache.GetTableId("CLAIM_TYPE");
                                 objSql = new StringBuilder();
-                                objSql.Append(" SELECT CODES.CODE_ID,CODES.SHORT_CODE,CODES_TEXT.CODE_DESC,CODES.LINE_OF_BUS_CODE FROM CODES,CODES_TEXT");
-                                objSql.Append(" WHERE CODES.TABLE_ID =" + iTableId.ToString());
-                                objSql.Append(" AND CODES.CODE_ID = CODES_TEXT.CODE_ID AND CODES_TEXT.LANGUAGE_CODE = 1033 AND ");
+                                objSql.Append(" SELECT CODES.CODE_ID,CODES.SHORT_CODE,CODES_TEXT.CODE_DESC,CODES.LINE_OF_BUS_CODE FROM CODES JOIN CODES_TEXT");
+                                objSql.Append(" ON CODES.CODE_ID = CODES_TEXT.CODE_ID AND CODES.TABLE_ID =" + iTableId.ToString());
+                                objSql.Append(" AND CODES_TEXT.LANGUAGE_CODE = 1033 AND ");
                                 objSql.Append(" (CODES.LINE_OF_BUS_CODE = " + sLobCode);
                                 objSql.Append(" OR CODES.LINE_OF_BUS_CODE = 0 ) AND CODES.DELETED_FLAG = 0 AND CODES.CODE_ID <> 0");
                                 objSql.Append(" ORDER BY CODES.SHORT_CODE,CODES_TEXT.CODE_DESC");
@@ -2373,6 +2374,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             bool bIsAvailable;
             DbReader objReader;
             List<string> columnData = new ();
+            Dictionary<string, object> dictParams = new Dictionary<string, object>();
             try
             {
                 XmlElement objDedResXMLEle = (XmlElement)p_objInputXMLDoc.SelectSingleNode("//DeductibleReserveMapping/AddCode");
@@ -2383,12 +2385,15 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 int iLOBcode = Conversion.ConvertObjToInt((objDedResXMLEle.GetElementsByTagName("LOBCode").Item(0).InnerText), m_iClientId);
 
                 StringBuilder SQL = new ();
-                SQL.Append("SELECT DISTINCT RESERVE_TYPE_CODE FROM RESERVE_CURRENT INNER JOIN CLAIM ON RESERVE_CURRENT.CLAIM_ID = CLAIM.CLAIM_ID");
-                SQL.Append(" INNER JOIN CODES ON RESERVE_CURRENT.RESERVE_TYPE_CODE=CODES.CODE_ID INNER JOIN CODES PARENT ON CODES.RELATED_CODE_ID= PARENT.CODE_ID");
-                SQL.Append(" LEFT OUTER  JOIN FUNDS_TRANS_SPLIT FTS ON FTS.RC_ROW_ID=RESERVE_CURRENT.RC_ROW_ID");
-                SQL.Append(" LEFT OUTER  JOIN FUNDS ON FUNDS.TRANS_ID=FTS.TRANS_ID AND (FUNDS.VOID_FLAG != 0 OR FUNDS.STOP_PAY_FLAG != 0 )");//stop pay void IC changes
-                SQL.AppendFormat(" WHERE PARENT.SHORT_CODE = 'R' AND CLAIM.LINE_OF_BUS_CODE ={0} AND RESERVE_TYPE_CODE NOT IN (SELECT DED_RESERVE_TYPE_CODE FROM DED_RESERVE_MAPPING WHERE DED_RESERVE_TYPE_CODE = {1} AND LOB_CODE = {0}) AND RESERVE_TYPE_CODE = {1}", iLOBcode, sDRCodeId);
-                objReader = DbFactory.GetDbReader(m_sDSN, SQL.ToString());
+                SQL.Append("SELECT DISTINCT RC.RESERVE_TYPE_CODE FROM RESERVE_CURRENT RC INNER JOIN CLAIM ON RESERVE_CURRENT.CLAIM_ID = CLAIM.CLAIM_ID");
+                SQL.Append(" INNER JOIN CODES ON RC.RESERVE_TYPE_CODE=CODES.CODE_ID INNER JOIN CODES PARENT ON CODES.RELATED_CODE_ID= PARENT.CODE_ID");
+                SQL.Append(" LEFT OUTER  JOIN FUNDS_TRANS_SPLIT FTS ON FTS.RC_ROW_ID=RC.RC_ROW_ID");
+                SQL.Append(" LEFT OUTER  JOIN FUNDS ON FUNDS.TRANS_ID=FTS.TRANS_ID AND (FUNDS.VOID_FLAG != 0 OR FUNDS.STOP_PAY_FLAG != 0 )");
+                SQL.Append(" JOIN DED_RESERVE_MAPPING ON RC.RESERVE_TYPE_CODE <> DED_RESERVE_TYPE_CODE ON " + "PARENT.SHORT_CODE = 'R' " +
+                    "AND CLAIM.LINE_OF_BUS_CODE = ~LOBCODE~" +
+                    " LOB_CODE = ~LOBCODE1~ AND DED_RESERVE_TYPE_CODE = ~DedResCODE~) AND RESERVE_TYPE_CODE = ~DedResCODE1~");
+                dictParams.Add("LOBCODE", iLOBcode);
+                dictParams.Add("LOBCODE1", iLOBcode); objReader = DbFactory.GetDbReader(m_sDSN, SQL.ToString());
                 RMAppException thisError = new ();
 
                 if (objReader.Read())

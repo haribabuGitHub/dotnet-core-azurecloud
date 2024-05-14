@@ -438,10 +438,9 @@ namespace Utilities.API.Controllers
         {
             string format = "all";
             ReserveMapping objReserveMapping = new ReserveMapping();
-            List<DeductibleReserveMapping> lstDeductibleReserveMapping = new List<DeductibleReserveMapping>();
             LobParameterHelper objLobParameterHelper = new LobParameterHelper();
             LocalCache objCache = new LocalCache(this.UserLogin.objRiskmasterDatabase.ConnectionString, this.ClientId, this.Configuration, this.ConnectionStrings);
-            lstDeductibleReserveMapping = objLobParameterHelper.GetDedResMappingDetails(lobCode, this.UserLogin, objCache);
+            List<DeductibleReserveMapping> lstDeductibleReserveMapping = objLobParameterHelper.GetDedResMappingDetails(lobCode, this.UserLogin, objCache);
             objReserveMapping._embedded = new ReserveMappingList() { DeductibleReserves = lstDeductibleReserveMapping };
             objReserveMapping._links = CommonFunctions.GetNavigationLinks(CommonFunctions.GetQueryStrings(this.Request), 0, objReserveMapping._embedded.DeductibleReserves.Count, this.HttpContextAccessor, objReserveMapping._embedded.DeductibleReserves.Count, this.Configuration, format);
             return new OkObjectResult(objReserveMapping);
