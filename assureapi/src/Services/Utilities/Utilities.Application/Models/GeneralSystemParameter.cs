@@ -2631,24 +2631,6 @@ namespace Utilities.Application.Models
         public bool CurrentDateForDiaries { get; set; }
 
         /// <summary>
-        /// Gets or sets the ClaimantLength.
-        /// </summary>
-        /// <value>
-        /// The ClaimantLength.
-        /// </value>
-        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='ClaimantLength']")]
-        public string ClaimantLength { get; set; }
-
-        /// <summary>
-        /// Gets or sets the DenDiaries.
-        /// </summary>
-        /// <value>
-        /// The DenDiaries.
-        /// </value>
-        [Mapping(rmARef = "/Instance/Document/form/group/displaycolumn/control[@name ='DenDiaries']")]
-        public bool DenDiaries { get; set; }
-
-        /// <summary>
         /// Gets or sets a value indicating whether [AdjAssignAutoDiaryClm].
         /// </summary>
         /// <value>
@@ -2994,15 +2976,6 @@ namespace Utilities.Application.Models
         public bool UsePolicyInterface { get; set; }
 
         /// <summary>
-        /// Gets or sets a value indicating whether [UseStagingPolicySystem].
-        /// </summary>
-        /// <value>
-        ///   <c>true</c> if [UseStagingPolicySystem]; otherwise, <c>false</c>.
-        /// </value>
-        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='UseStagingPolicySystem']")]
-        public bool UseStagingPolicySystem { get; set; }
-
-        /// <summary>
         /// Gets or sets a value indicating whether [AllowPolicySearch].
         /// </summary>
         /// <value>
@@ -3136,14 +3109,6 @@ namespace Utilities.Application.Models
         /// </value>
         [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='PrioritizeAdj']")]
         public bool PrioritizeAdj { get; set; }
-
-        /// <summary>
-        /// Gets or sets the LanguageFormatList.
-        /// </summary>
-        /// <value>
-        /// The LanguageFormatList.
-        /// </value>
-        public List<RegionalFormat> LanguageFormatList { get; set; }
 
         /// <summary>
         /// Gets or sets the IncidentCollectionList.
