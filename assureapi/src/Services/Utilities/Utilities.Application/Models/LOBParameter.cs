@@ -88,7 +88,6 @@ namespace Utilities.Application.Models
         /// <value>
         /// The ReserveTypeCode List.
         /// </value>
-        //[Mapping(rmARef = "/Instance/Document/LOB/LOBParms/Options/ReserveOptions/ReserveTypes/Reserves", RowNodeName = "Reserve")]
         public List<Codes> ReserveTypeCodeList { get; set; }
 
         /// <summary>
