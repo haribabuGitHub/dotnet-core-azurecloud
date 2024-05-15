@@ -90,7 +90,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 			double dModVal=0;
 			double dMaxRlv=0;
             XmlNode objNod;
-			DbReader objRdr;
             
 			try
 			{
@@ -150,7 +149,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     dictParams.Add("START_CPT", sStrtCpt);
                     dictParams.Add("END_CPT", sEndCpt);
 
-					using (objRdr = DbFactory.ExecuteReader(ConnectString, strSQL.ToString(), dictParams))
+					using (DbReader objRdr = DbFactory.ExecuteReader(ConnectString, strSQL.ToString(), dictParams))
 					{
 
 						if (objRdr.Read())
@@ -173,7 +172,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     dictParams.Add("MODIFIER_VALUE", dModVal);
                     dictParams.Add("MAX_RLV", dMaxRlv);
                 }
-				using (objRdr = DbFactory.ExecuteReader(ConnectString, strSQL.ToString(), dictParams)) ;
+				using (DbReader objRdr = DbFactory.ExecuteReader(ConnectString, strSQL.ToString(), dictParams));
 				return p_objXmlDocument;
 			}
 			catch(Exception p_objEx)

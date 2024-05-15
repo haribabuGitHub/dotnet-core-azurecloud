@@ -353,9 +353,8 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 		/// </summary>
 		protected virtual void Get()
 		{
-			DbConnection objConn = null;
-			DbReader objDbReader = null;
-			string sSQL = "";
+			DbReader objDbReader;
+			string sSQL;
 			try
 			{
 				if (m_lKeyFieldValue == 0)
@@ -365,27 +364,23 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 				{
 					sSQL = (m_lKeyFieldValue == 0) ? (String.Format("SELECT * FROM {0}", m_sTableName)) : (String.Format("SELECT * FROM {0} WHERE {1} = {2}", m_sTableName, m_sKeyField, m_lKeyFieldValue));
 
-					using (objConn = DbFactory.GetDbConnection(m_sConnString))
+					using (objDbReader = DbFactory.ExecuteReader(m_sConnString, sSQL))
 					{
-						objConn.Open();
-						using (objDbReader = objConn.ExecuteReader(sSQL))
-						{
 
-							if (objDbReader != null && objDbReader.Read())
+						if (objDbReader != null && objDbReader.Read())
+						{
+							foreach (string sName in m_FieldList.Keys)
 							{
-								foreach (string sName in m_FieldList.Keys)
-								{
-									GetXmlElement(sName, ref objDbReader);
-								}
-								objDbReader.Close();
+								GetXmlElement(sName, ref objDbReader);
 							}
+							objDbReader.Close();
 						}
 					}
 				}
 				LoadChildXml();
 			}
 			catch (Exception ex)
-            {
+			{
 				throw new RMAppException(ex.Message);
 			}
 		}
