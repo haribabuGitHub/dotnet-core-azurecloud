@@ -4,6 +4,7 @@ using Claims.Db;
 using System.Data;
 using System.Collections;
 using Claims.Common;
+using Claims.ExceptionTypes;
 
 namespace Utilities.Infrastructure.UtilitiesAdaptor
 {
@@ -347,46 +348,49 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             }
         }
 
-        /// <summary>
-        /// Get the data
-        /// </summary>
-        protected virtual void Get()
-        {
-            DbConnection objConn = null;
-            DbReader objDbReader = null;
-            string sSQL = "";
-            try
+		/// <summary>
+		/// Get the data
+		/// </summary>
+		protected virtual void Get()
+		{
+			DbConnection objConn = null;
+			DbReader objDbReader = null;
+			string sSQL = "";
+			try
+			{
+				if (m_lKeyFieldValue == 0)
+					m_lKeyFieldValue = GetKeyFieldValue();
+
+				if (m_sTableName != "" && m_sTableName != null) //In case no fields present apart from listbox or combo
+				{
+					sSQL = (m_lKeyFieldValue == 0) ? (String.Format("SELECT * FROM {0}", m_sTableName)) : (String.Format("SELECT * FROM {0} WHERE {1} = {2}", m_sTableName, m_sKeyField, m_lKeyFieldValue));
+
+					using (objConn = DbFactory.GetDbConnection(m_sConnString))
+					{
+						objConn.Open();
+						using (objDbReader = objConn.ExecuteReader(sSQL))
+						{
+
+							if (objDbReader != null && objDbReader.Read())
+							{
+								foreach (string sName in m_FieldList.Keys)
+								{
+									GetXmlElement(sName, ref objDbReader);
+								}
+								objDbReader.Close();
+							}
+						}
+					}
+				}
+				LoadChildXml();
+			}
+			catch (Exception ex)
             {
-                if (m_lKeyFieldValue == 0)
-                    m_lKeyFieldValue = GetKeyFieldValue();
+				throw new RMAppException(ex.Message);
+			}
+		}
 
-                if (m_sTableName != "" && m_sTableName != null) //In case no fields present apart from listbox or combo
-                {
-                    sSQL = (m_lKeyFieldValue == 0) ? (String.Format("SELECT * FROM {0}", m_sTableName)) : (String.Format("SELECT * FROM {0} WHERE {1} = {2}", m_sTableName, m_sKeyField, m_lKeyFieldValue));
-
-                    objConn = DbFactory.GetDbConnection(m_sConnString);
-                    objConn.Open();
-                    objDbReader = objConn.ExecuteReader(sSQL);
-
-                    if (objDbReader != null && objDbReader.Read())
-                    {
-                        foreach (string sName in m_FieldList.Keys)
-                        {
-                            GetXmlElement(sName, ref objDbReader);
-                        }
-                        objDbReader.Close();
-                    }
-                }
-                LoadChildXml();
-            }
-            finally
-            {
-                objConn?.Dispose();
-                objDbReader?.Dispose();
-            }
-        }
-
-        private void GetXmlElement(string sName, ref DbReader objDbReader)
+		private void GetXmlElement(string sName, ref DbReader objDbReader)
         {
             XmlNodeList objNodeList = null;
             objNodeList = m_objXmlDoc.GetElementsByTagName("control");

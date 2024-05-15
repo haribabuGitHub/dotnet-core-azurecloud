@@ -440,7 +440,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 			StringBuilder objSql;
 			LocalCache objCache;
 			StringBuilder sbSQL;
-			DbConnection objConn = null;
 			string sCaptionLevel = string.Empty;
 			DataSet objDs;
 			string sTemp = string.Empty;
@@ -638,9 +637,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 							GetDuplicateDetails(objDOM, out objElemTemp, objReader, objElemParent, out string sDupDays, out int iDupCriteria);
 
 							sbSQL = new StringBuilder();
-							objConn = DbFactory.GetDbConnection(m_sDSN);
-
-							objConn.Open();
 
 							objElemTemp = objDOM.CreateElement("DupCriteriaValues");
 							objElemTemp.InnerText = iDupCriteria.ToString();
@@ -791,10 +787,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 			catch (Exception p_objEx)
 			{
 				throw new RMAppException(Globalization.GetString("LOCParms.Get.Error", m_iClientId), p_objEx);
-			}
-			finally
-			{
-				objConn?.Dispose();
 			}
 		}
 

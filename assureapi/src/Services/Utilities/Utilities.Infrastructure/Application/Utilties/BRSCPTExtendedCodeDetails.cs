@@ -68,7 +68,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 			string sCPT;
 			string sSQL="";
 			XmlNode objNode;
-			DbReader objRdr = null;
 			string sCodeDesc;
 			double dAmount;
 			double dProfComp;
@@ -79,7 +78,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 			string sAnsthByRep;
 			string sByRep;
 			string sAnsthNotAppl;
-			DbConnection objCn = null;
             try
             {
                 objNode = p_objXmlDocument.SelectSingleNode("//control[@name='TableId']");
@@ -124,15 +122,18 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 				{
 					if(CommonFunctions.GetNodetext(objNode) == "")
 					{
-						objRdr=DbFactory.GetDbReader(ConnectString,"SELECT * FROM WRCMP_CPT WHERE TABLE_ID=" +
-								iTableId + " AND CPT='" + sCPT + "'");
-						if(objRdr.Read())
+						using (DbReader objRdr = DbFactory.GetDbReader(ConnectString, "SELECT * FROM WRCMP_CPT WHERE TABLE_ID=" +
+								iTableId + " AND CPT='" + sCPT + "'"))
 						{
-                            throw new RMAppException(Globalization.GetString("BRSCPTExtendedCodeDetails.Save.DupErr", m_iClientId));  
-						}  
-						sSQL = "INSERT INTO WRCMP_CPT(TABLE_ID,CPT,CPT_DESC,AMOUNT,PROF_COMPONENT,FOLLUP,STARRED,ASSISTSURG,ANESTHESIA_VU,ANES_BR,BYREPORT,ANES_NA) " + 
-							"VALUES( " + iTableId + ",'" + sCPT + "','" + sCodeDesc + "'," + dAmount  + "," + dProfComp + "," + iFollowUp  + ",'" + sStrrd + "','" + sAsstAtSurgery + "'," + 
-							dAnsthValUnit  + ",'" + sAnsthByRep + "','" + sByRep + "','" + sAnsthNotAppl + "')" ;
+							if (objRdr.Read())
+							{
+								throw new RMAppException(Globalization.GetString("BRSCPTExtendedCodeDetails.Save.DupErr", m_iClientId));
+							}
+						}
+							sSQL = "INSERT INTO WRCMP_CPT(TABLE_ID,CPT,CPT_DESC,AMOUNT,PROF_COMPONENT,FOLLUP,STARRED,ASSISTSURG,ANESTHESIA_VU,ANES_BR,BYREPORT,ANES_NA) " +
+								"VALUES( " + iTableId + ",'" + sCPT + "','" + sCodeDesc + "'," + dAmount + "," + dProfComp + "," + iFollowUp + ",'" + sStrrd + "','" + sAsstAtSurgery + "'," +
+								dAnsthValUnit + ",'" + sAnsthByRep + "','" + sByRep + "','" + sAnsthNotAppl + "')";
+						
 					}
 					else
 						sSQL = "UPDATE WRCMP_CPT SET CPT_DESC='" + sCodeDesc + "', AMOUNT=" + dAmount + ", PROF_COMPONENT=" + dProfComp +
@@ -140,10 +141,12 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 							dAnsthValUnit + "',ANES_BR='" + sAnsthByRep + "',BYREPORT='" + sByRep + "',ANES_NA='" + sAnsthNotAppl + "' WHERE" +
 							" TABLE_ID=" + iTableId + " AND CPT='" + sCPT + "'" ;
 				}
-				
-				objCn= DbFactory.GetDbConnection(ConnectString);
-				objCn.Open();
-				objCn.ExecuteNonQuery(sSQL); 
+
+				using (DbConnection objCn = DbFactory.GetDbConnection(ConnectString))
+				{
+					objCn.Open();
+					objCn.ExecuteNonQuery(sSQL);
+				}
 				return p_objXmlDocument;
             }
             catch (RMAppException)
@@ -155,11 +158,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             {
                 throw new RMAppException(Globalization.GetString("BRSCPTExtendedCodeDetails.Save.Err", m_iClientId), p_objEx);
             }
-			finally
-			{
-				objRdr?.Dispose();
-				objCn?.Dispose();
-			}
 
         }
 	}

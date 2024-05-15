@@ -58,86 +58,82 @@ namespace ClaimsAPI
             this.ViewConnectionString = this.connectionStrings.ViewDataSource;
         }
 
-        /// <summary>
-        /// Gets User Prefered Zone.
-        /// </summary>
-        /// <param name="userLogin">userLogin.</param>
-        /// <returns></returns>
-        internal static string GetUserPreferenceZone(UserLogin userLogin)
-        {
-            string zoneName = DefaultZoneName;
-            try
-            {
-                XmlDocument prefXml = new XmlDocument();
-                using (DbConnection dbConn = DbFactory.GetDbConnection(userLogin.objRiskmasterDatabase.ConnectionString))
-                {
-                    dbConn.Open();
-                    string xml = GetUserPrefXml(userLogin.objRiskmasterDatabase.ConnectionString, userLogin.UserId, out int tempUserId);
-                    if (string.Compare(xml, string.Empty, true) != 0)
-                    {
-                        try
-                        {
-                            prefXml.LoadXml(xml);
-                        }
-                        catch
-                        {
-                            xml = string.Empty;
-                        }
-                    }
+		/// <summary>
+		/// Gets User Prefered Zone.
+		/// </summary>
+		/// <param name="userLogin">userLogin.</param>
+		/// <returns></returns>
+		internal static string GetUserPreferenceZone(UserLogin userLogin)
+		{
+			string zoneName = DefaultZoneName;
+			try
+			{
+				XmlDocument prefXml = new XmlDocument();
+				string xml = GetUserPrefXml(userLogin.objRiskmasterDatabase.ConnectionString, userLogin.UserId, out int tempUserId);
+				if (string.Compare(xml, string.Empty, true) != 0)
+				{
+					try
+					{
+						prefXml.LoadXml(xml);
+					}
+					catch
+					{
+						xml = string.Empty;
+					}
+				}
 
-                    XmlDocument userPrefXML;
-                    if (xml != string.Empty)
-                    {
-                        XmlElement xmlElem = (XmlElement)prefXml.SelectSingleNode("//UserPrefZone");
-                        if (xmlElem != null)
-                        {
-                            zoneName = xmlElem.GetAttribute("value");
-                            xmlElem.SetAttribute("value", zoneName);
-                        }
-                        else
-                        {
-                            xmlElem = (XmlElement)prefXml.SelectSingleNode("setting");
-                            XmlElement xmlNewElem = (XmlElement)prefXml.ImportNode(GetNewElement("UserPrefZone"), true);
-                            xmlNewElem.SetAttribute("value", zoneName);
-                            xmlElem.AppendChild(xmlNewElem);
-                        }
-                        xml = prefXml.InnerXml;
-                        UpdateUserPrefXML(userLogin.objRiskmasterDatabase.ConnectionString, userLogin.UserId, xml);
-                    }
-                    else if (string.IsNullOrEmpty(xml) && tempUserId > 0)
-                    {
-                        //entry present for particular userid but PREF_XML is null.
-                        userPrefXML = new XmlDocument();
-                        CreateUserPreferXML(userPrefXML);
-                        xml = userPrefXML.InnerXml.ToString();
-                        UpdateUserPrefXML(userLogin.objRiskmasterDatabase.ConnectionString, userLogin.UserId, xml);
-                    }
-                    else
-                    {
-                        //create default value for zone.
-                        userPrefXML = new XmlDocument();
-                        CreateUserPreferXML(userPrefXML);
-                        xml = userPrefXML.InnerXml.ToString();
-                        InsertUserPrefXML(userLogin.objRiskmasterDatabase.ConnectionString, xml, userLogin.UserId);
-                    }
-                }
-            }
-            catch (Exception ex)
-            {
-                throw new RMAppException(ex.Message);
-            }
+				XmlDocument userPrefXML;
+				if (xml != string.Empty)
+				{
+					XmlElement xmlElem = (XmlElement)prefXml.SelectSingleNode("//UserPrefZone");
+					if (xmlElem != null)
+					{
+						zoneName = xmlElem.GetAttribute("value");
+						xmlElem.SetAttribute("value", zoneName);
+					}
+					else
+					{
+						xmlElem = (XmlElement)prefXml.SelectSingleNode("setting");
+						XmlElement xmlNewElem = (XmlElement)prefXml.ImportNode(GetNewElement("UserPrefZone"), true);
+						xmlNewElem.SetAttribute("value", zoneName);
+						xmlElem.AppendChild(xmlNewElem);
+					}
+					xml = prefXml.InnerXml;
+					UpdateUserPrefXML(userLogin.objRiskmasterDatabase.ConnectionString, userLogin.UserId, xml);
+				}
+				else if (string.IsNullOrEmpty(xml) && tempUserId > 0)
+				{
+					//entry present for particular userid but PREF_XML is null.
+					userPrefXML = new XmlDocument();
+					CreateUserPreferXML(userPrefXML);
+					xml = userPrefXML.InnerXml.ToString();
+					UpdateUserPrefXML(userLogin.objRiskmasterDatabase.ConnectionString, userLogin.UserId, xml);
+				}
+				else
+				{
+					//create default value for zone.
+					userPrefXML = new XmlDocument();
+					CreateUserPreferXML(userPrefXML);
+					xml = userPrefXML.InnerXml.ToString();
+					InsertUserPrefXML(userLogin.objRiskmasterDatabase.ConnectionString, xml, userLogin.UserId);
+				}
+			}
+			catch (Exception ex)
+			{
+				throw new RMAppException(ex.Message);
+			}
 
-            return zoneName;
-        }
+			return zoneName;
+		}
 
-        /// <summary>
-        /// Gets Override date.
-        /// </summary>
-        /// <param name="authentication">authentication.</param>
-        /// <param name="configuration">configuration.</param>
-        /// <param name="connectionStrings">connectionStrings.</param>
-        /// <returns></returns>
-        internal static DateTime OverRideDate(Authentication authentication, IConfiguration configuration, ConnectionStrings connectionStrings)
+		/// <summary>
+		/// Gets Override date.
+		/// </summary>
+		/// <param name="authentication">authentication.</param>
+		/// <param name="configuration">configuration.</param>
+		/// <param name="connectionStrings">connectionStrings.</param>
+		/// <returns></returns>
+		internal static DateTime OverRideDate(Authentication authentication, IConfiguration configuration, ConnectionStrings connectionStrings)
         {
             DateTime dOverRideDate = Conversion.GetOverRideDate(authentication.ClientId, configuration, connectionStrings);
             return dOverRideDate;

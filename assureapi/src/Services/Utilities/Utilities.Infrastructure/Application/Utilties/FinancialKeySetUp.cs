@@ -650,7 +650,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         {
             string sSQL;
             string sFinancialKeySQL;
-            DbConnection objConn = null;
             SysSettings objSettings;
             int iLOBID = 0;
             int iPolicyLOBID = 0;
@@ -659,8 +658,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             try
             {
                 objSettings = new SysSettings(m_sConnStr, m_iClientID, localConfig, connectionStrings);
-                objConn = DbFactory.GetDbConnection(m_sConnStr);
-                objConn.Open();
                 sFinancialKeySQL = "SELECT LOB_CODE,POLICY_LOB,CLAIM_TYPE  FROM FINANCIAL_KEY WHERE ROW_ID= " + iFinancialRowId;
                 using (DbReader objDbReader = DbFactory.GetDbReader(m_sConnStr, sFinancialKeySQL))
                 {
@@ -677,18 +674,21 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 bool isClaimCreated = HasClaimCreated(iPolicyLOBID, iClaimTypeID, GetFinancialKeyFilter(), iLOBID);
                 if (!isClaimCreated)
                 {
-                    sSQL = "DELETE FROM FINANCIAL_KEY WHERE ROW_ID=" + iFinancialRowId;
-                    objConn.ExecuteNonQuery(sSQL);
+                    using (DbConnection objConn = DbFactory.GetDbConnection(m_sConnStr))
+                    {
+                        objConn.Open();
+                        sSQL = "DELETE FROM FINANCIAL_KEY WHERE ROW_ID=" + iFinancialRowId;
+                        objConn.ExecuteNonQuery(sSQL);
+                    }
                 }
                 else
                 {
                     throw new RMAppException(CommonFunctions.FilterBusinessMessage(Globalization.GetString("FINANCIALKEYDELETE", m_iClientID), localConfig));
                 }
             }
-
-            finally
+            catch (Exception ex)
             {
-               objConn?.Dispose();
+                throw new RMAppException(ex.Message);
             }
         }
         public XmlDocument LoadData()

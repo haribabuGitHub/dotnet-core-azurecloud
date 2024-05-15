@@ -325,13 +325,10 @@ namespace Claims.Core.Helpers
             XmlElement xmlElem;
             XmlDocument prefXml;
             XmlElement xmlNewElem;
-            DbConnection dbConn = null;
             int tempUserId;
             try
             {
                 prefXml = new XmlDocument();
-                dbConn = DbFactory.GetDbConnection(userLogin.objRiskmasterDatabase.ConnectionString);
-                dbConn.Open();
                 xml = this.GetUserPrefXml(userLogin.objRiskmasterDatabase.ConnectionString, userLogin.UserId, out tempUserId);
                 if (string.Compare(xml, string.Empty, true) != 0)
                 {
@@ -382,10 +379,6 @@ namespace Claims.Core.Helpers
             catch (Exception ex)
             {
                 throw new RMAppException(ex.Message);
-            }
-            finally
-            {
-                dbConn?.Dispose();
             }
             return zoneName;
         }

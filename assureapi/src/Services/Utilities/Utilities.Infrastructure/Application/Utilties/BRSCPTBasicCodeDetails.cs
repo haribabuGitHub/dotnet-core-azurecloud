@@ -88,12 +88,10 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 			string sCPT;
 			string sSQL;
 			XmlNode objNode;
-			DbReader objRdr;
 			string sCodeDesc;
 			double dAmount;
 			string sRowId;
 			string sCPTCodeComp;
-			DbConnection objCn;
 			LocalCache objCache;
             string sBaseLangCode = RMConfigurationManager.GetAppSetting(localConfig, "RMABaseLangCodeWithCulture", p_objUserLogin.ClientId, p_objUserLogin.objUser.NlsCode, p_objUserLogin.AuthToken).ToString().Split('|')[0];
             int iLangCode = p_objUserLogin.objUser.NlsCode;
@@ -130,11 +128,13 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
 				if(string.IsNullOrEmpty(sRowId))
 				{
-					objRdr=DbFactory.GetDbReader(ConnectString,"SELECT * FROM WRCMP_CPT WHERE TABLE_ID=" +
-						iTableId + " AND CPT='" + sCPT + "'");
-					if(objRdr.Read())
+					using (DbReader objRdr = DbFactory.GetDbReader(ConnectString, "SELECT * FROM WRCMP_CPT WHERE TABLE_ID=" +
+						iTableId + " AND CPT='" + sCPT + "'"))
 					{
-						throw new RMAppException(Globalization.GetString("BRSCPTBasicCodeDetails.Save.DupErr",m_iClientId));  
+						if (objRdr.Read())
+						{
+							throw new RMAppException(Globalization.GetString("BRSCPTBasicCodeDetails.Save.DupErr", m_iClientId));
+						}
 					}
                     if (sBaseLangCode.Equals(iLangCode))
                     {
@@ -151,10 +151,12 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 					sSQL = "UPDATE WRCMP_CPT SET CPT_DESC='" + sCodeDesc + "', AMOUNT=" + dAmount + " WHERE" +
 						" TABLE_ID=" + iTableId + " AND CPT='" + sCPTCodeComp + "'" ;
 
-				
-				objCn= DbFactory.GetDbConnection(ConnectString);
-				objCn.Open();
-				objCn.ExecuteNonQuery(sSQL); 
+
+				using (DbConnection objCn = DbFactory.GetDbConnection(ConnectString))
+				{
+					objCn.Open();
+					objCn.ExecuteNonQuery(sSQL);
+				}
 				return p_objXmlDocument;
         }
 			catch(Exception p_objEx)

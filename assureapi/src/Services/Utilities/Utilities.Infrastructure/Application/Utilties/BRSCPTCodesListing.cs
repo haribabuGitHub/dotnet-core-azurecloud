@@ -99,7 +99,6 @@ private readonly int m_iClientId = 0;
 		{	
 			string sSQL;
 			string sCPT="";
-			DbConnection objCon = null;
 			XmlNode objNode;        
 			try
 			{
@@ -107,19 +106,17 @@ private readonly int m_iClientId = 0;
 				objNode = p_objXmlDocument.SelectSingleNode("//control[@name='CPTCode']");
 				if(objNode!=null)
 					sCPT = objNode.InnerText ;
-				sSQL = "DELETE FROM WRCMP_CPT WHERE CPT = '" + sCPT + "'";			
-				objCon = DbFactory.GetDbConnection(ConnectString);
-				objCon.Open(); 
-				objCon.ExecuteNonQuery(sSQL);
+				sSQL = "DELETE FROM WRCMP_CPT WHERE CPT = '" + sCPT + "'";
+				using (DbConnection objCon = DbFactory.GetDbConnection(ConnectString))
+				{
+					objCon.Open();
+					objCon.ExecuteNonQuery(sSQL);
+				}
 				return p_objXmlDocument;
 			}
 			catch(Exception p_objEx)
 			{
                 throw new RMAppException(Globalization.GetString("BRSCPTCodesListing.Delete.Err", m_iClientId), p_objEx); 
-			}
-			finally
-			{
-				objCon?.Dispose();
 			}
 		}
 	}
