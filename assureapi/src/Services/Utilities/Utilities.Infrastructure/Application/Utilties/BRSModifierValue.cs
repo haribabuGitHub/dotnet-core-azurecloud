@@ -90,7 +90,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 			double dModVal=0;
 			double dMaxRlv=0;
             XmlNode objNod;
-			DbReader objRdr;
+			DbReader objRdr = null;
             
 			try
 			{
@@ -177,6 +177,10 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 			catch(Exception p_objEx)
 			{
                 throw new RMAppException(Globalization.GetString("BRSModifierValue.Save.Err", m_iClientId), p_objEx);
+			}
+			finally
+			{
+				objRdr?.Dispose();
 			}
 		}
 

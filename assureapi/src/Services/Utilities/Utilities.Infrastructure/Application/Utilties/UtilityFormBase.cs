@@ -381,8 +381,8 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             }
             finally
             {
-                objConn = null;
-                objDbReader = null;
+                objConn?.Dispose();
+                objDbReader?.Dispose();
             }
         }
 

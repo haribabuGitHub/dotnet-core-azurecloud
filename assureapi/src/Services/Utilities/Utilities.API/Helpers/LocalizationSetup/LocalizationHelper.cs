@@ -73,10 +73,12 @@ namespace Utilities.API.Helpers.LocalizationSetup
             {
                 { "LANGCODE", selectedLangCode },
             };
-            DbReader objReader = DbFactory.ExecuteReader(viewConStr, menuQuery, parms);
-            if (objReader.Read())
+            using (DbReader objReader = DbFactory.ExecuteReader(viewConStr, menuQuery, parms))
             {
-                sMDIXml = objReader.GetString("MENUXML");
+                if (objReader.Read())
+                {
+                    sMDIXml = objReader.GetString("MENUXML");
+                }
             }
 
             if (string.IsNullOrEmpty(sMDIXml))
@@ -105,10 +107,12 @@ namespace Utilities.API.Helpers.LocalizationSetup
                 { "LANGCODE", selectedLangCode },
                 { "TASKNAME", taskName },
             };
-            DbReader objReader = DbFactory.ExecuteReader(viewConStr, menuQuery, parms);
-            if (objReader.Read())
+            using (DbReader objReader = DbFactory.ExecuteReader(viewConStr, menuQuery, parms))
             {
-                sMDIXml = objReader.GetString("TASK_XML");
+                if (objReader.Read())
+                {
+                    sMDIXml = objReader.GetString("TASK_XML");
+                }
             }
 
             if (string.IsNullOrEmpty(sMDIXml))

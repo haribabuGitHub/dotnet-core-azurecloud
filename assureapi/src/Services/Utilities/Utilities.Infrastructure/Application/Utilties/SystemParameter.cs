@@ -878,23 +878,25 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             objTempElement.AppendChild(objLstRow);
             p_objXmlDocument.ChildNodes[0].AppendChild(objTempElement);
 
-            DbReader objRead = DbFactory.GetDbReader(base.ConnectString, sbSql.ToString());
-            while (objRead.Read())
+            using (DbReader objRead = DbFactory.GetDbReader(base.ConnectString, sbSql.ToString()))
             {
-                iLevelCount++;
-                objLstRow = p_objXmlDocument.CreateElement("listrow");
-                objRowTxt = p_objXmlDocument.CreateElement("EditLevel");
-                objRowTxt.InnerText = objRead.GetString("TABLE_NAME");
-                objLstRow.AppendChild(objRowTxt);
+                while (objRead.Read())
+                {
+                    iLevelCount++;
+                    objLstRow = p_objXmlDocument.CreateElement("listrow");
+                    objRowTxt = p_objXmlDocument.CreateElement("EditLevel");
+                    objRowTxt.InnerText = objRead.GetString("TABLE_NAME");
+                    objLstRow.AppendChild(objRowTxt);
 
-                sValues.Append(objRowTxt.InnerText);
-                sValues.Append("|");
-                objRowTxt = p_objXmlDocument.CreateElement("Level");
-                objRowTxt.InnerText = Convert.ToString(iLevelCount);
-                objLstRow.AppendChild(objRowTxt);
+                    sValues.Append(objRowTxt.InnerText);
+                    sValues.Append("|");
+                    objRowTxt = p_objXmlDocument.CreateElement("Level");
+                    objRowTxt.InnerText = Convert.ToString(iLevelCount);
+                    objLstRow.AppendChild(objRowTxt);
 
-                sValues.Append(objRowTxt.InnerText + "|" + Convert.ToString(objRead.GetInt32("TABLE_ID")) + "*");
-                objTempElement.AppendChild(objLstRow);
+                    sValues.Append(objRowTxt.InnerText + "|" + Convert.ToString(objRead.GetInt32("TABLE_ID")) + "*");
+                    objTempElement.AppendChild(objLstRow);
+                }
             }
 
 

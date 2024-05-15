@@ -277,7 +277,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 			XmlElement objElement=null;
 			XmlElement objParent;
 			XmlNode objNode=null;
-			DbReader objRead;
 			int dupNoDays=0;
             int printClmtEOB;
             int printEOBDesc;
@@ -340,7 +339,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     sbSql.Append(" SELECT MAX_PAYEES, DUP_NUM_DAYS,CHECK_PAPER_BIN,EOB_PAPER_BIN,PRINTER_NAME,CHECK_TO_FILE,DUP_PAY_CRITERIA,DUPLICATE_FLAG,DIRECT_TO_PRINTER,PRT_PAYEE_EOB,PRT_EOB_DESC,PRT_CLMNT_EOB,DAYS_FOR_APPROVAL,HOURS_FOR_APPROVAL,DAYS_APP_RESERVES,HOURS_APP_RESERVES,DISABLE_EMAIL_NOTIFY_FOR_SUPV,DISABLE_DIARY_NOTIFY_FOR_SUPV,DISABLE_EMAIL_NOTIFY_FOR_PYMT,PRE_CHK_ORG_LEVEL,SCH_DATE_AUTOCHECK,SCH_DATE_NONOCC_PMT,SCH_DATE_COMBINED_PMT,WEEKEND_SCHEDULE,USE_SUP_APP_PAYMENTS,ALLOW_SUP_GRP_APPROVE,ALLOW_SUP_GRP_APPROVE_RSV,USE_HOLD_RESERVES,EOB_DESC_NEXT,ENABLE_EMAIL_NOTIFY_FOR_CR,ENABLE_DIARY_NOTIFY_FOR_CR,USE_HOLD_INCURRED_LIMITS, DEF_DSTRBN_TYPE_CODE,DISABLE_DIARY_NOTIFY_APPROVAL, ZERO_ESCALATION_FUNDS, ZERO_ESCALATION_RESERVES, ATTACH_EOB_TO_CLAIM,CHK_EFT_PYMT_DATE FROM CHECK_OPTIONS ");
 
 
-                    using (objRead = DbFactory.GetDbReader(base.ConnectString, sbSql.ToString()))
+                    using (DbReader objRead = DbFactory.GetDbReader(base.ConnectString, sbSql.ToString()))
                     {
                         if (objRead.Read())
                         {
@@ -419,7 +418,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     sbSql = new StringBuilder();
                     sbSql.Append(" SELECT TRANS_TYPE_CODE FROM SUP_HOLD_TRANS ");
                     StringBuilder strTransCodes = new StringBuilder();
-                    using (objRead = DbFactory.GetDbReader(base.ConnectString, sbSql.ToString()))
+                    using (DbReader objRead = DbFactory.GetDbReader(base.ConnectString, sbSql.ToString()))
                     {
                         while (objRead.Read())
                         {
@@ -455,8 +454,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                         objNode.InnerText = orderBankAccount.ToString();
                     }
 
-                    // ScheduleDate
-                    // ================================================================================
                     objParent = (XmlElement)p_objXmlDocument.SelectSingleNode("//form/NotifySchedule");
 
                     XmlElement xScheduleDate = (XmlElement)p_objXmlDocument.SelectSingleNode("//form/NotifySchedule");
@@ -483,25 +480,27 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     objElement.AppendChild(objLstRow);
 
                     objCache = new LocalCache(this.ConnectString, this.m_clientId, this.localConfig, this.connectionStrings);
-                    objRead = DbFactory.GetDbReader(this.ConnectString, sbSql.ToString());
-                    string sValues = string.Empty;
-                    while (objRead.Read())
+                    using (DbReader objRead = DbFactory.GetDbReader(this.ConnectString, sbSql.ToString()))
                     {
-                        objLstRow = p_objXmlDocument.CreateElement("Schedule1");
-                        sValues = Conversion.ConvertObjToStr(objRead.GetValue("Schedule_Date"));
-                        objRowTxt = p_objXmlDocument.CreateElement("date");
-                        objRowTxt.InnerText = Conversion.GetUIDate(sValues, this.LangCode.ToString(), this.m_clientId, this.localConfig, this.connectionStrings);
-                        objLstRow.AppendChild(objRowTxt);
+                        string sValues = string.Empty;
+                        while (objRead.Read())
+                        {
+                            objLstRow = p_objXmlDocument.CreateElement("Schedule1");
+                            sValues = Conversion.ConvertObjToStr(objRead.GetValue("Schedule_Date"));
+                            objRowTxt = p_objXmlDocument.CreateElement("date");
+                            objRowTxt.InnerText = Conversion.GetUIDate(sValues, this.LangCode.ToString(), this.m_clientId, this.localConfig, this.connectionStrings);
+                            objLstRow.AppendChild(objRowTxt);
 
-                        sValues = Conversion.ConvertObjToStr(objRead.GetValue("Schedule_Description"));
+                            sValues = Conversion.ConvertObjToStr(objRead.GetValue("Schedule_Description"));
 
-                        objRowTxt = p_objXmlDocument.CreateElement("description");
-                        objRowTxt.InnerText = sValues;
-                        objLstRow.AppendChild(objRowTxt);
-                        objRowTxt = p_objXmlDocument.CreateElement("scheduleId");
-                        objRowTxt.InnerText = Conversion.ConvertObjToStr(objRead.GetValue("SCHEDULE_ROW_ID"));
-                        objLstRow.AppendChild(objRowTxt);
-                        objElement.AppendChild(objLstRow);
+                            objRowTxt = p_objXmlDocument.CreateElement("description");
+                            objRowTxt.InnerText = sValues;
+                            objLstRow.AppendChild(objRowTxt);
+                            objRowTxt = p_objXmlDocument.CreateElement("scheduleId");
+                            objRowTxt.InnerText = Conversion.ConvertObjToStr(objRead.GetValue("SCHEDULE_ROW_ID"));
+                            objLstRow.AppendChild(objRowTxt);
+                            objElement.AppendChild(objLstRow);
+                        }
                     }
 
                     this.GetPaymentNotificationList();

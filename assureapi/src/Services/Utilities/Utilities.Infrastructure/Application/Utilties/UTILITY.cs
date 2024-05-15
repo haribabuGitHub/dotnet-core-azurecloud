@@ -613,22 +613,24 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             int iCodeId = 0;
            
             sSQL = "SELECT CODE_ID FROM CODES WHERE TABLE_ID = " + iTableId + " AND SHORT_CODE='" + p_sShortCode + "'";
-            objRdr = DbFactory.GetDbReader(p_sConnStr, sSQL);
-
-            if (objRdr.Read())
+            using (objRdr = DbFactory.GetDbReader(p_sConnStr, sSQL))
             {
-                iCodeId = objRdr.GetInt32("CODE_ID");
-                objRdr.Dispose();
-                sSQL = "SELECT CODE_ID FROM CODES_TEXT WHERE CODE_ID = " + iCodeId;
-                objRdr = DbFactory.GetDbReader(p_sConnStr, sSQL);
+
                 if (objRdr.Read())
                 {
-                    return iCodeId;
+                    iCodeId = objRdr.GetInt32("CODE_ID");
+                    objRdr.Dispose();
+                    sSQL = "SELECT CODE_ID FROM CODES_TEXT WHERE CODE_ID = " + iCodeId;
+                    objRdr = DbFactory.GetDbReader(p_sConnStr, sSQL);
+                    if (objRdr.Read())
+                    {
+                        return iCodeId;
+                    }
+                    else if (iCodeId == 0)
+                        throw new RMAppException(Globalization.GetString("UTILITY.AddCode.InvalidCode", p_iClientId));
+                    else
+                        bJustAddDesc = true;
                 }
-                else if (iCodeId == 0)
-                    throw new RMAppException(Globalization.GetString("UTILITY.AddCode.InvalidCode", p_iClientId));
-                else
-                    bJustAddDesc = true;
             }
 
             return iCodeId;

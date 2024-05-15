@@ -2558,7 +2558,7 @@ namespace Claims.CodesAPI.Helpers
             StringBuilder sSQL = new StringBuilder(); // SQL for searching for the code
             string sConnectionString;
             bool bIsSecurityDB;
-            DbConnection objConn;
+            DbConnection objConn = null;
             string sSystemTableName;
             string sLookupDesc;
             CodeListType objCodeList;
@@ -2630,6 +2630,10 @@ namespace Claims.CodesAPI.Helpers
             catch (Exception p_objExp)
             {
                  throw new RMAppException(Globalization.GetString("CodesListManager.QuickLookup.Error", this.m_iClientId), p_objExp);
+            }
+            finally
+            {
+                objConn?.Dispose();
             }
 
             return objCodeList;

@@ -68,7 +68,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 			string sCPT;
 			string sSQL="";
 			XmlNode objNode;
-			DbReader objRdr;
+			DbReader objRdr = null;
 			string sCodeDesc;
 			double dAmount;
 			double dProfComp;
@@ -79,7 +79,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 			string sAnsthByRep;
 			string sByRep;
 			string sAnsthNotAppl;
-			DbConnection objCn;
+			DbConnection objCn = null;
             try
             {
                 objNode = p_objXmlDocument.SelectSingleNode("//control[@name='TableId']");
@@ -155,7 +155,11 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             {
                 throw new RMAppException(Globalization.GetString("BRSCPTExtendedCodeDetails.Save.Err", m_iClientId), p_objEx);
             }
-
+			finally
+			{
+				objRdr?.Dispose();
+				objCn?.Dispose();
+			}
 
         }
 	}

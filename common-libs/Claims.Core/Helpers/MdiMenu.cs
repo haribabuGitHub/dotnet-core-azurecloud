@@ -325,7 +325,7 @@ namespace Claims.Core.Helpers
             XmlElement xmlElem;
             XmlDocument prefXml;
             XmlElement xmlNewElem;
-            DbConnection dbConn;
+            DbConnection dbConn = null;
             int tempUserId;
             try
             {
@@ -383,7 +383,10 @@ namespace Claims.Core.Helpers
             {
                 throw new RMAppException(ex.Message);
             }
-
+            finally
+            {
+                dbConn?.Dispose();
+            }
             return zoneName;
         }
 

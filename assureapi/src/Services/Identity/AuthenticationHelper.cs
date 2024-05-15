@@ -69,55 +69,57 @@ namespace ClaimsAPI
             try
             {
                 XmlDocument prefXml = new XmlDocument();
-                DbConnection dbConn = DbFactory.GetDbConnection(userLogin.objRiskmasterDatabase.ConnectionString);
-                dbConn.Open();
-                string xml = GetUserPrefXml(userLogin.objRiskmasterDatabase.ConnectionString, userLogin.UserId, out int tempUserId);
-                if (string.Compare(xml, string.Empty, true) != 0)
+                using (DbConnection dbConn = DbFactory.GetDbConnection(userLogin.objRiskmasterDatabase.ConnectionString))
                 {
-                    try
+                    dbConn.Open();
+                    string xml = GetUserPrefXml(userLogin.objRiskmasterDatabase.ConnectionString, userLogin.UserId, out int tempUserId);
+                    if (string.Compare(xml, string.Empty, true) != 0)
                     {
-                        prefXml.LoadXml(xml);
+                        try
+                        {
+                            prefXml.LoadXml(xml);
+                        }
+                        catch
+                        {
+                            xml = string.Empty;
+                        }
                     }
-                    catch
-                    {
-                        xml = string.Empty;
-                    }
-                }
 
-                XmlDocument userPrefXML;
-                if (xml != string.Empty)
-                {
-                    XmlElement xmlElem = (XmlElement)prefXml.SelectSingleNode("//UserPrefZone");
-                    if (xmlElem != null)
+                    XmlDocument userPrefXML;
+                    if (xml != string.Empty)
                     {
-                        zoneName = xmlElem.GetAttribute("value");
-                        xmlElem.SetAttribute("value", zoneName);
+                        XmlElement xmlElem = (XmlElement)prefXml.SelectSingleNode("//UserPrefZone");
+                        if (xmlElem != null)
+                        {
+                            zoneName = xmlElem.GetAttribute("value");
+                            xmlElem.SetAttribute("value", zoneName);
+                        }
+                        else
+                        {
+                            xmlElem = (XmlElement)prefXml.SelectSingleNode("setting");
+                            XmlElement xmlNewElem = (XmlElement)prefXml.ImportNode(GetNewElement("UserPrefZone"), true);
+                            xmlNewElem.SetAttribute("value", zoneName);
+                            xmlElem.AppendChild(xmlNewElem);
+                        }
+                        xml = prefXml.InnerXml;
+                        UpdateUserPrefXML(userLogin.objRiskmasterDatabase.ConnectionString, userLogin.UserId, xml);
+                    }
+                    else if (string.IsNullOrEmpty(xml) && tempUserId > 0)
+                    {
+                        //entry present for particular userid but PREF_XML is null.
+                        userPrefXML = new XmlDocument();
+                        CreateUserPreferXML(userPrefXML);
+                        xml = userPrefXML.InnerXml.ToString();
+                        UpdateUserPrefXML(userLogin.objRiskmasterDatabase.ConnectionString, userLogin.UserId, xml);
                     }
                     else
                     {
-                        xmlElem = (XmlElement)prefXml.SelectSingleNode("setting");
-                        XmlElement xmlNewElem = (XmlElement)prefXml.ImportNode(GetNewElement("UserPrefZone"), true);
-                        xmlNewElem.SetAttribute("value", zoneName);
-                        xmlElem.AppendChild(xmlNewElem);
+                        //create default value for zone.
+                        userPrefXML = new XmlDocument();
+                        CreateUserPreferXML(userPrefXML);
+                        xml = userPrefXML.InnerXml.ToString();
+                        InsertUserPrefXML(userLogin.objRiskmasterDatabase.ConnectionString, xml, userLogin.UserId);
                     }
-                    xml = prefXml.InnerXml;
-                    UpdateUserPrefXML(userLogin.objRiskmasterDatabase.ConnectionString, userLogin.UserId, xml);
-                }
-                else if (string.IsNullOrEmpty(xml) && tempUserId > 0)
-                {
-                    //entry present for particular userid but PREF_XML is null.
-                    userPrefXML = new XmlDocument();
-                    CreateUserPreferXML(userPrefXML);
-                    xml = userPrefXML.InnerXml.ToString();
-                    UpdateUserPrefXML(userLogin.objRiskmasterDatabase.ConnectionString, userLogin.UserId, xml);
-                }
-                else
-                {
-                    //create default value for zone.
-                    userPrefXML = new XmlDocument();
-                    CreateUserPreferXML(userPrefXML);
-                    xml = userPrefXML.InnerXml.ToString();
-                    InsertUserPrefXML(userLogin.objRiskmasterDatabase.ConnectionString, xml, userLogin.UserId);
                 }
             }
             catch (Exception ex)
@@ -191,19 +193,21 @@ namespace ClaimsAPI
         /// <param name="xml">xml.</param>
         private static void UpdateUserPrefXML(string connstring, long userID, string xml)
         {
-            using DbConnection objConn = DbFactory.GetDbConnection(connstring);
-            objConn.Open();
-            using DbCommand objCommand = objConn.CreateCommand();
-            string sQL = "UPDATE USER_PREF_XML SET PREF_XML=~PXML~ WHERE USER_ID=" + userID;
-            objCommand.Parameters.Clear();
-            DbParameter objParam = objCommand.CreateParameter();
-            objParam.Direction = ParameterDirection.Input;
-            objParam.Value = xml;
-            objParam.ParameterName = "PXML";
-            objParam.SourceColumn = "PREF_XML";
-            objCommand.Parameters.Add(objParam);
-            objCommand.CommandText = sQL;
-            objCommand.ExecuteNonQuery();
+            using (DbConnection objConn = DbFactory.GetDbConnection(connstring))
+            {
+                objConn.Open();
+                using DbCommand objCommand = objConn.CreateCommand();
+                string sQL = "UPDATE USER_PREF_XML SET PREF_XML=~PXML~ WHERE USER_ID=" + userID;
+                objCommand.Parameters.Clear();
+                DbParameter objParam = objCommand.CreateParameter();
+                objParam.Direction = ParameterDirection.Input;
+                objParam.Value = xml;
+                objParam.ParameterName = "PXML";
+                objParam.SourceColumn = "PREF_XML";
+                objCommand.Parameters.Add(objParam);
+                objCommand.CommandText = sQL;
+                objCommand.ExecuteNonQuery();
+            }
         }
 
         /// <summary>

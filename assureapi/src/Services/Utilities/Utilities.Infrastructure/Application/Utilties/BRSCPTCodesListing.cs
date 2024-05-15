@@ -99,7 +99,7 @@ private readonly int m_iClientId = 0;
 		{	
 			string sSQL;
 			string sCPT="";
-			DbConnection objCon;
+			DbConnection objCon = null;
 			XmlNode objNode;        
 			try
 			{
@@ -116,6 +116,10 @@ private readonly int m_iClientId = 0;
 			catch(Exception p_objEx)
 			{
                 throw new RMAppException(Globalization.GetString("BRSCPTCodesListing.Delete.Err", m_iClientId), p_objEx); 
+			}
+			finally
+			{
+				objCon?.Dispose();
 			}
 		}
 	}
