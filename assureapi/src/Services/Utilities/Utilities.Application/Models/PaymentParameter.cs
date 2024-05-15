@@ -86,14 +86,6 @@ namespace Utilities.Application.Models
         /// </value>
         public List<IDictionary<string, object>> NotifyPeriodList { get; set; }
 
-        /// <summary>
-        /// Gets or sets the PrintDistribution List.
-        /// </summary>
-        /// <value>
-        /// The PrintDistribution List.
-        /// </value>
-        [Mapping(rmARef = "/Instance/Document/form/control[@name='UserNotify']", RowNodeName = "label")]
-        public List<Dictionary<string, object>> UserNotifyList { get; set; }
 
         /// <summary>
         /// Gets or sets the PrintDistribution List.
@@ -193,6 +185,7 @@ namespace Utilities.Application.Models
         ///   The Duplicate No Of Days.
         /// </value>
         [Mapping(rmARef = "/Instance/Document/form/DupNoOfDays")]
+        [JsonIgnore]
         public int DuplicateNoOfDays { get; set; }
 
         /// <summary>
@@ -373,16 +366,6 @@ namespace Utilities.Application.Models
         public string DistributionTypeId { get; set; }
 
         /// <summary>
-        /// Gets or sets the txtMapping.
-        /// </summary>
-        /// <value>
-        /// The txtMapping.
-        /// </value>
-        [Mapping(rmARef = "/Instance/Document/form/control[@name='txtMapping']")]
-        [JsonIgnore]
-        public string PrintDistributionMapping { get; set; }
-
-        /// <summary>
         /// Gets or sets the PrintDistribution List.
         /// </summary>
         /// <value>
@@ -390,15 +373,6 @@ namespace Utilities.Application.Models
         /// </value>
         [Mapping(rmARef = "/Instance/Document/form/control[@name='lstPrintDistribution']", RowNodeName = "option")]
         public List<Dictionary<string, string>> PrintDistributionList { get; set; }
-
-        /// <summary>
-        /// Gets or sets PrintCheck To File.
-        /// </summary>
-        /// <value>
-        ///   The PrintCheck To File.
-        /// </value>
-        [Mapping(rmARef = "/Instance/Document/form/control[@name='ddlPrintOptions']")]
-        public int PrintCheckToFile { get; set; }
 
         /// <summary>
         /// Gets or sets the PrintCheck To File List.
@@ -617,14 +591,6 @@ namespace Utilities.Application.Models
         [Mapping(rmARef = "/Instance/Document/form/control[@name='EnableCREmail']")]
         public bool EnableCREmail { get; set; }
 
-        /// <summary>
-        /// Gets or sets a value indicating whether [UseSupAppSearch].
-        /// </summary>
-        /// <value>
-        ///   <c>true</c> if [UseSupAppSearch]; otherwise, <c>false</c>.
-        /// </value>
-        [Mapping(rmARef = "/Instance/Document/form/control[@name='UseSupAppSearch']")]
-        public bool UseSupAppSearch { get; set; }
 
         /// <summary>
         /// Gets or sets a value indicating whether [LssCollectionOnHold].
@@ -751,15 +717,6 @@ namespace Utilities.Application.Models
         /// </value>
         [Mapping(rmARef = "/Instance/Document/form/NotifyUsers/PaymentNotification", RowNodeName = "User")]
         public List<Dictionary<string, object>> PaymentNotificationList { get; set; }
-
-        /// <summary>
-        /// Gets or sets a value Deleted PaymentNotificationId.
-        /// </summary>
-        /// <value>
-        ///   Deleted PaymentNotificationId.
-        /// </value>
-        [Mapping(rmARef = "/Instance/Document/form/DeletedIds")]
-        public string DeletedPaymentNotificationId { get; set; }
 
         /// <summary>
         /// Gets or sets a value indicating whether [AutomaticChecks].
@@ -1190,22 +1147,6 @@ namespace Utilities.Application.Models
         /// </value>
         [Mapping(rmARef = "/Instance/Document/form/GetData/UsePSI")]
         public bool UsePSI { get; set; }
-
-        /// <summary>
-        /// Gets or sets a value of Selected Lob.
-        /// </summary>
-        /// <value>
-        ///   The Selected Lob value.
-        /// </value>
-        public int SelectedLob { get; set; }
-
-        /// <summary>
-        /// Gets or sets a value of Selected Policy Lob.
-        /// </summary>
-        /// <value>
-        ///   The Selected Policy Lob value.
-        /// </value>
-        public int SelectedPolicyLob { get; set; }
 
         /// <summary>
         /// Gets or sets a value indicating whether to UseClaimaint.

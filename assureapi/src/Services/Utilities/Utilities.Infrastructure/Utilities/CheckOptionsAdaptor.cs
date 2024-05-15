@@ -126,14 +126,13 @@ namespace Utilities.Infrastructure
 		/// <returns>Success -True or Failure -false in execution of the function</returns>
 		public bool GetAddNotifyValues(XmlDocument p_objXmlIn,ref XmlDocument p_objXmlOut,ref BusinessAdaptorErrors p_objErrOut)
 		{
-			CheckOptions objOptions=null;	
-			XmlDocument objDOC;
+            XmlDocument objDOC;
 			try
 			{
 				objDOC=new XmlDocument();
 				objDOC=p_objXmlIn;
-				objOptions=new CheckOptions(userLogin.objRiskmasterDatabase.DataSourceId.ToString(),connectionString, base.ClientId, configKeys, connectionStringKeys);
-				p_objXmlOut=objOptions.GetAddNotifyValues(objDOC);
+                CheckOptions objOptions = new CheckOptions(userLogin.objRiskmasterDatabase.DataSourceId.ToString(), connectionString, base.ClientId, configKeys, connectionStringKeys);
+                p_objXmlOut =objOptions.GetAddNotifyValues(objDOC);
 				return true;
 
 			}

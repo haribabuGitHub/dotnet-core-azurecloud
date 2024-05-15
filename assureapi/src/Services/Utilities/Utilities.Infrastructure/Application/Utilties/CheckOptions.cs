@@ -115,15 +115,13 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             {"EnableCREmail","ENABLE_EMAIL_NOTIFY_FOR_CR"},
             {"PrintEOBStub","PRINT_EOB_STUB"},
             {"LSSPaymentsOnHOLD","LSS_PAYMENT_HOLD"},
-            {"UseSupAppSearch","USE_SUP_APPROVAL_SEARCH"},
             {"EnableVoidReasonComment","ENABLE_VOID_REASON"},
             {"CreateUpdateEntity","UPDATE_LSS_ENTITY"},
             {"LssCollectionOnHold","LSS_COL_ON_HOLD"},
-            //{"UseSupAppPayments","USE_SUP_APP_PAYMENTS"},
             {"AutomaticChecks","SCH_DATE_AUTOCHECK"},
             {"NOCPayments","SCH_DATE_NONOCC_PMT"},
             {"CombPayments","SCH_DATE_COMBINED_PMT"},
-             {"checkSchedule","WEEKEND_SCHEDULE"},
+            {"checkSchedule","WEEKEND_SCHEDULE"},
             {"SupervisoryApproval","USE_SUP_APP_PAYMENTS"},
             {"AccessGrpApprove","ALLOW_SUP_GRP_APPROVE"},
             {"AccessGrpApproveReserve","ALLOW_SUP_GRP_APPROVE_RSV"},
@@ -616,9 +614,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     objNode.AppendChild(objElement);
                 }
             }
-
-            objNode = XMLDoc.SelectSingleNode("//control[@name='txtMapping']");
-            objNode.InnerText = Conversion.ConvertObjToStr(checkPrintMapping);
         }
 		
 		/// <summary>
@@ -628,8 +623,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 		/// <returns>Xml containing the data to be populated on screen</returns>
 		public XmlDocument GetAddNotifyValues(XmlDocument p_objXmlDocument)
 		{
-			string dsnId=DsnId;
-			string secureDSN=SecureDSN;
 			XmlElement objElement;
 			XmlNode objNode;
 			DbReader objRead;
@@ -658,25 +651,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                         objNode.AppendChild(objElement);
                     }
                 }
-				
-				objNode=XMLDoc.SelectSingleNode("//control[@name='UserNotify']"); 
-				sbSql=new StringBuilder();
-				sbSql.Append(" SELECT USER_DETAILS_TABLE.USER_ID,USER_TABLE.LAST_NAME,USER_TABLE.FIRST_NAME ");
-				sbSql.Append(" FROM USER_DETAILS_TABLE,USER_TABLE ");
-				sbSql.Append(" WHERE USER_DETAILS_TABLE.DSNID = "+dsnId);
-				sbSql.Append(" AND USER_DETAILS_TABLE.USER_ID = USER_TABLE.USER_ID ");
-                using (objRead = DbFactory.GetDbReader(secureDSN, sbSql.ToString()))
-                {
-                    while (objRead.Read())
-                    {
-                        objElement = XMLDoc.CreateElement("label");
-                        objElement.SetAttribute("value", Conversion.ConvertObjToStr(objRead.GetValue("USER_ID")));
-                        objElement.InnerText = Conversion.ConvertObjToStr(objRead.GetValue("LAST_NAME")).Trim() + ", "
-                            + Conversion.ConvertObjToStr(objRead.GetValue("FIRST_NAME")).Trim();
-                        objNode.AppendChild(objElement);
-                    }
-                }
-
 				return XMLDoc;
 			}
 			catch(RMAppException)
@@ -976,7 +950,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 			string[] arrValues=null;			
 			int dupNoDays=0;
 			int dupCriteria=0;
-            string deletedIds=string.Empty;
             DbConnection objConn = null;
             DbTransaction objTran = null;
             DbCommand objCommand = null;          
@@ -991,19 +964,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     objCommand.Transaction = objTran;
                     objCommand.CommandType = CommandType.Text;
                     dictParams.Clear();
-                    deletedIds = XMLDoc.SelectSingleNode("//form/DeletedIds").InnerText;
-                    ArrayList arrlstSql = null;
-                    string sSQL = string.Empty;
-                    if (!string.IsNullOrEmpty(deletedIds))
-                    {
-                        sSQL = "DELETE FROM PAY_NOTIFY_USERS WHERE RECORD_ID IN ({0})";                       
-                        sSQL = string.Format(sSQL, deletedIds);
-                        arrlstSql = new ArrayList
-                        {
-                            sSQL
-                        };
-                        UTILITY.Save(arrlstSql, Dsn, m_clientId);                       
-                    }
+
                     objXmlNodeList = XMLDoc.SelectNodes("//form/control");
                     sql = this.GetQuery(objXmlNodeList, sql);
 
