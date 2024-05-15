@@ -1,5 +1,4 @@
-﻿// <copyright file="LobParameterHelper.cs" company="PlaceholderCompany">
-// Copyright (c) PlaceholderCompany. All rights reserved.
+﻿// Copyright (c) PlaceholderCompany. All rights reserved.
 // </copyright>
 
 namespace Utilities.API.Helpers
@@ -76,10 +75,6 @@ namespace Utilities.API.Helpers
 
                 return lstDeductibleReserveMapping;
             }
-            catch (RMAppException)
-            {
-                throw;
-            }
             catch (Exception p_objEx)
             {
                 throw new RMAppException(Globalization.GetString("PolicyCodeMapping.Get.Error", objUserLogin.ClientId), p_objEx);
@@ -151,10 +146,6 @@ namespace Utilities.API.Helpers
 
                 return true;
             }
-            catch (RMAppException)
-            {
-                throw;
-            }
             catch (Exception p_objExp)
             {
                 throw new RMAppException(Globalization.GetString("RMUtilities.SaveDedReserveMapping.Error", objUserLogin.ClientId), p_objExp);
@@ -204,10 +195,6 @@ namespace Utilities.API.Helpers
 
                 return true;
             }
-            catch (RMAppException)
-            {
-                throw;
-            }
             catch (Exception p_objEx)
             {
                 throw new RMAppException(Globalization.GetString("PolicyCodeMapping.Delete.Error", objUserLogin.ClientId), p_objEx);
@@ -223,8 +210,8 @@ namespace Utilities.API.Helpers
         /// <param name="connectionStringKeys">connectionString List.</param>
         internal void LoadReserveType(LobParameter objLobParameter, UserLogin objUserLogin, IConfiguration configKeys, ConnectionStrings connectionStringKeys)
         {
-            UtilitiesHelper objUtilitiesHelper = new ();
-            using LocalCache objCache = new (objUserLogin.objRiskmasterDatabase.ConnectionString, objUserLogin.ClientId, configKeys, connectionStringKeys);
+            UtilitiesHelper objUtilitiesHelper = new UtilitiesHelper();
+            using LocalCache objCache = new LocalCache(objUserLogin.objRiskmasterDatabase.ConnectionString, objUserLogin.ClientId, configKeys, connectionStringKeys);
             objLobParameter.ReserveTypeCodeList = objUtilitiesHelper.SetCodeListInfo(objLobParameter.ReserveTypeCodeIds, objCache);
         }
 
@@ -334,9 +321,6 @@ namespace Utilities.API.Helpers
                     break;
                 case 1:
                     objLobParameter.CloseSetNegativeReserveToZero = -1;
-                    break;
-                case 3:
-                    objLobParameter.CloseSetReserveToZero = -1;
                     break;
             }
 
@@ -469,10 +453,6 @@ namespace Utilities.API.Helpers
 
                 return this.GetDuplicateClaimCriteriaList(dupCriteriaSelected, dupNoOfDays, resoureItem);
             }
-            catch (RMAppException)
-            {
-                throw;
-            }
             catch (Exception p_objEx)
             {
                 throw new RMAppException(Globalization.GetString("LOCParms.SaveDupNoOfDays.Error", objUserLogin.ClientId), p_objEx);
@@ -525,10 +505,6 @@ namespace Utilities.API.Helpers
                 }
 
                 return this.GetPolicyDuplicateCriteriaList(polDupCriteriaSelected, polDupNoOfDays, resoureItem);
-            }
-            catch (RMAppException)
-            {
-                throw;
             }
             catch (Exception p_objEx)
             {
@@ -727,13 +703,9 @@ namespace Utilities.API.Helpers
             {
                 return 0;
             }
-            else if (objLobParameter.CloseSetNegativeReserveToZero == -1)
-            {
-                return 1;
-            }
             else
             {
-                return 3;
+                return 1;
             }
         }
     }
