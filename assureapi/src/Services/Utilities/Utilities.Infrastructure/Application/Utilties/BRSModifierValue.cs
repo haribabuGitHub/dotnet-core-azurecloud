@@ -172,7 +172,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     dictParams.Add("MODIFIER_VALUE", dModVal);
                     dictParams.Add("MAX_RLV", dMaxRlv);
                 }
-				using (DbReader objRdr = DbFactory.ExecuteReader(ConnectString, strSQL.ToString(), dictParams));
+				using (DbReader objRdr = DbFactory.ExecuteReader(ConnectString, strSQL.ToString(), dictParams))
 				return p_objXmlDocument;
 			}
 			catch(Exception p_objEx)
