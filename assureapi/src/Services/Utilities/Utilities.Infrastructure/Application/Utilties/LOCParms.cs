@@ -426,374 +426,371 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             }
         }
 
-        /// <summary>
-        /// Function Gets data to populate Screen
-        /// </summary>
-        /// <param name="p_objXmlDocument">Xml containing the Parameters for the function</param>
-        /// <returns>Xml containing the data to be populated on screen</returns>
-        public XmlDocument Get(XmlDocument p_objXmlDocument)
-        {
-            XmlDocument objDOM;
-            XmlDocument objDocTemp;
-            XmlElement objElemTemp = null;
-            DbReader objReader;
-            StringBuilder objSql;
-            LocalCache objCache;
-            StringBuilder sbSQL;
-            DbConnection objConn;
-            string sCaptionLevel = string.Empty;
-            DataSet objDs;
-            string sTemp = string.Empty;
-            string sLobCode;
-            int iCount = 0;
-            string sIsPolicySystemInterface = string.Empty;
-            string selectedItem = "0";
-            SortedList objList;
-            XmlNode objNode;
-            try
-            {
-                SysSettings objSysSettings = new (m_sDSN, m_iClientId, localConfig, connectionStrings);
-                sLobCode = GetNodeInnerText(p_objXmlDocument, ".//SelectedLineOfBusiness");
-                objDOM = new XmlDocument();
-                using (objCache = new LocalCache(m_sDSN, m_iClientId, localConfig, connectionStrings))
-                {
-                    XmlElement objElem = objDOM.CreateElement("LOB");
-                    objDOM.AppendChild(objElem);
-                    XmlElement objElemParent = objDOM.CreateElement("LOBParms");
-                    objDOM.FirstChild.AppendChild(objElemParent);
-                    XmlElement objElemChild = objDOM.CreateElement("Options");
-                    objDOM.FirstChild.FirstChild.AppendChild(objElemChild);
-                    int iTableId = objCache.GetTableId("LINE_OF_BUSINESS");
-
-                    using (objDs = UTILITY.GetCodeList(iTableId.ToString(), m_sDSN, m_iClientId))
-                    {
-                        objElemTemp = objDOM.CreateElement("LineOfBusiness");
-                        if (objDs.Tables[0] != null)
-                        {
-                            GetLOBNode(objDOM, objElemTemp, objDs, ref sLobCode, ref iCount, ref selectedItem);
-                        }
-                    }
-
-                    objDOM.FirstChild.FirstChild.AppendChild(objElemTemp);
-
-                    objElemTemp = objDOM.CreateElement("SelectedLineOfBusiness");
-                    objElemTemp.InnerText = selectedItem;
-                    objDOM.FirstChild.FirstChild.AppendChild(objElemTemp);
-                    selectedItem = "0";
-
-                    if (!string.IsNullOrEmpty(sLobCode))
-                    {
-                        objSql = new StringBuilder();
-
-                        objSql.Append("SELECT ");
-                        for (int i = 0; i <= arrFields.GetUpperBound(0); i++)
-                        {
-                            if (i > 0)
-                            {
-                                objSql.Append(", ");
-                            }
-                            objSql.Append(arrFields[i, 1]);
-
-                        }
-                        objSql.Append($" FROM SYS_PARMS_LOB WHERE LINE_OF_BUS_CODE = '{sLobCode}'");
-
-                        using (objReader = DbFactory.GetDbReader(m_sDSN, objSql.ToString()))
-                        {
-                            if (objReader.Read())
-                            {
-                                string sOrgId = Conversion.ConvertObjToStr(objReader.GetValue("ORG_TABLE_ID"));
-                                string sDurationCode = Conversion.ConvertObjToStr(objReader.GetValue("DURATION_CODE"));
-                                sCaptionLevel = Conversion.ConvertObjToStr(objReader.GetValue("CAPTION_LEVEL"));
-
-                                objNode = objDOM.SelectSingleNode(".//LOB");
-                                objElemTemp = objDOM.CreateElement("UseReserveWorksheet");
-                                objElemTemp.InnerText = Conversion.ConvertObjToStr(objReader.GetValue("USE_RSV_WK"));
-                                objNode.AppendChild(objElemTemp);
-
-                                objElemTemp = objDOM.CreateElement("AttachReserveWorksheet");
-                                objElemTemp.InnerText = Conversion.ConvertObjToStr(objReader.GetValue("ATTACH_RSV_WK"));
-                                objNode.AppendChild(objElemTemp);
-
-                                objElemTemp = objDOM.CreateElement("ReasonCommentsRequiredRSW");
-                                objElemTemp.InnerText = Conversion.ConvertObjToStr(objReader.GetValue("REASON_COMMENTS_RSV_WK"));
-                                objNode.AppendChild(objElemTemp);
-
-                                string strRSWClaimTypes = string.Empty;
-                                this.GetRSWClaimType(sLobCode, ref strRSWClaimTypes);
-
-                                objElemTemp = objDOM.CreateElement("ReserveWorksheetClaimTypeIds");
-                                objElemTemp.InnerText = strRSWClaimTypes;
-                                objNode.AppendChild(objElemTemp);
-
-                                string strRSWClaimStatus = string.Empty;
-                                this.GetRSWClaimStatus(sLobCode, ref strRSWClaimStatus);
-
-                                objElemTemp = objDOM.CreateElement("ReserveWorksheetClaimStatusIds");
-                                objElemTemp.InnerText = strRSWClaimStatus;
-                                objNode.AppendChild(objElemTemp);
-
-                                objElemParent = objDOM.CreateElement("ReserveOptions");
-                                objDOM.FirstChild.FirstChild.FirstChild.AppendChild(objElemParent);
-                                objElemTemp = objDOM.CreateElement("optClosedReserves1");
-                                objElemTemp.InnerText = Conversion.ConvertObjToStr(objReader.GetValue("BAL_TO_ZERO"));
-
-                                objElemParent.AppendChild(objElemTemp);
-                                string sResByClaimType = GetCollBalanceDetails(objDOM, ref objElemTemp, objReader, objElemParent);
-
-                                iTableId = objCache.GetTableId("CLAIM_TYPE");
-                                objSql = new StringBuilder();
-                                objSql.Append(" SELECT CODES.CODE_ID,CODES.SHORT_CODE,CODES_TEXT.CODE_DESC,CODES.LINE_OF_BUS_CODE FROM CODES,CODES_TEXT");
-                                objSql.Append(" WHERE CODES.TABLE_ID =" + iTableId.ToString());
-                                objSql.Append(" AND CODES.CODE_ID = CODES_TEXT.CODE_ID AND CODES_TEXT.LANGUAGE_CODE = 1033 AND ");
-                                objSql.Append(" (CODES.LINE_OF_BUS_CODE = " + sLobCode);
-                                objSql.Append(" OR CODES.LINE_OF_BUS_CODE = 0 ) AND CODES.DELETED_FLAG = 0 AND CODES.CODE_ID <> 0");
-                                objSql.Append(" ORDER BY CODES.SHORT_CODE,CODES_TEXT.CODE_DESC");
-
-                                objSql = CommonFunctions.PrepareMultilingualQuery(objSql.ToString(), "CLAIM_TYPE", this.LanguageCode, localConfig);
-
-                                objDs = DbFactory.GetDataSet(m_sDSN, objSql.ToString(), m_iClientId);
-
-                                objNode = p_objXmlDocument.SelectSingleNode(".//SelectedClaimTypes");
-                                objElemTemp = GetClaimNodeDetails(objDOM, objDs, ref sTemp, ref selectedItem, objNode, objElemParent);
-
-                                GetReserveNodeDetail(objDOM, out objElemTemp, sResByClaimType, sTemp, sLobCode, objElemParent);
-
-                                objDOM.FirstChild.FirstChild.FirstChild.AppendChild(objElemParent);
-                                string strTemp = string.Empty;
-                                objElemTemp = objDOM.CreateElement("PerReserveTypesBalance");
-                                objDocTemp = this.GetPerReserveType(sLobCode, -1, ref strTemp);
-                                objNode = objDOM.ImportNode(objDocTemp.DocumentElement, true);
-                                objElemTemp.SetAttribute("codeid", strTemp);
-                                objElemTemp.AppendChild(objNode);
-                                objElemParent.AppendChild(objElemTemp);
-
-                                objElemTemp = objDOM.CreateElement("PerReserveTypesBalanceIds");
-                                objElemTemp.InnerText = strTemp;
-                                objElemParent.AppendChild(objElemTemp);
-
-                                objDOM.FirstChild.FirstChild.FirstChild.AppendChild(objElemParent);
-
-                                strTemp = string.Empty;
-                                objElemTemp = objDOM.CreateElement("PerReserveTypesIncurred");
-                                objDocTemp = this.GetPerReserveType(sLobCode, 0, ref strTemp);
-                                objNode = objDOM.ImportNode(objDocTemp.DocumentElement, true);
-                                objElemTemp.SetAttribute("codeid", strTemp);
-                                objElemTemp.AppendChild(objNode);
-                                objElemParent.AppendChild(objElemTemp);
-
-                                objElemTemp = objDOM.CreateElement("PerReserveTypesIncurredIds");
-                                objElemTemp.InnerText = strTemp;
-                                objElemParent.AppendChild(objElemTemp);
-
-                                objDOM.FirstChild.FirstChild.FirstChild.AppendChild(objElemParent);
-                                objElemParent = objDOM.CreateElement("ClaimOptions");
-
-                                objDOM.FirstChild.FirstChild.FirstChild.AppendChild(objElemParent);
-                                objElemTemp = GetNodeIncDetails(objDOM, objReader, objElemParent);
+		/// <summary>
+		/// Function Gets data to populate Screen
+		/// </summary>
+		/// <param name="p_objXmlDocument">Xml containing the Parameters for the function</param>
+		/// <returns>Xml containing the data to be populated on screen</returns>
+		public XmlDocument Get(XmlDocument p_objXmlDocument)
+		{
+			XmlDocument objDOM;
+			XmlDocument objDocTemp;
+			XmlElement objElemTemp = null;
+			DbReader objReader;
+			StringBuilder objSql;
+			LocalCache objCache;
+			StringBuilder sbSQL;
+			string sCaptionLevel = string.Empty;
+			DataSet objDs;
+			string sTemp = string.Empty;
+			string sLobCode;
+			int iCount = 0;
+			string sIsPolicySystemInterface = string.Empty;
+			string selectedItem = "0";
+			SortedList objList;
+			XmlNode objNode;
+			try
+			{
+				SysSettings objSysSettings = new(m_sDSN, m_iClientId, localConfig, connectionStrings);
+				sLobCode = GetNodeInnerText(p_objXmlDocument, ".//SelectedLineOfBusiness");
+				objDOM = new XmlDocument();
+				using (objCache = new LocalCache(m_sDSN, m_iClientId, localConfig, connectionStrings))
+				{
+					XmlElement objElem = objDOM.CreateElement("LOB");
+					objDOM.AppendChild(objElem);
+					XmlElement objElemParent = objDOM.CreateElement("LOBParms");
+					objDOM.FirstChild.AppendChild(objElemParent);
+					XmlElement objElemChild = objDOM.CreateElement("Options");
+					objDOM.FirstChild.FirstChild.AppendChild(objElemChild);
+					int iTableId = objCache.GetTableId("LINE_OF_BUSINESS");
+
+					using (objDs = UTILITY.GetCodeList(iTableId.ToString(), m_sDSN, m_iClientId))
+					{
+						objElemTemp = objDOM.CreateElement("LineOfBusiness");
+						if (objDs.Tables[0] != null)
+						{
+							GetLOBNode(objDOM, objElemTemp, objDs, ref sLobCode, ref iCount, ref selectedItem);
+						}
+					}
+
+					objDOM.FirstChild.FirstChild.AppendChild(objElemTemp);
+
+					objElemTemp = objDOM.CreateElement("SelectedLineOfBusiness");
+					objElemTemp.InnerText = selectedItem;
+					objDOM.FirstChild.FirstChild.AppendChild(objElemTemp);
+					selectedItem = "0";
+
+					if (!string.IsNullOrEmpty(sLobCode))
+					{
+						objSql = new StringBuilder();
+
+						objSql.Append("SELECT ");
+						for (int i = 0; i <= arrFields.GetUpperBound(0); i++)
+						{
+							if (i > 0)
+							{
+								objSql.Append(", ");
+							}
+							objSql.Append(arrFields[i, 1]);
+
+						}
+						objSql.Append($" FROM SYS_PARMS_LOB WHERE LINE_OF_BUS_CODE = '{sLobCode}'");
+
+						using (objReader = DbFactory.GetDbReader(m_sDSN, objSql.ToString()))
+						{
+							if (objReader.Read())
+							{
+								string sOrgId = Conversion.ConvertObjToStr(objReader.GetValue("ORG_TABLE_ID"));
+								string sDurationCode = Conversion.ConvertObjToStr(objReader.GetValue("DURATION_CODE"));
+								sCaptionLevel = Conversion.ConvertObjToStr(objReader.GetValue("CAPTION_LEVEL"));
+
+								objNode = objDOM.SelectSingleNode(".//LOB");
+								objElemTemp = objDOM.CreateElement("UseReserveWorksheet");
+								objElemTemp.InnerText = Conversion.ConvertObjToStr(objReader.GetValue("USE_RSV_WK"));
+								objNode.AppendChild(objElemTemp);
+
+								objElemTemp = objDOM.CreateElement("AttachReserveWorksheet");
+								objElemTemp.InnerText = Conversion.ConvertObjToStr(objReader.GetValue("ATTACH_RSV_WK"));
+								objNode.AppendChild(objElemTemp);
+
+								objElemTemp = objDOM.CreateElement("ReasonCommentsRequiredRSW");
+								objElemTemp.InnerText = Conversion.ConvertObjToStr(objReader.GetValue("REASON_COMMENTS_RSV_WK"));
+								objNode.AppendChild(objElemTemp);
+
+								string strRSWClaimTypes = string.Empty;
+								this.GetRSWClaimType(sLobCode, ref strRSWClaimTypes);
+
+								objElemTemp = objDOM.CreateElement("ReserveWorksheetClaimTypeIds");
+								objElemTemp.InnerText = strRSWClaimTypes;
+								objNode.AppendChild(objElemTemp);
+
+								string strRSWClaimStatus = string.Empty;
+								this.GetRSWClaimStatus(sLobCode, ref strRSWClaimStatus);
+
+								objElemTemp = objDOM.CreateElement("ReserveWorksheetClaimStatusIds");
+								objElemTemp.InnerText = strRSWClaimStatus;
+								objNode.AppendChild(objElemTemp);
+
+								objElemParent = objDOM.CreateElement("ReserveOptions");
+								objDOM.FirstChild.FirstChild.FirstChild.AppendChild(objElemParent);
+								objElemTemp = objDOM.CreateElement("optClosedReserves1");
+								objElemTemp.InnerText = Conversion.ConvertObjToStr(objReader.GetValue("BAL_TO_ZERO"));
+
+								objElemParent.AppendChild(objElemTemp);
+								string sResByClaimType = GetCollBalanceDetails(objDOM, ref objElemTemp, objReader, objElemParent);
+
+								iTableId = objCache.GetTableId("CLAIM_TYPE");
+								objSql = new StringBuilder();
+								objSql.Append(" SELECT CODES.CODE_ID,CODES.SHORT_CODE,CODES_TEXT.CODE_DESC,CODES.LINE_OF_BUS_CODE FROM CODES,CODES_TEXT");
+								objSql.Append(" WHERE CODES.TABLE_ID =" + iTableId.ToString());
+								objSql.Append(" AND CODES.CODE_ID = CODES_TEXT.CODE_ID AND CODES_TEXT.LANGUAGE_CODE = 1033 AND ");
+								objSql.Append(" (CODES.LINE_OF_BUS_CODE = " + sLobCode);
+								objSql.Append(" OR CODES.LINE_OF_BUS_CODE = 0 ) AND CODES.DELETED_FLAG = 0 AND CODES.CODE_ID <> 0");
+								objSql.Append(" ORDER BY CODES.SHORT_CODE,CODES_TEXT.CODE_DESC");
+
+								objSql = CommonFunctions.PrepareMultilingualQuery(objSql.ToString(), "CLAIM_TYPE", this.LanguageCode, localConfig);
+
+								objDs = DbFactory.GetDataSet(m_sDSN, objSql.ToString(), m_iClientId);
+
+								objNode = p_objXmlDocument.SelectSingleNode(".//SelectedClaimTypes");
+								objElemTemp = GetClaimNodeDetails(objDOM, objDs, ref sTemp, ref selectedItem, objNode, objElemParent);
+
+								GetReserveNodeDetail(objDOM, out objElemTemp, sResByClaimType, sTemp, sLobCode, objElemParent);
+
+								objDOM.FirstChild.FirstChild.FirstChild.AppendChild(objElemParent);
+								string strTemp = string.Empty;
+								objElemTemp = objDOM.CreateElement("PerReserveTypesBalance");
+								objDocTemp = this.GetPerReserveType(sLobCode, -1, ref strTemp);
+								objNode = objDOM.ImportNode(objDocTemp.DocumentElement, true);
+								objElemTemp.SetAttribute("codeid", strTemp);
+								objElemTemp.AppendChild(objNode);
+								objElemParent.AppendChild(objElemTemp);
 
-                                objElemParent.AppendChild(objElemTemp);
-                                objElemTemp = objDOM.CreateElement("LevelTypesList");
-                                objDs = GetGlossery(objDOM, objElemTemp, ref selectedItem, sOrgId);
-                                objElemParent.AppendChild(objElemTemp);
-
-                                objElemTemp = objDOM.CreateElement("LevelTypes");
-                                objElemTemp.InnerText = selectedItem;
-                                objElemParent.AppendChild(objElemTemp);
-                                selectedItem = "0";
-
-                                objElemTemp = objDOM.CreateElement("Duplicate");
-                                objElemTemp.InnerText = Conversion.ConvertObjToStr(objReader.GetValue("DUPLICATE_FLAG"));
-                                objElemParent.AppendChild(objElemTemp);
-                                iTableId = objCache.GetTableId("PERIOD_TYPES");
-                                objDs = UTILITY.GetCodeList(iTableId.ToString(), m_sDSN, m_iClientId);
-                                objElemTemp = objDOM.CreateElement("PeriodTypesList");
-                                GetPeriodTypeList(objDOM, objElemTemp, objDs, ref selectedItem, sDurationCode);
-                                objElemParent.AppendChild(objElemTemp);
-
-                                objElemTemp = objDOM.CreateElement("PeriodTypes");
-                                objElemTemp.InnerText = selectedItem;
-                                objElemParent.AppendChild(objElemTemp);
-                                selectedItem = "0";
-
-                                string sDupPolClmDownFlag = Conversion.ConvertObjToStr(objReader.GetValue("POL_DUP_CLM_CRITERIA"));
-                                if (sDupPolClmDownFlag != "-1")
-                                {
-                                    objElemTemp = objDOM.CreateElement("PolClaimDuplicateFlag");
-                                    objElemTemp.InnerText = "-1";
-                                    objElemParent.AppendChild(objElemTemp);
-                                }
-
-                            }
-
-                            objElemTemp = objDOM.CreateElement("CaptionTypesList");
-                            objDs = GetGlossaryText(objDOM, objElemTemp, sCaptionLevel, ref selectedItem);
-                            objElemParent.AppendChild(objElemTemp);
-
-                            objElemTemp = objDOM.CreateElement("CaptionTypes");
-                            objElemTemp.InnerText = selectedItem;
-                            objElemParent.AppendChild(objElemTemp);
-                            selectedItem = "0";
-                            objElemTemp = GetNodeUseSettings(objDOM, objReader, objSysSettings, objElemParent);
-
-                            GetDuplicateDetails(objDOM, out objElemTemp, objReader, objElemParent, out string sDupDays, out int iDupCriteria);
-
-                            sbSQL = new StringBuilder();
-                            objConn = DbFactory.GetDbConnection(m_sDSN);
-                            objConn.Open();
-
-                            objElemTemp = objDOM.CreateElement("DupCriteriaValues");
-                            objElemTemp.InnerText = iDupCriteria.ToString();
-                            objElemParent.AppendChild(objElemTemp);
-
-                            objDOM.FirstChild.FirstChild.FirstChild.AppendChild(objElemParent);
-
-                            objList = new SortedList();
-                            GetPolicyDuplicates(objDOM, out objElemTemp, objReader, objElemParent, out sDupDays, out iDupCriteria);
-
-                            objElemTemp = objDOM.CreateElement("SelectedPolClaimDuplicateCriteria");
-                            objElemTemp.InnerText = iDupCriteria.ToString();
-                            objElemParent.AppendChild(objElemTemp);
-                            selectedItem = "0";
-
-                            objDOM.FirstChild.FirstChild.FirstChild.AppendChild(objElemParent);
-
-
-                            objElemParent = objDOM.CreateElement("AutoAdjustOptions");
-                            objDOM.FirstChild.FirstChild.FirstChild.AppendChild(objElemParent);
-
-                            objElemTemp = objDOM.CreateElement("AutoAdjustTransTypeCode");
-                            string strTempAutoAdjustTypes = string.Empty;
-                            objDs = GetSysResAutoAdj(objDOM, objElemTemp, sLobCode, ref strTempAutoAdjustTypes);
-
-                            objElemTemp.SetAttribute("codeid", strTempAutoAdjustTypes);
-                            objElemParent.AppendChild(objElemTemp);
-
-                            objElemTemp = objDOM.CreateElement("AutoAdjustTransTypeCodeListIds");
-                            objElemTemp.InnerText = strTempAutoAdjustTypes;
-                            objElemParent.AppendChild(objElemTemp);
-
-                            objDOM.FirstChild.FirstChild.FirstChild.AppendChild(objElemParent);
-
-                            objElemParent = objDOM.CreateElement("CollOptions");
-                            objDOM.FirstChild.FirstChild.FirstChild.AppendChild(objElemParent);
-                            objElemTemp = objDOM.CreateElement("RsvCollRsvTypeCode");
-                            string strTempElemTempTypes = string.Empty;
-                            objDs = GetSysResColl(objDOM, objElemTemp, sLobCode, ref strTempElemTempTypes);
-
-                            objElemTemp.SetAttribute("codeid", strTempElemTempTypes);
-                            objElemParent.AppendChild(objElemTemp);
-
-                            objElemTemp = objDOM.CreateElement("RsvCollRsvTypeCodeListIds");
-                            objElemTemp.InnerText = strTempElemTempTypes;
-                            objElemParent.AppendChild(objElemTemp);
-
-                            objElemParent = objDOM.CreateElement("AutoCloseOptions");
-
-                            objDOM.FirstChild.FirstChild.FirstChild.AppendChild(objElemParent);
-                            objElemTemp = objDOM.CreateElement("AutoCloseTransTypeCode");
-                            strTempElemTempTypes = string.Empty;
-                            objDs = GetSysTransClose(objDOM, objElemTemp, sLobCode, ref strTempElemTempTypes);
-
-                            objElemTemp.SetAttribute("codeid", strTempElemTempTypes);
-                            objElemParent.AppendChild(objElemTemp);
-
-                            objElemTemp = objDOM.CreateElement("AutoCloseTransTypeCodeIds");
-                            objElemTemp.InnerText = strTempElemTempTypes;
-                            objElemParent.AppendChild(objElemTemp);
-
-                            objElemTemp = objDOM.CreateElement("IncludeScheduledChecks");
-                            objElemTemp.InnerText = Conversion.ConvertObjToStr(objReader.GetValue("INC_SCHEDULED_CHECKS"));
-                            objElemParent.AppendChild(objElemTemp);
-                            objElemParent = objDOM.CreateElement("DeductibleOptions");
-
-                            objElemTemp = objDOM.CreateElement("AllowToApplyDedPayments");
-                            objElemTemp.InnerText = Conversion.ConvertObjToStr(objReader.GetValue("ALLOW_TO_APPLY_DED"));
-                            objElemParent.AppendChild(objElemTemp);
-                            objElemTemp = objDOM.CreateElement("systemcontrol");
-                            objElemTemp.SetAttribute("name", "DedRecTransactionType");
-                            objElemTemp.SetAttribute("codeid", Conversion.ConvertObjToStr(objReader.GetValue("DED_REC_TRANS_TYPE")));
-                            objElemTemp.InnerText = UTILITY.GetCode(Conversion.ConvertObjToStr(objReader.GetValue("DED_REC_TRANS_TYPE")), m_sDSN, m_iClientId, localConfig, connectionStrings);
-                            objElemParent.AppendChild(objElemTemp);
-                            objElemTemp = objDOM.CreateElement("systemcontrol");
-                            objElemTemp.SetAttribute("name", "DedRecReserveType");
-                            objElemTemp.SetAttribute("codeid", Conversion.ConvertObjToStr(objReader.GetValue("DED_REC_RESERVE_TYPE")));
-                            objElemTemp.InnerText = UTILITY.GetCode(Conversion.ConvertObjToStr(objReader.GetValue("DED_REC_RESERVE_TYPE")), m_sDSN, m_iClientId, localConfig, connectionStrings);
-                            objElemParent.AppendChild(objElemTemp);
-                            objElemTemp = objDOM.CreateElement("ToStoreMasterRecoveryCode");
-                            objElemTemp.InnerText = Conversion.ConvertObjToStr(objCache.GetCodeId("R", "MASTER_RESERVE"));
-                            objElemParent.AppendChild(objElemTemp);
-                            objElemTemp = objDOM.CreateElement("systemcontrol");
-                            objElemTemp.SetAttribute("name", "DedRecTransactionTypeMapping");
-                            objElemParent.AppendChild(objElemTemp);
-                            objElemTemp = objDOM.CreateElement("systemcontrol");
-                            objElemTemp.SetAttribute("name", "DedRecReserveTypeMapping");
-                            objElemParent.AppendChild(objElemTemp);
-                            objElemTemp = objDOM.CreateElement("ToStoreMasterRecoveryCodeMapping");
-                            objElemTemp.InnerText = Conversion.ConvertObjToStr(objCache.GetCodeId("R", "MASTER_RESERVE"));
-                            objElemParent.AppendChild(objElemTemp);
-                            objElemTemp = objDOM.CreateElement("ShowRecoveryReserveRowWhenDeductibleIsOn");
-                            objElemTemp.InnerText = Conversion.ConvertObjToStr(objReader.GetValue("SHOW_RECOVERY_RESERVE_ROW"));
-                            objElemParent.AppendChild(objElemTemp);
-                            objElemTemp = objDOM.CreateElement("DedRecoveryIdentifierChar");
-                            objElemTemp.InnerText = Conversion.ConvertObjToStr(objReader.GetValue("DED_RECOVERY_IDENTIFIER_CHAR"));
-                            objElemParent.AppendChild(objElemTemp);
-
-                            objElemTemp = objDOM.CreateElement("ManualDedRecoveryIdentifierChar");
-                            objElemTemp.InnerText = Conversion.ConvertObjToStr(objReader.GetValue("MAN_DED_RECOVERY_IDENTIFIER"));
-                            objElemParent.AppendChild(objElemTemp);
-                            objElemTemp = objDOM.CreateElement("EnableDiminishingDedFirstParty");
-                            objElemTemp.InnerText = Conversion.ConvertObjToStr(objReader.GetValue("DIM_DED_FP_FLAG"));
-                            objElemParent.AppendChild(objElemTemp);
-
-                            objElemTemp = objDOM.CreateElement("EnableSharedAggregateDedThirdParty");
-                            objElemTemp.InnerText = Conversion.ConvertObjToStr(objReader.GetValue("SHARED_AGG_DED_TP_FLAG"));
-                            objElemParent.AppendChild(objElemTemp);
-
-                            objElemTemp = objDOM.CreateElement("EnableDistributionDedAmtToSubsequentPmtThirdParty");
-                            objElemTemp.InnerText = Conversion.ConvertObjToStr(objReader.GetValue("DIS_DED_AMT_SUB_PMT_TP_FLAG"));
-                            objElemParent.AppendChild(objElemTemp);
-                            objElemTemp = objDOM.CreateElement("DiminishingPercent");
-                            objElemTemp.InnerText = string.Format("{0:f2}", objReader.GetDouble("DIM_PERCENT_PERYR_NUM"));
-                            objElemParent.AppendChild(objElemTemp);
-
-                            objElemTemp = objDOM.CreateElement("PreventPrintZeroCheck");
-                            objElemTemp.InnerText = objReader.GetValue("PREVENT_ZEROCHECK_FLAG").ToString();
-                            objElemParent.AppendChild(objElemTemp);
-                            objDOM.FirstChild.FirstChild.FirstChild.AppendChild(objElemParent);
-                            GetNodeDeductibleReserve(objDOM, out objElemTemp, sLobCode, out objElemParent);
-
-                            objElemTemp = objDOM.CreateElement("Grid");
-
-                            objDocTemp = GetDedResMappingDetails(sLobCode);
-
-                            objNode = objDOM.ImportNode(objDocTemp.DocumentElement, true);
-                            objElemTemp.AppendChild(objNode);
-                            objElemParent.AppendChild(objElemTemp);
-                            objDOM.FirstChild.FirstChild.FirstChild.AppendChild(objElemParent);
-                            objElemParent = objDOM.CreateElement("PaymentOptions");
-                            objElemTemp = objDOM.CreateElement("DisablePaymentDateValidation");
-                            objElemTemp.InnerText = Conversion.ConvertObjToStr(objReader.GetValue("DIS_PAY_DATE_VALIDATION"));
-                            objElemParent.AppendChild(objElemTemp);
-                            objDOM.FirstChild.FirstChild.FirstChild.AppendChild(objElemParent);
-                        }
-                    }
-
-                    sIsPolicySystemInterface = GetNodePolicySystemInterface(objDOM, out objReader, sIsPolicySystemInterface, out objNode);
-
-                    XmlAttribute PolicySysAttr = objDOM.CreateAttribute("IsPolicySystemInterface");
-                    PolicySysAttr.Value = sIsPolicySystemInterface;
-                    objNode.Attributes.Append(PolicySysAttr);
-                }
-
-                return objDOM;
-            }
-            catch (Exception p_objEx)
-            {
-                throw new RMAppException(Globalization.GetString("LOCParms.Get.Error", m_iClientId), p_objEx);
-            }
-        }
-
-        private void GetRSWClaimType(string sLobCode, ref string strTempElemTempTypes)
+								objElemTemp = objDOM.CreateElement("PerReserveTypesBalanceIds");
+								objElemTemp.InnerText = strTemp;
+								objElemParent.AppendChild(objElemTemp);
+
+								objDOM.FirstChild.FirstChild.FirstChild.AppendChild(objElemParent);
+
+								strTemp = string.Empty;
+								objElemTemp = objDOM.CreateElement("PerReserveTypesIncurred");
+								objDocTemp = this.GetPerReserveType(sLobCode, 0, ref strTemp);
+								objNode = objDOM.ImportNode(objDocTemp.DocumentElement, true);
+								objElemTemp.SetAttribute("codeid", strTemp);
+								objElemTemp.AppendChild(objNode);
+								objElemParent.AppendChild(objElemTemp);
+
+								objElemTemp = objDOM.CreateElement("PerReserveTypesIncurredIds");
+								objElemTemp.InnerText = strTemp;
+								objElemParent.AppendChild(objElemTemp);
+
+								objDOM.FirstChild.FirstChild.FirstChild.AppendChild(objElemParent);
+								objElemParent = objDOM.CreateElement("ClaimOptions");
+
+								objDOM.FirstChild.FirstChild.FirstChild.AppendChild(objElemParent);
+								objElemTemp = GetNodeIncDetails(objDOM, objReader, objElemParent);
+
+								objElemParent.AppendChild(objElemTemp);
+								objElemTemp = objDOM.CreateElement("LevelTypesList");
+								objDs = GetGlossery(objDOM, objElemTemp, ref selectedItem, sOrgId);
+								objElemParent.AppendChild(objElemTemp);
+
+								objElemTemp = objDOM.CreateElement("LevelTypes");
+								objElemTemp.InnerText = selectedItem;
+								objElemParent.AppendChild(objElemTemp);
+								selectedItem = "0";
+
+								objElemTemp = objDOM.CreateElement("Duplicate");
+								objElemTemp.InnerText = Conversion.ConvertObjToStr(objReader.GetValue("DUPLICATE_FLAG"));
+								objElemParent.AppendChild(objElemTemp);
+								iTableId = objCache.GetTableId("PERIOD_TYPES");
+								objDs = UTILITY.GetCodeList(iTableId.ToString(), m_sDSN, m_iClientId);
+								objElemTemp = objDOM.CreateElement("PeriodTypesList");
+								GetPeriodTypeList(objDOM, objElemTemp, objDs, ref selectedItem, sDurationCode);
+								objElemParent.AppendChild(objElemTemp);
+
+								objElemTemp = objDOM.CreateElement("PeriodTypes");
+								objElemTemp.InnerText = selectedItem;
+								objElemParent.AppendChild(objElemTemp);
+								selectedItem = "0";
+
+								string sDupPolClmDownFlag = Conversion.ConvertObjToStr(objReader.GetValue("POL_DUP_CLM_CRITERIA"));
+								if (sDupPolClmDownFlag != "-1")
+								{
+									objElemTemp = objDOM.CreateElement("PolClaimDuplicateFlag");
+									objElemTemp.InnerText = "-1";
+									objElemParent.AppendChild(objElemTemp);
+								}
+
+							}
+
+							objElemTemp = objDOM.CreateElement("CaptionTypesList");
+							objDs = GetGlossaryText(objDOM, objElemTemp, sCaptionLevel, ref selectedItem);
+							objElemParent.AppendChild(objElemTemp);
+
+							objElemTemp = objDOM.CreateElement("CaptionTypes");
+							objElemTemp.InnerText = selectedItem;
+							objElemParent.AppendChild(objElemTemp);
+							selectedItem = "0";
+							objElemTemp = GetNodeUseSettings(objDOM, objReader, objSysSettings, objElemParent);
+
+							GetDuplicateDetails(objDOM, out objElemTemp, objReader, objElemParent, out string sDupDays, out int iDupCriteria);
+
+							sbSQL = new StringBuilder();
+
+							objElemTemp = objDOM.CreateElement("DupCriteriaValues");
+							objElemTemp.InnerText = iDupCriteria.ToString();
+							objElemParent.AppendChild(objElemTemp);
+
+							objDOM.FirstChild.FirstChild.FirstChild.AppendChild(objElemParent);
+
+							objList = new SortedList();
+							GetPolicyDuplicates(objDOM, out objElemTemp, objReader, objElemParent, out sDupDays, out iDupCriteria);
+
+							objElemTemp = objDOM.CreateElement("SelectedPolClaimDuplicateCriteria");
+							objElemTemp.InnerText = iDupCriteria.ToString();
+							objElemParent.AppendChild(objElemTemp);
+							selectedItem = "0";
+
+							objDOM.FirstChild.FirstChild.FirstChild.AppendChild(objElemParent);
+
+
+							objElemParent = objDOM.CreateElement("AutoAdjustOptions");
+							objDOM.FirstChild.FirstChild.FirstChild.AppendChild(objElemParent);
+
+							objElemTemp = objDOM.CreateElement("AutoAdjustTransTypeCode");
+							string strTempAutoAdjustTypes = string.Empty;
+							objDs = GetSysResAutoAdj(objDOM, objElemTemp, sLobCode, ref strTempAutoAdjustTypes);
+
+							objElemTemp.SetAttribute("codeid", strTempAutoAdjustTypes);
+							objElemParent.AppendChild(objElemTemp);
+
+							objElemTemp = objDOM.CreateElement("AutoAdjustTransTypeCodeListIds");
+							objElemTemp.InnerText = strTempAutoAdjustTypes;
+							objElemParent.AppendChild(objElemTemp);
+
+							objDOM.FirstChild.FirstChild.FirstChild.AppendChild(objElemParent);
+
+							objElemParent = objDOM.CreateElement("CollOptions");
+							objDOM.FirstChild.FirstChild.FirstChild.AppendChild(objElemParent);
+							objElemTemp = objDOM.CreateElement("RsvCollRsvTypeCode");
+							string strTempElemTempTypes = string.Empty;
+							objDs = GetSysResColl(objDOM, objElemTemp, sLobCode, ref strTempElemTempTypes);
+
+							objElemTemp.SetAttribute("codeid", strTempElemTempTypes);
+							objElemParent.AppendChild(objElemTemp);
+
+							objElemTemp = objDOM.CreateElement("RsvCollRsvTypeCodeListIds");
+							objElemTemp.InnerText = strTempElemTempTypes;
+							objElemParent.AppendChild(objElemTemp);
+
+							objElemParent = objDOM.CreateElement("AutoCloseOptions");
+
+							objDOM.FirstChild.FirstChild.FirstChild.AppendChild(objElemParent);
+							objElemTemp = objDOM.CreateElement("AutoCloseTransTypeCode");
+							strTempElemTempTypes = string.Empty;
+							objDs = GetSysTransClose(objDOM, objElemTemp, sLobCode, ref strTempElemTempTypes);
+
+							objElemTemp.SetAttribute("codeid", strTempElemTempTypes);
+							objElemParent.AppendChild(objElemTemp);
+
+							objElemTemp = objDOM.CreateElement("AutoCloseTransTypeCodeIds");
+							objElemTemp.InnerText = strTempElemTempTypes;
+							objElemParent.AppendChild(objElemTemp);
+
+							objElemTemp = objDOM.CreateElement("IncludeScheduledChecks");
+							objElemTemp.InnerText = Conversion.ConvertObjToStr(objReader.GetValue("INC_SCHEDULED_CHECKS"));
+							objElemParent.AppendChild(objElemTemp);
+							objElemParent = objDOM.CreateElement("DeductibleOptions");
+
+							objElemTemp = objDOM.CreateElement("AllowToApplyDedPayments");
+							objElemTemp.InnerText = Conversion.ConvertObjToStr(objReader.GetValue("ALLOW_TO_APPLY_DED"));
+							objElemParent.AppendChild(objElemTemp);
+							objElemTemp = objDOM.CreateElement("systemcontrol");
+							objElemTemp.SetAttribute("name", "DedRecTransactionType");
+							objElemTemp.SetAttribute("codeid", Conversion.ConvertObjToStr(objReader.GetValue("DED_REC_TRANS_TYPE")));
+							objElemTemp.InnerText = UTILITY.GetCode(Conversion.ConvertObjToStr(objReader.GetValue("DED_REC_TRANS_TYPE")), m_sDSN, m_iClientId, localConfig, connectionStrings);
+							objElemParent.AppendChild(objElemTemp);
+							objElemTemp = objDOM.CreateElement("systemcontrol");
+							objElemTemp.SetAttribute("name", "DedRecReserveType");
+							objElemTemp.SetAttribute("codeid", Conversion.ConvertObjToStr(objReader.GetValue("DED_REC_RESERVE_TYPE")));
+							objElemTemp.InnerText = UTILITY.GetCode(Conversion.ConvertObjToStr(objReader.GetValue("DED_REC_RESERVE_TYPE")), m_sDSN, m_iClientId, localConfig, connectionStrings);
+							objElemParent.AppendChild(objElemTemp);
+							objElemTemp = objDOM.CreateElement("ToStoreMasterRecoveryCode");
+							objElemTemp.InnerText = Conversion.ConvertObjToStr(objCache.GetCodeId("R", "MASTER_RESERVE"));
+							objElemParent.AppendChild(objElemTemp);
+							objElemTemp = objDOM.CreateElement("systemcontrol");
+							objElemTemp.SetAttribute("name", "DedRecTransactionTypeMapping");
+							objElemParent.AppendChild(objElemTemp);
+							objElemTemp = objDOM.CreateElement("systemcontrol");
+							objElemTemp.SetAttribute("name", "DedRecReserveTypeMapping");
+							objElemParent.AppendChild(objElemTemp);
+							objElemTemp = objDOM.CreateElement("ToStoreMasterRecoveryCodeMapping");
+							objElemTemp.InnerText = Conversion.ConvertObjToStr(objCache.GetCodeId("R", "MASTER_RESERVE"));
+							objElemParent.AppendChild(objElemTemp);
+							objElemTemp = objDOM.CreateElement("ShowRecoveryReserveRowWhenDeductibleIsOn");
+							objElemTemp.InnerText = Conversion.ConvertObjToStr(objReader.GetValue("SHOW_RECOVERY_RESERVE_ROW"));
+							objElemParent.AppendChild(objElemTemp);
+							objElemTemp = objDOM.CreateElement("DedRecoveryIdentifierChar");
+							objElemTemp.InnerText = Conversion.ConvertObjToStr(objReader.GetValue("DED_RECOVERY_IDENTIFIER_CHAR"));
+							objElemParent.AppendChild(objElemTemp);
+
+							objElemTemp = objDOM.CreateElement("ManualDedRecoveryIdentifierChar");
+							objElemTemp.InnerText = Conversion.ConvertObjToStr(objReader.GetValue("MAN_DED_RECOVERY_IDENTIFIER"));
+							objElemParent.AppendChild(objElemTemp);
+							objElemTemp = objDOM.CreateElement("EnableDiminishingDedFirstParty");
+							objElemTemp.InnerText = Conversion.ConvertObjToStr(objReader.GetValue("DIM_DED_FP_FLAG"));
+							objElemParent.AppendChild(objElemTemp);
+
+							objElemTemp = objDOM.CreateElement("EnableSharedAggregateDedThirdParty");
+							objElemTemp.InnerText = Conversion.ConvertObjToStr(objReader.GetValue("SHARED_AGG_DED_TP_FLAG"));
+							objElemParent.AppendChild(objElemTemp);
+
+							objElemTemp = objDOM.CreateElement("EnableDistributionDedAmtToSubsequentPmtThirdParty");
+							objElemTemp.InnerText = Conversion.ConvertObjToStr(objReader.GetValue("DIS_DED_AMT_SUB_PMT_TP_FLAG"));
+							objElemParent.AppendChild(objElemTemp);
+							objElemTemp = objDOM.CreateElement("DiminishingPercent");
+							objElemTemp.InnerText = string.Format("{0:f2}", objReader.GetDouble("DIM_PERCENT_PERYR_NUM"));
+							objElemParent.AppendChild(objElemTemp);
+
+							objElemTemp = objDOM.CreateElement("PreventPrintZeroCheck");
+							objElemTemp.InnerText = objReader.GetValue("PREVENT_ZEROCHECK_FLAG").ToString();
+							objElemParent.AppendChild(objElemTemp);
+							objDOM.FirstChild.FirstChild.FirstChild.AppendChild(objElemParent);
+							GetNodeDeductibleReserve(objDOM, out objElemTemp, sLobCode, out objElemParent);
+
+							objElemTemp = objDOM.CreateElement("Grid");
+
+							objDocTemp = GetDedResMappingDetails(sLobCode);
+
+							objNode = objDOM.ImportNode(objDocTemp.DocumentElement, true);
+							objElemTemp.AppendChild(objNode);
+							objElemParent.AppendChild(objElemTemp);
+							objDOM.FirstChild.FirstChild.FirstChild.AppendChild(objElemParent);
+							objElemParent = objDOM.CreateElement("PaymentOptions");
+							objElemTemp = objDOM.CreateElement("DisablePaymentDateValidation");
+							objElemTemp.InnerText = Conversion.ConvertObjToStr(objReader.GetValue("DIS_PAY_DATE_VALIDATION"));
+							objElemParent.AppendChild(objElemTemp);
+							objDOM.FirstChild.FirstChild.FirstChild.AppendChild(objElemParent);
+						}
+					}
+
+					sIsPolicySystemInterface = GetNodePolicySystemInterface(objDOM, out objReader, sIsPolicySystemInterface, out objNode);
+
+					XmlAttribute PolicySysAttr = objDOM.CreateAttribute("IsPolicySystemInterface");
+					PolicySysAttr.Value = sIsPolicySystemInterface;
+					objNode.Attributes.Append(PolicySysAttr);
+				}
+
+				return objDOM;
+			}
+			catch (Exception p_objEx)
+			{
+				throw new RMAppException(Globalization.GetString("LOCParms.Get.Error", m_iClientId), p_objEx);
+			}
+		}
+
+		private void GetRSWClaimType(string sLobCode, ref string strTempElemTempTypes)
         {
             using DbReader objReader = DbFactory.GetDbReader(m_sDSN, "SELECT CLAIM_TYPE_CODE FROM SYS_LOB_RSW_CLAIM_TYPE WHERE LINE_OF_BUS_CODE=" + sLobCode);
             while (objReader.Read())

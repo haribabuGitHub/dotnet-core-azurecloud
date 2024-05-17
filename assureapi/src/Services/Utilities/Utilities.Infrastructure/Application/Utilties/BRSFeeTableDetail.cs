@@ -350,7 +350,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 		public void FillODBCNames(XmlDocument p_objXmlDoc)
 		{
 			XmlNode objNode;
-			DbReader objRdr;
+			DbReader objRdr = null;
 			string sValue;
 			string sSQL;
 			XmlElement objNewElm;
@@ -387,6 +387,10 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 			catch(Exception p_objEx)
 			{
                 throw new RMAppException(Globalization.GetString("BRSFeeTableDetail.FillODBCNames.Err", m_iClientId), p_objEx); 
+			}
+			finally
+			{
+				objRdr?.Dispose();
 			}
 		}
 

@@ -90,7 +90,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 			double dModVal=0;
 			double dMaxRlv=0;
             XmlNode objNod;
-			DbReader objRdr;
             
 			try
 			{
@@ -150,12 +149,14 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     dictParams.Add("START_CPT", sStrtCpt);
                     dictParams.Add("END_CPT", sEndCpt);
 
-                    objRdr = DbFactory.ExecuteReader(ConnectString, strSQL.ToString(), dictParams);
+					using (DbReader objRdr = DbFactory.ExecuteReader(ConnectString, strSQL.ToString(), dictParams))
+					{
 
-                    if (objRdr.Read())
-                    {
-                        throw new RMAppException(Globalization.GetString("BRSModifierValue.Save.DupErr", m_iClientId));
-                    }
+						if (objRdr.Read())
+						{
+							throw new RMAppException(Globalization.GetString("BRSModifierValue.Save.DupErr", m_iClientId));
+						}
+					}
                     
                     strSQL = new StringBuilder();
                     strSQL.Append("INSERT INTO BRS_MOD_VALUES(MODIFIER_ROW_ID,FEETABLE_ID,MODIFIER_CODE,START_CPT,");
@@ -171,13 +172,14 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     dictParams.Add("MODIFIER_VALUE", dModVal);
                     dictParams.Add("MAX_RLV", dMaxRlv);
                 }
-                objRdr = DbFactory.ExecuteReader(ConnectString, strSQL.ToString(), dictParams);
+				using (DbReader objRdr = DbFactory.ExecuteReader(ConnectString, strSQL.ToString(), dictParams));
 				return p_objXmlDocument;
 			}
 			catch(Exception p_objEx)
 			{
                 throw new RMAppException(Globalization.GetString("BRSModifierValue.Save.Err", m_iClientId), p_objEx);
 			}
+
 		}
 
 		/// <summary>

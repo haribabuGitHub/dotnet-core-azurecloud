@@ -95,7 +95,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
             XmlNode objNode;
             XmlElement objNewElm;
-            DbReader objRdr;
             string sSQL;
             LocalCache objCache;
             try
@@ -116,13 +115,15 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
                 objNode = p_objXmlDocument.SelectSingleNode("//control[@name='FeeSche']");
                 sSQL = "SELECT USER_TABLE_NAME,TABLE_ID FROM FEE_TABLES WHERE CALC_TYPE = 13  AND STATE= " + iStateRowId + " ORDER BY USER_TABLE_NAME";
-                objRdr = DbFactory.GetDbReader(base.ConnectString, sSQL);
-                while (objRdr.Read())
+                using (DbReader objRdr = DbFactory.GetDbReader(base.ConnectString, sSQL))
                 {
-                    objNewElm = XMLDoc.CreateElement("option");
-                    objNewElm.SetAttribute("value", objRdr.GetInt("TABLE_ID").ToString());
-                    objNewElm.InnerText = objRdr.GetString("USER_TABLE_NAME");
-                    objNode.AppendChild(objNewElm);
+                    while (objRdr.Read())
+                    {
+                        objNewElm = XMLDoc.CreateElement("option");
+                        objNewElm.SetAttribute("value", objRdr.GetInt("TABLE_ID").ToString());
+                        objNewElm.InnerText = objRdr.GetString("USER_TABLE_NAME");
+                        objNode.AppendChild(objNewElm);
+                    }
                 }
 
                 return p_objXmlDocument;

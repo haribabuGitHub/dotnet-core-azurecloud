@@ -793,10 +793,12 @@ namespace Utilities.API.Helpers.LocalizationSetup
                 { "TASKID", taskId },
             };
             string taskName = string.Empty;
-            DbReader reader = DbFactory.ExecuteReader(connectionStrings.TaskManagerDataSource, sql, parms);
-            if (reader.Read())
+            using (DbReader reader = DbFactory.ExecuteReader(connectionStrings.TaskManagerDataSource, sql, parms))
             {
-                taskName = reader.GetString("NAME");
+                if (reader.Read())
+                {
+                    taskName = reader.GetString("NAME");
+                }
             }
 
             return taskName;
@@ -810,10 +812,12 @@ namespace Utilities.API.Helpers.LocalizationSetup
                 { "SUB_TASKID", subtaskId },
             };
             string subtaskName = string.Empty;
-            DbReader reader = DbFactory.ExecuteReader(connectionStrings.TaskManagerDataSource, sql, parms);
-            if (reader.Read())
+            using (DbReader reader = DbFactory.ExecuteReader(connectionStrings.TaskManagerDataSource, sql, parms))
             {
-                subtaskName = reader.GetString("SUB_TASK_NAME_ID");
+                if (reader.Read())
+                {
+                    subtaskName = reader.GetString("SUB_TASK_NAME_ID");
+                }
             }
 
             return subtaskName;
