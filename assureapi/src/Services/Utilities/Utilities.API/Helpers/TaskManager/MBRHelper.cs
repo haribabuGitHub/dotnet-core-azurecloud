@@ -98,10 +98,6 @@ namespace Utilities.API.Helpers.TaskManager
                     mbr = JsonConvert.DeserializeObject<Mbr>(optionSet.ConfigJson);
                     mbr.OptionSetName = optionSet.OptionSetName;
                     mbr.TaskManager.SubTaskType = optionSet.SubTaskNameId;
-                    string claimLastRunDate = this.GetLastRunDateFromDatabase(optionSet.TaskTypeId, optionSet.SubTaskTypeId, "CLAIM", userLogin);
-                    string entityLastRunDate = this.GetLastRunDateFromDatabase(optionSet.TaskTypeId, optionSet.SubTaskTypeId, "ENTITY", userLogin);
-                    mbr.ExportDateOnUIForEntity = string.IsNullOrEmpty(entityLastRunDate) ? entityLastRunDate : Conversion.GetUIDate(entityLastRunDate, userLogin.objUser.NlsCode.ToString(), userLogin.ClientId, userLogin.Configuration, userLogin.ConnectionStrings);
-                    mbr.ClaimExportLastRunDate = string.IsNullOrEmpty(claimLastRunDate) ? claimLastRunDate : Conversion.GetUIDate(claimLastRunDate, userLogin.objUser.NlsCode.ToString(), userLogin.ClientId, userLogin.Configuration, userLogin.ConnectionStrings);
                     SetValueReadFileFromConfiguredPath(mbr);
                 }
                 catch (Exception)
@@ -119,9 +115,9 @@ namespace Utilities.API.Helpers.TaskManager
                 }
             }
 
-            if (optionsetId != 0)
+            if (optionSet != null)
             {
-                this.SetLastRunDateOnEdit(optionSet, userLogin, configName, helper, mbr);
+                this.SetLastRunDate(optionSet.TaskTypeId, optionSet.SubTaskTypeId, userLogin, mbr);
             }
 
             mbr.TaskManager.OptionSetId = optionsetId;
@@ -420,16 +416,14 @@ namespace Utilities.API.Helpers.TaskManager
             extractToolOptionSetCollection.OptionSetArray.Add(objExtractToolsOption);
         }
 
-        private void SetLastRunDateOnEdit(ImportExtractOptions optionSet, UserLogin userLogin, string configName, ImportExtractHelper helper, Mbr mbr)
+        private void SetLastRunDate(int taskTypeId, int subTaskTypeId, UserLogin userLogin, Mbr mbr)
         {
-            optionSet = helper.GetOptionsetConfigJson(0, TMConstants.MBRConst, optionSet.SubTaskNameId, userLogin.objRiskmasterDatabase.DataSourceId, configName);
-            if (optionSet != null && !string.IsNullOrEmpty(optionSet.ConfigJson))
-            {
-                Mbr mbrNew = JsonConvert.DeserializeObject<Mbr>(optionSet.ConfigJson);
-                mbr.ClaimExportLastRunDate = string.IsNullOrEmpty(mbrNew.ClaimExportLastRunDate) ? mbrNew.ClaimExportLastRunDate : Conversion.GetUIDate(mbrNew.ClaimExportLastRunDate, userLogin.objUser.NlsCode.ToString(), userLogin.ClientId, userLogin.Configuration, userLogin.ConnectionStrings);
-                mbr.ExportDateOnUIForEntity = string.IsNullOrEmpty(mbrNew.ExportDateOnUIForEntity) ? mbrNew.ExportDateOnUIForEntity : Conversion.GetUIDate(mbrNew.ExportDateOnUIForEntity, userLogin.objUser.NlsCode.ToString(), userLogin.ClientId, userLogin.Configuration, userLogin.ConnectionStrings);
+            string claimLastRunDate = this.GetLastRunDateFromDatabase(taskTypeId, subTaskTypeId, "CLAIM", userLogin);
+            string entityLastRunDate = this.GetLastRunDateFromDatabase(taskTypeId, subTaskTypeId, "ENTITY", userLogin);
+            mbr.ExportDateOnUIForEntity = string.IsNullOrEmpty(entityLastRunDate) ? entityLastRunDate : Conversion.GetUIDate(entityLastRunDate, userLogin.objUser.NlsCode.ToString(), userLogin.ClientId, userLogin.Configuration, userLogin.ConnectionStrings);
+            mbr.ClaimExportLastRunDate = string.IsNullOrEmpty(claimLastRunDate) ? claimLastRunDate : Conversion.GetUIDate(claimLastRunDate, userLogin.objUser.NlsCode.ToString(), userLogin.ClientId, userLogin.Configuration, userLogin.ConnectionStrings);           
             }
-        }
+
         /// <summary>
         /// Gets Last Run Date for selected task from database.
         /// </summary>
