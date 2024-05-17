@@ -98,8 +98,8 @@ namespace Utilities.API.Helpers.TaskManager
                     mbr = JsonConvert.DeserializeObject<Mbr>(optionSet.ConfigJson);
                     mbr.OptionSetName = optionSet.OptionSetName;
                     mbr.TaskManager.SubTaskType = optionSet.SubTaskNameId;
-                    string claimLastRunDate = this.GetLastRunDateFromDatabase(optionSet.TaskTypeId, optionSet.SubTaskTypeId, optionSet.OptionSetId, "CLAIM", userLogin);
-                    string entityLastRunDate = this.GetLastRunDateFromDatabase(optionSet.TaskTypeId, optionSet.SubTaskTypeId, optionSet.OptionSetId, "ENTITY", userLogin);
+                    string claimLastRunDate = this.GetLastRunDateFromDatabase(optionSet.TaskTypeId, optionSet.SubTaskTypeId, "CLAIM", userLogin);
+                    string entityLastRunDate = this.GetLastRunDateFromDatabase(optionSet.TaskTypeId, optionSet.SubTaskTypeId, "ENTITY", userLogin);
                     mbr.ExportDateOnUIForEntity = string.IsNullOrEmpty(entityLastRunDate) ? entityLastRunDate : Conversion.GetUIDate(entityLastRunDate, userLogin.objUser.NlsCode.ToString(), userLogin.ClientId, userLogin.Configuration, userLogin.ConnectionStrings);
                     mbr.ClaimExportLastRunDate = string.IsNullOrEmpty(claimLastRunDate) ? claimLastRunDate : Conversion.GetUIDate(claimLastRunDate, userLogin.objUser.NlsCode.ToString(), userLogin.ClientId, userLogin.Configuration, userLogin.ConnectionStrings);
                     SetValueReadFileFromConfiguredPath(mbr);
@@ -431,23 +431,16 @@ namespace Utilities.API.Helpers.TaskManager
             }
         }
         /// <summary>
-        /// Gets Last Run Date for selected task from database
+        /// Gets Last Run Date for selected task from database.
         /// </summary>
         /// <param name="taskTypeId">Task Type Id.</param>
         /// <param name="subTaskId">Sub Task Id.</param>
-        /// <param name="objUser">User login object.</param>
-        /// <returns>Returns date in db format (yymmdd)</returns>
-
-        private string GetLastRunDateFromDatabase(int taskTypeId, int subTaskId, int optionSetId, string claimOrEntityExtract, UserLogin objUser)
+        /// <param name="claimOrEntityExtract">claimOrEntityExtract.</param>
+        /// <param name="objUser">User Log in.</param>
+        /// <returns>Returns date in db format (yymmdd).</returns>
+        private string GetLastRunDateFromDatabase(int taskTypeId, int subTaskId, string claimOrEntityExtract, UserLogin objUser)
         {
-            string sql = string.Empty;
-            if (optionSetId > 0)
-            {
-                sql = string.Format("SELECT DTTM_LAST_RUN FROM TM_OPTIONSET WHERE OPTIONSET_ID={0}", optionSetId);
-            }
-            else
-            {
-                string moduleName = string.Empty;
+            string moduleName;
                 if (claimOrEntityExtract.ToUpper() == "CLAIM")
                 {
                     moduleName = "MBR-CLAIM";
@@ -457,6 +450,7 @@ namespace Utilities.API.Helpers.TaskManager
                     moduleName = "MBR-ENTITY";
                 }
 
+            string sql;
                 if (!DbFactory.IsOracleDatabase(objUser.objRiskmasterDatabase.ConnectionString))
                 {
                     sql = string.Format("SELECT TOP 1 DTTM_LAST_RUN FROM TM_OPTIONSET WHERE TASK_TYPE={0} AND SUB_TASK_ID={1} AND DSNID={2} AND JSON_STRING LIKE '%{3}%' AND DTTM_LAST_RUN IS NOT NULL ORDER BY OPTIONSET_ID DESC", taskTypeId, subTaskId, objUser.objRiskmasterDatabase.DataSourceId, moduleName);
@@ -465,7 +459,6 @@ namespace Utilities.API.Helpers.TaskManager
                 {
                     sql = string.Format("SELECT DTTM_LAST_RUN FROM TM_OPTIONSET WHERE ROWNUM = 1 AND TASK_TYPE={0} AND SUB_TASK_ID={1} AND DSNID={2} AND JSON_STRING LIKE '%{3}%' AND DTTM_LAST_RUN IS NOT NULL ORDER BY OPTIONSET_ID DESC", taskTypeId, subTaskId, objUser.objRiskmasterDatabase.DataSourceId, moduleName);
                 }
-            }
 
             string lastRunDate = Convert.ToString(DbFactory.ExecuteScalar(objUser.ConnectionStrings.TaskManagerDataSource, sql));
             return lastRunDate;
