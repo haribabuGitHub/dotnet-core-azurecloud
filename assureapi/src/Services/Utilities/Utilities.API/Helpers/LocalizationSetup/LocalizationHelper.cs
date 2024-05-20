@@ -73,16 +73,18 @@ namespace Utilities.API.Helpers.LocalizationSetup
             {
                 { "LANGCODE", selectedLangCode },
             };
-            DbReader objReader = DbFactory.ExecuteReader(viewConStr, menuQuery, parms);
-            if (objReader.Read())
+            using (DbReader objReader = DbFactory.ExecuteReader(viewConStr, menuQuery, parms))
             {
-                sMDIXml = objReader.GetString("MENUXML");
-            }
+                if (objReader.Read())
+                {
+                    sMDIXml = objReader.GetString("MENUXML");
+                }
 
-            if (string.IsNullOrEmpty(sMDIXml))
-            {
-                parms["LANGCODE"] = baseLangCode;
-                sMDIXml = Convert.ToString(DbFactory.ExecuteScalar(viewConStr, menuQuery, parms));
+                if (string.IsNullOrEmpty(sMDIXml))
+                {
+                    parms["LANGCODE"] = baseLangCode;
+                    sMDIXml = Convert.ToString(DbFactory.ExecuteScalar(viewConStr, menuQuery, parms));
+                }
             }
 
             return this.FormatXml(sMDIXml);
