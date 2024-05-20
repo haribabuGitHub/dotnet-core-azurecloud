@@ -1416,55 +1416,62 @@
         return blnShowRecords;
     }
 
-		public XmlDocument GetPolicySystems(UserLogin userLogin, LocalCache objCache, bool includeinternalpolicysystem = false)
-		{
-			XmlDocument objXmlDocument = new XmlDocument();
-			XmlElement objOptionXmlElement;
-			XmlElement objRootElement;
-			string sSQL;
-			bool isRecordsFound = false;
-			string sValue;
-			string sPolSysTypeCd;
-			SysSettings oSysSettings;
-			sSQL = "SELECT POLICY_X_WEB.POLICY_SYSTEM_ID,POLICY_X_WEB.POLICY_SYSTEM_NAME,POLICY_X_WEB.DEFAULT_POL_FLAG,POLICY_X_WEB.POLICY_SYSTEM_CODE,POLICY_X_WEB.CLIENTFILE_FLAG, POLICY_X_WEB.LOC_COMPNY,MASTER_COMPANY, CODES.SHORT_CODE FROM POLICY_X_WEB LEFT JOIN CODES ON POLICY_X_WEB.POLICY_SYSTEM_CODE = CODES.CODE_ID ";
+        public XmlDocument GetPolicySystems(UserLogin userLogin, LocalCache objCache, bool includeinternalpolicysystem = false)
+        {
+            XmlDocument objXmlDocument = new XmlDocument();
+            XmlElement objOptionXmlElement;
+            XmlElement objRootElement;
+            string sSQL;
+            bool isRecordsFound = false;
+            string sValue;
+            string sPolSysTypeCd;
+            SysSettings oSysSettings;
 
-			if (!includeinternalpolicysystem)
-			{
-				sSQL = $"{sSQL} WHERE POLICY_SYSTEM_CODE != {objCache.GetCodeId(CommonFunctions.GetPolicySystemTypeIndicatorText(Claims.Db.Constants.POLICY_SYSTEM_TYPE.RMA), "POLICY_SYSTEM_TYPE")}";
-			}
+            sSQL = "SELECT POLICY_X_WEB.POLICY_SYSTEM_ID,POLICY_X_WEB.POLICY_SYSTEM_NAME,POLICY_X_WEB.DEFAULT_POL_FLAG,POLICY_X_WEB.POLICY_SYSTEM_CODE,POLICY_X_WEB.CLIENTFILE_FLAG, POLICY_X_WEB.LOC_COMPNY,MASTER_COMPANY, CODES.SHORT_CODE FROM POLICY_X_WEB LEFT JOIN CODES ON POLICY_X_WEB.POLICY_SYSTEM_CODE = CODES.CODE_ID ";
 
-			sSQL = $"{sSQL} ORDER BY DEFAULT_POL_FLAG,POLICY_SYSTEM_NAME ";
-			using (DbReader objDbReader = DbFactory.GetDbReader(userLogin.objRiskmasterDatabase.ConnectionString, sSQL))
-			{
-				objRootElement = objXmlDocument.CreateElement("PolicySystemList");
-				objXmlDocument.AppendChild(objRootElement);
+            if (!includeinternalpolicysystem)
+            {
+                sSQL = $"{sSQL} WHERE POLICY_SYSTEM_CODE != {objCache.GetCodeId(CommonFunctions.GetPolicySystemTypeIndicatorText(Claims.Db.Constants.POLICY_SYSTEM_TYPE.RMA), "POLICY_SYSTEM_TYPE")}";
+            }
 
-				while (objDbReader.Read())
-				{
-					isRecordsFound = true;
-					objOptionXmlElement = objXmlDocument.CreateElement("option");
-					sPolSysTypeCd = objCache.GetShortCode(Conversion.ConvertObjToInt(objDbReader.GetValue(3), userLogin.ClientId));
-					sValue = $"{Conversion.ConvertObjToStr(objDbReader.GetValue(0))}|{Conversion.ConvertObjToStr(objDbReader.GetValue(4))}|{Conversion.ConvertObjToStr(objDbReader.GetValue(5))}|{Conversion.ConvertObjToStr(objDbReader.GetValue(6))}|{Conversion.ConvertObjToStr(objDbReader.GetValue(7)).ToUpper()}|{sPolSysTypeCd}|{Conversion.ConvertObjToStr(objDbReader.GetValue(3))}";
+            sSQL = $"{sSQL} ORDER BY DEFAULT_POL_FLAG,POLICY_SYSTEM_NAME ";
+            using (DbConnection objDbConnection = DbFactory.GetDbConnection(userLogin.objRiskmasterDatabase.ConnectionString))
+            {
+                objDbConnection.Open();
+                using (DbReader objDbReader = objDbConnection.ExecuteReader(sSQL))
+                {
+                    objRootElement = objXmlDocument.CreateElement("PolicySystemList");
+                    objXmlDocument.AppendChild(objRootElement);
 
-					objOptionXmlElement.SetAttribute("value", Conversion.ConvertObjToStr(objDbReader.GetValue(0)));
-					objOptionXmlElement.SetAttribute("policy_system_type", Conversion.ConvertObjToStr(objDbReader.GetValue(3)));
-					objOptionXmlElement.SetAttribute("default_policy_flag", Convert.ToString(objDbReader.GetInt16("DEFAULT_POL_FLAG")));
-					objOptionXmlElement.SetAttribute("cf_lc_value", sValue);
-					objOptionXmlElement.InnerText = Conversion.ConvertObjToStr(objDbReader.GetValue(1));
-					objRootElement.AppendChild(objOptionXmlElement);
-					oSysSettings = new SysSettings(userLogin.objRiskmasterDatabase.ConnectionString, userLogin.ClientId, this.localConfig, userLogin.ConnectionStrings);
-					objRootElement.SetAttribute("NoRequiredField", oSysSettings.NoReqFieldsForPolicySearch.ToString());
-					objRootElement.SetAttribute("ClaimEventSetting", oSysSettings.PolicyCvgType.ToString());
-					objRootElement.SetAttribute("POINTCodeId", objCache.GetCodeId("POINT", "POLICY_SYSTEM_TYPE").ToString());
-				}
-			}
+                    while (objDbReader.Read())
+                    {
+                        isRecordsFound = true;
+                        objOptionXmlElement = objXmlDocument.CreateElement("option");
+                        sPolSysTypeCd = objCache.GetShortCode(Conversion.ConvertObjToInt(objDbReader.GetValue(3), userLogin.ClientId));
+                        sValue = $"{Conversion.ConvertObjToStr(objDbReader.GetValue(0))}|{Conversion.ConvertObjToStr(objDbReader.GetValue(4))}|{Conversion.ConvertObjToStr(objDbReader.GetValue(5))}|{Conversion.ConvertObjToStr(objDbReader.GetValue(6))}|{Conversion.ConvertObjToStr(objDbReader.GetValue(7)).ToUpper()}|{sPolSysTypeCd}|{Conversion.ConvertObjToStr(objDbReader.GetValue(3))}";
 
-			if (!isRecordsFound)
-			{
-				throw new RMAppException(Globalization.GetString("PolicySystemInterface.GetPolicySystemList.NoPolicySystemsDefined", userLogin.ClientId));
-			}
+                        objOptionXmlElement.SetAttribute("value", Conversion.ConvertObjToStr(objDbReader.GetValue(0)));
+                        objOptionXmlElement.SetAttribute("policy_system_type", Conversion.ConvertObjToStr(objDbReader.GetValue(3)));
+                        objOptionXmlElement.SetAttribute("default_policy_flag", Convert.ToString(objDbReader.GetInt16("DEFAULT_POL_FLAG")));
+                        objOptionXmlElement.SetAttribute("cf_lc_value", sValue);
+                        objOptionXmlElement.InnerText = Conversion.ConvertObjToStr(objDbReader.GetValue(1));
+                        objRootElement.AppendChild(objOptionXmlElement);
+                        oSysSettings = new SysSettings(userLogin.objRiskmasterDatabase.ConnectionString, userLogin.ClientId, this.localConfig, userLogin.ConnectionStrings);
+                        objRootElement.SetAttribute("NoRequiredField", oSysSettings.NoReqFieldsForPolicySearch.ToString());
+                        objRootElement.SetAttribute("ClaimEventSetting", oSysSettings.PolicyCvgType.ToString());
+                        objRootElement.SetAttribute("POINTCodeId", objCache.GetCodeId("POINT", "POLICY_SYSTEM_TYPE").ToString());
+                    }
+                }
+            }
 
-			return objXmlDocument;
-		}
-	}
+            if (!isRecordsFound)
+            {
+                throw new RMAppException(Globalization.GetString("PolicySystemInterface.GetPolicySystemList.NoPolicySystemsDefined", userLogin.ClientId));
+            }
+
+
+
+            return objXmlDocument;
+        }
+    }
 }

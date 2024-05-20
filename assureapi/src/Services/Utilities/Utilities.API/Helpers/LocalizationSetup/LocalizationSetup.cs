@@ -787,17 +787,21 @@ namespace Utilities.API.Helpers.LocalizationSetup
 
         private string GetTaskName(int taskId, ConnectionStrings connectionStrings)
         {
+            string taskName = string.Empty;
             string sql = "SELECT NAME FROM TM_TASK_TYPE WHERE TASK_TYPE_ID = ~TASKID~";
             Dictionary<string, int> parms = new Dictionary<string, int>
-            {
-                { "TASKID", taskId },
-            };
-            string taskName = string.Empty;
-            using (DbReader reader = DbFactory.ExecuteReader(connectionStrings.TaskManagerDataSource, sql, parms))
-            {
-                if (reader.Read())
                 {
-                    taskName = reader.GetString("NAME");
+                    { "TASKID", taskId },
+                };
+            using (DbConnection objConn = DbFactory.GetDbConnection(connectionStrings.TaskManagerDataSource))
+            {
+                objConn.Open();
+                using (DbReader reader = objConn.ExecuteReader(sql, parms))
+                {
+                    if (reader.Read())
+                    {
+                        taskName = reader.GetString("NAME");
+                    }
                 }
             }
 
@@ -806,20 +810,23 @@ namespace Utilities.API.Helpers.LocalizationSetup
 
         private string GetSubTaskNameId(int subtaskId, ConnectionStrings connectionStrings)
         {
+            string subtaskName = string.Empty;
             string sql = "SELECT SUB_TASK_NAME_ID FROM TM_SUB_TASK_TYPE WHERE SUB_TASK_ID = ~SUB_TASKID~";
             Dictionary<string, int> parms = new Dictionary<string, int>
-            {
-                { "SUB_TASKID", subtaskId },
-            };
-            string subtaskName = string.Empty;
-            using (DbReader reader = DbFactory.ExecuteReader(connectionStrings.TaskManagerDataSource, sql, parms))
-            {
-                if (reader.Read())
                 {
-                    subtaskName = reader.GetString("SUB_TASK_NAME_ID");
+                    { "SUB_TASKID", subtaskId },
+                };
+            using (DbConnection objConn = DbFactory.GetDbConnection(connectionStrings.TaskManagerDataSource))
+            {
+                objConn.Open();
+                using (DbReader reader = objConn.ExecuteReader(sql, parms))
+                {
+                    if (reader.Read())
+                    {
+                        subtaskName = reader.GetString("SUB_TASK_NAME_ID");
+                    }
                 }
             }
-
             return subtaskName;
         }
 
