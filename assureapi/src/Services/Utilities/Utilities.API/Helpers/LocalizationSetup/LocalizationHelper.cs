@@ -102,16 +102,21 @@ namespace Utilities.API.Helpers.LocalizationSetup
         public string GetFormattedMenuXMLForTask(string menuQuery, string viewConStr, string baseLangCode, string selectedLangCode, string taskName)
         {
             string sMDIXml = string.Empty;
+
             Dictionary<string, object> parms = new Dictionary<string, object>
-            {
-                { "LANGCODE", selectedLangCode },
-                { "TASKNAME", taskName },
-            };
-            using (DbReader objReader = DbFactory.ExecuteReader(viewConStr, menuQuery, parms))
-            {
-                if (objReader.Read())
                 {
-                    sMDIXml = objReader.GetString("TASK_XML");
+                    { "LANGCODE", selectedLangCode },
+                    { "TASKNAME", taskName },
+                };
+            using (DbConnection objConn = DbFactory.GetDbConnection(viewConStr))
+            {
+                objConn.Open();
+                using (DbReader objReader = objConn.ExecuteReader(menuQuery, parms))
+                {
+                    if (objReader.Read())
+                    {
+                        sMDIXml = objReader.GetString("TASK_XML");
+                    }
                 }
             }
 
