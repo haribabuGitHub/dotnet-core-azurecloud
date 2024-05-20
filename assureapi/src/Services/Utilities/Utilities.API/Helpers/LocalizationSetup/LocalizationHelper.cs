@@ -79,12 +79,12 @@ namespace Utilities.API.Helpers.LocalizationSetup
                 {
                     sMDIXml = objReader.GetString("MENUXML");
                 }
+            }
 
-                if (string.IsNullOrEmpty(sMDIXml))
-                {
-                    parms["LANGCODE"] = baseLangCode;
-                    sMDIXml = Convert.ToString(DbFactory.ExecuteScalar(viewConStr, menuQuery, parms));
-                }
+            if (string.IsNullOrEmpty(sMDIXml))
+            {
+                parms["LANGCODE"] = baseLangCode;
+                sMDIXml = Convert.ToString(DbFactory.ExecuteScalar(viewConStr, menuQuery, parms));
             }
 
             return this.FormatXml(sMDIXml);
