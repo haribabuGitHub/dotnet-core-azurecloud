@@ -451,7 +451,9 @@ namespace Utilities.API.Helpers.TaskManager
                 }
                 else
                 {
-                    sql = string.Format("SELECT DTTM_LAST_RUN FROM TM_OPTIONSET WHERE ROWNUM = 1 AND TASK_TYPE={0} AND SUB_TASK_ID={1} AND DSNID={2} AND JSON_STRING LIKE '%{3}%' AND DTTM_LAST_RUN IS NOT NULL ORDER BY OPTIONSET_ID DESC", taskTypeId, subTaskId, objUser.objRiskmasterDatabase.DataSourceId, moduleName);
+                sql = string.Format("SELECT MAX(OPTIONSET_ID) FROM TM_OPTIONSET WHERE TASK_TYPE={0} AND SUB_TASK_ID={1} AND DSNID={2} AND JSON_STRING LIKE '%{3}%' AND DTTM_LAST_RUN IS NOT NULL", taskTypeId, subTaskId, objUser.objRiskmasterDatabase.DataSourceId, moduleName);
+                int optionSetId = Conversion.ConvertObjToInt(DbFactory.ExecuteScalar(objUser.ConnectionStrings.TaskManagerDataSource, sql), objUser.ClientId);
+                sql = string.Format("SELECT DTTM_LAST_RUN FROM TM_OPTIONSET WHERE OPTIONSET_ID = {0}", optionSetId);
                 }
 
             string lastRunDate = Convert.ToString(DbFactory.ExecuteScalar(objUser.ConnectionStrings.TaskManagerDataSource, sql));
