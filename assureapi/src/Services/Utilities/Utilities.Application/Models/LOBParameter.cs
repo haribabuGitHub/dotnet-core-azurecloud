@@ -134,21 +134,40 @@ namespace Utilities.Application.Models
         /// </value>
         public List<IDictionary<string, object>> AutoAdjustReserveOptionsList { get; set; }
 
-        /// <summary>
-        /// Gets or sets the CloseReserveOptionsList.
-        /// </summary>
-        /// <value>
-        /// The CloseReserveOptionsList.
-        /// </value>
-        public List<IDictionary<string, object>> CloseReserveOptionsList { get; set; }
+		/// <summary>
+		/// Gets or sets the AutoAdjustReserve Option.
+		/// </summary>
+		/// <value>
+		/// The AutoAdjustReserve Option.
+		/// </value>
+		[Mapping(rmARef = "/Instance/Document/LOB/LOBParms/Options/ReserveOptions/RsvAdjType")]
+		public int AutoAdjustReserveOptions { get; set; }
 
-        /// <summary>
-        /// Gets or sets the AutoAdjustReserve Percent.
-        /// </summary>
-        /// <value>
-        /// The AutoAdjustReserve Percent.
-        /// </value>
-        [Mapping(rmARef = "/Instance/Document/LOB/LOBParms/Options/ReserveOptions/AdjRsvPercent")]
+		/// <summary>
+		/// Gets or sets the CloseReserveOptionsList.
+		/// </summary>
+		/// <value>
+		/// The CloseReserveOptionsList.
+		/// </value>
+		public List<IDictionary<string, object>> CloseReserveOptionsList { get; set; }
+
+		/// <summary>
+		/// Gets or sets CloseSet Reserve To Zero option.
+		/// </summary>
+		/// <value>
+		/// The CloseSet Reserve To Zero option.
+		/// </value>
+		[Mapping(rmARef = "/Instance/Document/LOB/LOBParms/Options/ReserveOptions/optClosedReserves1")]
+		[JsonIgnore]
+		public int CloseSetReserveToZero { get; set; }
+
+		/// <summary>
+		/// Gets or sets the AutoAdjustReserve Percent.
+		/// </summary>
+		/// <value>
+		/// The AutoAdjustReserve Percent.
+		/// </value>
+		[Mapping(rmARef = "/Instance/Document/LOB/LOBParms/Options/ReserveOptions/AdjRsvPercent")]
         public string AutoAdjustReservePercent { get; set; }
 
         /// <summary>

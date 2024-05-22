@@ -322,6 +322,9 @@ namespace Utilities.API.Helpers
                 case 1:
                     objLobParameter.CloseSetNegativeReserveToZero = -1;
                     break;
+                case 2:
+                    objLobParameter.CloseSetReserveToZero = -1;
+                    break;
             }
 
             StringBuilder codeIds = new StringBuilder();
@@ -579,7 +582,7 @@ namespace Utilities.API.Helpers
                         lstItem.Add(objItem);
                         break;
                     case "closeReserve_option3":
-                        objItem.value = (int)ConstantId.Three;
+                        objItem.value = (int)ConstantId.Two;
                         objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
                         lstItem.Add(objItem);
                         break;
@@ -703,9 +706,13 @@ namespace Utilities.API.Helpers
             {
                 return 0;
             }
-            else
+            else if (objLobParameter.CloseSetNegativeReserveToZero == -1)
             {
                 return 1;
+            }
+            else
+            {
+                return 2;
             }
         }
     }
