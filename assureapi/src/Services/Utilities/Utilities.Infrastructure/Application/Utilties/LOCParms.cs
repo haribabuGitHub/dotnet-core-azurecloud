@@ -2036,11 +2036,13 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     if (!sTemp.Trim().Equals(""))
                     {
                         sSQL = $"DELETE FROM SYS_CLM_TYPE_RES WHERE LINE_OF_BUS_CODE='{sLobCode}' AND claim_type_code={sTemp}";
-                        using DbReader objRead = DbFactory.GetDbReader(m_sDSN, sSQL);
-                        if (!objRead.Read())
+                        using (DbReader objRead = DbFactory.GetDbReader(m_sDSN, sSQL))
                         {
-                            sSQL = $"INSERT INTO SYS_LOB_RESERVES(reserve_type_code,LINE_OF_BUS_CODE,UPDATED_BY_USER,DTTM_RCD_LAST_UPD) VALUES('{sTemp}','{sLobCode}','{m_sUserName}',{Conversion.ToDbDateTime(DateTime.Now)})";
-                            p_alSql.Add(sSQL);
+                            if (!objRead.Read())
+                            {
+                                sSQL = $"INSERT INTO SYS_LOB_RESERVES(reserve_type_code,LINE_OF_BUS_CODE,UPDATED_BY_USER,DTTM_RCD_LAST_UPD) VALUES('{sTemp}','{sLobCode}','{m_sUserName}',{Conversion.ToDbDateTime(DateTime.Now)})";
+                                p_alSql.Add(sSQL);
+                            }
                         }
                     }
                 }
