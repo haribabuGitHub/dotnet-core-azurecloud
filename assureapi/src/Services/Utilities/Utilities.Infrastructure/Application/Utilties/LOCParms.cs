@@ -2023,31 +2023,28 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             }
         }
 
-        private void SaveSysLOBReserves(ArrayList p_alSql, XmlNode objNode, string sLobCode)
-        {
-            string sSQL;
-            string[] arrIds;
+		private void SaveSysLOBReserves(ArrayList p_alSql, XmlNode objNode, string sLobCode)
+		{
+			string sSQL;
+			string[] arrIds;
 
-            if (objNode.InnerText != null && !objNode.InnerText.Trim().Equals(""))
-            {
-                arrIds = objNode.InnerText.Trim().Split(' ');
-                foreach (string sTemp in arrIds)
-                {
-                    if (!sTemp.Trim().Equals(""))
-                    {
-                        sSQL = $"DELETE FROM SYS_CLM_TYPE_RES WHERE LINE_OF_BUS_CODE='{sLobCode}' AND claim_type_code={sTemp}";
-                        using DbReader objRead = DbFactory.GetDbReader(m_sDSN, sSQL);
-                        if (!objRead.Read())
-                        {
-                            sSQL = $"INSERT INTO SYS_LOB_RESERVES(reserve_type_code,LINE_OF_BUS_CODE,UPDATED_BY_USER,DTTM_RCD_LAST_UPD) VALUES('{sTemp}','{sLobCode}','{m_sUserName}',{Conversion.ToDbDateTime(DateTime.Now)})";
-                            p_alSql.Add(sSQL);
-                        }
-                    }
-                }
-            }
-        }
+			if (objNode.InnerText != null && !objNode.InnerText.Trim().Equals(""))
+			{
+				arrIds = objNode.InnerText.Trim().Split(' ');
+				foreach (string sTemp in arrIds)
+				{
+					if (!sTemp.Trim().Equals(""))
+					{
+						sSQL = $"DELETE FROM SYS_CLM_TYPE_RES WHERE LINE_OF_BUS_CODE='{sLobCode}' AND claim_type_code={sTemp}";
+						DbFactory.ExecuteNonQuery(m_sDSN, sSQL);
+						sSQL = $"INSERT INTO SYS_LOB_RESERVES(reserve_type_code,LINE_OF_BUS_CODE,UPDATED_BY_USER,DTTM_RCD_LAST_UPD) VALUES('{sTemp}','{sLobCode}','{m_sUserName}',{Conversion.ToDbDateTime(DateTime.Now)})";
+						p_alSql.Add(sSQL);
+					}
+				}
+			}
+		}
 
-        private void SaveMedicalReserveTypes(ArrayList p_alSql, XmlDocument p_objDOC)
+		private void SaveMedicalReserveTypes(ArrayList p_alSql, XmlDocument p_objDOC)
         {
             string sSQL;
             string[] arrIds;
