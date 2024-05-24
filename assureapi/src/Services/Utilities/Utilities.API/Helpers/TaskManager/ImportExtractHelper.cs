@@ -1168,7 +1168,7 @@ namespace Utilities.API.Helpers.TaskManager
             if (configId > 0)
             {
                 tMModel.ConfigId = configId;
-                string sqlins = "UPDATE DATA_INTEGRATOR_CONFIG SET CONFIG_JSON = ~CONFIG_JSON~ WHERE TASK_TYPE_ID =  ~TASK_TYPE_ID~  AND SUB_TASK_ID = ~SUB_TASK_ID~ AND DSNID=~DSNID~ AND CONFIG_NAME = ~CONFIG_NAME~  ";
+                string sqlins = "UPDATE DATA_INTEGRATOR_CONFIG SET CONFIG_JSON = ~CONFIG_JSON~ WHERE TASK_TYPE_ID =  ~TASK_TYPE_ID~  AND SUB_TASK_ID = ~SUB_TASK_ID~ AND DSNID=~DSNID~ AND CONFIG_NAME = ~CONFIG_NAME~ AND CONFIG_ID = ~CONFIG_ID~ ";
                 dictParam.Add("CONFIG_JSON", tMModel.OptionSetJson);
                 dictParam.Add("SUPP_CONFIG_JSON", tMModel.SuppUserConfigJson);
                 dictParam.Add("TASK_TYPE_ID", tMModel.TaskTypeId);
