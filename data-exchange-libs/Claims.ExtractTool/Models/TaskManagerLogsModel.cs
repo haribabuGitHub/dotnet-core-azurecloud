@@ -7,6 +7,7 @@
         public int JobId { get; set; }
         public string FileExtension { get; set; }
         public string FolderName { get; set; }
+        public bool AddTimestamp { get; set; } = true;
     }
 
 }
