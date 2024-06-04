@@ -410,7 +410,6 @@ namespace Claims.CodesAPI.Helpers
             StringBuilder sSQL = new StringBuilder(); // SQL for searching for the code
             string sConnectionString;
             bool bIsSecurityDB;
-            DbConnection objConn;
             string sLookupDesc;
             CodeListType objCodeList;
             SysSettings objSysSetting;
@@ -424,8 +423,6 @@ namespace Claims.CodesAPI.Helpers
             {
                 objSysSetting = new SysSettings(this.m_sConnectionString, this.m_iClientId, this.configuration, this.connectionStrings);
                 objCache = new LocalCache(this.m_sConnectionString, this.m_iClientId, this.configuration, this.connectionStrings);
-                objConn = DbFactory.GetDbConnection(this.m_sConnectionString);
-                objConn.Open();
                 sConnectionString = this.m_sConnectionString;
                 bIsSecurityDB = false;
                 bool p_bDescriptionSearch = false;
