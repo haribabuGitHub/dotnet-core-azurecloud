@@ -2766,6 +2766,8 @@ namespace Utilities.Application.Models
         public bool AllowEditDateAdjuster { get; set; }
 		
 		/// <summary>
+        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='AdjusterTransferThreshold']")]
+        public int AdjusterTransferThreshold { get; set; }
         /// Gets or sets a value indicating whether [UseAdjusterStatusTracking].
         /// </summary>
         /// <value>

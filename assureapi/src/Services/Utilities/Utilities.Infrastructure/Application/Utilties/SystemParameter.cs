@@ -433,6 +433,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 {"UseIvans", "USE_IVANS"}, //Ivans start               
                 {"TpIdentifier", "IVANS_TP_IDENTIFIER"},
                 {"IvansMicroserviceUrl", "IMICROSERVICE_URL"},
+                 { "AdjusterTransferThreshold", "ADJ_TRANSFER_TASKVAL" },
                 { "ExecSummaryinOfflineMode", "EXECSUMMARY_OFFLINE" },
                 { "ExecSummaryNotesThreshold", "EXECSUMM_NOTE_LIMIT" },
                 { "ExecSummarySplitThreshold", "EXECSUMM_SPLIT_LIMIT" },
