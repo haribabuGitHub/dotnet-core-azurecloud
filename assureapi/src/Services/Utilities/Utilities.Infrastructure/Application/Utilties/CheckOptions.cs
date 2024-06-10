@@ -624,32 +624,34 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 		{
 			XmlElement objElement;
 			XmlNode objNode;
-			DbReader objRead;
-			StringBuilder sbSql;
 			XMLDoc = p_objXmlDocument;
-			string LOB = string.Empty;
 			try
 			{
-				objNode=p_objXmlDocument.SelectSingleNode("//control[@name='LOB']");
-                using (LocalCache objCache = new LocalCache(base.ConnectString, m_clientId, localConfig, connectionStrings))
-                    LOB = objCache.GetTableId("LINE_OF_BUSINESS").ToString();
-				sbSql=new StringBuilder();
-				sbSql.Append(" SELECT CODES.CODE_ID,CODES.SHORT_CODE,CODES_TEXT.CODE_DESC FROM CODES,CODES_TEXT ");
-				sbSql.Append(" WHERE CODES.TABLE_ID ="+LOB);
-				sbSql.Append(" AND CODES.CODE_ID = CODES_TEXT.CODE_ID ");
-				sbSql.Append(" AND CODES.DELETED_FLAG = 0 AND CODES.CODE_ID <> 0 ");
-				sbSql.Append(" ORDER BY CODES.SHORT_CODE,CODES_TEXT.CODE_DESC ");
-                using (objRead = DbFactory.GetDbReader(base.ConnectString, sbSql.ToString()))
+                objNode = p_objXmlDocument.SelectSingleNode("//control[@name='LOB']");
+                SysSettings objSettings = new SysSettings(this.ConnectString, this.m_clientId, this.localConfig, this.connectionStrings);
+                using (LocalCache objCache = new LocalCache(this.ConnectString, this.m_clientId, this.localConfig, this.connectionStrings))
                 {
-                    while (objRead.Read())
+                    using (DataSet objDs = UTILITY.GetCodeList(objCache.GetTableId("LINE_OF_BUSINESS").ToString(), this.ConnectString, this.m_clientId))
                     {
-                        objElement = XMLDoc.CreateElement("label");
-                        objElement.SetAttribute("value", Conversion.ConvertObjToStr(objRead.GetValue("CODE_ID")));
-                        objElement.InnerText = Conversion.ConvertObjToStr(objRead.GetValue("SHORT_CODE")).Trim() + " "
-                            + Conversion.ConvertObjToStr(objRead.GetValue("CODE_DESC")).Trim();
-                        objNode.AppendChild(objElement);
+                        if (objDs.Tables[0] != null)
+                        {
+                            foreach (DataRow dr in objDs.Tables[0].Rows)
+                            {
+                                bool bAddLOB = false;
+                                bAddLOB = GetLOB(objSettings, dr, bAddLOB);
+                                if (bAddLOB)
+                                {
+                                    objElement = XMLDoc.CreateElement("label");
+                                    objElement.SetAttribute("value", Conversion.ConvertObjToStr(dr["CODE_ID"]));
+                                    objElement.InnerText = Conversion.ConvertObjToStr(dr["SHORT_CODE"]).Trim() + " "
+                                        + Conversion.ConvertObjToStr(dr["CODE_DESC"]).Trim();
+                                    objNode.AppendChild(objElement);
+                                }
+                            }
+                        }
                     }
                 }
+
 				return XMLDoc;
 			}
 			catch(RMAppException)
