@@ -38,6 +38,8 @@
         private string m_sAdminDbConnstring = string.Empty;
         private string m_sDBOUserId = string.Empty;
         private DbConnection m_objDbConnection = null;
+        private DbConnection m_objSecDbConnection = null;
+        private DbConnection m_objDbConnectionGlobal = null;
         private string m_curAdjClaimKey = string.Empty;
         private string m_arrSelectedClaims = string.Empty;
         private string m_openDiaryFlag = string.Empty;
@@ -49,10 +51,10 @@
         public readonly string Baseurl;
         private readonly ConnectionStrings connectionStringKeys;
         private readonly ILogger jobLogger;
-        //private  IRiskmasterApiCall claimservice;
         #endregion
         public AdjusterTransfer(Dictionary<string, string> parms, IConfiguration configuration, ConnectionStrings connectionStrings, Microsoft.Extensions.Logging.ILogger logger)
         {
+
             this.parms = parms;
             this.configKeys = configuration;
             this.connectionStringKeys = connectionStrings;
@@ -61,12 +63,14 @@
         }
         public string Execute()
         {
-            #region variable declaration
-            UserLogin m_objUserLogin;
+
+        #region variable declaration
+        UserLogin m_objUserLogin;
             #endregion
             try
             {
-                int args = (this.parms == null) ? 0 : this.parms.Count;
+
+        int args = (this.parms == null) ? 0 : this.parms.Count;
                 if (args > 0)
                 {
                     this.jobLogger.LogInformation("Adjuster Transfer Started");
@@ -101,12 +105,32 @@
              throw;
             }
            
+            finally
+            {
+                if (m_objDbConnection != null)
+                {
+                    m_objDbConnection.Close();
+                    m_objDbConnection.Dispose();
+                }
+
+                if (m_objSecDbConnection != null)
+                {
+                    m_objSecDbConnection.Close();
+                    m_objSecDbConnection.Dispose();
+                }
+
+                if (m_objDbConnectionGlobal != null)
+                {
+                    m_objDbConnectionGlobal.Close();
+                    m_objDbConnectionGlobal.Dispose();
+                }
+
+            }
             return "success";
+
         }
         private void OpenAdminDbConnection()
         {
-            DbConnection m_objDbConnectionGlobal;
-            DbConnection m_objSecDbConnection;
             m_objDbConnection = DbFactory.GetDbConnection(m_sAdminDbConnstring);
             m_objDbConnectionGlobal = DbFactory.GetDbConnection(m_sDbConnstringGlobal);
             m_objDbConnectionGlobal.Open();
@@ -198,10 +222,11 @@
                     futureAdjusterId = Conversion.ConvertObjToStr(m_sFutureAdjId),
                     trnsfrOpnDiaries = m_openDiaryFlag,
                     trnsfrCloseDiaries= m_closeDiaryFlag,
-                    trnsfrEventDiaries=m_eventDiaryFlag
+                    trnsfrEventDiaries=m_eventDiaryFlag,
+                    IsfromTask = true
                 };
                var token =JwtAuthToken.GetRMAJWT(jwtParms, jobLogger);
-                string surl = "claimTools/updateclaimconfiguration/true";
+                string surl = "claimTools/updateclaimconfiguration";
                claimservice.CallRiskmasterAPI(surl,"POST",ClaimUpdateModel,token,Baseurl,iClientId);
             }
             catch (Exception ex)

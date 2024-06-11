@@ -17,6 +17,7 @@ namespace Claims.Scheduler.AdjusterTransfer.Models
             public string trnsfrCloseDiaries { get; set; }
             public string trnsfrEventDiaries { get; set; }
             public int rowId { get; set; }
+        public bool IsfromTask { get; set; }          
             public string adjRowId { get; set; }
             public int futureAdjRmLoginId { get; set; }
     }
