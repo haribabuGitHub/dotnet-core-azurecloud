@@ -8130,6 +8130,17 @@ namespace Claims.Settings
                 return default;
             }
         }
+        public int ScheduleAdjusterTransferThreshold
+        {
+            get
+            {
+                int m_iAdjusterTransferThreshold = Conversion.CastToType<Int32>(RetrieveSystemSettings("ADJ_TRANSFER_TASKVAL"), out blnSuccess);
+                if (blnSuccess)
+                    return m_iAdjusterTransferThreshold;
+                RaiseCastFaliure();
+                return default;
+            }
+        }
         public int ScheduleExecSummarySplitThreshold
         {
             get
