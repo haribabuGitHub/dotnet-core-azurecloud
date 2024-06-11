@@ -184,13 +184,19 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 else
                 {
                     sQL = "select STATE_ID FROM FUNDS_DORMANCY ";
-                    DbReader objRead = DbFactory.GetDbReader(m_sConnectString, sQL);
-                    while (objRead.Read())
+                    using (DbConnection objConn = DbFactory.GetDbConnection(m_sConnectString))
                     {
-                        int stateId = Claims.Common.Conversion.ConvertObjToInt(objRead.GetValue(0), m_iClientId);
-                        if (stateId.ToString() == sJurisdictionId)
+                        objConn.Open();
+                        using (DbReader objRead = objConn.ExecuteReader(sQL))
                         {
-                            IsRecordExists = true;
+                            while (objRead.Read())
+                            {
+                                int stateId = Claims.Common.Conversion.ConvertObjToInt(objRead.GetValue(0), m_iClientId);
+                                if (stateId.ToString() == sJurisdictionId)
+                                {
+                                    IsRecordExists = true;
+                                }
+                            }
                         }
                     }
                     if (IsRecordExists)
