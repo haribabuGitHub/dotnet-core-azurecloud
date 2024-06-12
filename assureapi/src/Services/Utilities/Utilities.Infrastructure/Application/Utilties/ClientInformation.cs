@@ -487,7 +487,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 dictParams.Add("ReporterId", objMmsea.MMSEAReporterID);
                 dictParams.Add("OfficeSiteId", objMmsea.MMSEAOfficeSiteID);
                 dictParams.Add("Lob", objMmsea.LineOfBusCode);
-                dictParams.Add("TinEditFlag", objMmsea.MMSEATINEditFlag);
+                dictParams.Add("TinEditFlag", objMmsea.MMSEATin);
                 dictParams.Add("AddedBy", m_UserLogin.LoginName);
                 dictParams.Add("UpdatedBy", m_UserLogin.LoginName);
                 dictParams.Add("AddedOn", dateTimeNow);
@@ -523,26 +523,17 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             {
                 objMmsea.EntityEID = -2;
                 this.ValidateData(objMmsea, ref lobCode, ref secondLobCode, ref rowId);
-                if (objMmsea.EntMMSEARowID > 0)
-                {
-                    objMmsea.MMSEATin = objMmsea.MMSEATINEditFlag ? -1 : 0;
-                }
-                else
-                {
-                    objMmsea.MMSEATin = -1; // Flag would be -1 if New record is added or OfficeId is changed.
-                }
-
                 sql.Append("UPDATE ENTITY_X_MMSEA SET ENTITY_ID = ~EntityId~, MMSEA_REPRTER_TEXT = ~ReporterId~, MMSEA_OFE_STE_TEXT = ~OfficeSiteId~, ");
-                sql.Append("LINE_OF_BUS_CODE = ~Lob~, MMSEA_TIN_EDT_FLAG = ~TinEditFlag~, REPORT_SCHED_CODE = ~ScheduleCode~, SECOND_LOB_CODE = ~SecondLob~,");
+                sql.Append("LINE_OF_BUS_CODE = ~Lob~, REPORT_SCHED_CODE = ~ScheduleCode~, SECOND_LOB_CODE = ~SecondLob~,");
                 sql.Append("RECOVERY_AGENT_NAME = ~AgentName~, RECOVERY_AGENT_ADDR1 = ~Address1~, RECOVERY_AGENT_ADDR2 = ~Address2~, RECOVERY_AGENT_CITY = ~City~,");
                 sql.Append("RECOVERY_AGENT_STATE_ID = ~State~, RECOVERY_AGENT_ZIP_CODE = ~Zip~,");
                 sql.Append(" UPDATED_BY_USER = ~UpdatedBy~, DTTM_RCD_LAST_UPD = ~UpdatedOn~ WHERE ENT_MMSEA_ROW_ID = ~ROW_ID~");
+
                 Dictionary<string, object> dictParams = new Dictionary<string, object>();
                 dictParams.Add("EntityId", objMmsea.EntityEID);
                 dictParams.Add("ReporterId", objMmsea.MMSEAReporterID);
                 dictParams.Add("OfficeSiteId", objMmsea.MMSEAOfficeSiteID);
                 dictParams.Add("Lob", objMmsea.LineOfBusCode);
-                dictParams.Add("TinEditFlag", objMmsea.MMSEATINEditFlag);
                 dictParams.Add("ScheduleCode", objMmsea.ScheduleCodeId);
                 dictParams.Add("SecondLob", objMmsea.SecondLobCode);
                 dictParams.Add("AgentName", objMmsea.RecoveryAgentName);
