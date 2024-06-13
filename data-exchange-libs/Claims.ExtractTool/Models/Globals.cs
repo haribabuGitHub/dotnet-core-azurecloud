@@ -45,7 +45,7 @@ namespace Claims.ExtractTool.Models
         public string SftpFolder { get; set; }
         public int TotalRows { get; set; }
         public const string IgnoreFieldInExtract = "IgnoreFieldInExtract";
-
+        public bool TimeStampAppendedToFile { get; set; }
         public delegate IFormatterService FormatterServiceResolver(string exportType);        
         public List<FileDetails> ExtractFileDetails { get; set; }
         

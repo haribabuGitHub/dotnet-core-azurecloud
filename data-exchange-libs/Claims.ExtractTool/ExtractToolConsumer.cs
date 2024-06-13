@@ -417,8 +417,8 @@ namespace Claims.ExtractTool
             string module = string.IsNullOrEmpty(oGlobals.SubModule) ? oGlobals.Module : oGlobals.SubModule;
             string filename = GetValueFromAdditionalSettings("FileName");
             filename = string.IsNullOrEmpty(filename) ? filename : filename.Split(".")[0];
-            module = string.IsNullOrEmpty(filename) ? module + "_" + "Export_" : filename + "_";
-            oGlobals.OutputFileName = module + oGlobals.TimeStamp;
+            module = string.IsNullOrEmpty(filename) ? module + "_" + "Export" : filename;
+            oGlobals.OutputFileName = module;
         }
 
         private string GetValueFromAdditionalSettings(string keyName)

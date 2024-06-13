@@ -180,13 +180,20 @@ namespace Claims.ExtractTool.Services
             {
                 TaskManagerLogsModel TaskManagerLogsModel = new TaskManagerLogsModel
                 {
-                    AddTimestamp=false,
                     FileExtension = file.Name.Split(".")[1],
                     FileContent = Convert.ToBase64String(File.ReadAllBytes(file.FullName)),
                     FileName = file.Name.Split(".")[0],
                     JobId = _globals.JobId,
                     FolderName = GetFolderName(file.Name)
                 };
+                if (_globals.TimeStampAppendedToFile)
+                {
+                    TaskManagerLogsModel.AddTimestamp = false;
+                }
+                else
+                {
+                    TaskManagerLogsModel.AddTimestamp = true;
+                }
                 listTaskManagerLogsModel.Add(TaskManagerLogsModel);
 
             }

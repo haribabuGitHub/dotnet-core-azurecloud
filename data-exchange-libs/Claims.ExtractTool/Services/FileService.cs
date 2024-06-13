@@ -170,6 +170,10 @@ namespace Claims.ExtractTool.Services
             {
                 _globals.OutputFileName += fileExtention;
             }
+            if (ExportDetails.AppendDateTime)
+            {
+                _globals.TimeStampAppendedToFile = true;
+            }
             ExportDetails.ExportFileName = _globals.OutputFileName;
             return _globals.OutputFileName;
         }
