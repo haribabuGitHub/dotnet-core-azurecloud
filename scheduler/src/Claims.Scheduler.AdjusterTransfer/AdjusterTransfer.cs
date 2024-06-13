@@ -22,6 +22,7 @@
     using Claims.Scheduler.AdjusterTransfer.Service;
     using Claims.Scheduler.AdjusterTransfer.Models;
     using Claims.Scheduler.AdjusterTransfer.Interface;
+    using Claims.Security.Encryption;
     public class AdjusterTransfer
     {
         #region variable declaration
@@ -208,7 +209,7 @@
             {
                 var timeout = configKeys.GetValue<string>("HTTPClientTimeOut");
                 JwtAuthparamenter jwtParms = new JwtAuthparamenter();
-                jwtParms.ClientId = Conversion.ConvertObjToStr(m_iClientId);
+                jwtParms.ClientId = RMCryptography.EncryptString(Conversion.ConvertObjToStr(m_iClientId));
                 jwtParms.DsnName = m_sDataSource;
                 jwtParms.UserName = sUser;
                 jwtParms.Password = m_pass;
