@@ -1008,6 +1008,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 objRemoveJobsList.Add("Ivans");
                 
             }
+            objRemoveJobsList.Add("AdjusterTransfer");
 
             // RMA-107253 ends
         }
