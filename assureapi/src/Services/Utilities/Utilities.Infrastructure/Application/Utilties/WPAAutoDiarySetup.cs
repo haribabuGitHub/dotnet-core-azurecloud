@@ -328,23 +328,28 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         private void GetUserName(string sSQL, out string userName)
         {
             userName = string.Empty;
-            DbReader objRdr = DbFactory.GetDbReader(connectionStrings.RMXSecurity, sSQL);
-            if (objRdr.Read())
+            using (DbConnection objConn = DbFactory.GetDbConnection(connectionStrings.RMXSecurity))
             {
-                string lastName = objRdr.GetString("LAST_NAME");
-                string firstName = objRdr.GetString("FIRST_NAME");
-                if (lastName != "")
+                objConn.Open();
+                using (DbReader objRdr = objConn.ExecuteReader(sSQL))
                 {
-                    userName = lastName + ", " + firstName;
-                }
-                else
-                {
-                    userName = firstName;
-                }
-            
+                    if (objRdr.Read())
+                    {
+                        string lastName = objRdr.GetString("LAST_NAME");
+                        string firstName = objRdr.GetString("FIRST_NAME");
+                        if (lastName != "")
+                        {
+                            userName = lastName + ", " + firstName;
+                        }
+                        else
+                        {
+                            userName = firstName;
+                        }
 
+
+                    }
+                }
             }
-            
         }
 
         private static void CheckGroup(DataSet objDsGroups, string flag, XmlElement objElm, string groupObject, string groupIdPath, string groupNamePath, ref XmlDocument p_objXmlDoc)
