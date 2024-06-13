@@ -123,35 +123,39 @@ namespace Claims.Security
             {
                 { "userId", userId }
             };
-            using (DbReader reader = DbFactory.ExecuteReader(SecurityConnectionString, "SELECT USER_TABLE.* FROM USER_TABLE WHERE USER_TABLE.USER_ID=~userId~", sqlParameters))
+			using (DbConnection objConn = DbFactory.GetDbConnection(SecurityConnectionString))
 			{
-				while (reader.Read())
+                objConn.Open();
+                using (DbReader reader = objConn.ExecuteReader("SELECT USER_TABLE.* FROM USER_TABLE WHERE USER_TABLE.USER_ID=~userId~", sqlParameters))
 				{
-					m_UserId = System.Convert.ToInt32(reader["USER_ID"]);
-					m_LastName = reader["LAST_NAME"].ToString(); //implicit .ToString() called?
-					m_FirstName = reader.GetString("FIRST_NAME");
-					m_Address1 = reader.GetString("ADDRESS1");
-					m_Address2 = reader.GetString("ADDRESS2");
-					m_City = reader.GetString("CITY");
-					m_State = reader.GetString("STATE_ABBR");
-					m_Country = reader.GetString("COUNTRY");
-					m_ZipCode = reader.GetString("ZIP_CODE");
-					m_Email = reader.GetString("EMAIL_ADDR");
-					m_ManagerId = reader.GetInt("MANAGER_ID");
-					m_HomePhone = reader.GetString("HOME_PHONE");
-					m_OfficePhone = reader.GetString("OFFICE_PHONE");
-					m_Title = reader.GetString("TITLE");
-					m_NlsCode = reader.GetInt("NLS_CODE");
-					m_CompanyName = reader.GetString("COMPANY_NAME");
-					m_CheckSum = reader.GetString("CHECKSUM");
-					SMSAccess = reader.GetBoolean("IS_SMS_USER");
-					UPSAccess = reader.GetBoolean("IS_USRPVG_ACCESS");
-					if (m_ManagerId != 0)
+					while (reader.Read())
 					{
-						m_ManagerEmail = (string)managerEmailAddress;
-					}//if    
-				}//while
-			}//using
+						m_UserId = System.Convert.ToInt32(reader["USER_ID"]);
+						m_LastName = reader["LAST_NAME"].ToString(); //implicit .ToString() called?
+						m_FirstName = reader.GetString("FIRST_NAME");
+						m_Address1 = reader.GetString("ADDRESS1");
+						m_Address2 = reader.GetString("ADDRESS2");
+						m_City = reader.GetString("CITY");
+						m_State = reader.GetString("STATE_ABBR");
+						m_Country = reader.GetString("COUNTRY");
+						m_ZipCode = reader.GetString("ZIP_CODE");
+						m_Email = reader.GetString("EMAIL_ADDR");
+						m_ManagerId = reader.GetInt("MANAGER_ID");
+						m_HomePhone = reader.GetString("HOME_PHONE");
+						m_OfficePhone = reader.GetString("OFFICE_PHONE");
+						m_Title = reader.GetString("TITLE");
+						m_NlsCode = reader.GetInt("NLS_CODE");
+						m_CompanyName = reader.GetString("COMPANY_NAME");
+						m_CheckSum = reader.GetString("CHECKSUM");
+						SMSAccess = reader.GetBoolean("IS_SMS_USER");
+						UPSAccess = reader.GetBoolean("IS_USRPVG_ACCESS");
+						if (m_ManagerId != 0)
+						{
+							m_ManagerEmail = (string)managerEmailAddress;
+						}//if    
+					}//while
+				}//using
+			}
 
 
 			m_DataChanged = false;
