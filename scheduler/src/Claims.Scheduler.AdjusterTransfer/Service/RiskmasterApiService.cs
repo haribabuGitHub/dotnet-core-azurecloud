@@ -27,7 +27,7 @@ namespace Claims.Scheduler.AdjusterTransfer.Service
                 try
                 {
                     client.BaseAddress = new Uri(baseurl + pathSeparator + sUrl);
-                    client.DefaultRequestHeaders.Add("ClientId", ClientId.ToString() != "0" ? RMCryptography.EncryptString(ClientId.ToString()) : ClientId.ToString());
+                    client.DefaultRequestHeaders.Add("ClientId",RMCryptography.EncryptString(ClientId.ToString()));
                     client.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
                     client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("bearer", tokenkey);
                     switch (methodtype.ToUpper())
