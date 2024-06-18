@@ -26,7 +26,6 @@
     public class AdjusterTransfer
     {
         #region variable declaration
-         static int iClientId = 0;
         private readonly IConfiguration configKeys;
         private readonly Dictionary<string, string> parms;
         private string m_sDataSource = string.Empty;
@@ -228,7 +227,7 @@
                 };
                var token =JwtAuthToken.GetRMAJWT(jwtParms, jobLogger);
                 string surl = "claimTools/updateclaimconfiguration";
-               claimservice.CallRiskmasterAPI(surl,"POST",ClaimUpdateModel,token,Baseurl,iClientId);
+               claimservice.CallRiskmasterAPI(surl,"POST",ClaimUpdateModel,token,Baseurl,m_iClientId);
             }
             catch (Exception ex)
             {
