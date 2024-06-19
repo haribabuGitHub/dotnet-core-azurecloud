@@ -116,7 +116,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 			XmlElement objElement;
 			XmlDocument objXmlDocument;
 			DataSet objDS = null;						
-			bool bLSSSupported = true;
 
 			try
 			{
@@ -126,16 +125,8 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
 
 				//check if LSS Interface DBUpgrade has been run on database or not. if not then it will return blank result.
-				try
-				{
-					objDS = DbFactory.GetDataSet(m_sConnectionString,"SELECT COUNT(*) FROM DX_REQUEST", m_iClientId);
-				}
-				catch(Exception)
-				{
-					bLSSSupported = false;
-				}
 
-				if (bLSSSupported && p_objSearchParam.SelectSingleNode("//FirstTime").InnerText != "1")
+				if (p_objSearchParam.SelectSingleNode("//FirstTime").InnerText != "1")
                 {
                     GetLogInterface(p_objSearchParam, objElement, objXmlDocument, out objDS);
                 }
@@ -169,10 +160,10 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             sSQL = new StringBuilder();
             try
             {
-                sSQL.Append(@"SELECT REQ.REQUEST_ID, REQ.PACKET_TYPE, REQ.REQUEST_TYPE, REQ.REQUEST_STATUS, REQ.DTTM_RCD_ADDED, REQ.PACKET, 
+                sSQL.Append(@"SELECT TOP(1000) REQ.REQUEST_ID, REQ.PACKET_TYPE, REQ.REQUEST_TYPE, REQ.REQUEST_STATUS, REQ.DTTM_RCD_ADDED, REQ.PACKET, 
                         EVE.EVENT_ID, EVE.RESULT_XML, C.SHORT_CODE ");
-                sSQL.Append(@" FROM DX_REQUEST REQ, DX_REQUEST_EVENT EVE, CODES C WHERE REQ.REQUEST_ID = EVE.REQUEST_ID 
-                        AND C.CODE_ID = REQ.PACKET_TYPE ");
+                sSQL.Append(@" FROM DX_REQUEST REQ INNER JOIN  DX_REQUEST_EVENT EVE ON REQ.REQUEST_ID = EVE.REQUEST_ID
+	                     LEFT OUTER JOIN  CODES C ON C.CODE_ID = REQ.PACKET_TYPE WHERE REQ.REQUEST_ID > 0 ");
 
                 sTmpParam = p_objSearchParam.SelectSingleNode("//RequestId").InnerText;
                 if (sTmpParam != string.Empty)
