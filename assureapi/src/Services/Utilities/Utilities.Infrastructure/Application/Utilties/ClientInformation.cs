@@ -474,7 +474,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             {
                 objMmsea.EntityEID = -2;
                 this.ValidateData(objMmsea, ref lobCode, ref secondLobCode, ref rowId);
-                objMmsea.MMSEATin = -1; // Flag would be -1 if New record is added or OfficeId is changed.
+                objMmsea.MMSEATin = objMmsea.MMSEATINEditFlag ? -1 : 0;
                 sql = sql.Append("INSERT INTO ENTITY_X_MMSEA(ENT_MMSEA_ROW_ID, ENTITY_ID ,MMSEA_REPRTER_TEXT, MMSEA_OFE_STE_TEXT, LINE_OF_BUS_CODE,MMSEA_TIN_EDT_FLAG, ");
                 sql.Append("ADDED_BY_USER, UPDATED_BY_USER, DTTM_RCD_ADDED, DTTM_RCD_LAST_UPD, REPORT_SCHED_CODE, SECOND_LOB_CODE, RECOVERY_AGENT_NAME, RECOVERY_AGENT_ADDR1, ");
                 sql.Append("RECOVERY_AGENT_ADDR2, RECOVERY_AGENT_CITY, RECOVERY_AGENT_STATE_ID, RECOVERY_AGENT_ZIP_CODE) ");
@@ -522,9 +522,10 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             if (!string.IsNullOrEmpty(m_UserLogin.objRiskmasterDatabase.ConnectionString))
             {
                 objMmsea.EntityEID = -2;
+                objMmsea.MMSEATin = objMmsea.MMSEATINEditFlag ? -1 : 0;
                 this.ValidateData(objMmsea, ref lobCode, ref secondLobCode, ref rowId);
                 sql.Append("UPDATE ENTITY_X_MMSEA SET ENTITY_ID = ~EntityId~, MMSEA_REPRTER_TEXT = ~ReporterId~, MMSEA_OFE_STE_TEXT = ~OfficeSiteId~, ");
-                sql.Append("LINE_OF_BUS_CODE = ~Lob~, REPORT_SCHED_CODE = ~ScheduleCode~, SECOND_LOB_CODE = ~SecondLob~,");
+                sql.Append("LINE_OF_BUS_CODE = ~Lob~, MMSEA_TIN_EDT_FLAG = ~TinEditFlag~, REPORT_SCHED_CODE = ~ScheduleCode~, SECOND_LOB_CODE = ~SecondLob~,");
                 sql.Append("RECOVERY_AGENT_NAME = ~AgentName~, RECOVERY_AGENT_ADDR1 = ~Address1~, RECOVERY_AGENT_ADDR2 = ~Address2~, RECOVERY_AGENT_CITY = ~City~,");
                 sql.Append("RECOVERY_AGENT_STATE_ID = ~State~, RECOVERY_AGENT_ZIP_CODE = ~Zip~,");
                 sql.Append(" UPDATED_BY_USER = ~UpdatedBy~, DTTM_RCD_LAST_UPD = ~UpdatedOn~ WHERE ENT_MMSEA_ROW_ID = ~ROW_ID~");
@@ -534,6 +535,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 dictParams.Add("ReporterId", objMmsea.MMSEAReporterID);
                 dictParams.Add("OfficeSiteId", objMmsea.MMSEAOfficeSiteID);
                 dictParams.Add("Lob", objMmsea.LineOfBusCode);
+                dictParams.Add("TinEditFlag", objMmsea.MMSEATINEditFlag);
                 dictParams.Add("ScheduleCode", objMmsea.ScheduleCodeId);
                 dictParams.Add("SecondLob", objMmsea.SecondLobCode);
                 dictParams.Add("AgentName", objMmsea.RecoveryAgentName);
