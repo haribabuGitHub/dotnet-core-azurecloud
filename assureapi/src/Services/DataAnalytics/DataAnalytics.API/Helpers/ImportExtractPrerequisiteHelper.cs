@@ -1,4 +1,5 @@
-﻿using Claims.Db;
+﻿using Claims.Common;
+using Claims.Db;
 using Claims.Security;
 using DataAnalytics.Application.Models;
 using DataAnalytics.Infrastructure.Interface;
@@ -56,13 +57,13 @@ namespace DataAnalytics.API.Helpers
                 }
                 else
                 {
-                    prerequisite.Message = "Please check the location setting for " + moduleName + " in General System Parameter";
+                    prerequisite.Message = Globalization.GetString("Automation.ImportExtractPrerequisite.GSPCheckFailed", UserLogin.ClientId).Replace("{0}", moduleName);
                 }
 
             }
             else
             {
-                prerequisite.Message = "Please check the setting for " + moduleName + " in General System Parameter";
+                prerequisite.Message = Globalization.GetString("Automation.ImportExtractPrerequisite.GSPCheckFailed", UserLogin.ClientId).Replace("{0}", moduleName);
             }
             return prerequisite;
         }
@@ -94,17 +95,17 @@ namespace DataAnalytics.API.Helpers
                     }
                     else
                     {
-                        prerequisite.Message = "Please add the script for " + moduleName + " in Riskmaster Business Rule Engine Screen";
+                        prerequisite.Message = Globalization.GetString("Automation.ImportExtractPrerequisite.RuleEngineScriptCheckFailed", UserLogin.ClientId).Replace("{0}", moduleName);
                     }
                 }
                 else
                 {
-                    prerequisite.Message = "Please check the mapping for " + moduleName + " in Rule Engine Mapping Screen";
+                    prerequisite.Message = Globalization.GetString("Automation.ImportExtractPrerequisite.RuleEngineMappingCheckFailed", UserLogin.ClientId).Replace("{0}", moduleName);
                 }
             }
             else
             {
-                prerequisite.Message = "Please check the setting for " + moduleName + " in Rule Engine Configuration Screen";
+                prerequisite.Message = Globalization.GetString("Automation.ImportExtractPrerequisite.RuleEngineConfigCheckFailed", UserLogin.ClientId).Replace("{0}", moduleName);
             }
             return prerequisite;
         }
