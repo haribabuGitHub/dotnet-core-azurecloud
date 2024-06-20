@@ -588,8 +588,10 @@ namespace Utilities.API.Helpers.LocalizationSetup
         {
             IDictionary<string, object> task;
             List<IDictionary<string, object>> tasks = new List<IDictionary<string, object>>();
-            string mlSql = "SELECT TASK_TYPE_ID, NAME FROM TM_TASK_TYPE WHERE IS_UX_JOB IS NOT NULL AND IS_UX_JOB <> 0";
-            using (DbReader objReader = DbFactory.GetDbReader(connectionString, mlSql))
+            Dictionary<string, string> dictParams = new ();
+            dictParams.Add("REMOVETASK", "Adjuster Transfer");
+            string mlSql = "SELECT TASK_TYPE_ID, NAME FROM TM_TASK_TYPE WHERE IS_UX_JOB IS NOT NULL AND IS_UX_JOB <> 0 AND NAME<>~REMOVETASK~";
+            using (DbReader objReader = DbFactory.ExecuteReader(connectionString, mlSql, dictParams))
             {
                 while (objReader.Read())
                 {
