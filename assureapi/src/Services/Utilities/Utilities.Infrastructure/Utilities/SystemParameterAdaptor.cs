@@ -96,7 +96,7 @@ namespace Utilities.Infrastructure
             SystemParameter objSys = null;
             try
             {
-                objSys = new SystemParameter(connectionString, userLogin.LoginName, base.ClientId, configKeys, connectionStringKeys);
+                objSys = new SystemParameter(connectionString, userLogin, base.m_LangCode, base.ClientId, configKeys, connectionStringKeys);
                 p_objXmlOut = objSys.Save(p_objXmlIn);
                 return true;
             }
