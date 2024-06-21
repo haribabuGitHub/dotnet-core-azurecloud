@@ -8,6 +8,7 @@ using System.Data;
 using Claims.Models;
 using Claims.Cache;
 using Conversion = Claims.Common.Conversion;
+using Claims.Security;
 
 namespace Utilities.Infrastructure.UtilitiesAdaptor
 {
@@ -184,6 +185,14 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             connectionStrings = ConnectionStringKeys;
             Initialize();
             m_sUserName = p_sUserName;
+        }
+        internal UtilitiesBase(string p_sConnString, UserLogin objuserlogin, int p_iClientId, IConfiguration configJson, ConnectionStrings ConnectionStringKeys)
+        {
+            localConfig = configJson;
+            m_iClientId = p_iClientId;
+            connectionStrings = ConnectionStringKeys;
+            Initialize();
+           
         }
 
 

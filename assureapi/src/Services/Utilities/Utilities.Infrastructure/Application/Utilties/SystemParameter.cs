@@ -13,6 +13,7 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using System.Xml;
+using Claims.Security;
 
 namespace Utilities.Infrastructure.UtilitiesAdaptor
 {
@@ -114,6 +115,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         private readonly string strUserName = string.Empty;
         private readonly int intUserId = 0;
         private readonly int nativeLangCode = 0;
+        private readonly UserLogin objuser = null;
 
         /// <summary>
 		/// IConfiguration Service
@@ -165,6 +167,17 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         {
             ConnectString = p_sConnString;
             intUserId = p_sUserId;
+            nativeLangCode = languageCode;
+            m_iClientId = p_iClientId;
+            configKeys = configJson;
+            connectionStrings = ConnectionStringKeys;
+            this.Initialize();
+        }
+        public SystemParameter(string p_sConnString, UserLogin objuserlogin, int languageCode, int p_iClientId, IConfiguration configJson, ConnectionStrings ConnectionStringKeys)
+           : base(p_sConnString, objuserlogin, p_iClientId, configJson, ConnectionStringKeys)
+        {
+            ConnectString = p_sConnString;
+            objuser = objuserlogin;
             nativeLangCode = languageCode;
             m_iClientId = p_iClientId;
             configKeys = configJson;
@@ -1598,7 +1611,12 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 {
                     objElm.InnerText = SetInnerValue(objElm.InnerText);
                 }
-
+                int AdjTransfer =Conversion.ConvertStrToInteger(RMConfigurationManager.GetNameValueSectionSettings("TransferThreshold", connectionStrings.RMXSecurity, m_iClientId, configKeys, objuser.objUser.NlsCode, objuser.AuthToken)["AdjTransfer"]);
+                if (Conversion.ConvertStrToInteger(p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='AdjusterTransferThreshold']").InnerText)> AdjTransfer)
+                {
+                    string error = Globalization.GetString("SystemParameter.Save.SaveErrAdjustertransferLimit", m_iClientId).Replace("******", AdjTransfer.ToString());
+                    throw new RMAppException(error);
+                }
                 XmlNodeList xCheckControlCount = p_objXmlDocument.SelectNodes("//control");
                 if (xCheckControlCount == null || xCheckControlCount.Count == 0)
                 {
