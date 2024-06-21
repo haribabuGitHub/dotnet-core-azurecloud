@@ -48,9 +48,11 @@ namespace DataAnalytics.API.Helpers
             if (data != 0)
             {
                 sql = "SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME = 'IT_FILE_LOCATION'";
-                string strParmValue = Convert.ToString(DbFactory.ExecuteScalar(UserLogin.objRiskmasterDatabase.ConnectionString, sql));
+                string selectedLocation = Convert.ToString(DbFactory.ExecuteScalar(UserLogin.objRiskmasterDatabase.ConnectionString, sql));
+                sql = "SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME = 'IT_SHARED_LOCATION'";
+                string locationValue = Convert.ToString(DbFactory.ExecuteScalar(UserLogin.objRiskmasterDatabase.ConnectionString, sql));
 
-                if (!string.IsNullOrEmpty(strParmValue))
+                if (!string.IsNullOrEmpty(selectedLocation) && !string.IsNullOrEmpty(locationValue))
                 {
 
                     prerequisite = CheckRuleEnginePrerequisite(moduleName, UserLogin, prerequisite);

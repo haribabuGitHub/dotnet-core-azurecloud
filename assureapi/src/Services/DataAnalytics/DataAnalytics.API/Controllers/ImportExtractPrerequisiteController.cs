@@ -9,7 +9,7 @@ using System;
 
 namespace DataAnalytics.API.Controllers
 {
-    [Route("prerequisite")]
+    [Route("ImportExtract")]
     [ApiController]
     public class ImportExtractPrerequisiteController : ControllerBase
     {
@@ -128,10 +128,11 @@ namespace DataAnalytics.API.Controllers
         /// </summary>
         /// <param name="moduleName">moduleName.</param>
         /// <returns></returns>
-        [Route("{moduleName}", Name = "ImportExtractPrerequisite")]
+        [Route("prerequisite", Name = "ImportExtractPrerequisite")]
         [HttpGet]
-        public IActionResult GetSettings(string moduleName)
+        public IActionResult GetSettings()
         {
+            this.Request.Query.TryGetValue("ModuleName", out StringValues moduleName);
             return Ok(this.prerequisiteHelper.GetImportExtractPrerequisite(moduleName, this.UserLogin));
         }
 
