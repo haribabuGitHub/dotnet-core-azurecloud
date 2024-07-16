@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 
 namespace Claims.ExtractTool.Models
 {
@@ -15,6 +16,8 @@ namespace Claims.ExtractTool.Models
         public DiarySettings DiarySettings { get; set; }
         public bool IgnoreSearchExecution { get; set; } = false;
         public int OptionSetId { get; set; }
+        [Obsolete("This property is not more used in this class. It is kept for backward compatibility only.")]
+        public List<FilterCriteria> FilterCriteria { get; set; }
     }
 
     public class ExtractOptionSetCollection

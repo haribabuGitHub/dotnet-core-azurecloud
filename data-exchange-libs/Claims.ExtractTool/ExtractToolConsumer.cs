@@ -198,6 +198,18 @@ namespace Claims.ExtractTool
             Dictionary<string, ExtractOptionSetCollection> dOptionSet;
             dOptionSet = JsonConvert.DeserializeObject<Dictionary<string, ExtractOptionSetCollection>>(OptionSetJsonString);
             ExtractOptionSetCollection oCollection = dOptionSet[oGlobals.Module.ToUpper()];
+
+            for(int i =0; i < oCollection.OptionSetArray.Count; i++)
+            {
+                //handle upgarde scnerios. as the optionset json structure has changed over the releases, customer upgrading to latest versions would face the issue if its not handled.
+                if (oCollection.OptionSetArray[i].optionSetExtractRecordsDetails == null || (oCollection.OptionSetArray[i].optionSetExtractRecordsDetails != null && oCollection.OptionSetArray[i].optionSetExtractRecordsDetails.Count == 0))
+                {
+                    List<OptionSetExtractRecordsDetails> coll = new List<OptionSetExtractRecordsDetails>();
+                    coll.Add(new OptionSetExtractRecordsDetails() { ExtractIdentifier = "Default", FilterCriteria = oCollection.OptionSetArray[i].FilterCriteria });
+                    oCollection.OptionSetArray[i].optionSetExtractRecordsDetails = coll;
+                }
+                //back compatibiity code handling ends 
+            }
             oGlobals.OptionSetCollection = oCollection.OptionSetArray;
             foreach (ExtractOptionset opSet in oGlobals.OptionSetCollection)
             {
@@ -377,6 +389,11 @@ namespace Claims.ExtractTool
             if (dictKeys.TryGetValue(key, out string Key))
             {
                 return Key;
+            }
+            else if (key == "userid")
+            {
+                // this is required for client upgrading to latest versions. User id was added later as parameters and client's existing jobs may not have user id
+                return string.Empty;
             }
             else
             {
