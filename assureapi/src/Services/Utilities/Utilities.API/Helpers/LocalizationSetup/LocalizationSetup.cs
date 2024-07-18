@@ -445,7 +445,7 @@ namespace Utilities.API.Helpers.LocalizationSetup
 
             if (objRegionalFormat.DefaultCountry)
             {
-                this.InsertCountry(value, dbr, objRegionalFormat);
+                this.InsertDefaultCountry(value, dbr, objRegionalFormat);
             }
         }
 
@@ -837,12 +837,12 @@ namespace Utilities.API.Helpers.LocalizationSetup
             return string.IsNullOrEmpty(subtaskNameId) ? taskname : taskname + "-" + subtaskNameId;
         }
 
-        private void InsertCountry(string[] value, DbWriter dbr, RegionalFormat objRegionalFormat)
+        private void InsertDefaultCountry(string[] value, DbWriter dbr, RegionalFormat objRegionalFormat)
         {
             if (value.Length == 0)
             {
                 dbr.Tables.Add("SSN_FORMAT");
-                dbr.Fields.Add("COUNTRY_ID", objRegionalFormat.RowId);
+                dbr.Fields.Add("COUNTRY_ID", "-1");
                 dbr.Fields.Add("SSN_FORMATDESC", 0);
                 dbr.Fields.Add("SSN_ISNUMERIC", objRegionalFormat.IsNumeric);
                 dbr.Fields.Add("MASK_LENGTH", objRegionalFormat.MaskLength);
