@@ -121,6 +121,7 @@ namespace ImportTools.Helpers
                     httpClient.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
                     httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("bearer", globals.AuthToken);
                     httpClient.DefaultRequestHeaders.Add("clientId", RMCryptography.EncryptString(globals.ClientId.ToString()));
+                    LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.ImportTool.SendingRequest", Convert.ToInt32(globals.ClientId), globals.LanguageCode.ToString()) + " " + httpClient.BaseAddress + "upload/" + globals.UploadId, (int)LoggingProcess.LogType.Information, globals);
                     var sResponse = httpClient.GetAsync(routeUrl);
                     if (sResponse.Result.StatusCode == System.Net.HttpStatusCode.OK)
                     {
@@ -170,12 +171,14 @@ namespace ImportTools.Helpers
                 {
                     // Delete from temp location
                     DeleteFileFromUploadStorage(globals);
+                    LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.ImportTool.RemovedFileFromTempFolder", Convert.ToInt32(globals.ClientId), globals.LanguageCode.ToString()), (int)LoggingProcess.LogType.Information, globals);
                 }
             }
             // if ReadFileFromConfiguredPath checkbox on and file also uploaded on fileupload control then unused file remove from db
             if (!string.IsNullOrEmpty(globals.FileName) && !string.IsNullOrEmpty(globals.UploadId))
             {
                 DeleteFileFromUploadStorage(globals);
+                LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.ImportTool.RemovedFileFromTempDB", Convert.ToInt32(globals.ClientId), globals.LanguageCode.ToString()), (int)LoggingProcess.LogType.Information, globals);
             }
         }
 
