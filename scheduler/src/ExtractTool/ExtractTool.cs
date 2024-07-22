@@ -82,7 +82,7 @@ namespace Claims.Scheduler.ExtractTool
         
         private void UpdateLastRunDate()
         {
-            string sql = string.Format("UPDATE TM_OPTIONSET SET DTTM_LAST_RUN={0} WHERE OPTIONSET_ID={1}", DateTime.Now.ToString("yyyyMMdd"), GetValueFromDictionary("optionsetid"));
+            string sql = string.Format("UPDATE TM_OPTIONSET SET DTTM_LAST_RUN={0} WHERE OPTIONSET_ID={1}", DateTime.Now.ToString("yyyyMMddHHmmss"), GetValueFromDictionary("optionsetid"));
             DbFactory.ExecuteNonQuery(this.oUserLogin.ConnectionStrings.TaskManagerDataSource, sql);
         }
     }
