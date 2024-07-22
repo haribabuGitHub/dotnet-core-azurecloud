@@ -790,6 +790,10 @@ namespace Claims.ExtractTool.Services
         {
             if (!string.IsNullOrEmpty(profile.DateFormat) && !string.IsNullOrEmpty(value) && value != "00000000")
             {
+                if (value.Length > 8)//to Process only "yyyyMMdd" formate, excluding time part
+                {
+                    value = value.Substring(0, 8);
+                }
                 DateTime dtValue = DateTime.ParseExact(value, "yyyyMMdd", CultureInfo.InvariantCulture);
                 value = dtValue.ToString(profile.DateFormat, CultureInfo.InvariantCulture);
             }
