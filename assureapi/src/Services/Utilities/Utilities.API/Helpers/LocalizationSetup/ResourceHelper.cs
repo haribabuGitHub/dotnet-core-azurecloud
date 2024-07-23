@@ -137,7 +137,7 @@ namespace Utilities.API.Helpers.LocalizationSetup
 
             RMConfigurator objRMConfigurator = new RMConfigurator(configKeys);
             XmlDocument mdiMenu = new XmlDocument();
-            mdiMenu.Load(objRMConfigurator.AppFilesPath + "//Mdi//UXMDIMenu.xml");
+            mdiMenu.Load(objRMConfigurator.AppFilesPath + "//MDI//UXMDIMenu.xml");
             XmlNode objElement = mdiMenu;
             if (string.IsNullOrEmpty(searchMenuNode))
             {
