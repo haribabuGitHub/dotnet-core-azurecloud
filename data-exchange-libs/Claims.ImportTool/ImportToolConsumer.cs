@@ -11,6 +11,7 @@ using System;
 using System.Collections.Generic;
 using System.Dynamic;
 using System.IO;
+using System.Linq;
 
 
 namespace Claims.ImportTools
@@ -18,6 +19,12 @@ namespace Claims.ImportTools
     //sbose34 changes static class to non static class
     public class ImportToolConsumer
     {
+        public enum OptionsetKeys
+        {
+            MainTab,
+            GlobalTab,
+            PaymentTab
+        }
         readonly Globals Globals = new Globals();
         bool result = true;
         private void InitiateProcess(ServiceProvider serviceProvider, ILoggingProcess _Logger, Globals Globals)
@@ -348,9 +355,42 @@ namespace Claims.ImportTools
             }
             catch (Exception e)
             {
-                LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.ImportTool.Exception", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()) + e.Message, (int)LoggingProcess.LogType.Error, Globals);
+                // Handle the optionset compatibility
+                bool isKeyPresent = CheckOtionsetCompatibility(Globals.ImportToolsOptionset);
+
+                if (isKeyPresent)
+                {
+                    LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.ImportTool.ExceptionOptionset", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()), (int)LoggingProcess.LogType.Error, Globals);
+                }
+                else
+                {
+                    LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.ImportTool.Exception", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()) + e.Message, (int)LoggingProcess.LogType.Error, Globals);
+                }
                 throw;
             }
+        }
+        private bool CheckOtionsetCompatibility(dynamic jsonResponse)
+        {
+            if (jsonResponse == null)
+            {
+                LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.ImportTool.Exception", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()), (int)LoggingProcess.LogType.Error, Globals);
+                return false;
+            }
+
+            if (jsonResponse is IDictionary<string, object> dictionary)
+            {
+                bool isPresent = Enum.GetValues(typeof(OptionsetKeys))
+                    .Cast<OptionsetKeys>()
+                    .Any(key => dictionary.ContainsKey(key.ToString()));
+
+                return isPresent;
+            }
+            else
+            {
+                LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.ImportTool.Exception", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()), (int)LoggingProcess.LogType.Error, Globals);
+            }
+
+            return false;
         }
         private string GetValueFromDictionary(Dictionary<string, string> dictKeys, string key)
         {
