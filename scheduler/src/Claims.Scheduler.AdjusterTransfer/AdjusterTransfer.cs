@@ -23,6 +23,11 @@
     using Claims.Scheduler.AdjusterTransfer.Models;
     using Claims.Scheduler.AdjusterTransfer.Interface;
     using Claims.Security.Encryption;
+    using System.IO;
+    using System.Runtime.CompilerServices;
+    using System.Text.Json;
+    using Newtonsoft.Json.Linq;
+    using Microsoft.IdentityModel.Tokens;
     public class AdjusterTransfer
     {
         #region variable declaration
@@ -41,6 +46,7 @@
         private DbConnection m_objSecDbConnection = null;
         private DbConnection m_objDbConnectionGlobal = null;
         private string m_curAdjClaimKey = string.Empty;
+        private int m_iJobId;
         private string m_arrSelectedClaims = string.Empty;
         private string m_openDiaryFlag = string.Empty;
         private string m_closeDiaryFlag = string.Empty;
@@ -160,6 +166,10 @@
             {
                 m_curAdjClaimKey = this.parms["curAdjClaimKey"];
             }
+            if (this.parms.ContainsKey("jobid"))
+            {
+                m_iJobId = Conversion.ConvertStrToInteger(this.parms["jobid"]);
+            }
             if (this.parms.ContainsKey("FutureAdjId"))
             {
                 m_sFutureAdjId = this.parms["FutureAdjId"];
@@ -227,7 +237,10 @@
                 };
                var token =JwtAuthToken.GetRMAJWT(jwtParms, jobLogger);
                 string surl = "claimTools/updateclaimconfiguration";
-               claimservice.CallRiskmasterAPI(surl,"POST",ClaimUpdateModel,token,Baseurl,m_iClientId);
+           var objresponse=claimservice.CallRiskmasterAPI(surl,"POST",ClaimUpdateModel,token,Baseurl,m_iClientId);
+                var responseinformation = JsonSerializer.Deserialize<FileAttach>(objresponse);
+                FormatAndDisplayExcMsg(responseinformation.messageApi);
+                AttachTmfiles(claimservice, responseinformation.fileName, token);
             }
             catch (Exception ex)
             {
@@ -235,11 +248,34 @@
                 throw;
             }
         }
+        private void AttachTmfiles(IRiskmasterApiCall claimservice,string fileName, string token)
+        {
+            string url = "taskmanager/logs";
+            var rmConfigurator = new RMConfigurator(this.configKeys);
+            string val = "\\";
+            string filePath = rmConfigurator.TempPath+val;
+            List<TaskManagerLogsModel> listTaskManagerLogsModel = new List<TaskManagerLogsModel>();
         
+            if (!string.IsNullOrEmpty(fileName))
+            {
+              
+                var TaskManagerLogsModels = new TaskManagerLogsModel
+                {
+                    FileExtension = fileName.Split(".")[1],
+                    FileContent = Convert.ToBase64String(File.ReadAllBytes(filePath + fileName)),
+                    FileName = fileName.Split(".")[0],
+                    JobId = m_iJobId
+                };
+                listTaskManagerLogsModel.Add(TaskManagerLogsModels);
+            }
+            claimservice.CallRiskmasterAPI(url, "POST", listTaskManagerLogsModel, token, Baseurl, m_iClientId);
+        
+        }
         private void FormatAndDisplayExcMsg(string smsg)
 
         {
-
+            if (!string.IsNullOrEmpty(smsg))
+            {
             string[] sMsgArray = smsg.Split('\n');
 
             int iLengthofArray = sMsgArray.Length;
@@ -251,7 +287,7 @@
                 this.jobLogger.LogError(sMsgArray[i].Replace("'", "").Replace("-", " "));
 
             }
-
+            }
         }
         private void Initalize(UserLogin p_oUserLogin)
         {
