@@ -33,5 +33,6 @@ namespace Claims.ExtractTool.Interfaces
         bool IsValidRecord(Dictionary<string, object> row);
         public void CreateDiary(Dictionary<string, object> CurrentInputObject);
         public void ReplacePropertyWithDynamicValue(ref string StringToReplace);
+        public void ExtractRecordsDetailsProcessLogs(JArray List);
     }
 }

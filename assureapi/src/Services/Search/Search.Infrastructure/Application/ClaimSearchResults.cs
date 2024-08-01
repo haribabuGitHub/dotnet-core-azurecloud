@@ -1041,6 +1041,10 @@ namespace Search.Infrastructure.Helpers
             objSearchResults.Tablelist.Add("CLAIMANT_X_MMS_CLT_REP_ENTITY");
             objSearchResults.Tablelist.Add("CLAIMANT_X_MMS_CLT_REP_FIRM_ENTITY");
             objSearchResults.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "CLAIM.CLAIM_ID", "CLAIMANT.CLAIM_ID", "CLAIMANT");
+            objSearchResults.Tablelist.Add("EMPLOYEE");
+            objSearchResults.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "CLAIMANT.CLAIMANT_EID", "EMPLOYEE.EMPLOYEE_EID", "EMPLOYEE EMPLOYEE");
+            objSearchResults.Tablelist.Add("EMP_SUPP");
+            objSearchResults.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "CLAIMANT.CLAIMANT_EID", "EMP_SUPP.EMPLOYEE_EID", "EMP_SUPP EMP_SUPP");
             objSearchResults.Tablelist.Add("CLAIMANT_ENTITY");
             objSearchResults.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "CLAIMANT.CLAIMANT_EID", "CLAIMANT_ENTITY.ENTITY_ID", "ENTITY CLAIMANT_ENTITY");
             objSearchResults.Tablelist.Add("CLAIMANT_ATTORNEY");

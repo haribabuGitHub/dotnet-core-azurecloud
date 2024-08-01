@@ -9974,6 +9974,1428 @@
           ]
         }
       ]
+    },
+    "EDI-US-FROI_REL_31": {
+      "ExportDetails": [
+        {
+          "exportformat": "FIXEDLENGTH",
+          "exportfolder": "",
+          "exportfilename": "",
+          "appendDateTime": false,
+          "exportFileExtention": "",
+          "createjobfolder": false,
+          "copyjoblogs": false
+        }
+      ],
+      "searchCategory": "claim",
+      "sortcolumns": "",
+      "searchName": "",
+      "DisplayHeaderRecord": true,
+      "DisplayTrailerRecord": true,
+      "InHouseValidation": {
+        "ApplyInHouseValidation": true,
+        "AssemblyName": "Edi"
+      },
+      "PrimaryFields": [ "ClaimAdministratorClaimNumber" ],
+      "preextractruleengine": true,
+      "DoNotFormatCurrencyAmount": true,
+      "ExtractPattern": {
+        "ExtractPattern": "SingleParentMultiChild",
+        "RelationKey": "pid",
+        "ParentIdentifier": "148"
+      },
+      "headerRecords": [
+        {
+          "headerFields": [
+            {
+              "key": "ConstantHeaderHD1",
+              "source": "",
+              "fieldLink": "",
+              "profile": "DefaultConstantHeaderHD1"
+            },
+            {
+              "key": "SenderFEIN",
+              "source": "ruleengine",
+              "fieldLink": "SenderFEIN",
+              "valueFn": "self",
+              "profile": "Fixed9Length"
+            },
+            {
+              "key": "Filler1",
+              "fieldLink": "",
+              "profile": "Fixed7SpaceProfile"
+            },
+            {
+              "key": "SenderZip",
+              "source": "ruleengine",
+              "fieldLink": "SenderZip",
+              "valueFn": "self",
+              "profile": "Fixed9LengthZip"
+            },
+            {
+              "key": "TradingPartnerFEIN",
+              "source": "ruleengine",
+              "fieldLink": "TradingPartnerFEIN",
+              "valueFn": "self",
+              "profile": "Fixed9Length"
+            },
+            {
+              "key": "Filler2",
+              "fieldLink": "",
+              "profile": "Fixed7SpaceProfile"
+            },
+            {
+              "key": "TradingPartnerZip",
+              "source": "ruleengine",
+              "fieldLink": "TradingPartnerZip",
+              "valueFn": "self",
+              "profile": "Fixed9LengthZip"
+            },
+            {
+              "fieldLink": "",
+              "key": "TransmissionDateTransmissionTime", //merged both fields data & time into 1
+              "source": "system",
+              "valueFn": "currenttime",
+              "profile": "Fixed14DateTimeFormat"
+            },
+            //{
+            //  "key": "TransmissionTime",
+            //  "source": "system",
+            //  "valueFn": "currenttime",
+            //  "fieldLink": "",
+            //  "profile": "Fixed6SpaceProfile"
+            //},
+            {
+              "key": "Filler3",
+              "fieldLink": "",
+              "profile": "Fixed14Length"
+            },
+            {
+              "key": "TestProdCode",
+              "source": "Optionset.AdditionalSettings",
+              "fieldLink": "TestProdIndicator",
+              "valueFn": "self",
+              "profile": "Fixed1LengthFN"
+            },
+            {
+              "key": "BatchTypeCode",
+              "source": "",
+              "fieldLink": "",
+              "profile": "DefaultConstant148Element"
+            },
+            {
+              "key": "ReleaseNumber3",
+              "source": "",
+              "fieldLink": "",
+              "profile": "DefaultConstantReleaseNumber3"
+            },
+            {
+              "key": "VersionNumber0",
+              "source": "",
+              "fieldLink": "",
+              "profile": "DefaultConstantVersionNumber0"
+            }
+          ]
+        }
+      ],
+      "ExtractRecordsDetails": [
+        {
+          "ExtractIdentifier": "148",
+          "SearchDetails": {
+            "searchCategory": "claim",
+            "searchName": "",
+            "sortcolumns": ""
+          },
+          "displayFields": [
+            {
+              "key": "BatchTypeCode",
+              "source": "",
+              "fieldLink": "",
+              "text": "TransactionSetID",
+              "profile": "DefaultConstant148Element"
+            },
+            {
+              "fieldLink": "d10d87e2add259a2df6889b956b4a45da9e6a0947f8df3fa5a79b38cbd08b9a7",
+              "fieldDescription": "Claim Search->Claim(DI/GC/PC/VA/WC/HC/LC) Supplemental->Claim Supplemental->EDI FROI Maintenance Type Code (DN0002)",
+              "profile": "Fixed2Length",
+              "text": "MaintenanceTypeCode"
+            },
+            {
+              "fieldLink": "",
+              "fieldDescription": "",
+              "profile": "Fixed8LengthYYYYMMDDSpaceProfile",
+              "text": "MaintenanceTypeCodeDate"
+            },
+            {
+              "fieldLink": "d10d87e2add259a2e76f1d3737f545842af7f4b59b0b291b0c0a139228518c3f",
+              "fieldDescription": "Claim Search->Claim->Claim Info->WC Jurisdiction",
+              "profile": "Fixed2Length",
+              "text": "JurisdictionCode"
+            },
+            {
+              "fieldLink": "d10d87e2add259a2df6889b956b4a45d646e84625e8d6ed4f1d234765a820675",
+              "fieldDescription": "Claim Search->Claim(DI/GC/PC/VA/WC/HC/LC) Supplemental->Claim Supplemental->EDI Agency Claim Number (DN0005)",
+              "profile": "Fixed25Length",
+              "text": "Jurisdiction Claim Number"
+            },
+            {
+              "fieldLink": "",
+              "fieldDescription": "",
+              "profile": "Fixed9LengthTaxId",
+              "text": "InsurerFEIN"
+            },
+            {
+              "fieldLink": "",
+              "Text": "Filler",
+              "profile": "Filler129"
+            },
+            {
+              "fieldLink": "",
+              "fieldDescription": "",
+              "profile": "Fixed15SpaceProfile",
+              "text": "ClaimAdministratorCity"
+            },
+            {
+              "fieldLink": "",
+              "fieldDescription": "",
+              "profile": "Fixed2Length",
+              "text": "ClaimAdministratorStateCode"
+            },
+            {
+              "fieldLink": "",
+              "fieldDescription": "",
+              "profile": "Fixed9LengthZip",
+              "text": "ClaimAdministratorPostalCode"
+            },
+            {
+              "fieldLink": "d10d87e2add259a2775c8e4c548aed0fcc0bbd30ec022f1f",
+              "fieldDescription": "Claim Search->Claim->Claim Info->Claim Number",
+              "profile": "Fixed25Length",
+              "Text": "ClaimAdministratorClaimNumber"
+            },
+            {
+              "fieldLink": "665bf61d79259da91b4e8718f99c9e0d81b7551acc7c7d425ba7fa02e8208ca8161c49f49a392c8f",
+              "fieldDescription": "Claim Search->Adjuster->Current Adjuster?",
+              "Text": "CurrentAdjuster?",
+              "profile": "IgnoreFieldInExtract"
+            },
+            {
+              "fieldLink": "665bf61d79259da91b4e8718f99c9e0dbf15f95f53424ad0967826354080889a",
+              "fieldDescription": "Claim Search->Adjuster->Adjuster City",
+              "Text": "AdjusterCity",
+              "profile": "IgnoreFieldInExtract"
+            },
+            {
+              "fieldLink": "665bf61d79259da91b4e8718f99c9e0db5fa283db3b770c22fe098b013aaf9db",
+              "fieldDescription": "Claim Search->Adjuster->Adjuster State",
+              "Text": "AdjusterState",
+              "profile": "IgnoreFieldInExtract"
+            },
+            {
+              "fieldLink": "665bf61d79259da91b4e8718f99c9e0dbaf02c03190f05d56892f900264fc926",
+              "fieldDescription": "Claim Search->Adjuster->Adjuster ZIP Code",
+              "Text": "AdjusterZipCode",
+              "profile": "IgnoreFieldInExtract"
+            },
+            {
+              "fieldLink": "f565d419006c2a54a83baeab64f9ff67ae10263ce426d52f",
+              "fieldDescription": "Claim Search->EVENT->Event Info->Department",
+              "Text": "Department",
+              "profile": "IgnoreFieldInExtract"
+            },
+            {
+              "fieldLink": "",
+              "fieldDescription": "",
+              "profile": "Fixed9LengthTaxId",
+              "text": "EmployerFEIN"
+            },
+            {
+              "fieldLink": "",
+              "Text": "Filler",
+              "profile": "Fixed120Length"
+            },
+            {
+              "fieldLink": "f8a1690b554ed5060bde8e44035fa61bf18f66f9f8ff1387dd47921eec122197",
+              "fieldDescription": "Claim Search->EMPLOYEE->Employee Info->Department",
+              "Text": "EmployeeDepartment",
+              "profile": "IgnoreFieldInExtract"
+            },
+            {
+              "fieldLink": "",
+              "fieldDescription": "",
+              "profile": "Fixed15SpaceProfile",
+              "text": "EmployerPhysicalCity"
+            },
+            {
+              "fieldLink": "",
+              "fieldDescription": "",
+              "profile": "Fixed2Length",
+              "text": "EmployerPhysicalStateCode"
+            },
+            {
+              "fieldLink": "",
+              "fieldDescription": "",
+              "profile": "Fixed9LengthZip",
+              "text": "EmployerPhysicalPostalCode"
+            },
+            {
+              "fieldLink": "",
+              "Text": "Filler",
+              "profile": "Fixed1SpaceProfile"
+            },
+            {
+              "fieldLink": "",
+              "fieldDescription": "",
+              "profile": "Fixed6Length",
+              "text": "IndustryCode"
+            },
+            {
+              "fieldLink": "",
+              "Text": "Filler",
+              "profile": "Fixed10SpaceProfile"
+            },
+            {
+              "fieldLink": "",
+              "fieldDescription": "", //TODO
+              "profile": "Fixed15paceProfile",
+              "text": "Insured Location Identifier"
+            },
+            {
+              "fieldLink": "fa28b2b575784bedcd0b70aa12e0482a9846948d882ae5b10eff42dc90f6a839",
+              "fieldDescription": "Claim Search->POLICY->Policy Info->Policy Number",
+              "Text": "Policy Number",
+              "profile": "Fixed18Length"
+            },
+            {
+              "fieldLink": "",
+              "Text": "Filler",
+              "profile": "Fixed12SpaceProfile"
+            },
+            {
+              "fieldLink": "fa28b2b575784bed2312b0c39011431eccbab074cc61c311746ae81ae56e2590",
+              "fieldDescription": "Claim Search->POLICY->Policy Info->Policy Effective Date",
+              "Text": "Policy Effective Date",
+              "profile": "Fixed8Length"
+            },
+            {
+              "fieldLink": "fa28b2b575784beda14f39f342408bc818ceb09442ea7415328546ede40fa75c",
+              "fieldDescription": "Claim Search->POLICY->Policy Info->Policy Expiration Date",
+              "Text": "Policy Expiration Date",
+              "profile": "Fixed8Length"
+            },
+            {
+              "fieldLink": "f565d419006c2a54c36e54d73f8168c61a0f62e34d34b8c951732df0e143de5f",
+              "fieldDescription": "Claim Search->EVENT->Event Info->Event Date",
+              "Text": "Date of Injury",
+              "profile": "Fixed8Length"
+            },
+            {
+              "fieldLink": "f565d419006c2a54a61c9c83ec4198f0af3029cdbc276e69470edfd2caef744d",
+              "fieldDescription": "Claim Search->EVENT->Event Info->Time of Event",
+              "Text": "Time of Injury",
+              "profile": "Fixed8Length"
+            },
+            {
+              "fieldLink": "f565d419006c2a54c75700a26d58677a40d7760a4d6b192f",
+              "fieldDescription": "Claim Search->EVENT->Event Info->Zip Code",
+              "Text": "Accident Site Postal Code",
+              "profile": "Fixed9LengthZip"
+            },
+            {
+              "fieldLink": "",
+              "Text": "Filler",
+              "profile": "Fixed1SpaceProfile"
+            },
+            {
+              "fieldLink": "",
+              "fieldDescription": "",
+              "Text": "NatureofInjuryCode", //TODO
+              "profile": "FixedLength2"
+            },
+            {
+              "fieldLink": "",
+              "fieldDescription": "",
+              "Text": "Filler",
+              "profile": "FixedLength2"
+            },
+            //{
+            //  "fieldLink": "",
+            //  "fieldDescription": "",
+            //  "Text": "Part of Body Injured Code",This is for release 3.0
+            //  "profile": "FixedLength2"
+            //},
+            {
+              "fieldLink": "f565d419006c2a545a11ea94692a3e204fd69d3fd8d8bed6",
+              "fieldDescription": "Claim Search->EVENT->Event Info->Cause Code",
+              "Text": "Cause of Injury Code",
+              "profile": "Fixed2Length"
+            },
+            {
+              "fieldLink": "",
+              "Text": "Filler",
+              "profile": "Fixed150SpaceProfile"
+            },
+            {
+              "fieldLink": "",
+              "fieldDescription": "",
+              "Text": "InitialTreatmentCode", //TODO
+              "profile": "Fixed2Length"
+            },
+            {
+              "fieldLink": "d10d87e2add259a26e82e342f330f8694450199ffcc56a44897a0c638d69c22e",
+              "fieldDescription": "Claim Search->Claim->Claim Info->Claim Date Reported",
+              "Text": "Date Employer Had Knowledge of the Injury",
+              "profile": "Fixed8LengthYYYYMMDDSpaceProfile"
+            },
+            {
+              "fieldLink": "d10d87e2add259a26e82e342f330f8690c2ab5d095ff3ca9ae3110bfdc0094f9",
+              "fieldDescription": "Claim Search->Claim->Claim Info->Claim Date",
+              "Text": "Date Claim Administrator Had Knowledge of the Injury",
+              "profile": "Fixed8LengthYYYYMMDDSpaceProfile"
+            },
+            {
+              "fieldLink": "",
+              "Text": "Filler",
+              "profile": "Fixed39Length"
+            },
+            {
+              "fieldLink": "d10d87e2add259a2317cf6207d6a9929ce5c0f75d824bac72f5c617012aa95cb",
+              "fieldDescription": "Claim Search->Claimant->Claimant First Name",
+              "Text": "Employee First Name",
+              "profile": "Fixed15SpaceProfile"
+            },
+            {
+              "fieldLink": "",
+              "Text": "Filler",
+              "profile": "Fixed61Length"
+            },
+            {
+              "fieldLink": "d10d87e2add259a2317cf6207d6a992930f0c2533a20a62c312320d034ee2fb7",
+              "fieldDescription": "Claim Search->Claimant->Claimant City",
+              "Text": "Employee Mailing City",
+              "profile": "Fixed15paceProfile"
+            },
+            {
+              "fieldLink": "d10d87e2add259a2317cf6207d6a9929b3ba795971f19138871fb991cc9ddacf",
+              "fieldDescription": "Claim Search->Claimant->Claimant State",
+              "Text": "Employee Mailing State Code",
+              "profile": "Fixed2Length"
+            },
+            {
+              "fieldLink": "d10d87e2add259a2317cf6207d6a99299bff3543f28557154eaafa849e3b24ca",
+              "fieldDescription": "Claim Search->Claimant->Claimant ZIP Code",
+              "Text": "Employee Mailing Postal Code",
+              "profile": "Fixed9LengthZip"
+            },
+            {
+              "fieldLink": "",
+              "Text": "Filler",
+              "profile": "Fixed10Length"
+            },
+            {
+              "fieldLink": "d10d87e2add259a2317cf6207d6a9929820ffa8fe46258d72d27710435631d21",
+              "fieldDescription": "Claim Search->Claimant->Claimant Birth Date",
+              "Text": "Employee Date of Birth",
+              "profile": "Fixed8LengthYYYYMMDDSpaceProfile"
+            },
+            {
+              "fieldLink": "d10d87e2add259a2317cf6207d6a9929acbe5e918eb8cccb224382e15f65a529",
+              "fieldDescription": "Claim Search->Claimant->Gender",
+              "Text": "Employee Gender Code",
+              "profile": "Fixed1LengthShortCode"
+            },
+            {
+              "fieldLink": "f8a1690b554ed506545c114d0ed9e7e01fc81e7ef4981346d8b8cf4e9f206d1d",
+              "fieldDescription": "Claim Search->EMPLOYEE->Employee Info->Marital Status",
+              "Text": "Employee Marital Status Code",
+              "profile": "Fixed1SpaceProfile"
+            },
+            //{
+            //  "fieldLink": "",
+            //  "fieldDescription": "",
+            //  "Text": "Employee Number of Dependents",This is only in Release 3.0
+            //  "profile": "Fixed2SpaceProfile"
+            //},
+            {
+              "fieldLink": "",
+              "fieldDescription": "",
+              "Text": "InitialDateDisabilityBegan", //TODO
+              "profile": "Fixed8LengthYYYYMMDDSpaceProfile"
+            },
+            {
+              "fieldLink": "f565d419006c2a54560715e7f2b3282b29ba392f79141d89",
+              "fieldDescription": "Claim Search->EVENT->Event Info->Event Number",
+              "Text": "EventNumber",
+              "profile": "IgnoreFieldInExtract"
+            },
+            {
+              "fieldLink": "d10d87e2add259a2df6889b956b4a45d9efcfe19a4146036c9ecaf8290c864c1",
+              "fieldDescription": "Claim Search->Claim(DI/GC/PC/VA/WC/HC/LC) Supplemental->Claim Supplemental->EDI Initial Date Disability Began(DN0056)",
+              "Text": "ClaimSuppDN0056",
+              "profile": "IgnoreFieldInExtract"
+            },
+            {
+              "fieldLink": "f8a1690b554ed5060bde8e44035fa61b953c9d414c9c820320d8c2b73db1b9f4",
+              "fieldDescription": "Claim Search->EMPLOYEE->Employee Info->Date of Death",
+              "Text": "Employee Date of Death",
+              "profile": "Fixed8LengthYYYYMMDDSpaceProfile"
+            },
+            {
+              "fieldLink": "f8a1690b554ed506cd2d9e414967dc6602f37ecfa38605f349cc9855982aaeb3",
+              "fieldDescription": "Claim Search->Employee Supplemental->Employee Supplemental->EDI Employment Status (DN0058)",
+              "Text": "Employment Status Code",
+              "profile": "Fixed2Length"
+            },
+            {
+              "fieldLink": "f8a1690b554ed50660f63df0f0fb3ccbb132d7ef6203de42ab0d051b46209990",
+              "fieldDescription": "Claim Search->EMPLOYEE->Employee Info->NCCI Class",
+              "Text": "Manual Classification Code",
+              "profile": "Fixed2Length"
+            },
+            {
+              "fieldLink": "",
+              "fieldDescription": "",
+              "Text": "Filler",
+              "profile": "Fixed30Length"
+            },
+            {
+              "fieldLink": "f8a1690b554ed5060bde8e44035fa61b875c5ca080e952ca57ad0bf80dace0c2",
+              "fieldDescription": "Claim Search->EMPLOYEE->Employee Info->Date Hired",
+              "Text": "Employee Date of Hire",
+              "profile": "Fixed8LengthYYYYMMDDSpaceProfile"
+            },
+            {
+              "fieldLink": "f8a1690b554ed5068bd6840cea43df068758edf06c2624a43fa98bfb62f7c7eb",
+              "fieldDescription": "Claim Search->EMPLOYEE->Employee Info->Weekly Rate",
+              "Text": "Wage",
+              "profile": "EDICurrencyLength10"
+            },
+            {
+              "fieldLink": "f8a1690b554ed5065dbe63a0b1d19bb2a33780a5ce6576805788cb35075bf82b",
+              "fieldDescription": "Claim Search->Employee Supplemental->Employee Supplemental->EDI FROI Wage Period (DN0063)",
+              "Text": "Wage Period Code",
+              "profile": "Fixed2Length"
+            },
+            {
+              "fieldLink": "",
+              "fieldDescription": "",
+              "Text": "NumberofDaysWorkedPerWeek",
+              "profile": "Fixed1SpaceProfile"
+            },
+            {
+              "fieldLink": "f8a1690b554ed5068bd6840cea43df0675ddb586c099080a33493838ad8d6f8b",
+              "fieldDescription": "Claim Search->EMPLOYEE->Employment Info->Work Sunday Flag",
+              "Text": "WorkSunFlag",
+              "profile": "IgnoreFieldInExtract"
+            },
+            {
+              "fieldLink": "f8a1690b554ed5068bd6840cea43df0667d23604c407647d7b699c30469770bd",
+              "fieldDescription": "Claim Search->EMPLOYEE->Employment Info->Work Monday Flag",
+              "Text": "WorkMonFlag",
+              "profile": "IgnoreFieldInExtract"
+            },
+            {
+              "fieldLink": "f8a1690b554ed5068bd6840cea43df065b39d8fecacc9bfd5127d5a0dcc1d38c",
+              "fieldDescription": "Claim Search->EMPLOYEE->Employment Info->Work Tuesday Flag",
+              "Text": "WorkTueFlag",
+              "profile": "IgnoreFieldInExtract"
+            },
+            {
+              "fieldLink": "f8a1690b554ed5068bd6840cea43df064752f6b2f4f27f56954a957df39e9bc9",
+              "fieldDescription": "Claim Search->EMPLOYEE->Employment Info->Work Wednesday Flag",
+              "Text": "WorkWedFlag",
+              "profile": "IgnoreFieldInExtract"
+            },
+            {
+              "fieldLink": "f8a1690b554ed5068bd6840cea43df06a698efa9ca608201bc7186f093d778fa",
+              "fieldDescription": "Claim Search->EMPLOYEE->Employment Info->Work Thursday Flag",
+              "Text": "WorkThuFlag",
+              "profile": "IgnoreFieldInExtract"
+            },
+            {
+              "fieldLink": "f8a1690b554ed5068bd6840cea43df068ef198cbf0edf41d0bdc102a5567a6fc",
+              "fieldDescription": "Claim Search->EMPLOYEE->Employment Info->Work Friday Flag",
+              "Text": "WorkFriFlag",
+              "profile": "IgnoreFieldInExtract"
+            },
+            {
+              "fieldLink": "f8a1690b554ed5068bd6840cea43df0683f8a1a9ea4e8ee65fb9624d889b32c7",
+              "fieldDescription": "Claim Search->EMPLOYEE->Employment Info->Work Saturday Flag",
+              "Text": "WorkSatFlag",
+              "profile": "IgnoreFieldInExtract"
+            },
+            {
+              "fieldLink": "",
+              "fieldDescription": "",
+              "Text": "InitialDateLastDayWorked",
+              "profile": "Fixed8Length"
+            },
+            {
+              "fieldLink": "d10d87e2add259a2df6889b956b4a45decf5100db8fa34f58ee9dcca37a8f638",
+              "fieldDescription": "Claim Search->Claim(DI/GC/PC/VA/WC/HC/LC) Supplemental->Claim Supplemental->EDI Full Wages Paid Ind (DN0066)",
+              "Text": "Full Wages Paid for Date of Injury Indicator",
+              "profile": "Fixed1LengthShortCode"
+            },
+            {
+              "fieldLink": "",
+              "fieldDescription": "",
+              "Text": "Filler",
+              "profile": "Fixed1SpaceProfile"
+            },
+            {
+              "fieldLink": "",
+              "fieldDescription": "",
+              "Text": "InitialReturntoWorkDate",
+              "profile": "Fixed8Length"
+            }
+            //{
+            //  "fieldLink": "",
+            //  "fieldDescription": "",
+            //  "Text": "",
+            //  "profile": ""
+            //}
+          ],
+          "searchFields": [
+            {
+              "fieldLink": "d10d87e2add259a2775c8e4c548aed0f37d2fc41510d67de",
+              "fieldDescription": "Claim Search->Claim Info->Claim Id",
+              "Text": "ClaimId"
+            },
+            {
+              "fieldLink": "d10d87e2add259a26e82e342f330f8690c2ab5d095ff3ca9ae3110bfdc0094f9",
+              "fieldDescription": "Claim Search->Claim->Claim Info->Claim Date",
+              "Text": "ClaimDate"
+            },
+            {
+              "fieldLink": "f565d419006c2a54c36e54d73f8168c61a0f62e34d34b8c951732df0e143de5f",
+              "fieldDescription": "Claim Search->EVENT->Event Info->Event Date",
+              "Text": "EventDate"
+            }
+          ]
+        },
+        {
+          "ExtractIdentifier": "R21",
+          "SearchDetails": {
+            "searchCategory": "claim",
+            "searchName": "",
+            "sortcolumns": ""
+          },
+          "displayfields": [
+            {
+              "key": "BatchTypeCode",
+              "source": "",
+              "fieldLink": "",
+              "profile": "DefaultConstantR21Element"
+            },
+            {
+              "fieldLink": "d10d87e2add259a2df6889b956b4a45dde8c75c5d842689d489e02884af42834",
+              "fieldDescription": "Claim Search->Claim(DI/GC/PC/VA/WC/HC/LC) Supplemental->Claim Supplemental->EDI MTC Correction Code (DN0295)",
+              "Text": " Maintenance Type Correction Code",
+              "profile": "Fixed2Length"
+            },
+            {
+              "fieldLink": "d10d87e2add259a2df6889b956b4a45dde8c75c5d842689d4ec222d1c028ed03",
+              "fieldDescription": "Claim Search->Claim(DI/GC/PC/VA/WC/HC/LC) Supplemental->Claim Supplemental->EDI MTC Correction Date (DN0296)",
+              "Text": "Maintenance Type Correction Code Date",
+              "profile": "Fixed8LengthYYYYMMDDSpaceProfile"
+            },
+            //{
+            //  "fieldLink": "",
+            //  "fieldDescription": "",
+            //  "Text": "Filler",
+            //  "profile": "Fixed8Length"
+            //},
+            {
+              "fieldLink": "d10d87e2add259a2df6889b956b4a45d04557b52dc61478eb248a79eec876029",
+              "fieldDescription": "Claim Search->Claim(DI/GC/PC/VA/WC/HC/LC) Supplemental->Claim Supplemental->EDI Rescission Effective Date (DN0196)",
+              "Text": "DenialRescissionDate",
+              "profile": "Fixed8LengthYYYYMMDDSpaceProfile"
+            },
+            {
+              "fieldLink": "d10d87e2add259a2df6889b956b4a45db6fb0f7458dc4994d6aaf9463d952313",
+              "fieldDescription": "Claim Search->Claim(DI/GC/PC/VA/WC/HC/LC) Supplemental->Claim Supplemental->EDI Jurisdiction Branch Code (DN0186)",
+              "Text": " Jurisdiction Branch Office Code",
+              "profile": "Fixed2SpaceProfile"
+            },
+            {
+              "fieldLink": "d10d87e2add259a2775c8e4c548aed0fcc0bbd30ec022f1f",
+              "fieldDescription": "Claim Search->Claim->Claim Info->Claim Number",
+              "Text": "Claim Administrator Claim Number",
+              "profile": "Fixed25Length"
+            },
+            {
+              "fieldLink": "",
+              "fieldDescription": "",
+              "Text": " ClaimAdministratorFEIN",
+              "profile": "Fixed9LengthTaxId"
+            },
+            {
+              "fieldLink": "",
+              "fieldDescription": "",
+              "Text": "ClaimAdministratorName",
+              "profile": "Fixed40Length"
+            },
+            {
+              "fieldLink": "",
+              "fieldDescription": "",
+              "Text": "Claim Administrator Information/Attention Line",
+              "profile": "Fixed50SpaceProfile"
+            },
+            {
+              "fieldLink": "",
+              "fieldDescription": "",
+              "Text": "ClaimAdministratorPrimaryAddress",
+              "profile": "Fixed40Length"
+            },
+            {
+              "fieldLink": "",
+              "fieldDescription": "",
+              "Text": "ClaimAdministratorSecondaryAddress",
+              "profile": "Fixed40Length"
+            },
+            {
+              "fieldLink": "",
+              "fieldDescription": "",
+              "Text": "ClaimAdministratorCountryCode",
+              "profile": "Fixed3SpaceProfile"
+            },
+            {
+              "fieldLink": "a5f183b4b02686c5867e5ba391b76d977a06834f1d95494d312baa544dd8199f",
+              "fieldDescription": "Employee Search->Employee Supplemental->Employee Supplemental->EDI Employee ID Type (DN0270)",
+              "Text": "EmployeeIDTypeQualifier",
+              "profile": "Fixed1LengthShortCode"
+            },
+            {
+              "fieldLink": "",
+              "fieldDescription": "",
+              "Text": "EmployeeID",
+              "profile": "Fixed15paceProfile"
+            },
+            {
+              "fieldLink": "f8a1690b554ed506cd2d9e414967dc663164c51d439450a6",
+              "fieldDescription": "Claim Search->Employee Supplemental->Employee Supplemental->EDI Emp. Visa (DN0152)",
+              "Text": "EmpVisa",
+              "profile": "IgnoreFieldInExtract"
+            },
+            {
+              "fieldLink": "f8a1690b554ed506b1af382b5b5c895c4be6a4e597c45c56ca670d4de32af9b5",
+              "fieldDescription": "Claim Search->Employee Supplemental->Employee Supplemental->EDI Emp. Green Card (DN0153)",
+              "Text": "EmpGreenCard",
+              "profile": "IgnoreFieldInExtract"
+            },
+            //{
+            //  "fieldLink": "f8a1690b554ed506de3361d7ab31c3004989c036b474a288",
+            //  "fieldDescription": "Claim Search->Employee Supplemental->Employee Supplemental->EDI Emp. Jurisdiction ID (DN0154)",
+            //  "Text": "EmpJurisID",
+            //  "profile": "IgnoreFieldInExtract"
+            //},
+            {
+              "fieldLink": "f8a1690b554ed506bdd19e395fc9243ec69849ab22e15def",
+              "fieldDescription": "Claim Search->Employee Supplemental->Employee Supplemental->EDI Emp. Passport (DN0156)",
+              "Text": "EmpPassport",
+              "profile": "IgnoreFieldInExtract"
+            },
+            {
+              "fieldLink": "d10d87e2add259a2317cf6207d6a9929f4ac56ace11408e0afefeed75ea7647c",
+              "fieldDescription": "Claim Search->Claimant->Claimant SSN/Tax ID",
+              "Text": "ClaimantSSN",
+              "profile": "IgnoreFieldInExtract"
+            },
+            {
+              "fieldLink": "a5f183b4b02686c5867e5ba391b76d97214dd0ed5376a029785ea270786cc16858e98ba14f4bbbdf",
+              "fieldDescription": "Employee Search->Employee Supplemental->Employee Supplemental->EDI Employee Last Name Suffix (DN0255)",
+              "Text": "Employee Last Name Suffix",
+              "profile": "Fixed4SpaceProfile"
+            },
+            {
+              "fieldLink": "a5f183b4b02686c5867e5ba391b76d97b142f90637de1383c94c7118dc0d272f",
+              "fieldDescription": "Employee Search->Employee Supplemental->Employee Supplemental->EDI Release Medical Records Ind (DN0150)",
+              "Text": "Employee Authorization to Release Medical Records",
+              "profile": "Fixed1LengthShortCode"
+            },
+            {
+              "fieldLink": "a5f183b4b02686c5867e5ba391b76d972c7f372d534c0b43f3aa5b3ed65533c3",
+              "fieldDescription": "Employee Search->Employee Supplemental->Employee Supplemental->EDI Release SSN Ind (DN0157)",
+              "Text": "Employee Social Security Number Release Indicator",
+              "profile": "Fixed1LengthShortCode"
+            },
+            {
+              "fieldLink": "d10d87e2add259a2317cf6207d6a99294eb82359803f420821233698eec4c20b",
+              "fieldDescription": "Claim Search->Claim Info->Claimant Last Name",
+              "Text": "Employee Last Name",
+              "profile": "Fixed40Length"
+            },
+            {
+              "fieldLink": "d10d87e2add259a2317cf6207d6a99295d3e971490e1cf07dd8c8889dacbdd70288d96d325cefc3c",
+              "fieldDescription": "Claim Search->Claimant->Claimant Middle Name",
+              "Text": "Employee Middle Name/Initial",
+              "profile": "Fixed15paceProfile"
+            },
+            {
+              "fieldLink": "d10d87e2add259a2317cf6207d6a99296453b36dc6cc9114d43cc068cb0e61ac",
+              "fieldDescription": "Claim Search->Claimant->Claimant Address 1",
+              "Text": "Employee Mailing Primary Address",
+              "profile": "Fixed40Length"
+            },
+            {
+              "fieldLink": "d10d87e2add259a2317cf6207d6a99296453b36dc6cc91145fb3904a62bb31aa",
+              "fieldDescription": "Claim Search->Claimant->Claimant Address 2",
+              "Text": "Employee Mailing Secondary Address",
+              "profile": "Fixed40Length"
+            },
+            {
+              "fieldLink": "d10d87e2add259a2317cf6207d6a99297c9a3c92d048d0dc1e6a5a4222b5ccb09c74ef494d74b7c9",
+              "fieldDescription": "Claim Search->Claimant->Claimant Country",
+              "Text": "Employee Mailing Country Code",
+              "profile": "Fixed3SpaceProfile"
+            },
+            {
+              "fieldLink": "",
+              "fieldDescription": "",
+              "Text": "EmployeePhoneNumber",
+              "profile": "Fixed15paceProfile"
+            },
+            {
+              "fieldLink": "d10d87e2add259a2317cf6207d6a99299f3e46e8f4150a48f7202294c11bf1c6",
+              "fieldDescription": "Claim Search->Claimant->Claimant Office Phone",
+              "Text": "ClaimantPhone1", //Office phone
+              "profile": "IgnoreFieldInExtract"
+            },
+            {
+              "fieldLink": "d10d87e2add259a2317cf6207d6a99299f3e46e8f4150a48287d9fcd325cbbaa",
+              "fieldDescription": "Claim Search->Claimant->Claimant Home Phone",
+              "Text": "ClaimantPhone2", //Home Phone
+              "profile": "IgnoreFieldInExtract"
+            },
+            {
+              "fieldLink": "d10d87e2add259a2df6889b956b4a45da7a4661f112d23d813b3278169b0054c",
+              "fieldDescription": "Claim Search->Claim(DI/GC/PC/VA/WC/HC/LC) Supplemental->Claim Supplemental->EDI Death Result of Injury (DN0146)",
+              "Text": "Death Result of Injury Code",
+              "profile": "Fixed1LengthShortCode"
+            },
+            {
+              "fieldLink": "d10d87e2add259a2df6889b956b4a45d4b922fa19bf9e88ae3ac561fd8dfd793",
+              "fieldDescription": "Claim Search->Claim(DI/GC/PC/VA/WC/HC/LC) Supplemental->Claim Supplemental->EDI Type of Loss (DN0290)",
+              "Text": "Type of Loss Code",
+              "profile": "Fixed2Length"
+            },
+            {
+              "fieldLink": "",
+              "fieldDescription": "",
+              "Text": "Return To Work With Same Employer Indicator",
+              "profile": "Fixed1LengthShortCode"
+            },
+            {
+              "fieldLink": "d10d87e2add259a2df6889b956b4a45dbe0cb4ad9143c58e0c6ce211ffc83359",
+              "fieldDescription": "Claim Search->Claim(DI/GC/PC/VA/WC/HC/LC) Supplemental->Claim Supplemental->EDI Return to Work Type (DN0189)",
+              "Text": "Return To Work Type Code",
+              "profile": "Fixed1LengthShortCode"
+            },
+            {
+              "fieldLink": "",
+              "fieldDescription": "",
+              "Text": " Physical Restrictions Indicator",
+              "profile": "Fixed1LengthShortCode"
+            },
+            {
+              "fieldLink": "",
+              "fieldDescription": "",
+              "Text": "InsuredFEIN",
+              "profile": "Fixed9LengthTaxId"
+            },
+            {
+              "fieldLink": "",
+              "fieldDescription": "",
+              "Text": "InsuredName",
+              "profile": "Fixed40Length"
+            },
+            {
+              "fieldLink": "",
+              "fieldDescription": "",
+              "Text": "InsuredTypeCode",
+              "profile": "DefaultConstantR21DN0184Element"
+            },
+            {
+              "fieldLink": "f565d419006c2a54a83baeab64f9ff67ae10263ce426d52f",
+              "fieldDescription": "Claim Search->EVENT->Event Info->Department",
+              "Text": "DeptEID",
+              "profile": "IgnoreFieldInExtract"
+            },
+            {
+              "fieldLink": "d10d87e2add259a2df6889b956b4a45da83cce1862ae80ee069c9555b5626c2b",
+              "fieldDescription": "Claim Search->Claim(DI/GC/PC/VA/WC/HC/LC) Supplemental->Claim Supplemental->EDI Insured Report Number (DN0026)",
+              "Text": "Insured Report Number",
+              "profile": "Fixed25Length"
+            },
+            {
+              "fieldLink": "",
+              "fieldDescription": "",
+              "Text": " WorkWeekTypeCode",
+              "profile": "Fixed1SpaceProfile"
+            },
+            {
+              "fieldLink": "",
+              "fieldDescription": "",
+              "Text": "WorkDaysScheduledCode",
+              "profile": "Fixed7SpaceProfile"
+            },
+            {
+              "fieldLink": "",
+              "fieldDescription": "",
+              "Text": "InjurySeverityTypeCode",
+              "profile": "Fixed1SpaceProfile"
+            },
+            {
+              "fieldLink": "",
+              "fieldDescription": "",
+              "Text": "Filler",
+              "profile": "Fixed9Length"
+            },
+            {
+              "fieldLink": "",
+              "fieldDescription": "",
+              "Text": "InsurerName",
+              "profile": "Fixed40Length"
+            },
+            {
+              "fieldLink": "",
+              "fieldDescription": "",
+              "Text": "InsurerTypeCode",
+              "profile": "Fixed1SpaceProfile"
+            },
+            {
+              "fieldLink": "d10d87e2add259a2ec1708d1fafda9bf0e619ff3be3f2ea0698e1d2d49d9a326",
+              "fieldDescription": "Claim Search->Claim->Claim Info->Primary Policy Id",
+              "Text": "PolicyId",
+              "profile": "IgnoreFieldInExtract"
+            },
+            {
+              "fieldLink": "fa28b2b575784bedcd0b70aa12e0482a9846948d882ae5b10eff42dc90f6a839",
+              "fieldDescription": "Claim Search->POLICY->Policy Info->Policy Number",
+              "Text": "PolicyNumber",
+              "profile": "IgnoreFieldInExtract"
+            },
+            {
+              "fieldLink": "d10d87e2add259a2df6889b956b4a45d0d9abd4b3051d845212e07985329f620",
+              "fieldDescription": "Claim Search->Claim(DI/GC/PC/VA/WC/HC/LC) Supplemental->Claim Supplemental->EDI Insolvent Insurer FEIN (DN0292)",
+              "Text": "Insolvent Insurer FEIN",
+              "profile": "Fixed9LengthTaxId"
+            },
+            {
+              "fieldLink": "",
+              "fieldDescription": "",
+              "Text": "ClaimAdministratorAlternatePostalCode",
+              "profile": ""
+            },
+            //{Release3.0
+            //  "fieldLink": "",
+            //  "fieldDescription": "",
+            //  "Text": "Filler",
+            //  "profile": "Fixed23SpaceProfile"
+            //},
+            {
+              "fieldLink": "f8a1690b554ed506de3361d7ab31c3004989c036b474a288",
+              "fieldDescription": "Claim Search->Employee Supplemental->Employee Supplemental->EDI Emp. Jurisdiction ID (DN0154)",
+              "Text": "EmployeeSecurityID", //Release3.1 specific
+              "profile": "Fixed15paceProfile"
+            },
+            {
+              "fieldLink": "d10d87e2add259a2df6889b956b4a45dbddfd648ec1f5a5a989dd90f231397538ff5bf93f94713da",
+              "fieldDescription": "Claim Search->Claim(DI/GC/PC/VA/WC/HC/LC) Supplemental->Claim Supplemental->EDI Inital Date of Lost Time (DN0297)", //Release3.1 specific
+              "Text": "FirstDayofDisabilityAftertheWaitingPeriod",
+              "profile": "Fixed8LengthYYYYMMDDSpaceProfile"
+            },
+            {
+              "fieldLink": "d10d87e2add259a2df6889b956b4a45dfa8d20e22b11bef04003d9c83c117031",
+              "fieldDescription": "Claim Search->Claim(DI/GC/PC/VA/WC/HC/LC) Supplemental->Claim Supplemental->EDI Accident Premises Code (DN0249)",
+              "Text": "Accident Premises Code",
+              "profile": "Fixed1LengthShortCode"
+            },
+            {
+              "fieldLink": "f565d419006c2a5448bb5d42bfcfaf28e68f340ef1f8a69a26d1702e42a58dda",
+              "fieldDescription": "Claim Search->EVENT->Event: Location Info->Loc.: County of Injury",
+              "Text": "Accident Site County/Parish",
+              "profile": "Fixed20SpaceProfile"
+            },
+            {
+              "fieldLink": "",
+              "fieldDescription": "",
+              "Text": "Accident Site Location Narrative",
+              "profile": "Fixed50SpaceProfile"
+            },
+            {
+              "fieldLink": "",
+              "fieldDescription": "",
+              "Text": "AccidentSiteOrganizationName",
+              "profile": "Fixed50SpaceProfile"
+            },
+            {
+              "fieldLink": "f565d419006c2a54d09d86bf0c15cd7d",
+              "fieldDescription": "Claim Search->EVENT->Event: Location Info->Loc.: City",
+              "Text": "Accident Site City",
+              "profile": "Fixed50SpaceProfile"
+            },
+            {
+              "fieldLink": "f565d419006c2a545732a42586478aae503c72ad719eb601",
+              "fieldDescription": "Claim Search->EVENT->Event: Location Info->Loc.: Address 1",
+              "Text": "Accident Site Street",
+              "profile": "Fixed40Length"
+            },
+            {
+              "fieldLink": "f565d419006c2a54a473460592484345c8e7bb0620c421b3",
+              "fieldDescription": "Claim Search->EVENT->Event: Location Info->Loc.: State",
+              "Text": "Accident Site State Code",
+              "profile": "Fixed2Length"
+            },
+            {
+              "fieldLink": "f565d419006c2a5448bb5d42bfcfaf283699e85c191c2eea",
+              "fieldDescription": "Claim Search->EVENT->Event: Location Info->Loc.: Country",
+              "Text": "Accident Site Country Code",
+              "profile": "Fixed3LengthShortCode"
+            },
+            {
+              "fieldLink": "d10d87e2add259a2df6889b956b4a45d565ac836cfd582ebfa2f135c82e522d0",
+              "fieldDescription": "Claim Search->Claim(DI/GC/PC/VA/WC/HC/LC) Supplemental->Claim Supplemental->EDI Date Emplyr Knew of Init.Disability (DN0281)",
+              "Text": " Date Employer Had Knowledge of Date of Disability",
+              "profile": "Fixed8LengthYYYYMMDDSpaceProfile"
+            },
+            //{
+            //  "fieldLink": "",
+            //  "fieldDescription": "",//Release3.0
+            //  "Text": "Filler",
+            //  "profile": "Fixed1SpaceProfile"
+            //},
+            {
+              "fieldLink": "d10d87e2add259a2df6889b956b4a45d20a04e6663db78e1c9e738fb97b70ea8",
+              "fieldDescription": "Claim Search->Claim(DI/GC/PC/VA/WC/HC/LC) Supplemental->Claim Supplemental->EDI Agreement to Compensate (DN0075)",
+              "Text": "Agreement to Compensate Code",
+              "profile": "Fixed1SpaceProfile"
+            },
+            {
+              "fieldLink": "",
+              "fieldDescription": "",
+              "Text": "EmployerName",
+              "profile": "Fixed40Length"
+            },
+            {
+              "fieldLink": "d10d87e2add259a2df6889b956b4a45d31ed8e008574b84e5db0edf989b95212",
+              "fieldDescription": "Claim Search->Claim(DI/GC/PC/VA/WC/HC/LC) Supplemental->Claim Supplemental->EDI Employer Unemployment Insurance No. (DN0329)",
+              "Text": "Employer UI Number",
+              "profile": "Fixed15paceProfile"
+            },
+            {
+              "fieldLink": "",
+              "fieldDescription": "",
+              "Text": "EmployerPhysicalPrimaryAddress",
+              "profile": "Fixed40Length"
+            },
+            {
+              "fieldLink": "",
+              "fieldDescription": "",
+              "Text": "EmployerPhysicalSecondaryAddress",
+              "profile": "Fixed40Length"
+            },
+            {
+              "fieldLink": "",
+              "fieldDescription": "",
+              "Text": " EmployerPhysicalCountryCode",
+              "profile": "Fixed3SpaceProfile"
+            },
+            {
+              "fieldLink": "",
+              "fieldDescription": "",
+              "Text": "EmployerContactBusinessPhoneNumber",
+              "profile": "Fixed15paceProfile"
+            },
+            {
+              "fieldLink": "",
+              "fieldDescription": "",
+              "Text": " EmployerContactName",
+              "profile": "Fixed40Length"
+            },
+            //{
+            //  "fieldLink": "",
+            //  "fieldDescription": "",//   RELEASE 3.0
+            //  "Text": "Filler",
+            //  "profile": "Fixed90SpaceProfile"
+            //},
+            {
+              "fieldLink": "",
+              "fieldDescription": "",
+              "Text": "EmployerIDAssignedbyJurisdiction",
+              "profile": "Fixed15PadSpace"
+            },
+            {
+              "fieldLink": "",
+              "fieldDescription": "",
+              "Text": "LatestRTWStatusCode",
+              "profile": "Fixed8SpaceProfile"
+            },
+            {
+              "fieldLink": "",
+              "fieldDescription": "",
+              "Text": "InitialRTWTypeCode",
+              "profile": "Fixed1SpaceProfile"
+            },
+            {
+              "fieldLink": "",
+              "fieldDescription": "",
+              "Text": "InitialRTWPhyResInd",
+              "profile": "Fixed1SpaceProfile"
+            },
+            {
+              "fieldLink": "",
+              "fieldDescription": "",
+              "Text": "InitialRTWSameEmplrInd",
+              "profile": "Fixed1SpaceProfile"
+            },
+            {
+              "fieldLink": "",
+              "fieldDescription": "",
+              "Text": "LatestRTWTypeCode",
+              "profile": "Fixed1SpaceProfile"
+            },
+            {
+              "fieldLink": "",
+              "fieldDescription": "",
+              "Text": "LatestRTWPhyResInd",
+              "profile": "Fixed1SpaceProfile"
+            },
+            {
+              "fieldLink": "",
+              "fieldDescription": "",
+              "Text": "LatestRTWSameEmplrInd",
+              "profile": "Fixed1SpaceProfile"
+            },
+            {
+              "fieldLink": "",
+              "fieldDescription": "",
+              "Text": "CurrentDateDisBgn",
+              "profile": "Fixed8Length"
+            },
+            {
+              "fieldLink": "",
+              "fieldDescription": "",
+              "Text": "LastDayWrkd",
+              "profile": "Fixed8Length"
+            },
+            {
+              "fieldLink": "",
+              "fieldDescription": "",
+              "Text": "LastDayWrkd",
+              "profile": "Fixed8Length"
+            },
+            {
+              "fieldLink": "",
+              "fieldDescription": "",
+              "Text": " Employer Mailing Information/Attention Line",
+              "profile": "Fixed50SpaceProfile"
+            },
+            {
+              "fieldLink": "",
+              "fieldDescription": "",
+              "Text": "EmployerMailingCity",
+              "profile": "Fixed15PadSpace"
+            },
+            {
+              "fieldLink": "",
+              "fieldDescription": "",
+              "Text": "EmployerMailingCountryCode",
+              "profile": "Fixed3SpaceProfile"
+            },
+            {
+              "fieldLink": "",
+              "fieldDescription": "",
+              "Text": "EmployerMailingPostalCode",
+              "profile": "Fixed9LengthZip"
+            },
+            {
+              "fieldLink": "",
+              "fieldDescription": "",
+              "Text": "EmployerMailingPrimaryAddress",
+              "profile": "Fixed40Length"
+            },
+            {
+              "fieldLink": "",
+              "fieldDescription": "",
+              "Text": "EmployerMailingSecondaryAddress",
+              "profile": "Fixed40Length"
+            },
+            {
+              "fieldLink": "",
+              "fieldDescription": "",
+              "Text": "EmployerMailingStateCode",
+              "profile": "Fixed2Length"
+            },
+            {
+              "fieldLink": "",
+              "fieldDescription": "",
+              "Text": "Filler",
+              "profile": "Fixed50SpaceProfile"
+            },
+            {
+              "fieldLink": "f8a1690b554ed506ecbaf7b371d3902226a8a2728a8f58d305ce1487c101b151",
+              "fieldDescription": "Claim Search->EMPLOYEE->Employee Info->Position Code", //DB Upgrade
+              "Text": "Occupation Description",
+              "profile": "Fixed50SpaceProfile"
+            },
+            {
+              "fieldLink": "d10d87e2add259a2df6889b956b4a45d45becc8c9302c5eff6c6aeb7f5d73c22",
+              "fieldDescription": "Claim Search->Claim(DI/GC/PC/VA/WC/HC/LC) Supplemental->Claim Supplemental->EDI Denial Effective Date (DN0199)",
+              "Text": "Full Denial Effective Date",
+              "profile": "Fixed8LengthYYYYMMDDSpaceProfile"
+            },
+            {
+              "fieldLink": "",
+              "fieldDescription": "",
+              "Text": "Filler",
+              "profile": "Fixed163SpaceProfile"
+            },
+            {
+              "fieldLink": "d10d87e2add259a2775c8e4c548aed0f5d20ee73334df791b5735aa058aa7e21",
+              "fieldDescription": "Claim Search->Claim->Claim Info->Claim Status",
+              "Text": "Claim Status Code",
+              "profile": "Fixed1LengthShortCode"
+            },
+            {
+              "fieldLink": "d10d87e2add259a2775c8e4c548aed0f0a7cc1dd48f49c5bb70c32c68198f77c",
+              "fieldDescription": "Claim Search->Claim->Claim Info->Claim Type",
+              "Text": "Claim Type Code",
+              "profile": "Fixed1LengthShortCode"
+            },
+            {
+              "fieldLink": "d10d87e2add259a2df6889b956b4a45dd15ed853ea7f69230557d935caec8a7c",
+              "fieldDescription": "Claim Search->Claim(DI/GC/PC/VA/WC/HC/LC) Supplemental->Claim Supplemental->EDI Filing Late Reason (DN0077)",
+              "Text": "Late Reason Code",
+              "profile": "Fixed2Length"
+            },
+            {
+              "fieldLink": "d10d87e2add259a2df6889b956b4a45d9f1f8bbd692965b360e3d245c607ce41",
+              "fieldDescription": "Claim Search->Claim(DI/GC/PC/VA/WC/HC/LC) Supplemental->Claim Supplemental->EDI Salary Cntd.in Lieu of Compensation (DN0273)",
+              "Text": "Employer Paid Salary in Lieu of Compensation Indicator",
+              "profile": "Fixed1LengthShortCode"
+            },
+            {
+              "fieldLink": "",
+              "fieldDescription": "",
+              "Text": "filler",
+              "profile": "Fixed105SpaceProfile"
+            },
+            //Variable Segment
+            {
+              "fieldLink": "",
+              "fieldDescription": "",
+              "Text": "AccidentInjuryDescriptionNarrativesCount",
+              "profile": "Fixed2Pad0"
+            },
+            {
+              "fieldLink": "",
+              "fieldDescription": "",
+              "Text": "FullDenialReasonCount",
+              "profile": "Fixed2Pad0"
+            },
+            {
+              "fieldLink": "",
+              "fieldDescription": "",
+              "Text": "DenialReasonsNarrativesCount",
+              "profile": "Fixed2Pad0"
+            },
+            {
+              "fieldLink": "",
+              "fieldDescription": "",
+              "Text": "MCOCount",
+              "profile": "Fixed2Pad0"
+            },
+            {
+              "fieldLink": "",
+              "fieldDescription": "",
+              "Text": "WitnessesCount",
+              "profile": "Fixed2Pad0"
+            },
+            {
+              "fieldLink": "",
+              "fieldDescription": "",
+              "Text": "BodyPartsInjuredCount",
+              "profile": "Fixed2Pad0"
+            },
+            {
+              "fieldLink": "",
+              "fieldDescription": "",
+              "Text": "ChangeDataElementsCount",
+              "profile": "Fixed2Pad0"
+            },
+            {
+              "fieldLink": "",
+              "fieldDescription": "",
+              "Text": "CancelElementsCount",
+              "profile": "Fixed2Pad0"
+            },
+            {
+              "fieldLink": "",
+              "fieldDescription": "",
+              "Text": "filler",
+              "profile": "Fixed6Length"
+            },
+            {
+              "fieldLink": "d10d87e2add259a2df6889b956b4a45d45becc8c9302c5eff3e54aa6be2472f6",
+              "fieldDescription": "Claim Search->Claim(DI/GC/PC/VA/WC/HC/LC) Supplemental->Claim Supplemental->EDI Denial Reason 1",
+              "Text": "EdiDenialReason1",
+              "profile": "IgnoreFieldInExtract"
+            },
+            {
+              "fieldLink": "d10d87e2add259a2df6889b956b4a45d45becc8c9302c5efc418461a2f63438f",
+              "fieldDescription": "Claim Search->Claim(DI/GC/PC/VA/WC/HC/LC) Supplemental->Claim Supplemental->EDI Denial Reason 2",
+              "Text": "EdiDenialReason2",
+              "profile": "IgnoreFieldInExtract"
+            },
+            {
+              "fieldLink": "d10d87e2add259a2df6889b956b4a45d45becc8c9302c5ef935aa2693f61a227",
+              "fieldDescription": "Claim Search->Claim(DI/GC/PC/VA/WC/HC/LC) Supplemental->Claim Supplemental->EDI Denial Reason 3",
+              "Text": "EdiDenialReason3",
+              "profile": "IgnoreFieldInExtract"
+            },
+            {
+              "fieldLink": "d10d87e2add259a2df6889b956b4a45d45becc8c9302c5ef890bc2ba75b7fa6b",
+              "fieldDescription": "Claim Search->Claim(DI/GC/PC/VA/WC/HC/LC) Supplemental->Claim Supplemental->EDI Denial Reason 4",
+              "Text": "EdiDenialReason4",
+              "profile": "IgnoreFieldInExtract"
+            },
+            {
+              "fieldLink": "d10d87e2add259a2df6889b956b4a45d45becc8c9302c5efc89ffdaa04297633",
+              "fieldDescription": "Claim Search->Claim(DI/GC/PC/VA/WC/HC/LC) Supplemental->Claim Supplemental->EDI Denial Reason 5",
+              "Text": "EdiDenialReason5",
+              "profile": "IgnoreFieldInExtract"
+            },
+            {
+              "fieldLink": "d10d87e2add259a2df6889b956b4a45d45becc8c9302c5ef3e5b1ec0490ddf90",
+              "fieldDescription": "Claim Search->Claim(DI/GC/PC/VA/WC/HC/LC) Supplemental->Claim Supplemental->EDI Denial Description (DN0197)",
+              "Text": "DenialDescription",
+              "profile": "IgnoreFieldInExtract"
+            },
+            {
+              "fieldLink": "d10d87e2add259a2df6889b956b4a45dbbd0b2c68d862e8d559ef3e058848894",
+              "fieldDescription": "Claim Search->Claim(DI/GC/PC/VA/WC/HC/LC) Supplemental->Claim Supplemental->EDI MCO Code",
+              "Text": "MCOCode",
+              "profile": "IgnoreFieldInExtract"
+            },
+            {
+              "fieldLink": "f565d419006c2a54560715e7f2b3282bb02b5ef3a1ba7c4910e7306a19763475",
+              "fieldDescription": "Claim Search->EVENT->Event Info->Event Description",
+              "Text": "InjuryDescriptionNarrative",
+              "profile": "Fixed50SpaceProfile"
+            },
+            {
+              "fieldLink": "",
+              "fieldDescription": "",
+              "Text": "FullDenialReasonCodes",
+              "profile": "FixedMax10SpaceProfile"
+            },
+            {
+              "fieldLink": "",
+              "fieldDescription": "",
+              "Text": "DenialReasonsNarratives",
+              "profile": "FixedMax10SpaceProfile"
+            },
+            {
+              "fieldLink": "",
+              "fieldDescription": "",
+              "Text": "ManagedCareOrgDetails",
+              "profile": "Fixed144Length"
+            },
+            {
+              "fieldLink": "d10d87e2add259a27762293b8e73bd2aaf3447fb4d474089",
+              "fieldDescription": "Claim Search->Claim->Policy MCO Info->Policy MCO EID",
+              "Text": "McoEntity",
+              "profile": "IgnoreFieldInExtract"
+            },
+            {
+              "fieldLink": "",
+              "fieldDescription": "",
+              "Text": "WitnessesDetails",
+              "profile": "Fixed375Length"
+            },
+            {
+              "fieldLink": "d10d87e2add259a2df6889b956b4a45dea59da480ad66b6ba38610da705f1bc1f7b1950f6362a5d6",
+              "fieldDescription": "Claim Search->Claim(DI/GC/PC/VA/WC/HC/LC) Supplemental->Claim Supplemental->EDI Cancel Reason Code (DN0400)",
+              "Text": "CancelReasonCode",
+              "profile": "IgnoreFieldInExtract"
+            },
+            {
+              "fieldLink": "d10d87e2add259a2df6889b956b4a45dcaeec0a3856dd5ed39f20bb5bae77e86",
+              "fieldDescription": "Claim Search->Claim(DI/GC/PC/VA/WC/HC/LC) Supplemental->Claim Supplemental->EDI Jurisdiction Claim Number Related (DN0401)",
+              "Text": "JurisClaimNumber",
+              "profile": "IgnoreFieldInExtract"
+            },
+            {
+              "fieldLink": "d10d87e2add259a2df6889b956b4a45dea59da480ad66b6b113a1cea9df70228",
+              "fieldDescription": "Claim Search->Claim(DI/GC/PC/VA/WC/HC/LC) Supplemental->Claim Supplemental->EDI Cancel Reason Narrative (DN0402)",
+              "Text": "CancelReasonNarrative",
+              "profile": "IgnoreFieldInExtract"
+            },
+            {
+              "fieldLink": "",
+              "fieldDescription": "",
+              "Text": "CancelElementDetails",
+              "profile": "Fixed196Length"
+            },
+            {
+              "fieldLink": "",
+              "fieldDescription": "",
+              "Text": "",
+              "profile": ""
+            },
+            {
+              "fieldLink": "",
+              "fieldDescription": "",
+              "Text": "",
+              "profile": ""
+            }
+          ],
+          "searchFields": [
+            {
+              "fieldLink": "d10d87e2add259a2775c8e4c548aed0f37d2fc41510d67de",
+              "fieldDescription": "Claim Search->Claim Info->Claim Id",
+              "Text": "ClaimId"
+            },
+            {
+              "fieldLink": "d10d87e2add259a26e82e342f330f8690c2ab5d095ff3ca9ae3110bfdc0094f9",
+              "fieldDescription": "Claim Search->Claim->Claim Info->Claim Date",
+              "Text": "ClaimDate"
+            },
+            {
+              "fieldLink": "f565d419006c2a54c36e54d73f8168c61a0f62e34d34b8c951732df0e143de5f",
+              "fieldDescription": "Claim Search->EVENT->Event Info->Event Date",
+              "Text": "EventDate"
+            }
+          ]
+        }
+      ],
+      "trailerRecords": [
+        {
+          "trailerfields": [
+            {
+              "key": "ConstantTrailerTR2",
+              "source": "",
+              "fieldLink": "",
+              "profile": "DefaultConstantTrailerTR2"
+            },
+            {
+              "key": "TotalParentChildCount",
+              "source": "ExtractList",
+              "fieldLink": "",
+              "ValueFn": "count",
+              "profile": "Fixed9Pad0"
+            },
+            {
+              "key": "RecordCount",
+              "source": "ExtractList",
+              "fieldLink": "",
+              "ValueFn": "parentcount",
+              "profile": "Fixed9Pad0"
+            }
+          ]
+        }
+      ]
     }
   },
   "ApiLink": {
@@ -11705,6 +13127,136 @@
       "ConstantValue999": {
         "length": 3,
         "DefaultValue": "999"
+      },
+      "DefaultConstantHeaderHD1": { 
+        "length": 3,
+        "DefaultValue": "HD1"
+      },
+      "DefaultConstant148Element": {
+        "length": 3,
+        "DefaultValue": "148"
+      },
+      "DefaultConstantR21Element": {
+        "length": 3,
+        "DefaultValue": "R21"
+      },
+      "DefaultConstantTrailerTR2": {
+        "length": 3,
+        "DefaultValue": "TR2"
+      },
+      "Fixed14DateTimeFormat": {
+        "length": 14
+      },
+      "DefaultConstantReleaseNumber3": {
+        "length": 1,
+        "DefaultValue": "3"
+      },
+      "DefaultConstantVersionNumber1": {
+        "length": 1,
+        "DefaultValue": "1"
+      },
+      "DefaultConstantVersionNumber0": {
+        "length": 1,
+        "DefaultValue": "0"
+      },
+      "Filler129": {
+        "length": 129,
+        "chartoappend": " ",
+        "position": "append"
+      },
+      "Fixed120Length": {
+        "length": 120,
+        "chartoappend": " ",
+        "position": "append"
+      },
+      "Fixed150SpaceProfile": {
+        "length": 150,
+        "chartoappend": " ",
+        "position": "append"
+      },
+      "Fixed399Length": {
+        "length": 39,
+        "chartoappend": " ",
+        "position": "append"
+      },
+      "Fixed61Length": {
+        "length": 61,
+        "chartoappend": " ",
+        "position": "append"
+      },
+      "Fixed1LengthShortCode": {
+        "length": 1,
+        "chartoappend": " ",
+        "position": "append",
+        "displayshortcodeonly": true
+      },
+      "EDICurrencyLength10": {
+        "length": 10,
+        "chartoappend": " ",
+        "position": "append",
+        "WholeNumberLength": 8,
+        "FractionLength": 2,
+        "datatype": "number",
+        "MaxLength": 9,
+        //"invalidNumberFormat": "##########",
+        "fallbackpropertyname": ""
+      },
+      "Fixed23SpaceProfile": {
+        "length": 23,
+        "chartoappend": " ",
+        "position": "append"
+      },
+      "Fixed105SpaceProfile": {
+        "length": 105,
+        "chartoappend": " ",
+        "position": "append"
+      },
+      "Fixed163SpaceProfile": {
+        "length": 163,
+        "chartoappend": " ",
+        "position": "append"
+      },
+      "Fixed3LengthShortCode": {
+        "length": 3,
+        "chartoappend": " ",
+        "position": "append",
+        "displayshortcodeonly": true
+      },
+      "Fixed90SpaceProfile": {
+        "length": 90,
+        "chartoappend": " ",
+        "position": "append"
+      },
+      "DefaultConstantR21DN0184Element": { //Pranav
+        "length": 1,
+        "DefaultValue": "I"
+      },
+      "Fixed8LengthYYYYMMDDSpaceProfile": {
+        "length": 8,
+        "dateformat": "yyyyMMdd",
+        "chartoappend": " ",
+        "position": "append"
+      },
+      "FixedMax10SpaceProfile": {
+        "length": 10
+      },
+      "Fixed2Pad0": {
+        "length": 2,
+        "chartoappend": "0",
+        "position": "prepend",
+        "lefttrim": true
+      },
+      "Fixed144Length": {
+        "length": 144,
+        "position": "append"
+      },
+      "Fixed375Length": {
+        "length": 375,
+        "position": "append"
+      },
+      "Fixed196Length": {
+        "length": 196,
+        "position": "append"
       }
 
     }

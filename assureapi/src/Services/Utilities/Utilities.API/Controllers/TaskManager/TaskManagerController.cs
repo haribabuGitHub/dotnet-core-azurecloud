@@ -429,6 +429,24 @@ namespace Utilities.API.Controllers.Taskmanager
                                         scheduler.View = Newtonsoft.Json.JsonConvert.DeserializeObject(Convert.ToString(sw).Replace("$$^^$$,", string.Empty));
                                         return this.Ok(scheduler);
                                     }
+
+                                case "edi-us":
+                                    {
+                                        int optionSetId = 0;
+                                        taskTypeText = taskManagerHelper.GetTaskNameForSchedulerXML(taskTypeText, subTaskType);
+                                        viewXmlDoc.LoadXml(taskManagerHelper.GetXmlSchedulerTask(taskTypeText, this.UserLogin));
+                                        XDocument document = XDocument.Parse(viewXmlDoc.InnerXml);
+                                        JobsImplementation obj2 = new JobsImplementation(document);
+                                        xsltArgs.AddExtensionObject("urn:UXImpl", obj2);
+                                        EdiUSHelper ediHelper = new EdiUSHelper();
+                                        EdiUS ediUS = ediHelper.GetEdiUSData(optionSetId, this.UserLogin, subTaskType, configName);
+                                        DataIntegratorScheduler<EdiUS> scheduler = new DataIntegratorScheduler<EdiUS>(ediUS);
+                                        scheduler.Models.Options.Links = this.UpdateLinks("ediUS");
+                                        this.XslJsonTransform.Transform(document.CreateReader(), xsltArgs, sw);
+                                        scheduler.View = Newtonsoft.Json.JsonConvert.DeserializeObject(Convert.ToString(sw).Replace("$$^^$$,", string.Empty));
+                                        return this.Ok(scheduler);
+                                    }
+
                                 default:
                                     {
                                         return this.Ok(true);

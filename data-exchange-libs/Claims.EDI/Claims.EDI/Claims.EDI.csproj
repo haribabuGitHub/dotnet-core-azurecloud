@@ -1,0 +1,24 @@
+﻿<Project Sdk="Microsoft.NET.Sdk.Web">
+
+	<PropertyGroup>
+		<TargetFramework>$(NetCoreTargetVersion)</TargetFramework>
+		<OutputType>Library</OutputType>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<PackageReference Include="Microsoft.VisualStudio.Azure.Containers.Tools.Targets" Version="$(MicrosoftVisualStudioAzureContainersToolsTargets)" />
+	</ItemGroup>
+	<ItemGroup>
+		<AdditionalFiles Include="..\..\assureapi\src\.sonarlint\cfmanager\CSharp\SonarLint.xml" Link="SonarLint.xml" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\..\..\common-libs\Claims.Common\Claims.Common.csproj" />
+		<ProjectReference Include="..\..\..\common-libs\Claims.Security\Claims.Security.csproj" />
+		<ProjectReference Include="..\..\Claims.ImportExtract.Models\Claims.ImportExtract.Models.csproj" />
+		<ProjectReference Include="..\..\Claims.ExtractTool\Claims.ExtractTool.csproj" />
+		<ProjectReference Include="..\Jurisdictional_PA\Jurisdictional_PA.csproj" />
+
+	</ItemGroup>
+
+</Project>

@@ -782,6 +782,10 @@ namespace Utilities.API.Helpers.LocalizationSetup
                     taskPrefix.Add("Claims.Scheduler.ExtractTool");
                     taskPrefix.Add("Claims.Scheduler.HR_Interface");
                     break;
+                case "EDI-US-EXTRACT":
+                    taskPrefix.Add("Claims.Scheduler.ExtractTool");
+                    taskPrefix.Add("Claims.Scheduler.EDI");
+                    break;
             }
 
             return taskPrefix;

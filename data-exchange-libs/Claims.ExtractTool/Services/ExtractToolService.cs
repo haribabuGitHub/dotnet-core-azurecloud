@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Net.Http;
+using System.Reflection;
 using Claims.Common;
 using Claims.ExtractTool.Interfaces;
 using Claims.ExtractTool.Models;
@@ -134,6 +135,8 @@ namespace Claims.ExtractTool.Services
                         _mapping.ExportDetails = new List<ExportDetails>();
                         _mapping.ExportDetails.Add(exDetails);
                     }
+
+                    _mapping.InHouseValidation ??= new InHouseValidationDetails();
 
                     _mapping.ExportDetails.ForEach(exportType =>
                     {
@@ -444,6 +447,7 @@ namespace Claims.ExtractTool.Services
                 }
 
                 ProcessPostExtractEvents(list, _mapping);
+                _helper.ExtractRecordsDetailsProcessLogs(list);//Pranav
                 WriteDocument(_mapping, ExportFormmaters);
             }
             else
@@ -543,6 +547,8 @@ namespace Claims.ExtractTool.Services
         }
         private RuleEngine ProcessPreExtractEvents(AssureClaimsResponse<SearchResult> result, Mapping _mapping, Dictionary<string, AssureClaimsResponse<SearchResult>> dChildSearchResultList)
         {
+            RuleEngine ruleEngineObj = new();
+            
             if (_mapping.PreExtractRuleEngine)
             {
                 var ruleEnginePreExtract = new RuleEngine
@@ -551,17 +557,48 @@ namespace Claims.ExtractTool.Services
                     ResultList = result.Response.List,
                     Errors = new Dictionary<string, List<string>>(),
                     tmpRuleEngineObject = tmpRuleEngineObject,
-                    Mapping= _mapping,
+                    Mapping = _mapping,
                     ChildResultList = GetChildResultList(dChildSearchResultList)
                 };
                 ruleEnginePreExtract.Errors.Add("PreExtractValidationErrors", new List<string>());
-                return _claimsService.CallRiskmasterAPI<RuleEngine>("/extracttoolpreextract", HttpMethod.Post, ruleEnginePreExtract).Result;
+                ruleEngineObj =  _claimsService.CallRiskmasterAPI<RuleEngine>("/extracttoolpreextract", HttpMethod.Post, ruleEnginePreExtract).Result;
             }
-            else
+            if (_mapping.InHouseValidation.ApplyInHouseValidation)
             {
-                return null;
+                var inHouseRuleEngineObj = new RuleEngine
+                {
+                    OptionSet = _Globals.OptionSet,
+                    ResultList = ruleEngineObj.ResultList,
+                    Errors = new Dictionary<string, List<string>>(),
+                    tmpRuleEngineObject = tmpRuleEngineObject,
+                    Mapping = _mapping,
+                    ChildResultList = ruleEngineObj.ChildResultList
+                };
+                ruleEngineObj = InHouseValidationEvents(inHouseRuleEngineObj, _mapping);
             }
-        }        
+            return ruleEngineObj;
+        }
+
+        private RuleEngine InHouseValidationEvents(RuleEngine ruleEnginePreExtract, Mapping _mapping)//Pranav
+        {
+            try
+            {
+                Assembly assembly = Assembly.LoadFrom(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, $"Claims.{_mapping.InHouseValidation.AssemblyName.ToUpper()}.dll"));
+                Type type = assembly.GetType($"Claims.{_mapping.InHouseValidation.AssemblyName.ToUpper()}.{_mapping.InHouseValidation.AssemblyName}", true);
+                MethodInfo method = type.GetMethod("Execute");
+                object[] parms = { ruleEnginePreExtract, _Globals };
+                object classObject = Activator.CreateInstance(type, parms);
+
+                return (RuleEngine)method.Invoke(classObject, new object[] { });
+            }
+
+            catch (Exception e)
+            {
+                Exception ex = new Exception(string.Format(Globalization.GetString("Claims.Scheduler.ExtractTool.InHouseValidationError", Convert.ToInt32(_Globals.ClientId), _Globals.LanguageCode), e.Message));
+                throw ex;
+            }
+            
+        }
         private void ProcessPostExtractEvents(JArray list, Mapping _mapping)
         {
             if (_mapping.PostExtractRuleEngine)

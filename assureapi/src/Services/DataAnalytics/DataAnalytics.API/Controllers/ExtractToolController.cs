@@ -29,18 +29,20 @@ namespace DataAnalytics.API.Controllers
         private readonly IConfiguration configKeys;
         private readonly LinkGenerator linkGenerator;
         private readonly IHttpContextAccessor httpContextAccessor;
+        private readonly ConnectionStrings ConnectionStringKeys;
 
         /// <summary>
         /// Initializes a new instance of the <see cref="ExtractToolController"/> class.
         /// </summary>
         /// <param name="logger">logger.</param>
         /// <param name="configuration">configuration.</param>
-        public ExtractToolController(ILogger<ExtractToolController> logger, IConfiguration configuration, LinkGenerator generator, IHttpContextAccessor httpContextAccessor)
+        public ExtractToolController(ILogger<ExtractToolController> logger, IConfiguration configuration, LinkGenerator generator, IHttpContextAccessor httpContextAccessor, ConnectionStrings connectionStrings)
         {
             this.logger = logger;
             this.configKeys = configuration;
             this.linkGenerator = generator;
             this.httpContextAccessor = httpContextAccessor;
+            this.ConnectionStringKeys = connectionStrings;
         }
 
         /// <summary>
@@ -70,7 +72,7 @@ namespace DataAnalytics.API.Controllers
                 { "optionset", JsonConvert.SerializeObject(model.OptionSet) }
             };
             ExtractToolConsumer Consumer = new ExtractToolConsumer();
-            return new OkObjectResult(Consumer.InitiateExtractProcess(dict, this.logger));
+            return new OkObjectResult(Consumer.InitiateExtractProcess(dict, this.logger, this.ConnectionStringKeys, this.configKeys));
         }
 
         /// <summary>
