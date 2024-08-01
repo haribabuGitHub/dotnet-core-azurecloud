@@ -116,9 +116,6 @@ namespace Utilities.Application.Models.TaskManager
         [OptionsetPropertyAttribute]
         public List<Codes> SelectedStatesList { get; set; } = new List<Codes>();
 
-        [OptionsetPropertyAttribute]
-        public DASupplementals DynamicSupplementals { get; set; }
-
     }
 
 }
