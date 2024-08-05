@@ -24,10 +24,7 @@
     using Claims.Scheduler.AdjusterTransfer.Interface;
     using Claims.Security.Encryption;
     using System.IO;
-    using System.Runtime.CompilerServices;
     using System.Text.Json;
-    using Newtonsoft.Json.Linq;
-    using Microsoft.IdentityModel.Tokens;
     public class AdjusterTransfer
     {
         #region variable declaration
