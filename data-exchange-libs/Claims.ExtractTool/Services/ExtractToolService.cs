@@ -583,7 +583,7 @@ namespace Claims.ExtractTool.Services
         {
             try
             {
-                Assembly assembly = Assembly.LoadFrom(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, $"Claims.{_mapping.InHouseValidation.AssemblyName.ToUpper()}.dll"));
+                Assembly assembly = Assembly.Load($"Claims.{_mapping.InHouseValidation.AssemblyName.ToUpper()}");
                 Type type = assembly.GetType($"Claims.{_mapping.InHouseValidation.AssemblyName.ToUpper()}.{_mapping.InHouseValidation.AssemblyName}", true);
                 MethodInfo method = type.GetMethod("Execute");
                 object[] parms = { ruleEngine, _Globals, processEvent };
