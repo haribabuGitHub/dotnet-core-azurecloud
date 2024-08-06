@@ -1,7 +1,8 @@
 ﻿using Claims.ExtractTool.Interfaces;
 using Claims.ImportExtract.Models;
 using System.Collections.Generic;
-
+using Claims.Models;
+using Microsoft.Extensions.Configuration;
 namespace Claims.ExtractTool.Models
 {
     public class Globals
@@ -83,7 +84,8 @@ namespace Claims.ExtractTool.Models
         public List<SchedulerJobStatusCodes> ExtractToolCompletionCodes { get; set; } = new List<SchedulerJobStatusCodes>();
         public List<string> ExtractValidationLogKeys { get; set; } = new List<string>{"preExtractValidationLogs", "postExtractValidationLogs"};
         public List<string> ExtractInformationLogKeys { get; set; } = new List<string>{ "preExtractInformationLogs", "postExtractInformationLogs" };
-		
+		public ConnectionStrings ConnectionStrings { get; set; }
+        public IConfiguration Configuration { get; set; }
 		/// <summary>
         /// Gets or Sets the Last Run Date For the Option Set.
         /// </summary>

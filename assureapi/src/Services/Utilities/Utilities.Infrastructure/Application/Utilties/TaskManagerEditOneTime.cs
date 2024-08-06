@@ -1176,6 +1176,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor{
                 case "ppy":
                 case "pus":
                 case "hr_interface":
+                case "edi-us":
                     if (SubTaskValue.ToUpper() == "EXTRACT")
                     {
                         oNode.SetAttribute("Name", "ExtractTool");

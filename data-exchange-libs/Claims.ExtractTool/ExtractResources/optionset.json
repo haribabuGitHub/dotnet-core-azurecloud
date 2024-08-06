@@ -4216,5 +4216,148 @@
 				]
 			}
 		]
+	},
+	"EDI-FROI_REL_31": {
+		"OptionSetArray": [
+			{
+				"Identifier": null,
+				"Module": null,
+				"SubModule": null,
+				"optionSetExtractRecordsDetails": [
+					{
+						"ExtractIdentifier": "148",
+						"FilterCriteria": [
+							{
+								"SearchFields": [
+									{
+										"StartCurrency": null,
+										"EndCurrency": null,
+										"StartDate": null,
+										"EndDate": null,
+										"StartTime": null,
+										"EndTime": null,
+										"Type": null,
+										"SearchInputValue": null,
+										"CodeValues": [
+											{
+												"ShortCode": "",
+												"CodeId": "243"
+											}
+										],
+										"FieldLink": "d10d87e2add259a2736fb91225aaad719f51e14c8108d06e6f48db19d014a7f6",
+										"Operation": "=",
+										"Text": null,
+										"CodeList": null,
+										"FieldDescription": "Claim Search->Claim->Claim Info->Line of Business",
+										"SearchInputArray": null,
+										"CodeTable": "LINE_OF_BUSINESS"
+									},
+									{
+										"StartCurrency": null,
+										"EndCurrency": null,
+										"StartDate": "20240415",
+										"EndDate": "20240430",
+										"StartTime": null,
+										"EndTime": null,
+										"Type": null,
+										"SearchInputValue": null,
+										"CodeValues": null,
+										"FieldLink": "d10d87e2add259a26e82e342f330f8690c2ab5d095ff3ca9ae3110bfdc0094f9",
+										"Operation": "BETWEEN",
+										"Text": null,
+										"CodeList": null,
+										"FieldDescription": "Claim Search->Claim->Claim Info->Claim Date",
+										"SearchInputArray": null,
+										"CodeTable": null
+									}
+								],
+								"DisplayFields": [],
+								"AdditionalSettings": [
+									{
+										"Key": "FileName",
+										"Value": "test"
+									},
+									{
+										"Key": "TestExport",
+										"Value": true
+									},
+									{
+										"Key": "TestProdIndicator",
+										"Value": "T"
+									}
+								]
+							}
+						]
+					},
+					{
+						"ExtractIdentifier": "R21",
+						"FilterCriteria": [
+							{
+								"SearchFields": [
+									{
+										"StartCurrency": null,
+										"EndCurrency": null,
+										"StartDate": null,
+										"EndDate": null,
+										"StartTime": null,
+										"EndTime": null,
+										"Type": null,
+										"SearchInputValue": null,
+										"CodeValues": [
+											{
+												"ShortCode": "",
+												"CodeId": "243"
+											}
+										],
+										"FieldLink": "d10d87e2add259a2736fb91225aaad719f51e14c8108d06e6f48db19d014a7f6",
+										"Operation": "=",
+										"Text": null,
+										"CodeList": null,
+										"FieldDescription": "Claim Search->Claim->Claim Info->Line of Business",
+										"SearchInputArray": null,
+										"CodeTable": "LINE_OF_BUSINESS"
+									},
+									{
+										"StartCurrency": null,
+										"EndCurrency": null,
+										"StartDate": "20240415",
+										"EndDate": "20240430",
+										"StartTime": null,
+										"EndTime": null,
+										"Type": null,
+										"SearchInputValue": null,
+										"CodeValues": null,
+										"FieldLink": "d10d87e2add259a26e82e342f330f8690c2ab5d095ff3ca9ae3110bfdc0094f9",
+										"Operation": "BETWEEN",
+										"Text": null,
+										"CodeList": null,
+										"FieldDescription": "Claim Search->Claim->Claim Info->Claim Date",
+										"SearchInputArray": null,
+										"CodeTable": null
+									}
+								],
+								"DisplayFields": [],
+								"AdditionalSettings": [
+									{
+										"Key": "FileName",
+										"Value": "test"
+									},
+									{
+										"Key": "TestExport",
+										"Value": true
+									},
+									{
+										"Key": "TestProdIndicator",
+										"Value": "T"
+									}
+								]
+							}
+						]
+					}
+				],
+				"DiarySettings": null,
+				"IgnoreSearchExecution": false
+			}
+		]
 	}
 }

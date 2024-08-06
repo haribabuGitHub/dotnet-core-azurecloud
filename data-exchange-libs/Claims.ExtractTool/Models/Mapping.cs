@@ -16,6 +16,7 @@ namespace Claims.ExtractTool.Models
         public bool PostExtractRuleEngine { get; set; }
         public bool PreExtractRuleEngine { get; set; }
         public bool UpdateSearchCriteriaRuleEngine { get; set; }
+		public InHouseValidationDetails InHouseValidation { get; set; }
         public ExtractPatternDetails ExtractPattern { get; set; }
         public List<ExtractRecord> ExtractRecordsDetails { get; set; }
 

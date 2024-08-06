@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Net.Http;
+using System.Reflection;
 using Claims.Common;
 using Claims.ExtractTool.Interfaces;
 using Claims.ExtractTool.Models;
@@ -134,6 +135,8 @@ namespace Claims.ExtractTool.Services
                         _mapping.ExportDetails = new List<ExportDetails>();
                         _mapping.ExportDetails.Add(exDetails);
                     }
+
+                    _mapping.InHouseValidation ??= new InHouseValidationDetails();
 
                     _mapping.ExportDetails.ForEach(exportType =>
                     {
@@ -443,7 +446,8 @@ namespace Claims.ExtractTool.Services
                     ProcessDataManipulation(list, _mapping, ExportFormmaters, ChildList);
                 }
 
-                ProcessPostExtractEvents(list, _mapping);
+                ProcessPostExtractEvents(list, _mapping, ChildList);
+                _helper.ExtractRecordsDetailsProcessLogs(list);
                 WriteDocument(_mapping, ExportFormmaters);
             }
             else
@@ -543,6 +547,8 @@ namespace Claims.ExtractTool.Services
         }
         private RuleEngine ProcessPreExtractEvents(AssureClaimsResponse<SearchResult> result, Mapping _mapping, Dictionary<string, AssureClaimsResponse<SearchResult>> dChildSearchResultList)
         {
+            RuleEngine ruleEngineObj = new();
+            
             if (_mapping.PreExtractRuleEngine)
             {
                 var ruleEnginePreExtract = new RuleEngine
@@ -551,19 +557,52 @@ namespace Claims.ExtractTool.Services
                     ResultList = result.Response.List,
                     Errors = new Dictionary<string, List<string>>(),
                     tmpRuleEngineObject = tmpRuleEngineObject,
-                    Mapping= _mapping,
+                    Mapping = _mapping,
                     ChildResultList = GetChildResultList(dChildSearchResultList)
                 };
                 ruleEnginePreExtract.Errors.Add("PreExtractValidationErrors", new List<string>());
-                return _claimsService.CallRiskmasterAPI<RuleEngine>("/extracttoolpreextract", HttpMethod.Post, ruleEnginePreExtract).Result;
+                ruleEngineObj =  _claimsService.CallRiskmasterAPI<RuleEngine>("/extracttoolpreextract", HttpMethod.Post, ruleEnginePreExtract).Result;
             }
-            else
+            if (_mapping.InHouseValidation.ApplyInHouseValidation)
             {
-                return null;
+                var inHouseRuleEngineObj = new RuleEngine
+                {
+                    OptionSet = _Globals.OptionSet,
+                    ResultList = ruleEngineObj.ResultList,
+                    Errors = new Dictionary<string, List<string>>(),
+                    tmpRuleEngineObject = tmpRuleEngineObject,
+                    Mapping = _mapping,
+                    ChildResultList = ruleEngineObj.ChildResultList
+                };
+                ruleEngineObj = InHouseValidationEvents(inHouseRuleEngineObj, _mapping, Enums.InHouseValidationExtractEvents.PREEXTRACT);
             }
-        }        
-        private void ProcessPostExtractEvents(JArray list, Mapping _mapping)
+            return ruleEngineObj;
+        }
+
+        private RuleEngine InHouseValidationEvents(RuleEngine ruleEngine, Mapping _mapping, Enum processEvent)//Pranav
         {
+            try
+            {
+                Assembly assembly = Assembly.LoadFrom(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, $"Claims.{_mapping.InHouseValidation.AssemblyName.ToUpper()}.dll"));
+                Type type = assembly.GetType($"Claims.{_mapping.InHouseValidation.AssemblyName.ToUpper()}.{_mapping.InHouseValidation.AssemblyName}", true);
+                MethodInfo method = type.GetMethod("Execute");
+                object[] parms = { ruleEngine, _Globals, processEvent };
+                object classObject = Activator.CreateInstance(type, parms);
+
+                return (RuleEngine)method.Invoke(classObject, new object[] { });
+            }
+
+            catch (Exception e)
+            {
+                Exception ex = new Exception(string.Format(Globalization.GetString("Claims.Scheduler.ExtractTool.InHouseValidationError", Convert.ToInt32(_Globals.ClientId), _Globals.LanguageCode), e.Message));
+                throw ex;
+            }
+            
+        }
+        private void ProcessPostExtractEvents(JArray list, Mapping _mapping, dynamic childList)
+        {
+            RuleEngine ruleEngineObj = new();
+
             if (_mapping.PostExtractRuleEngine)
             {
                 var ruleEnginePostExtract = new RuleEngine
@@ -575,18 +614,33 @@ namespace Claims.ExtractTool.Services
                     Errors = new Dictionary<string, List<string>>()
                 };
                 ruleEnginePostExtract.Errors.Add("PostExtractValidationErrors", new List<string>());
-                var reResponsePostExtract = _claimsService.CallRiskmasterAPI<RuleEngine>("/extracttoolpostextract", HttpMethod.Post, ruleEnginePostExtract).Result;
-                if (reResponsePostExtract != null && reResponsePostExtract.Errors != null && reResponsePostExtract.Errors.Count > 0)
-                {
-                    if (reResponsePostExtract.Errors.ContainsKey("validationerrors"))
-                    {
-                    _logService.AddProcessLog(Globalization.GetString("Claims.Scheduler.ExtractTool.PostExtractEvents", Convert.ToInt32(_Globals.ClientId), _Globals.LanguageCode) + _helper.GetCommaSeparatedString(GetScriptErrors(reResponsePostExtract.Errors)),(int)LogType.Error);
-                    }
-                    AddScriptValidationLogs(reResponsePostExtract.Errors);
-                    AddScriptInformationLogs(reResponsePostExtract.Errors);
 
+                ruleEngineObj = _claimsService.CallRiskmasterAPI<RuleEngine>("/extracttoolpostextract", HttpMethod.Post, ruleEnginePostExtract).Result;
+            }
+
+            if (_mapping.InHouseValidation.ApplyInHouseValidation)
+            {
+                var inHouseRuleEngineObj = new RuleEngine
+                {
+                    OptionSet = _Globals.OptionSet,
+                    ResultList = ruleEngineObj.ResultList,
+                    tmpRuleEngineObject = tmpRuleEngineObject,
+                    Mapping = _mapping,
+                    ChildResultList = childList
+                };
+                ruleEngineObj = InHouseValidationEvents(inHouseRuleEngineObj, _mapping, Enums.InHouseValidationExtractEvents.POSTEXTRACT);
+            }
+
+            if (ruleEngineObj != null && ruleEngineObj.Errors != null && ruleEngineObj.Errors.Count > 0)
+            {
+                if (ruleEngineObj.Errors.ContainsKey("validationerrors"))
+                {
+                    _logService.AddProcessLog(Globalization.GetString("Claims.Scheduler.ExtractTool.PostExtractEvents", Convert.ToInt32(_Globals.ClientId), _Globals.LanguageCode) + _helper.GetCommaSeparatedString(GetScriptErrors(ruleEngineObj.Errors)), (int)LogType.Error);
                 }
-            }   
+                AddScriptValidationLogs(ruleEngineObj.Errors);
+                AddScriptInformationLogs(ruleEngineObj.Errors);
+
+            }
         }
         private void ProcessDataManipulation(JArray list, Mapping _mapping, Dictionary<string, IFormatterService> ExportFormmaters, dynamic ChildList)
         {

@@ -107,5 +107,20 @@ namespace Utilities.API.Helpers.TaskManager
         /// HRConst Constant.
         /// </summary>
         public const string HRConst = "HR_Interface";
+
+        /// <summary>
+        /// EDI US Constant.
+        /// </summary>
+        public const string EdiUSConst = "EDI-US";
+
+        /// <summary>
+        /// EDI US 148 Element Constant.
+        /// </summary>
+        public const string EdiUSElement148 = "148";
+
+        /// <summary>
+        /// EDI US R21 Element Constant.
+        /// </summary>
+        public const string EdiUSElementR21 = "R21";
     }
 }

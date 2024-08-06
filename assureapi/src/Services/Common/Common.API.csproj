@@ -73,6 +73,7 @@
     <ProjectReference Include="..\Search\Search.API\Search.API.csproj" />
     <ProjectReference Include="..\Settings\Settings.API.csproj" />
     <ProjectReference Include="..\Utilities\Utilities.API\Utilities.API.csproj" />
+    <ProjectReference Include="..\..\..\..\data-exchange-libs\Claims.EDI\Claims.EDI\Claims.EDI.csproj" />
   </ItemGroup>
   
   <ItemGroup>

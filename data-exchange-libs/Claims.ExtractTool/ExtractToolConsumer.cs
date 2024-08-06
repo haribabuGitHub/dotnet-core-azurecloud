@@ -16,6 +16,7 @@ using Claims.Security.Encryption;
 using System.Diagnostics;
 using Claims.ImportExtract.Models;
 using System.Net;
+using Claims.Models;
 
 namespace Claims.ExtractTool
 {
@@ -30,7 +31,7 @@ namespace Claims.ExtractTool
             dictGlobals = new Dictionary<string, string>();
         }
         
-        public IDictionary<string, ExtractToolResponse> InitiateExtractProcess(Dictionary<string, string> DicParms, ILogger jobLogger)
+        public IDictionary<string, ExtractToolResponse> InitiateExtractProcess(Dictionary<string, string> DicParms, ILogger jobLogger, ConnectionStrings connectionStrings = null, IConfiguration configuration = null)
         {
             this._jobLogger = jobLogger;
             LogService logService = null;
@@ -39,6 +40,8 @@ namespace Claims.ExtractTool
             {
                 oGlobals.ClientId = GetValueFromDictionary(DicParms, "clientid");
                 oGlobals.LanguageCode = GetValueFromDictionary(DicParms, "languageCode");
+                oGlobals.ConnectionStrings = connectionStrings;
+                oGlobals.Configuration = configuration;
                 Initialize();
                 if (_jobLogger != null)
                 {

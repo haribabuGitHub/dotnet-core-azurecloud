@@ -215,6 +215,8 @@ namespace Claims.ExtractTool.Services
                         return GetValueFromExtractListForSum(FieldLink, List).ToString();
                     case "count":
                         return GetValueFromExtractListForTotalCount(List, ChildList).ToString();
+                    case "parentcount":
+                        return GetValueFromExtractListForParentCount(List).ToString();
                     default:
                         return string.Empty;
                 }
@@ -1058,6 +1060,26 @@ namespace Claims.ExtractTool.Services
             AssignedUserList.Add(objuser);
 
             return AssignedUserList;
+        }
+
+        private static int GetValueFromExtractListForParentCount(JArray List)
+        {
+            int parentCnt = 0;
+            if (List != null && List.Count > 0)
+            {
+                parentCnt = List.Count(x => x["IsValidRecord"].ToString().Equals(bool.TrueString, StringComparison.CurrentCultureIgnoreCase));
+            }
+
+            return parentCnt;
+        }
+
+        public void ExtractRecordsDetailsProcessLogs(JArray List)
+        {
+            LogService.AddProcessLog(Globalization.GetString("Claims.Scheduler.ExtractTool.RecordsProcessed", Convert.ToInt32(_globals.ClientId), _globals.LanguageCode) + List.Count, (int)LogType.Information);
+
+            LogService.AddProcessLog(Globalization.GetString("Claims.Scheduler.ExtractTool.RecordsFailed", Convert.ToInt32(_globals.ClientId), _globals.LanguageCode) + List.Count(item => item["IsValidRecord"].ToString().Equals(bool.FalseString, StringComparison.CurrentCultureIgnoreCase)), (int)LogType.Information);
+
+            LogService.AddProcessLog(Globalization.GetString("Claims.Scheduler.ExtractTool.RecordsExtracted", Convert.ToInt32(_globals.ClientId), _globals.LanguageCode) + List.Count(item => item["IsValidRecord"].ToString().Equals(bool.TrueString, StringComparison.CurrentCultureIgnoreCase)), (int)LogType.Information);
         }
     }
 

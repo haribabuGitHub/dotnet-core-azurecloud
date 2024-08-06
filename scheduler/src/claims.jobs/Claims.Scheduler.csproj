@@ -56,6 +56,7 @@
     <ProjectReference Include="..\..\..\common-libs\Claims.DataModel\Claims.DataModel.csproj" />
     <ProjectReference Include="..\..\..\common-libs\Claims.Models\Claims.Models.csproj" />
     <ProjectReference Include="..\..\..\common-libs\Claims.Security\Claims.Security.csproj" />
+    <ProjectReference Include="..\..\..\data-exchange-libs\Claims.EDI\Claims.EDI\Claims.EDI.csproj" />
     <ProjectReference Include="..\BESScheduler\Claims.Scheduler.BESScheduler.csproj" />
     <ProjectReference Include="..\Claims.Scheduler.ClaimBalancing\Claims.Scheduler.ClaimBalancing.csproj" />
 	<ProjectReference Include="..\Claims.Scheduler.AdjusterTransfer\Claims.Scheduler.AdjusterTransfer.csproj" />

@@ -27,28 +27,6 @@ namespace Utilities.API.Helpers.TaskManager
     public class TenMiscHelper : ITenMisc
     {
         /// <summary>
-        /// Sets the org level.
-        /// </summary>
-        /// <param name="orgEntityTblId">The org entity table identifier.</param>
-        /// <returns>Org Level.</returns>
-        public static string SetOrgLevel(string orgEntityTblId)
-        {
-            var setOrgLevel = orgEntityTblId switch
-            {
-                "1005" => "CLIENT_EID",
-                "1006" => "COMPANY_EID",
-                "1007" => "OPERATION_EID",
-                "1008" => "REGION_EID",
-                "1009" => "DIVISION_EID",
-                "1010" => "LOCATION_EID",
-                "1011" => "FACILITY_EID",
-                "1012" => "DEPARTMENT_EID",
-                _ => "DEPARTMENT_EID",
-            };
-            return setOrgLevel;
-        }
-
-        /// <summary>
         /// Get 1099 Data.
         /// </summary>
         /// <param name="optionsetId">optionsetId.</param>
@@ -798,11 +776,11 @@ namespace Utilities.API.Helpers.TaskManager
                 int orgTableId = objCache.GetOrgTableId(payer.Id);
                 if (string.IsNullOrEmpty(orgChilren.ToString()))
                 {
-                    orgChilren.Append(this.GetOrgHierarchyDepartments(payer.Id, orgTableId, userLogin, ref dicDeptIDAndParentId));
+                    orgChilren.Append(objHelper.GetOrgHierarchyDepartments(payer.Id, orgTableId, userLogin, ref dicDeptIDAndParentId));
                 }
                 else
                 {
-                    string departmentsIds = this.GetOrgHierarchyDepartments(payer.Id, orgTableId, userLogin, ref dicDeptIDAndParentId);
+                    string departmentsIds = objHelper.GetOrgHierarchyDepartments(payer.Id, orgTableId, userLogin, ref dicDeptIDAndParentId);
                     if (!string.IsNullOrEmpty(departmentsIds))
                     {
                         orgChilren.Append("," + departmentsIds);
@@ -824,42 +802,6 @@ namespace Utilities.API.Helpers.TaskManager
             filterCriteria.SearchFields.Add(objHelper.AddOptionsetField(dictParams, null, deptIds));
 
             filterCriteria.AdditionalSettings.Add(objHelper.SetAdditionalSettings("PayersForExport", dicDeptIDAndParentId));
-        }
-
-        /// <summary>
-        /// Gets the org hierarchy departments.
-        /// </summary>
-        /// <param name="orgEntityId">The org entity identifier.</param>
-        /// <param name="orgEntityLevel">The org entity level.</param>
-        /// <returns>Hierarchy Departments.</returns>
-        private string GetOrgHierarchyDepartments(int orgEntityId, int orgEntityLevel, UserLogin userlogin, ref Dictionary<int, int> dicDeptIDAndParentId)
-        {
-            string querySql;
-
-            string searchEntityLevel = SetOrgLevel(orgEntityLevel.ToString());
-            StringBuilder departmentIds = new StringBuilder();
-
-            querySql = string.Format("SELECT DISTINCT DEPARTMENT_EID FROM ORG_HIERARCHY WHERE {0} = {1}", searchEntityLevel, orgEntityId);
-
-            using DbReader objDb = DbFactory.GetDbReader(userlogin.objRiskmasterDatabase.ConnectionString, querySql);
-            while (objDb.Read())
-            {
-                if (!dicDeptIDAndParentId.ContainsKey(objDb.GetInt32("DEPARTMENT_EID")))
-                {
-                    if (string.IsNullOrEmpty(departmentIds.ToString()))
-                    {
-                        departmentIds.Append(objDb.GetInt32("DEPARTMENT_EID"));
-                        dicDeptIDAndParentId.Add(objDb.GetInt32("DEPARTMENT_EID"), orgEntityId);
-                    }
-                    else
-                    {
-                        departmentIds.Append("," + objDb.GetInt32("DEPARTMENT_EID"));
-                        dicDeptIDAndParentId.Add(objDb.GetInt32("DEPARTMENT_EID"), orgEntityId);
-                    }
-                }
-            }
-
-            return departmentIds.ToString();
         }
 
         // Export Specific Bank Accounts OR Bank Account Names
