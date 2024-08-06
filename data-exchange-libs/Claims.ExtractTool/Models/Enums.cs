@@ -16,5 +16,11 @@
             EXTRACT,
             LOG
         }
+
+        public enum InHouseValidationExtractEvents
+        {
+            PREEXTRACT,
+            POSTEXTRACT
+        }
     }
 }

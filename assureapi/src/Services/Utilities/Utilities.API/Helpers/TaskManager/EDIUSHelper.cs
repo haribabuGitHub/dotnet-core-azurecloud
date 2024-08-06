@@ -16,7 +16,6 @@ namespace Utilities.API.Helpers.TaskManager
     using Microsoft.Extensions.Configuration;
     using Newtonsoft.Json;
     using Utilities.Application.Interfaces;
-    using Utilities.Application.Models;
     using Utilities.Application.Models.TaskManager;
 
     /// <summary>
@@ -155,15 +154,22 @@ namespace Utilities.API.Helpers.TaskManager
             ExtractOptionset optionSet = new ExtractOptionset();
             LocalCache objCache = new LocalCache(userLogin.objRiskmasterDatabase.ConnectionString, userLogin.ClientId, userLogin.Configuration, userLogin.ConnectionStrings);
             optionSet.optionSetExtractRecordsDetails = new List<OptionSetExtractRecordsDetails>();
-            OptionSetExtractRecordsDetails extractRecord;
+            OptionSetExtractRecordsDetails extractRecord = new OptionSetExtractRecordsDetails();
             ImportExtractHelper objHelper = new ImportExtractHelper(userLogin);
             FilterCriteria filterCriteria = new FilterCriteria();
             Dictionary<string, object> dictParams;
 
-            if (!string.IsNullOrEmpty(ediUS.ClaimNumber))
+            if (ediUS.ExportCriteria == "specifyClaims")
             {
                 dictParams = objHelper.SetOptionsetFieldParam("CLAIM|CLAIM|CLAIM_NUMBER", "=", "Claim Search->Claim->Claim Info->Claim Number", TMConstants.TextFieldType, ediUS.ClaimNumber, string.Empty);
                 filterCriteria.SearchFields.Add(objHelper.AddOptionsetField(dictParams, string.Empty, null));
+                extractRecord.FilterCriteria.Add(filterCriteria);
+                extractRecord.ExtractIdentifier = TMConstants.EdiUSElement148;
+                optionSet.optionSetExtractRecordsDetails.Add(extractRecord);
+                extractRecord = new OptionSetExtractRecordsDetails();
+                extractRecord.FilterCriteria.Add(filterCriteria);
+                extractRecord.ExtractIdentifier = TMConstants.EdiUSElementR21;
+                optionSet.optionSetExtractRecordsDetails.Add(extractRecord);
             }
             else
             {

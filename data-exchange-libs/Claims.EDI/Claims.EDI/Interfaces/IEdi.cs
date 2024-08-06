@@ -6,6 +6,7 @@ namespace Claims.EDI.Interfaces
 {
     public interface IEdi
     {
-        public void ProcessEdi(RuleEngine objRuleEngine, UserLogin userLogin, LocalCache objCache, int p_clientId);
+        public void ProcessEdiPreExtract(RuleEngine objRuleEngine, UserLogin userLogin, LocalCache objCache, int p_clientId);
+        public void ProcessEdiPostExtract(RuleEngine objRuleEngine, UserLogin userLogin, LocalCache objCache);
     }
 }

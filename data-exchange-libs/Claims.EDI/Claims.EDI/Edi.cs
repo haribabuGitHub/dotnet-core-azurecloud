@@ -4,16 +4,17 @@ using Claims.Security;
 using Claims.Cache;
 using Claims.EDI.Factories;
 using Claims.EDI.Interfaces;
-using Claims.EDI.Helpers;
+using System;
 
 namespace Claims.EDI
 {
     /// <param name="RuleEngine">RuleEngine.</param>
     /// <param name="Globals">Globals.</param>
-    public class Edi(RuleEngine RuleEngine, Globals Globals)
+    public class Edi(RuleEngine RuleEngine, Globals Globals, Enum ProcessEvent)
     {
         private readonly RuleEngine ruleEngine = RuleEngine;
         public readonly Globals Globals = Globals;
+        private readonly Enum processEvent = ProcessEvent;
 
         public RuleEngine Execute()
         {
@@ -22,17 +23,33 @@ namespace Claims.EDI
             RuleEngine objRuleEngine = ruleEngine;
             int p_clientId = Conversion.ConvertStrToInteger(Globals.ClientId);
 
-            ProcessData(objRuleEngine, userLogin, objCache, p_clientId);
+            switch (processEvent)
+            {
+                case Enums.InHouseValidationExtractEvents.PREEXTRACT:
+                    ProcessPreExtractData(objRuleEngine, userLogin, objCache, p_clientId);
+                    break;
+                case Enums.InHouseValidationExtractEvents.POSTEXTRACT:
+                    ProcessPostExtractData(objRuleEngine, userLogin, objCache);
+                    break;
+
+            }
 
             return objRuleEngine;
 
         }
 
-        private void ProcessData(RuleEngine objRuleEngine, UserLogin userLogin, LocalCache objCache, int p_clientId)
+        private void ProcessPreExtractData(RuleEngine objRuleEngine, UserLogin userLogin, LocalCache objCache, int p_clientId)
         {
             string countryShortCode = Helpers.Common.GetVariableCodeValue(Globals.Module, 1);
             IEdi ediObject = EdiFactory.CreateEDIObject(countryShortCode);
-            ediObject.ProcessEdi(objRuleEngine, userLogin, objCache, p_clientId);
+            ediObject.ProcessEdiPreExtract(objRuleEngine, userLogin, objCache, p_clientId);
+        }
+
+        private void ProcessPostExtractData(RuleEngine objRuleEngine, UserLogin userLogin, LocalCache objCache)
+        {
+            string countryShortCode = Helpers.Common.GetVariableCodeValue(Globals.Module, 1);
+            IEdi ediObject = EdiFactory.CreateEDIObject(countryShortCode);
+            ediObject.ProcessEdiPostExtract(objRuleEngine, userLogin, objCache);
         }
     }
 }

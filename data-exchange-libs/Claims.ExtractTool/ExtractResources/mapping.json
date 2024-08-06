@@ -9998,6 +9998,7 @@
       },
       "PrimaryFields": [ "ClaimAdministratorClaimNumber" ],
       "preextractruleengine": true,
+      "postextractruleengine": true,
       "DoNotFormatCurrencyAmount": true,
       "ExtractPattern": {
         "ExtractPattern": "SingleParentMultiChild",
