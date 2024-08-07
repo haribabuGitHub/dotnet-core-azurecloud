@@ -71,7 +71,7 @@ namespace Utilities.API.Helpers.TaskManager
                 hr.TaskManager.SubTaskType = subTaskType;
             }
 
-            if (subTaskType.ToUpper() == TMConstants.SubTaskImport)
+            if (hr.TaskManager.SubTaskType.ToUpper() == TMConstants.SubTaskImport)
             {
                 BindImportData(hr, userLogin, optionsetId, optionSet, configName);
             }
