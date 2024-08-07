@@ -15,7 +15,6 @@ namespace Claims.EDI
     {
         private readonly RuleEngine ruleEngine = RuleEngine;
         public readonly Globals Globals = Globals;
-        private readonly Enum processEvent = ProcessEvent;
 
         public RuleEngine Execute()
         {
@@ -24,7 +23,7 @@ namespace Claims.EDI
             RuleEngine objRuleEngine = ruleEngine;
             int p_clientId = Conversion.ConvertStrToInteger(Globals.ClientId);
 
-            switch (processEvent)
+            switch (ProcessEvent)
             {
                 case Enums.InHouseValidationExtractEvents.PREEXTRACT:
                     ProcessPreExtractData(objRuleEngine, userLogin, objCache, p_clientId);

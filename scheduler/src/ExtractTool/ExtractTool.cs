@@ -21,6 +21,7 @@ namespace Claims.Scheduler.ExtractTool
         private readonly IConfiguration configKeys;
         private readonly ILogger jobLogger;        
         private readonly UserLogin oUserLogin;
+        private readonly ConnectionStrings connectionStringKeys;
         
         public ExtractTool(Dictionary<string, string> parms, IConfiguration configuration, ConnectionStrings connectionStrings, Microsoft.Extensions.Logging.ILogger logger)
         {
@@ -29,6 +30,7 @@ namespace Claims.Scheduler.ExtractTool
             this.jobLogger = logger;
             m_iClientId = Convert.ToInt32(GetValueFromDictionary("clientid"));
             oUserLogin = new UserLogin(GetValueFromDictionary("username"), GetValueFromDictionary("dsn"), Convert.ToInt32(GetValueFromDictionary("clientid")), configKeys, connectionStrings);
+            this.connectionStringKeys = connectionStrings;
         }
 
         public int Execute()
@@ -43,7 +45,7 @@ namespace Claims.Scheduler.ExtractTool
                 languageCode = oUserLogin.objUser.NlsCode;
                 ExtractToolConsumer consumer = new ExtractToolConsumer();
                 ExtractToolResponse completionResp;
-                IDictionary<string, ExtractToolResponse> response = consumer.InitiateExtractProcess(this.parms, this.jobLogger);
+                IDictionary<string, ExtractToolResponse> response = consumer.InitiateExtractProcess(this.parms, this.jobLogger, this.connectionStringKeys, this.configKeys);
                 if(response != null && response.TryGetValue("completioncode",out completionResp))
                 {
                     completionResp = response["completioncode"];
