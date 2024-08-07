@@ -61,7 +61,6 @@
 
             foreach (JObject parentField in objRuleEngine.ResultList) //For parent object array
             {
-                List<string> ErrorList = new List<string>();
                 parentKeyValue = parentField[parentKey].ToString();
 
                 foreach (var childObject in objRuleEngine.ChildResultList)
