@@ -10,6 +10,7 @@ namespace Claims.EDI
 {
     /// <param name="RuleEngine">RuleEngine.</param>
     /// <param name="Globals">Globals.</param>
+    /// <param name="ProcessEvent">ProcessEvent.</param>
     public class Edi(RuleEngine RuleEngine, Globals Globals, Enum ProcessEvent)
     {
         private readonly RuleEngine ruleEngine = RuleEngine;
