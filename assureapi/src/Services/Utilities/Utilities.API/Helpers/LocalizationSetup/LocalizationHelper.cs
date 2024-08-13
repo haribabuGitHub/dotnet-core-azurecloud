@@ -104,7 +104,7 @@ namespace Utilities.API.Helpers.LocalizationSetup
             string sMDIXml = string.Empty;
 
             Dictionary<string, object> parms = new Dictionary<string, object>
-                {
+            {
                     { "LANGCODE", selectedLangCode },
                     { "TASKNAME", taskName },
                 };
@@ -118,15 +118,21 @@ namespace Utilities.API.Helpers.LocalizationSetup
                         sMDIXml = objReader.GetString("TASK_XML");
                     }
                 }
+
+                if (string.IsNullOrEmpty(sMDIXml))
+                {
+                    parms["LANGCODE"] = baseLangCode;
+                    using (DbReader objReader = objConn.ExecuteReader(menuQuery, parms))
+                    {
+                        if (objReader.Read())
+                        {
+                            sMDIXml = objReader.GetString("TASK_XML");
+                        }
+                    }
+                }
             }
 
-            if (string.IsNullOrEmpty(sMDIXml))
-            {
-                parms["LANGCODE"] = baseLangCode;
-                sMDIXml = Convert.ToString(DbFactory.ExecuteScalar(viewConStr, menuQuery, parms));
-            }
-
-            return this.FormatXml(sMDIXml);
+            return string.IsNullOrEmpty(sMDIXml) ? string.Empty : this.FormatXml(sMDIXml);
         }
 
         /// <summary>
