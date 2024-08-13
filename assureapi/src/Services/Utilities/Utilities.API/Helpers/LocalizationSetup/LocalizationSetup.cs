@@ -588,10 +588,8 @@ namespace Utilities.API.Helpers.LocalizationSetup
         {
             IDictionary<string, object> task;
             List<IDictionary<string, object>> tasks = new List<IDictionary<string, object>>();
-            Dictionary<string, string> dictParams = new ();
-            dictParams.Add("REMOVETASK", "Adjuster Transfer");
-            string mlSql = "SELECT TASK_TYPE_ID, NAME FROM TM_TASK_TYPE WHERE IS_UX_JOB IS NOT NULL AND IS_UX_JOB <> 0 AND NAME<>~REMOVETASK~";
-            using (DbReader objReader = DbFactory.ExecuteReader(connectionString, mlSql, dictParams))
+            string mlSql = "SELECT TASK_TYPE_ID, NAME FROM TM_TASK_TYPE WHERE IS_UX_JOB IS NOT NULL AND IS_UX_JOB <> 0";
+            using (DbReader objReader = DbFactory.GetDbReader(connectionString, mlSql))
             {
                 while (objReader.Read())
                 {
@@ -739,6 +737,9 @@ namespace Utilities.API.Helpers.LocalizationSetup
                     break;
                 case "Reserve Balance":
                     taskPrefix.Add("Claims.Scheduler.ReserveBalance");
+                    break;
+                case "Adjuster Transfer":
+                    taskPrefix.Add("Claims.Scheduler.AdjusterTramsfer.ProcessCompleted");
                     break;
                 case "Financial History Processing":
                     taskPrefix.Add("Claims.Scheduler.FinancialHistoryProcessing");
