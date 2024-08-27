@@ -5606,7 +5606,13 @@
               "SourceErrorField": "TRANS_ID",
               "SourceErrorValue": "transId",
               "GenericValidation": "true",
-              "DateFormat": "yyyyMMdd"
+              "DateFormat": "yyyyMMdd",
+              "SourceFileModification": [
+                {
+                  "LTrim": "\"",
+                  "RTrim": "\""
+                }
+              ]
             },
             "Fields": [
               {
@@ -6154,7 +6160,13 @@
               "PreImportApiCallUrl": "transaction/{transId}",
               "PreImportApiCallHTTPMethod": "GET",
               "SourceErrorField": "SPLIT_ROW_ID",
-              "SourceErrorValue": "splitRowId"
+              "SourceErrorValue": "splitRowId",
+              "SourceFileModification": [
+                {
+                  "LTrim": "\"",
+                  "RTrim": "\""
+                }
+              ]
             },
             "Fields": [
               {
