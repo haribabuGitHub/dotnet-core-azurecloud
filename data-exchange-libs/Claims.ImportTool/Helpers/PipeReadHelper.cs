@@ -84,9 +84,15 @@ namespace ImportTools.Helpers
 
         private static string ModifySourceValue(string value, Globals Globals)
         {
-            value = Globals.Metadata.SourceFileModification.LTrim != null ? value.TrimStart(Globals.Metadata.SourceFileModification.LTrim.ToCharArray()) : value;
-
-            value = Globals.Metadata.SourceFileModification.RTrim != null ? value.TrimEnd(Globals.Metadata.SourceFileModification.RTrim.ToCharArray()) : value;
+            if ((!string.IsNullOrEmpty(Globals.Metadata.SourceFileModification.LTrim)) && value.StartsWith(Globals.Metadata.SourceFileModification.LTrim))
+            {
+                value = value.Remove(0, Globals.Metadata.SourceFileModification.LTrim.Length);
+            }
+            
+            if ((!string.IsNullOrEmpty(Globals.Metadata.SourceFileModification.RTrim)) && value.EndsWith(Globals.Metadata.SourceFileModification.RTrim))
+            {
+                value = value.Remove(value.Length - Globals.Metadata.SourceFileModification.RTrim.Length, Globals.Metadata.SourceFileModification.RTrim.Length);
+            }
 
             return value;
         }
