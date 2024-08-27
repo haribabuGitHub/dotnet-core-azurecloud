@@ -195,7 +195,7 @@ namespace ImportTools.Models
 
         public string DateFormat { get; set; } // added for DateFormat identification for dynamic fields for example dynamic supplemental fields
 
-        public List<SourceFileModification> SourceFileModification { get; set; } = new List<SourceFileModification>();
+        public SourceFileModification SourceFileModification { get; set; } = new SourceFileModification();
 
     }
     public class HeaderMappingConfigMedataContent

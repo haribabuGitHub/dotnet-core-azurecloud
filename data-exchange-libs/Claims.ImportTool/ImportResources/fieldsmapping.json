@@ -5607,12 +5607,10 @@
               "SourceErrorValue": "transId",
               "GenericValidation": "true",
               "DateFormat": "yyyyMMdd",
-              "SourceFileModification": [
-                {
-                  "LTrim": "\"",
-                  "RTrim": "\""
-                }
-              ]
+              "SourceFileModification": {
+                "LTrim": "\"",
+                "RTrim": "\""
+              }
             },
             "Fields": [
               {
@@ -6161,12 +6159,10 @@
               "PreImportApiCallHTTPMethod": "GET",
               "SourceErrorField": "SPLIT_ROW_ID",
               "SourceErrorValue": "splitRowId",
-              "SourceFileModification": [
-                {
-                  "LTrim": "\"",
-                  "RTrim": "\""
-                }
-              ]
+              "SourceFileModification": {
+                "LTrim": "\"",
+                "RTrim": "\""
+              }
             },
             "Fields": [
               {

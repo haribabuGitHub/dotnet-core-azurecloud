@@ -84,14 +84,9 @@ namespace ImportTools.Helpers
 
         private static string ModifySourceValue(string value, Globals Globals)
         {
-            if(Globals.Metadata.SourceFileModification.Count > 0)
-            {
-                Globals.Metadata.SourceFileModification.ForEach(x =>
-                {
-                    value = x.LTrim != null ? value.TrimStart(x.LTrim.ToCharArray()) : value;
-                    value = x.RTrim != null ? value.TrimEnd(x.RTrim.ToCharArray()) : value;
-                });
-            }
+            value = Globals.Metadata.SourceFileModification.LTrim != null ? value.TrimStart(Globals.Metadata.SourceFileModification.LTrim.ToCharArray()) : value;
+
+            value = Globals.Metadata.SourceFileModification.RTrim != null ? value.TrimEnd(Globals.Metadata.SourceFileModification.RTrim.ToCharArray()) : value;
 
             return value;
         }
