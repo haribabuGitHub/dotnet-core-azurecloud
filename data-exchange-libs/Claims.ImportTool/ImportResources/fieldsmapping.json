@@ -5601,7 +5601,7 @@
               "HTTPMethods": "PUT",
               "Keyname": "transId",
               "PreImportApiCall": "true",
-              "PreImportApiCallUrl": "transaction/{transId}",
+              "PreImportApiCallUrl": "transaction/{transId}?IsImportTool=true",
               "PreImportApiCallHTTPMethod": "GET",
               "SourceErrorField": "TRANS_ID",
               "SourceErrorValue": "transId",
@@ -6151,7 +6151,7 @@
               "HTTPMethods": "PUT",
               "Keyname": "transId",
               "PreImportApiCall": "true",
-              "PreImportApiCallUrl": "transaction/{transId}",
+              "PreImportApiCallUrl": "transaction/{transId}?IsImportTool=true",
               "PreImportApiCallHTTPMethod": "GET",
               "SourceErrorField": "SPLIT_ROW_ID",
               "SourceErrorValue": "splitRowId"
