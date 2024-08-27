@@ -77,6 +77,13 @@ namespace Utilities.Application.Models.TaskManager
         public bool UpdateIfBlankOrZero { get; set; } = false;
 
         /// <summary>
+        /// Gets or set AllowPaymentUpdateOnClosedClaims.
+        /// </summary>
+        [OptionsetPropertyAttribute]
+        [ImportOptionsetPropertyAttribute]
+        public bool AllowPaymentUpdateOnClosedClaim { get; set; } = false;
+
+        /// <summary>
         /// Gets or set ExcludedProcessorCount.
         /// </summary>
         [OptionsetPropertyAttribute]
