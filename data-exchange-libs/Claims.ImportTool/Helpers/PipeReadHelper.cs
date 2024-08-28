@@ -46,7 +46,8 @@ namespace ImportTools.Helpers
                 int start = pos;
                 while (pos < row.LineText.Length && row.LineText[pos] != separator)
                     pos++;
-                value = row.LineText.Substring(start, pos - start);
+
+                value = ModifySourceValue(row.LineText.Substring(start, pos - start), Globals);
 
                 if (pos == row.LineText.IndexOf(separator))
                 {
@@ -81,6 +82,20 @@ namespace ImportTools.Helpers
             AddRow(H, L, DataTableH, DataTableL, drH, drL);
         }
 
+        private static string ModifySourceValue(string value, Globals Globals)
+        {
+            if ((!string.IsNullOrEmpty(Globals.Metadata.SourceFileModification.LTrim)) && value.StartsWith(Globals.Metadata.SourceFileModification.LTrim))
+            {
+                value = value.Remove(0, Globals.Metadata.SourceFileModification.LTrim.Length);
+            }
+            
+            if ((!string.IsNullOrEmpty(Globals.Metadata.SourceFileModification.RTrim)) && value.EndsWith(Globals.Metadata.SourceFileModification.RTrim))
+            {
+                value = value.Remove(value.Length - Globals.Metadata.SourceFileModification.RTrim.Length, Globals.Metadata.SourceFileModification.RTrim.Length);
+            }
+
+            return value;
+        }
         public void AddValue(int rows, string value, int H, int L, DataRow drH, DataRow drL, FileRow row)
         {
             if (rows < row.Count)
