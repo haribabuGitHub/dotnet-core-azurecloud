@@ -64,5 +64,9 @@ namespace Utilities.Application.Models.TaskManager
         /// </summary>
         public int ModuleId { get; set; }
 
+        /// <summary>
+        /// Gets or Sets Identifier if any for Extract tool mapping array
+        /// </summary>
+        public string ExtractIdentifier { get; set; }
     }
 }

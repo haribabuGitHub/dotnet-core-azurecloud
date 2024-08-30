@@ -1083,10 +1083,24 @@ namespace Utilities.API.Helpers.TaskManager
             }
             else if (suppInfoReq.ImportExportType == ImportExport.EXPORT)
             {
+                try
+                {
                 JObject json = JObject.Parse(File.ReadAllText(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "ExtractResources", "mapping.json")));
-                var section1 = json.SelectToken("Tools").SelectToken("['" + suppInfoReq.TaskTypeText + "']").SelectToken("displayFields").Children();
+                var section1 = json.SelectToken("Tools").SelectToken("['" + suppInfoReq.TaskTypeText.ToUpper() + "']").SelectToken("displayFields").Children();
                 JArray jArr1 = JArray.FromObject(section1);
                 lstSuppFields1 = jArr1.ToObject<List<ImportTools.Models.MappingConfigField>>();
+                }
+                catch
+                {
+                    JObject json = JObject.Parse(File.ReadAllText(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "ExtractResources", "mapping.json")));
+                    var section1 = json.SelectToken("Tools").SelectToken("['" + suppInfoReq.TaskTypeText.ToUpper() + "']").SelectToken("mappingarray").FirstOrDefault(x => x.SelectToken("Identifier").ToString() == suppInfoReq.ExtractIdentifier);
+                    if (section1 != null)
+                    {
+                        var section2 = section1.SelectToken("displayFields").Children();
+                        JArray jArr1 = JArray.FromObject(section2);
+                        lstSuppFields1 = jArr1.ToObject<List<ImportTools.Models.MappingConfigField>>();
+                    }
+                }
             }
 
             List<ImportTools.Models.MappingConfigField> lstDynamicSuppFields = new List<ImportTools.Models.MappingConfigField>();
