@@ -5904,10 +5904,52 @@
                   "IsCommaListRequired": true
                 },
                 {
+                  "fieldLink": "d10d87e2add259a29bcbb774cf5b471d8dfd5d4b4ad5e8064ad2209a0efb6e60",
+                  "fieldDescription": "Claim Search->Claimant MMSEA TPOC->Claimant MMSEA->MSA Amount",
+                  "Text": "MSAAmount",
+                  "profile": "Fixed11LengthCurrency"
+                },
+                {
+                  "fieldLink": "d10d87e2add259a29bcbb774cf5b471d8dfd5d4b4ad5e806d34c208a277fcfde6a0701efdf843e11",
+                  "fieldDescription": "Claim Search->Claimant MMSEA TPOC->Claimant MMSEA->MSA Period",
+                  "Text": "MSAPeriod",
+                  "profile": "Fixed2LengthPad0"
+                },
+                {
+                  "fieldLink": "d10d87e2add259a29bcbb774cf5b471d8dfd5d4b4ad5e8067d2f77bad261aab2b6c21c33cbc2c118ada17c1ab4039f48",
+                  "fieldDescription": "Claim Search->Claimant MMSEA TPOC->Claimant MMSEA->Lump Sum/Structured Payout Indicator",
+                  "Text": "MSAPayoutIndicator",
+                  "profile": "Fixed1LengthShortCode"
+                },
+                {
+                  "fieldLink": "d10d87e2add259a29bcbb774cf5b471d8dfd5d4b4ad5e80697505601d7ef61e4f7a8d57b73b66d25023aa74253d361ad",
+                  "fieldDescription": "Claim Search->Claimant MMSEA TPOC->Claimant MMSEA->Initial Deposit Amount",
+                  "Text": "InitialDepositAmount",
+                  "profile": "Fixed11LengthCurrency"
+                },
+                {
+                  "fieldLink": "d10d87e2add259a29bcbb774cf5b471d8dfd5d4b4ad5e8068a35f3f2a4915afc7193ee28759c1a473af8fb4f6b64c1d7",
+                  "fieldDescription": "Claim Search->Claimant MMSEA TPOC->Claimant MMSEA->Annual Deposit Amount",
+                  "Text": "AnnualDepositAmount",
+                  "profile": "Fixed11LengthCurrency"
+                },
+                {
+                  "fieldLink": "d10d87e2add259a29bcbb774cf5b471d8dfd5d4b4ad5e8060930e63e72fd88b0c356de1e5fd67631",
+                  "fieldDescription": "Claim Search->Claimant MMSEA TPOC->Claimant MMSEA->Case Control Number",
+                  "Text": "CaseControlNumber",
+                  "profile": "Fixed15SpaceProfile"
+                },
+                {
+                  "fieldLink": "d10d87e2add259a29bcbb774cf5b471d8dfd5d4b4ad5e806749ef68441e3592070cf8e0dd4388d46",
+                  "fieldDescription": "Claim Search->Claimant MMSEA TPOC->Claimant MMSEA->Professional Administrator EIN",
+                  "Text": "ProfessionalAdministratorEIN",
+                  "profile": "Fixed9LengthPad0"
+                },
+                {
                   "fieldLink": "",
                   "fieldDescription": "",
                   "Text": "ReservedforFutureUse",
-                  "profile": "Fixed107SpaceProfile"
+                  "profile": "Fixed47Filler"
                 },
                 {
                   "fieldLink": "",
@@ -13258,6 +13300,25 @@
       "Fixed196Length": {
         "length": 196,
         "position": "append"
+      },
+      "Fixed9LengthPad0": {
+        "length": 9,
+        "chartoappend": "0",
+        "position": "prepend"
+      },
+      "Fixed2LengthPad0": {
+        "length": 2,
+        "chartoappend": "0",
+        "position": "prepend"
+      },
+      "Fixed11LengthCurrency": {
+        "length": 11,
+        "chartoappend": "0",
+        "position": "prepend",
+        "WholeNumberLength": 9,
+        "FractionLength": 2,
+        "datatype": "number",
+        "MaxLength": 11
       }
 
     }
