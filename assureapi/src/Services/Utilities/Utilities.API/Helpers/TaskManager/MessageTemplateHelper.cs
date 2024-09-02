@@ -269,9 +269,7 @@ namespace Utilities.API.Helpers.TaskManager
             StringBuilder sXml = new StringBuilder("<Details><ScheduleTypeId></ScheduleTypeId><ScheduleTypeText></ScheduleTypeText>");
             sXml.Append("<LangCode>");
             sXml.Append(userlogin.objUser.NlsCode);
-            sXml.Append("</LangCode><LoginUserNameToEmail>");
-            sXml.Append(userlogin.objUser.Email);
-            sXml.Append("</LoginUserNameToEmail><CronExpression>");
+            sXml.Append("</LangCode><CronExpression>");
             sXml.Append(jobDetails.CronExpression);
             sXml.Append("</CronExpression><CronType>");
             sXml.Append(jobDetails.CronType);
