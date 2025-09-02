@@ -8,8 +8,10 @@
 #### Name of current repository for validation. It has to match the name of the repository where this file is.
 repositoryName: "dxc-assure-claims"
 
+
 #### Artifactory
 artifactPath: "development"     #i.e: "assure-policy-asia/api/business-date"
+
 
 artifactoryTag: "0.0.0"
 
